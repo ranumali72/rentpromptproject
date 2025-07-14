@@ -211,6 +211,7 @@ const BlogChild = () => {
                           : blog.tags?.split(",").map((tag, index) => (
                               <Badge
                                 key={index}
+                                variant="tech"
                                 className="mr-2 first-letter:uppercase"
                               >
                                 {capitalizeFirstLetter(tag.trim())}

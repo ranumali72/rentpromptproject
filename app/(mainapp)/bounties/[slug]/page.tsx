@@ -18,6 +18,7 @@ import { getServerSideUser } from "../../../../lib/payload-utils";
 import { Metadata } from "next";
 import ApplicationTabs from "@/components/bountysteps/bountyChat";
 import Image from "next/image";
+import { Badge } from "@/components/ui/badge";
 import Container from "@/components/ui/container";
 import ApplicationStatusMessage from "@/components/bountysteps/ApplicantStatus";
 
@@ -207,18 +208,19 @@ const isExpired = today > completionDay;
 
               <div className="flex flex-wrap gap-2 my-4">
                {bounty.bountyType && (
-                 <span className="px-3 py-1 rounded-lg text-white bg-indigo-600 uppercase text-sm font-medium">
+                 <Badge variant="default" className="uppercase">
                    {bounty.bountyType as string}
-                 </span>
+                 </Badge>
                )}
                 {Array.isArray((bounty as any)?.tags) &&
                   (bounty as any).tags.map((item: string, index: number) => (
-                    <span
+                    <Badge
                       key={item}
-                      className="px-3 py-1 rounded-lg text-white bg-indigo-600 uppercase text-sm font-medium"
+                      variant="tech"
+                      className="uppercase"
                     >
                       {item}
-                    </span>
+                    </Badge>
                   ))}
               </div>
 

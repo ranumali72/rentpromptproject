@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { ProgressSlider, SliderBtn, SliderBtnGroup, SliderContent, SliderWrapper } from '../ui/progress-slider';
 import { FeatureWidget } from './featuredWiget';
 import { Icons } from '../Icons';
+import { Heading } from '../ui/typography';
 
 const items = [
   {
@@ -47,18 +48,22 @@ export default function Slider() {
             </SliderWrapper>
           ))}
         </SliderContent>
-        <SliderBtnGroup className='relative h-fit text-white bg-black/40 backdrop-blur-md overflow-hidden grid grid-cols-2 md:grid-cols-4 rounded-md'>
+        <SliderBtnGroup className='relative h-fit text-white bg-black/40 backdrop-blur-md overflow-hidden grid grid-cols-2 md:grid-cols-4 rounded-md border border-white/10'>
           {items.map((item, index) => (
             <SliderBtn
               key={index}
               value={item?.sliderName}
-              className='text-left p-3 border-r'
+              className='text-left p-2 md:p-3 border-r border-white/10'
               progressBarClass='bg-dash-foreground h-full'
             >
-              <h2 className='relative px-4 rounded-full w-fit bg-gradient-to-r from-amber-500 to-pink-500 text-white mb-2'>
+              <Heading
+                level={6}
+                variant="default"
+                className='relative px-3 py-1 rounded-full w-fit bg-gradient-to-r from-amber-500 to-pink-500 text-white mb-1.5 text-xs md:text-sm font-semibold tracking-wide'
+              >
                 {item.title}
-              </h2>
-              <p className='text-sm font-medium line-clamp-1 md:line-clamp-2'>{item.desc}</p>
+              </Heading>
+              <p className='text-xs md:text-sm font-normal text-gray-300 line-clamp-1 md:line-clamp-2 leading-relaxed'>{item.desc}</p>
             </SliderBtn>
           ))}
         </SliderBtnGroup>

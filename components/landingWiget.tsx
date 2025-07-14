@@ -3,6 +3,8 @@
 import Link from "next/link";
 import ButtonRotatingBackgroundGradient from "./home/moderngradiant";
 import { Button } from "./ui/button";
+import { Heading, Subheading } from "./ui/typography";
+import { Badge } from "./ui/badge";
 
 export default function DynamicSquareBackground({
   title,
@@ -39,40 +41,49 @@ export default function DynamicSquareBackground({
         }
       `}
       </style>
-      <div className="relative flex w-full  flex-col gap-8 overflow-hidden rounded-xl md:px-8 mt-20 min-h-[16rem] shadow-sm dark:shadow-black items-center justify-center h-full">
+      <div className="relative flex w-full flex-col gap-8 overflow-hidden rounded-xl md:px-8 mt-20 min-h-[16rem] shadow-sm items-center justify-center h-full bg-card/20 backdrop-blur-sm card-border">
         <DecorativeTilesBackground />
         <div className="flex items-center w-[80%] z-20 py-6">
           <div className="z-20 md:w-1/2 h-full items-center">
-            <div className="">
-              <h1 className="inline font-semibold text-2xl text-neutral-100">
-                {title}
-              </h1>
-              <p className="ml-2 inline rounded-sm border px-0.5 align-top font-medium text-xs uppercase tracking-tight border-neutral-400">
-                {tag}
-              </p>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Heading
+                  level={2}
+                  variant="default"
+                  className="text-foreground inline-block"
+                >
+                  {title}
+                </Heading>
+                <Badge variant="tech" className="uppercase tracking-tight">
+                  {tag}
+                </Badge>
+              </div>
+              <Subheading
+                variant="muted"
+                className="text-muted-foreground break-words whitespace-normal w-full"
+              >
+                {description}
+              </Subheading>
             </div>
-            <p className="mt-1 text-neutral-400 break-words whitespace-normal w-full">
-              {description}
-            </p>
-            <div className="flex gap-4 mt-4">
+            <div className="flex gap-3 mt-6">
                 {buttonText && (
                   <Link prefetch={true}
-                    className="z-20 inline-flex items-center justify-center"
+                    className="z-20"
                     href={buttonHref}
                   >
-                    <Button variant="white">
+                    <Button variant="default" size="default" className="h-10 px-4 py-2">
                       {buttonText}
                     </Button>
                   </Link>
                 )}
                 {buttonText1 && (
                   <Link prefetch={true}
-                    className="z-20 inline-flex items-center justify-center"
+                    className="z-20"
                     href={buttonHref1}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <Button variant="gradient">
+                    <Button variant="outline" size="default" className="h-10 px-4 py-2">
                       {buttonText1}
                     </Button>
                   </Link>

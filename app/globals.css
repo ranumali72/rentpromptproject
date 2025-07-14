@@ -131,6 +131,141 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+
+  /* Global Typography System - Based on tweakcn.com theme */
+
+  /* Main Headings */
+  h1, .heading-1 {
+    @apply text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight;
+    color: hsl(var(--foreground));
+    line-height: 1.1;
+    letter-spacing: calc(var(--tracking-normal) - 0.02em);
+  }
+
+  h2, .heading-2 {
+    @apply text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight;
+    color: hsl(var(--foreground));
+    line-height: 1.15;
+    letter-spacing: calc(var(--tracking-normal) - 0.015em);
+  }
+
+  h3, .heading-3 {
+    @apply text-xl md:text-2xl lg:text-3xl font-semibold tracking-tight;
+    color: hsl(var(--foreground));
+    line-height: 1.2;
+    letter-spacing: var(--tracking-normal);
+  }
+
+  h4, .heading-4 {
+    @apply text-lg md:text-xl font-semibold tracking-tight;
+    color: hsl(var(--foreground));
+    line-height: 1.25;
+    letter-spacing: var(--tracking-normal);
+  }
+
+  h5, .heading-5 {
+    @apply text-base md:text-lg font-medium tracking-normal;
+    color: hsl(var(--foreground));
+    line-height: 1.3;
+    letter-spacing: var(--tracking-normal);
+  }
+
+  h6, .heading-6 {
+    @apply text-sm md:text-base font-medium tracking-normal;
+    color: hsl(var(--foreground));
+    line-height: 1.35;
+    letter-spacing: var(--tracking-normal);
+  }
+
+  /* Subheadings and Supporting Text */
+  .subheading, .subtitle {
+    @apply text-sm md:text-base;
+    color: hsl(var(--muted-foreground));
+    line-height: 1.5;
+    letter-spacing: var(--tracking-normal);
+    margin-top: 0.5rem;
+  }
+
+  .subheading-large {
+    @apply text-base md:text-lg;
+    color: hsl(var(--muted-foreground));
+    line-height: 1.4;
+    letter-spacing: var(--tracking-normal);
+    margin-top: 0.5rem;
+  }
+
+  /* Section Dividers with Border */
+  .section-divider {
+    border-top: 1px solid hsl(var(--border));
+    margin: 2rem 0 1.5rem 0;
+    padding-top: 1.5rem;
+  }
+
+  .section-divider-subtle {
+    border-top: 1px solid hsl(var(--border) / 0.5);
+    margin: 1.5rem 0 1rem 0;
+    padding-top: 1rem;
+  }
+
+  /* Heading with Border Accent */
+  .heading-with-border {
+    position: relative;
+    padding-bottom: 0.75rem;
+  }
+
+  .heading-with-border::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 3rem;
+    height: 2px;
+    background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.5));
+    border-radius: 1px;
+  }
+
+  /* Card Headings */
+  .card-title {
+    @apply text-lg md:text-xl font-semibold tracking-tight;
+    color: hsl(var(--card-foreground));
+    line-height: 1.25;
+    letter-spacing: var(--tracking-normal);
+  }
+
+  .card-subtitle {
+    @apply text-sm;
+    color: hsl(var(--muted-foreground));
+    line-height: 1.4;
+    letter-spacing: var(--tracking-normal);
+    margin-top: 0.25rem;
+  }
+
+  /* Global Card Border Styling */
+  .card-border {
+    border: 2px solid #2f2c45 !important;
+  }
+
+  .card-border:hover {
+    border-color: #4a4663 !important;
+  }
+
+  /* Enhanced card border for better visibility */
+  .card-border-enhanced {
+    border: 2px solid #2f2c45 !important;
+    box-shadow: 0 0 0 1px rgba(47, 44, 69, 0.5) !important;
+  }
+
+  .card-border-enhanced:hover {
+    border-color: #4a4663 !important;
+    box-shadow: 0 0 0 1px rgba(74, 70, 99, 0.8) !important;
+  }
+
+  /* Force border visibility on all card elements */
+  .card-border-enhanced,
+  .card-border {
+    border-style: solid !important;
+    border-width: 2px !important;
+  }
 }
 
 /* Force background color for all major containers */

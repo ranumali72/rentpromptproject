@@ -9,11 +9,8 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      // Old styling (commented out)
-      // "rounded-lg border bg-card text-card-foreground shadow-sm",
-
-      // New tweakcn.com exact reference design with enhanced visible border
-      "rounded-lg border-2 border-border/80 bg-card text-card-foreground shadow-sm hover:border-border transition-colors duration-200",
+      // Using global CSS border class for consistent card borders
+      "rounded-lg card-border bg-card text-card-foreground shadow-sm transition-colors duration-200",
       className,
     )}
     {...props}

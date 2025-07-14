@@ -155,11 +155,9 @@ const AIAppList = ({
         </p>
         <div className="flex justify-between gap-1 text-base font-medium text-gray-400 ">
           <div className="flex items-center gap-2">
-            <Badge className=" bg-indigo-300">
-              <div>
-                <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" className="h-5 w-5" width={20} height={20}/>
-              </div>
-              <p className="pl-1 text-sm"> {data.price}</p>
+            <Badge variant="secondary" className="flex items-center gap-1">
+              <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" className="h-4 w-4" width={16} height={16}/>
+              <span className="text-sm">{data.price}</span>
             </Badge>
 
             <Badge

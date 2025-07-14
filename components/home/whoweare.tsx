@@ -6,18 +6,10 @@ import MaxWidthWrapper from "../MaxWidthWrapper";
 import { Button } from "../ui/button";
 import { Card, CardContent } from "../ui/card";
 import { AlignEndHorizontal, Bot, Code2, Database, Grid, Library, Sparkles, Store, Wand2 } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import Link from "next/link";
-import MagneticButton from "./MagnaticButton";
-import ButtonRotatingBackgroundGradient from "./moderngradiant";
 import PortalSvg from "./portalSvg";
-import {
-  useMotionTemplate,
-  useMotionValue,
-  motion,
-  animate,
-} from "framer-motion";
 import { BounceCard, CardTitle } from "./BounceCard";
+import { Heading, Subheading } from "../ui/typography";
 
 
 const WhoWeAre = () => {
@@ -41,25 +33,25 @@ const WhoWeAre = () => {
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-12 md:grid-cols-2 md:gap-16">
             <div className="flex flex-col justify-center">
-              <h2 className="mb-6 text-4xl font-bold tracking-tight md:text-6xl">
+              <Heading level={2} variant="gradient" className="mb-6">
                 The Ultimate AI
                 <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
                   {" "}
                   Marketplace & Studio
                 </span>
-              </h2>
-              <p className="mb-8 text-lg text-gray-300 md:text-xl">
+              </Heading>
+              <Subheading variant="muted" className="mb-8 text-lg md:text-xl">
                 Discover, create, and monetize AI assets. From prompts to full applications, rentprompts is
                 your one-stop platform for generative AI innovation.
-              </p>
-              <div className="flex flex-row gap-4">
+              </Subheading>
+              <div className="flex flex-row gap-3">
                 <Link prefetch={true} href="/marketplace">
-                <Button variant="white">
+                <Button variant="outline" size="lg" className="h-11 px-8">
                   Explore Marketplace
                 </Button>
                 </Link>
                 <Link href="https://rentprompts.ai/">
-                <Button variant="gradient">
+                <Button variant="outline" size="default" className="h-10 px-4 py-2">
                   Launch AI Studio
                 </Button>
                 </Link>
@@ -68,8 +60,8 @@ const WhoWeAre = () => {
             <div className="relative flex flex-col items-center justify-center aspect-square md:aspect-auto">
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="relative h-64 w-64 md:h-96 md:w-96">
-                  <div className="absolute inset-0 animate-pulse rounded-full bg-purple-500/20 blur-3xl" />
-                  <div className="absolute inset-0 animate-pulse rounded-full bg-pink-500/20 blur-3xl animation-delay-1000" />
+                  <div className="absolute inset-0 animate-pulse rounded-full bg-primary/20 blur-3xl" />
+                  <div className="absolute inset-0 animate-pulse rounded-full bg-accent/20 blur-3xl animation-delay-1000" />
                 </div>
               </div>
               <PortalSvg className="w-3/4 h-3/4"/>
@@ -97,7 +89,7 @@ const WhoWeAre = () => {
         {/* Testimonial section */}
         <div className="my-12 sm:max-w-7xl">
           <div className="relative overflow-hidden px-4 shadow-xl sm:rounded-3xl md:px-10  lg:px-20">
-            <div className="absolute -z-10 inset-0 bg-dash mix-blend-multiply" />
+            <div className="absolute -z-10 inset-0 bg-card/20 mix-blend-multiply" />
             <div
               className="absolute -left-80 -top-56 transform-gpu blur-3xl -z-10"
               aria-hidden="true"
@@ -113,103 +105,101 @@ const WhoWeAre = () => {
             <section className="px-4">
         <div className="mx-auto max-w-7xl">
           <div className="w-full flex flex-col justify-center items-center text-center gap-2 my-8">
-          <h2 className="text-center md:max-w-3xl text-gray-300 text-3xl font-bold md:text-3xl">
+          <Heading level={2} variant="default" className="text-center md:max-w-3xl">
           Two Platforms, One Unified AI Ecosystem.
-          </h2>
-          <p className="hidden md:block text-center text-gray-300 text-xl">Revolutionize how you innovate and collaborate with AI.
-
-          </p>
+          </Heading>
+          <Subheading variant="muted" className="hidden md:block text-center text-xl">
+          Revolutionize how you innovate and collaborate with AI.
+          </Subheading>
           </div>
           <div className="grid gap-8 md:grid-cols-2">
             {/* rentprompts.com */}
-            <Card className="bg-white/5 backdrop-blur-lg border border-white/10">
+            <Card className="bg-card/50 backdrop-blur-lg card-border-enhanced">
               <CardContent className="p-6">
-                <h3 className="mb-4 text-2xl font-semibold text-center">rentprompts.com</h3>
-                <p className="mb-6 text-center text-gray-300">The Ultimate AI Marketplace Transform your AI experience with</p>
+                <Heading level={3} variant="default" className="mb-4 text-center">rentprompts.com</Heading>
+                <Subheading variant="muted" className="mb-6 text-center">The Ultimate AI Marketplace Transform your AI experience with</Subheading>
                 <div className="space-y-4">
                   <div className="flex items-start gap-4">
-                    <Store className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
+                    <Store className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">AI Marketplace</h4>
-                      <p className="text-sm text-gray-300">Buy, sell, and trade prompts, models, and apps to power your projects.
+                      <h4 className="font-semibold mb-2 text-card-foreground">AI Marketplace</h4>
+                      <p className="text-sm text-muted-foreground">Buy, sell, and trade prompts, models, and apps to power your projects.
                       </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
-                    <Grid className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
+                    <Grid className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">AI App Store</h4>
-                      <p className="text-sm text-gray-300">Discover pre-built apps to generate impactful content and save iterations.
-
+                      <h4 className="font-semibold mb-2 text-card-foreground">AI App Store</h4>
+                      <p className="text-sm text-muted-foreground">Discover pre-built apps to generate impactful content and save iterations.
                       </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
-                    <Database className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
+                    <Database className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Generate Hub</h4>
-                      <p className="text-sm text-gray-300">Access free and premium text, image, audio, video models without subscriptions.
+                      <h4 className="font-semibold mb-2 text-card-foreground">Generate Hub</h4>
+                      <p className="text-sm text-muted-foreground">Access free and premium text, image, audio, video models without subscriptions.
                       </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
-                    <Sparkles className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
+                    <Sparkles className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Community</h4>
-                      <p className="text-sm text-gray-300">Join an expert network, gain rewards, and grow your skills with curated resources.
-
+                      <h4 className="font-semibold mb-2 text-card-foreground">Community</h4>
+                      <p className="text-sm text-muted-foreground">Join an expert network, gain rewards, and grow your skills with curated resources.
                       </p>
                     </div>
                   </div>
                 </div>
               </CardContent>
             </Card>
-            <p className="md:hidden text-center text-gray-300 text-xl">Revolutionize how you innovate and collaborate with AI.
-
-</p>
+            <Subheading variant="muted" className="md:hidden text-center text-xl">
+            Revolutionize how you innovate and collaborate with AI.
+            </Subheading>
             {/* rentprompts.ai */}
-            <Card className="bg-white/5 backdrop-blur-lg border border-white/10">
+            <Card className="bg-card/50 backdrop-blur-lg card-border-enhanced">
               <CardContent className="p-6">
-                <h3 className="mb-4 text-2xl font-semibold text-center">rentprompts.ai</h3>
-                <p className="mb-6 text-center text-gray-300">Your AI App Studio Build smarter solutions without coding</p>
+                <Heading level={3} variant="default" className="mb-4 text-center">rentprompts.ai</Heading>
+                <Subheading variant="muted" className="mb-6 text-center">Your AI App Studio Build smarter solutions without coding</Subheading>
                 <div className="space-y-4">
                   <div className="flex items-start gap-4">
-                    <Code2 className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
+                    <Code2 className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">AI App Studio</h4>
-                      <p className="text-sm text-gray-300">Design public or private apps with real-time previews and no-code.
+                      <h4 className="font-semibold mb-2 text-card-foreground">AI App Studio</h4>
+                      <p className="text-sm text-muted-foreground">Design public or private apps with real-time previews and no-code.
                       </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
-                    <Bot className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
+                    <Bot className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">AI Agents</h4>
-                      <p className="text-sm text-gray-300">Create intelligent, data-driven agents tailored to your needs.
+                      <h4 className="font-semibold mb-2 text-card-foreground">AI Agents</h4>
+                      <p className="text-sm text-muted-foreground">Create intelligent, data-driven agents tailored to your needs.
                       </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
-                    <Wand2 className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
+                    <Wand2 className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Collaborate</h4>
-                      <p className="text-sm text-gray-300">Work with top AI engineers and share projects seamlessly.
+                      <h4 className="font-semibold mb-2 text-card-foreground">Collaborate</h4>
+                      <p className="text-sm text-muted-foreground">Work with top AI engineers and share projects seamlessly.
                       </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
-                    <Library className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
+                    <Library className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">API Integration</h4>
-                      <p className="text-sm text-gray-300">Effortlessly integrate AI apps into your workflows.
+                      <h4 className="font-semibold mb-2 text-card-foreground">API Integration</h4>
+                      <p className="text-sm text-muted-foreground">Effortlessly integrate AI apps into your workflows.
                       </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
-                    <AlignEndHorizontal className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
+                    <AlignEndHorizontal className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Easy Onboarding</h4>
-                      <p className="text-sm text-gray-300">Easily onboard and manage your enterprise members.
+                      <h4 className="font-semibold mb-2 text-card-foreground">Easy Onboarding</h4>
+                      <p className="text-sm text-muted-foreground">Easily onboard and manage your enterprise members.
                       </p>
                     </div>
                   </div>
@@ -218,10 +208,9 @@ const WhoWeAre = () => {
             </Card>
           </div>
           <div className="mt-6 text-center">
-            <p className="mb-8 text-lg text-gray-300">
+            <Subheading variant="muted" className="mb-8 text-lg">
             Unleash the power of AI with RentPrompts—innovate, create, and grow. Start your journey today!
-            </p>
-            
+            </Subheading>
           </div>
         </div>
       </section>
@@ -244,11 +233,15 @@ const WhoWeAre = () => {
         {/* Info section */}
         <section className="mx-auto max-w-7xl px-4 py-12 text-indigo-400">
       <div className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end md:px-8">
-        <h2 className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent text-4xl text-center font-bold md:text-5xl w-full">
+        <Heading
+          level={2}
+          variant="gradient"
+          className="text-center w-full"
+        >
           Grow faster
           <span className="text-primary/90"> with our all in one </span>
           solution
-        </h2>
+        </Heading>
         {/* <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
@@ -260,7 +253,7 @@ const WhoWeAre = () => {
       <div className="mb-4 grid grid-cols-12 gap-4">
       <BounceCard className="col-span-12 md:col-span-4 relative group overflow-hidden">
   <CardTitle>Pay-as-you Go</CardTitle>
-  <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-violet-400 to-indigo-400 p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
+  <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-primary to-accent p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
     {/* Responsive Background Image */}
     <Image
       fill
@@ -271,7 +264,7 @@ const WhoWeAre = () => {
     {/* Text Overlay with Background Change */}
     
   </div>
-  <div className="absolute bottom-4 left-4 right-4 pb-6 translate-y-8 rounded-t-2xl bg-gradient-to-br from-violet-400 p-2 to-indigo-400 transition-transform duration-[250ms] group-hover:translate-y-6 group-hover:rotate-[-2deg]">
+  <div className="absolute bottom-4 left-4 right-4 pb-6 translate-y-8 rounded-t-2xl bg-gradient-to-br from-primary p-2 to-accent transition-transform duration-[250ms] group-hover:translate-y-6 group-hover:rotate-[-2deg]">
             <span className="block text-center font-semibold text-emerald-50">
             Buy and sell prompts, models, and complete AI applications
             </span>
@@ -282,7 +275,7 @@ const WhoWeAre = () => {
 </BounceCard>
     <BounceCard className="col-span-12 md:col-span-8">
           <CardTitle>Launch your Ideas with a One click</CardTitle>
-          <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-violet-400 to-indigo-400 p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
+          <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-primary to-accent p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
     {/* Responsive Background Image */}
     <Image
       fill
@@ -304,7 +297,7 @@ const WhoWeAre = () => {
       <div className="grid grid-cols-12 gap-4">
         <BounceCard className="col-span-12 md:col-span-8">
           <CardTitle>Share your Work. Get Paid.</CardTitle>
-          <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-violet-400 to-indigo-400 p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
+          <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-primary to-accent p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
           <Image
       fill
       src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/shareEarn.webp`}
@@ -320,7 +313,7 @@ const WhoWeAre = () => {
         </BounceCard>
         <BounceCard className="col-span-12 md:col-span-4">
           <CardTitle>Seamless Integration</CardTitle>
-          <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-gray-950 to-indigo-400 p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
+          <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-secondary to-accent p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
           <Icons.easyIng className="w-full"/>
           </div>
           <div className="absolute bottom-4 pb-6 left-4 right-4 translate-y-8 rounded-t-2xl bg-gradient-to-br from-pink-400 to-red-400 transition-transform duration-[250ms] group-hover:translate-y-6 group-hover:rotate-[-2deg]">
@@ -335,29 +328,27 @@ const WhoWeAre = () => {
       {/* CTA Section */}
       <section className="">
         <div className="mx-auto">
-          <Card className="overflow-hidden bg-transparent backdrop-blur-xl transition-all">          
+          <Card className="overflow-hidden bg-card/50 backdrop-blur-xl transition-all card-border-enhanced">
             <CardContent className="flex flex-col items-center gap-6 py-20 text-center">
             <Icons.communityLogo />
             <div className="absolute inset-0 flex items-center justify-center">
                 <div className="relative h-64 w-64 md:h-96 md:w-96">
                   <div className="absolute inset-0 animate-pulse rounded-full bg-amber-500/20 blur-3xl" />
-                  <div className="absolute inset-0 animate-pulse rounded-full bg-pink-500/20 blur-3xl animation-delay-1000" />
+                  <div className="absolute inset-0 animate-pulse rounded-full bg-accent/20 blur-3xl animation-delay-1000" />
                 </div>
           </div>
-              <h2 className="text-3xl font-bold md:text-4xl">
+              <Heading level={2} variant="default" className="text-3xl md:text-4xl">
                 Ready to Start Your AI Journey?
-              </h2>
-              <p className="max-w-2xl text-lg text-gray-300">
+              </Heading>
+              <Subheading variant="muted" className="max-w-2xl text-lg">
                 Join our community of creators and innovators. Start building, sharing, and monetizing your
                 AI assets, Apps and Workflows today.
-              </p>
+              </Subheading>
               <Link href="https://discord.gg/kPkYbzMvN3" target="_blank">
-                <MagneticButton>
-                  <Button className="bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-lg transform transition duration-200 hover:scale-105 hover:shadow-xl text-white">
-                   Get Started Now
-                   </Button>
-                </MagneticButton>
-                </Link>
+                <Button variant="outline" size="lg" className="h-11 px-8">
+                  Get Started Now
+                </Button>
+              </Link>
             </CardContent>
           </Card>
         </div>

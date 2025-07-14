@@ -144,8 +144,8 @@ const BlogChild = () => {
                                 }
                               )}
                             </h1>
-                            <Badge className=" bg-indigo-300 rounded-lg">
-                              {blog.tags}{" "}
+                            <Badge variant="category" className="rounded-lg">
+                              {blog.tags}
                             </Badge>
 
                             {blog.isFeatured == true ? (

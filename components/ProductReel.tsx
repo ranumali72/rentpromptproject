@@ -9,6 +9,8 @@ import axios from "axios";
 
 import { z } from 'zod';
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PageHeader, SectionDivider } from "./ui/typography";
+import { Button } from "./ui/button";
 
 interface ProductReelProps {
   title: string
@@ -68,6 +70,7 @@ const ProductReel = (props: ProductReelProps) => {
   }, [query, filters]);
 
   const products = data ? data?.items : [];
+  // console.log("products+++", products, "isLoading:", isLoading, "data:", data);
 
   let map: (Product | null)[] = [];
 // console.log("map=map",map);
@@ -92,21 +95,20 @@ const ProductReel = (props: ProductReelProps) => {
     <section className="md:py-14 py-10">
       <div className="flex mb-4 justify-between items-center">
         <div className="max-w-2xl lg:max-w-4xl lg:px-0">
-          {title ? (
-            <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h3>
-          ) : null}
-          {subtitle ? (
-            <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
-          ) : null}
+          <PageHeader
+            title={title}
+            subtitle={subtitle}
+            titleLevel={3}
+            titleVariant="default"
+            className="space-y-1"
+          />
         </div>
 
         {href ? (
-          <Link prefetch={true}
-          href="/marketplace?displayProducts=true"
-            className="bg-primary/20 hover:bg-primary/40 text-foreground font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1 min-w-fit text-sm md:text-md"
-          >
-            View All
-            <span className="mb-[2px]">&rarr;</span>
+          <Link prefetch={true} href="/marketplace?displayProducts=true">
+            <Button variant="outline" size="sm" className="h-9 px-3">
+              View All →
+            </Button>
           </Link>
         ) : null}
       </div>
@@ -128,7 +130,8 @@ const ProductReel = (props: ProductReelProps) => {
 
 
 
-<div className="relative border-t border-muted-foreground">
+      <SectionDivider variant="default" spacing="compact" />
+      <div className="relative">
         <div className="mt-2 flex items-center w-full">
           {/* Scrollable Area */}
           <div

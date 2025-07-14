@@ -65,8 +65,8 @@ const Blog = ({ blogs, user }) => {
                             }
                           )}{" "}
                         </h1>
-                        <Badge className="bg-indigo-300 rounded-lg ">
-                          <span className="first-letter:uppercase">{blog.tags}{" "}</span>
+                        <Badge variant="category" className="rounded-lg">
+                          <span className="first-letter:uppercase">{blog.tags}</span>
                         </Badge>
                         {blog.isFeatured === true && (
                           <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
