@@ -7,14 +7,14 @@ const DashFooter = () => {
     <footer className="border-t-2 border-t-dash-foreground">
       <div className="container flex gap-2 flex-col items-center justify-between px-4 md:px-8 py-2 mx-auto space-y-4 sm:space-y-0 md:flex-row">
           <div className="pl-0 md:pt-1 items-center lg:items-start lg:justify-start justify-center">
-            <Link prefetch={true}
+            <Link
               href="/"
               className="flex lg:items-start items-center lg:justify-start justify-center lg:ml-0"
             >
               <Icons.fulllogo className="h-10 w-auto fill-primary" />
             </Link>
           </div>
-          <p className=" text-xs max-md:hidden flex">
+          <p className=" text-xs md:flex hidden  min-h-[1rem]">
               © 2025 CREX RentPrompts Pvt Ltd. All rights reserved.
             </p>
         <div className="flex mt-8 lg:mt-4 items-center lg:items-center lg:justify-start justify-center space-x-6 text-primary">
@@ -96,7 +96,7 @@ const DashFooter = () => {
               </Link>
 
             </div>
-            <p className=" text-xs md:hidden flex">
+            <p className="text-xs md:hidden flex min-h-[1rem] justify-center">
               © 2025 CREX RentPrompts Pvt Ltd. All rights reserved.
             </p>
       </div>

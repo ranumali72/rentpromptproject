@@ -3,7 +3,9 @@ import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/container";
 import Price from "@/components/Price";
-import Loader from "@/components/Loader";
+const Loader = dynamic(() => import("@/components/Loader"), {
+  ssr: false,
+});
 import { Metadata, ResolvingMetadata } from "next";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
@@ -15,10 +17,27 @@ import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
-const RentForm = dynamic(() => import("../../../../components/rent/RentForm"));
-const LikeButton = dynamic(() => import("@/components/RappLikeButton"));
-const GetPrompt = dynamic(() => import("@/components/ui/GetPrompt"));
-const AnimatedModalDemo = dynamic(() => import("@/components/AnimatedModalDemo"));
+import { getRelativeTime } from "@/lib/getRelativeTime";
+const RentForm = dynamic(() => import("../../../../components/rent/RentForm"), {
+  ssr: false,
+  loading: () => <div>Loading Form...</div>,
+});
+
+const LikeButton = dynamic(() => import("@/components/RappLikeButton"), {
+  ssr: false,
+  loading: () => <div>Loading Like Button...</div>,
+});
+
+const GetPrompt = dynamic(() => import("@/components/ui/GetPrompt"), {
+  ssr: false,
+  loading: () => <div>Loading Prompt...</div>,
+});
+
+const AnimatedModalDemo = dynamic(() => import("@/components/AnimatedModalDemo"), {
+  ssr: false,
+  loading: () => <div>Loading Modal...</div>,
+});
+
 
 // import { AppleCardsCarouselDemo } from "@/components/AppleCardCarousel";
 
@@ -35,11 +54,20 @@ const BREADCRUMBS = [
 export async function generateMetadata({
   params: { slug },
 }: PageProps): Promise<Metadata> {
-  const { data: rapp } = await axios.get(
-    `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
-  );
+  const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`, {
+  method: "GET",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  cache: "no-store",
+});
 
-  if (!rapp) return notFound();
+if (!res.ok) return notFound();
+
+const rapp = await res.json();
+
+if (!rapp) return notFound();
+
 
   const img = rapp.images[0]?.image?.url;
   const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/ai-apps/${rapp.slug}`;
@@ -80,10 +108,18 @@ export async function generateMetadata({
 const Page = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
-  const { data: rapp } = await axios.get(
-    `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
-  );
-  if (!rapp) return notFound();
+  const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`, {
+  method: "GET",
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+if (!res.ok) return notFound();
+
+const rapp = await res.json(); // assuming response is the object directly
+if (!rapp) return notFound();
+
 
   const validUrls = rapp.images
     .map(({ image }: any) => (typeof image === "string" ? image : image.url))
@@ -96,30 +132,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
   );
   const Profile = (rapp.creatorProfile as any)?.url;
 
-  const getRelativeTime = (dateString: string): string => {
-    const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
-    const now = new Date().getTime(); // Convert to timestamp (number)
-    const diffInMs = now - createdAt; // Now both are numbers
-
-    const diffInSec = Math.floor(diffInMs / 1000);
-    const diffInMin = Math.floor(diffInSec / 60);
-    const diffInHours = Math.floor(diffInMin / 60);
-    const diffInDays = Math.floor(diffInHours / 24);
-    const diffInMonths = Math.floor(diffInDays / 30);
-    const diffInYears = Math.floor(diffInMonths / 12);
-
-    if (diffInYears > 0)
-      return ` ${diffInYears} Year${diffInYears > 1 ? "s" : ""} ago`;
-    if (diffInMonths > 0)
-      return ` ${diffInMonths} Month${diffInMonths > 1 ? "s" : ""} ago`;
-    if (diffInDays > 0)
-      return ` ${diffInDays} Day${diffInDays > 1 ? "s" : ""} ago`;
-    if (diffInHours > 0)
-      return ` ${diffInHours} Hour${diffInHours > 1 ? "s" : ""} ago`;
-    if (diffInMin > 0)
-      return ` ${diffInMin} Minute${diffInMin > 1 ? "s" : ""} ago`;
-    return "Created just now";
-  };
   return (
     <Container>
       <Loader />
@@ -133,7 +145,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               alt="App Icon"
               className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full"
             /> */}
-            <ImageGallery images={validUrls} />
+            <ImageGallery images={validUrls}/>
             <div>
               {rapp?.status === "approved" && (
                 <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2">
@@ -194,6 +206,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 alt="Coin"
                 width={23}
                 height={23}
+                loading="lazy"
               />
             )}
             &nbsp;
@@ -226,12 +239,13 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
           <div className="flex items-center mt-4 mb-4">
             <Image
-              width="500"
-              height="500"
+              width={40}
+              height={40}
               // src={rapp?.creator?.profileImage?.url}
               src={Profile ?? userIcon}
               alt="User Avatar"
               className="w-10 h-10 rounded-full mr-2 object-cover"
+              loading="lazy"
             />
             <Link
               href={`/users/${rapp.creatorName}`}

@@ -48,6 +48,7 @@ function EarningCard({ title, value, tooltipMessage }) {
                   width={36}
                   height={36}
                   alt="Coin"
+                  priority
                 />
               </div>
             </div>
