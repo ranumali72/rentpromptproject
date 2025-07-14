@@ -2,105 +2,135 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/container";
-import Price from "@/components/Price";
-const Loader = dynamic(() => import("@/components/Loader"), {
-  ssr: false,
-});
-import { Metadata, ResolvingMetadata } from "next";
+import { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Link from "next/link";
-import axios from "axios";
 import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import DescriptionToggle from "@/components/DescriptionToggle";
-import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { getRelativeTime } from "@/lib/getRelativeTime";
+import { Suspense } from "react";
+
+// Lazy load non-critical components with better loading states
 const RentForm = dynamic(() => import("../../../../components/rent/RentForm"), {
   ssr: false,
-  loading: () => <div>Loading Form...</div>,
+  loading: () => (
+    <div className="animate-pulse bg-gray-700 h-64 rounded-lg flex items-center justify-center">
+      <div className="text-white">Loading Form...</div>
+    </div>
+  ),
 });
 
 const LikeButton = dynamic(() => import("@/components/RappLikeButton"), {
   ssr: false,
-  loading: () => <div>Loading Like Button...</div>,
+  loading: () => (
+    <div className="animate-pulse bg-gray-600 h-8 w-16 rounded"></div>
+  ),
 });
 
 const GetPrompt = dynamic(() => import("@/components/ui/GetPrompt"), {
   ssr: false,
-  loading: () => <div>Loading Prompt...</div>,
+  loading: () => (
+    <div className="animate-pulse bg-indigo-600 h-8 w-24 rounded"></div>
+  ),
 });
 
 const AnimatedModalDemo = dynamic(() => import("@/components/AnimatedModalDemo"), {
   ssr: false,
-  loading: () => <div>Loading Modal...</div>,
+  loading: () => (
+    <div className="animate-pulse bg-gray-600 h-10 w-32 rounded"></div>
+  ),
 });
 
-
-// import { AppleCardsCarouselDemo } from "@/components/AppleCardCarousel";
+// Remove unused Loader component that was causing render blocking
+// const Loader = dynamic(() => import("@/components/Loader"), {
+//   ssr: false,
+// });
 
 interface PageProps {
   params: {
     slug: string;
   };
 }
+
 const BREADCRUMBS = [
   { id: 1, name: "Home", href: "/" },
   { id: 2, name: "AI Apps", href: "/ai-apps" },
 ];
 
+// Optimized fetch function with better error handling and caching
+async function fetchRappData(slug: string) {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      // Use revalidate instead of no-store for better performance
+      next: { revalidate: 300 }, // 5 minutes cache
+    });
+
+    if (!res.ok) return null;
+
+    const rapp = await res.json();
+    return rapp || null;
+  } catch (error) {
+    console.error("Error fetching rapp data:", error);
+    return null;
+  }
+}
+
 export async function generateMetadata({
   params: { slug },
 }: PageProps): Promise<Metadata> {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`, {
-  method: "GET",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  cache: "no-store",
-});
+  const rapp = await fetchRappData(slug);
 
-if (!res.ok) return notFound();
+  if (!rapp) {
+    return {
+      title: "App Not Found",
+      description: "The requested app could not be found.",
+    };
+  }
 
-const rapp = await res.json();
-
-if (!rapp) return notFound();
-
-
-  const img = rapp.images[0]?.image?.url;
+  const img = rapp.images?.[0]?.image?.url;
   const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/ai-apps/${rapp.slug}`;
-  const rappsimg = img
-    ? img
-    : "https ://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
+  const rappsimg = img || "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
 
-  const metadata: Metadata =
-    process.env.SERVER_ENV === "prod"
-      ? {
-          title: rapp.name,
-          description: rapp?.description,
-          alternates: {
-            canonical: `/ai-apps/${rapp.slug}`,
-          },
-          openGraph: {
-            title: rapp.name,
-            description: rapp?.description,
-            url: rentUrl,
-            siteName: "Rentprompt.com",
-            images: [rappsimg],
-          },
-          twitter: {
-            card: "summary_large_image",
-            title: rapp.name,
-            description: rapp?.description,
-            images: [rappsimg],
-          },
-          verification: {
-            google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-          },
-        }
-      : null;
+  const metadata: Metadata = {
+    title: rapp.name || "AI App",
+    description: rapp?.description || "Discover AI-powered applications",
+    alternates: {
+      canonical: `/ai-apps/${rapp.slug}`,
+    },
+    openGraph: {
+      title: rapp.name || "AI App",
+      description: rapp?.description || "Discover AI-powered applications",
+      url: rentUrl,
+      siteName: "Rentprompt.com",
+      images: [
+        {
+          url: rappsimg,
+          width: 1200,
+          height: 630,
+          alt: rapp.name || "AI App",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: rapp.name || "AI App",
+      description: rapp?.description || "Discover AI-powered applications",
+      images: [rappsimg],
+    },
+    ...(process.env.SERVER_ENV === "prod" && {
+      verification: {
+        google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+      },
+    }),
+  };
 
   return metadata;
 }
@@ -108,99 +138,92 @@ if (!rapp) return notFound();
 const Page = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
-  const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`, {
-  method: "GET",
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
+  
+  const rapp = await fetchRappData(slug);
 
-if (!res.ok) return notFound();
+  if (!rapp) return notFound();
 
-const rapp = await res.json(); // assuming response is the object directly
-if (!rapp) return notFound();
-
-
+  // Optimize image processing
   const validUrls = rapp.images
-    .map(({ image }: any) => (typeof image === "string" ? image : image.url))
+    ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
+    .filter(Boolean) as string[] || [];
 
-    .filter(Boolean) as string[];
-
-  const likes = (rapp.likes as string[]).length;
-  const isInitiallyLiked = rapp.likes.some(
+  const likes = Array.isArray(rapp.likes) ? rapp.likes.length : 0;
+  const isInitiallyLiked = Array.isArray(rapp.likes) && rapp.likes.some(
     (like: any) => like.user?.id === user?.id
   );
   const Profile = (rapp.creatorProfile as any)?.url;
 
+  // Precompute values to avoid runtime calculations
+  const totalCost = (rapp.totalCost || 0) + (rapp.price || 0);
+  const isFree = totalCost === 0;
+  const isApproved = rapp?.status === "approved";
+  const showGetPrompt = rapp.getprompt && user?.id !== rapp.creatorId;
+  const creatorName = rapp.creatorName || "Anonymous";
+
   return (
     <Container>
-      <Loader />
-      <div className="flex flex-col md:flex-row justify-around md:gap-5 lg:gap-10 text-white py-6 px-4  md:mx-8 md:mt-16">
+      <div className="flex flex-col md:flex-row justify-around md:gap-5 lg:gap-10 text-white py-6 px-4 md:mx-8 md:mt-16">
         <div className="w-full md:w-1/2 bg-indigo-800 h-fit md:border-2 border-indigo-600 text-white md:px-6 md:py-4 pt-4 md:mx-0 rounded-lg shadow-lg">
           <div className="flex flex-col mb-4 w-full">
-            {/* <Image
-              width="500"
-              height="500"
-              src={validUrls[0] ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"}
-              alt="App Icon"
-              className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full"
-            /> */}
-            <ImageGallery images={validUrls}/>
+            <Suspense fallback={
+              <div className="animate-pulse bg-gray-700 h-60 lg:h-96 rounded mb-3"></div>
+            }>
+              <ImageGallery images={validUrls} />
+            </Suspense>
+            
             <div>
-              {rapp?.status === "approved" && (
+              {isApproved && (
                 <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2">
                   <h1 className="text-3xl font-bold capitalize">{rapp.name}</h1>
-                  <LikeButton
-                    productId={rapp.id}
-                    userId={user?.id ?? null}
-                    initialLikes={likes}
-                    isInitiallyLiked={isInitiallyLiked}
-                  />
+                  <Suspense fallback={<div className="animate-pulse bg-gray-600 h-8 w-16 rounded"></div>}>
+                    <LikeButton
+                      productId={rapp.id}
+                      userId={user?.id ?? null}
+                      initialLikes={likes}
+                      isInitiallyLiked={isInitiallyLiked}
+                    />
+                  </Suspense>
                 </div>
               )}
 
               <div className="text-zinc-400 mb-4 flex items-start">
                 <DescriptionToggle description={rapp.description} />
               </div>
-              {rapp?.status === "approved" && (
+              
+              {isApproved && (
                 <div className="flex gap-3">
                   <div>
-                    {/* Add Star Rating here */}
-                    <StarRating rappId={rapp.id} user={user} />
+                    <Suspense fallback={<div className="animate-pulse bg-gray-600 h-6 w-24 rounded"></div>}>
+                      <StarRating rappId={rapp.id} user={user} />
+                    </Suspense>
                   </div>
                 </div>
               )}
-              <div className="mt-4">
-                <div>
-                  {rapp.affiliated_with && (
-                    <div>
-                      Affiliated With :{" "}
-                      <a
-                        href={rapp.affiliated_with}
-                        className="text-green-500 underline"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {rapp.affiliated_with.substring(0, 30) + "..."}
-                      </a>
-                    </div>
-                  )}
+              
+              {rapp.affiliated_with && (
+                <div className="mt-4">
+                  <div>
+                    Affiliated With:{" "}
+                    <a
+                      href={rapp.affiliated_with}
+                      className="text-green-500 underline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {rapp.affiliated_with.substring(0, 30)}...
+                    </a>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
-          <div
-            className={`flex items-center mb-4 ${rapp.totalCost + rapp.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px]`}
-          >
+          
+          <div className={`flex items-center mb-4 ${isFree ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px]`}>
             <p className="text-xl font-bold">
-              {" "}
-              {rapp.totalCost + rapp.price === 0
-                ? "FREE"
-                : rapp.totalCost + rapp.price}
+              {isFree ? "FREE" : totalCost}
             </p>
-            {rapp.totalCost + rapp.price === 0 ? (
-              ""
-            ) : (
+            {!isFree && (
               <Image
                 src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                 alt="Coin"
@@ -212,19 +235,18 @@ if (!rapp) return notFound();
             &nbsp;
           </div>
 
-          {rapp.getprompt && user?.id !== rapp.creatorId && (
-            <div
-              className="flex items-center mb-4 bg-indigo-900 border border-violet-400
-             hover:bg-indigo-700 text-white max-w-fit rounded p-1 px-1 text-lg font-bold "
-            >
-              <GetPrompt user={user} rapp={rapp} id={rapp.id} />
+          {showGetPrompt && (
+            <div className="flex items-center mb-4 bg-indigo-900 border border-violet-400 hover:bg-indigo-700 text-white max-w-fit rounded p-1 px-1 text-lg font-bold">
+              <Suspense fallback={<div className="animate-pulse bg-indigo-600 h-8 w-24 rounded"></div>}>
+                <GetPrompt user={user} rapp={rapp} id={rapp.id} />
+              </Suspense>
               &nbsp;
             </div>
           )}
 
           <div className="flex justify-between">
             <div className="flex flex-row gap-2">
-              <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase ">
+              <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase">
                 {rapp.modelType}
               </h2>
               <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase">
@@ -232,7 +254,6 @@ if (!rapp) return notFound();
               </h2>
             </div>
             <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">
-              {" "}
               {getRelativeTime(rapp.createdAt)}
             </div>
           </div>
@@ -241,39 +262,45 @@ if (!rapp) return notFound();
             <Image
               width={40}
               height={40}
-              // src={rapp?.creator?.profileImage?.url}
-              src={Profile ?? userIcon}
+              src={Profile || userIcon}
               alt="User Avatar"
               className="w-10 h-10 rounded-full mr-2 object-cover"
               loading="lazy"
             />
             <Link
-              href={`/users/${rapp.creatorName}`}
-              // target="_blank"
+              href={`/users/${creatorName}`}
               className="bg-white text-indigo-600 px-2 py-1 rounded first-letter:uppercase"
             >
-              @{" "}
-              {capitalizeFirstLetter(
-                rapp.creatorName == undefined ? "Anonymous" : rapp.creatorName
-              )}
+              @ {capitalizeFirstLetter(creatorName)}
             </Link>
           </div>
-          {rapp?.status === "approved" && (
-            <div className="-mt-14 md:block hidden ">
-              <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
+          
+          {isApproved && (
+            <div className="-mt-14 md:block hidden">
+              <Suspense fallback={<div className="animate-pulse bg-gray-600 h-10 w-32 rounded"></div>}>
+                <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
+              </Suspense>
             </div>
           )}
         </div>
+        
         <div className="w-full md:w-1/2 mx-auto">
-          <div className="bg-dash-foreground border-4 border-muted-foreground text-white pt-4 rounded-lg shadow-lg w-full ">
-            <RentForm rapp={rapp} user={user} />
-            <div className="flex justify-center items-center"></div>
+          <div className="bg-dash-foreground border-4 border-muted-foreground text-white pt-4 rounded-lg shadow-lg w-full">
+            <Suspense fallback={
+              <div className="animate-pulse bg-gray-700 h-64 rounded-lg flex items-center justify-center">
+                <div className="text-white">Loading Form...</div>
+              </div>
+            }>
+              <RentForm rapp={rapp} user={user} />
+            </Suspense>
           </div>
+          
           <p className="-mb-5 mt-3 text-center">
             Need help?{" "}
             <Link
               href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
               target="_blank"
+              rel="noopener noreferrer"
               className="ml-1 underline text-green-400"
             >
               Contact Support Team
@@ -281,11 +308,11 @@ if (!rapp) return notFound();
           </p>
         </div>
       </div>
-      {/* <div className="-mt-20">
-        <AppleCardsCarouselDemo user={user} rappId={rapp.id} />
-      </div> */}
-      <div className=" md:hidden sm:block p-1">
-        <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
+      
+      <div className="md:hidden sm:block p-1">
+        <Suspense fallback={<div className="animate-pulse bg-gray-600 h-10 w-32 rounded"></div>}>
+          <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
+        </Suspense>
       </div>
     </Container>
   );
