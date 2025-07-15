@@ -8,7 +8,8 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp, User } from "@/server/payload-types";
 import { Loader2 } from "lucide-react";
 
-const RentListing = dynamic(() => import("./ui/rentListing"), { ssr: false });
+// const RentListing = dynamic(() => import("./ui/rentListing"), { ssr: false }); // Commented out old component
+import GlobalCard from "@/app/card"; // New global card component
 
 interface RentReelProps {
     href?: string;
@@ -155,20 +156,47 @@ const RentReel: React.FC<RentReelProps> = ({
 
     return (
         <>
-            {rentProducts.map((rentProduct, i) => (
-                <React.Suspense
-                    key={`product-placeholder-${i}`}
-                    fallback={<div className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2" />}
-                >
-                    <RentListing
-                        key={`product-${i}`}
-                        rentproduct={rentProduct}
-                        index={i}
-                        className={className}
-                        user={user}
-                    />
-                </React.Suspense>
-            ))}
+            {rentProducts.map((rentProduct, i) => {
+                if (!rentProduct) {
+                    return (
+                        <div
+                            key={`product-placeholder-${i}`}
+                            className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2"
+                        />
+                    )
+                }
+
+                // Process rentProduct images
+                const validUrls = rentProduct?.images
+                    ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
+                    .filter(Boolean) as string[]
+
+                return (
+                    <React.Suspense
+                        key={`product-placeholder-${i}`}
+                        fallback={<div className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2" />}
+                    >
+                        <GlobalCard
+                            key={`product-${i}`}
+                            id={rentProduct.id}
+                            name={rentProduct.name}
+                            description={rentProduct.description}
+                            totalCost={rentProduct.totalCost}
+                            price={rentProduct.price}
+                            images={validUrls}
+                            modelType={rentProduct.modelType}
+                            modelName={typeof rentProduct.model === 'object' ? rentProduct.model?.name : rentProduct.model || ""}
+                            isFeatured={rentProduct.isFeatured}
+                            likes={rentProduct.likes?.length || 0}
+                            likes_user_id={rentProduct.likes?.map((like: any) => like.user) || []}
+                            rating={rentProduct.rating}
+                            href={`/ai-apps/${rentProduct.slug}`}
+                            user={user}
+                            className={className}
+                        />
+                    </React.Suspense>
+                )
+            })}
             
             {paginate && hasMore && isLoading && (
                <div className="col-span-full"> 
