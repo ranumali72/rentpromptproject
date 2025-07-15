@@ -4,7 +4,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
 import { Providers } from "@/components/Providers";
-const cabin = Cabin({ subsets: ["latin"] });
+const cabin = Cabin({ subsets: ["latin"], display: "swap" });
 import { Toaster } from "sonner";
 // import SecondaryNav from "@/components/SecondaryNav";
 import Script from "next/script";
@@ -64,9 +64,6 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className="no-scrollbar">
-      <head>
-        <link rel="modulepreload" href="/dashboard" />
-      </head>
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=G-S8TFD37YL7`}
         strategy="afterInteractive"
