@@ -75,10 +75,9 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
     return () => clearTimeout(timer);
   }, [index]);
 
-    useEffect(() => {
+  useEffect(() => {
     router.prefetch(href); // Background prefetch
   }, [href, router]);
-
 
   const handleClick = () => {
     setLoading(true);
@@ -241,12 +240,16 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
               <p className="font-bold">{likes}</p>
             </div> */}
             <div className="">
-              <p className="px-2 py-[2px] flex items-center text-sm rounded bg-indigo-400 text-white font-semibold uppercase">
+              <p
+                className="px-2 py-[2px] flex items-center text-sm rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 
+focus-visible:ring-ring  font-semibold uppercase"
+              >
                 {rapp.modelType}
               </p>
             </div>
             <div className="flex gap-1 ">
-              <p className="px-2 flex items-center text-xs rounded bg-white text-indigo-600 font-bold border uppercase">
+              <p className="px-2 flex items-center text-xs font-bold rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 
+focus-visible:ring-ring uppercase">
                 {rapp.modelName}
               </p>
 
@@ -265,8 +268,8 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                     <Image
                       src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="Coin"
-                       width={20}
-                        height={20}
+                      width={20}
+                      height={20}
                     />
                   )}
                 </p>
@@ -276,12 +279,12 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
           <div className="flex flex-col-2 items-start gap-4 md:gap-6 justify-between mt-1 w-full">
             <div className="w-[78%]">
-              <h3 className="font-medium truncate text-lg md:text-md capitalize">
+              <h3 className="font-medium truncate text-lg md:text-md capitalize text-card-foreground">
                 {rapp.name}
               </h3>
             </div>
           </div>
-          <h3 className="mt-1 font-medium break-words line-clamp-2 text-md md:text-sm first-letter:uppercase">
+          <h3 className="mt-1 font-medium break-words line-clamp-2 text-md md:text-sm first-letter:uppercase text-muted-foreground">
             {rapp.description}
           </h3>
         </Link>
@@ -372,7 +375,10 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
                 <div className="flex flex-col gap-2"></div>
                 <DrawerTitle className="mb-3 hover:text-indigo-400">
-                  <Link prefetch={true} href={`/users/${rapp?.creator?.user_name}`}>
+                  <Link
+                    prefetch={true}
+                    href={`/users/${rapp?.creator?.user_name}`}
+                  >
                     @{" "}
                     {capitalizeFirstLetter(
                       rapp?.creator?.user_name || "Anonymous"
@@ -396,7 +402,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                       <Image
                         src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
-                         width={23}
+                        width={23}
                         height={23}
                       />
                     )}
@@ -424,7 +430,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   )}
                 </p>
 
-                 <div className="absolute bottom-2 w-full">
+                <div className="absolute bottom-2 w-full">
                   <button
                     onClick={handleClick}
                     disabled={loading}

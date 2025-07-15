@@ -23,7 +23,7 @@ const Heading = React.forwardRef<HTMLHeadingElement, HeadingProps>(
     }
 
     const variantStyles = {
-      default: "text-foreground",
+      default: "text-secondary-foreground",
       gradient: "bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent",
       muted: "text-muted-foreground",
       accent: "text-primary"
@@ -69,7 +69,7 @@ const Subheading = React.forwardRef<HTMLParagraphElement, SubheadingProps>(
     }
 
     const variantStyles = {
-      default: "text-foreground",
+      default: "text-secondary",
       muted: "text-muted-foreground",
       accent: "text-primary"
     }

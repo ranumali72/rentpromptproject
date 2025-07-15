@@ -233,9 +233,10 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               </div>
             </div>
           </div>
+          
 
           <div className="mt-4">
-            <div className="flex gap-1 items-center justify-between">
+            <div className="flex gap-1 items-center justify-between mb-3">
               {/* {categoryLabel && (
                 <p className="px-2 text-sm py-[2px] rounded bg-pink-500 text-white font-semibold">
                   {categoryLabel || ""}
@@ -243,9 +244,9 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               )} */}
               <div className=" w-auto">
                 <p
-                  className={`rounded px-1 pl-[5px] ${product.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
+                  className={`rounded px-1 pl-[5px] ${product.price === 0 ? "rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 focus-visible:ring-ring pl-[7px] tracking-wider" : "bg-white/30"} flex items-center justify-center font-bold`}
                 >
-                  <span className="mb-[1px] text-sm pr-[2px]">
+                  <span className=" text-sm  px-1 py-1">
                     {product.price === 0 ? "FREE" : product.price}
                   </span>
                   {product.price === 0 ? (
@@ -261,7 +262,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </p>
               </div>
               <div>
-                <p className="rounded px-1 py-1 pl-[5px] bg-white/30 text-white flex items-center justify-center font-bold uppercase text-sm">
+                <p className="rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 focus-visible:ring-ring px-2 py-1 flex items-center justify-center font-bold uppercase text-sm">
                   {listingCategory}
                 </p>
               </div>
@@ -270,12 +271,12 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
           <div className="flex flex-col-2 items-start gap-4 md:gap-6 justify-between mt-1 w-full">
             <div className="w-[78%]">
-              <h3 className="font-medium truncate text-lg md:text-md capitalize">
+              <h3 className="font-medium truncate text-lg md:text-md capitalize text-card-foreground">
                 {product.name}
               </h3>
             </div>
           </div>
-          <h3 className="mt-1 font-medium truncate text-md md:text-sm first-letter:uppercase">
+          <h3 className="mt-1 font-medium truncate text-md md:text-sm first-letter:uppercase text-muted-foreground">
             {product.description}
           </h3>
           {/* <div className="hover:cursor-default">

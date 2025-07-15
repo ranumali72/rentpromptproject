@@ -19,14 +19,14 @@ const Footer = () => {
               </h1> */}
             </Link>
             <div className="flex lg:items-center lg:justify-start items-center justify-center">
-              <p className="max-w-xs mt-4 lg:mt-2 text-sm text-center lg:text-left text-primary">
+              <p className="max-w-xs mt-4 lg:mt-2 text-sm text-center lg:text-left text-muted-foreground">
                 One-Stop Marketplace for Generative AI
                 <br /> &rArr; Responsible | Affordable | Relevant | Easy
               </p>
             </div>
             <div className="flex mt-8 lg:mt-4 items-center lg:items-center lg:justify-start justify-center space-x-6 text-primary">
               <Link
-                className="hover:text-indigo-500"
+                className="text-muted-foreground hover:text-secondary-foreground"
                 href="https://www.facebook.com/share/TxVFGpBgLVKkNLgS/?mibextid=qi2Omg"
                 target="_blank"
                 rel="noreferrer"
@@ -46,7 +46,7 @@ const Footer = () => {
                 </svg>
               </Link>
               <Link
-                className="hover:text-indigo-500"
+                className="text-muted-foreground hover:text-secondary-foreground"
                 href="https://www.instagram.com/rentprompts/"
                 target="_blank"
                 rel="noreferrer"
@@ -66,7 +66,7 @@ const Footer = () => {
                 </svg>
               </Link>
               <Link
-                className="hover:text-indigo-500"
+                className="text-muted-foreground hover:text-secondary-foreground"
                 href="https://x.com/RentPrompts"
                 target="_blank"
                 rel="noreferrer"
@@ -82,7 +82,7 @@ const Footer = () => {
                 </svg>
               </Link>
               <Link
-                className="hover:text-indigo-500"
+                className="text-muted-foreground hover:text-secondary-foreground"
                 href="https://www.linkedin.com/company/crex-rentprompts" // Add the LinkedIn URL here
                 target="_blank"
                 rel="noreferrer"
@@ -103,44 +103,44 @@ const Footer = () => {
               </Link>
 
             </div>
-            <p className="mt-5 text-xs hidden lg:flex">
+            <p className="mt-5 text-xs hidden lg:flex text-muted-foreground">
                © {currentYear} CREX RentPrompts Pvt Ltd. All rights reserved.
             </p>
           </div>
           <div className="grid grid-cols-3 gap-8 lg:col-span-2 sm:grid-cols-3 lg:grid-cols-3">
             <div className="">
-              <p className="font-medium text-center">Explore</p>
+              <p className="font-medium text-center text-secondary-foreground">Explore</p>
               <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary items-center justify-center">
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/community"
                 >
                   {" "}
                   Community{" "}
                 </Link>
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/ai-apps"
                 >
                   {" "}
                   AI Apps{" "}
                 </Link>
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/academy"
                 >
                   {" "}
                   Academy{" "}
                 </Link>
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/blog"
                 >
                   {" "}
                   Blogs{" "}
                 </Link>
                 <Link
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="https://discord.gg/kPkYbzMvN3"
                   target="_blank"
                 >
@@ -148,14 +148,14 @@ const Footer = () => {
                   Events{" "}
                 </Link>
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/marketplace"
                 >
                   {" "}
                   Marketplace{" "}
                 </Link>
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/pricing"
                 >
                   {" "}
@@ -164,17 +164,17 @@ const Footer = () => {
               </nav>
             </div>
             <div>
-              <p className="font-medium text-center">Services</p>
+              <p className="font-medium text-center text-secondary-foreground">Services</p>
               <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary items-center justify-center">
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/generate"
                 >
                   {" "}
                   Generate{" "}
                 </Link>
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/dashboard"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -183,35 +183,35 @@ const Footer = () => {
                   Sell{" "}
                 </Link>
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/bounties"
                 >
                   {" "}
                   Bounties{" "}
                 </Link>
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/generate/text"
                 >
                   {" "}
                   Generate Text{" "}
                 </Link>
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/generate/image"
                 >
                   {" "}
                   Generate Images{" "}
                 </Link>
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/generate/audio"
                 >
                   {" "}
                   Generate Audio{" "}
                 </Link>
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/generate/video"
                 >
                   {" "}
@@ -220,24 +220,24 @@ const Footer = () => {
               </nav>
             </div>
             <div>
-              <p className="font-medium text-center">Legal</p>
+              <p className="font-medium text-center text-secondary-foreground">Legal</p>
               <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary items-center justify-center">
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/termsandconditions"
                 >
                   {" "}
                   Terms &amp; Conditions{" "}
                 </Link>
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="/privacypolicy"
                 >
                   {" "}
                   Privacy Policy{" "}
                 </Link>
                 <Link prefetch={true}
-                  className="hover:text-indigo-500 text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground text-center"
                   href="refundpolicy"
                 >
                   {" "}
