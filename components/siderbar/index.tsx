@@ -6,6 +6,7 @@ import { AnimatePresence, motion, type MotionProps } from "framer-motion";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { Icons } from "../Icons";
+import { useRouter } from "next/navigation";
 
 
 // Define types for components with motion props
@@ -179,6 +180,7 @@ export const SidebarLink = ({
   onLogoutClick?: () => void; // Event handler for logout link, optional
 }) => {
   const { open, setOpen, animate } = useSidebar();
+  const router = useRouter();
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
 
@@ -200,6 +202,7 @@ export const SidebarLink = ({
         className
       )}
       onClick={handleClick}
+      onMouseEnter={() => router.prefetch(`${link.href}`)}
       {...props}
     >
       {link.icon}
