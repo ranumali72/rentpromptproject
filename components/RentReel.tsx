@@ -135,15 +135,15 @@ const RentReel: React.FC<RentReelProps> = ({
     }, [isLoading, hasMore, paginate, query, sort, model, category, tags, rentReelFilterCriteria, itemsPerPage, page]);
 
     const classes = className;
-    const rentProducts = data?.items || [];
+    const rentProducts = data?.items ;
 
-    if (isLoading && page === 1) {
-        return (
-            <div className="flex justify-center items-center min-h-[200px] ">
-                <p>Loading...</p>
-            </div>
-        );
-    }
+if ((!data || !data.items?.length) && page === 1) {
+  return (
+    <div className="flex justify-center items-center min-h-[200px] ">
+      <p>Loading...</p>
+    </div>
+  );
+}
 
     if (!rentProducts.length && !isLoading) {
         return (
@@ -170,7 +170,7 @@ const RentReel: React.FC<RentReelProps> = ({
                 </React.Suspense>
             ))}
             
-            {paginate && hasMore && isLoading && (
+            {paginate && (
                <div className="col-span-full"> 
                <div className="flex justify-center items-center py-4">
                  <Loader2 className="h-8 w-8 spin-animation font-normal" />
