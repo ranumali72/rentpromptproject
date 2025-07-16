@@ -170,7 +170,7 @@ if ((!data || !data.items?.length) && page === 1) {
                 </React.Suspense>
             ))}
             
-            {paginate && (
+            {paginate && !noMoreData &&(
                <div className="col-span-full"> 
                <div className="flex justify-center items-center py-4">
                  <Loader2 className="h-8 w-8 spin-animation font-normal" />
