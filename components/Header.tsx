@@ -49,6 +49,19 @@ const Navbar = ({ user }: { user?: User }) => {
     };
   }, [menuOpen, searchOpen]);
 
+  useEffect(() => {
+  const handleResize = () => {
+    if (window.innerWidth >= 768) {
+      setMenuOpen(false);
+      setSearchOpen(false);
+    }
+  };
+
+  window.addEventListener("resize", handleResize);
+  return () => window.removeEventListener("resize", handleResize);
+}, []);
+
+
   return (
     <header className="fixed top-0 left-0 w-full z-50">
 <div
@@ -118,7 +131,9 @@ const Navbar = ({ user }: { user?: User }) => {
             </div>
 
             {/* Profile + Balance */}
-<div className="hidden md:flex items-center bg-secondary text-secondary-foreground border border-border rounded-lg px-3 py-1.5 h-[36px] space-x-2">
+<div className="hidden md:flex items-center bg-secondary text-secondary-foreground border border-border rounded-lg px-2 py-1 h-[36px] space-x-1 max-w-[220px] overflow-hidden">
+
+
   <div className="flex items-center">
     <AccountDropdown4 user={user} />
   </div>
@@ -194,7 +209,8 @@ const Navbar = ({ user }: { user?: User }) => {
       transition={{ duration: 0.1 }}
       className="fixed top-[60px] left-0 w-full bg-[hsl(var(--card))] text-card-foreground z-50 overflow-y-auto whitespace-nowrap no-scrollbar"
     >
-      <div className="flex justify-between items-center p-4 border-b border-border">
+      <div className="flex justify-between items-center p-4">
+
         <div className="hidden md:flex items-center h-[36px] px-3 bg-secondary text-secondary-foreground border border-border rounded-lg space-x-2">
           <div className="flex items-center justify-center h-full w-[32px]">
             <AccountDropdown4 user={user} />
