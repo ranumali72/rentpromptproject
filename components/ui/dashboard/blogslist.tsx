@@ -1,113 +1,146 @@
+
 "use client";
-import { getPayloadClient } from "@/server/get-payload";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BellRing, Pencil, PlusCircle, Trash } from "lucide-react";
+import { BellRing, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
-import ActionBtn from "./actionbtn";
-import CreateNew from "./createnew";
-import InfiniteScrollList from "./InfiniteScrollList";
-import { SpaceModal } from "@/components/SpaceModal";
 import { useRouter } from "next/navigation";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { getStatusColorClass } from "@/lib/utils";
+import Image from "next/image";
+import dynamic from "next/dynamic";
 
-const BlogList = ({
-  initialBlogs,
-  totalDocs,
-  userId,
-  title,
-  limit,
-}: {
-  initialBlogs?: any[];
+// Lazy load components
+const ActionBtn = dynamic(() => import("./actionbtn"), {
+  loading: () => <div className="w-16 h-8 bg-gray-600 animate-pulse rounded" />,
+  ssr: false,
+});
+
+const CreateNew = dynamic(() => import("./createnew"), {
+  loading: () => <div className="w-full h-32 bg-gray-600 animate-pulse rounded" />,
+  ssr: false,
+});
+
+const InfiniteScrollList = dynamic(() => import("./InfiniteScrollList"), {
+  loading: () => <div className="w-full h-64 bg-gray-600 animate-pulse rounded" />,
+  ssr: false,
+});
+
+const SpaceModal = dynamic(() => import("@/components/SpaceModal").then(mod => ({ default: mod.SpaceModal })), {
+  loading: () => <div className="w-full h-20 bg-gray-600 animate-pulse rounded" />,
+  ssr: false,
+});
+
+interface Blog {
+  id: string;
+  slug: string;
+  title?: string;
+  content?: string;
+  images?: { image?: { url: string } }[];
+  createdAt: string;
+  status?: string;
+  tags?: string;
+  time?: number;
+  adminReview?: string;
+}
+
+interface BlogListProps {
+  initialBlogs?: Blog[];
   totalDocs?: number;
   userId: string;
   title?: string;
   limit: number;
-}) => {
-  const [blogsData, setBlogsData] = React.useState(initialBlogs);
-  const [adminReview, setAdminReview] = useState(null); // Changed to null to hold the review message
+}
+
+// Memoized Blog Item component
+const BlogItem = React.memo<{
+  data: Blog;
+  onBellClick: (e: React.MouseEvent, review: string | undefined) => void;
+  onNavigate: (slug: string) => void;
+}>(({ data, onBellClick, onNavigate }) => {
   const router = useRouter();
 
-  const handleBellClick = (e, review) => {
-    e.stopPropagation();
-    if (review) {
-      setAdminReview(review); // Set selected review when clicked
+  const formattedDate = useMemo(() => {
+    return new Date(data.createdAt).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  }, [data.createdAt]);
+
+  const truncatedTitle = useMemo(() => {
+    if (!data.title) return "No title Available";
+    return data.title.length > 45 ? `${data.title.substring(0, 45)}...` : data.title;
+  }, [data.title]);
+
+  const truncatedContent = useMemo(() => {
+    if (!data.content) return "No Content Available";
+    return data.content.length > 250 ? `${data.content.substring(0, 250)}...` : data.content;
+  }, [data.content]);
+
+  const statusBadgeClass = useMemo(() => {
+    return getStatusColorClass(data.status, "status");
+  }, [data.status]);
+
+  const handleClick = useCallback((e: React.MouseEvent) => {
+    if (e.target instanceof HTMLElement && e.target.closest(".prevent-navigation")) {
+      return;
     }
-  };
+    onNavigate(data.slug);
+  }, [data.slug, onNavigate]);
 
-  const closeModal = () => {
-    setAdminReview(null); // Always set to null when modal closed
-  };
+  const handlePrefetch = useCallback(() => {
+    router.prefetch(`/blog/${data.slug}`);
+  }, [router, data.slug]);
 
-  const fetchBlogs = async (page: number) => {
-    const res = await fetch(`/api/blogs?userId=${userId}&page=${page}`);
-    const data = await res.json();
-    return { items: data.docs, total: data.totalDocs };
-  };
-
-  useEffect(() => {
-    fetchBlogs;
-  }, []);
-
-  const renderBlogs = (data: any) => (
+  return (
     <article
-      key={data.id}
-      className="md:flex items-center bg-[#111D45] rounded-lg shadow-lg overflow-hidden cursor-pointer "
-      onClick={(e) => {
-        const target = e.target as HTMLElement; // Cast to HTMLElement
-        if (!target.closest(".prevent-navigation")) {
-          router.push(`/blog/${data.slug}`);
-        }
-      }}
+      className="md:flex items-center bg-[#111D45] rounded-lg shadow-lg overflow-hidden md:min-h-56 md:mx-6 cursor-pointer box-border"
+      onClick={handleClick}
     >
       {/* Left Image Section */}
       <div className="md:w-1/4">
-        {" "}
-        {/* Reduced width for the image */}
-        <img
-          src={data.images?.[0]?.image?.url || "/placeholder-image.jpg"}
+        <Image
+          src={data.images?.[0]?.image?.url || "https://via.placeholder.com/350x400"}
           alt={data.title || "Unnamed Blog"}
-          className="object-cover w-full md:h-56 h-full md:p-0 p-1"
+          width={350}
+          height={400}
           loading="lazy"
+          placeholder="blur"
+          blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzUwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDM1MCA0MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzNTAiIGhlaWdodD0iNDAwIiBmaWxsPSIjZjlmYWZiIi8+Cjwvc3ZnPgo="
+          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 350px"
+          className="object-cover w-full md:h-56 h-full"
         />
       </div>
 
       {/* Right Content Section */}
       <div className="md:w-3/4 p-5 text-white">
         <div className="flex justify-between text-xs text-gray-400 mb-1">
-          <div>
-            {new Date(data.createdAt).toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            }) || "Unknown Date"}
-          </div>
+          <div>{formattedDate}</div>
           <div className="flex gap-2 items-center">
-            <div
-              className="relative group"
-              onClick={(e) => e.stopPropagation()}
-            >
+            <div className="relative group prevent-navigation">
               <button
                 className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none"
+                onClick={(e) => e.stopPropagation()}
               >
                 <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
               </button>
-              <div className="hidden group-focus-within:block bg-indigo-800 absolute right-0 mt-2 w-24 bg-dash rounded-lg shadow-lg">
-                <Link prefetch={true}
-                  href={`/dashboard/create/blog?Id=${data?.id}`}
+              <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-10">
+                <Link
+                  href={`/dashboard/create/blog?Id=${data.id}`}
+                  prefetch={true}
                   className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <Pencil className="text-gray-400 h-4 w-4 mr-2" />
                   Edit
                 </Link>
-                <div className="flex items-center space-x-2 text-white hover:bg-indigo-700 rounded-b-lg">
+                <div className="flex items-center text-white space-x-2 hover:bg-indigo-700 rounded-b-lg">
                   <ActionBtn
                     slug={data.id}
                     collectionName="blogs"
-                    className="flex gap-2 items-center .prevent-navigation w-full p-2"
+                    className="flex items-center space-x-2 p-2 gap-2 prevent-navigation w-full"
                     onClick={(e) => e.stopPropagation()}
                   />
                 </div>
@@ -115,38 +148,40 @@ const BlogList = ({
             </div>
             {data.adminReview && (
               <div
-                className="cursor-pointer hover:bg-indigo-800 rounded-full p-2"
-                onClick={(e) => handleBellClick(e, data.adminReview)}
+                className="cursor-pointer hover:bg-indigo-800 rounded-full p-2 prevent-navigation"
+                onClick={(e) => onBellClick(e, data.adminReview)}
               >
                 <BellRing size={18} />
               </div>
             )}
           </div>
         </div>
+        
         <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal capitalize">
-          <Link prefetch={true} href={`/blog/${data.slug}`}>
-            {data.title
-              ? `${data.title.substring(0, 45)}...`
-              : "No title Available"}
+          <Link 
+            onMouseEnter={handlePrefetch}
+            href={`/blog/${data.slug}`}
+          >
+            {truncatedTitle}
           </Link>
         </h2>
+        
         <p className="text-sm text-gray-300 mb-2 break-all whitespace-normal first-letter:uppercase">
-          {data.content
-            ? `${data.content.substring(0, 250)}...`
-            : "No Content Available"}
+          {truncatedContent}
         </p>
-        <div className="text-sm font-medium text-gray-400 mb-2 ">
-          {" "}
-          Reading time: {data.time} mins
+        
+        <div className="text-sm font-medium text-gray-400 mb-2">
+          Reading time: {data.time || "Unknown"} mins
         </div>
+        
         <div className="flex items-center justify-between gap-2 text-gray-400">
-          <div className="text-sm font-medium mt-2">
-            <Badge className=" bg-purple-500 hover:bg-purple-600 text-white rounded-lg cursor-default ">
+          <div className="text-sm font-medium">
+            <Badge className="bg-purple-500 hover:bg-purple-600 text-white rounded-lg cursor-default">
               {capitalizeFirstLetter(data.tags || "Unknown Tags")}
             </Badge>
           </div>
           <Badge
-            className={`${getStatusColorClass(data.status, 'status')} text-gray-200 px-3 py-1 rounded-md cursor-default`}
+            className={`${statusBadgeClass} text-gray-200 px-3 py-1 rounded-md cursor-default`}
           >
             {capitalizeFirstLetter(data.status || "Unknown Status")}
           </Badge>
@@ -154,35 +189,108 @@ const BlogList = ({
       </div>
     </article>
   );
+});
+
+BlogItem.displayName = "BlogItem";
+
+const BlogList: React.FC<BlogListProps> = ({
+  initialBlogs = [],
+  totalDocs = 0,
+  userId,
+  title,
+  limit,
+}) => {
+  const [blogsData, setBlogsData] = useState(initialBlogs);
+  const [adminReview, setAdminReview] = useState<string | null>(null);
+  const router = useRouter();
+
+  // Preload InfiniteScrollList if initialBlogs exist
+  useEffect(() => {
+    if (initialBlogs.length > 0) {
+      import("./InfiniteScrollList");
+    }
+  }, [initialBlogs.length]);
+
+  const handleBellClick = useCallback((e: React.MouseEvent, review: string | undefined) => {
+    e.stopPropagation();
+    if (review) {
+      setAdminReview(review);
+    }
+  }, []);
+
+  const closeModal = useCallback(() => {
+    setAdminReview(null);
+  }, []);
+
+  const handleNavigate = useCallback((slug: string) => {
+    router.push(`/blog/${slug}`);
+  }, [router]);
+
+  // Debounced fetchBlogs to prevent rapid API calls
+  const fetchBlogs = useCallback(async (page: number) => {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      
+      const res = await fetch(`/api/blogs?userId=${userId}&page=${page}`, {
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      clearTimeout(timeoutId);
+      
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+      
+      const data = await res.json();
+      return { items: Object.freeze(data.docs), total: data.totalDocs };
+    } catch (error) {
+      console.error('Error fetching blogs:', error);
+      return { items: [], total: 0 };
+    }
+  }, [userId]);
+
+  const renderBlogs = useCallback((data: Blog) => (
+    <BlogItem
+      key={data.id}
+      data={data}
+      onBellClick={handleBellClick}
+      onNavigate={handleNavigate}
+    />
+  ), [handleBellClick, handleNavigate]);
 
   return (
-    <div className="relative ">
-      <div className="relative overflow-x-hidden">
-        {blogsData.length === 0 ? (
-          <CreateNew
-            messg=" No blogs available. Create your first blog!"
-            link="create/blog"
-            moduleName="Blog"
-          />
-        ) : (
-          <InfiniteScrollList
-            fetchData={fetchBlogs}
-            renderItem={renderBlogs}
-            initialItems={blogsData}
-            totalItems={totalDocs}
-          />
-        )}
-      </div>
-      <SpaceModal
-        title="Admin Review "
-        description="This blog is not approved by admin..."
-        isOpen={Boolean(adminReview)}
-        onClose={closeModal}
-      >
-        {adminReview}
-      </SpaceModal>
+    <div className="relative overflow-x-hidden">
+      {blogsData.length === 0 ? (
+        <CreateNew
+          messg="No blogs available. Create your first blog!"
+          link="/create/blog"
+          moduleName="Blog"
+        />
+      ) : (
+        <InfiniteScrollList
+          fetchData={fetchBlogs}
+          renderItem={renderBlogs}
+          initialItems={blogsData}
+          totalItems={totalDocs}
+        />
+      )}
+      
+      {adminReview && (
+        <SpaceModal
+          title="Admin Review"
+          description="This blog is not approved by admin..."
+          isOpen={Boolean(adminReview)}
+          onClose={closeModal}
+        >
+          {adminReview}
+        </SpaceModal>
+      )}
     </div>
   );
 };
 
-export default BlogList;
+export default React.memo(BlogList);

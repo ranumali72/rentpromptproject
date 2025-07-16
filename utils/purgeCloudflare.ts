@@ -30,8 +30,6 @@ export const purgeCloudflareCache = async (paths: string[]) => {
 
     if (!res.ok || !data.success) {
       console.error('❌ Cloudflare purge error:', data.errors || data);
-    } else {
-      console.log('✅ Cloudflare cache purged Done', urls);
     }
 
     return data;

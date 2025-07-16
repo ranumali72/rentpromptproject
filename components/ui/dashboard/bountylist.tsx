@@ -9,25 +9,24 @@ import { getStatusColorClass } from "@/lib/utils";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 
-// Lazy load non-critical components
 const ActionBtn = dynamic(() => import("./actionbtn"), {
   loading: () => <div className="w-16 h-8 bg-gray-600 animate-pulse rounded" />,
-  ssr: false
+  ssr: false,
 });
 
 const CreateNew = dynamic(() => import("./createnew"), {
   loading: () => <div className="w-full h-32 bg-gray-600 animate-pulse rounded" />,
-  ssr: false
+  ssr: false,
 });
 
 const InfiniteScrollList = dynamic(() => import("./InfiniteScrollList"), {
   loading: () => <div className="w-full h-64 bg-gray-600 animate-pulse rounded" />,
-  ssr: false
+  ssr: false,
 });
 
 const SpaceModal = dynamic(() => import("@/components/SpaceModal").then(mod => ({ default: mod.SpaceModal })), {
   loading: () => null,
-  ssr: false
+  ssr: false,
 });
 
 interface BountyListProps {
@@ -38,15 +37,14 @@ interface BountyListProps {
   limit: number;
 }
 
-// Memoized bounty item component
 const BountyItem = React.memo<{
   data: any;
-  onBellClick: (e: React.MouseEvent, review: any) => void;
+  isRead: boolean;
+  onBellClick: (e: React.MouseEvent, review: any, id: string) => void;
   onNavigate: (slug: string) => void;
-}>(({ data, onBellClick, onNavigate }) => {
+}>(({ data, onBellClick, onNavigate, isRead }) => {
   const router = useRouter();
-  
-  // Memoize expensive computations
+
   const formattedDate = useMemo(() => {
     return new Date(data.createdAt).toLocaleDateString("en-US", {
       year: "numeric",
@@ -66,19 +64,29 @@ const BountyItem = React.memo<{
   }, [data.content]);
 
   const statusBadgeClass = useMemo(() => {
-    return getStatusColorClass(data.status, 'status');
+    return getStatusColorClass(data.status, "status");
   }, [data.status]);
 
-  const handleClick = useCallback((e: React.MouseEvent) => {
-    const target = e.target as HTMLElement;
-    if (!target.closest(".prevent-navigation")) {
-      onNavigate(data.slug);
-    }
-  }, [data.slug, onNavigate]);
+  const handleClick = useCallback(
+    (e: React.MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest(".prevent-navigation")) {
+        onNavigate(data.slug);
+      }
+    },
+    [data.slug, onNavigate]
+  );
 
   const handlePrefetch = useCallback(() => {
     router.prefetch(`/bounties/${data.slug}`);
   }, [router, data.slug]);
+
+  const isUnread = useMemo(() => {
+  if (!data.adminReview) return false;
+  const key = `bounty-review-${data.id}`;
+  const stored = localStorage.getItem(key);
+  return !isRead && stored !== data.adminReview;
+}, [data.adminReview, data.id, isRead]);
 
   return (
     <article
@@ -86,25 +94,27 @@ const BountyItem = React.memo<{
       onClick={handleClick}
     >
       <div className="p-4 text-white w-full">
-        {/* Date and Menu Section */}
         <div className="flex justify-between items-center text-xs text-gray-400 mb-3">
           <div>{formattedDate}</div>
           <div className="flex gap-1 items-center">
             {data.adminReview && (
               <div
-                className="cursor-pointer hover:bg-indigo-800 rounded-full p-2 prevent-navigation"
-                onClick={(e) => onBellClick(e, data.adminReview)}
+                className="cursor-pointer hover:bg-indigo-800 rounded-full p-2 prevent-navigation relative"
+                onClick={(e) => onBellClick(e, data.adminReview, data.id)}
               >
                 <BellRing size={18} />
+               {isUnread && (
+  <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-semibold w-4 h-4 rounded-full flex items-center justify-center shadow">
+    1
+  </span>
+)}
+
               </div>
             )}
-            {data.status !== 'completed' && (
+            {data.status !== "completed" && (
               <div className="relative group prevent-navigation">
                 <button className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none">
-                  <DotsHorizontalIcon
-                    className="h-5 w-5 text-gray-400"
-                    onClick={(e) => e.stopPropagation()}
-                  />
+                  <DotsHorizontalIcon className="h-5 w-5 text-gray-400" onClick={(e) => e.stopPropagation()} />
                 </button>
                 <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-10">
                   <Link
@@ -133,7 +143,6 @@ const BountyItem = React.memo<{
           </div>
         </div>
 
-        {/* Title Section */}
         <div className="flex items-center gap-1 text-2xl font-medium">
           <div>
             <Image
@@ -144,31 +153,22 @@ const BountyItem = React.memo<{
               height={24}
               loading="lazy"
               placeholder="blur"
-              blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTIiIGZpbGw9IiNmOWZhZmIiLz4KPC9zdmc+"
+              blurDataURL="data:image/svg+xml;base64,..."
             />
           </div>
           <p>{data.estimatedPrice}</p>
         </div>
-        
+
         <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal capitalize">
-          <Link 
-            onMouseEnter={handlePrefetch}
-            href={`/bounties/${data.slug}`}
-          >
+          <Link onMouseEnter={handlePrefetch} href={`/bounties/${data.slug}`}>
             {truncatedTitle}
           </Link>
         </h2>
 
-        {/* Content Section */}
-        <p className="text-sm text-gray-300 mb-3 break-all whitespace-normal">
-          {truncatedContent}
-        </p>
+        <p className="text-sm text-gray-300 mb-3 break-all whitespace-normal">{truncatedContent}</p>
 
-        {/* Price and Status Section */}
         <div className="flex items-center justify-between text-gray-400">
-          <Badge
-            className={`${statusBadgeClass} text-gray-200 px-3 py-1 rounded-md cursor-default`}
-          >
+          <Badge className={`${statusBadgeClass} text-gray-200 px-3 py-1 rounded-md cursor-default`}>
             {data.status ? data.status.charAt(0).toUpperCase() + data.status.slice(1) : "Unknown Status"}
           </Badge>
           <Badge className="bg-purple-500 hover:bg-purple-600 text-white px-3 py-1 rounded-md cursor-default">
@@ -191,13 +191,15 @@ const BountyList: React.FC<BountyListProps> = ({
 }) => {
   const [bountyData, setBountyData] = useState(initialBounty);
   const [adminReview, setAdminReview] = useState(null);
+  const [readMap, setReadMap] = useState<Record<string, boolean>>({});
   const router = useRouter();
 
-  // Memoize callbacks to prevent unnecessary re-renders
-  const handleBellClick = useCallback((e: React.MouseEvent, review: any) => {
+  const handleBellClick = useCallback((e: React.MouseEvent, review: any, id: string) => {
     e.stopPropagation();
     if (review) {
       setAdminReview(review);
+      localStorage.setItem(`bounty-review-${id}`, review);
+      setReadMap(prev => ({ ...prev, [id]: true }));
     }
   }, []);
 
@@ -209,47 +211,52 @@ const BountyList: React.FC<BountyListProps> = ({
     router.push(`/bounties/${slug}`);
   }, [router]);
 
-  // Optimized fetch function with better error handling
   const fetchBounties = useCallback(async (page: number) => {
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s timeout
-      
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+
       const res = await fetch(`/api/bounties?userId=${userId}&page=${page}`, {
         signal: controller.signal,
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
       });
-      
+
       clearTimeout(timeoutId);
-      
-      if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`);
-      }
-      
+
+      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+
       const data = await res.json();
       return { items: data.docs, total: data.totalDocs };
     } catch (error) {
-      console.error('Error fetching bounties:', error);
+      console.error("Error fetching bounties:", error);
       return { items: [], total: 0 };
     }
   }, [userId]);
 
-  // Memoized render function
   const renderBounties = useCallback((data: any) => (
     <BountyItem
       key={data.id}
       data={data}
+      isRead={readMap[data.id] || false}
       onBellClick={handleBellClick}
       onNavigate={handleNavigate}
     />
-  ), [handleBellClick, handleNavigate]);
+  ), [handleBellClick, handleNavigate, readMap]);
 
-  // Check if we should show empty state
-  const shouldShowEmpty = useMemo(() => {
-    return bountyData.length === 0;
-  }, [bountyData.length]);
+  const shouldShowEmpty = useMemo(() => bountyData.length === 0, [bountyData.length]);
+
+
+  useEffect(() => {
+  const loadInitial = async () => {
+    const result = await fetchBounties(1);
+    setBountyData(result.items || []);
+    setBountyData(result.total || 0);
+  };
+
+  loadInitial();
+}, []);
 
   return (
     <div className="relative overflow-x-hidden">
@@ -271,11 +278,16 @@ const BountyList: React.FC<BountyListProps> = ({
       {adminReview && (
         <SpaceModal
           title="Admin Review"
-          description="This bounty is not approved by admin..."
+          description=""
           isOpen={Boolean(adminReview)}
           onClose={closeModal}
         >
-          {adminReview}
+          <div className="space-y-4">
+            <p><strong className="text-red-500 font-bold">Reason:</strong> {adminReview.split("\n")[0] || "No reason provided"}</p>
+            {adminReview.includes("\nSuggestion:") && (
+              <p><strong className="text-green-500 font-bold">Suggestion:</strong> {adminReview.split("\nSuggestion:")[1] || "No suggestions available"}</p>
+            )}
+          </div>
         </SpaceModal>
       )}
     </div>

@@ -1,5 +1,6 @@
+
 "use client";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BellRing, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +27,7 @@ const InfiniteScrollList = dynamic(() => import("./InfiniteScrollList"), {
 });
 
 const SpaceModal = dynamic(() => import("@/components/SpaceModal").then(mod => ({ default: mod.SpaceModal })), {
-  loading: () => null,
+  loading: () => <div className="w-full h-20 bg-gray-600 animate-pulse rounded" />,
   ssr: false
 });
 
@@ -52,7 +53,6 @@ const AIAppItem = React.memo<{
 }>(({ data, onBellClick, onNavigate, onArrowClick }) => {
   const router = useRouter();
   
-  // Memoize expensive computations
   const formattedDate = useMemo(() => {
     return new Date(data.createdAt).toLocaleDateString("en-US", {
       year: "numeric",
@@ -80,10 +80,10 @@ const AIAppItem = React.memo<{
   }, [data.images]);
 
   const handleClick = useCallback((e: React.MouseEvent) => {
-    const target = e.target as HTMLElement;
-    if (!target.closest(".prevent-navigation")) {
-      onNavigate(data.slug);
+    if (e.target instanceof HTMLElement && e.target.closest(".prevent-navigation")) {
+      return;
     }
+    onNavigate(data.slug);
   }, [data.slug, onNavigate]);
 
   const handlePrefetch = useCallback(() => {
@@ -95,7 +95,6 @@ const AIAppItem = React.memo<{
       className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60 md:mx-6 cursor-pointer"
       onClick={handleClick}
     >
-      {/* Left Image Section */}
       <div className="md:w-1/4">
         <div className="">
           {imageUrls.length > 0 ? (
@@ -118,7 +117,6 @@ const AIAppItem = React.memo<{
         </div>
       </div>
       
-      {/* Right Content Section */}
       <div className="md:w-3/4 p-5 text-white">
         <div className="flex justify-between text-xs text-gray-400 mb-1">
           <div>{formattedDate}</div>
@@ -226,7 +224,12 @@ const AIAppList: React.FC<AIAppListProps> = ({
   const [adminReview, setAdminReview] = useState(null);
   const router = useRouter();
 
-  // Memoize callbacks to prevent unnecessary re-renders
+  useEffect(() => {
+    if (initialRapps.length > 0) {
+      import("./InfiniteScrollList");
+    }
+  }, [initialRapps.length]);
+
   const handleBellClick = useCallback((e: React.MouseEvent, review: any) => {
     e.stopPropagation();
     if (review) {
@@ -246,7 +249,6 @@ const AIAppList: React.FC<AIAppListProps> = ({
     e.stopPropagation();
   }, []);
 
-  // Optimized fetch function with better error handling
   const fetchRapps = useCallback(async (page: number) => {
     try {
       const controller = new AbortController();
@@ -266,14 +268,13 @@ const AIAppList: React.FC<AIAppListProps> = ({
       }
       
       const data = await res.json();
-      return { items: data.docs, total: data.totalDocs };
+      return { items: Object.freeze(data.docs), total: data.totalDocs };
     } catch (error) {
       console.error('Error fetching apps:', error);
       return { items: [], total: 0 };
     }
   }, [userId]);
 
-  // Memoized render function
   const renderRapp = useCallback((data: any) => (
     <AIAppItem
       key={data.id}
@@ -284,14 +285,9 @@ const AIAppList: React.FC<AIAppListProps> = ({
     />
   ), [handleBellClick, handleNavigate, handleArrowClick]);
 
-  // Check if we should show empty state
-  const shouldShowEmpty = useMemo(() => {
-    return rapps.length === 0;
-  }, [rapps.length]);
-
   return (
     <div className="relative overflow-x-hidden">
-      {shouldShowEmpty ? (
+      {rapps.length === 0 ? (
         <CreateNew
           messg="No Apps available. Create your first AI App!"
           link="https://rentprompts.ai/dashboard"

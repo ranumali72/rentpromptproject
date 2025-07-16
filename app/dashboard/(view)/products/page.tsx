@@ -1,7 +1,11 @@
-import ProductsList from "@/components/ui/dashboard/productslist";
+
+const ProductsList = dynamic(() => import("@/components/ui/dashboard/productslist"), {
+  ssr: false // If component doesn't need SSR
+});
 import TopHeader from "@/components/ui/topheader";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { getPayloadClient } from "@/server/get-payload";
+import dynamic from "next/dynamic";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import React from "react";

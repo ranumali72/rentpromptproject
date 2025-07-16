@@ -1,5 +1,4 @@
 const BountyList = dynamic(() => import("@/components/ui/dashboard/bountylist"), {
-  loading: () => <div>Loading...</div>,
   ssr: false // If component doesn't need SSR
 });
 
