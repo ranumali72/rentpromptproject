@@ -115,17 +115,15 @@ const ProductCard = memo(({
 
           <div className="flex gap-2 items-center">
             {/* Dropdown Actions */}
-            <div className="relative group prevent-navigation">
+            <div className="relative group">
               <button
-                className="p-2 text-white hover:bg-indigo-800 rounded-full"
+                className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none"
                 onClick={(e) => e.stopPropagation()}
-                aria-label="More options"
               >
                 <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
               </button>
-              <div className="hidden group-hover:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-20">
-                <Link
-                  prefetch
+              <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-20">
+                <Link prefetch
                   href={`/dashboard/create/product?Id=${product.id}`}
                   className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
                   onClick={(e) => e.stopPropagation()}
@@ -134,16 +132,18 @@ const ProductCard = memo(({
                   Edit
                 </Link>
 
-                <ActionBtn
-                  slug={product.id}
-                  collectionName="products"
-                  pageName="product"
-                  className="flex gap-2 items-center w-full p-2 hover:bg-indigo-700 rounded-b-lg"
-                  onClick={(e) => e.stopPropagation()}
-                />
+                <div className="flex items-center text-white space-x-2 hover:bg-indigo-700 rounded-b-lg">
+                  {/* <Trash className="text-gray-400 h-4" />  */}
+                  <ActionBtn
+                    slug={product.id}
+                    collectionName="products"
+                    pageName="product"
+                    className="flex gap-2 items-center .prevent-navigation w-full p-2"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                </div>
               </div>
             </div>
-
             {/* Admin Review Notification */}
             {product.adminReview && (
               <button
