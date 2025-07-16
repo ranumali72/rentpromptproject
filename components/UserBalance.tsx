@@ -46,36 +46,39 @@ const UserBalance = () => {
       {/* Hidden audio for sound */}
       <audio ref={audioRef} src="/sounds/coin.mp3" preload="auto" />
 
-      <ShinnyButton
-        className={cn(
-          "flex items-center text-sm font-semibold text-white pl-2 pr-0 py-1 rounded-xl transition-all duration-300 ease-in-out transform hover:scale-105"
-        )}
-      >
+ <ShinnyButton
+  className={cn(
+    "flex items-center h-[36px] px-2 py-0 text-sm font-medium text-white rounded-md transition-none"
+  )}
+>
+
+
         <div className="flex flex-row items-center px-1 gap-1">
           {/* Coin Image with animation */}
-          <div className="flex -rotate-45">
-            <div className={cn("motion-preset-stretch")}>
-              <Image
-                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                width={28}
-                height={28}
-                alt="Coin"
-              />
-            </div>
-          </div>
+          <div className="flex flex-row items-center gap-1">
+  <div>
+<Image
+  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+  width={24}   // was 28
+  height={24}
+  alt="Coin"
+/>
 
-          {/* Coin balance text with glow animation */}
-          <span
-            className={cn(
-              "text-sm md:text-xl font-bold flex items-center transition-transform duration-500 ease-in-out",
-              "bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent",
-              animate && "animate-glow"
-            )}
-          >
-            {formatBalance(coinBalance)}
-            <ChevronRight className="text-white px-0" />
-          </span>
-        </div>
+
+  </div>
+  <span
+    className={cn(
+      "text-sm font-semibold flex items-center bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent",
+      animate && "animate-glow"
+    )}
+  >
+    {formatBalance(coinBalance)}
+    <ChevronRight className="w-4 h-4 ml-1 text-white" />
+
+  </span>
+</div>
+</div>
+
       </ShinnyButton>
     </Link>
   );
