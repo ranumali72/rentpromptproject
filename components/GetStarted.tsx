@@ -47,7 +47,7 @@ const GetStarted = () => {
   return (
     <>
       <Link prefetch={true} href={!user ? "/sign-in" : "/ai-apps"}>
-        <Button variant="outline" size="lg" className="h-11 px-8">
+        <Button variant="outline" size="lg" className="h-11 px-8 focus-visible:ring-ring bg-secondary text-secondary-foreground hover:bg-secondary/80">
           Get Started
         </Button>
       </Link>

@@ -297,13 +297,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         {/* Content - PromptBase exact style */}
         <div className="p-4">
           {/* Title */}
-          <h3 className="font-semibold text-base mb-2 line-clamp-1 text-gray-900 dark:text-white">
+          <h3 className="font-semibold text-base mb-2 line-clamp-1 text-card-foreground">
             {name}
           </h3>
 
           {/* Model/Category info */}
           <div className="flex items-center justify-between mb-3">
-            <span className="text-sm text-gray-600 dark:text-gray-400">
+            <span className="text-sm px-2 capitalize py-1 rounded-md focus-visible:ring-ring bg-secondary text-muted-foreground hover:bg-secondary/80">
               {modelName || modelType || categoryLabel}
             </span>
           </div>
@@ -382,17 +382,17 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         {/* Content Section */}
         <div className="p-4">
           {/* Title */}
-          <h3 className="text-xl font-bold mb-2 text-gray-900 dark:text-white line-clamp-2">{name}</h3>
+          <h3 className="text-xl font-bold mb-2 text-secondary-foreground line-clamp-2">{name}</h3>
 
           {/* Model/Category info */}
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-sm font-medium bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-3 py-1 rounded-full">
+            <span className="text-sm px-2 capitalize py-1 rounded-md focus-visible:ring-ring bg-secondary text-muted-foreground hover:bg-secondary/80">
               {modelName || modelType || categoryLabel}
             </span>
           </div>
 
           {/* Description */}
-          <p className="text-gray-700 dark:text-gray-300 mb-3 text-sm leading-relaxed line-clamp-3">{description}</p>
+          <p className="text-muted-foreground dark:text-gray-300 mb-3 text-sm leading-relaxed line-clamp-3">{description}</p>
 
           {/* Creator Info */}
           {creator?.user_name && (

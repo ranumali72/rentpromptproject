@@ -102,7 +102,7 @@ const ProductReel = (props: ProductReelProps) => {
                   description={product.description}
                   price={product.price}
                   images={validUrls}
-                  category={product.category}
+                  // category={product.category}
                   listingCategory={product.listingCategory}
                   productCategory={product.productCategory}
                   isFeatured={product.isFeatured}
@@ -115,8 +115,6 @@ const ProductReel = (props: ProductReelProps) => {
               )
             })}
           </div>
-        </div>
-      </div> 
 
     </section>
   );

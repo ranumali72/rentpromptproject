@@ -75,7 +75,7 @@ const Hero = () => {
           <div className="mt-6 flex items-center gap-4">
             <GetStarted />
             <Link prefetch={true} href="/community">
-              <Button variant="outline" size="lg" className="h-11 px-8">
+              <Button variant="outline" size="lg" className="h-11 px-8 focus-visible:ring-ring bg-secondary text-secondary-foreground hover:bg-secondary/80">
                 Learn More →
               </Button>
             </Link>
