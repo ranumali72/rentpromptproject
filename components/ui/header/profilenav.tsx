@@ -60,15 +60,16 @@ const AccountDropdown4 = ({ user }) => {
   };
 
   return (
-    <section className="bg-gray-2 dark:bg-dark">
+    <>
       {!user && <NavLoginButtonWrapper />}
       <div className="flex justify-center items-center relative">
         {user && (
-          <button
-            ref={trigger}
-            onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="inline-flex  items-center justify-center gap-2 rounded-lg border border-stroke text-base font-medium text-dark"
-          >
+<button
+  ref={trigger}
+  onClick={() => setDropdownOpen(!dropdownOpen)}
+  className="p-0 m-0 bg-transparent border-none outline-none shadow-none"
+>
+
             {/* <span className="sr-only">Open user menu</span> */}
             <div className="pr-2">
               <Avatar className="cursor-hand shadow-md shadow-[#1e1b4b] ">
@@ -237,7 +238,7 @@ const AccountDropdown4 = ({ user }) => {
           </div>
         </div>
       </div>
-    </section>
+    </>
   );
 };
 

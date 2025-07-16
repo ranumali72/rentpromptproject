@@ -1,496 +1,274 @@
 "use client";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import { Globe, LayoutDashboard, Menu, Search, X } from "lucide-react";
+import {
+  ChevronDown,
+  Globe,
+  LayoutDashboard,
+  Menu,
+  Search,
+  X,
+} from "lucide-react";
 import SearchWrapper from "./SearchWrapper";
 import UserBalance from "./UserBalance";
-import { FaExternalLinkAlt } from "react-icons/fa";
 import { HiOutlineCpuChip } from "react-icons/hi2";
 
-const arr = [
-  { name: "bounties", path: "/bounties" },
-  { name: "bounty term & cond.", path: "/bountytandc" },
-  // { name: "events", path: "/events" },
-  { name: "terms and conditions", path: "/termsandconditions" },
-  { name: "purchases", path: "/purchases" },
-  { name: "community", path: "/community" },
-  { name: "promptthons", path: "/community" },
-  { name: "marketplace", path: "/marketplace" },
-  { name: "generate", path: "/generate" },
-  { name: "3d", path: "/marketplace" },
-  { name: "threed", path: "/marketplace" },
-  { name: "code", path: "/marketplace" },
-  { name: "llms", path: "/marketplace" },
-  { name: "text", path: "/marketplace" },
-  { name: "images", path: "/marketplace" },
-  { name: "music", path: "/marketplace" },
-  { name: "videos", path: "/marketplace" },
-  { name: "profile", path: "/profile" },
-  { name: "dashboard", path: "/dashboard" },
-  { name: "ai-apps", path: "/ai-apps" },
-  { name: "rentspace", path: "/ai-apps" },
-  { name: "spaces", path: "/generate" },
-  { name: "academy", path: "/academy" },
-  { name: "blogs", path: "/blog" },
-  { name: "pricing", path: "/pricing" },
-  { name: "home", path: "/" },
-  { name: "contact", path: "/aboutus" },
-  { name: "privacy policy", path: "/privacypolicy" },
-  { name: "refund policy", path: "/refundpolicy" },
-  { name: "image generation", path: "/generate/image" },
-  { name: "discussion", path: "/community" },
-  { name: "payout", path: "/payout" },
-];
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AccountDropdown4 from "./ui/header/profilenav";
-import ShinnyButton from "./ui/ShinnyButton";
 import { usePathname, useRouter } from "next/navigation";
 import StaticUserBalance from "./ui/header/staticpricing";
-import NotificationBell from "./notification/NotificationBell";
 
 interface User {
   id?: string;
   coinBalance?: number;
-  // Add other user properties as needed
 }
+
 const Navbar = ({ user }: { user?: User }) => {
   const router = useRouter();
   const [showLayers, setShowLayers] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const pathname = usePathname();
-
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await fetch("/api/category?limit=0");
-        const data = await response.json();
-        setCategories(data.docs);
-        setLoading(false);
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-        setLoading(false);
-      }
-    };
-
-    fetchCategories();
-  }, []);
-
-  let coinBalance = user?.coinBalance ?? 0;
-
-  const handleScroll = () => {
-    if (typeof window !== "undefined") {
-      const currentScrollY = window.scrollY;
-
-      // Check if the current scroll position is less than 60px
-      if (currentScrollY < 60) {
-        setShowLayers(true);
-      } else {
-        // Compare with the last scroll position to determine show/hide
-        setShowLayers(currentScrollY < lastScrollY);
-      }
-
-      setLastScrollY(currentScrollY);
-    }
-  };
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      window.addEventListener("scroll", handleScroll);
-      return () => {
-        window.removeEventListener("scroll", handleScroll);
-      };
-    }
-  }, [lastScrollY]);
+  const [aiStudioOpen, setAiStudioOpen] = useState(false);
+  const aiStudioRef = useRef(null);
 
   const handleMenuClick = () => {
     setMenuOpen(true);
-    setSearchOpen(false); // Close search if open
+    setSearchOpen(false);
   };
+
   const handleSearchClick = () => {
     setSearchOpen(true);
-    setMenuOpen(false); // Close menu if open
-  };
-
-  const overlayVariants = {
-    initial: { height: 0 },
-    animate: { height: "100vh" }, // Expand to full screen
-    exit: { height: 0 }, // Collapse back
-  };
-  const dropVariants = {
-    initial: { height: 0 },
-    animate: { height: "50vh" }, // Expand to full screen
-    exit: { height: 0 }, // Collapse back
-  };
-  const textVariants = {
-    initial: { height: 0 },
-    animate: { height: 20 }, // Expand to full screen
-    exit: { height: 0 }, // Collapse back
-  };
-
-  const toggleBodyScroll = () => {
-    if (menuOpen || searchOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
+    setMenuOpen(false);
   };
 
   useEffect(() => {
-    toggleBodyScroll();
+    document.body.style.overflow = menuOpen || searchOpen ? "hidden" : "auto";
     return () => {
-      document.body.style.overflow = "auto"; // Reset on cleanup
+      document.body.style.overflow = "auto";
     };
   }, [menuOpen, searchOpen]);
 
-  const handleCategoryClick = (category) => {
-    router.push(`/marketplace?category=${category.value}`);
-  };
-
   return (
     <header className="fixed top-0 left-0 w-full z-50">
-      {/* Main Navbar */}
-      <div
-        className={`${
-          showLayers ? "md:py-4" : "md:py-3"
-        } bg-background py-4 text-foreground border-b border-border z-50 relative transition-all duration-300`}
-      >
-        <div className="container mx-auto grid grid-cols-3 justify-between items-center px-4 w-full">
-          <div className="flex flex-row gap-1 md:gap-2 items-center">
-            {/* Menu Icon / Close X */}
-            {!menuOpen && (
-              <Menu
-                className="md:hidden text-2xl cursor-pointer"
-                onClick={handleMenuClick}
-              />
-            )}
-            {menuOpen && (
-              <X
-                className="md:hidden text-3xl cursor-pointer"
-                onClick={() => setMenuOpen(false)}
-              />
-            )}
-            <Link prefetch={true}
-              href="/dashboard"
-              className="hidden md:block cursor-pointer gotodashboard"
-            >
-              <ShinnyButton className="bg-primary">
-                <p className="text-primary-foreground ">SELL</p>
-              </ShinnyButton>{" "}
-            </Link>
-            {user?.id ? (
-              <UserBalance /> // Show UserBalance when user is present
-             
-            //  <UserBalance user={user} /> // Show UserBalance when user is present
-            ) : (
-              <StaticUserBalance />
-            )}
-          </div>
+<div
+  className={`${
+    showLayers ? "md:py-4" : "md:py-3"
+  } bg-[hsl(var(--card))] text-card-foreground border-b border-border z-50 relative transition-all duration-300 rounded-b-lg`}
+>
 
-          <div className="w-fit justify-self-center">
-            <Link prefetch={true}
-              href="/"
-              className="flex justify-self-center my-auto betalogo"
-            >
-              <Icons.betalogo
-                className={`${
-                  showLayers ? "h-10" : "h-8"
-                } hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto mt-2`}
-              />
-              <Icons.logo className="md:hidden h-8 w-auto fill-primary" />
-            </Link>
-          </div>
 
-          {/* Search Icon / Close X */}
+        <div className="container mx-auto flex items-center justify-between px-4 py-5 md:py-3 w-full">
 
-          <div className="flex justify-end items-center ">
-            <div>
-              {!searchOpen && (
-                <Search
-                  className="text-2xl cursor-pointer text-white searchanything"
-                  onClick={handleSearchClick}
+
+<div className="flex items-center overflow-hidden">
+  <Link prefetch={true} href="/" className="betalogo">
+    <Icons.betalogo
+      className={`${
+        showLayers ? "h-8 md:h-10" : "h-6 md:h-8"
+      } w-auto transition-all duration-300 fill-primary`}
+    />
+  </Link>
+</div>
+
+
+          {/* Right side */}
+          <div className="flex items-center space-x-4">
+            {/* Desktop Search */}
+            <div className="hidden md:block max-w-xs">
+              <div className="relative w-full">
+                <input
+                  type="text"
+                  placeholder="Search..."
+                  className="w-full px-4 py-2 rounded-full bg-transparent border border-border text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                 />
-              )}
-              {searchOpen && (
-                <X
-                  className="text-3xl cursor-pointer"
-                  onClick={() => setSearchOpen(false)}
-                />
-              )}
-            </div>
-            <div className="flex flex-row ml-2 items-center">
-              <div className="px-2">{user && <NotificationBell />}</div>
-              <div className="checkprofile">
-                <AccountDropdown4 user={user} />
+                <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
               </div>
-              <>
-                <style>
-                  {`
-                    @keyframes shimmer {
-                      0% { transform: translateX(-100%); }
-                      100% { transform: translateX(100%); }
-                    }
-                    .animate-shimmer {
-                      animation: shimmer 1.5s infinite linear;
-                    }
-                  `}
-                </style>
+            </div>
 
-                <button className="hidden sm:flex relative group items-center justify-center gap-2 bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] text-white font-semibold py-1.5 px-3  rounded-lg shadow-md hover:shadow-xl transition-all duration-300 ease-in-out transform hover:scale-[1.05] overflow-hidden">
+            {/* AI Studio dropdown */}
+            <div className="hidden md:block relative" ref={aiStudioRef}>
+              <button
+                onClick={() => setAiStudioOpen(!aiStudioOpen)}
+                className="flex items-center bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-1.5 px-3 rounded-lg border border-border"
+              >
+                AI Studio
+                <ChevronDown className="ml-1 h-4 w-4" />
+              </button>
+
+              {aiStudioOpen && (
+                <div className="absolute top-full left-0 mt-1 w-48 bg-[hsl(var(--card))]
+ text-card-foreground rounded-lg shadow-lg z-50 border border-border">
                   <Link
-                    href={"https://rentprompts.ai"}
+                    href="https://rentprompts.ai"
+                    className="block px-4 py-2 hover:bg-muted"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {/* Shine effect */}
-                    <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-sm animate-shimmer" />
-
-                    {/* Glow ring on hover */}
-                    <span className="absolute -inset-[1px] rounded-lg border border-transparent group-hover:border-white/20 group-hover:shadow-[0_0_12px_2px_rgba(174,72,255,0.5)] pointer-events-none"></span>
-
-                    {/* Button content */}
-                    <span className="tracking-wide text-sm sm:text-base z-10">
-                      AI Studio
-                    </span>
-                    {/* <FaExternalLinkAlt className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300 z-10" /> */}
+                    RentPrompts AI
                   </Link>
-                </button>
-              </>
+                  <Link
+                    href="/ai-apps"
+                    className="block px-4 py-2 hover:bg-muted"
+                  >
+                    AI Apps
+                  </Link>
+                </div>
+              )}
             </div>
+
+            {/* Profile + Balance */}
+<div className="hidden md:flex items-center bg-secondary text-secondary-foreground border border-border rounded-lg px-3 py-1.5 h-[36px] space-x-2">
+  <div className="flex items-center">
+    <AccountDropdown4 user={user} />
+  </div>
+  <div className="flex items-center">
+    {user?.id ? <UserBalance /> : <StaticUserBalance />}
+  </div>
+</div>
+
+
+
+            {/* Mobile icons */}
+<div className="md:hidden flex items-center space-x-4">
+  {!searchOpen ? (
+    <Search
+      className="text-2xl cursor-pointer text-foreground"
+      onClick={handleSearchClick}
+    />
+  ) : (
+    <X
+      className="text-3xl cursor-pointer text-foreground"
+      onClick={() => setSearchOpen(false)}
+    />
+  )}
+  {!menuOpen ? (
+    <Menu
+      className="text-2xl cursor-pointer text-foreground"
+      onClick={handleMenuClick}
+    />
+  ) : (
+    <X
+      className="text-3xl cursor-pointer text-foreground"
+      onClick={() => setMenuOpen(false)}
+    />
+  )}
+</div>
+
           </div>
         </div>
       </div>
 
-      {/* Animated second layer */}
-      <motion.div
-        initial={{ y: 0 }}
-        animate={{ y: showLayers ? 0 : -80 }}
-        transition={{ duration: 0.4, ease: "easeInOut" }}
-        className="hidden md:block bg-background text-foreground py-2 z-40 w-full border-b border-border border-opacity-70"
-      >
-        <div className="container mx-auto flex justify-around">
-          <nav className="flex gap-4">
-            {[
-              { href: "/community", label: "COMMUNITY" },
-              { href: "/bounties", label: "BOUNTY" },
-              { href: "/ai-apps", label: "AI APPS" },
-              { href: "/marketplace", label: "MARKETPLACE" },
-              // { href: "/products", label: "PRODUCTS" },
-              { href: "/generate", label: "GENERATE" },
-              { href: "/academy", label: "ACADEMY" },
-              { href: "/blog", label: "BLOGS" },
-              { href: "/aboutus", label: "ABOUT US" },
-            ].map(({ href, label }) => (
-              <Link prefetch={true}
-                key={href}
-                href={href}
-                className={`text-sm font-bold transition-colors ${
-                  pathname === href
-                    ? "text-white" // Active link color
-                    : "hover:text-muted-foreground" // Default hover color
-                }`}
-              >
-                <button
-                  className={`${
-                    [
-                      "/ai-apps",
-                      "/marketplace",
-                      "/products",
-                      "/generate",
-                    ].includes(href)
-                      ? "bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent"
-                      : ""
-                  } ${
-                    pathname === href
-                      ? "border-b-2 border-white" // Optional active underline style
-                      : ""
-                  }`}
-                >
-                  {label}
-                </button>
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </motion.div>
-
-      {/* Animated third layer */}
-      <motion.div
-        initial={{ y: 0 }}
-        animate={{ y: showLayers ? 0 : -160 }}
-        transition={{ duration: 0.4, ease: "easeInOut" }}
-        className="hidden md:block bg-background text-foreground border-b border-border border-opacity-40 py-1 z-40 w-full relative"
-      >
-        <div className="container mx-auto flex justify-around w-full">
-          <div className="flex gap-3 overflow-x-auto whitespace-nowrap no-scrollbar">
-            {categories?.map((category) => (
-              <button
-                key={category.id}
-                onClick={() => handleCategoryClick(category)}
-                className="flex flex-row items-center justify-between text-sm font-bold hover:text-muted-foreground transition-colors rounded-lg py-1 px-2 bg-primary/[0.1]"
-              >
-
-                {category?.label?.toUpperCase()}
-
-              </button>
-            ))}
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Fullscreen Menu Overlay */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            variants={overlayVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            transition={{ duration: 0.1 }}
-            className={`fixed ${
-              showLayers ? "md:top-[80px]" : "top-[60px]"
-            } left-0 w-full bg-gray-900 text-white z-50 overflow-y-auto whitespace-nowrap no-scrollbar`}
-          >
-            <ul className="text-lg space-y-6 px-4 py-6 mb-10">
-              {/* First Navbar Options */}
-
-              <li>
-                <Link prefetch={true} href="/dashboard" className="flex gap-2 items-center">
-                  <LayoutDashboard />
-                  SELL
-                </Link>
-              </li>
-              <li>
-                <Link prefetch={true}
-                  href="/community/"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex gap-2 items-center"
-                >
-                  <Icons.communtiy />
-                  COMMUNITY
-                </Link>
-              </li>
-              <li>
-                <Link prefetch={true}
-                  href="/bounties"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex gap-2 items-center"
-                >
-                  <Icons.bountyicon />
-                  BOUNTY
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  href="https://rentprompts.ai"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex gap-2 items-center"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <HiOutlineCpuChip className="w-6 h-6 text-white" />
-                  <span className="bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] bg-clip-text text-transparent font-semibold">
-                    AI STUDIO
-                  </span>
-                </Link>
-              </li>
-
-              <li>
-                <Link prefetch={true}
-                  href="/ai-apps"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex gap-2 items-center"
-                >
-                  <Icons.renticon />
-                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-                    AI APPS
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link prefetch={true}
-                  href="/marketplace"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex gap-2 items-center"
-                >
-                  <Icons.exploreicon />
-                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-                    MARKETPLACE
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link prefetch={true}
-                  href="/generate"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex gap-2 items-center"
-                >
-                  <Icons.generateicon />
-                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-                    GENERATE
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link prefetch={true}
-                  href="/academy"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex gap-2 items-center"
-                >
-                  <Icons.academyicon />
-                  ACADEMY
-                </Link>
-              </li>
-              <li>
-                <Link prefetch={true}
-                  href="/blog"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex gap-2 items-center"
-                >
-                  <Icons.blogicon />
-                  BLOGS
-                </Link>
-              </li>
-              <li>
-                <Link prefetch={true}
-                  href="/aboutus"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex gap-2 items-center"
-                >
-                  <Globe />
-                  ABOUT US
-                </Link>
-              </li>
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Fullscreen Search Overlay */}
+      {/* Mobile Search Overlay */}
       <AnimatePresence>
         {searchOpen && (
           <motion.div
-            variants={overlayVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
+            initial={{ height: 0 }}
+            animate={{ height: "100vh" }}
+            exit={{ height: 0 }}
             transition={{ duration: 0.1 }}
-            className={`fixed ${
-              showLayers ? "md:top-[80px]" : "top-[60px]"
-            } left-0 w-full bg-gray-900 text-white z-50`}
+            className="fixed top-[60px] left-0 w-full bg-card text-card-foreground z-50"
           >
-            <div className="px-4 w-full justify-self-center mt-6 md:w-1/2 max-md:max-w-96">
-              <SearchWrapper/>
+            <div className="px-4 w-full mt-6">
+              <div className="relative flex items-center bg-[#0f0b1e] border border-[#1e1b2f] rounded-full px-4 py-1.5 text-sm text-muted-foreground">
+                <Search className="mr-2 w-4 h-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Search Docs"
+                  className="bg-transparent focus:outline-none text-sm placeholder:text-muted-foreground w-full"
+                />
+              </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Mobile Menu Overlay */}
+{/* Mobile Menu Overlay */}
+<AnimatePresence>
+  {menuOpen && (
+    <motion.div
+      initial={{ height: 0 }}
+      animate={{ height: "100vh" }}
+      exit={{ height: 0 }}
+      transition={{ duration: 0.1 }}
+      className="fixed top-[60px] left-0 w-full bg-[hsl(var(--card))] text-card-foreground z-50 overflow-y-auto whitespace-nowrap no-scrollbar"
+    >
+      <div className="flex justify-between items-center p-4 border-b border-border">
+        <div className="hidden md:flex items-center h-[36px] px-3 bg-secondary text-secondary-foreground border border-border rounded-lg space-x-2">
+          <div className="flex items-center justify-center h-full w-[32px]">
+            <AccountDropdown4 user={user} />
+          </div>
+          <div className="flex items-center justify-center h-full">
+            {user?.id ? <UserBalance /> : <StaticUserBalance />}
+          </div>
+        </div>
+      </div>
+
+      <ul className="text-lg space-y-6 px-4 py-6 mb-10">
+        <li>
+          <Link
+            prefetch={true}
+            href="/dashboard"
+            className="flex gap-2 items-center hover:bg-muted rounded-lg px-3 py-2 transition-colors"
+          >
+            <LayoutDashboard className="text-primary" />
+            SELL
+          </Link>
+        </li>
+        <li>
+          <Link
+            prefetch={true}
+            href="/community/"
+            onClick={() => setMenuOpen(false)}
+            className="flex gap-2 items-center hover:bg-muted rounded-lg px-3 py-2 transition-colors"
+          >
+            <Icons.communtiy className="text-primary" />
+            COMMUNITY
+          </Link>
+        </li>
+        <li>
+          <Link
+            prefetch={true}
+            href="/bounties"
+            onClick={() => setMenuOpen(false)}
+            className="flex gap-2 items-center hover:bg-muted rounded-lg px-3 py-2 transition-colors"
+          >
+            <Icons.bountyicon className="text-primary" />
+            BOUNTY
+          </Link>
+        </li>
+        <li>
+          <Link
+            href="https://rentprompts.ai"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex gap-2 items-center hover:bg-muted rounded-lg px-3 py-2 transition-colors"
+          >
+            <HiOutlineCpuChip className="w-6 h-6 text-primary" />
+            <span className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--neo))] bg-clip-text text-transparent font-semibold">
+              AI STUDIO
+            </span>
+          </Link>
+        </li>
+        <li>
+          <Link
+            prefetch={true}
+            href="/ai-apps"
+            onClick={() => setMenuOpen(false)}
+            className="flex gap-2 items-center hover:bg-muted rounded-lg px-3 py-2 transition-colors"
+          >
+            <Icons.renticon className="text-primary" />
+            <span className="bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--destructive))] bg-clip-text text-transparent">
+              AI APPS
+            </span>
+          </Link>
+        </li>
+      </ul>
+    </motion.div>
+  )}
+</AnimatePresence>
+
     </header>
   );
 };
