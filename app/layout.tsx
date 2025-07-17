@@ -14,6 +14,7 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import FooterItems from "@/components/ui/header/footeritems";
 import { redirect } from "next/navigation";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
+import TopLoadingBar from "@/components/TopLoadingBar";
 
 
 export const metadata: Metadata =
@@ -83,6 +84,7 @@ export default async function RootLayout({
         style={{ margin: "0px", padding: "0px" }}
       >
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
+        <TopLoadingBar /> 
         <Providers>{children}</Providers>
         </CoinBalanceProvider>
         <AssistantBubble />
