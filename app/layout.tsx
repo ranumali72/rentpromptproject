@@ -14,7 +14,7 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import FooterItems from "@/components/ui/header/footeritems";
 import { redirect } from "next/navigation";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
-import TopLoadingBar from "@/components/TopLoadingBar";
+import TopLoadingBar from "../components/topLoadingBar";
 
 
 export const metadata: Metadata =
