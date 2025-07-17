@@ -714,6 +714,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 onError={(e) => {
                   e.currentTarget.src = "/fallback-image.png";
                 }}
+                loading="lazy"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-indigo-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end gap-2 p-2">
                 <button
@@ -1553,10 +1554,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                     <X size={16} />
                                   </button>
                                   {filePreview.type === "image" ? (
-                                    <img
+                                    <Image
                                       src={filePreview?.url}
                                       alt="Preview"
                                       className="h-12 w-12 object-cover rounded"
+                                       width={48}
+                        height={48}
                                     />
                                   ) : (
                                     <div className="flex items-center gap-2">
@@ -1670,6 +1673,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               src={previewImage}
               alt="Preview"
               className="max-w-[90vw] max-h-[90vh] object-contain"
+              loading="lazy"
             />
             <button
               onClick={closePreview}

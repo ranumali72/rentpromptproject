@@ -254,6 +254,7 @@ export const Card = ({
                   src={card.src}
                   alt={card.title}
                   className="object-cover h-full w-full"
+                  loading="lazy"
                 />
               </div>
               <div>{card.title}</div>

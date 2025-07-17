@@ -170,7 +170,7 @@ function IconContainer({
   const [hovered, setHovered] = useState(false);
 
   return (
-    <Link href={href}>
+    <Link prefetch={true} href={href}>
       <motion.div
         ref={ref}
         style={{ width, height }}

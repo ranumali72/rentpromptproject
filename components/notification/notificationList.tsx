@@ -23,10 +23,9 @@ const NotificationList = ({
           : "bg-indigo-700 text-white"
       }`}
     >
-      <Link
-        href={notif.link || "/notifications"}
-        className="flex items-start gap-3"
-      >
+
+      <Link href={notif.link || "#"} className="flex items-start gap-3">
+
         <div className="flex-shrink-0 pt-1">
           {!notif.read && (
             <span className="h-3 w-3 block bg-green-400 rounded-full animate-pulse" />

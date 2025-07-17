@@ -10,6 +10,7 @@ import dynamic from "next/dynamic";
 import { CardContainer } from "@/components/ui/3d-card";
 import { Loader2 } from "lucide-react";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
+import { useRouter } from "next/navigation";
 
 const BlogSidebar = dynamic(() => import("@/components/BlogSidebar"), {
   ssr: false,
@@ -37,6 +38,7 @@ const BlogChild = () => {
   const [hasMore, setHasMore] = useState(true);
   const [isFetching, setIsFetching] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
+  const router = useRouter();
 
   const fetchBlogs = async () => {
     if (isFetching || !hasMore) return; // Prevent unnecessary calls
@@ -150,7 +152,8 @@ const BlogChild = () => {
           <div className="grid grid-cols-1 gap-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 h-fit w-full">
             {filteredBlogs.map((blog, index) => (
               <CardContainer key={blog.id} className="inter-var h-full w-full">
-                <Link
+                <Link 
+                  onMouseEnter={() => router.prefetch(`/blog/${(blog as any)?.slug}`)}
                   href={`/blog/${(blog as any)?.slug}`}
                   className="h-full w-full"
                 >

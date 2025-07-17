@@ -8,6 +8,7 @@ import beforeDeleteHook from "./hooks/beforeDelete";
 import { Course_Types } from "../../../constants";
 import fieldReadAccess from "../../access/fieldReadAccess";
 import autoGenerateSlug from "./hooks/generateSlug";
+import { purgeCloudflareCache } from "../../../utils/purgeCloudflare";
 
 const Courses: CollectionConfig = {
   slug: "courses",
@@ -35,7 +36,21 @@ const Courses: CollectionConfig = {
 
   hooks: {
     beforeChange: [addAuditLogs],
+    afterChange: [
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api2/courses',
+        ]);
+      },
+    ],
     beforeDelete: [beforeDeleteHook],
+    afterDelete: [
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api2/courses',
+        ]);
+      },
+    ]
   },
 
   fields: [

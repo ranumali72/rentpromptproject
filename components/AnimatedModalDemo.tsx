@@ -24,7 +24,7 @@ const menuCategories = [
   { label: "Comment", slug: "", menuWidth: 320, menuHeight: 240 },
 ] as const;
 
-export function AnimatedModalDemo({ user, rappId, rapp }) {
+const AnimatedModalDemo = ({ user, rappId, rapp }) => {
   const [comments, setComments] = useState("");
   const [isPurchased, setIsPurchased] = useState(false);
   const [userComments, setUserComments] = useState([]);
@@ -443,3 +443,5 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
     </>
   );
 }
+
+export default AnimatedModalDemo;

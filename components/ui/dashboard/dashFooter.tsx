@@ -14,7 +14,7 @@ const DashFooter = () => {
               <Icons.fulllogo className="h-10 w-auto fill-primary" />
             </Link>
           </div>
-          <p className=" text-xs max-md:hidden flex">
+          <p className=" text-xs md:flex hidden  min-h-[1rem]">
               © 2025 CREX RentPrompts Pvt Ltd. All rights reserved.
             </p>
         <div className="flex mt-8 lg:mt-4 items-center lg:items-center lg:justify-start justify-center space-x-6 text-primary">
@@ -96,7 +96,7 @@ const DashFooter = () => {
               </Link>
 
             </div>
-            <p className=" text-xs md:hidden flex">
+            <p className="text-xs md:hidden flex min-h-[1rem] justify-center">
               © 2025 CREX RentPrompts Pvt Ltd. All rights reserved.
             </p>
       </div>

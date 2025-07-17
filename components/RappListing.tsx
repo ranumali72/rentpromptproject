@@ -1,12 +1,11 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Skeleton } from "./ui/skeleton";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import ImageSlider from "./ImageSlider";
 import Image from "next/image";
 import { Heart, Star } from "lucide-react";
-import coinImage from "../public/img/coin-png.png";
 import {
   Drawer,
   DrawerContent,
@@ -49,6 +48,8 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
   const [totalRating, setTotalRating] = useState<number>(0);
 
+  const href = useMemo(() => `/ai-apps/${rapp?.slug}`, [rapp]);
+
   const handleRatingFetched = (rating: number) => {
     setTotalRating(rating); // Store the total rating in parent state
   };
@@ -73,6 +74,16 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
     return () => clearTimeout(timer);
   }, [index]);
+
+    useEffect(() => {
+    router.prefetch(href); // Background prefetch
+  }, [href, router]);
+
+
+  const handleClick = () => {
+    setLoading(true);
+      router.push(href); // Fast push
+  };
 
   if (!rapp || !isVisible) return <RappPlaceholder />;
 
@@ -121,12 +132,6 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleLinkClick = () => {
-    setbuttonLoading(true);
-    // router.push(`/rent/${rapp.slug}`);
-    window.location.href = `/ai-apps/${rapp.slug}`;
   };
 
   const getRelativeTime = (dateString: string): string => {
@@ -255,11 +260,11 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   {rapp.totalCost + rapp.price === 0 ? (
                     ""
                   ) : (
-                    <img
-                      src={coinImage.src}
+                    <Image
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="Coin"
-                      style={{ width: "20px", height: "20px" }}
-                      loading="lazy"
+                       width={20}
+                        height={20}
                     />
                   )}
                 </p>
@@ -386,11 +391,11 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                     {rapp.totalCost + rapp.price === 0 ? (
                       ""
                     ) : (
-                      <img
-                        src={coinImage.src}
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
-                        style={{ width: "23px", height: "23px" }}
-                        loading="lazy"
+                         width={23}
+                        height={23}
                       />
                     )}
                   </div>
@@ -417,12 +422,13 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   )}
                 </p>
 
-                <div className="absolute bottom-2 w-full">
+                 <div className="absolute bottom-2 w-full">
                   <button
-                    className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle"
-                    onClick={handleLinkClick}
+                    onClick={handleClick}
+                    disabled={loading}
+                    className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle flex items-center justify-center"
                   >
-                    {buttonLoading ? <div>Loading...</div> : "Try Now"}
+                    {loading ? <div>Loading...</div> : "Try Now"}
                   </button>
                 </div>
               </div>

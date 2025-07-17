@@ -1,8 +1,8 @@
 "use client";
-import coinImg from "../../../../public/img/coin-png.png";
 import Link from "next/link";
 import React, { useState } from "react";
 import { Rocket, Star } from "lucide-react";
+import Image from "next/image";
 
 const Bounty = ({ bounties, user }) => {
 
@@ -46,11 +46,11 @@ const Bounty = ({ bounties, user }) => {
                           {bounty.estimatedPrice === 0 ? (
                             ""
                           ) : (
-                            <img
-                              src={coinImg.src}
-                              style={{ width: "35px", height: "39px" }}
+                            <Image
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                              width={35}
+                              height={39}
                               alt="coin"
-                               loading="lazy"
                             />
                           )}
                         </div>

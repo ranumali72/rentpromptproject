@@ -28,6 +28,7 @@ export interface Config {
     courses: Course;
     wallet: Wallet;
     payout: Payout;
+    myassets: Myasset;
     notifications: Notification;
     chatrooms: Chatroom;
     messages: Message;
@@ -47,6 +48,7 @@ export interface User {
   AuthProvider?: string | null;
   coinBalance: number;
   bountyHuntBalance?: number | null;
+  assetStorageLimitMB: number;
   role: 'admin' | 'entAdmin' | 'entUser' | 'user';
   products?: (string | Product)[] | null;
   product_files?: (string | ProductFile)[] | null;
@@ -537,7 +539,7 @@ export interface Bounty {
   isFeatured?: boolean | null;
   estimatedPrice: number;
   updatedEstimatedPrice: number;
-  bountyType: string;
+  bountyType?: string | null;
   applicantsLimit: number;
   product_files?: (string | null) | ProductFile;
   useCases?: (string | UseCase)[] | null;
@@ -871,6 +873,20 @@ export interface Payout {
   user: string | User;
   createdBy?: string | null;
   updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "myassets".
+ */
+export interface Myasset {
+  id: string;
+  media?: string | Media | null;
+  mediaType: 'image' | 'video' | 'audio';
+  user: string | User;
+  source: string;
+  sourceName: string;
   updatedAt: string;
   createdAt: string;
 }

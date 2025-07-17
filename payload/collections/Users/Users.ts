@@ -15,6 +15,8 @@ import { User_Interests } from "../../../constants";
 import readAccess from "./access/readAccess";
 import { addAuditLogs } from "../globalHooks/auditlog";
 import updateUserAppliedBounties from "./hooks/updateUserAppliedBounties";
+import { storagepurchase } from "../../endpoints/storage-purchase";
+import { Dashboard_Metrics } from "./endpoints/dashboard-metrics";
 
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   if (user && user.role === "admin") return true;
@@ -133,6 +135,17 @@ export const Users: CollectionConfig = {
       method: "get",
       handler: productCount,
     },
+    // Add to Users endpoints array
+    {
+      path: '/purchase-storage',
+      method: 'post',
+      handler: storagepurchase,
+    },
+    {
+      path: '/dashboard-metrics/:userId',
+      method: 'get',
+      handler: Dashboard_Metrics
+    }
   ],
   fields: [
     {
@@ -168,6 +181,18 @@ export const Users: CollectionConfig = {
         update: admins,
       },
     },
+    // In Users collection fields array
+    {
+      name: 'assetStorageLimitMB',
+      type: 'number',
+      label: 'Asset Storage Limit (MB)',
+      defaultValue: 30,
+      required: true,
+      access: {
+        update: admins,
+      },
+    },
+
     {
       name: "role",
       defaultValue: "user",
@@ -249,7 +274,7 @@ export const Users: CollectionConfig = {
           required: true,
         },
       ],
-    },   
+    },
     {
       name: "rapps",
       label: "Spaces",
@@ -476,7 +501,7 @@ export const Users: CollectionConfig = {
       admin: {
         condition: ({ role }) => { return role && role.includes('admin')},
       },
-      
+
     },
     {
       name: 'associatedWith',
@@ -595,7 +620,7 @@ export const Users: CollectionConfig = {
       },
     },
     //i want to  make a user session expired in 30 seconds
-     
+
 
 
   ],

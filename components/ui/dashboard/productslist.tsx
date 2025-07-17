@@ -1,105 +1,120 @@
 "use client";
-import { getPayloadClient } from "@/server/get-payload";
-import React, { useEffect, useRef, useState } from "react";
+import { useCallback, useState, useMemo, memo } from "react";
 import Link from "next/link";
-import { BellRing, Pencil, PlusCircle, Trash } from "lucide-react";
-import { Each } from "@/components/each";
-import { toast } from "sonner";
-import ActionBtn from "./actionbtn";
-import coinImage from "../../../public/img/coin-png.png";
-import { Badge } from "@/components/ui/badge";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { BellRing, Pencil } from "lucide-react";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
+
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import ActionBtn from "./actionbtn";
 import CreateNew from "./createnew";
 import InfiniteScrollList from "./InfiniteScrollList";
-import { Button } from "react-day-picker";
 import { SpaceModal } from "@/components/SpaceModal";
 import ImageSlider from "@/components/ImageSlider";
-import { useRouter } from "next/navigation";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { getStatusColorClass } from "@/lib/utils";
 
-const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
+// Types for better performance and type safety
+interface Product {
+  id: string;
+  slug: string;
+  name?: string;
+  description?: string;
+  price: number;
+  category?: string;
+  product_type?: string;
+  approvedForSale?: string;
+  adminReview?: string;
+  createdAt: string;
+  images?: Array<{ image?: { url: string } }>;
+}
 
-const ProductsList = ({
-  initialProducts,
-  totalDocs,
-  userId,
-  title,
-  limit,
-}: {
-  initialProducts?: any[];
+interface ProductsListProps {
+  initialProducts?: Product[];
   totalDocs?: number;
   userId: string;
   title?: string;
   limit: number;
+}
+
+// Memoized ProductCard component to prevent unnecessary re-renders
+const ProductCard = memo(({ 
+  product, 
+  onBellClick, 
+  onArrowClick,
+  onProductClick 
+}: {
+  product: Product;
+  onBellClick: (e: React.MouseEvent, review: string) => void;
+  onArrowClick: (e: React.MouseEvent) => void;
+  onProductClick: (slug: string) => void;
 }) => {
-  const [products, setProducts] = React.useState(initialProducts);
-  const [adminReview, setAdminReview] = useState(false);
-  const router = useRouter();
-  const fetchProducts = async (page: number) => {
-    const res = await fetch(`/api/products?userId=${userId}&page=${page}`);
-    const data = await res.json();
+  // Memoize computed values
+  const formattedDate = useMemo(() => {
+    return new Date(product.createdAt).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  }, [product.createdAt]);
 
-    return { items: data.docs, total: data.totalDocs };
-  };
-  const handleBellClick = (e, review) => {
-    e.stopPropagation();
+  const imageUrls = useMemo(() => {
+    return product.images?.map((img) => img?.image?.url).filter(Boolean) || [];
+  }, [product.images]);
 
-    if (review) {
-      setAdminReview(review); // Set selected review when clicked
+  const truncatedName = useMemo(() => {
+    return product.name ? `${product.name.substring(0, 45)}...` : "No name Available";
+  }, [product.name]);
+
+  const truncatedDescription = useMemo(() => {
+    return product.description
+      ? `${product.description.substring(0, 250)}...`
+      : "No description Available";
+  }, [product.description]);
+
+  const statusColorClass = useMemo(() => {
+    return getStatusColorClass(product.approvedForSale, "approvedForSale");
+  }, [product.approvedForSale]);
+
+  const handleClick = useCallback((e: React.MouseEvent) => {
+    const target = e.target as HTMLElement;
+    if (!target.closest(".prevent-navigation")) {
+      onProductClick(product.slug);
     }
-  };
+  }, [product.slug, onProductClick]);
 
-  const closeModal = () => {
-    setAdminReview(null); // Always set to null when modal closed
-  };
-  useEffect(() => {
-    fetchProducts;
-  }, []);
+  const handleBellClickLocal = useCallback((e: React.MouseEvent) => {
+    if (product.adminReview) {
+      onBellClick(e, product.adminReview);
+    }
+  }, [product.adminReview, onBellClick]);
 
-  const handleArrowClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-  };
-  const renderProduct = (data: any) => (
+  return (
     <article
-      key={data.id}
-      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60  md:mx-6 cursor-pointer"
-      //onClick={() => router.push(`/product/${data.slug}`)} // Navigate on click
-      onClick={(e) => {
-        const target = e.target as HTMLElement; // Cast to HTMLElement
-        if (!target.closest(".prevent-navigation")) {
-          router.push(`/product/${data.slug}`);
-        }
-      }}
+      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60 md:mx-6 cursor-pointer"
+      onClick={handleClick}
     >
       {/* Left Image Section */}
-      <div className="md:w-1/4 ">
-        {" "}
-        <div className="">
-          {data?.images?.length > 0 ? (
-            <ImageSlider
-              urls={data.images
-                .map((img: any) => img?.image?.url)
-                .filter(Boolean)}
-              onArrowClick={handleArrowClick}
-            />
-          ) : (
-            <div>No images available</div> // Fallback if no images exist
-          )}
-        </div>
+      <div className="md:w-1/4">
+        {imageUrls.length > 0 ? (
+          <ImageSlider
+            urls={imageUrls}
+            onArrowClick={onArrowClick}
+          />
+        ) : (
+          <div className="text-sm text-gray-400 p-4">No images available</div>
+        )}
       </div>
 
       {/* Right Content Section */}
       <div className="md:w-3/4 p-5 text-white">
         <div className="flex justify-between items-center text-xs text-gray-400 mb-1">
-          <div>
-            {new Date(data.createdAt).toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            }) || "Unknown Date"}
-          </div>
+          <span>{formattedDate}</span>
+
           <div className="flex gap-2 items-center">
+            {/* Dropdown Actions */}
             <div className="relative group">
               <button
                 className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none"
@@ -107,9 +122,9 @@ const ProductsList = ({
               >
                 <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
               </button>
-              <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg">
-                <Link
-                  href={`/dashboard/create/product?Id=${data.id}`}
+              <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-20">
+                <Link prefetch
+                  href={`/dashboard/create/product?Id=${product.id}`}
                   className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
                   onClick={(e) => e.stopPropagation()}
                 >
@@ -120,7 +135,7 @@ const ProductsList = ({
                 <div className="flex items-center text-white space-x-2 hover:bg-indigo-700 rounded-b-lg">
                   {/* <Trash className="text-gray-400 h-4" />  */}
                   <ActionBtn
-                    slug={data.id}
+                    slug={product.id}
                     collectionName="products"
                     pageName="product"
                     className="flex gap-2 items-center .prevent-navigation w-full p-2"
@@ -129,75 +144,142 @@ const ProductsList = ({
                 </div>
               </div>
             </div>
-            {data.adminReview && (
-              <div
-                className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
-                onClick={(e) => handleBellClick(e, data.adminReview)}
+            {/* Admin Review Notification */}
+            {product.adminReview && (
+              <button
+                className="cursor-pointer hover:bg-indigo-800 rounded-full p-2"
+                onClick={handleBellClickLocal}
+                aria-label="View admin review"
               >
                 <BellRing size={18} />
-              </div>
+              </button>
             )}
           </div>
         </div>
-        <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal capitalize">
-          {/* <Link href={`/product/${data.slug}`}> */}
-          {data.name ? `${data.name.substring(0, 45)}...` : "No name Available"}
+
+        {/* Name & Description */}
+        <h2 className="text-lg font-semibold mb-2 break-words capitalize">
+          {truncatedName}
         </h2>
-        <p className="text-sm text-gray-300 mb-4 break-all whitespace-normal first-letter:uppercase">
-          {data.description
-            ? `${data.description.substring(0, 250)}...`
-            : "No description Available"}
+        <p className="text-sm text-gray-300 mb-4 break-words">
+          {truncatedDescription}
         </p>
+
+        {/* Category, Price & Status */}
         <div className="flex justify-between items-center gap-4 text-base font-medium text-gray-400">
-          {/* Left Section */}
           <div className="flex items-center gap-3">
-            {/* Price Badge */}
-            <Badge className="bg-indigo-300 flex items-center gap-0.5 py-0.5 px-2 rounded-lg">
-              <img src={coinImage.src} alt="Coin" className="h-5 w-5" />
-              <p className="text-base text-gray-800 font-bold">{data.price}</p>
+            <Badge className="bg-indigo-300 flex items-center gap-1 py-0.5 px-2 rounded-lg">
+              <Image
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                alt="Coin"
+                width={20}
+                height={20}
+                loading="lazy"
+              />
+              <span className="text-gray-800 font-bold">{product.price}</span>
             </Badge>
 
-            {/* Category and Product Type Badges */}
-            <div className="flex items-center gap-2">
-              {data.category && (
-                <Badge className="bg-indigo-300 text-gray-800 text-sm font-medium py-1 px-2 rounded-lg cursor-default first-letter:uppercase">
-                  {capitalizeFirstLetter(data.category || "Unknown category")}
-                </Badge>
-              )}
-              {data.product_type && (
-                <Badge className="bg-purple-500 hover:bg-purple-600 text-white text-sm font-medium py-1 px-2 rounded-lg cursor-default ">
-                  {capitalizeFirstLetter(
-                    data.product_type || "Unknown product_type"
-                  )}
-                </Badge>
-              )}
-            </div>
+            {product.category && (
+              <Badge className="bg-indigo-300 text-gray-800 text-sm font-medium py-1 px-2 rounded-lg">
+                {capitalizeFirstLetter(product.category)}
+              </Badge>
+            )}
+            {product.product_type && (
+              <Badge className="bg-purple-500 text-white text-sm font-medium py-1 px-2 rounded-lg">
+                {capitalizeFirstLetter(product.product_type)}
+              </Badge>
+            )}
           </div>
 
-          {/* Right Section */}
-          <div className="flex items-center justify-between text-gray-400">
-            <Badge
-              className={`${getStatusColorClass(data.approvedForSale, "approvedForSale")} text-gray-200 px-3 py-1 rounded-md cursor-default`}
-            >
-              {data.approvedForSale
-                ? data.approvedForSale.charAt(0).toUpperCase() +
-                  data.approvedForSale.slice(1)
-                : "Unknown Status"}
-            </Badge>
-          </div>
+          <Badge
+            className={`${statusColorClass} text-gray-200 px-3 py-1 rounded-md`}
+          >
+            {product.approvedForSale
+              ? capitalizeFirstLetter(product.approvedForSale)
+              : "Unknown Status"}
+          </Badge>
         </div>
       </div>
     </article>
   );
+});
+
+ProductCard.displayName = 'ProductCard';
+
+const ProductsList = ({
+  initialProducts = [],
+  totalDocs = 0,
+  userId,
+  title,
+  limit,
+}: ProductsListProps) => {
+  const [adminReview, setAdminReview] = useState<string | null>(null);
+  const router = useRouter();
+
+  // Memoize the fetch function to prevent unnecessary re-creations
+  const fetchProducts = useCallback(async (page: number) => {
+    try {
+      const res = await fetch(`/api/products?userId=${userId}&page=${page}`, {
+        // Add headers for better caching
+        headers: {
+          'Cache-Control': 'public, max-age=60',
+        },
+      });
+      
+      if (!res.ok) {
+        throw new Error('Failed to fetch products');
+      }
+      
+      const data = await res.json();
+      return { items: data.docs, total: data.totalDocs };
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      toast.error('Failed to load products');
+      return { items: [], total: 0 };
+    }
+  }, [userId]);
+
+  const handleBellClick = useCallback((e: React.MouseEvent, review: string) => {
+    e.stopPropagation();
+    setAdminReview(review);
+  }, []);
+
+  const closeModal = useCallback(() => {
+    setAdminReview(null);
+  }, []);
+
+  const handleArrowClick = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+  }, []);
+
+  const handleProductClick = useCallback((slug: string) => {
+    router.push(`/product/${slug}`);
+  }, [router]);
+
+  // Optimized render function with memoization
+  const renderProduct = useCallback((product: Product) => (
+    <ProductCard
+      key={product.id}
+      product={product}
+      onBellClick={handleBellClick}
+      onArrowClick={handleArrowClick}
+      onProductClick={handleProductClick}
+    />
+  ), [handleBellClick, handleArrowClick, handleProductClick]);
+
+  // Memoize the empty state component
+  const emptyState = useMemo(() => (
+    <CreateNew
+      messg="No products available. Create your first products!"
+      link="create/product"
+      moduleName="Products"
+    />
+  ), []);
 
   return (
     <div className="relative overflow-x-hidden px-4 md:px-0">
-      {products.length === 0 ? (
-        <CreateNew
-          messg="No products available. Create your first products!"
-          link="create/product"
-          moduleName="Products"
-        />
+      {initialProducts.length === 0 ? (
+        emptyState
       ) : (
         <InfiniteScrollList
           fetchData={fetchProducts}
@@ -206,11 +288,11 @@ const ProductsList = ({
           totalItems={totalDocs}
         />
       )}
+
       <SpaceModal
-        title="Admin Review "
-        description="this bountie is not approved by admin..."
-        isOpen={Boolean(adminReview)}
-        // onClose={() => setAdminReview(null)}
+        title="Admin Review"
+        description="This product is not approved by admin..."
+        isOpen={!!adminReview}
         onClose={closeModal}
       >
         {adminReview}
@@ -219,4 +301,4 @@ const ProductsList = ({
   );
 };
 
-export default ProductsList;
+export default memo(ProductsList);

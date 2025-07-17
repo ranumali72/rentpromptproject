@@ -1,3 +1,5 @@
+
+
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -6,10 +8,9 @@ import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
-import { Copy, Download, Pencil, Zap } from "lucide-react";
+import { Copy, Download, Pencil, Zap, Save, Share2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import coinImage from "../../public/img/coin-png.png";
 import { User } from "@/server/payload-types";
 import RentModal from "./RentModal";
 import Link from "next/link";
@@ -24,6 +25,10 @@ import { FaRegFileWord } from "react-icons/fa";
 import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 // import { Textarea } from "../ui/textarea";
 import { UpdatedTextArea } from "../ui/updatedTextArea";
+import { useSetCoinBalance } from "@/lib/userStore";
+import { SaveMediaButton } from "@/components/SaveMediaButton";
+import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
+import Image from "next/image";
 
 interface RentFormProps {
   rapp: any;
@@ -47,6 +52,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
+
+  const setCoinBalance = useSetCoinBalance();
 
   const rappsPurchasesCount = rapp?.purchases?.length;
 
@@ -140,6 +147,23 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         toast.error(result.message);
       }
 
+      try {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          throw new Error("Failed to fetch updated user data");
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      } catch (fetchError) {
+        console.error("❌ Error fetching coin balance:", fetchError);
+        toast.error("Failed to update balance. Please try again.");
+      }
+
+
       if (rapp.modelType === "text" || rapp.modelType === "vision") {
         if (rapp?.modelName.toLowerCase() === 'deepseek-r1') {
           let output = runResponse.output?.result || runResponse.output[0];
@@ -160,7 +184,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         // setOutput(runResponse.output.result || runResponse.output[0]);
         setData(runResponse.output);
       } else if (rapp.modelType === "audio") {
-        const newAudioFile = runResponse?.output;
+        const newAudioFile = output.audioUrl || output?.runResponse?.data?.audio?.url;
+        console.log("Audio URL from model:", newAudioFile); // Log the URL
+        console.log("Model details:", rapp.name);
+        setAudioFile(null);
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
         setOutput(runResponse.output)
@@ -213,7 +240,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       const plainText = output
         .replace(/[#*_`>-]/g, "") // remove markdown symbols
         .replace(/\n{2,}/g, "\n"); // collapse extra line breaks
-  
+
       navigator.clipboard.writeText(plainText).then(
         () => {
           toast.success("Output copied to clipboard");
@@ -227,86 +254,91 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       );
     }
   };
-  
+
   const [text, setText] = useState("");
   const [showOptions, setShowOptions] = useState(false);
 
 
 
-  const handleDownloadPdf = () => {
-    if (!output) return;
+ const handleDownloadPdf = async () => {
+  if (!output) return;
 
-    const converter = new showdown.Converter();
-    const html = converter.makeHtml(output);
+  const [{ default: showdown }, { default: html2pdf }] = await Promise.all([
+    import("showdown"),
+    import("html2pdf.js"),
+  ]);
 
-    const container = document.createElement("div");
+  const converter = new showdown.Converter();
+  const html = converter.makeHtml(output);
 
-    // Create <style> tag for list numbering and append to HEAD of the temporary HTML
-    const style = document.createElement("style");
-    style.textContent = `
-      ol {
-        list-style-type: decimal;
-        margin-left: 20px;
-      }
-      ul {
-        list-style-type: disc;
-        margin-left: 20px;
-      }
-      li {
-        margin-bottom: 5px;
-      }
-    `;
+  const container = document.createElement("div");
 
-    const styledHtml = `
-      <div style="
-        color: black;
-        background-color: white;
-         padding: 10px 20px;
-        max-width: 800px;
-        font-family: Arial, sans-serif;
-        line-height: 1.6;
-      ">
-        ${html}
-      </div>
-    `;
+  const style = document.createElement("style");
+  style.textContent = `
+    ol { list-style-type: decimal; margin-left: 20px; }
+    ul { list-style-type: disc; margin-left: 20px; }
+    li { margin-bottom: 5px; }
+  `;
 
-    container.innerHTML = styledHtml;
-    container.style.position =  "absolute";
-    container.style.top = "-9999px";
-    document.body.appendChild(container);
-    container.appendChild(style); // append style after content is there
+  const styledHtml = `
+    <div style="
+      color: black;
+      background-color: white;
+      padding: 10px 20px;
+      max-width: 800px;
+      min-height: 100px;
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+    ">
+      ${html}
+    </div>
+  `;
 
-    setTimeout(() => {
-      const contentToPrint = container.firstElementChild;
+  container.innerHTML = styledHtml;
+  container.style.position = "fixed";
+  container.style.top = "0";
+  container.style.left = "0";
+  container.style.visibility = "hidden";
 
-      if (!contentToPrint) {
-        toast.error("Failed to render content for PDF");
+  document.body.appendChild(container);
+
+  // ✅ Append <style> inside the inner <div>, not the outer container
+  const contentDiv = container.querySelector("div");
+  if (contentDiv) contentDiv.appendChild(style);
+
+  setTimeout(() => {
+    const contentToPrint = container.firstElementChild;
+
+    if (!contentToPrint) {
+      toast.error("Failed to render content for PDF");
+      document.body.removeChild(container);
+      return;
+    }
+
+    html2pdf()
+      .set({
+        margin: [15, 10, 15, 10],
+        filename: "output.pdf",
+        image: { type: "jpeg", quality: 1 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+        },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      })
+      .from(contentToPrint)
+      .save()
+      .then(() => {
         document.body.removeChild(container);
-        return;
-      }
+        setShowOptions(false);
+      });
+  }, 300);
+};
 
-      html2pdf()
-        .set({
-          margin: [15, 10, 15, 10],
-          filename: 'output.pdf',
-          image: { type: 'jpeg', quality: 1 },
-          html2canvas: {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: "#ffffff"
-          },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        })
-        .from(contentToPrint)
-        .save()
-        .then(() => {
-          document.body.removeChild(container);
-          setShowOptions(false);
-        });
-    }, 300);
-  };
 
- 
+
+
 
   const handleDownloadWord = () => {
 
@@ -367,7 +399,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     };
   }, []);
 
-  const handleDownload = async () => {
+  const handleDownloadImage = async () => {
     setSpinLoading(true);
     if (output) {
       try {
@@ -396,6 +428,150 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       toast.error("No output URL provided for download.");
     }
   };
+
+  const handleShareImage = async () => {
+    try {
+      const response = await fetch(output); // output is the image src
+      const blob = await response.blob();
+      const file = new File([blob], "shared-image.jpg", { type: blob.type });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Check this out!",
+          text: "Here's the image I generated.",
+        });
+      } else {
+        alert("Sharing not supported on this browser.");
+      }
+    } catch (error) {
+      console.error("Error sharing image:", error);
+    }
+  };
+
+
+  const handleShareVideo = async () => {
+    try {
+      const response = await fetch(videoOutput); // videoOutput = base64 or blob URL
+      const blob = await response.blob();
+      const file = new File([blob], "shared-video.mp4", { type: "video/mp4" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Check out this video!",
+          text: "Here's a video I generated.",
+        });
+      } else {
+        alert("Video sharing is not supported on this browser.");
+      }
+    } catch (error) {
+      console.error("Error sharing video:", error);
+    }
+  };
+  const handleDownloadVideo = async () => {
+    try {
+      // Fetch the video file
+      const response = await fetch(videoOutput);
+      const blob = await response.blob();
+
+      // Create a download link
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'downloaded-video.mp4'; // You can customize the filename here
+
+      // Append to the body, click and then remove
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      // Revoke the object URL to free up memory
+      window.URL.revokeObjectURL(url);
+
+    } catch (error) {
+      console.error("Error downloading video:", error);
+      toast.error("Failed to download video");
+    }
+  };
+
+  const handleDownloadAudio = async () => {
+    if (!audioFile) {
+      toast.error("No audio file available to download");
+      return;
+    }
+
+    try {
+      let downloadUrl = audioFile;
+      let blob; // To hold the blob for cleanup if needed
+
+      // Handle blob URLs (from MediaRecorder etc.)
+      if (audioFile.startsWith('blob:')) {
+        const response = await fetch(audioFile);
+        blob = await response.blob();
+        downloadUrl = window.URL.createObjectURL(blob);
+      }
+      // Handle external URLs - we need to fetch them first to force download
+      else if (audioFile.startsWith('http')) {
+        const response = await fetch(audioFile);
+        blob = await response.blob();
+        downloadUrl = window.URL.createObjectURL(blob);
+      }
+
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = `audio-output-${Date.now()}.${blob?.type.includes('mp3') ? 'mp3' : 'wav'}`;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+
+      // Cleanup
+      setTimeout(() => {
+        document.body.removeChild(link);
+        if (downloadUrl.startsWith('blob:')) {
+          window.URL.revokeObjectURL(downloadUrl);
+        }
+      }, 100);
+
+
+    } catch (error) {
+      toast.error("Failed to download audio");
+      console.error("Download error:", error);
+    }
+  };
+  const handleShareAudio = async () => {
+    if (audioFile) {
+      try {
+        if (navigator.share) {
+          // First fetch the audio file as a blob
+          const response = await fetch(audioFile);
+          const blob = await response.blob();
+
+          // Create a File object from the blob
+          const file = new File([blob], 'audio-output.wav', { type: 'audio/wav' });
+
+          // Share the file
+          await navigator.share({
+            title: 'Audio Output',
+            text: `Check out this audio generated by ${rapp?.name}`,
+            files: [file],
+          });
+        } else {
+          // Fallback for browsers that don't support the Web Share API
+          await navigator.clipboard.writeText(audioFile);
+          toast.success("Audio link copied to clipboard");
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          console.error("Share error:", error);
+          toast.error("Failed to share audio");
+        }
+      }
+    } else {
+      toast.error("No audio file available to share");
+    }
+  };
+
 
   const handleImageClick = () => {
     setIsModalOpen(true);
@@ -814,13 +990,19 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
                 {rapp.modelType === "image" ? (
                   <>
-                    <h1 className="text-xl font-bold mb-4">Output:</h1>
-                    <div className="relative flex-1">
-                      <div
-                        className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-indigo-800 rounded-full"
-                        onClick={handleDownload}
-                      >
-                        <Download />
+                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
+                        Image Output:
+                      </h2>
+                    <div className="rounded-lg relative h-fit ">
+                      <div className="absolute -top-12 right-2 z-10">
+                        <MediaActionsDropdown
+                          output={output}
+                          mediaType="image"
+                          sourceType="ai-apps"
+                          sourceName={rapp?.name}
+                          onDownload={handleDownloadImage}
+                          onShare={handleShareImage}
+                        />
                       </div>
 
                       {/* Image Component */}
@@ -831,14 +1013,22 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
                 {rapp.modelType === "video" ? (
                   <div className="rounded-lg relative h-fit">
-                    <div
-                      className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                      onClick={handleDownload}
-                    >
-                      <Download className="" />
+                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
+                        Video Output:
+                      </h2>
+                    <div className="absolute -top-14 right-0">
+                      <MediaActionsDropdown
+                        output={videoOutput}
+                        mediaType="video"
+                        sourceType="ai-apps"
+                        sourceName={rapp?.name}
+                        onDownload={handleDownloadVideo}
+                        onShare={handleShareVideo}
+                      // No onDownload for videos
+                      />
                     </div>
                     <video
-                      className="rounded-lg shadow-lg"
+                      className="rounded-lg shadow-lg mt-10"
                       controls
                       width="640"
                       height="360"
@@ -855,7 +1045,17 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       <h2 className="text-lg font-semibold text-yellow-400 mb-4">
                         Audio Output:
                       </h2>
-                      <audio key={audioKey} controls className="w-full">
+                      <div className="absolute top-0 right-0 flex space-x-2 p-2">
+                        <MediaActionsDropdown
+                          output={audioFile}
+                          mediaType="audio"
+                          sourceType="ai-apps"
+                          sourceName={rapp?.name}
+                          onDownload={handleDownloadAudio}
+                          onShare={handleShareAudio}
+                        />
+                      </div>
+                      <audio key={audioKey} controls className="w-full" onPlay={(e) => e.stopPropagation()}>
                         <source src={audioFile} type="audio/mpeg" />
                         Your browser does not support the audio tag.
                       </audio>
@@ -867,8 +1067,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
               <p className="text-2xl font-bold text-center mt-28 animate-pulse">
                 Running this app will deduct {"  "}
                 {rapp.totalCost + rapp.price}
-                <img
-                  src={coinImage.src}
+                <Image
+                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                   alt="Coin"
                   style={{
                     width: "25px",
@@ -876,7 +1076,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     display: "inline",
                     margin: "0px 4px 4px 2px",
                   }}
-                  loading="lazy"
+                  width={25}
+                  height={27}
                 />
                 from your account.
               </p>

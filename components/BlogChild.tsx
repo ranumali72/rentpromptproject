@@ -10,6 +10,7 @@ import SearchBar from "@/components/ui/searchbar";
 import { Icons } from "@/components/Icons";
 import ReactMarkdown from "react-markdown";
 import { Star } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 const bgColors = [
   "bg-custom-bg4",
@@ -35,6 +36,7 @@ const BlogChild = () => {
   const [filteredBlogs, setFilteredBlogs] = useState<Blog[]>([]);
   const [selectedTags, setSelectedTags] = useState<Tags>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const router = useRouter();
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -89,9 +91,9 @@ const BlogChild = () => {
   //------------------------------for image render---------------------------------------//
   const renderImage = (image: string | Media | undefined) => {
     if (typeof image === "string") {
-      return <img src={image ?? undefined} />;
+      return <img src={image ?? undefined} loading="lazy"/>;
     } else if (image && image.sizes && image.sizes.thumbnail) {
-      return <img src={image.sizes.thumbnail.url ?? undefined} />;
+      return <img src={image.sizes.thumbnail.url ?? undefined} loading="lazy"/>;
     }
     return null;
   };
@@ -125,7 +127,8 @@ const BlogChild = () => {
             <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 ">
               {filteredBlogs.map((blog, index) => (
                 <CardContainer key={blog.id} className="inter-var">
-                  <Link href={`/blog/slug?id=${blog.id}`}>
+                  <Link href={`/blog/slug?id=${blog.id}`}
+                  onMouseEnter={() => router.prefetch(`/blog/slug?id=${blog.id}`)}>
                     <CardBody>
                       <article
                         className={`flex flex-col justify-between border border-white hover:border-violet-500 rounded-2xl md:max-w-xl sm:w-sm ${

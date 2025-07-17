@@ -15,7 +15,6 @@ import { SpacesHeading } from "@/components/SpacesHeading";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import coinImage from "../../../../../../public/img/coin-png.png";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 
@@ -76,7 +75,8 @@ const Imgen = () => {
         {/* Adjusted grid gap and layout */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 items-center justify-center">
           {model?.map((m: any) => (
-            <Link
+            <Link 
+            onMouseEnter={() => router.prefetch(`/generate/image/${m.id}`)}
               href={`/generate/image/${m.id}`}
               key={m.id}
               className="h-full"
@@ -140,11 +140,12 @@ const Imgen = () => {
                       ) : (
                         <span className="ml-1 flex items-center">
                           {m.cost}
-                          <img
-                            src={coinImage.src}
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                             alt="Coin"
+                            width={16}
+                            height={16}
                             className="ml-1 w-4 h-4"
-                            loading="lazy"
                           />
                         </span>
                       )}

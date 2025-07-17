@@ -1,12 +1,34 @@
+
+
+import dynamic from "next/dynamic";
 import { Each } from "@/components/each";
-import { DashboardCard } from "@/components/ui/dashboardcard";
-import EaringCard from "@/components/ui/earingcard";
-import TopHeader from "@/components/ui/topheader";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
-import DataCards from "@/components/ui/dashboard/datatable";
 import { redirect } from "next/navigation";
-import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
+import Link from "next/link";
+import { Suspense } from "react";
+
+const TopHeader = dynamic(() => import("@/components/ui/topheader"), {
+  ssr: false,
+  loading: () => <div className="text-white">Loading Header...</div>,
+});
+
+const EarningCard = dynamic(() => import("@/components/ui/earingcard"), {
+  ssr: false,
+  loading: () => <div className="bg-indigo-800 p-4 rounded">Loading Card...</div>,
+});
+
+const DashboardCard = dynamic(() =>
+  import("@/components/ui/dashboardcard").then((mod) => mod.DashboardCard), {
+  ssr: false,
+  loading: () => <div className="bg-indigo-800 p-4 rounded">Loading Card...</div>,
+});
+
+
+const DataCardsWrapper = dynamic(() => import("@/components/ui/dashboard/datatable"), {
+  ssr: false,
+  loading: () => <div className="text-white">Loading Data Table...</div>,
+});
 
 const CardData = [
   {
@@ -40,33 +62,20 @@ const CardData = [
   },
 ];
 
-const DashBoard = async () => {
+export default async function Dashboard() {
   const nextCookies = cookies();
   const response = await getServerSideUser(nextCookies);
 
-  if (response.status === 401) {
-    redirect("/sign-in");
-    return null;
-  }
+  if (!response || !response.user) redirect("/sign-in");
 
-  const { user } = response;
-  if (!user) {
-    redirect("/sign-in");
-    return null;
-  }
+  return <DashboardContent user={response.user} />;
+}
 
-  return (
-    <CoinBalanceProvider initialBalance={user.coinBalance}>
-      <DashboardContent user={user} />
-    </CoinBalanceProvider>
-  );
-};
-
-const DashboardContent = ({ user }: { user: any }) => {
+function DashboardContent({ user }: { user: any }) {
   const earningsData = [
     {
       title: "Balance",
-      value: user?.coinBalance.toFixed(1),
+      value: user?.coinBalance?.toFixed(1) || "0.0",
       tooltipMessage: "Your Current Balance",
     },
     {
@@ -88,47 +97,61 @@ const DashboardContent = ({ user }: { user: any }) => {
 
   return (
     <div className="items-center">
-      <TopHeader user={user} title={"Dashboard"} />
-      <div>
-        <div>
-          <div className="h-full px-4 py-2 md:px-6">
-            <div className="grid grid-cols-1 w-full md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <Each
-                of={earningsData}
-                render={(item, index) => (
-                  <EaringCard
-                    key={index}
-                    title={item.title}
-                    value={item.value}
-                    tooltipMessage={item.tooltipMessage}
-                  />
-                )}
+      <TopHeader user={user} title="Dashboard" />
+      <div className="h-full px-4 py-2 md:px-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <Each
+            of={earningsData}
+            render={(item, index) => (
+              <EarningCard
+                key={index}
+                title={item.title}
+                value={item.value}
+                tooltipMessage={item.tooltipMessage}
               />
-            </div>
-            <div className="mt-10">
-              <h3 className="text-base md:text-3xl font-bold text-white">
-                Getting started
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-5">
-                <Each
-                  of={CardData}
-                  render={(item, index) => (
-                    <DashboardCard
+            )}
+          />
+        </div>
+
+        <div className="mt-10">
+          <h3 className="text-base md:text-3xl font-bold text-white">Getting started</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-5">
+            <Each
+              of={CardData}
+              render={(item, index) => {
+                const CardContent = <DashboardCard key={index} items={item} />;
+
+                if (item.disabled) return CardContent;
+
+                if (item.href.startsWith("http")) {
+                  return (
+                    <a
                       key={index}
-                      items={item}
-                    />
-                  )}
-                />
-              </div>
-            </div>
+                      href={item.href}
+                      target={item.target || "_blank"}
+                      rel="noopener noreferrer"
+                    >
+                      {CardContent}
+                    </a>
+                  );
+                }
+
+                return (
+                  <Link key={index} href={item.href} prefetch>
+                    {CardContent}
+                  </Link>
+                );
+              }}
+            />
           </div>
-          <div className="py-4 px-4 md:px-6">
-            <DataCards userId={user?.id} />
-          </div>
+        </div>
+
+        <div className="py-4">
+          <Suspense fallback={<div className="text-white">Loading your content...</div>}>
+            <DataCardsWrapper userId={user?.id} />
+          </Suspense>
         </div>
       </div>
     </div>
   );
-};
-
-export default DashBoard;
+}

@@ -154,7 +154,7 @@ const Footer = () => {
                   {" "}
                   Marketplace{" "}
                 </Link>
-                <Link
+                <Link prefetch={true}
                   className="hover:text-indigo-500 text-center"
                   href="/pricing"
                 >

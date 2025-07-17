@@ -110,7 +110,7 @@ const AccountDropdown4 = ({ user }) => {
             </div>
           </div>
           <div>
-            <Link
+            <Link prefetch={true}
               href="/pricing"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400  hover:bg-gray-50 hover:text-yellow-600"
             >
@@ -118,7 +118,7 @@ const AccountDropdown4 = ({ user }) => {
                 <div className="flex -rotate-45">
                   <div className=" motion-preset-stretch motion-duration-2000">
                     <Image
-                      src="/img/coin-png.png"
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       width={22}
                       height={22}
                       alt="Coin"
@@ -149,7 +149,7 @@ const AccountDropdown4 = ({ user }) => {
                     My Ai Apps
                   </span>
                 </Link> */}
-            <Link
+            <Link prefetch={true}
               href="/dashboard"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
@@ -158,17 +158,19 @@ const AccountDropdown4 = ({ user }) => {
                 Dashboard
               </span>
             </Link>
-          </div>
-          <div>
-            <Link
-              href="/payout"
+            <Link 
+              href="/dashboard/my-assets"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
               <span className="flex items-center gap-2">
-                <CreditCard className="h-5 w-5" />
-                Payout
+                <Icons.myassetsicon className=" h-5 w-5 " />
+                My Assets
               </span>
             </Link>
+          </div>
+          <div>
+          
+              
             <Link
               href="/purchases"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
@@ -176,6 +178,15 @@ const AccountDropdown4 = ({ user }) => {
               <span className="flex items-center gap-2">
                 <ShoppingBag className="h-5 w-5" />
                 Purchases
+              </span>
+            </Link>
+              <Link
+              href="/payout"
+              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
+            >
+              <span className="flex items-center gap-2">
+                <CreditCard className="h-5 w-5" />
+                Payout
               </span>
             </Link>
           </div>

@@ -33,7 +33,7 @@ export const getBlogById = async (req: PayloadRequest, res: any) => {
       isFeatured: blog.isFeatured,
       createdAt: blog.createdAt,
     };
-
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
     return res.status(200).json({ success: true, blogData });
   } catch (error) {
     console.error("Error fetching blog:", error);

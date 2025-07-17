@@ -8,6 +8,7 @@ import axios from "axios";
 import { Sparkles, Star } from "lucide-react";
 import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 const bgColors = [
   "bg-custom-bg4",
@@ -21,6 +22,7 @@ const bgColors = [
 const CommunityBlog = () => {
   const [loading, setLoading] = useState(true);
   const [filteredBlogs, setFilteredBlogs] = useState<any[]>([]);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -53,12 +55,13 @@ const CommunityBlog = () => {
   //------------------------------for image render---------------------------------------
   const renderImage = (image: string | Media | undefined) => {
     if (typeof image === "string") {
-      return <img src={image ?? undefined} alt="Community Blog" />;
+      return <img src={image ?? undefined} alt="Community Blog" loading="lazy"/>;
     } else if (image && image.sizes && image.sizes.thumbnail) {
       return (
         <img
           src={image.sizes.thumbnail.url ?? image?.url}
           alt="Community Blog"
+          loading="lazy"
         />
       );
     }
@@ -83,6 +86,7 @@ const CommunityBlog = () => {
             <CardContainer key={blog.id} className="inter-var h-full w-full">
               <Link
                 href={`/blog/${(blog as any)?.slug}`}
+                onMouseEnter={() => router.prefetch(`/blog/${(blog as any)?.slug}`)}
                 className="h-full w-full"
               >
                 <div className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-lg rounded-lg h-full w-full">

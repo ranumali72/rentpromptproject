@@ -1,12 +1,14 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import coinImg from "../public/img/coin-png.png";
 import { EvervaultCard, Icon } from "@/components/ui/evervault-card";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 export const BountySection = () => {
   const [bounties, setBounties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchBounties = async () => {
@@ -60,7 +62,8 @@ export const BountySection = () => {
               const isCompleted = bounty.status === "completed";
 
               return (
-                <Link key={bounty.slug} href={`/bounties/${bounty.slug}`}>
+                <Link key={bounty.slug} href={`/bounties/${bounty.slug}`}
+                onMouseEnter={() => router.prefetch(`/bounties/${bounty.slug}`)}>
                   <div className="flex w-full">
                     <div className="bg-indigo-700 w-full p-4 rounded-xl shadow-md border border-slate-300 hover:shadow-lg hover:border-indigo-400 transition-all transform hover:-translate-y-1">
                       <div className="flex justify-between items-center mb-4">
@@ -85,11 +88,11 @@ export const BountySection = () => {
                           {bounty.estimatedPrice === 0 ? (
                             ""
                           ) : (
-                            <img
-                              src={coinImg.src}
-                              style={{ width: "35px", height: "39px" }}
+                            <Image
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                              width={35}
+                              height={39}
                               alt="coin"
-                              loading="lazy"
                             />
                           )}
                         </div>

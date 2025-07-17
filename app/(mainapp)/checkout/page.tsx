@@ -5,7 +5,7 @@ import Phoenepelogo from "../../../public/phonepe logo.png";
 import razorpaylogo from "../../../public/razorpay logo.png";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import coinImage from "../../../public/img/coin-png.png";
+import Image from "next/image";
 
 const Checkout = () => {
   const searchParams = useSearchParams();
@@ -274,11 +274,11 @@ const Checkout = () => {
             <span>Number of Credits:</span>
             <span className="font-semibold flex items-center">
               {formatIndianNumber(receivedCoins)}
-              <img
-                src={coinImage.src}
+              <Image
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                 alt="Coin"
-                style={{ width: "20px", height: "20px" }}
-                loading="lazy"
+                width={20}
+                height={20}
               />
             </span>
           </div>
@@ -309,11 +309,12 @@ const Checkout = () => {
               })
             }
           >
-            <img
+            <Image
               src={Phoenepelogo.src}
               alt="PhonePe"
+              width={24}
+              height={24}
               className="w-6 h-6"
-              loading="lazy"
             />
             <span>Pay with PhonePe</span>
           </button>
@@ -326,11 +327,12 @@ const Checkout = () => {
               })
             }
           >
-            <img
+            <Image
               src={razorpaylogo.src}
               alt="Razorpay"
+              width={24}
+              height={24}
               className="w-6 h-6"
-              loading="lazy"
             />
             <span>Pay with Razorpay</span>
           </button>

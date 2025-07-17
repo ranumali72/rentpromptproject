@@ -11,7 +11,6 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import ProductListing from "@/components/ProductListing";
 import { Heart, User, Wrench } from "lucide-react";
-import coinImg from "../../../public/img/coin-png.png";
 import Link from "next/link";
 import React from "react";
 import Blog from "./Blog";
