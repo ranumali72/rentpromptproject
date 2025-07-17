@@ -63,6 +63,18 @@ const Navbar = ({ user }) => {
     }
   }, [lastScrollY]);
 
+  useEffect(() => {
+  const handleResize = () => {
+    if (window.innerWidth >= 768 && menuOpen) {
+      setMenuOpen(false);
+    }
+  };
+
+  window.addEventListener("resize", handleResize);
+  return () => window.removeEventListener("resize", handleResize);
+}, [menuOpen]);
+
+
   // Prevent background scroll on overlays
   useEffect(() => {
     if (menuOpen || searchOpen) {
@@ -89,65 +101,82 @@ const Navbar = ({ user }) => {
 
   return (
 <header className="fixed top-0 left-0 w-full z-50">
-<div
-  className={`${
-    showLayers ? "md:py-4" : "md:py-3"
-  } bg-[hsl(var(--background)/1)] text-[hsl(var(--foreground))] border-b border-[hsl(var(--border))] 
-  z-50 relative transition-all duration-300 rounded-b-[var(--radius)]`}
->
+  <div
+    className={`${
+      showLayers ? "md:py-4" : "md:py-3"
+    } px-4 md:px-6
+    bg-[hsl(var(--background))] text-[hsl(var(--foreground))]
+    border-b border-[hsl(var(--border))]
+    relative transition-all duration-300
+    rounded-b-[var(--radius)]`}
+  >
 
 
 
 
 
-    <div className="container mx-auto flex justify-between items-center px-4 w-full">
-      {/* Left side - Logo + mobile menu */}
-      <div className="flex items-center gap-3">
-        {!menuOpen ? (
-          <Menu className="md:hidden text-2xl cursor-pointer" onClick={() => setMenuOpen(true)} />
-        ) : (
-          <X className="md:hidden text-3xl cursor-pointer" onClick={() => setMenuOpen(false)} />
-        )}
+{/* Right side - Desktop & Mobile combined */}
+<div className="flex items-center justify-between px-4 w-full min-h-[64px]">
+  <div className="flex justify-between items-center w-full">
+    {/* Left: Logo */}
+    <Link href="/" className="flex items-center betalogo min-h-[40px]">
 
-        <Link href="/" className="flex items-center betalogo">
-          <Icons.betalogo className={`${showLayers ? "h-10" : "h-8"} hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto mt-2`} />
-          <Icons.logo className="md:hidden h-8 w-auto fill-primary" />
-        </Link>
-      </div>
+      <Icons.betalogo className={`${showLayers ? "h-10" : "h-8"} hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto mt-2`} />
+      <Icons.logo className="md:hidden h-8 w-auto text-[hsl(var(--foreground))] fill-[hsl(var(--foreground))]" />
 
-      {/* Right side - Search, AI Studio, Profile+Balance */}
-      <div className="flex items-center gap-4">
+
+    </Link>
+
+    {/* Right: Search + Menu on mobile, Search + AI Studio + Profile on desktop */}
+    <div className="flex items-center gap-4">
+      {/* Mobile Only */}
+      <div className="flex items-center gap-4 md:hidden">
         {!searchOpen ? (
           <Search className="text-2xl cursor-pointer searchanything" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
         ) : (
           <X className="text-3xl cursor-pointer" onClick={() => setSearchOpen(false)} />
         )}
 
-<button className="hidden sm:flex items-center justify-center gap-2
-  bg-gradient-to-r from-primary to-secondary text-primary-foreground
-  font-semibold text-sm px-3 h-9 rounded-[var(--radius)]
-  border border-border transition-all duration-200 hover:brightness-110 relative overflow-hidden">
-  
-  <Link href="https://rentprompts.ai" target="_blank" rel="noopener noreferrer" className="flex items-center z-10">
-    <span className="z-10">AI Studio</span>
-  </Link>
+        {!menuOpen ? (
+          <Menu className="text-2xl cursor-pointer" onClick={() => setMenuOpen(true)} />
+        ) : (
+          <X className="text-3xl cursor-pointer" onClick={() => setMenuOpen(false)} />
+        )}
+      </div>
 
-  {/* Optional shimmer (toned down) */}
-  <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent 
-    opacity-0 group-hover:opacity-100 transition-opacity duration-500 
-    blur-sm animate-shimmer pointer-events-none" />
-</button>
+      {/* Desktop Only */}
+      <div className="hidden md:flex items-center gap-4">
+        {!searchOpen ? (
+          <Search className="text-2xl cursor-pointer searchanything" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
+        ) : (
+          <X className="text-3xl cursor-pointer" onClick={() => setSearchOpen(false)} />
+        )}
 
+        {/* AI Studio Button */}
+        <button className="hidden sm:flex items-center justify-center gap-2
+          bg-gradient-to-r from-primary to-secondary text-primary-foreground
+          font-semibold text-sm px-3 h-9 rounded-[var(--radius)]
+          border border-border transition-all duration-200 hover:brightness-110 relative overflow-hidden">
+          <Link href="https://rentprompts.ai" target="_blank" rel="noopener noreferrer" className="flex items-center z-10">
+            <span className="z-10">AI Studio</span>
+          </Link>
+          <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent 
+            opacity-0 group-hover:opacity-100 transition-opacity duration-500 
+            blur-sm animate-shimmer pointer-events-none" />
+        </button>
 
-
-
-        {/* Profile + Balance pill */}
+        {/* Profile + Balance Pill */}
         <div className="flex items-center bg-white/10 px-3 py-1.5 rounded-full gap-2 backdrop-blur-md border border-white/20">
           <AccountDropdown4 user={user} />
           {user?.id ? <UserBalance user={user} /> : <StaticUserBalance />}
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+
+
 
     {/* Mobile Menu */}
     <AnimatePresence>
@@ -160,9 +189,86 @@ const Navbar = ({ user }) => {
           transition={{ duration: 0.1 }}
           className={`fixed ${showLayers ? "md:top-[80px]" : "top-[60px]"} left-0 w-full bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto whitespace-nowrap no-scrollbar`}
         >
-          <ul className="text-lg space-y-6 px-4 py-6 mb-10">
-            {/* unchanged menu links */}
-          </ul>
+           <ul className="text-lg space-y-6 px-4 py-6 mb-10">
+              {/* First Navbar Options */}
+
+              <li>
+                <Link href="/dashboard" className="flex gap-2 items-center">
+                  <LayoutDashboard />
+                  SELL
+                </Link>
+              </li>
+              <li>
+                <Link href="/community/" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <Icons.communtiy />
+                  COMMUNITY
+                </Link>
+              </li>
+              <li>
+                <Link href="/bounties" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <Icons.bountyicon />
+                  BOUNTY
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  href="https://rentprompts.ai"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <HiOutlineCpuChip className="w-6 h-6 text-white" />
+                  <span className="bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] bg-clip-text text-transparent font-semibold">AI STUDIO</span>
+                </Link>
+              </li>
+
+
+
+              <li>
+                <Link href="/ai-apps" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <Icons.renticon />
+                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
+                    AI APPS
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/marketplace" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <Icons.exploreicon />
+                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
+                    MARKETPLACE
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/generate" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <Icons.generateicon />
+                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
+                    GENERATE
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/academy" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <Icons.academyicon />
+                  ACADEMY
+                </Link>
+              </li>
+              <li>
+                <Link href="/blog" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <Icons.blogicon />
+                  BLOGS
+                </Link>
+              </li>
+              <li>
+                <Link href="/aboutus" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <Globe />
+                  ABOUT US
+                </Link>
+              </li>
+            </ul>
         </motion.div>
       )}
     </AnimatePresence>
