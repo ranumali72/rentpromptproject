@@ -81,13 +81,13 @@ const RappReel = (props: RappReelProps) => {
 
       {/* PromptBase-style Horizontal Scrolling - 4 cards visible */}
       <div className="relative mt-6">
-        <div className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth">
+        <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-4 scroll-smooth">
           {map.map((rapp, i) => {
             if (!rapp) {
               return (
                 <div
                   key={`rapp-placeholder-${i}`}
-                  className="flex-none w-[calc(25%-18px)] min-w-[250px] h-[350px] bg-gray-200 animate-pulse rounded-lg"
+                  className="flex-none w-[310px] min-w-[310px] h-[350px] bg-gray-200 animate-pulse rounded-lg"
                 />
               )
             }
@@ -111,7 +111,7 @@ const RappReel = (props: RappReelProps) => {
             ).filter(Boolean) as string[]
 
             return (
-              <div key={`rapp-${i}`} className="flex-none w-[calc(25%-18px)] min-w-[250px]">
+              <div key={`rapp-${i}`} className="flex-none w-[310px] min-w-[310px] px-1">
                 <GlobalCard
                   id={rapp.id}
                   name={rapp.name}

@@ -50,11 +50,11 @@ const Navbar = ({ user }: { user?: User }) => {
   }, [menuOpen, searchOpen]);
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50">
+    <header className="fixed top-0 left-0 w-full z-50 bg-[hsl(var(--card))] backdrop-blur-md shadow-sm">
 <div
   className={`${
     showLayers ? "md:py-4" : "md:py-3"
-  } bg-[hsl(var(--card))] text-card-foreground border-b border-border z-50 relative transition-all duration-300 rounded-b-lg`}
+  } bg-[hsl(var(--card))]/95 backdrop-blur-md text-card-foreground border-b border-border z-50 relative transition-all duration-300 rounded-b-lg`}
 >
 
 
@@ -245,7 +245,7 @@ const Navbar = ({ user }: { user?: User }) => {
             rel="noopener noreferrer"
             className="flex gap-2 items-center hover:bg-muted rounded-lg px-3 py-2 transition-colors"
           >
-            <HiOutlineCpuChip className="w-6 h-6 text-primary" />
+            <HiCpuChip className="w-6 h-6 text-primary" />
             <span className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--neo))] bg-clip-text text-transparent font-semibold">
               AI STUDIO
             </span>
