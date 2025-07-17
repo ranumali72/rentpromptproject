@@ -83,9 +83,12 @@ const RentReel: React.FC<RentReelProps> = ({
     
     useEffect(() => {
         setData(null);
-        setPage(1);
         setHasMore(true);
         setNoMoreData(false);
+    }, []);
+
+     useEffect(() => {
+        setPage(1);
     }, [query, sort, model, category, tags]);
 
     useEffect(() => {
