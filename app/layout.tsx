@@ -84,7 +84,7 @@ export default async function RootLayout({
         style={{ margin: "0px", padding: "0px" }}
       >
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
-        <TopLoadingBar /> 
+        <TopLoadingBar/>
         <Providers>{children}</Providers>
         </CoinBalanceProvider>
         <AssistantBubble />
