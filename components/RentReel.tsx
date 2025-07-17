@@ -135,17 +135,11 @@ const RentReel: React.FC<RentReelProps> = ({
     }, [isLoading, hasMore, paginate, query, sort, model, category, tags, rentReelFilterCriteria, itemsPerPage, page]);
 
     const classes = className;
-    const rentProducts = data?.items ;
+    const rentProducts = data?.items || [];
+// console.log("RentReel data:", data);
 
-if ((!data || !data.items?.length) && page === 1) {
-  return (
-    <div className="flex justify-center items-center min-h-[200px] ">
-      <p>Loading...</p>
-    </div>
-  );
-}
 
-    if (!rentProducts.length && !isLoading) {
+    if (!data?.items && !isLoading) {
         return (
             <div className="text-center text-white py-6">
                 No items available, try another filter.
