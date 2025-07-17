@@ -86,7 +86,7 @@ const RentReel: React.FC<RentReelProps> = ({
         setPage(1);
         setHasMore(true);
         setNoMoreData(false);
-    }, [query, sort, model, category, tags, rentReelFilterCriteria]);
+    }, [query, sort, model, category, tags]);
 
     useEffect(() => {
         const queryParams = {
@@ -136,7 +136,7 @@ const RentReel: React.FC<RentReelProps> = ({
 
     const classes = className;
     const rentProducts = data?.items || [];
-// console.log("RentReel data:", data);
+console.log("RentReel data:", data);
 
 
     if (!data?.items && !isLoading) {
