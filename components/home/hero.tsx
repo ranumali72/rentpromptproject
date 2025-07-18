@@ -75,9 +75,10 @@ const Hero = () => {
           <div className="mt-6 flex items-center gap-4">
             <GetStarted />
             <Link prefetch={true} href="/community">
-              <Button variant="outline" size="lg" className="h-11 px-8 focus-visible:ring-ring bg-secondary text-secondary-foreground hover:bg-secondary/80">
-                Learn More →
-              </Button>
+              <button
+               className="h-11 px-8 text-center font-medium bg-background hover:bg-accent text-primary-foreground hover:text-secondary-foreground rounded-full text-base shadow-md w-full max-w-xs transition-all duration-200 ease-in-out  border-2 border-border transform hover:translate-y-[-2px] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring will-change-transform">
+                Learn More
+              </button>
             </Link>
           </div>
           </AnimatedDiv>

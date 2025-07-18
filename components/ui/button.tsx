@@ -10,10 +10,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         // Standard tweakcn.com button variants
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default: "bg-primary text-primary-foreground hover:bg-primary/50 focus-visible:ring-ring",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 focus-visible:ring-ring",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
 
@@ -25,7 +25,8 @@ const buttonVariants = cva(
         iconWhite: "bg-primary text-primary-foreground font-bold px-1 py-1 sm:py-2 sm:px-2 rounded text-xs sm:text-sm",
         red: "bg-destructive text-destructive-foreground font-bold py-2 px-3 rounded text-xs sm:text-sm",
         green: "bg-green-600 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm",
-        gradient: "bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm transform transition duration-200 hover:scale-105 hover:shadow-xl",
+        gradient: "bg-gradient-to-r from-amber-500 to-pink-500 text-primary-foreground font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm transform transition duration-200 hover:scale-105 hover:shadow-xl",
+        animateButton: "font-medium bg-primary hover:bg-primary/90 text-primary-foreground rounded-full text-base shadow-md w-full transition-all duration-200 ease-in-out transform hover:translate-y-[-2px] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring will-change-transform backface-visibility-hidden"
       },
       size: {
         default: "h-10 px-4 py-2",

@@ -84,6 +84,7 @@ const GlareHover: React.FC<GlareHoverProps> = ({
     backgroundRepeat: "no-repeat",
     backgroundPosition: "-100% -100%, 0 0",
     pointerEvents: "none",
+    zIndex: 10, // Ensure the overlay is above the children
   };
 
   return (

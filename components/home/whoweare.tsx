@@ -61,9 +61,9 @@ const WhoWeAre = () => {
                   <div className="flex flex-row gap-3">
                     <Link prefetch={true} href="/marketplace">
                       <Button
-                        variant="outline"
+                        variant="animateButton"
                         size="lg"
-                        className="h-11 px-8 focus-visible:ring-ring bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                        className=""
                       >
                         Explore Marketplace
                       </Button>
@@ -72,7 +72,7 @@ const WhoWeAre = () => {
                       <Button
                         variant="outline"
                         size="default"
-                        className="h-10 px-4 py-2 focus-visible:ring-ring bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                        className="h-10 px-4 py-2 bg-muted text-muted-foreground border-2 border-border"
                       >
                         Launch AI Studio
                       </Button>
@@ -458,7 +458,7 @@ const WhoWeAre = () => {
         {/* CTA Section */}
         <section className="">
           <div className="mx-auto">
-            <Card className="overflow-hidden bg-card/50 backdrop-blur-xl transition-all card-border-enhanced">
+            <Card className="overflow-hidden bg-card/50 backdrop-blur-xl transition-all">
               <CardContent className="flex flex-col items-center gap-6 py-20 text-center">
                 <Icons.communityLogo />
                 <div className="absolute inset-0 flex items-center justify-center">
@@ -480,7 +480,7 @@ const WhoWeAre = () => {
                   today.
                 </Subheading>
                 <Link href="https://discord.gg/kPkYbzMvN3" target="_blank">
-                  <Button variant="outline" size="lg" className="h-11 px-8">
+                  <Button variant="outline" size="lg" className="h-11 px-8 bg-muted text-muted-foreground border-2 border-border">
                     Get Started Now
                   </Button>
                 </Link>
