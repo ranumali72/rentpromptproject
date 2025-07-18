@@ -896,27 +896,30 @@ const handleViewChange = async (view: "products" | "rapps") => {
             />
           ) : (
             <div className="flex flex-col">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-6 border-t-2 border-indigo-600 py-4 items-center justify-between">
-                <RentReel
-                  href=""
-                  query={{
-                    filters: {
-                      ...rentReelFilterCriteria,
-                      generationType:
-                        rentReelFilterCriteria.generationType?.length > 0
-                          ? rentReelFilterCriteria.generationType
-                          : undefined, // Exclude if empty
-                    },
-                  }}
-                  sort={sortingString}
-                  model={modelString}
-                  category={categoryString}
-                  tags={tagsString}
-                  className="h-60 sm:h-48 md:h-48 lg:h-44 xl:h-40 max-w-full transform transition duration-200 hover:scale-105 hover:shadow-xl"
-                  user={user}
-                  rentReelFilterCriteria={rentReelFilterCriteria}
-                  paginate={true}
-                />
+              {/* Grid Layout - Compact cards with better spacing */}
+              <div className="relative mt-6 border-t-2 border-indigo-600 pt-6">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+                  <RentReel
+                    href=""
+                    query={{
+                      filters: {
+                        ...rentReelFilterCriteria,
+                        generationType:
+                          rentReelFilterCriteria.generationType?.length > 0
+                            ? rentReelFilterCriteria.generationType
+                            : undefined, // Exclude if empty
+                      },
+                    }}
+                    sort={sortingString}
+                    model={modelString}
+                    category={categoryString}
+                    tags={tagsString}
+                    className="h-full"
+                    user={user}
+                    rentReelFilterCriteria={rentReelFilterCriteria}
+                    paginate={true}
+                  />
+                </div>
               </div>
             </div>
           )}

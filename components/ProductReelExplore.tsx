@@ -6,6 +6,7 @@ import { Product , User} from "@/server/payload-types";
 import GlobalCard from "@/app/card"; // New global card component
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { PageHeader, SectionDivider } from "./ui/typography";
 
 interface ProductReelProps {
   title: string
@@ -69,52 +70,73 @@ const ProductReel = (props: ProductReelProps) => {
   return (
     <section className={`${component === "rentplacePro" || "marketplace" ? "md:py-0 py-0" : "md:py-14 py-10"}`}>
       <div className="mb-6">
-        {title ? (
-          <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h3>
-        ) : null}
-        {subtitle ? (
-          <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
-        ) : null}
+        <PageHeader
+          title={title}
+          subtitle={subtitle}
+          titleLevel={3}
+          titleVariant="default"
+          className="space-y-1"
+        />
       </div>
 
-      {/* Simple Grid Layout - PromptBase style */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {map.map((product, i) => {
-              if (!product) {
-                return (
-                  <div
-                    key={`product-placeholder-${i}`}
-                    className="h-[400px] bg-gray-200 animate-pulse rounded-lg"
-                  />
-                )
-              }
+      <SectionDivider variant="default" spacing="compact" />
 
-              // Process product images
-              const validUrls = product?.images
-                ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
-                .filter(Boolean) as string[]
-
+      {/* Grid Layout - Compact cards with better spacing */}
+      <div className="relative mt-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+          {map.map((product, i) => {
+            if (!product) {
               return (
-                <GlobalCard
-                  key={`product-${i}`}
-                  id={product.id}
-                  name={product.name}
-                  description={product.description}
-                  price={product.price}
-                  images={validUrls}
-                  // category={product.category}
-                  listingCategory={product.listingCategory}
-                  productCategory={product.productCategory}
-                  isFeatured={product.isFeatured}
-                  likes={product.likes?.length || 0}
-                  likes_user_id={product.likes?.map((like: any) => like.user) || []}
-                  rating={product.rating}
-                  href={`/product/${product.slug}`}
-                  user={user}
+                <div
+                  key={`product-placeholder-${i}`}
+                  className="w-full h-[350px] bg-gray-200 animate-pulse rounded-lg"
                 />
               )
-            })}
-          </div>
+            }
+
+            // Process product images
+            const validUrls = product?.images
+              ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
+              .filter(Boolean) as string[]
+
+            // Process creator data (products may not have creator field)
+            const creatorData = typeof (product as any).creator === 'object' && (product as any).creator
+              ? {
+                  user_name: (product as any).creator.user_name,
+                  id: (product as any).creator.id
+                }
+              : undefined
+
+            // Process tags data (products may not have tags field)
+            const tagsData = (product as any).tags?.map((tag: any) =>
+              typeof tag === 'string' ? tag : tag?.name || tag?.value
+            ).filter(Boolean) as string[]
+
+            return (
+              <GlobalCard
+                key={`product-${i}`}
+                id={product.id}
+                name={product.name}
+                description={product.description}
+                price={product.price}
+                images={validUrls}
+                listingCategory={product.listingCategory}
+                productCategory={product.productCategory}
+                isFeatured={product.isFeatured}
+                likes={product.likes?.length || 0}
+                likes_user_id={product.likes?.map((like: any) => like.user) || []}
+                rating={product.rating}
+                href={`/product/${product.slug}`}
+                user={user}
+                creator={creatorData}
+                createdAt={(product as any).createdAt}
+                tags={tagsData}
+                className="h-full w-full"
+              />
+            )
+          })}
+        </div>
+      </div>
 
     </section>
   );

@@ -269,9 +269,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
-        {/* Image Container - Same height, slightly wider when expanded */}
+        {/* Image Container - Adjusted aspect ratio for better marketplace layout */}
         <div className={`relative overflow-hidden rounded-t-lg transition-all duration-500 ${
-          isExpanded ? 'aspect-[6/5]' : 'aspect-square'
+          isExpanded ? 'aspect-[6/5]' : 'aspect-[4/3]'
         }`}>
           <Link href={href} className="block w-full h-full">
             <Image
@@ -307,19 +307,21 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         </div>
 
         {/* Content - Enhanced with expansion */}
-        <div className={`p-4 transition-all duration-500 rounded-b-lg ${isExpanded ? 'bg-card/95 backdrop-blur-sm' : ''}`}>
+        <div className={`p-3 transition-all duration-500 rounded-b-lg ${isExpanded ? 'bg-card/95 backdrop-blur-sm' : ''}`}>
           <Link href={href} className="block">
-            {/* Title */}
-            <h3 className={`font-semibold text-base mb-2 text-card-foreground transition-all duration-300 ${
-              isExpanded ? 'line-clamp-none text-lg' : 'line-clamp-1'
+            {/* Title - Compact for marketplace */}
+            <h3 className={`font-semibold text-sm mb-1.5 text-card-foreground transition-all duration-300 ${
+              isExpanded ? 'line-clamp-none text-base' : 'line-clamp-1'
             }`}>
               {name}
             </h3>
 
             {/* Model/Category info */}
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-sm px-2 capitalize py-1 rounded-md focus-visible:ring-ring bg-secondary text-muted-foreground hover:bg-secondary/80">
-                {modelName || modelType || categoryLabel}
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs px-1.5 capitalize py-0.5 rounded focus-visible:ring-ring bg-secondary/80 text-muted-foreground hover:bg-secondary">
+                {(modelName || modelType || categoryLabel)?.length > 12
+                  ? (modelName || modelType || categoryLabel)?.substring(0, 12) + '...'
+                  : (modelName || modelType || categoryLabel)}
               </span>
             </div>
           </Link>
@@ -343,19 +345,19 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
                 {/* Tags and Stats in horizontal layout */}
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  {/* Tags */}
+                  {/* Tags - Smaller for marketplace */}
                   {tags && tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 flex-1">
+                    <div className="flex flex-wrap gap-0.5 flex-1">
                       {tags.slice(0, 2).map((tag, index) => (
                         <span
                           key={index}
-                          className="text-xs bg-accent/80 text-accent-foreground px-1 py-0.5 rounded-md border border-border"
+                          className="text-[10px] bg-accent/60 text-accent-foreground px-1 py-0.5 rounded border border-border/50"
                         >
-                          {tag}
+                          {tag.length > 8 ? tag.substring(0, 8) + '...' : tag}
                         </span>
                       ))}
                       {tags.length > 2 && (
-                        <span className="text-xs text-muted-foreground bg-muted/50 px-1 py-0.5 rounded">+{tags.length - 2}</span>
+                        <span className="text-[10px] text-muted-foreground bg-muted/40 px-1 py-0.5 rounded">+{tags.length - 2}</span>
                       )}
                     </div>
                   )}
@@ -379,21 +381,21 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             </div>
           )}
 
-          {/* Price and Stats - Optimized layout */}
-          <div className={`flex items-center justify-between rounded-b-lg ${isExpanded ? 'mt-2 bg-card/50 p-2 -m-2' : ''}`}>
+          {/* Price and Stats - Compact layout */}
+          <div className={`flex items-center justify-between rounded-b-lg ${isExpanded ? 'mt-1.5 bg-card/50 p-1.5 -m-1.5' : ''}`}>
             <div className="flex items-center gap-1">
               {finalPrice === 0 ? (
-                <span className="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-md border border-green-500/30 font-medium">
+                <span className="text-[10px] bg-green-500/20 text-green-400 px-1.5 py-0.5 rounded border border-green-500/30 font-medium">
                   FREE
                 </span>
               ) : (
-                <div className="flex items-center gap-1 text-xs bg-accent/80 text-accent-foreground px-2 py-1 rounded-md border border-border font-medium">
+                <div className="flex items-center gap-0.5 text-[10px] bg-accent/80 text-accent-foreground px-1.5 py-0.5 rounded border border-border font-medium">
                   <span>{finalPrice}</span>
                   <Image
                     src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                     alt="Coin"
-                    width={12}
-                    height={12}
+                    width={10}
+                    height={10}
                   />
                 </div>
               )}
@@ -402,7 +404,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             {/* Try Now Button - Only show on hover */}
             <button
               onClick={handleCardClick}
-              className="text-xs bg-primary/90 hover:bg-primary text-primary-foreground px-3 py-1 rounded-md border border-primary/30 font-medium transition-all hover:scale-105 transform duration-200 opacity-0 group-hover:opacity-100"
+              className="text-[10px] bg-primary/90 hover:bg-primary text-primary-foreground px-2 py-0.5 rounded border border-primary/30 font-medium transition-all hover:scale-105 transform duration-200 opacity-0 group-hover:opacity-100"
             >
               Try Now
             </button>

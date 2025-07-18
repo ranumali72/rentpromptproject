@@ -161,7 +161,7 @@ const RentReel: React.FC<RentReelProps> = ({
                     return (
                         <div
                             key={`product-placeholder-${i}`}
-                            className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2"
+                            className="w-full h-[350px] bg-gray-200 animate-pulse rounded-lg"
                         />
                     )
                 }
@@ -171,30 +171,41 @@ const RentReel: React.FC<RentReelProps> = ({
                     ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
                     .filter(Boolean) as string[]
 
+                // Process creator data
+                const creatorData = typeof rentProduct.creator === 'object' && rentProduct.creator
+                    ? {
+                        user_name: rentProduct.creator.user_name,
+                        id: rentProduct.creator.id
+                    }
+                    : undefined
+
+                // Process tags data
+                const tagsData = rentProduct.tags?.map((tag: any) =>
+                    typeof tag === 'string' ? tag : tag?.name || tag?.value
+                ).filter(Boolean) as string[]
+
                 return (
-                    <React.Suspense
-                        key={`product-placeholder-${i}`}
-                        fallback={<div className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2" />}
-                    >
-                        <GlobalCard
-                            key={`product-${i}`}
-                            id={rentProduct.id}
-                            name={rentProduct.name}
-                            description={rentProduct.description}
-                            totalCost={rentProduct.totalCost}
-                            price={rentProduct.price}
-                            images={validUrls}
-                            modelType={rentProduct.modelType}
-                            modelName={typeof rentProduct.model === 'object' ? rentProduct.model?.name : rentProduct.model || ""}
-                            isFeatured={rentProduct.isFeatured}
-                            likes={rentProduct.likes?.length || 0}
-                            likes_user_id={rentProduct.likes?.map((like: any) => like.user) || []}
-                            rating={rentProduct.rating}
-                            href={`/ai-apps/${rentProduct.slug}`}
-                            user={user}
-                            className={className}
-                        />
-                    </React.Suspense>
+                    <GlobalCard
+                        key={`rapp-${i}`}
+                        id={rentProduct.id}
+                        name={rentProduct.name}
+                        description={rentProduct.description}
+                        totalCost={rentProduct.totalCost}
+                        price={rentProduct.price}
+                        images={validUrls}
+                        modelType={rentProduct.modelType}
+                        modelName={typeof rentProduct.model === 'object' ? rentProduct.model?.name : rentProduct.model || ""}
+                        isFeatured={rentProduct.isFeatured}
+                        likes={rentProduct.likes?.length || 0}
+                        likes_user_id={rentProduct.likes?.map((like: any) => like.user) || []}
+                        rating={rentProduct.rating}
+                        href={`/ai-apps/${rentProduct.slug}`}
+                        user={user}
+                        creator={creatorData}
+                        createdAt={rentProduct.createdAt}
+                        tags={tagsData}
+                        className="h-full w-full"
+                    />
                 )
             })}
             

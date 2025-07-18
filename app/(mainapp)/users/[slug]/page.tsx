@@ -6,10 +6,10 @@ import { MessageSquarePlus, Rocket, Dot, Info } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
 import LikeAndThumbButton from "@/components/LikeAndThumbButton";
 import Loader from "@/components/Loader";
-import RentListing from "@/components/ui/rentListing";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
-import ProductListing from "@/components/ProductListing";
+// import RentListing from "@/components/ui/rentListing"; // Removed - using GlobalCard now
+// import ProductListing from "@/components/ProductListing"; // Removed - using GlobalCard now
 import { Heart, User, Wrench } from "lucide-react";
 import Link from "next/link";
 import React from "react";
