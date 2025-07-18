@@ -104,15 +104,15 @@ const ProductReel = (props: ProductReelProps) => {
 
       <SectionDivider variant="default" spacing="compact" />
 
-      {/* PromptBase-style Horizontal Scrolling - 4 cards visible */}
+      {/* PromptBase-style Horizontal Scrolling - 4 cards visible with hover space */}
       <div className="relative mt-6">
-        <div className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth">
+        <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-6 pt-2 px-2 scroll-smooth">
           {map.map((product, i) => {
             if (!product) {
               return (
                 <div
                   key={`product-placeholder-${i}`}
-                  className="flex-none w-[calc(25%-18px)] min-w-[250px] h-[350px] bg-gray-200 animate-pulse rounded-lg"
+                  className="flex-none w-[calc(25%-12px)] min-w-[240px] h-[280px] bg-gray-200 animate-pulse rounded-lg"
                 />
               )
             }
@@ -136,7 +136,7 @@ const ProductReel = (props: ProductReelProps) => {
             ).filter(Boolean) as string[] || []
 
             return (
-              <div key={`product-${i}`} className="flex-none w-[calc(25%-18px)] min-w-[250px]">
+              <div key={`product-${i}`} className="flex-none w-[calc(25%-12px)] min-w-[240px]">
                 <GlobalCard
                   id={product.id}
                   name={product.name}

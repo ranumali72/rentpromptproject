@@ -81,10 +81,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const [isLiked, setIsLiked] = useState(initialIsLiked)
   const [likeCount, setLikeCount] = useState(likes || likes_length || 0)
   const [loading, setLoading] = useState(false)
-  const [showPopup, setShowPopup] = useState(false)
-  const [popupPosition, setPopupPosition] = useState({ x: 0, y: 0 })
+  const [isHovered, setIsHovered] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
-  const popupRef = useRef<HTMLDivElement>(null)
 
   // Determine if this is a product or AI app
   const isProduct = price !== undefined || category || listingCategory || productCategory
@@ -98,19 +96,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     ? productCategory[0]?.label
     : productCategory?.label || category || listingCategory || ""
 
-  // Get model icon based on type
-  const getModelIcon = () => {
-    if (modelType === 'image' || modelName?.toLowerCase().includes('midjourney') || modelName?.toLowerCase().includes('dall')) return '🖌️'
-    if (modelType === 'text' || modelName?.toLowerCase().includes('gpt') || modelName?.toLowerCase().includes('claude')) return '💭'
-    if (modelType === 'video' || modelName?.toLowerCase().includes('sora') || modelName?.toLowerCase().includes('video')) return '🎬'
-    if (modelType === 'audio') return '🎵'
-    if (modelName?.toLowerCase().includes('midjourney')) return '⛵'
-    if (modelName?.toLowerCase().includes('flux')) return '🌲'
-    if (modelName?.toLowerCase().includes('veo')) return '✨'
-    if (modelName?.toLowerCase().includes('ideogram')) return '💭'
-    if (modelName?.toLowerCase().includes('imagen')) return '🖼️'
-    return '🤖'
-  }
+
 
   // Process images
   const validImages = images?.map((img: any) => 
@@ -127,20 +113,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     }
   }, [likes_user_id, user])
 
-  // Handle click outside to close popup
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (showPopup && popupRef.current && !popupRef.current.contains(event.target as Node) &&
-          cardRef.current && !cardRef.current.contains(event.target as Node)) {
-        setShowPopup(false)
-      }
-    }
 
-    if (showPopup) {
-      document.addEventListener('mousedown', handleClickOutside)
-      return () => document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [showPopup])
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault()
@@ -195,54 +168,14 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     }
   }
 
-  // Handle mouse enter for popup
-  const handleMouseEnter = (e: React.MouseEvent) => {
-    if (!cardRef.current) return
-
-    const rect = cardRef.current.getBoundingClientRect()
-    const viewportWidth = window.innerWidth
-    const viewportHeight = window.innerHeight
-
-    // Popup dimensions
-    const popupWidth = 400
-    const popupHeight = 500
-
-    // Calculate popup position
-    let x = rect.right + 10 // Default to right side
-    let y = rect.top
-
-    // If popup would go off right edge, show on left side
-    if (x + popupWidth > viewportWidth) {
-      x = rect.left - popupWidth - 10
-    }
-
-    // If popup would go off bottom edge, adjust y position
-    if (y + popupHeight > viewportHeight) {
-      y = Math.max(viewportHeight - popupHeight - 10, 10)
-    }
-
-    // If popup would go off top edge, adjust y position
-    if (y < 10) {
-      y = 10
-    }
-
-    // If popup would go off left edge (when showing on left side)
-    if (x < 10) {
-      // Try to position it on the right again, but with adjusted y
-      x = rect.right + 10
-      // If still doesn't fit, center it as best as possible
-      if (x + popupWidth > viewportWidth) {
-        x = Math.max(10, (viewportWidth - popupWidth) / 2)
-      }
-    }
-
-    setPopupPosition({ x, y })
-    setShowPopup(true)
+  // Handle mouse enter for hover effect
+  const handleMouseEnter = () => {
+    setIsHovered(true)
   }
 
-  // Handle mouse leave for popup
+  // Handle mouse leave for hover effect
   const handleMouseLeave = () => {
-    setShowPopup(false)
+    setIsHovered(false)
   }
 
   // Dynamic border color for featured cards
@@ -254,24 +187,25 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   }
 
   return (
-    <>
-      <div
-        ref={cardRef}
-        className={cn(
-          "group relative overflow-hidden rounded-lg bg-white dark:bg-gray-900 transition-all duration-200 cursor-pointer",
-          // Default border for non-featured cards
-          !isFeatured && "border border-gray-200 dark:border-gray-700 hover:shadow-md",
-          // Featured border styling that matches the featured tag colors
-          getFeaturedBorderClass(),
-          className
-        )}
-        onClick={handleCardClick}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-      >
+    <div
+      ref={cardRef}
+      className={cn(
+        "group relative overflow-hidden rounded-lg bg-white dark:bg-gray-900 transition-all duration-300 cursor-pointer",
+        // Default border for non-featured cards
+        !isFeatured && "border border-gray-200 dark:border-gray-700 hover:shadow-md",
+        // Featured border styling that matches the featured tag colors
+        getFeaturedBorderClass(),
+        // Hover expansion effect - reduced scale to prevent overflow
+        isHovered ? "transform scale-[1.02] z-10 shadow-2xl" : "transform scale-100",
+        className
+      )}
+      onClick={handleCardClick}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
       <Link href={href} className="block">
-        {/* Image Container - PromptBase exact style */}
-        <div className="relative aspect-square overflow-hidden rounded-t-lg">
+        {/* Image Container - Reduced height for better look */}
+        <div className="relative aspect-[4/3] overflow-hidden rounded-t-lg">
           <Image
             src={currentImage}
             alt={name}
@@ -279,196 +213,137 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             className="object-cover"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
-          
-          {/* Model Icon - Top left like PromptBase */}
-          <div className="absolute top-3 left-3 z-10">
-            <span className="text-lg">{getModelIcon()}</span>
-          </div>
 
           {/* Rating - Top right like PromptBase */}
           {rating && rating > 0 && (
-            <div className="absolute top-3 right-3 z-10 flex items-center gap-1 bg-black/50 backdrop-blur-sm rounded px-2 py-1">
+            <div className="absolute top-2 right-2 z-10 flex items-center gap-1 bg-black/50 backdrop-blur-sm rounded px-2 py-1">
               <span className="font-medium text-white text-xs">{rating.toFixed(1)}</span>
               <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
             </div>
           )}
-        </div>
 
-        {/* Content - PromptBase exact style */}
-        <div className="p-4">
-          {/* Title */}
-          <h3 className="font-semibold text-base mb-2 line-clamp-1 text-card-foreground">
-            {name}
-          </h3>
+          {/* Like Button - Bottom left corner */}
+          <button
+            onClick={handleLike}
+            disabled={loading}
+            className={cn(
+              "absolute bottom-2 left-2 z-10 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
+              "bg-black/50 backdrop-blur-sm hover:bg-black/70",
+              isLiked ? "text-red-400" : "text-white",
+              loading && "opacity-50 cursor-not-allowed"
+            )}
+          >
+            <Heart className={cn("w-3 h-3", isLiked && "fill-red-400")} />
+            <span>{likeCount}</span>
+          </button>
 
-          {/* Model/Category info */}
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-sm px-2 capitalize py-1 rounded-md focus-visible:ring-ring bg-secondary text-muted-foreground hover:bg-secondary/80">
-              {modelName || modelType || categoryLabel}
-            </span>
-          </div>
-
-          {/* Price - Bottom like PromptBase */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1 text-xl font-bold text-gray-900 dark:text-white">
-              {finalPrice === 0 ? (
-                <span className="text-green-600">FREE</span>
-              ) : (
-                <>
-                  <span>{finalPrice}</span>
-                  <Image
-                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                    alt="Coin"
-                    width={16}
-                    height={16}
-                  />
-                </>
-              )}
-            </div>
-            
-            {/* Like count */}
-            <div className="flex items-center gap-1 text-gray-500">
-              <Heart className="w-4 h-4" />
-              <span className="text-sm">{likeCount}</span>
-            </div>
-          </div>
-        </div>
-      </Link>
-    </div>
-
-    {/* Enhanced Popup with Image and Full Details */}
-    {showPopup && (
-      <div
-        ref={popupRef}
-        className="fixed z-50 bg-white dark:bg-gray-800 rounded-xl shadow-2xl overflow-hidden w-[400px] max-h-[500px]"
-        style={{
-          top: `${popupPosition.y}px`,
-          left: `${popupPosition.x}px`,
-        }}
-      >
-        {/* Image Section */}
-        <div className="relative h-48 overflow-hidden">
-          <Image
-            src={currentImage}
-            alt={name}
-            fill
-            className="object-cover"
-            sizes="400px"
-          />
-
-          {/* Model Icon Overlay */}
-          <div className="absolute top-3 left-3 z-10">
-            <span className="text-2xl bg-black/50 backdrop-blur-sm rounded-full p-2">{getModelIcon()}</span>
-          </div>
-
-          {/* Rating Overlay */}
-          {rating && rating > 0 && (
-            <div className="absolute top-3 right-3 z-10 flex items-center gap-1 bg-black/70 backdrop-blur-sm rounded-full px-3 py-1">
-              <span className="font-medium text-white text-sm">{rating.toFixed(1)}</span>
-              <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-            </div>
-          )}
-
-          {/* Featured Badge */}
+          {/* Featured Badge - Move to bottom right when like button is present */}
           {isFeatured && (
-            <div className="absolute bottom-3 left-3 z-10">
-              <span className="text-xs font-bold bg-gradient-to-r from-amber-500 to-pink-500 text-white px-3 py-1 rounded-full shadow-lg">
+            <div className="absolute bottom-2 right-2 z-10">
+              <span className="text-xs font-bold bg-gradient-to-r from-amber-500 to-pink-500 text-white px-2 py-1 rounded-full shadow-lg">
                 FEATURED
               </span>
             </div>
           )}
         </div>
 
-        {/* Content Section */}
-        <div className="p-4">
+        {/* Content - Compact style with hover expansion */}
+        <div className={cn(
+          "p-3 transition-all duration-300",
+          isHovered ? "pb-4" : ""
+        )}>
           {/* Title */}
-          <h3 className="text-xl font-bold mb-2 text-secondary-foreground line-clamp-2">{name}</h3>
+          <h3 className={cn(
+            "font-semibold text-sm mb-1.5 text-card-foreground transition-all duration-300",
+            isHovered ? "line-clamp-2 text-base" : "line-clamp-1"
+          )}>
+            {name}
+          </h3>
 
           {/* Model/Category info */}
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-sm px-2 capitalize py-1 rounded-md focus-visible:ring-ring bg-secondary text-muted-foreground hover:bg-secondary/80">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs px-2 capitalize py-1 rounded-md focus-visible:ring-ring bg-secondary text-muted-foreground hover:bg-secondary/80">
               {modelName || modelType || categoryLabel}
             </span>
           </div>
 
-          {/* Description */}
-          <p className="text-muted-foreground dark:text-gray-300 mb-3 text-sm leading-relaxed line-clamp-3">{description}</p>
+          {/* Description - Only show on hover */}
+          {isHovered && (
+            <div className="mb-2 animate-in fade-in duration-300">
+              <p className="text-muted-foreground dark:text-gray-300 text-xs leading-relaxed line-clamp-2">
+                {description}
+              </p>
+            </div>
+          )}
 
-          {/* Creator Info */}
-          {creator?.user_name && (
-            <div className="flex items-center gap-2 mb-3 text-sm text-gray-600 dark:text-gray-400">
+          {/* Creator Info - Only show on hover */}
+          {isHovered && creator?.user_name && (
+            <div className="flex items-center gap-1 mb-2 text-xs text-gray-600 dark:text-gray-400 animate-in fade-in duration-300">
               <span>By</span>
               <span className="font-medium text-gray-800 dark:text-gray-200">{creator.user_name}</span>
             </div>
           )}
 
-          {/* Tags */}
-          {tags && tags.length > 0 && (
-            <div className="flex flex-wrap gap-1 mb-3">
-              {tags.slice(0, 3).map((tag, index) => (
+          {/* Tags - Only show on hover */}
+          {isHovered && tags && tags.length > 0 && (
+            <div className="flex flex-wrap gap-1 mb-2 animate-in fade-in duration-300">
+              {tags.slice(0, 2).map((tag, index) => (
                 <span
                   key={index}
-                  className="text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-2 py-1 rounded-full"
+                  className="text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-1.5 py-0.5 rounded-full"
                 >
                   {tag}
                 </span>
               ))}
-              {tags.length > 3 && (
-                <span className="text-xs text-gray-500">+{tags.length - 3} more</span>
+              {tags.length > 2 && (
+                <span className="text-xs text-gray-500">+{tags.length - 2}</span>
               )}
             </div>
           )}
 
-          {/* Stats Row */}
-          <div className="flex items-center justify-between mb-4 text-sm text-gray-600 dark:text-gray-400">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1">
-                <Heart className="w-4 h-4" />
-                <span>{likeCount} likes</span>
-              </div>
-              {isAIApp && totalCost > 0 && (
-                <div className="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
-                  Cost: {totalCost} credits
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Date Added */}
-          {createdAt && (
-            <div className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+          {/* Date Added - Only show on hover */}
+          {isHovered && createdAt && (
+            <div className="text-xs text-gray-500 dark:text-gray-400 mb-2 animate-in fade-in duration-300">
               Added: {new Date(createdAt).toLocaleDateString('en-US', {
-                year: 'numeric',
                 month: 'short',
                 day: 'numeric'
               })}
             </div>
           )}
 
-          {/* Price Section */}
-          <div className="flex items-center justify-center pt-3 border-t border-gray-200 dark:border-gray-600">
-            <div className="flex items-center gap-2">
-              <span className="text-lg font-bold text-gray-900 dark:text-white">
-                {finalPrice === 0 ? (
-                  <span className="text-green-600 text-xl">FREE</span>
-                ) : (
-                  <div className="flex items-center gap-1">
-                    <span className="text-xl">{finalPrice}</span>
-                    <Image
-                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                      alt="Coin"
-                      width={20}
-                      height={20}
-                    />
-                  </div>
-                )}
-              </span>
+          {/* Price Tag and Try Now Button */}
+          <div className="flex items-center justify-between">
+            {/* Price Tag */}
+            <div className="flex items-center">
+              {finalPrice === 0 ? (
+                <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-secondary text-muted-foreground">
+                  FREE
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-secondary text-muted-foreground">
+                  <span>{finalPrice}</span>
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                    alt="Coin"
+                    width={12}
+                    height={12}
+                  />
+                </span>
+              )}
             </div>
+
+            {/* Try Now Button - Only show on hover */}
+            {isHovered && (
+              <Link href={href}>
+                <button className="inline-flex items-center px-3 py-1.5 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 animate-in fade-in">
+                  Try Now
+                </button>
+              </Link>
+            )}
           </div>
         </div>
-      </div>
-    )}
-    </>
+      </Link>
+    </div>
   )
 }
 

@@ -111,7 +111,7 @@ const RappReel = (props: RappReelProps) => {
             ).filter(Boolean) as string[]
 
             return (
-              <div key={`rapp-${i}`} className="flex-none w-[310px] min-w-[310px] px-1">
+              <div key={`rapp-${i}`} className="flex-none w-[calc(25%-12px)] min-w-[240px]">
                 <GlobalCard
                   id={rapp.id}
                   name={rapp.name}
