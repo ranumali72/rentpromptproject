@@ -35,6 +35,7 @@ import { bountyReward } from "../../endpoints/bounty-reward";
 import { updateBountyStatus } from "./hooks/updateBountyStatus";
 import { updateCoinBalance } from "./hooks/updateCoinBalance";
 import { purgeCloudflareCache } from "../../../utils/purgeCloudflare";
+import { autoModerateBounty } from "./hooks/autoModerateBounty";
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
@@ -55,6 +56,7 @@ export const Bounties: CollectionConfig = {
       beforeChange,
       addAuditLogs,
       updateBountyStatus,
+      autoModerateBounty,
       updateCoinBalance,
     ],
     afterChange: [
