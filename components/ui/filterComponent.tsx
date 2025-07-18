@@ -41,7 +41,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
   ) => {
     onOptionChange(sectionTitle, optionValue, checked);
   };
-
+  
   const toggleDropdown = () => {
     setIsOpen(!isOpen);
   };
@@ -69,12 +69,12 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
           Reset Filters ✖
         </button>
         {sections.map((section) => (
-          <div className="mb-4" key={section.title}>
-            <h3 className="font-bold mb-2">{section.title}</h3>
+          <div className="mb-4" key={section?.title ||""}>
+            <h3 className="font-bold mb-2">{section?.title ||""}</h3>
             <div className="flex flex-wrap gap-2">
-              {section.options.map((option) => (
+              {section?.options.map((option, index) => (
                 <div
-                  key={option.value}
+                  key={`${section?.title}-${index}`}
                   className={`cursor-pointer flex items-center justify-center px-3 py-1 border rounded-lg text-xs font-semibold ${
                     option.checked
                       ? "bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 text-white border-indigo-600"
@@ -88,24 +88,14 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                     )
                   }
                 >
-                 <span className="first-letter:uppercase"> {option.label} </span>
+                 <span className="first-letter:uppercase"> {option?.label ||""} </span>
                 </div>
               ))}
             </div>
           </div>
         ))}
 
-        {/* <div className="mb-4">
-          <h3 className="font-bold mb-2">Assets Type</h3>
-          <div className="flex items-center mb-2">
-            <button
-              className={`py-2 px-4 rounded w-full ${displayProducts ? 'bg-gray-300 text-black' : 'bg-blue-500 text-white'}`}
-              onClick={onToggleDisplay}
-            >
-              {displayProducts ? 'Show Rapps' : 'Show Products'} 
-            </button>
-          </div>
-        </div> */}
+        
       </div>
 
       {/* Popover for medium and small devices */}
@@ -118,52 +108,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
             >
               Reset Filters ✖
             </button>
-            {/* {sections.map((section) => (
-              <div className="mb-4" key={section.title}>
-                <h3 className="font-bold mb-2">{section.title}</h3>
-                {section.options.map((option) => (
-                  <label className="flex items-center mb-2" key={option.value}>
-                    <input
-                      type="checkbox"
-                      className="form-checkbox text-white bg-white border-gray-600"
-                      checked={option.checked}
-                      onChange={(e) => handleCheckboxChange(section.title, option.value, e.target.checked)}
-                    />
-                    <span className="ml-2">{option.label}</span>
-                  </label>
-                ))}
-              </div>
-            ))} */}
-            {/* <div className="grid grid-cols-2 gap-4">
-              {sections.map((section) => (
-                <div className="mb-4" key={section.title}>
-                  <h3 className="font-bold mb-2">{section.title}</h3>
-                  <div>
-                    {section.options.map((option) => (
-                      <label
-                        className="flex items-center mb-2"
-                        key={option.value}
-                      >
-                        <input
-                          type="checkbox"
-                          className="form-checkbox text-white bg-white border-gray-600"
-                          checked={option.checked}
-                          onChange={(e) =>
-                            handleCheckboxChange(
-                              section.title,
-                              option.value,
-                              e.target.checked
-                            )
-                          }
-                        />
-                        <span className="ml-2">{option.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div> */}
-
+            
             <div>
               <style jsx>{`
                 #filterScroll::-webkit-scrollbar {
@@ -177,21 +122,21 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
               `}</style>
               <div className="grid grid-cols-2 gap-4">
                 {sections.map((section) => (
-                  <div className="mb-4" key={section.title}>
-                    <h3 className="font-bold mb-2">{section.title}</h3>
+                  <div className="mb-4" key={section?.title ||""}>
+                    <h3 className="font-bold mb-2">{section?.title ||""}</h3>
                     <div
                       id="filterScroll"
                       className="h-36 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300"
                     >
-                      {section.options.map((option) => (
+                      {section?.options.map((option) => (
                         <label
                           className="flex items-center mb-2"
-                          key={option.value}
+                          key={option?.value || ""}
                         >
                           <input
                             type="checkbox"
                             className="form-checkbox text-white bg-white border-gray-600"
-                            checked={option.checked}
+                            checked={option?.checked}
                             onChange={(e) =>
                               handleCheckboxChange(
                                 section.title,
@@ -200,7 +145,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                               )
                             }
                           />
-                          <span className="ml-2 first-letter:uppercase">{option.label}</span>
+                          <span className="ml-2 first-letter:uppercase">{option?.label ||""}</span>
                         </label>
                       ))}
                     </div>

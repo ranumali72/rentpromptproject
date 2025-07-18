@@ -327,28 +327,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     }
   }, []);
 
-  // useEffect(() => {
-  //   console.log("check outsite the settimeout");
-  //   if (selectedView === "products") {
-  //     console.log("check inside the products");
-
-  //     setDisplayProducts(true);
-  //     handleClearFilters();
-  //     setFilters(initialFilters.productsOnly);
-  //   } else if (selectedView === "rapps") {
-  //     setDisplayProducts(false);
-
-  //     console.log("check inside the rapps");
-
-  //     handleClearFilters();
-  //     setFilters(initialFilters.all);
-  //   }
-  // }, [selectedView]);
-  // useEffect(() => {
-  //   if (selectedView) {
-  //     handleClearFilters();
-  //   }
-  // }, [selectedView]);
+  
   useEffect(() => {
     const updatedFilters = {}; // Logic to derive filters from searchParams
     setProductReelFilterCriteria(updatedFilters);
@@ -371,22 +350,7 @@ useEffect(() => {
 }, [categoryOptions]);
 
 
-  // const handleViewChange = async (view: "products" | "rapps") => {
-  //   await handleClearFilters();
-  //   // Pass flag if neede
-  //   setSearchQuery(""); // Reset search bar
-  //   handleSearch("");
-  //   setProductReelFilterCriteria({});
-  //   setRentReelFilterCriteria({});
-  //   if (view === "products") {
-  //     setFilters(initialFilters.productsOnly);
-  //     setDisplayProducts(true);
-  //   } else if (view === "rapps") {
-  //     setFilters(initialFilters.all);
-  //     setDisplayProducts(false);
-  //   }
-  //   setSelectedView(view);
-  // };
+  
 const handleViewChange = async (view: "products" | "rapps") => {
   await handleClearFilters();
   setSearchQuery("");

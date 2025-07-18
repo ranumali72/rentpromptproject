@@ -60,7 +60,7 @@ export const productNotifications = async ({
                 ? `Reason: ${doc?.adminReview}`
                 : `You can now view it live.`
             }`,
-            link: `/products/${doc?.slug || ""}`,
+            link: `/product/${doc?.slug || ""}`,
           },
         });
       } catch (error) {

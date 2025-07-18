@@ -141,7 +141,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
   const handleLinkClick = () => {
     setbuttonLoading(true);
-    router.push(`/product/${product.slug}`);
+    router.push(`/product/${product?.slug}`);
   };
 
   const getRelativeTime = (dateString: string): string => {
@@ -243,12 +243,12 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               )} */}
               <div className=" w-auto">
                 <p
-                  className={`rounded px-1 pl-[5px] ${product.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
+                  className={`rounded px-1 pl-[5px] ${product?.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
                 >
                   <span className="mb-[1px] text-sm pr-[2px]">
-                    {product.price === 0 ? "FREE" : product.price}
+                    {product?.price === 0 ? "FREE" : product?.price}
                   </span>
-                  {product.price === 0 ? (
+                  {product?.price === 0 ? (
                     ""
                   ) : (
                     <Image
@@ -262,7 +262,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               </div>
               <div>
                 <p className="rounded px-1 py-1 pl-[5px] bg-white/30 text-white flex items-center justify-center font-bold uppercase text-sm">
-                  {listingCategory}
+                  {listingCategory || ""}
                 </p>
               </div>
             </div>
@@ -271,12 +271,12 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           <div className="flex flex-col-2 items-start gap-4 md:gap-6 justify-between mt-1 w-full">
             <div className="w-[78%]">
               <h3 className="font-medium truncate text-lg md:text-md capitalize">
-                {product.name}
+                {product?.name || ""}
               </h3>
             </div>
           </div>
           <h3 className="mt-1 font-medium truncate text-md md:text-sm first-letter:uppercase">
-            {product.description}
+            {product?.description || ""}
           </h3>
           {/* <div className="hover:cursor-default">
             <ProductTotalRating productId={product.id} user={user} />
@@ -317,7 +317,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               <div className="md:w-1/2 flex-grow relative">
                 <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
                   <DrawerTitle className="text-xl capitalize">
-                    {product.name}
+                    {product?.name}
                   </DrawerTitle>
                   <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
                     <Heart
@@ -327,7 +327,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                         loading ? "animate-pulse text-red-500 fill-red-500" : ""
                       }`}
                       onClick={(e) => {
-                        handleLikeClick(product.id);
+                        handleLikeClick(product?.id);
                       }}
                     />
                     <p className="font-bold">{likes}</p>
@@ -352,7 +352,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                     rehypePlugins={[rehypeRaw]}
                   >
                     {isDescriptionExpanded
-                      ? capitalizeFirstLetter(product.description)
+                      ? capitalizeFirstLetter(product?.description)
                       : capitalizeFirstLetter(
                           `${product?.description?.substring(0, 100)}...`
                         )}
@@ -376,12 +376,12 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </DrawerTitle>
                 <div className="flex justify-between items-center mb-2 lg:mb-3">
                   <p
-                    className={`text-xl font-bold flex gap-[2px] items-center rounded px-3 ${product.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} justify-center`}
+                    className={`text-xl font-bold flex gap-[2px] items-center rounded px-3 ${product?.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} justify-center`}
                   >
                     <span className="mb-[1px]">
-                      {product.price === 0 ? "FREE" : product.price}
+                      {product?.price === 0 ? "FREE" : product?.price}
                     </span>
-                    {product.price === 0 ? (
+                    {product?.price === 0 ? (
                       ""
                     ) : (
                       <Image
@@ -427,7 +427,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
                   <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">
                     {" "}
-                    {getRelativeTime(product.createdAt)}
+                    {getRelativeTime(product?.createdAt)}
                   </div>
                 </div>
                 <div className="flex gap-2 absolute bottom-2 w-full">

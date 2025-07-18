@@ -20,7 +20,6 @@ import { useRouter } from "next/navigation";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
-import { actionAsyncStorage } from "next/dist/client/components/action-async-storage.external";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 
 interface RentListingProps {
@@ -57,21 +56,7 @@ const RentListing = ({
   const rappImage = rentproduct?.images[0]?.image?.url;
 
   const href = useMemo(() => `/ai-apps/${rentproduct?.slug}`, [rentproduct]);
-  // const rappImage = useMemo(() => {
-  //   const img = rentproduct?.images[0]?.image;
 
-  //   if (typeof img === "string") {
-  //     return img?.startsWith("http") ? img : "";
-  //   }
-
-  //   if (typeof img === "object" && typeof img?.url === "string") {
-  //     return img.url.startsWith("http") ? img.url : "";
-  //   }
-
-  //   return "";
-  // }, [rentproduct]);
-
-  // console.log("rappImage ==>", rappImage);
   const toggleDescription = () =>
     setIsDescriptionExpanded(!isDescriptionExpanded);
 
@@ -104,8 +89,8 @@ const RentListing = ({
       }
 
       const body = await result.json();
-      setLikes(body.likeCount);
-      setIsLike(body.isLikeUpdated);
+      setLikes(body?.likeCount);
+      setIsLike(body?.isLikeUpdated);
     } catch (error) {
       console.error("Error updating likes:", error);
     }
@@ -114,7 +99,6 @@ const RentListing = ({
   useEffect(() => {
     router.prefetch(href); // Background prefetch
   }, [href, router]);
-
 
   const handleClick = () => {
     setbuttonLoading(true);
@@ -134,7 +118,7 @@ const RentListing = ({
       );
     }
     if (rentproduct?.likes_id) {
-      setLikes(rentproduct.likes_length);
+      setLikes(rentproduct?.likes_length);
     }
   }, [rentproduct, user]);
 
@@ -171,6 +155,7 @@ const RentListing = ({
       return ` ${diffInMin} Minute${diffInMin > 1 ? "s" : ""} ago`;
     return "Created just now";
   };
+
   return (
     <>
       <div
@@ -192,7 +177,7 @@ const RentListing = ({
         )}
         <div className="h-full aspect-ratio-3/2">
           <Image
-            alt={rentproduct.name || "Product Image"}
+            alt={rentproduct?.name || "Product Image"}
             className="h-full w-full object-cover object-center"
             width="1000"
             height="1000"
@@ -206,15 +191,15 @@ const RentListing = ({
           <div className="text-white absolute bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 px-2 py-1 w-full bottom-0 left-0 z-20">
             <div className="flex justify-between items-center gap-2">
               <p className="font-bold text-sm truncate capitalize">
-                {rentproduct.name}
+                {rentproduct?.name}
               </p>
               <div
                 className={`flex ${totalRating ? "gap-2" : "gap-1"} items-center  px-2 py-1 rounded-md`}
               >
                 <div className=" flex items-center rounded-md gap-1">
                   <TotalRating
-                    totalRating={rentproduct.rating}
-                    rappId={rentproduct.id}
+                    totalRating={rentproduct?.rating}
+                    rappId={rentproduct?.id}
                     user={rentproduct}
                     onRatingFetched={handleRatingFetched}
                   />
@@ -236,7 +221,7 @@ const RentListing = ({
             </div>
           </div>
           <div className="absolute top-2 left-2 bg-indigo-500 px-2 py-1 rounded text-xs uppercase">
-            {rentproduct.modelType}
+            {rentproduct?.modelType || ""}
           </div>
           {/* <div className="absolute top-2 right-2 bg-indigo-500 px-2 py-1 rounded text-xs">
             4.0 ★
@@ -280,7 +265,7 @@ const RentListing = ({
               <div className=" md:w-1/2 flex-grow relative">
                 <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
                   <DrawerTitle className="text-xl mb-1 truncate capitalize">
-                    {rentproduct.name}
+                    {rentproduct?.name || ""}
                   </DrawerTitle>
                   <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
                     <Heart
@@ -298,23 +283,27 @@ const RentListing = ({
                   <ReactMarkdown
                     components={{
                       a: ({ href, children }) => (
-                        <a
+                        <Link
                           href={href}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-500 hover:underline"
                         >
                           {children}
-                        </a>
+                        </Link>
+                      ),
+                      // ✅ Replace <p> with <div> to prevent nesting issue
+                      p: ({ children }) => (
+                        <span className="block mb-2">{children}</span>
                       ),
                     }}
                     className="first-letter:uppercase"
                     remarkPlugins={[remarkGfm]}
-                    rehypePlugins={[rehypeRaw]}
+                    // rehypePlugins={[rehypeRaw]}
                   >
                     {isDescriptionExpanded
-                      ? rentproduct.description
-                      : `${rentproduct.description?.substring(0, 100)}...`}
+                      ? rentproduct?.description
+                      : `${rentproduct?.description?.substring(0, 100)}...`}
                   </ReactMarkdown>
                   <span
                     className="text-indigo-500 cursor-pointer"
@@ -324,25 +313,27 @@ const RentListing = ({
                   </span>
                 </DrawerDescription>
 
-                <Link prefetch={true} href={`/users/${rentproduct?.creator?.user_name}`}>
-                  <p className="my-2 hover:text-indigo-400 first-letter:uppercase">
-                    @
-                    {capitalizeFirstLetter(
-                      rentproduct?.creator?.user_name || "Anonymous"
-                    )}
-                  </p>
+                <Link
+                  prefetch={true}
+                  href={`/users/${rentproduct?.creator?.user_name}`}
+                  className="my-2 hover:text-indigo-400 first-letter:uppercase"
+                >
+                  @
+                  {capitalizeFirstLetter(
+                    rentproduct?.creator?.user_name || "Anonymous"
+                  )}
                 </Link>
                 <div className="flex justify-between">
                   <div
-                    className={`flex flex-row rounded ${rentproduct.totalCost + rentproduct.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit mb-3 px-2 items-center lg:mb-3`}
+                    className={`flex flex-row rounded ${rentproduct?.totalCost + rentproduct?.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit mb-3 px-2 items-center lg:mb-3`}
                   >
                     <p className="text-xl font-bold">
                       {" "}
-                      {rentproduct.totalCost + rentproduct.price === 0
+                      {rentproduct?.totalCost + rentproduct?.price === 0
                         ? "FREE"
-                        : rentproduct.totalCost + rentproduct.price}
+                        : rentproduct?.totalCost + rentproduct?.price}
                     </p>
-                    {rentproduct.totalCost + rentproduct.price === 0 ? (
+                    {rentproduct?.totalCost + rentproduct?.price === 0 ? (
                       ""
                     ) : (
                       <Image
@@ -361,23 +352,23 @@ const RentListing = ({
                     </div>
                   </div>
                 </div>
-                <p className="pb-16 lg:pb-16">
-                  {rentproduct.affiliated_with ? (
+                <div className="pb-16 lg:pb-16">
+                  {rentproduct?.affiliated_with ? (
                     <div>
                       Affiliated With :{" "}
-                      <a
-                        href={rentproduct.affiliated_with}
+                      <Link
+                        href={rentproduct?.affiliated_with}
                         className="text-green-500 underline "
                         target="_blank"
                       >
-                        {rentproduct.affiliated_with.substring(0, 30) + "..."}
-                      </a>
+                        {rentproduct?.affiliated_with?.substring(0, 30) + "..."}
+                      </Link>
                     </div>
                   ) : (
                     ""
                   )}
-                </p>
-                 <div className="absolute bottom-2 w-full">
+                </div>
+                <div className="absolute bottom-2 w-full">
                   <button
                     onClick={handleClick}
                     disabled={buttonLoading}

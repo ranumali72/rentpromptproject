@@ -15,7 +15,8 @@ export default function Notification() {
     filter,
     changePage,
     changeFilter,
-    readCount
+    readCount,
+    count,
   } = useNotifications();
 
   const markAllAsRead = () => {
@@ -51,7 +52,6 @@ export default function Notification() {
 
           <div className="bg-indigo-700 rounded-xl shadow-lg overflow-hidden border border-indigo-100 min-h-[80vh] md:min-h-[50vh]">
             <div className="flex border-b border-indigo-100">
-            
               {["all", "unread", "read"].map((tab) => (
                 <button
                   key={tab}
@@ -75,34 +75,35 @@ export default function Notification() {
 
             <div className="divide-y divide-indigo-100">
               {notifications.length === 0 ? (
-              <div className="flex flex-col justify-center items-center h-[400px] text-center">
-  <BellRing
-    className="h-12 w-12 text-indigo-200 mx-auto mb-3"
-    strokeWidth={1.5}
-  />
-  <p className="text-lg font-medium text-indigo-900 mb-1">
-    No {filter !== "all" ? filter : ""} notifications
-  </p>
-  <p className="text-sm text-indigo-700">
-    {filter === "all"
-      ? "You don't have any notifications yet"
-      : filter === "unread"
-        ? "You've read all your notifications"
-        : "You don't have any read notifications"}
-  </p>
-</div>
-
+                <div className="flex flex-col justify-center items-center h-[400px] text-center">
+                  <BellRing
+                    className="h-12 w-12 text-indigo-200 mx-auto mb-3"
+                    strokeWidth={1.5}
+                  />
+                  <p className="text-lg font-medium text-indigo-900 mb-1">
+                    No {filter !== "all" ? filter : ""} notifications
+                  </p>
+                  <p className="text-sm text-indigo-700">
+                    {filter === "all"
+                      ? "You don't have any notifications yet"
+                      : filter === "unread"
+                        ? "You've read all your notifications"
+                        : "You don't have any read notifications"}
+                  </p>
+                </div>
               ) : (
                 <>
                   {notifications.map((notif) => (
-                    <NotificationList
-                      notif={notif}
-                      onClick={() => markAsRead(notif.id)}
-                    />
+                    <div key={notif.id}>
+                      <NotificationList
+                        notif={notif}
+                        onClick={() => markAsRead(notif.id)}
+                      />
+                    </div>
                   ))}
 
                   {/* Pagination Controls */}
-                 
+
                   {totalPages > 1 && (
                     <div className="flex justify-between items-center p-4 border-t border-indigo-600">
                       <button
