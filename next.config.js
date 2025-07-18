@@ -27,14 +27,6 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  async rewrites() {
-    return [
-      {
-        source: "/socket.io/:path*",
-        destination: "http://localhost:3000/socket.io/:path*",
-      },
-    ];
-  },
 	typescript: {
 		ignoreBuildErrors: true,
 	},

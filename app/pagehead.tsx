@@ -1,6 +1,5 @@
 import Head from "next/head";
 import Script from "next/script";
-
 interface Metadata {
     slug?:string;
   title?: string;
@@ -26,7 +25,7 @@ const PageHead: React.FC<PageHeadProps> = ( { metadata }:PageHeadProps ) => {
           content="a648e4b2b9009c0f-ca96432aba1106ac-gb7380bc44e8f6cea-10"
         />
 
-        {/* <script>
+           {/* <script>
           !function(f,b,e,v,n,t,s)
           {if(f.fbq)return;n=f.fbq=function(){n.callMethod ?
             n.callMethod.apply(n, arguments) : n.queue.push(arguments)};
@@ -59,7 +58,6 @@ const PageHead: React.FC<PageHeadProps> = ( { metadata }:PageHeadProps ) => {
             src="https://www.facebook.com/tr?id=1806439176967289&ev=PageView&noscript=1"
           />
         </noscript>
-
       </Head>
     </>
   );

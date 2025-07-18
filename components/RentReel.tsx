@@ -83,10 +83,13 @@ const RentReel: React.FC<RentReelProps> = ({
     
     useEffect(() => {
         setData(null);
-        setPage(1);
         setHasMore(true);
         setNoMoreData(false);
-    }, [query, sort, model, category, tags, rentReelFilterCriteria]);
+    }, []);
+
+     useEffect(() => {
+        setPage(1);
+    }, [query, sort, model, category, tags]);
 
     useEffect(() => {
         const queryParams = {
@@ -136,16 +139,10 @@ const RentReel: React.FC<RentReelProps> = ({
 
     const classes = className;
     const rentProducts = data?.items || [];
+// console.log("RentReel data:", data);
 
-    if (isLoading && page === 1) {
-        return (
-            <div className="flex justify-center items-center min-h-[200px] ">
-                <p>Loading...</p>
-            </div>
-        );
-    }
 
-    if (!rentProducts.length && !isLoading) {
+    if (!data?.items && !isLoading) {
         return (
             <div className="text-center text-white py-6">
                 No items available, try another filter.
@@ -170,7 +167,7 @@ const RentReel: React.FC<RentReelProps> = ({
                 </React.Suspense>
             ))}
             
-            {paginate && hasMore && isLoading && (
+            {paginate && !noMoreData &&(
                <div className="col-span-full"> 
                <div className="flex justify-center items-center py-4">
                  <Loader2 className="h-8 w-8 spin-animation font-normal" />
