@@ -38,7 +38,7 @@ const ProductReel = (props: ProductReelProps) => {
             filters: {
               ...filters,
             }
-          },
+          }, 
           limit: query.limit ?? FALLBACK_LIMIT,
         });
         setData(result.data);
@@ -106,13 +106,13 @@ const ProductReel = (props: ProductReelProps) => {
 
       {/* PromptBase-style Horizontal Scrolling - 4 cards visible */}
       <div className="relative mt-6">
-        <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-4 scroll-smooth">
+        <div className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth">
           {map.map((product, i) => {
             if (!product) {
               return (
                 <div
                   key={`product-placeholder-${i}`}
-                  className="flex-none w-[310px] min-w-[310px] h-[350px] bg-gray-200 animate-pulse rounded-lg"
+                  className="flex-none w-[calc(25%-18px)] min-w-[250px] h-[350px] bg-gray-200 animate-pulse rounded-lg"
                 />
               )
             }
@@ -136,7 +136,7 @@ const ProductReel = (props: ProductReelProps) => {
             ).filter(Boolean) as string[] || []
 
             return (
-              <div key={`product-${i}`} className="flex-none w-[310px] min-w-[310px] px-1">
+              <div key={`product-${i}`} className="flex-none w-[calc(25%-18px)] min-w-[250px]">
                 <GlobalCard
                   id={product.id}
                   name={product.name}

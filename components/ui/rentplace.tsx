@@ -20,6 +20,9 @@ import { Button } from "./button";
 import DynamicSquareBackground from "../landingWiget";
 import ProductReelExplore from "../ProductReelExplore";
 import { usePathname } from "next/navigation";
+import BackgroundGradient from "./BackgroundGradient";
+import { ArrowRight, Badge, Star, TrendingUp, User, Zap } from "lucide-react";
+import Link from "next/link";
 
 interface FilterOption {
   label: string;
@@ -803,9 +806,9 @@ const handleViewChange = async (view: "products" | "rapps") => {
   };
   return (
     <Container>
-      <div className="w-full mx-auto">
-        <DynamicSquareBackground
-          buttonHref="#"
+      <div className="w-full mx-auto mt-20 md:mt-0">
+        {/* <DynamicSquareBackground
+          buttonHref=""
           buttonHref1="/dashboard"
           buttonText=""
           buttonText1="LIST NOW"
@@ -814,8 +817,50 @@ const handleViewChange = async (view: "products" | "rapps") => {
           title="Marketplace"
           image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/marketplace.webp`}
           image1=""
-        />
+        /> */}
+
+          {/* Background Gradient */}
+          <BackgroundGradient>
+        <div className="max-w-4xl mx-auto text-center space-y-8">
+    
+
+          {/* Main Heading */}
+          <div className="space-y-4">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary-foreground leading-tight">
+              5000+ Premium
+              <span className="block bg-gradient-to-r from-secondary-foreground via-primary to-secondary-foreground bg-clip-text text-transparent">
+                Digital Products
+              </span>
+            </h1>
+
+            <p className="text-base sm:text-xl lg:text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed font-light">
+              Discover our exclusive collection of premium digital assets, templates, and creative resources. Designed
+              for professionals who demand excellence.
+            </p>
+          </div>
+
+          {/* CTA Section */}
+          <div className="flex flex-row gap-4 justify-center items-center">
+             <Link prefetch={true}
+                    className="z-20"
+                    href={"/dashboard"}
+                  >
+                   <Button
+              size="sm"
+              variant="animateButton"
+              className=""
+            >
+              List Now
+              <ArrowRight className="ml-2 w-5 h-5" />
+            </Button>
+                  </Link>
+            
+          </div>
+        </div>
+      </BackgroundGradient>
       </div>
+
+
       <Loader />
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
 
@@ -851,9 +896,11 @@ const handleViewChange = async (view: "products" | "rapps") => {
             <div className="hidden md:hidden lg:block">
               <div className="flex gap-2">
                 <Button
-                  variant={`${selectedView === "rapps" ? "gradient" : "white"}`}
-                  className={`w-full p-2 text-center rounded-lg 
-                    ${selectedView === "rapps" ? "bg-white" : "bg-gray-200"}`}
+                  variant={`${selectedView === "rapps" ? "gradient" : "secondary"}`}
+                  className="rounded-lg w-full py-2 px-4 text-center"
+                  // className={`w-full p-2 text-center rounded-lg ${
+                    // selectedView === "rapps" ? "bg-white" : "bg-gray-200"
+                  // }`}
                   // onClick={() => setSelectedView("rapps")}
                   onClick={() => handleViewChange("rapps")}
                 >
@@ -861,11 +908,13 @@ const handleViewChange = async (view: "products" | "rapps") => {
                 </Button>
                 <Button
                   variant={`${
-                    selectedView === "products" ? "gradient" : "white"
+                    selectedView === "products" ? "gradient" : "secondary"
                   }`}
-                  className={`w-full p-2 text-center rounded-lg ${
-                    selectedView === "products" ? "bg-white " : "bg-gray-200"
-                  }`}
+                  className="rounded-lg w-full py-2 px-4  text-center"
+
+                  // className={`w-full p-2 text-center rounded-lg ${
+                    // selectedView === "products" ? "bg-white " : "bg-gray-200"
+                  // }`}
                   // onClick={() => setSelectedView("products")}
                   onClick={() => handleViewChange("products")}
                 >

@@ -4,6 +4,7 @@ import { User } from "../server/payload-types";
 import React, { useEffect, useState } from "react";
 import { Button } from "./ui/button";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 const GetStarted = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -47,9 +48,14 @@ const GetStarted = () => {
   return (
     <>
       <Link prefetch={true} href={!user ? "/sign-in" : "/ai-apps"}>
-        <Button variant="outline" size="lg" className="h-11 px-8 focus-visible:ring-ring bg-secondary text-secondary-foreground hover:bg-secondary/80">
-          Get Started
-        </Button>
+      <Button
+      variant="animateButton"
+      size="lg"
+        className="inline-flex items-center text-center justify-center gap-2"
+      >
+        Get Started
+        <ArrowRight className="h-4 w-4 flex-shrink-0" />
+      </Button>
       </Link>
     </>
   );
