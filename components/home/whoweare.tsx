@@ -26,7 +26,7 @@ const WhoWeAre = () => {
   return (
     <>
       <MaxWidthWrapper className="px-0 md:px-4 rounded md:rounded-lg">
-        <div className="relative pt-6">
+        <div className="relative pt-12">
           <div
             className="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80"
             aria-hidden="true"
@@ -39,7 +39,7 @@ const WhoWeAre = () => {
               }}
             />
           </div>
-          <section className="relative md:px-4 py-16 md:py-16">
+          <section className="relative md:px-4 py-20 md:py-24">
             <div className="mx-auto max-w-6xl">
               <div className="grid gap-12 md:grid-cols-2 md:gap-16">
                 <div className="flex flex-col justify-center">

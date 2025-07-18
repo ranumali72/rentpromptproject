@@ -74,8 +74,8 @@ const ProductReel = (props: ProductReelProps) => {
     );
   }
   return (
-    <section className="md:py-14 py-10">
-      <div className="mb-6">
+    <section className="md:py-20 py-16">
+      <div className="mb-8">
         <PageHeader
           title={title}
           subtitle={subtitle}
@@ -105,7 +105,7 @@ const ProductReel = (props: ProductReelProps) => {
       <SectionDivider variant="default" spacing="compact" />
 
       {/* PromptBase-style Horizontal Scrolling - 4 cards visible with hover space */}
-      <div className="relative mt-6">
+      <div className="relative mt-10">
         <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-6 pt-2 px-2 scroll-smooth">
           {map.map((product, i) => {
             if (!product) {

@@ -66,8 +66,8 @@ const RappReel = (props: RappReelProps) => {
 
 
   return (
-    <section className="md:py-14 py-10">
-      <div className="mb-6">
+    <section className="md:py-20 py-16">
+      <div className="mb-8">
         <PageHeader
           title={title}
           subtitle={subtitle}
@@ -80,7 +80,7 @@ const RappReel = (props: RappReelProps) => {
       <SectionDivider variant="default" spacing="compact" />
 
       {/* PromptBase-style Horizontal Scrolling - 4 cards visible */}
-      <div className="relative mt-6">
+      <div className="relative mt-10">
         <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-4 scroll-smooth">
           {map.map((rapp, i) => {
             if (!rapp) {
