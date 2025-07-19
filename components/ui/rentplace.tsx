@@ -11,22 +11,22 @@ import { debounce } from "lodash";
 
 // Dynamic imports for components
 const BackgroundBeams = dynamic(() => import("@/components/ui/background-beams").then(mod => mod.BackgroundBeams), {
-  loading: () => <Loader />,
+  // loading: () => <Loader />,
 });
 const SearchBar = dynamic(() => import("@/components/ui/searchbar"), {
-  loading: () => <Loader />,
+  // loading: () => <Loader />,
 });
 const ProductReelExplore = dynamic(() => import("@/components/ProductReelExplore"), {
-  loading: () => <Loader />,
+  // loading: () => <Loader />,
 });
 const RentReel = dynamic(() => import("@/components/RentReel"), {
-  loading: () => <Loader />,
+  // loading: () => <Loader />,
 });
 const FilterComponent = dynamic(() => import("@/components/ui/filterComponent"), {
-  loading: () => <Loader />,
+  // loading: () => <Loader />,
 });
 const DynamicSquareBackground = dynamic(() => import("@/components/landingWiget"), {
-  loading: () => <Loader />,
+  // loading: () => <Loader />,
 });
 
 interface FilterOption {
@@ -551,6 +551,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
   return (
     <Container>
+      <Loader/>
       <Suspense fallback={<Loader />}>
         <div className="w-full mx-auto">
           <DynamicSquareBackground

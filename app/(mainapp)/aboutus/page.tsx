@@ -105,7 +105,7 @@ const QueriesSkeleton = () => (
 const HeroSection = () => (
   <HeroGeometric 
     title1="Our Vision"
-    content="Our vision Is to enable human in AI collaboration in order to democratize generative AI, making it responsive, affordable, relevant, and easy for all. We aim to revolutionize content creation and automation for individuals and businesses."
+    content="Our vision Is to enable human in AI collaboration in order to democratize generative AI, making it responsible, affordable, relevant, and easy for all. We aim to revolutionize content creation and automation for individuals and businesses."
   />
 );
 
