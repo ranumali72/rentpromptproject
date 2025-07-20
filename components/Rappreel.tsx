@@ -4,8 +4,8 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp, User } from "@/server/payload-types";
 import { useEffect, useState } from "react";
 import axios from "axios";
-// import RappListing from "./RappListing"; // Commented out old component
-import GlobalCard from "@/app/card"; // New global card component
+import GlobalCard from "@/app/card";
+import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
 import { PageHeader, SectionDivider } from "./ui/typography";
 
 interface RappReelProps {
@@ -21,7 +21,6 @@ const FALLBACK_LIMIT = 12; // Show more AI apps for better scrolling experience
 
 const RappReel = (props: RappReelProps) => {
   const { title, subtitle, href, query, user, description } = props;
-  // const [user, setUser] = useState();
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -29,7 +28,6 @@ const RappReel = (props: RappReelProps) => {
     // Handle item click if needed
   };
 
-  //----------------- Fetching Logged in User -----------------
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -53,7 +51,6 @@ const RappReel = (props: RappReelProps) => {
 
   // Fix: The API returns { items: [...] } for rapps
   const rapps = data ? data?.items : [];
-  // console.log("rapps+++", rapps, "isLoading:", isLoading, "data:", data);
 
   let map: (Rapp | null)[] = [];
 
@@ -62,8 +59,6 @@ const RappReel = (props: RappReelProps) => {
   } else if (isLoading) {
     map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
   }
-
-
 
   return (
     <section className="md:py-20 py-16">
@@ -79,15 +74,21 @@ const RappReel = (props: RappReelProps) => {
 
       <SectionDivider variant="default" spacing="compact" />
 
-      {/* PromptBase-style Horizontal Scrolling - 4 cards visible */}
-      <div className="relative mt-10">
-        <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-4 scroll-smooth">
+      {/* Redesigned Horizontal Scroller */}
+      <div className="mt-8">
+        <div className="relative bg-card/20 backdrop-blur-sm rounded-2xl border border-border/30 p-6 shadow-lg">
+          <HorizontalScrollContainer
+            cardWidth={280}
+            gap={16}
+            showGradients={true}
+            className="relative"
+          >
           {map.map((rapp, i) => {
             if (!rapp) {
               return (
                 <div
                   key={`rapp-placeholder-${i}`}
-                  className="flex-none w-[310px] min-w-[310px] h-[350px] bg-gray-200 animate-pulse rounded-lg"
+                  className="flex-none w-[280px] min-w-[280px] h-[320px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
                 />
               )
             }
@@ -111,7 +112,7 @@ const RappReel = (props: RappReelProps) => {
             ).filter(Boolean) as string[]
 
             return (
-              <div key={`rapp-${i}`} className="flex-none w-[calc(25%-12px)] min-w-[240px]">
+              <div key={`rapp-${i}`} className="flex-none w-[280px] min-w-[280px] horizontal-scroll-item">
                 <GlobalCard
                   id={rapp.id}
                   name={rapp.name}
@@ -136,6 +137,7 @@ const RappReel = (props: RappReelProps) => {
               </div>
             )
           })}
+          </HorizontalScrollContainer>
         </div>
       </div>
     </section>

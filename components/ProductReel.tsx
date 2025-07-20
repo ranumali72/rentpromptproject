@@ -2,8 +2,8 @@
 
 import { QueryValidator, TQueryValidator } from "@/lib/validators/query-validator";
 import { Product , User} from "@/server/payload-types";
-// import ProductListing from "./ProductListing"; // Commented out old component
-import GlobalCard from "@/app/card"; // New global card component
+import GlobalCard from "@/app/card";
+import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
 import { useEffect, useState } from "react";
 import axios from "axios";
 
@@ -22,11 +22,8 @@ const FALLBACK_LIMIT = 12; // Show more products for better scrolling experience
 
 const ProductReel = (props: ProductReelProps) => {
   const { title, subtitle, href, query, filters, user } = props;
-  // const [user, setUser] = useState();
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
-
-
 
   useEffect(() => {
     setIsLoading(true);
@@ -52,13 +49,8 @@ const ProductReel = (props: ProductReelProps) => {
   }, [query, filters]);
 
   const products = data ? data?.items : [];
-  // console.log("products+++", products, "isLoading:", isLoading, "data:", data);
 
   let map: (Product | null)[] = [];
-// console.log("map=map",map);
-// console.log("productsmap",products);
-
-
 
   if (products && products.length) {
     map = products;
@@ -73,6 +65,7 @@ const ProductReel = (props: ProductReelProps) => {
       </div>
     );
   }
+
   return (
     <section className="md:py-20 py-16">
       <div className="mb-8">
@@ -85,34 +78,23 @@ const ProductReel = (props: ProductReelProps) => {
         />
       </div>
 
-      {/* <div className="relative">
-        <div className="mt-6 flex items-center w-full">
-          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
-            {map.map((product, i) => (
-              <ProductListing
-                key={`product-${i}`}
-                product={product}
-                index={i}
-                user={user}
-              />
-            ))}
-          </div>
-        </div>
-      </div> */}
-
-
-
       <SectionDivider variant="default" spacing="compact" />
 
-      {/* PromptBase-style Horizontal Scrolling - 4 cards visible with hover space */}
-      <div className="relative mt-10">
-        <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-6 pt-2 px-2 scroll-smooth">
+      {/* Redesigned Horizontal Scroller */}
+      <div className="mt-8">
+        <div className="relative bg-card/20 backdrop-blur-sm rounded-2xl border border-border/30 p-6 shadow-lg">
+          <HorizontalScrollContainer
+            cardWidth={280}
+            gap={16}
+            showGradients={true}
+            className="relative"
+          >
           {map.map((product, i) => {
             if (!product) {
               return (
                 <div
                   key={`product-placeholder-${i}`}
-                  className="flex-none w-[calc(25%-12px)] min-w-[240px] h-[280px] bg-gray-200 animate-pulse rounded-lg"
+                  className="flex-none w-[280px] min-w-[280px] h-[320px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
                 />
               )
             }
@@ -136,7 +118,7 @@ const ProductReel = (props: ProductReelProps) => {
             ).filter(Boolean) as string[] || []
 
             return (
-              <div key={`product-${i}`} className="flex-none w-[calc(25%-12px)] min-w-[240px]">
+              <div key={`product-${i}`} className="flex-none w-[280px] min-w-[280px] horizontal-scroll-item">
                 <GlobalCard
                   id={product.id}
                   name={product.name}
@@ -159,6 +141,7 @@ const ProductReel = (props: ProductReelProps) => {
               </div>
             )
           })}
+          </HorizontalScrollContainer>
         </div>
       </div>
     </section>
