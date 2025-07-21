@@ -74,12 +74,7 @@ const HorizontalScrollContainer = ({
   return (
     <div className={`relative ${className}`}>
       {/* Navigation Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-primary"></div>
-          <span className="text-sm font-medium text-muted-foreground">Scroll to explore</span>
-        </div>
-
+      <div className="flex items-center justify-end mb-3">
         {/* Navigation Buttons */}
         <div className="flex items-center gap-2">
           <button
@@ -129,7 +124,7 @@ const HorizontalScrollContainer = ({
         {/* Scrollable Container */}
         <div
           ref={scrollContainerRef}
-          className="flex overflow-x-auto scrollbar-hide py-3 px-1 scroll-smooth horizontal-scroll-container"
+          className="flex overflow-x-auto scrollbar-hide py-2 px-1 scroll-smooth horizontal-scroll-container"
           style={{
             gap: `${gap}px`,
             scrollbarWidth: 'none',

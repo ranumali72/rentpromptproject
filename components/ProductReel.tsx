@@ -81,8 +81,8 @@ const ProductReel = (props: ProductReelProps) => {
       <SectionDivider variant="default" spacing="compact" />
 
       {/* Redesigned Horizontal Scroller */}
-      <div className="mt-8">
-        <div className="relative bg-card/20 backdrop-blur-sm rounded-2xl border border-border/30 p-6 shadow-lg">
+      <div className="mt-4">
+        <div className="relative bg-card/20 backdrop-blur-sm rounded-2xl border border-border/30 p-4 shadow-lg">
           <HorizontalScrollContainer
             cardWidth={280}
             gap={16}
