@@ -40,7 +40,7 @@ const SearchBar = ({ mainheader, onSearch, query=""}: MenuItemProps) => {
   return (
     <>
       <div
-        className={`flex border border-white rounded-lg  ${
+        className={`flex  rounded-lg  ${
           mainheader
             ? "mt-0 hidden md:block md:w-80 lg:w-60 mx-6"
             : "w-full justify-between md:mt-6"
@@ -50,7 +50,8 @@ const SearchBar = ({ mainheader, onSearch, query=""}: MenuItemProps) => {
           <input
             type="search"
             id="default-search"
-            className="block w-full py-2 pl-9 pr-2 text-sm text-white bg-transparent focus:outline-none"
+            className="block w-full py-2 pl-9 pr-2 text-sm text-foreground border border-input bg-transparent rounded-lg 
+             focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-secondary-foreground"
             placeholder="Search..."
             value={inputValue}
             // onChange={handleSearch}

@@ -138,22 +138,22 @@ const Home = async () => {
   return (
     <>
       <HeaderItems user={user} />
-      <div className="relative isolate bg-background md:pt-[calc(60px+40px)]">
+      <div className="relative isolate bg-background md:pt-[calc(60px+40px)] mb-16 md:mb-24">
         <HeroSlider />
       </div>
       <Container>
         <Loader />
-        <div className="space-y-10 px-4">
-          <div className="relative gap-y-20 md:gap-y-0 sm:px-4 lg:px-8">
+        <div className="space-y-20 px-4">
+          <div className="relative space-y-20 sm:px-4 lg:px-8">
             <RappReel
-              query={{ limit: 8, sort: 'likes' }}
+              query={{ limit: 16, sort: 'likes' }}
               href="/marketplace"
               title="Trending AI Apps"
               subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
               user={user}
             />
             <ProductReel
-              query={{ sort: '-likes', limit: 8 }}
+              query={{ sort: '-likes', limit: 16 }}
               href="/marketplace"
               title="Trending Products"
               subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
@@ -162,7 +162,9 @@ const Home = async () => {
           </div>
           <WhoWeAre />
         </div>
-        <Footer />
+        <div className="mt-20">
+          <Footer />
+        </div>
       </Container>
     </>
   );

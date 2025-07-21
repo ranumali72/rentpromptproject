@@ -2,13 +2,11 @@
 
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp, User } from "@/server/payload-types";
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
-import RappListing from "./RappListing";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import GlobalCard from "@/app/card";
+import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
 import { PageHeader, SectionDivider } from "./ui/typography";
-import { Button } from "./ui/button";
 
 interface RappReelProps {
   title: string;
@@ -19,32 +17,17 @@ interface RappReelProps {
   description?: string;
 }
 
-const FALLBACK_LIMIT = 4;
+const FALLBACK_LIMIT = 12; // Show more AI apps for better scrolling experience
 
 const RappReel = (props: RappReelProps) => {
   const { title, subtitle, href, query, user, description } = props;
-  // const [user, setUser] = useState();
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
-  const scrollRef = useRef(null); // Reference for scrolling
-  const [selectedItem, setSelectedItem] = useState(null); // State for selected item
-
-  const handleScroll = (direction) => {
-    if (scrollRef.current) {
-      const scrollAmount = 300; // Adjust scroll amount as needed
-      if (direction === "left") {
-        scrollRef.current.scrollBy({ left: -scrollAmount, behavior: "smooth" });
-      } else if (direction === "right") {
-        scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
-      }
-    }
-  };
 
   const handleItemClick = (rapp) => {
-    setSelectedItem(rapp); // Set the selected item
+    // Handle item click if needed
   };
 
-  //----------------- Fetching Logged in User -----------------
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -68,7 +51,6 @@ const RappReel = (props: RappReelProps) => {
 
   // Fix: The API returns { items: [...] } for rapps
   const rapps = data ? data?.items : [];
-  // console.log("rapps+++", rapps, "isLoading:", isLoading, "data:", data);
 
   let map: (Rapp | null)[] = [];
 
@@ -78,77 +60,85 @@ const RappReel = (props: RappReelProps) => {
     map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
   }
 
-
-
   return (
-    <section className="md:py-14 py-10">
-      <div className="flex mb-4 justify-between items-center gap-3">
-        <div className="max-w-2xl lg:max-w-4xl lg:px-0 flex items-start flex-col">
-          <PageHeader
-            title={title}
-            subtitle={subtitle}
-            titleLevel={3}
-            titleVariant="default"
-            className="space-y-1"
-          />
-        </div>
-
-        {href ? (
-          <Link href="/marketplace">
-            <Button variant="outline" size="sm" className="h-9 px-3">
-              View All →
-            </Button>
-          </Link>
-        ) : null}
+    <section className="md:py-20 py-16">
+      <div className="mb-8">
+        <PageHeader
+          title={title}
+          subtitle={subtitle}
+          titleLevel={3}
+          titleVariant="default"
+          className="space-y-1"
+        />
       </div>
 
       <SectionDivider variant="default" spacing="compact" />
-      <div className="relative">
-        <div className="mt-2 flex items-center w-full">
-          {/* Scrollable Area */}
-          <div
-            className="grid grid-flow-col mt-2 px-1 gap-x-3 md:gap-x-4 w-full overflow-x-auto py-2"
-            id="xscroll"
-            ref={scrollRef}
+
+      {/* Redesigned Horizontal Scroller */}
+      <div className="mt-4">
+        <div className="relative bg-card/20 backdrop-blur-sm rounded-2xl border border-border/30 p-4 shadow-lg">
+          <HorizontalScrollContainer
+            cardWidth={280}
+            gap={16}
+            showGradients={true}
+            className="relative"
           >
-            {map.map((rapp, i) => (
-              <div
-                key={`rapp-${i}`}
-                className=" rounded-lg shadow-lg w-[300px] cursor-pointer"
-                onClick={() => handleItemClick(rapp)}
-              >
-                <RappListing rapp={rapp} index={i} user={user} />
+          {map.map((rapp, i) => {
+            if (!rapp) {
+              return (
+                <div
+                  key={`rapp-placeholder-${i}`}
+                  className="flex-none w-[280px] min-w-[280px] h-[320px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
+                />
+              )
+            }
+
+            // Process rapp images
+            const validUrls = rapp?.images
+              ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
+              .filter(Boolean) as string[]
+
+            // Process creator data
+            const creatorData = typeof rapp.creator === 'object' && rapp.creator
+              ? {
+                  user_name: rapp.creator.user_name,
+                  id: rapp.creator.id
+                }
+              : undefined
+
+            // Process tags data
+            const tagsData = rapp.tags?.map((tag: any) =>
+              typeof tag === 'string' ? tag : tag?.name || tag?.value
+            ).filter(Boolean) as string[]
+
+            return (
+              <div key={`rapp-${i}`} className="flex-none w-[280px] min-w-[280px] horizontal-scroll-item">
+                <GlobalCard
+                  id={rapp.id}
+                  name={rapp.name}
+                  description={rapp.description}
+                  totalCost={rapp.totalCost}
+                  price={rapp.price}
+                  images={validUrls}
+                  modelType={rapp.modelType}
+                  modelName={typeof rapp.model === 'object' ? rapp.model?.name : rapp.model || ""}
+                  isFeatured={rapp.isFeatured}
+                  likes={rapp.likes?.length || 0}
+                  likes_user_id={rapp.likes?.map((like: any) => like.user) || []}
+                  rating={rapp.rating}
+                  href={`/ai-apps/${rapp.slug}`}
+                  user={user}
+                  creator={creatorData}
+                  createdAt={rapp.createdAt}
+                  tags={tagsData}
+                  onClick={() => handleItemClick(rapp)}
+                  className="h-full"
+                />
               </div>
-            ))}
-          </div>
-
-          {/* Left and Right Buttons */}
-          <div className="absolute -bottom-12 right-2 flex gap-2 z-10">
-            {/* Left Button */}
-            <button
-              onClick={() => handleScroll("left")}
-              className="p-2 rounded-full shadow-md bg-card border border-border text-foreground hover:bg-accent hover:opacity-90"
-            >
-              <ChevronLeft size={24} />
-            </button>
-
-            {/* Right Button */}
-            <button
-              onClick={() => handleScroll("right")}
-              className="p-2 rounded-full shadow-md bg-card border border-border text-foreground hover:bg-accent hover:opacity-90"
-            >
-              <ChevronRight size={24} />
-            </button>
-          </div>
+            )
+          })}
+          </HorizontalScrollContainer>
         </div>
-
-        {/* Selected Item Display */}
-        {/* {selectedItem && (
-          <div className="mt-4 p-4 bg-gray-100 rounded-lg shadow-md">
-            <h3 className="text-lg font-semibold">Selected Item</h3>
-            <p>{JSON.stringify(selectedItem)}</p>
-          </div>
-        )} */}
       </div>
     </section>
   );

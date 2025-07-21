@@ -11,44 +11,81 @@ interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
 
 const Heading = React.forwardRef<HTMLHeadingElement, HeadingProps>(
   ({ className, level = 1, variant = "default", withBorder = false, children, ...props }, ref) => {
-    const Component = `h${level}` as keyof JSX.IntrinsicElements
-
     const baseStyles = {
       1: "text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight",
-      2: "text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight", 
+      2: "text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight",
       3: "text-xl md:text-2xl lg:text-3xl font-semibold tracking-tight",
       4: "text-lg md:text-xl font-semibold tracking-tight",
       5: "text-base md:text-lg font-medium tracking-normal",
       6: "text-sm md:text-base font-medium tracking-normal"
-    }
+    } as const
 
     const variantStyles = {
-      default: "text-foreground",
+      default: "text-secondary-foreground",
       gradient: "bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent",
       muted: "text-muted-foreground",
       accent: "text-primary"
-    }
+    } as const
 
     const borderStyles = withBorder ? "heading-with-border" : ""
 
+    // Pre-calculate styles to avoid complex union types
+    const letterSpacing = level <= 2 ? "calc(var(--tracking-normal) - 0.02em)" : "var(--tracking-normal)"
+    const lineHeight = level === 1 ? "1.1" : level === 2 ? "1.15" : level === 3 ? "1.2" : level <= 4 ? "1.25" : "1.3"
+
+    const combinedClassName = cn(
+      baseStyles[level],
+      variantStyles[variant],
+      borderStyles,
+      "leading-tight",
+      className
+    )
+
+    const combinedStyle = {
+      letterSpacing,
+      lineHeight
+    }
+
+    // Use explicit component rendering to avoid complex union types
+    if (level === 1) {
+      return (
+        <h1 ref={ref} className={combinedClassName} style={combinedStyle} {...props}>
+          {children}
+        </h1>
+      )
+    }
+    if (level === 2) {
+      return (
+        <h2 ref={ref} className={combinedClassName} style={combinedStyle} {...props}>
+          {children}
+        </h2>
+      )
+    }
+    if (level === 3) {
+      return (
+        <h3 ref={ref} className={combinedClassName} style={combinedStyle} {...props}>
+          {children}
+        </h3>
+      )
+    }
+    if (level === 4) {
+      return (
+        <h4 ref={ref} className={combinedClassName} style={combinedStyle} {...props}>
+          {children}
+        </h4>
+      )
+    }
+    if (level === 5) {
+      return (
+        <h5 ref={ref} className={combinedClassName} style={combinedStyle} {...props}>
+          {children}
+        </h5>
+      )
+    }
     return (
-      <Component
-        ref={ref}
-        className={cn(
-          baseStyles[level],
-          variantStyles[variant],
-          borderStyles,
-          "leading-tight",
-          className
-        )}
-        style={{
-          letterSpacing: level <= 2 ? "calc(var(--tracking-normal) - 0.02em)" : "var(--tracking-normal)",
-          lineHeight: level === 1 ? "1.1" : level === 2 ? "1.15" : level === 3 ? "1.2" : level <= 4 ? "1.25" : "1.3"
-        }}
-        {...props}
-      >
+      <h6 ref={ref} className={combinedClassName} style={combinedStyle} {...props}>
         {children}
-      </Component>
+      </h6>
     )
   }
 )

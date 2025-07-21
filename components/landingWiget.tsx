@@ -41,7 +41,7 @@ export default function DynamicSquareBackground({
         }
       `}
       </style>
-      <div className="relative flex w-full flex-col gap-8 overflow-hidden rounded-xl md:px-8 mt-20 min-h-[16rem] shadow-sm items-center justify-center h-full bg-card/20 backdrop-blur-sm card-border">
+      <div className="relative flex w-full flex-col gap-8 overflow-hidden rounded-xl md:px-8 mt-20 min-h-[16rem] shadow-sm items-center justify-center h-full bg-card/20 backdrop-blur-sm ">
         <DecorativeTilesBackground />
         <div className="flex items-center w-[80%] z-20 py-6">
           <div className="z-20 md:w-1/2 h-full items-center">
@@ -50,7 +50,7 @@ export default function DynamicSquareBackground({
                 <Heading
                   level={2}
                   variant="default"
-                  className="text-foreground inline-block"
+                  className="text-secondary-foreground inline-block"
                 >
                   {title}
                 </Heading>
@@ -83,7 +83,7 @@ export default function DynamicSquareBackground({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <Button variant="outline" size="default" className="h-10 px-4 py-2">
+                    <Button variant="default" size="default" className="h-10 px-4 py-2 ">
                       {buttonText1}
                     </Button>
                   </Link>
@@ -123,7 +123,7 @@ const DecorativeTilesBackground = () => {
       {Array.from({ length: rows }).map((_, rowIndex) => {
         return (
           <div
-            className="flex h-[16px] w-full border-neutral-500/20 border-b border-dashed"
+            className="flex h-[16px] w-full border-muted-foreground/10 border-b border-dashed"
             // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
             key={`line-${rowIndex}`}
           >
@@ -132,12 +132,12 @@ const DecorativeTilesBackground = () => {
 
               return (
                 <div
-                  className="relative h-[16px] w-[15px] border-neutral-500/20 border-r border-dashed"
+                  className="relative h-[16px] w-[15px] border-muted-foreground/10 border-r border-dashed"
                   // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
                   key={`tile-${colIndex}`}
                 >
                   <div
-                    className=" inset-0 h-[16px] w-[15px] bg-dash/15 backdrop-blur-4 dark:bg-sky-400/15"
+                    className=" inset-0 h-[16px] w-[15px] bg-dash/15 backdrop-blur-4 dark:bg-muted-foreground/15"
                     style={{
                       opacity: 0, // Start with opacity 0
                       animationName: "tiles",

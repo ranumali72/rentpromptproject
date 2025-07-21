@@ -1,6 +1,72 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Line clamp utilities for text truncation */
+@layer utilities {
+  .line-clamp-1 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+
+  .line-clamp-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .line-clamp-3 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  /* Hide scrollbar for horizontal scrolling */
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* Internet Explorer 10+ */
+    scrollbar-width: none;  /* Firefox */
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;  /* Safari and Chrome */
+  }
+
+  /* Smooth scrolling behavior */
+  .scroll-smooth {
+    scroll-behavior: smooth;
+  }
+
+  /* Enhanced horizontal scroll container */
+  .horizontal-scroll-container {
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .horizontal-scroll-item {
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
+  }
+
+  /* Fade in animation for popup - smoother and slower */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .animate-fadeIn {
+    animation: fadeIn 0.4s ease-out;
+  }
+}
  
 
 @layer base {
@@ -41,58 +107,50 @@
     --sidebar-ring: 297 47% 34%; */
 
     /* Dark Mode as Default - Using #070010 */
-    --background: 270 100% 3%;
-    --foreground: 290 15% 95%;
-    --card: 270 100% 3%;
-    --card-foreground: 296 105% 74%;
-    --popover: 270 100% 3%;
-    --popover-foreground: 292 105% 76%;
-    --primary: 279 283% 51%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 270 100% 8%;
-    --secondary-foreground: 296 105% 74%;
-    --muted: 270 100% 3%;
-    --muted-foreground: 299 31% 72%;
-    --accent: 296 62% 19%;
-    --accent-foreground: 296 105% 74%;
-    --destructive: 17 151% 71%;
-    --destructive-foreground: 291 27% 22%;
-    --border: #2f2c45;
-    --input: 270 50% 10%;
-    --ring: 292 105% 76%;
-    --chart-1: 296 105% 74%;
-    --chart-2: 359 62% 88%;
-    --chart-3: 165 86% 76%;
-    --chart-4: 70 88% 87%;
-    --chart-5: 252 62% 82%;
-    --sidebar: 270 100% 3%;
-    --sidebar-foreground: 290 15% 95%;
-    --sidebar-primary: 298 82% 73%;
-    --sidebar-primary-foreground: 291 27% 22%;
-    --sidebar-accent: 270 100% 8%;
-    --sidebar-accent-foreground: 298 82% 73%;
-    --sidebar-border: 270 50% 15%;
-    --sidebar-ring: 298 82% 73%;
-    --font-sans: Outfit, sans-serif;
-    --font-serif: Outfit, sans-serif;
-    --font-mono: Outfit, sans-serif;
-    --radius: 1.5rem;
-    --shadow-2xs: 1px 2px 5px 3px hsl(0 0% 10.1961% / 0.05);
-    --shadow-xs: 1px 2px 5px 3px hsl(0 0% 10.1961% / 0.05);
-    --shadow-sm: 1px 2px 5px 3px hsl(0 0% 10.1961% / 0.10), 1px 1px 2px 2px hsl(0 0% 10.1961% / 0.10);
-    --shadow: 1px 2px 5px 3px hsl(0 0% 10.1961% / 0.10), 1px 1px 2px 2px hsl(0 0% 10.1961% / 0.10);
-    --shadow-md: 1px 2px 5px 3px hsl(0 0% 10.1961% / 0.10), 1px 2px 4px 2px hsl(0 0% 10.1961% / 0.10);
-    --shadow-lg: 1px 2px 5px 3px hsl(0 0% 10.1961% / 0.10), 1px 4px 6px 2px hsl(0 0% 10.1961% / 0.10);
-    --shadow-xl: 1px 2px 5px 3px hsl(0 0% 10.1961% / 0.10), 1px 8px 10px 2px hsl(0 0% 10.1961% / 0.10);
-    --shadow-2xl: 1px 2px 5px 3px hsl(0 0% 10.1961% / 0.25);
-    --tracking-normal: 0.06em;
-    --spacing: 0.24rem;
-
-    /* Legacy variables for backward compatibility */
-    --neo: 250 92% 66%;
-    --neo-foreground: 127 64% 86%;
-    --dash: 228 67% 13%;
-    --dash-foreground: 227, 60%, 17%;
+  --background: 266.2500 100% 3.1373%;
+  --foreground: 245.4545 40.7407% 94.7059%;
+  --card: 266.2500 100% 3.1373%;
+  --card-foreground: 255.6164 58.4000% 75.4902%;
+  --popover: 266.2500 100% 3.1373%;
+  --popover-foreground: 251.3514 69.8113% 79.2157%;
+  --primary: 253.0556 100.0000% 57.6471%;
+  --primary-foreground: 0 0% 99.6078%;
+  --secondary: 264 49.0196% 10%;
+  --secondary-foreground: 255.6164 58.4000% 75.4902%;
+  --muted: 266.2500 100% 3.1373%;
+  --muted-foreground: 257.1429 12.5749% 67.2549%;
+  --accent: 260.6250 59.2593% 10.5882%;
+  --accent-foreground: 255.6164 58.4000% 75.4902%;
+  --destructive: 355.6098 82.5503% 70.7843%;
+  --destructive-foreground: 248.5714 22.5806% 12.1569%;
+  --border: 247.2000 22.1239% 22.1569%;
+  --input: 245.0000 23.5294% 20%;
+  --ring: 251.3514 69.8113% 79.2157%;
+  --chart-1: 255.6164 58.4000% 75.4902%;
+  --chart-2: 342.6923 83.8710% 87.8431%;
+  --chart-3: 154.1667 37.5000% 62.3529%;
+  --chart-4: 31.7647 92.7273% 78.4314%;
+  --chart-5: 211.7647 65.3846% 79.6078%;
+  --sidebar: 266.2500 100% 3.1373%;
+  --sidebar-foreground: 245.4545 40.7407% 94.7059%;
+  --sidebar-primary: 258.2143 39.4366% 72.1569%;
+  --sidebar-primary-foreground: 248.5714 22.5806% 12.1569%;
+  --sidebar-accent: 264 49.0196% 10%;
+  --sidebar-accent-foreground: 258.2143 39.4366% 72.1569%;
+  --sidebar-border: 245.0000 23.5294% 20%;
+  --sidebar-ring: 258.2143 39.4366% 72.1569%;
+  --font-sans: Outfit, sans-serif;
+  --font-serif: Outfit, sans-serif;
+  --font-mono: Outfit, sans-serif;
+  --radius: 1.5rem;
+  --shadow-2xs: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.05);
+  --shadow-xs: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.05);
+  --shadow-sm: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 1px 2px 2px hsl(264 49.0196% 10% / 0.10);
+  --shadow: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 1px 2px 2px hsl(264 49.0196% 10% / 0.10);
+  --shadow-md: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 2px 4px 2px hsl(264 49.0196% 10% / 0.10);
+  --shadow-lg: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 4px 6px 2px hsl(264 49.0196% 10% / 0.10);
+  --shadow-xl: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 8px 10px 2px hsl(264 49.0196% 10% / 0.10);
+  --shadow-2xl: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.25);
   }
 
 
