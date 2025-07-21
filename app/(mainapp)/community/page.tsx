@@ -112,7 +112,8 @@ const page = async () => {
       <CommunityHeroSec />
 
       {/* ----------------------  Divider --------------------*/}
-      <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent mb-8 h-[1px] w-full" />
+      <div className="bg-gradient-to-r from-transparent via-[hsl(var(--border))] dark:via-[hsl(var(--border))] to-transparent mb-8 h-[1px] w-full" />
+
 
       {/* ----------------------  Features --------------------*/}
       <CommunityFeatures />
@@ -173,10 +174,16 @@ const page = async () => {
         </div>
       </div> */}
 
-      <div className="bg-indigo-600 text-white rounded-xl p-6 md:p-12 text-center relative overflow-hidden space-y-3 mx-4 md:mx-8">
+      <div className="bg-[hsl(var(--card))] text-lg md:text-xl font-semibold tracking-tight rounded-xl p-6 md:p-12 text-center relative overflow-hidden space-y-3 mx-4 md:mx-8">
+
       {/* Discord Background Logo */}
       <div className="absolute -bottom-4 right-0 opacity-10">
-      <Icons.discord size={40} className="mb-2 h-96 w-auto -rotate-45 text-indigo-800" fill="black" />
+      <Icons.discord
+  size={40}
+  className="mb-2 h-96 w-auto -rotate-45 text-[hsl(var(--muted-foreground))]"
+  fill="hsl(var(--foreground))"
+/>
+
       </div>
 
       {/* Content */}
@@ -197,16 +204,20 @@ const page = async () => {
         </p>
 
         <div className="m-4 flex justify-center text-center">
-        <HoverBorderGradient
-                containerClassName="rounded-xl"
-                as="button"
-                className="
-                 text-xl md:text-2xl text-white flex items-center space-x-2 hover:bg-blue-500"
+<HoverBorderGradient
+  containerClassName="rounded-xl"
+  as="button"
+  className="text-xl md:text-2xl text-[hsl(var(--foreground))] flex items-center space-x-2 hover:bg-[hsl(var(--accent))]"
+>
+<Link
+                href="https://discord.gg/kPkYbzMvN3"
+                target="_blank"
+                className="bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--card-foreground))] transform hover:scale-105 duration-200 px-6 md:px-10 py-1 md:py-3 rounded-xl font-black text-[hsl(var(--primary-foreground))]"
               >
-                <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank" className="bg-gradient-to-br from-amber-500 to-pink-500 transform hover:scale-105 duration-200  px-6 md:px-10 py-1 md:py-3 rounded-xl font-black">
-                  JOIN US
-                </Link>
-              </HoverBorderGradient>
+                JOIN US
+              </Link>
+</HoverBorderGradient>
+
         </div>
       </div>
     </div>
