@@ -39,9 +39,15 @@ const CommunityBlog = () => {
           Featured Blogs
         </h2>
         <Link prefetch href="/blog">
-          <button className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-[hsl(var(--primary-foreground))] font-semibold py-2 px-4 rounded-full text-sm md:text-md">
-            READ MORE →
-          </button>
+          <button
+  className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] 
+             text-[hsl(var(--primary-foreground))] font-semibold 
+             py-2 px-4 rounded-full text-sm md:text-md 
+             transition-transform transform hover:scale-105 hover:brightness-110 shadow-md"
+>
+  READ MORE →
+</button>
+
         </Link>
       </div>
 

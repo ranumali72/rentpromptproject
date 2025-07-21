@@ -207,16 +207,17 @@ const page = async () => {
 <HoverBorderGradient
   containerClassName="rounded-xl"
   as="button"
-  className="text-xl md:text-2xl text-[hsl(var(--foreground))] flex items-center space-x-2 hover:bg-[hsl(var(--accent))]"
+  className="text-xl md:text-2xl flex items-center space-x-2 hover:brightness-110"
 >
-<Link
-                href="https://discord.gg/kPkYbzMvN3"
-                target="_blank"
-                className="bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--card-foreground))] transform hover:scale-105 duration-200 px-6 md:px-10 py-1 md:py-3 rounded-xl font-black text-[hsl(var(--primary-foreground))]"
-              >
-                JOIN US
-              </Link>
+  <Link
+    href="https://discord.gg/kPkYbzMvN3"
+    target="_blank"
+    className="bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] transform hover:scale-105 duration-200 px-6 md:px-10 py-1 md:py-3 rounded-xl font-black text-[hsl(var(--primary-foreground))] shadow-lg"
+  >
+    JOIN US
+  </Link>
 </HoverBorderGradient>
+
 
         </div>
       </div>
