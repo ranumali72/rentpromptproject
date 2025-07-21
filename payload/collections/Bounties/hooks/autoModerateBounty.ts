@@ -2,9 +2,6 @@ import OpenAI from 'openai';
 import { BeforeChangeHook } from 'payload/dist/collections/config/types';
 import { PayloadRequest, SanitizedCollectionConfig } from 'payload/types';
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_KEY,
-});
 
 export const autoModerateBounty: BeforeChangeHook = async ({
   data,
@@ -29,6 +26,10 @@ export const autoModerateBounty: BeforeChangeHook = async ({
     data.adminReview = originalDoc.adminReview;
     return data;
   }
+
+  const openai = new OpenAI({
+    apiKey: process.env.OPENAI_KEY,
+  });
 
  const prompt = `
 You are a highly experienced bounty moderator bot tasked with reviewing user-submitted bounty programs for real-world platforms. Your role is to thoroughly evaluate each bounty based on practical, industry-standard criteria and provide a clear, actionable decision. Act as a professional reviewer with deep knowledge of bounty programs, ensuring fairness, usability, and value.
