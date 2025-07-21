@@ -59,7 +59,7 @@ const CommunityDiscussion = () => {
           >
             <div className="p-4 rounded-full">{item.icon}</div>
             <div>
-              <div className="text-4xl font-bold bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] bg-clip-text text-transparent">
+              <div className="text-4xl font-bold bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] bg-clip-text text-[hsl(var(--secondary-foreground))]">
                 <CountUp start={0} end={item.number} duration={2} suffix={item.suffix} />
               </div>
               <div className="text-lg text-[hsl(var(--muted-foreground))] tracking-wide">

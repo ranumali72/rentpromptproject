@@ -14,7 +14,7 @@ import Link from "next/link";
 export function GlowingEffectDemo() {
   return (
     <div className="pb-12 md:pb-24 w-11/12 mx-auto">
-      <h2 className="text-3xl md:text-4xl mx-auto text-foreground font-medium mb-10">
+      <h2 className="text-3xl md:text-4xl mx-auto  font-medium mb-10 ">
         Connect With Community
       </h2>
       <ul className="grid grid-cols-1 grid-rows-none gap-1 sm:gap-4 md:grid-cols-12 max-sm:max-h-fit md:grid-rows-3 lg:gap-4 xl:max-h-[34rem] xl:grid-rows-2 justify-self-center">
@@ -87,7 +87,7 @@ const GridItem = ({ area, icon, title, description, href }: GridItemProps) => {
             <div className="w-fit rounded-lg">{icon}</div>
             <div className="space-y-3">
               <h3
-  className="pt-0.5 text-xl/[1.375rem] font-semibold font-sans -tracking-4 md:text-2xl/[1.875rem] text-balance bg-clip-text text-transparent"
+  className="pt-0.5 text-xl/[1.375rem] font-semibold font-sans -tracking-4 md:text-2xl/[1.875rem] text-balance bg-clip-text  text-[hsl(var(--secondary-foreground))]"
   style={{
     backgroundImage:
       "linear-gradient(to bottom right, hsl(var(--primary)), hsl(var(--accent)))",
