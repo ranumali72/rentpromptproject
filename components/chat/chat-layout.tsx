@@ -118,6 +118,7 @@ export function ChatLayout({
     };
   }, []);
 
+  console.log("Selected Model ID:", selectedModelId);
   // for fetching models based on generateType
   useEffect(() => {
     const fetchModels = async () => {
@@ -139,8 +140,12 @@ export function ChatLayout({
         if (!res.ok) {
           throw new Error("Network response was not ok");
         }
+        console.log("Response received: at chatlayout line 142", res);
 
         const { data } = await res.json();
+        console.log("Data received: at chatlayout line 145", data);
+
+
         sendData(data)
         if (generateType === "image") {
           setFetchedModel(data);
