@@ -256,7 +256,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       console.log("Error caught in catch block:", error); // Check if it enters here
 
       if (error.response) {
-        toast.error(error.response.data.message);
+       toast.error("Failed to communicate with app. Please contact support.");
       } else {
         toast.error("An error occurred. Please try again.");
       }
