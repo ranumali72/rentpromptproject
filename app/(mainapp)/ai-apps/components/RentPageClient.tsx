@@ -31,7 +31,7 @@ const RentPageClient = ({ user }: RentPageClientProps) => {
   }, []);
 
   return (
-    <div>
+    <div className="space-y-8">
       {/* Top Featured Section */}
       <Section
         title="Featured AI Apps"
@@ -129,8 +129,8 @@ interface SectionProps {
 const Section = ({ title, description, scrollContainerRef, sortingString, user, onScroll }: SectionProps) => (
   <div className="">
     <div className="flex flex-col px-4 md:px-8 py-4">
-    <h2 className="text-3xl font-bold">{title}</h2>
-    <p className="text-gray-400">{description}</p>
+    <h2 className="text-3xl font-bold text-secondary-foreground">{title}</h2>
+    <p className="text-muted-foreground">{description}</p>
     </div>
     <div className="relative px-4 md:px-8">
       {/* Scroll Buttons */}
@@ -146,13 +146,13 @@ const Section = ({ title, description, scrollContainerRef, sortingString, user, 
       {/* Scrollable Content */}
       <div
         ref={scrollContainerRef}
-        className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6 px-2 space-x-4"
+        className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-border/80 py-6 px-2 space-x-4 flex "
         aria-label={`${title} AI apps`}
       >
         <RentReel
           query={{ limit: 10 }}
           sort={sortingString || undefined}
-          className="inline-block  w-full lg:w-72 md:h-48 h-56 transform transition duration-200 hover:scale-105 hover:shadow-xl"
+          className="flex-none w-[280px] min-w-[280px] horizontal-scroll-item"
           user={user}
           rentReelFilterCriteria={{}}
         />
