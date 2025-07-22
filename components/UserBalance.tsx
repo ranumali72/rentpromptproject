@@ -46,36 +46,42 @@ const UserBalance = () => {
       {/* Hidden audio for sound */}
       <audio ref={audioRef} src="/sounds/coin.mp3" preload="auto" />
 
- <ShinnyButton
+<ShinnyButton
   className={cn(
-    "flex items-center h-[36px] px-2 py-0 text-sm font-medium text-white rounded-md transition-none"
+    "flex items-center text-sm font-semibold text-white pl-1 pr-1 py-0.5 rounded-xl max-w-[100px] overflow-hidden"
   )}
 >
 
 
-        <div className="flex flex-row items-center px-1 gap-1">
+
+
+        <div className="flex items-center gap-1">
+
           {/* Coin Image with animation */}
-          <div className="flex flex-row items-center gap-1">
+          <div className="flex flex-row items-center px-0 gap-[4px]">
+
   <div>
 <Image
   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-  width={24}   // was 28
-  height={24}
+  width={20}
+  height={20}
   alt="Coin"
 />
 
 
-  </div>
-  <span
-    className={cn(
-      "text-sm font-semibold flex items-center bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent",
-      animate && "animate-glow"
-    )}
-  >
-    {formatBalance(coinBalance)}
-    <ChevronRight className="w-4 h-4 ml-1 text-white" />
 
-  </span>
+  </div>
+<span
+  className={cn(
+    "text-sm md:text-base font-bold flex items-center truncate max-w-[50px] transition-transform duration-500 ease-in-out",
+    "bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent",
+    animate && "animate-glow"
+  )}
+>
+  {formatBalance(coinBalance)}
+  <ChevronRight className="text-white ml-[2px] h-4 w-4" />
+</span>
+
 </div>
 </div>
 

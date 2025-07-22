@@ -50,7 +50,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
       {/* ----------------------- First Variation ------------------------ */}
       {bountyStatus === "myBounty" ? (
         <div
-          className="relative rounded-xl group hover:shadow-xl transition duration-200 shadow-input bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent hover:scale-[1.05] group p-4 gap-4 md:gap-6"
+          className="relative rounded-xl group hover:shadow-xl transition duration-200 shadow-input bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] border border-transparent hover:scale-[1.05] group p-4 gap-4 md:gap-6"
           key={index}
         >
           <div className="flex flex-col gap-3">
@@ -59,7 +59,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                 <div>
                   {bounty?.isFeatured === true && (
                     <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-                      <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+                      <div className="relative bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
                         FEATURED
                         <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
                       </div>
@@ -118,8 +118,8 @@ const BountyCard: React.FC<BountyCardProps> = ({
                     </li>
                   </ul>
 
-                  <div className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
-                    <p className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800 text-indigo-200">
+                  <div className="bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
+                    <p className="bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] px-2 py-1 rounded-full text-sm hover:bg-indigo-800 text-indigo-200">
                       {isCompleted ? "Closed" : isExpired ? "Expired" : "Open"}
                     </p>
                   </div>
@@ -161,7 +161,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
       ) : (
         <div
           className=" rounded-xl group hover:shadow-xl transition duration-200 shadow-input 
-          bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent hover:scale-[1.05] group 
+          bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] border border-transparent hover:scale-[1.05] group 
            gap-4 md:gap-6 p-4 relative"
           key={index}
         >
@@ -176,7 +176,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                   )} */}
                   {bounty?.isFeatured === true && (
                     <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-                      <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+                      <div className="relative bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
                         FEATURED
                         <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
                       </div>
@@ -235,11 +235,11 @@ const BountyCard: React.FC<BountyCardProps> = ({
                   </ul>
 
                   {/* <button onClick={registerUser}
-                className=" bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800"> */}
+                className=" bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] px-2 py-1 rounded-full text-sm hover:bg-indigo-800"> */}
                   {/* { 
                     bounty.status
                   } */}
-                  <p className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800 text-indigo-200">
+                  <p className="bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] px-2 py-1 rounded-full text-sm hover:bg-indigo-800 text-indigo-200">
                     {isCompleted ? "Closed" : isExpired ? "Expired" : "Open"}
                   </p>
                   {/* </button> */}
