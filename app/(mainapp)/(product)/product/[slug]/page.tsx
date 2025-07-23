@@ -186,7 +186,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 <div className="border-x border-b border-muted mt-6">
                   <div className="lg:px-4 px-2 pt-1">
                     <div className="mt-4 flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-                      <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-50 capitalize">
+                      <h1 className="heading-1 capitalize">
                         {product?.name}
                       </h1>
                       {products[0]?.approvedForSale === "approved" && (
@@ -212,12 +212,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
                           />
                         </div>
                         <Link prefetch={true}
-                          className="text-white ml-2 text-base md:text-xl first-letter:uppercase"
+                          className="ml-2 text-base md:text-xl first-letter:uppercase"
                           href={`/users/${userName}`}
                         >
-                          {/* {(userName ?? userEmailName == undefined)
-                            ? "Anonymous"
-                            : (userEmailName ?? userName)} */}
                           {userName ? userName : "Anonymous"}
                         </Link>
                       </div>
@@ -288,9 +285,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   {/* Add to cart part */}
                   <div className="px-4 pb-6">
                     <div className="flex justify-between items-center pb-4">
-                      <div className="font-bold text-white text-3xl flex items-center gap-1">
+                      <div className="font-bold text-3xl flex items-center gap-1">
                         {product.price === 0 ? (
-                          <div className="px-4 py-1 rounded-full bg-gradient-to-r  text-white text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
+                          <div className="px-4 py-1 rounded-full bg-gradient-to-r text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-2xl">
                             FREE
                           </div>
                         ) : (
@@ -309,7 +306,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                         )}
                       </div>
                       {product.product_type && (
-                        <div className="ml-4 rounded bg-pink-500 text-white px-2 pb-[3px] md:px-2 text-base md:text-md uppercase">
+                        <div className="ml-4 rounded bg-pink-500 px-2 pb-[3px] md:px-2 text-base md:text-md uppercase">
                           {product.product_type}
                         </div>
                       )}
