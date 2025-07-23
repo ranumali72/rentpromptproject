@@ -382,6 +382,23 @@ html, body, #__next, [data-nextjs-scroll-focus-boundary] {
     -ms-overflow-style: none; /* IE and Edge */
     scrollbar-width: none; /* Firefox */
   }
+
+  /* Sidebar scroll isolation */
+  .sidebar-scroll-container {
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    isolation: isolate;
+  }
+
+  .sidebar-content-scroll {
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+  }
+
+  /* Prevent any scroll propagation from sidebar elements */
+  .sidebar-scroll-container * {
+    overscroll-behavior: contain;
+  }
 }
 
 /* width */

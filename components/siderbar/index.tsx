@@ -96,14 +96,19 @@ export const DesktopSidebar = ({
   return (
     <MotionDiv
       className={cn(
-        "px-4 py-4 hidden lg:flex md:flex-col shadow-2xl dark:bg-neutral-800 w-[250px] flex-shrink-0 h-screen",
+        "py-6 flex flex-col bg-sidebar border-r border-sidebar-border flex-shrink-0 h-screen sticky top-0 left-0 z-40 shadow-lg overflow-hidden sidebar-scroll-container",
         className
       )}
       animate={{
-        width: animate ? (open ? "250px" : "60px") : "250px",
+        width: animate ? (open ? "280px" : "80px") : "280px",
+        paddingLeft: animate ? (open ? "16px" : "8px") : "16px",
+        paddingRight: animate ? (open ? "16px" : "8px") : "16px",
       }}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      transition={{
+        duration: 0.3,
+        ease: "easeInOut",
+      }}
+
       {...props}
     >
       {children}
@@ -120,22 +125,21 @@ export const MobileSidebar = ({
   return (
     <div
       className={cn(
-        "h-16 px-8 py-4 flex flex-row lg:hidden items-center justify-between bg-black/[0.4] backdrop-blur-md w-full z-50",
+        "h-16 px-4 py-3 flex flex-row lg:hidden items-center justify-between bg-sidebar/95 backdrop-blur-md w-full z-50 border-b border-sidebar-border sticky top-0 left-0",
         className
       )}
       {...props}
     >
       <div className="flex justify-between items-center z-20 w-full">
-      <Link prefetch={true} href="/" className="flex">
-                      <Icons.betalogo className="h-8 w-auto fill-primary" />
-                      {/* <h1 className="text-xl ml-2 italic font-semibold">
-                        RENTPROMPTS
-                      </h1> */}
-                    </Link>
-        <IconMenu2
-          className="text-white dark:text-neutral-200"
+        <Link prefetch={true} href="/" className="flex items-center">
+          <Icons.betalogo className="h-8 w-auto fill-sidebar-primary" />
+        </Link>
+        <button
           onClick={() => setOpen(!open)}
-        />
+          className="p-2 rounded-lg hover:bg-sidebar-accent transition-colors"
+        >
+          <IconMenu2 className="text-sidebar-foreground h-6 w-6" />
+        </button>
       </div>
       <AnimatePresence>
         {open && (
@@ -148,15 +152,16 @@ export const MobileSidebar = ({
               ease: "easeInOut",
             }}
             className={cn(
-              "fixed h-screen w-full inset-0 bg-indigo-950 dark:bg-neutral-900 p-10 z-[100] flex flex-col justify-between",
+              "fixed h-screen w-full inset-0 bg-sidebar p-6 z-[100] flex flex-col justify-between overflow-y-auto sidebar-scroll-container",
               className
             )}
+
           >
             <div
-              className="absolute right-10 top-10 z-50 text-white dark:text-neutral-200"
+              className="absolute right-6 top-6 z-50 p-2 hover:bg-sidebar-accent rounded-lg transition-colors cursor-pointer"
               onClick={() => setOpen(!open)}
             >
-              <IconX />
+              <IconX className="text-sidebar-foreground h-6 w-6" />
             </div>
             {children}
           </MotionDiv>
@@ -196,22 +201,34 @@ export const SidebarLink = ({
     <Link prefetch={true}
       href={link.href}
       className={cn(
-        "flex items-center justify-start gap-2 group/sidebar py-2",
+        "flex items-center justify-start gap-3 group/sidebar py-2.5 px-3 rounded-lg hover:bg-sidebar-accent transition-all duration-200 relative border border-transparent hover:border-sidebar-border",
         className
       )}
       onClick={handleClick}
       {...props}
     >
-      {link.icon}
+      <div className="flex-shrink-0">
+        {link.icon}
+      </div>
       <MotionSpan
         animate={{
-          display: animate ? (open ? "inline-block" : "none") : "inline-block",
           opacity: animate ? (open ? 1 : 0) : 1,
+          width: animate ? (open ? "auto" : "0px") : "auto",
         }}
-        className="text-white dark:text-neutral-200 text-sm font-bold group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0"
+        transition={{
+          duration: 0.2,
+          ease: "easeInOut",
+        }}
+        className="text-sidebar-foreground text-sm font-medium group-hover/sidebar:text-sidebar-accent-foreground transition-colors duration-200 whitespace-nowrap overflow-hidden"
+        style={{
+          display: animate ? (open ? "inline-block" : "none") : "inline-block",
+        }}
       >
         {link.label}
       </MotionSpan>
+
+      {/* Active indicator */}
+      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-sidebar-primary rounded-r-full opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200" />
     </Link>
   );
 };

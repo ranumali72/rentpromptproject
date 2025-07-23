@@ -1,4 +1,4 @@
-import AssistantBubble from "@/components/AssistantBubble"; 
+import AssistantBubble from "@/components/AssistantBubble";
 import "./globals.css";
 // import Header from "@/components/Header";
 import type { Metadata } from "next";
@@ -14,7 +14,8 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import FooterItems from "@/components/ui/header/footeritems";
 import { redirect } from "next/navigation";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
-<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+import { SidebarComponent } from "@/components/ui/sidebar";
+import HeaderItems from "@/components/ui/header/headeritems";
 
 
 
@@ -87,7 +88,27 @@ export default async function RootLayout({
         style={{ margin: "0px", padding: "0px" }}
       >
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
-        <Providers>{children}</Providers>
+          <Providers>
+            <div className="flex flex-col min-h-screen bg-background">
+              {/* Header */}
+              <div className="sticky top-0 z-50">
+                <HeaderItems user={user} />
+              </div>
+
+              {/* Main Layout with Sidebar */}
+              <div className="flex flex-1">
+                {/* Sidebar */}
+                <SidebarComponent />
+
+                {/* Main Content */}
+                <div className="flex-1 flex flex-col overflow-hidden">
+                  <main className="flex-1 overflow-y-auto pt-4 md:pt-6 lg:pt-8">
+                    {children}
+                  </main>
+                </div>
+              </div>
+            </div>
+          </Providers>
         </CoinBalanceProvider>
         <AssistantBubble />
         <Toaster position="top-center" richColors />

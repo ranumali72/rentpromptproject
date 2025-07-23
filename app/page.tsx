@@ -3,8 +3,6 @@ import dynamic from 'next/dynamic';
 import { cookies } from 'next/headers';
 import { getServerSideUser } from '@/lib/payload-utils';
 import Container from '@/components/ui/container';
-import HeaderItems from '@/components/ui/header/headeritems';
-import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 import { Metadata } from 'next';
 
@@ -137,8 +135,7 @@ const Home = async () => {
 
   return (
     <>
-      <HeaderItems user={user} />
-      <div className="relative isolate bg-background md:pt-[calc(60px+40px)] mb-16 md:mb-24">
+      <div className="relative isolate bg-background mb-16 md:mb-24">
         <HeroSlider />
       </div>
       <Container>
@@ -161,9 +158,6 @@ const Home = async () => {
             />
           </div>
           <WhoWeAre />
-        </div>
-        <div className="mt-20">
-          <Footer />
         </div>
       </Container>
     </>

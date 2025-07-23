@@ -1,4 +1,4 @@
-  
+
   import type { Metadata } from 'next'
   import React from 'react'
   import '../globals.css'
@@ -18,27 +18,21 @@
     const response = await getServerSideUser(nextCookies);
 
     // if (response.status === 401) {
-    //   toast.error('Session expired. Please log in again.'); 
+    //   toast.error('Session expired. Please log in again.');
     //   redirect('/sign-in');
     //   return <div>Loading...</div>;
     // }
 
     const { user } = response;
 
-    
+
     return (
       <>
-      {/* <Header nextCookies={nextCookies} /> */}
-        {/* <SecondaryNav /> */}
-        <HeaderItems user={user} />
-        {/* <MainMenu sidebarnav={false} /> */}
+        {/* Just return children since sidebar and header are now in root layout */}
+        {children}
 
-        <div className="md:pt-[calc(60px+40px)]">
-          {children}
-        </div>
-
+        {/* Footer for mainapp pages */}
         <Footer />
-        
-    </>
+      </>
     )
   }
