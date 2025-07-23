@@ -14,67 +14,70 @@ const TopUpSlider = ({ topUp, onPayClick }) => {
 
   const getPrice = (coins: number) => {
     const inrPrice = coins?.toFixed(2);
-    const usdPrice = (parseFloat(inrPrice) * 0.012).toFixed(2); // Example conversion rate: 1 INR = 0.012 USD
+    const usdPrice = (parseFloat(inrPrice) * 0.012).toFixed(2); // Example conversion rate
     return { inrPrice, usdPrice };
   };
 
   const selectedTopUpItem = topUp[selectedIndex];
-
   const sliderProgress = (selectedIndex / (topUp.length - 1)) * 100;
 
   return (
-    <div className="flex flex-col items-center justify-center">
-      <div className=" w-full px-4 mb-6 rounded-xl">
-        {/* Slider to select top-up item */}
-        <div className="mb-6">
-          <div className="text-center text-xl font-extrabold mb-4 bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-            SELECT RECHARGE
-          </div>
+    <div className="flex flex-col items-center justify-center w-full">
+      <div className="w-full px-4 mb-6">
+        {/* Title */}
+        <div className="text-center text-xl font-extrabold mb-4 bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] bg-clip-text text-transparent">
+  SELECT RECHARGE
+</div>
 
-          <input
-            type="range"
-            min="0"
-            max={topUp.length - 1}
-            value={selectedIndex}
-            onChange={handleSliderChange}
-            className="w-full h-3 rounded-lg appearance-none mb-6"
-            aria-label="Select top-up option"
-            style={{
-              background: `linear-gradient(to right, #4F46E5 ${sliderProgress}%, #e5e7eb ${sliderProgress}%)`,
-            }}
-          />
 
-          <div className="text-center flex justify-center">
-            <div className="flex gap-2 items-center">
-              <Image
-                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                width={40}
-                height={40}
-                alt="Coin"
-                className="rotate-45"
-              />
-              <p className="text-2xl font-bold">
-                Get {selectedTopUpItem?.numberOfCoins} Joules
-              </p>
-            </div>
+        {/* Slider */}
+        <input
+          type="range"
+          min="0"
+          max={topUp.length - 1}
+          value={selectedIndex}
+          onChange={handleSliderChange}
+          className="w-full h-3 rounded-lg appearance-none mb-6 border"
+          aria-label="Select top-up option"
+          style={{
+            background: `linear-gradient(to right, hsl(var(--primary)) ${sliderProgress}%, hsl(var(--muted)) ${sliderProgress}%)`,
+            borderColor: "hsl(var(--border))",
+          }}
+        />
+
+        {/* Coin display */}
+        <div className="text-center flex justify-center">
+          <div className="flex gap-2 items-center">
+            <Image
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+              width={40}
+              height={40}
+              alt="Coin"
+              className="rotate-45"
+            />
+            <p className="text-2xl font-bold text-[hsl(var(--secondary-foreground))]">
+  Get {selectedTopUpItem?.numberOfCoins} Joules
+</p>
+
           </div>
         </div>
-
-        {/* Coin image and payment button */}
-        <button
-          onClick={() => onPayClick(selectedTopUpItem)}
-          className="bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700 text-white md:text-xl font-black py-2 px-6 rounded-lg transition disabled:opacity-50 w-full"
-        >
-          Pay Now<span className="mx-1 text-xl font-bold"></span>
-          <span className="md:text-xl font-bold">
-            ₹{getPrice(selectedTopUpItem?.numberOfCoins).inrPrice}
-          </span>
-          <span className="mx-1 text-xl font-bold">/</span>
-          <span className="text-sm font-bold justify-self-end">
-            ${getPrice(selectedTopUpItem?.numberOfCoins).usdPrice}
-          </span>
-        </button>
       </div>
+
+      {/* Pay Button */}
+      <button
+  onClick={() => onPayClick(selectedTopUpItem)}
+  className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] hover:from-[hsl(var(--primary))] hover:to-[hsl(var(--accent))] text-white md:text-xl font-black py-2 px-6 rounded-lg transition disabled:opacity-50 w-full"
+>
+        Pay Now
+        <span className="mx-1 text-xl font-bold"></span>
+        <span className="md:text-xl font-bold">
+          ₹{getPrice(selectedTopUpItem?.numberOfCoins).inrPrice}
+        </span>
+        <span className="mx-1 text-xl font-bold">/</span>
+        <span className="text-sm font-bold justify-self-end">
+          ${getPrice(selectedTopUpItem?.numberOfCoins).usdPrice}
+        </span>
+      </button>
     </div>
   );
 };

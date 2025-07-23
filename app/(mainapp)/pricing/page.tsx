@@ -56,7 +56,7 @@ const Pricing: React.FC = () => {
 
   useEffect(() => {
     const openModal = searchParams.get("openModal");
-    if (openModal === "true") {
+    if (openModal === "true"&&user) {
       setIsPopupOpen(true); 
     }
   }, [searchParams]);
@@ -315,29 +315,13 @@ const Pricing: React.FC = () => {
 return (
   <>
     <Container>
-      <div className="flex flex-col lg:flex-row gap-4 items-center mt-20 mx-4 md:mx-8">
-        <div className="flex lg:w-[40%] gap-4 w-full items-center lg:text-left lg:justify-end justify-center">
-          <div className="flex justify-center relative h-fit">
-            <div className="absolute w-10 h-10 rounded-full bg-gradient-to-r from-primary to-accent blur-3xl opacity-90"></div>
-            <Image
-              src={Winner.src}
-              alt="pricing logo"
-              width={100}
-              height={50}
-              className="relative z-10"
-            />
-          </div>
-          <h1 className="md:text-4xl text-3xl font-bold text-foreground h-fit">
-            Use-and-Pay <br /> Pricing
-          </h1>
-        </div>
-        <p className="lg:ml-10 lg:w-[60%] w-full md:text-lg mx-auto text-center lg:text-left lg:pt-3 text-muted-foreground">
-          Pay only for the AI models you use, directly at vendor rates. No
-          contracts,
-          <br className="max-lg:hidden" /> no extra charges, no complexity—
-          just straightforward pricing.
-        </p>
-      </div>
+<div className="flex flex-col items-center mt-20 mb-10 mx-4 md:mx-8 text-center">
+  <h1 className="text-3xl md:text-4xl font-bold text-foreground whitespace-nowrap">
+    Use-and-Pay Pricing
+  </h1>
+</div>
+
+
 
       <div className="w-11/12 mx-auto md:w-full">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full md:w-11/12 mx-auto place-items-center bg-background px-0 md:px-4 py-6 text-foreground">
@@ -416,7 +400,7 @@ return (
               </button>
 
               <div className="mt-3 overflow-y-auto max-md:no-scrollbar md:w-full mx-auto flex flex-col gap-4 no-scrollbar">
-                <div className="relative p-6 rounded-xl bg-background text-foreground w-full shadow-md card-border-enhanced">
+                
                   <TopUpSlider topUp={topUp} onPayClick={handlePayClick} />
 
                   <div className="flex items-center w-full justify-center border-t border-border pt-6">
@@ -491,7 +475,7 @@ return (
                       ).toFixed(2)}
                     </span>
                   </button>
-                </div>
+                
               </div>
             </div>
           </div>
