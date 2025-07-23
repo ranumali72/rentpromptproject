@@ -312,236 +312,196 @@ const Pricing: React.FC = () => {
     return result;
   };
 
-  return (
-    <>
-      <Container>
-        <div className="flex flex-col  lg:flex-row gap-4 items-center mt-20 mx-4 md:mx-8">
-          <div className="flex lg:w-[40%] gap-4 w-full items-center lg:text-left lg:justify-end justify-center">
-            <div className="flex justify-center relative h-fit">
-              <div className="absolute w-10 h-10 rounded-full bg-gradient-to-r from-blue-400 to-purple-400 blur-3xl opacity-90"></div>
-              <Image
-                src={Winner.src}
-                alt="pricing logo"
-                width={100}
-                height={50}
-                className="relative z-10"
-              />
-            </div>
-            <h1 className="md:text-4xl h-fit text-3xl font-bold ">
-              {/* Pay-as-you go */}
-              Use-and-Pay
-              <br /> Pricing
-            </h1>
+return (
+  <>
+    <Container>
+      <div className="flex flex-col lg:flex-row gap-4 items-center mt-20 mx-4 md:mx-8">
+        <div className="flex lg:w-[40%] gap-4 w-full items-center lg:text-left lg:justify-end justify-center">
+          <div className="flex justify-center relative h-fit">
+            <div className="absolute w-10 h-10 rounded-full bg-gradient-to-r from-primary to-accent blur-3xl opacity-90"></div>
+            <Image
+              src={Winner.src}
+              alt="pricing logo"
+              width={100}
+              height={50}
+              className="relative z-10"
+            />
           </div>
-          <p className="lg:ml-10 lg:w-[60%] w-full md:text-lg mx-auto text-center lg:text-left lg:pt-3">
-            Pay only for the AI models you use, directly at vendor rates. No
-            contracts,
-            <br className="max-lg:hidden" /> no extra charges, no
-            complexity—just straightforward pricing.
-          </p>
+          <h1 className="md:text-4xl text-3xl font-bold text-foreground h-fit">
+            Use-and-Pay <br /> Pricing
+          </h1>
         </div>
+        <p className="lg:ml-10 lg:w-[60%] w-full md:text-lg mx-auto text-center lg:text-left lg:pt-3 text-muted-foreground">
+          Pay only for the AI models you use, directly at vendor rates. No
+          contracts,
+          <br className="max-lg:hidden" /> no extra charges, no complexity—
+          just straightforward pricing.
+        </p>
+      </div>
 
-        <div defaultValue="account" className="w-11/12 mx-auto md:w-full ">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full md:w-11/12 mx-auto place-items-center bg-background px-0 md:px-4 py-6 text-foreground">
-            {plansDummyData.map((plan, index) => (
+      <div className="w-11/12 mx-auto md:w-full">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full md:w-11/12 mx-auto place-items-center bg-background px-0 md:px-4 py-6 text-foreground">
+          {plansDummyData.map((plan, index) => {
+            const isHighlight = index === Math.floor(plansDummyData.length / 2);
+            return (
               <div
                 key={plan.id}
-                className={`p-6 rounded-xl shadow-lg h-full flex flex-col justify-between ${
-                  index === Math.floor(plansDummyData.length / 2)
-                    ? "bg-gradient-to-r from-primary/30 via-primary/10 to-primary/40 text-foreground border-2 border-primary"
-                    : "bg-card text-card-foreground border-2 border-border"
-                } w-full max-w-sm  transform hover:scale-105 transition-transform duration-300`}
+                className={`p-6 rounded-xl h-full flex flex-col justify-between w-full max-w-sm transform hover:scale-105 transition-transform duration-300 border-2 ${
+                  isHighlight
+                    ? "bg-gradient-to-r from-primary/30 via-primary/10 to-primary/40 text-foreground border-primary"
+                    : "bg-card text-card-foreground border-border"
+                } card-border-enhanced`}
               >
                 <div>
-                  <h2 className={`text-3xl font-bold mb-4 `}>
-                    {plan.packageName}
-                  </h2>
+                  <h2 className="text-3xl font-bold mb-4">{plan.packageName}</h2>
                   {plan.numberOfCoins !== 0 ? (
-                    <>
-                      <p
-                        className={`text-lg font-bold mb-4 ${
-                          index === Math.floor(plansDummyData.length / 2)
-                            ? "text-white"
-                            : "text-gray-800"
-                        }`}
-                      >
-                        {/* Get {plan.numberOfCoins} Joules */}
-                        {/* "Sign up today and claim your {plan.numberOfCoins}  */}
-                        <span
-                          className={`flex font-bold gap-[2px] items-center`}
-                        >
-                          {/* ₹{plan.priceInDollars} */} Sign up today and claim
-                          your {plan.numberOfCoins}
-                          <div className=" -rotate-45">
-                            <div className=" motion-preset-stretch motion-duration-2000">
-                              <Image
-                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                width={30}
-                                height={30}
-                                alt="Coin"
-                              />
-                            </div>
-                          </div>
-                        </span>
-                        credits absolutely free!
-                      </p>
-                    </>
+                    <p className="text-base font-medium text-muted-foreground mb-4">
+
+                      <span className="flex gap-[2px] items-center">
+                        Sign up today and claim your {plan.numberOfCoins}
+                        <div className="-rotate-45">
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                            width={30}
+                            height={30}
+                            alt="Coin"
+                          />
+                        </div>
+                      </span>
+                      credits absolutely free!
+                    </p>
                   ) : (
-                    <span
-                      className={`flex font-bold leading-7 items-center mb-4`}
-                    >
+                    <span className="flex font-bold leading-7 items-center mb-4 text-muted-foreground">
                       {plan.Description}
                     </span>
                   )}
 
                   {Array.isArray(plan.benefits) ? (
-                    <ul
-                      className={`text-sm  mb-6 ${
-                        index === Math.floor(plansDummyData.length / 2)
-                          ? "  text-white "
-                          : " text-gray-800"
-                      }`}
-                    >
+                    <ul className="text-sm mb-6 text-muted-foreground">
                       {plan.benefits.map((benefit, index) => (
                         <li key={index} className="flex items-center mb-1">
-                          <span className="text-green-500 mr-2 text-xl">✔</span>{" "}
+                          <span className="text-green-500 mr-2 text-xl">✔</span>
                           {benefit}
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p
-                      className={`text-sm  mb-6 ${
-                        index === Math.floor(plansDummyData.length / 2)
-                          ? "  text-white "
-                          : " text-gray-800"
-                      }`}
-                    >
+                    <p className="text-sm mb-6 text-muted-foreground">
                       {plan.benefits}
                     </p>
                   )}
                 </div>
 
                 <button
-                  onClick={() => handleButtonClick(plan)} // Function to open the popup
-                  className="bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700
-                   text-white text-sm font-medium py-2 px-4 rounded-md w-full"
+                  onClick={() => handleButtonClick(plan)}
+                  className="bg-gradient-to-r from-primary to-accent hover:from-primary/80 hover:to-accent/80 text-primary-foreground text-sm font-medium py-2 px-4 rounded-md w-full"
                 >
                   {plan.button}
                 </button>
               </div>
-            ))}
-          </div>
+            );
+          })}
+        </div>
 
-          <div>
-            {isPopupOpen && (
-              <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-                <div className="bg-indigo-800 p-4 rounded-lg max-w-4xl w-[400px] md:w-[500px] relative">
-                  <h3 className="text-lg font-bold">Recharge:</h3>
-                  <button
-                    onClick={handleClosePopup} // Close the popup
-                    className="absolute top-0 right-2 text-4xl font-bold text-white"
-                  >
-                    ×
-                  </button>
+        {/* Recharge Modal */}
+        {isPopupOpen && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+            <div className="bg-card text-card-foreground p-4 rounded-lg max-w-4xl w-[400px] md:w-[500px] relative card-border-enhanced">
+              <h3 className="text-lg font-bold">Recharge:</h3>
+              <button
+                onClick={handleClosePopup}
+                className="absolute top-0 right-2 text-4xl font-bold text-foreground"
+              >
+                ×
+              </button>
 
-                  <div className=" mt-3 overflow-y-auto max-md:no-scrollbar md:w-full mx-auto border-white flex flex-col gap-4 no-scrollbar">
-                    <div className="relative p-6 rounded-xl bg-dash-foreground text-white w-full shadow-lg">
-                      <TopUpSlider topUp={topUp} onPayClick={handlePayClick} />
+              <div className="mt-3 overflow-y-auto max-md:no-scrollbar md:w-full mx-auto flex flex-col gap-4 no-scrollbar">
+                <div className="relative p-6 rounded-xl bg-background text-foreground w-full shadow-md card-border-enhanced">
+                  <TopUpSlider topUp={topUp} onPayClick={handlePayClick} />
 
-                      <div className="flex items-center w-full justify-center border-t border-indigo-600 pt-6">
-                        <div className="text-center text-xl font-extrabold mb-4 bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-                          CUSTOM RECHARGE
-                        </div>
-                      </div>
-
-                      <Label
-                        htmlFor="rechargeAmount"
-                        className="block text-lg font-semibold mb-2"
-                      >
-                        Enter amount of Joules
-                      </Label>
-                      <div className="flex items-center gap-3 w-full">
-                        <div className="flex-1">
-                          <Input
-                            type="number"
-                            id="rechargeAmount"
-                            value={customAmount}
-                            onChange={(e) => {
-                              const value = e.target.value;
-                              if (/^\d*$/.test(value) && value.length <= 7) {
-                                setCustomAmount(value);
-                              }
-                            }}
-                            onKeyPress={(e) => {
-                              if (e.key === '.' || e.key === '-' || e.key === 'e') {
-                                e.preventDefault();
-                              }
-                            }}
-                            placeholder="Enter amount"
-                            className="w-full p-3 text-white font-bold text-xl rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400"
-                          />
-                          {customAmount.length > 7 && (
-                            <p className="text-red-500 text-sm mt-1">Maximum 7 digits allowed.</p>
-                          )}
-                        </div>
-                      </div>
-
-                      {customAmount && !isNaN(parseInt(customAmount, 10)) && (
-                        <div className="text-center flex justify-center mt-4">
-                          <div className="flex gap-2 items-center">
-                            <Image
-                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                              width={40}
-                              height={40}
-                              alt="Coin"
-                              className="rotate-45"
-                            />
-                            <p className="text-2xl font-bold">
-                              Get {formatIndianNumber(customAmount)} Joules
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* {customAmount && !isNaN(parseInt(customAmount, 10)) && (
-                        <p className="mt-2 text-lg font-semibold">
-                          Amount in USD:{" "}
-                          <span className="text-yellow-400">
-                            $
-                            {(
-                              parseInt(customAmount, 10) * conversionRate
-                            ).toFixed(2)}
-                          </span>
-                        </p>
-                      )} */}
-
-<button
-              onClick={handlePay}
-              disabled={!customAmount || isNaN(parseInt(customAmount, 10))}
-              className="w-full bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700 text-white md:text-xl font-black py-2 px-6 mt-6 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed disabled:hidden"
-            >
-              Pay Now<span className="mx-1 text-xl font-bold"></span>
-          <span className="md:text-xl font-bold">
-            ₹{formatIndianNumber(customAmount)}
-          </span>
-          <span className="mx-1 text-xl font-bold">/</span>
-          <span className="text-sm font-bold justify-self-end">
-            ${(
-                              parseInt(customAmount, 10) * conversionRate
-                            ).toFixed(2)}
-          </span>
-            </button>
+                  <div className="flex items-center w-full justify-center border-t border-border pt-6">
+                    <div className="text-center text-xl font-extrabold mb-4 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                      CUSTOM RECHARGE
                     </div>
                   </div>
+
+                  <Label
+                    htmlFor="rechargeAmount"
+                    className="block text-lg font-semibold mb-2"
+                  >
+                    Enter amount of Joules
+                  </Label>
+
+                  <div className="flex items-center gap-3 w-full">
+                    <div className="flex-1">
+                      <Input
+                        type="number"
+                        id="rechargeAmount"
+                        value={customAmount}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (/^\d*$/.test(value) && value.length <= 7) {
+                            setCustomAmount(value);
+                          }
+                        }}
+                        onKeyPress={(e) => {
+                          if (['.', '-', 'e'].includes(e.key)) e.preventDefault();
+                        }}
+                        placeholder="Enter amount"
+                        className="w-full p-3 text-foreground font-bold text-xl rounded-lg border border-input focus:outline-none focus:ring-2 focus:ring-primary"
+                      />
+                      {customAmount.length > 7 && (
+                        <p className="text-destructive text-sm mt-1">
+                          Maximum 7 digits allowed.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {customAmount && !isNaN(parseInt(customAmount, 10)) && (
+                    <div className="text-center flex justify-center mt-4">
+                      <div className="flex gap-2 items-center">
+                        <Image
+                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                          width={40}
+                          height={40}
+                          alt="Coin"
+                          className="rotate-45"
+                        />
+                        <p className="text-2xl font-bold">
+                          Get {formatIndianNumber(customAmount)} Joules
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  <button
+                    onClick={handlePay}
+                    disabled={!customAmount || isNaN(parseInt(customAmount, 10))}
+                    className="w-full bg-gradient-to-r from-primary to-accent hover:from-primary/80 hover:to-accent/80 text-primary-foreground md:text-xl font-black py-2 px-6 mt-6 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Pay Now <span className="mx-1 text-xl font-bold" />
+                    <span className="md:text-xl font-bold">
+                      ₹{formatIndianNumber(customAmount)}
+                    </span>
+                    <span className="mx-1 text-xl font-bold">/</span>
+                    <span className="text-sm font-bold">
+                      ${(
+                        parseInt(customAmount, 10) * conversionRate
+                      ).toFixed(2)}
+                    </span>
+                  </button>
                 </div>
               </div>
-            )}
+            </div>
           </div>
-        </div>
-      </Container>
-    </>
-  );
+        )}
+      </div>
+    </Container>
+  </>
+);
+
+
 };
 
 export default Pricing;
