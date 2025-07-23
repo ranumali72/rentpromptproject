@@ -16,10 +16,7 @@ import { redirect } from "next/navigation";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
 import { SidebarComponent } from "@/components/ui/sidebar";
 import HeaderItems from "@/components/ui/header/headeritems";
-
-
-
-
+import Footer from "@/components/Footer";
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -105,6 +102,9 @@ export default async function RootLayout({
                   <main className="flex-1 overflow-y-auto pt-4 md:pt-6 lg:pt-8">
                     {children}
                   </main>
+
+                  {/* Footer */}
+                  <Footer />
                 </div>
               </div>
             </div>
