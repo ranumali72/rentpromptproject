@@ -104,7 +104,7 @@ export default async function RootLayout({
                   </main>
 
                   {/* Footer */}
-                  <Footer />
+                  <FooterItems />
                 </div>
               </div>
             </div>

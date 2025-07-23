@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Icons } from "../Icons";
 
 
+
 // Define types for components with motion props
 type MotionDivProps = MotionProps & React.HTMLAttributes<HTMLDivElement>;
 type MotionSpanProps = MotionProps & React.HTMLAttributes<HTMLSpanElement>;
@@ -96,13 +97,15 @@ export const DesktopSidebar = ({
   return (
     <MotionDiv
       className={cn(
-        "py-6 flex flex-col bg-sidebar border-r border-sidebar-border flex-shrink-0 h-screen sticky top-0 left-0 z-40 shadow-lg overflow-hidden sidebar-scroll-container",
+        "py-6 flex flex-col bg-sidebar border-r border-sidebar-border flex-shrink-0 h-screen sticky top-0 left-0 z-40 shadow-lg overflow-hidden sidebar-scroll-container w-fit",
         className
       )}
       animate={{
-        width: animate ? (open ? "280px" : "80px") : "280px",
-        paddingLeft: animate ? (open ? "16px" : "8px") : "16px",
-        paddingRight: animate ? (open ? "16px" : "8px") : "16px",
+        width: animate ? (open ? "fit-content" : "60px") : "fit-content",
+        minWidth: animate ? (open ? "180px" : "60px") : "180px",
+        maxWidth: animate ? (open ? "220px" : "60px") : "220px",
+        paddingLeft: animate ? (open ? "12px" : "8px") : "12px",
+        paddingRight: animate ? (open ? "12px" : "8px") : "12px",
       }}
       transition={{
         duration: 0.3,
@@ -198,38 +201,53 @@ export const SidebarLink = ({
   };
 
   return (
-    <Link prefetch={true}
-      href={link.href}
-      className={cn(
-        "flex items-center justify-start gap-3 group/sidebar py-2.5 px-3 rounded-lg hover:bg-sidebar-accent transition-all duration-200 relative border border-transparent hover:border-sidebar-border",
-        className
-      )}
-      onClick={handleClick}
-      {...props}
+    <motion.div
+      whileHover={{ x: 4 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="w-full"
     >
-      <div className="flex-shrink-0">
-        {link.icon}
-      </div>
-      <MotionSpan
-        animate={{
-          opacity: animate ? (open ? 1 : 0) : 1,
-          width: animate ? (open ? "auto" : "0px") : "auto",
-        }}
-        transition={{
-          duration: 0.2,
-          ease: "easeInOut",
-        }}
-        className="text-sidebar-foreground text-sm font-medium group-hover/sidebar:text-sidebar-accent-foreground transition-colors duration-200 whitespace-nowrap overflow-hidden"
-        style={{
-          display: animate ? (open ? "inline-block" : "none") : "inline-block",
-        }}
+      <Link prefetch={true}
+        href={link.href}
+        className={cn(
+          "flex items-center justify-start gap-3 group/sidebar py-2.5 px-3 rounded-lg relative",
+          className
+        )}
+        onClick={handleClick}
+        {...props}
       >
-        {link.label}
-      </MotionSpan>
-
-      {/* Active indicator */}
-      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-sidebar-primary rounded-r-full opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200" />
-    </Link>
+        <motion.div
+          className="flex-shrink-0"
+          whileHover={{ scale: 1.1 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+        >
+          {link.icon}
+        </motion.div>
+        <MotionSpan
+          animate={{
+            opacity: animate ? (open ? 1 : 0) : 1,
+            width: animate ? (open ? "auto" : "0px") : "auto",
+          }}
+          transition={{
+            duration: 0.2,
+            ease: "easeInOut",
+          }}
+          className="text-sidebar-foreground text-sm font-medium whitespace-nowrap overflow-hidden"
+          style={{
+            display: animate ? (open ? "inline-block" : "none") : "inline-block",
+          }}
+        >
+          <motion.span
+            whileHover={{
+              scale: 1.02,
+              transition: { duration: 0.2, ease: "easeOut" }
+            }}
+            className="inline-block"
+          >
+            {link.label}
+          </motion.span>
+        </MotionSpan>
+      </Link>
+    </motion.div>
   );
 };
 

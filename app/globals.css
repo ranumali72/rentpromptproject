@@ -399,6 +399,18 @@ html, body, #__next, [data-nextjs-scroll-focus-boundary] {
   .sidebar-scroll-container * {
     overscroll-behavior: contain;
   }
+
+  /* Sidebar width optimization */
+  .sidebar-content-fit {
+    width: fit-content;
+    min-width: fit-content;
+  }
+
+
+
+
+
+
 }
 
 /* width */
