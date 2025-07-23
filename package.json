@@ -110,6 +110,7 @@
     "next-cookies": "^2.0.3",
     "next-themes": "^0.2.1",
     "node-loader": "^2.0.0",
+    "nprogress": "^0.2.0",
     "openai": "^4.19.0",
     "payload": "^2.0.0",
     "pdf-parse": "^1.1.1",

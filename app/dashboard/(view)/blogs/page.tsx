@@ -1,7 +1,11 @@
-import BlogList from "@/components/ui/dashboard/blogslist";
+
+const BlogList = dynamic(() => import("@/components/ui/dashboard/blogslist"), {
+  ssr: false // If component doesn't need SSR
+});
 import TopHeader from "@/components/ui/topheader";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { getPayloadClient } from "@/server/get-payload";
+import dynamic from "next/dynamic";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 

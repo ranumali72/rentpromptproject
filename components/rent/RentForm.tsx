@@ -260,78 +260,83 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
 
 
-  const handleDownloadPdf = () => {
-    if (!output) return;
+ const handleDownloadPdf = async () => {
+  if (!output) return;
 
-    const converter = new showdown.Converter();
-    const html = converter.makeHtml(output);
+  const [{ default: showdown }, { default: html2pdf }] = await Promise.all([
+    import("showdown"),
+    import("html2pdf.js"),
+  ]);
 
-    const container = document.createElement("div");
+  const converter = new showdown.Converter();
+  const html = converter.makeHtml(output);
 
-    // Create <style> tag for list numbering and append to HEAD of the temporary HTML
-    const style = document.createElement("style");
-    style.textContent = `
-      ol {
-        list-style-type: decimal;
-        margin-left: 20px;
-      }
-      ul {
-        list-style-type: disc;
-        margin-left: 20px;
-      }
-      li {
-        margin-bottom: 5px;
-      }
-    `;
+  const container = document.createElement("div");
 
-    const styledHtml = `
-      <div style="
-        color: black;
-        background-color: white;
-         padding: 10px 20px;
-        max-width: 800px;
-        font-family: Arial, sans-serif;
-        line-height: 1.6;
-      ">
-        ${html}
-      </div>
-    `;
+  const style = document.createElement("style");
+  style.textContent = `
+    ol { list-style-type: decimal; margin-left: 20px; }
+    ul { list-style-type: disc; margin-left: 20px; }
+    li { margin-bottom: 5px; }
+  `;
 
-    container.innerHTML = styledHtml;
-    container.style.position = "absolute";
-    container.style.top = "-9999px";
-    document.body.appendChild(container);
-    container.appendChild(style); // append style after content is there
+  const styledHtml = `
+    <div style="
+      color: black;
+      background-color: white;
+      padding: 10px 20px;
+      max-width: 800px;
+      min-height: 100px;
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+    ">
+      ${html}
+    </div>
+  `;
 
-    setTimeout(() => {
-      const contentToPrint = container.firstElementChild;
+  container.innerHTML = styledHtml;
+  container.style.position = "fixed";
+  container.style.top = "0";
+  container.style.left = "0";
+  container.style.visibility = "hidden";
 
-      if (!contentToPrint) {
-        toast.error("Failed to render content for PDF");
+  document.body.appendChild(container);
+
+  // ✅ Append <style> inside the inner <div>, not the outer container
+  const contentDiv = container.querySelector("div");
+  if (contentDiv) contentDiv.appendChild(style);
+
+  setTimeout(() => {
+    const contentToPrint = container.firstElementChild;
+
+    if (!contentToPrint) {
+      toast.error("Failed to render content for PDF");
+      document.body.removeChild(container);
+      return;
+    }
+
+    html2pdf()
+      .set({
+        margin: [15, 10, 15, 10],
+        filename: "output.pdf",
+        image: { type: "jpeg", quality: 1 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+        },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      })
+      .from(contentToPrint)
+      .save()
+      .then(() => {
         document.body.removeChild(container);
-        return;
-      }
+        setShowOptions(false);
+      });
+  }, 300);
+};
 
-      html2pdf()
-        .set({
-          margin: [15, 10, 15, 10],
-          filename: 'output.pdf',
-          image: { type: 'jpeg', quality: 1 },
-          html2canvas: {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: "#ffffff"
-          },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        })
-        .from(contentToPrint)
-        .save()
-        .then(() => {
-          document.body.removeChild(container);
-          setShowOptions(false);
-        });
-    }, 300);
-  };
+
 
 
 

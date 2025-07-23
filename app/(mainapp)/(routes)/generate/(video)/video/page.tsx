@@ -85,7 +85,9 @@ const Video = () => {
         {/* Adjusted grid gap and layout */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 items-center justify-center">
           {model?.map((m: any) => (
-             <Link prefetch={true} href={`/generate/video/${m.id}`} key={m.id} className="h-full">
+             <Link href={`/generate/video/${m.id}`}
+             onMouseEnter={() => router.prefetch(`/generate/video/${m.id}`)}
+              key={m.id} className="h-full">
              <CardContainer className=" p-2 w-full">
                <CardBody className="relative border shadow-sm rounded-xl overflow-hidden dark:border-neutral-700 cursor-pointer flex flex-col h-auto w-full">
                  {/* Background Image */}

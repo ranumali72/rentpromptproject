@@ -72,9 +72,9 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
           <div className="mb-4" key={section?.title ||""}>
             <h3 className="font-bold mb-2">{section?.title ||""}</h3>
             <div className="flex flex-wrap gap-2">
-              {section?.options.map((option, index) => (
+              {section.options.map((option, index) => (
                 <div
-                  key={`${section?.title}-${index}`}
+                    key={`${section.title}-${option.label}-${option.value}-${index}`}
                   className={`cursor-pointer flex items-center justify-center px-3 py-1 border rounded-lg text-xs font-semibold ${
                     option.checked
                       ? "bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 text-white border-indigo-600"

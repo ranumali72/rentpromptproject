@@ -1,10 +1,15 @@
 "use client";
 
+import "../../components/Render/global.css";
 import React, { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import "react-quill/dist/quill.snow.css";
-const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
-import "react-quill/dist/quill.snow.css";
+const ReactQuill = dynamic(async () => {
+  await import("react-quill/dist/quill.snow.css");
+  return import("react-quill");
+}, {
+  ssr: false,
+});
+
 import TopHeader from "@/components/ui/topheader";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -726,7 +731,7 @@ const BlogMultiStepForm = ({ user }) => {
                       value={formData.richText}
                       onChange={(value) => handleInputChange("richText", value)}
                       placeholder="Enter blog content."
-                      className="text-white rounded-lg shadow-md flex-grow"
+                      className="text-white rounded-lg flex-grow"
                       style={{
                         height: "calc(100vh - 200px)",
                         marginBottom: "40px",
@@ -756,10 +761,9 @@ const BlogMultiStepForm = ({ user }) => {
                       value={formData.richText}
                       onChange={(value) => handleInputChange("richText", value)}
                       placeholder="Enter blog content."
-                      className="text-white rounded-lg shadow-md"
+                      className="rounded-lg shadow-md"
                       style={{
                         minHeight: "300px",
-                        border: "1px solid",
                       }}
                       modules={modules}
                     />
@@ -920,6 +924,7 @@ const BlogMultiStepForm = ({ user }) => {
                             }
                             alt={"Blog image"}
                             className="w-full  object-cover rounded-lg"
+                            loading="lazy"
                           />
                         ))}
                       </div>
@@ -929,6 +934,7 @@ const BlogMultiStepForm = ({ user }) => {
                       src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
                       alt="Placeholder"
                       className="h-96 mx-auto mt-4 rounded-lg"
+                      loading="lazy"
                     />
                   )}
                 </div>

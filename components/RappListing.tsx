@@ -82,9 +82,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
   const handleClick = () => {
     setLoading(true);
-    setTimeout(() => {
       router.push(href); // Fast push
-    }, 300); // Small delay to show loading
   };
 
   if (!rapp || !isVisible) return <RappPlaceholder />;
@@ -372,7 +370,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
                 <div className="flex flex-col gap-2"></div>
                 <DrawerTitle className="mb-3 hover:text-indigo-400">
-                  <Link prefetch={true} href={`/users/${rapp?.creator?.user_name}`}>
+                  <Link href={`/users/${rapp?.creator?.user_name}`}>
                     @{" "}
                     {capitalizeFirstLetter(
                       rapp?.creator?.user_name || "Anonymous"

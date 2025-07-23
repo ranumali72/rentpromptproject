@@ -97,6 +97,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const createdAtDate = new Date(bounty.createdAt as string);
   const currentDate = new Date();
 
+
   const calculateDaysLeft = () => {
     const completionDate = new Date(bounty.completionDate as string);
     const currentDate = new Date();
@@ -165,7 +166,7 @@ const isExpired = today > completionDay;
           return null;
         })}
         <div className="flex flex-col md:flex-row mx-auto justify-center gap-8 w-11/12 py-6 mt-20 md:mt-12">
-          <Link prefetch={true}
+          <Link 
             href="/bounties"
             className="left-2 "
           >
@@ -270,7 +271,7 @@ const isExpired = today > completionDay;
                   />
                 )}
 
-                <Link prefetch={true}
+                <Link
                   href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}
                 >
                   {(bounty?.user as { user_name: string })?.user_name ? (

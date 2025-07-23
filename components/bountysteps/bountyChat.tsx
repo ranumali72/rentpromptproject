@@ -1199,7 +1199,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           }}
                         >
                           <div className="w-10 h-10 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
-                            <Link prefetch={true} href={`/users/${applicant?.userName}`}>
+                            <Link href={`/users/${applicant?.userName}`}>
                               {applicant?.userImage ? (
                                 <Image
                                   alt="User Avatar"
@@ -1215,7 +1215,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           </div>
                           <div className="flex-1">
                             <p className="font-medium">
-                              <Link prefetch={true} href={`/users/${applicant?.userName}`}>
+                              <Link href={`/users/${applicant?.userName}`}>
                                 {applicant?.userName}
                               </Link>
                             </p>
@@ -1279,7 +1279,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           }}
                         >
                           <div className="w-10 h-10 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
-                            <Link prefetch={true} href={`/users/${bounty.user?.user_name}`}>
+                            <Link href={`/users/${bounty.user?.user_name}`}>
                               {/* {bounty.user?.user_name?.charAt(0) || "O"} */}
                               {bounty.user?.profileImage?.url ? (
                                 <Image
@@ -1296,7 +1296,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           </div>
                           <div className="flex-1">
                             <p className="font-medium">
-                              <Link prefetch={true} href={`/users/${bounty.user?.user_name}`}>
+                              <Link href={`/users/${bounty.user?.user_name}`}>
                                 {bounty.user?.user_name || "Bounty Owner"}
                               </Link>
                             </p>

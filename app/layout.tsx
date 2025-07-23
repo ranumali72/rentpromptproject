@@ -4,7 +4,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
 import { Providers } from "@/components/Providers";
-const cabin = Cabin({ subsets: ["latin"] });
+const cabin = Cabin({ subsets: ["latin"], display: "swap" });
 import { Toaster } from "sonner";
 // import SecondaryNav from "@/components/SecondaryNav";
 import Script from "next/script";
@@ -22,6 +22,8 @@ import { NotificationProvider } from "./context/NotificationContext";
   type="font/woff2"
   crossOrigin="anonymous"
 />;
+import TopLoadingBar from "../components/topLoadingBar";
+
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -90,9 +92,12 @@ export default async function RootLayout({
         style={{ margin: "0px", padding: "0px" }}
       >
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
+        <TopLoadingBar/>
+
           <NotificationProvider>
             <Providers>{children}</Providers>
           </NotificationProvider>
+        <Providers>{children}</Providers>
         </CoinBalanceProvider>
         <AssistantBubble />
         <Toaster position="top-center" richColors />

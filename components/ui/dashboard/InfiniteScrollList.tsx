@@ -43,7 +43,7 @@ const InfiniteScrollList = <T,>({
   };
 
   return (
-    <div>
+    <div className="min-h-[400px] overflow-hidden">
       <div className="grid gap-4">
         <Each
           of={items}

@@ -43,6 +43,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "node_modules/webhooks.ts",
+    "declarations.d.ts",
 
     "",
     "payload/ForceThemeProvider.jsx",

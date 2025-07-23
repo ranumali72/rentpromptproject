@@ -107,6 +107,8 @@ export function SidebarComponent() {
                   <Icons.logo
                     className="text-white dark:text-neutral-200 h-7 w-7 flex-shrink-0 mb-2 "
                     fill="white"
+                    height={28}
+                    width={28}
                   />
                 ),
               }}

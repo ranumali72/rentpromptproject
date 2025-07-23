@@ -13,89 +13,102 @@ export const purchaseBounty: any = async ({
   doc: Bounty;
   res: any;
   operation: string;
-  originalDoc: any;
 }): Promise<Bounty> => {
-
   const { user } = req;
   const userId = user?.id;
+  const bounty = doc as Bounty;
 
-  const bounty: any = doc as Bounty;
-  let payload: any;
+  const payload = await getPayloadClient();
 
-  const isReleasingReward = bounty.rewardReleased === true;
-    if (isReleasingReward) {
-    return bounty;
-  }
-  
-  // if (req.method === "POST" && operation === "create" || "update") {
-    if ((req.method === "POST" && operation === "create") ||
-    (req.method === "POST" && operation === "update")) {
+  if (
+    (req.method === "POST" || req.method === "PATCH") &&
+    (operation === "create" || operation === "update") &&
+    bounty.status === "approved"
+  ) {
     try {
-      payload = await getPayloadClient();
-
-      if (!req.user) {
-        throw new CustomError("You must be logged in to create a bounty.", 403);
-      }
-
-      // Check if user has enough balance
-      if (user.coinBalance < bounty.estimatedPrice) {
-        throw new CustomError("Insufficient balance Please recharge", 403);
-      }
-
-      const updatedCoinBalance = user.coinBalance - bounty.estimatedPrice;
-
-      // Create a purchase record
-      const purchase = await payload.create({
+      const existingPurchases = await payload.find({
         collection: "purchases",
-        data: {
-          user: userId,
-          bounty: bounty.id,
-          purchaseType: "bounty",
+        where: {
+          bounty: { equals: bounty.id },
+          user: { equals: userId },
+          purchaseType: { equals: "bounty" },
         },
       });
 
-      // Deduct the balance and update the user's purchases
-      const purchaseIds = user.purchases
-      ? user.purchases
-          .filter((purchase: Purchase) => purchase && purchase.id != null) // Filter out null or undefined purchases
-          .map((purchase: Purchase) => purchase.id) // Map to purchase IDs
-      : [];
+      const newPrice = bounty.updatedEstimatedPrice || bounty.estimatedPrice || 0;
 
-      const OldBounties = user.bounties
-      ? user.bounties
-          .filter((bounty: any) => bounty && bounty.id != null) // Filter out null or undefined bounties
-          .map((bounty: any) => bounty.id) // Map to bounty IDs
-      : [];
+      // agar purchase pehli baar ho rahi hai
+      if (existingPurchases.totalDocs === 0) {
+        // Create first purchase
+        const purchase = await payload.create({
+          collection: "purchases",
+          data: {
+            user: userId,
+            bounty: bounty.id,
+            purchaseType: "bounty",
+          },
+        });
 
-      try {
-        const updatedUser = await payload.update({
+        // Update user doc
+        const existingPurchaseIds = (user.purchases || []).map((p: Purchase) => p.id).filter(Boolean);
+        const existingBountyIds = (user.bounties || []).map((b: Bounty) => b.id).filter(Boolean);
+
+        await payload.update({
           collection: "users",
           id: userId,
           data: {
-            coinBalance: updatedCoinBalance,
-            bounties: user.bounties ? [...OldBounties, bounty.id] : [bounty.id],
-            purchases: user.purchases ? [...purchaseIds, purchase.id] : [purchase.id],
+            purchases: [...existingPurchaseIds, purchase.id],
+            bounties: [...existingBountyIds, bounty.id],
           },
           overrideAccess: true,
         });
 
         return bounty;
-      } catch (error) {
-        console.error("purchaseBounty error:", error);
+      }
 
-        await payload.delete({
-          collection: "bounties",
-          id: bounty.id,
+      // agar pehle se purchase exist karta hai
+      const previousBounty = await payload.findByID({
+        collection: "bounties",
+        id: bounty.id,
+      });
+
+      const prevPrice = previousBounty.updatedEstimatedPrice || previousBounty.estimatedPrice || 0;
+
+      if (newPrice > prevPrice) {
+        // Price increased → create another purchase record
+        const purchase = await payload.create({
+          collection: "purchases",
+          data: {
+            user: userId,
+            bounty: bounty.id,
+            purchaseType: "bounty",
+          },
         });
 
-        throw new CustomError(
-          "Bounty Creation Failed, while updating the user account",
-          403
-        );
+        // Update user doc again
+        const existingPurchaseIds = (user.purchases || []).map((p: Purchase) => p.id).filter(Boolean);
+        const existingBountyIds = (user.bounties || []).map((b: Bounty) => b.id).filter(Boolean);
+
+        await payload.update({
+          collection: "users",
+          id: userId,
+          data: {
+            purchases: [...existingPurchaseIds, purchase.id],
+            bounties: [...existingBountyIds, bounty.id],
+          },
+          overrideAccess: true,
+        });
+
+        return bounty;
       }
+
+      // price increase nahi hua → no new purchase
+      return bounty;
     } catch (error) {
-      console.error("purchaseBounty error:", error)
-      return res.status(500).json({ message: "Internal server error" });
+      console.error("purchaseBounty error:", error);
+      return res.status(500).json({ message: "Error processing bounty purchase." });
     }
   }
+
+  return bounty;
 };

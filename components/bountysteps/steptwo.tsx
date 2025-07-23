@@ -471,7 +471,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               className="mr-2"
               required
             />
-            <Link prefetch={true}
+            <Link
               href={"/bountytandc"}
               target="_blank"
               className="text-blue-500 hover:underline"

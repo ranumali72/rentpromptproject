@@ -8,6 +8,7 @@ import axios from "axios";
 import { Sparkles, Star } from "lucide-react";
 import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 const bgColors = [
   "bg-custom-bg4",
@@ -21,6 +22,7 @@ const bgColors = [
 const CommunityBlog = () => {
   const [loading, setLoading] = useState(true);
   const [filteredBlogs, setFilteredBlogs] = useState<any[]>([]);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -73,7 +75,7 @@ const CommunityBlog = () => {
           <div className="text-white text-3xl md:text-4xl font-medium">
             Featured Blogs
           </div>
-          <Link prefetch={true} href={"/blog"}>
+          <Link href={"/blog"}>
             <button className="bg-gradient-to-r from-amber-500 to-pink-500 text-white font-semibold py-2 px-4 rounded-full text-sm md:text-md">
               READ MORE →
             </button>
@@ -82,8 +84,9 @@ const CommunityBlog = () => {
         <div className="grid gap-4  md:max-w-4xl md:gap-6 sm:max-w-xl h-11/12 grid-cols-1 lg:max-w-none lg:grid-cols-4 md:grid-cols-2 sm:grid-cols-1">
           {filteredBlogs.slice(0, 4).map((blog, index) => (
             <CardContainer key={blog.id} className="inter-var h-full w-full">
-              <Link prefetch={true}
+              <Link
                 href={`/blog/${(blog as any)?.slug}`}
+                onMouseEnter={() => router.prefetch(`/blog/${(blog as any)?.slug}`)}
                 className="h-full w-full"
               >
                 <div className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-lg rounded-lg h-full w-full">

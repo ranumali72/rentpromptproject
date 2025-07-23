@@ -73,6 +73,8 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
             setSelectedImageIndex(mainImageIndex);
             setIsFullImageOpen(true); // <-- Open popup on click
           }}
+          priority// ✅ Only first image gets priority
+          unoptimized={false}
         />
         {/* <button
           className="absolute top-1/2 left-2 transform -translate-y-1/2 bg-white text-black rounded-full p-2"

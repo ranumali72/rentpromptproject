@@ -131,7 +131,7 @@ const AccountDropdown4 = ({ user }) => {
             </Link>
           </div>
           <div>
-            <Link prefetch={true}
+            <Link
               href="/profile"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
@@ -158,7 +158,7 @@ const AccountDropdown4 = ({ user }) => {
                 Dashboard
               </span>
             </Link>
-            <Link prefetch={true}
+            <Link 
               href="/dashboard/my-assets"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
@@ -171,7 +171,7 @@ const AccountDropdown4 = ({ user }) => {
           <div>
           
               
-            <Link prefetch={true}
+            <Link
               href="/purchases"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
@@ -180,7 +180,7 @@ const AccountDropdown4 = ({ user }) => {
                 Purchases
               </span>
             </Link>
-              <Link prefetch={true}
+              <Link
               href="/payout"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >

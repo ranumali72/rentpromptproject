@@ -102,10 +102,8 @@ const RentListing = ({
 
   const handleClick = () => {
     setbuttonLoading(true);
-    setTimeout(() => {
       router.push(href); // Fast push
-    }, 300); // Small delay to show loading
-  };
+    }; 
 
   const handleRatingFetched = (rating: number) => {
     setTotalRating(rating);
