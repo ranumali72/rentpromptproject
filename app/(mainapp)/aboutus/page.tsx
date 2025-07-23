@@ -15,7 +15,8 @@ const About = () => {
       <SplineSceneBasic />
       <HeroGeometric 
             title1 = "Our Vision"
-            content= "Our vision Is to enable human in AI collaboration in order to democratize generative AI, making it responsive, affordable, relevant, and easy for all. We aim to revolutionize content creation and automation for individuals and businesses."/>
+            content= "Our vision Is to enable human in AI collaboration in order to democratize generative AI, making it responsive, affordable, relevant, and easy for all. We aim to revolutionize content creation and automation for individuals and businesses."
+            />
       <DemoHeroGeometric />
       {/* <section className="px-40 justify-center align-middle ">
 
@@ -24,7 +25,7 @@ const About = () => {
       {/* <section className="container my-[50px]">
         <OurProgress />
       </section> */}
-      <section className="mt-[80px] mb-[50px]">
+      <section className="mt-[80px] mb-[50px] ">
         <TimelineDemo />
       </section>
       <section>

@@ -60,7 +60,7 @@ const ProductReel = (props: ProductReelProps) => {
 
   if (!isLoading && products.length === 0) {
     return (
-      <div className="text-center text-white py-6">
+      <div className="text-center text-muted-foreground py-6">
         No items available, try another filter.
       </div>
     );
@@ -82,7 +82,7 @@ const ProductReel = (props: ProductReelProps) => {
 
       {/* Redesigned Horizontal Scroller */}
       <div className="mt-4">
-        <div className="relative bg-card/20 backdrop-blur-sm rounded-2xl border border-border/30 p-4 shadow-lg">
+        <div className="relative bg-background">
           <HorizontalScrollContainer
             cardWidth={280}
             gap={16}

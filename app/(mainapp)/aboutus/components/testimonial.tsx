@@ -57,8 +57,8 @@ const AboutUsClients = () => {
 
       item.innerHTML = `
         <div class="flex flex-col items-center justify-center w-[200px]">
-          <div class="w-24 h-24 rounded-full bg-white flex items-center justify-center p-1 mb-4 relative overflow-hidden border-2 border-indigo-400/20 hover:border-indigo-400/40 transition-all">
-            <div class="absolute inset-0 flex items-center justify-center p-0 bg-white">
+          <div class="w-24 h-24 rounded-full bg-primary-foreground flex items-center justify-center p-1 mb-4 relative overflow-hidden border-2 border-border/80 hover:border-border transition-all">
+            <div class="absolute inset-0 flex items-center justify-center p-0 bg-background">
               <img
                 src="${client.logoUrl}"
                 alt="${client.name}"
@@ -79,7 +79,7 @@ const AboutUsClients = () => {
               />
             </div>
           </div>
-          <span class="text-white text-center font-medium">${client.name}</span>
+          <span class="text-muted-foreground text-center font-medium">${client.name}</span>
         </div>
       `;
       marqueeContent.appendChild(item);
@@ -167,22 +167,11 @@ const AboutUsClients = () => {
   }, []);
 
   return (
-    <div className="min-w-screen flex items-center justify-center py-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950 via-indigo-900 to-gray-950">
-      <div className="absolute inset-0 bg-[size:70px] opacity-10" />
-      
-      <div className="w-full px-2 py-12 md:py-16 text-gray-800 relative z-10">
-        <div className="w-full max-w-full mx-auto">
+    <div className="min-w-screen flex flex-col gap-y-20 items-center justify-center py-8 mb-10">
           <div className="text-center mx-auto">
-            <h2 className="text-3xl sm:text-4xl font-bold text-transparent bg-gradient-to-b from-white to-gray-400 bg-clip-text pb-2">
+            <h2 className="text-3xl sm:text-4xl font-bold text-secondary-foreground pb-2">
               Our Happy Clients, Partners, and Communities
             </h2>
-            <div className="text-center mt-6 mb-10">
-              <span className="inline-block w-1 h-1 rounded-full bg-indigo-400 ml-1"></span>
-              <span className="inline-block w-3 h-1 rounded-full bg-indigo-400 ml-1"></span>
-              <span className="inline-block w-40 h-1 rounded-full bg-indigo-400"></span>
-              <span className="inline-block w-3 h-1 rounded-full bg-indigo-400 ml-1"></span>
-              <span className="inline-block w-1 h-1 rounded-full bg-indigo-400 ml-1"></span>
-            </div>
           </div>
 
           <div
@@ -203,14 +192,7 @@ const AboutUsClients = () => {
             >
             </div>
           </div>
-        </div>
       </div>
-
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-indigo-800/10 blur-3xl" />
-        <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-purple-800/10 blur-3xl" />
-      </div>
-    </div>
   );
 };
 

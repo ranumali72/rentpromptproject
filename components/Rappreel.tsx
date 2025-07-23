@@ -76,7 +76,7 @@ const RappReel = (props: RappReelProps) => {
 
       {/* Redesigned Horizontal Scroller */}
       <div className="mt-4">
-        <div className="relative bg-card/20 backdrop-blur-sm rounded-2xl border border-border/30 p-4 shadow-lg">
+        <div className="relative bg-background">
           <HorizontalScrollContainer
             cardWidth={280}
             gap={16}
