@@ -125,7 +125,7 @@ const TimelineDemo = () => {
       title: "August 2024",
       content: (
         <div>
-          <p className="text-white dark:text-neutral-200 text-xs md:text-lg font-medium mb-8 ">
+          <p className="text-sm md:text-lg font-medium mb-8 ">
             In our first year, we successfully launched RentPrompts Marketplace received positive feedback from early users, and formed partnerships with key industry players.
           </p>
           <div className="grid gap-4">
@@ -151,7 +151,7 @@ const TimelineDemo = () => {
       title: " Sept 2024",
       content: (
         <div>
-          <p className="text-white dark:text-neutral-200 text-xs md:text-lg font-medium mb-8">
+          <p className="text-sm md:text-lg font-medium mb-8">
             We expanded into new markets, improved operational efficiency, and saw an increase in customer satisfaction and adoption.
           </p>
           <div className="grid gap-4">
@@ -178,10 +178,10 @@ const TimelineDemo = () => {
       title: "Dec 2024",
       content: (
         <div>
-          <p className="text-white dark:text-neutral-200 text-xs md:text-lg font-medium mb-8">
+          <p className="text-xs md:text-lg font-medium mb-8">
   We are releasing our offerings based on customer feedback, Helped 20+ enterprises to reduce cost and save time,
 </p>
-<ul className="text-white dark:text-neutral-200 text-xs md:text-lg font-medium mb-8 list-disc pl-5 space-y-1">
+<ul className=" text-sm md:text-lg font-medium mb-8 list-disc pl-5 space-y-1">
   <li>Beta Users: 500+</li>
   <li><span className="font-bold">AI Apps Built</span>: 400+</li>
   <li><span className="font-bold">Generations</span>: 50,000+</li>
@@ -212,7 +212,7 @@ const TimelineDemo = () => {
       title: "Present",
       content: (
         <div>
-          <p className="text-white dark:text-neutral-200 text-xs md:text-lg font-medium mb-8">
+          <p className="text-sm md:text-lg font-medium mb-8">
             We achieved profitability, expanded our product line, and strengthened our brand reputation through launch of Rentprompts.ai the no code AI editor.
           </p>
 

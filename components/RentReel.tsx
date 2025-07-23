@@ -137,13 +137,13 @@ const RentReel: React.FC<RentReelProps> = ({
 
     const rentProducts = data?.items || [];
 
-    if (isLoading && page === 1) {
-        return (
-            <div className="flex justify-center items-center min-h-[200px] ">
-                <p>Loading...</p>
-            </div>
-        );
-    }
+    // if (isLoading && page === 1) {
+    //     return (
+    //         <div className="flex justify-center items-center min-h-[200px] ">
+    //             <p>Loading...</p>
+    //         </div>
+    //     );
+    // }
 
     if (!rentProducts.length && !isLoading) {
         return (
@@ -210,7 +210,7 @@ const RentReel: React.FC<RentReelProps> = ({
                 )
             })}
             
-            {paginate && hasMore && isLoading && (
+            {paginate && hasMore && (
                <div className="col-span-full"> 
                <div className="flex justify-center items-center py-4">
                  <Loader2 className="h-8 w-8 spin-animation font-normal" />

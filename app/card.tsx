@@ -13,6 +13,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
+import { TooltipArrow } from "@radix-ui/react-tooltip";
 
 // Global Card Component for Products and AI Apps
 interface GlobalCardProps {
@@ -88,6 +89,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const [isLiked, setIsLiked] = useState(initialIsLiked);
   const [likeCount, setLikeCount] = useState(likes || likes_length || 0);
   const [loading, setLoading] = useState(false);
+  // const [tooltipContentLoader, setTooltipContentLoader] = useState(false);
+  //  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [isHovered, setIsHovered] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -197,12 +200,26 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     return "border-2 border-amber-500 hover:border-pink-500 shadow-lg shadow-amber-500/20 hover:shadow-pink-500/20";
   };
 
+  // // Handle tooltip open change
+  //   const handleOpenChange = (open: boolean) => {
+  //   if (open) {
+  //     setTooltipContentLoader(true);
+  //     timeoutRef.current = setTimeout(() => {
+  //       setTooltipContentLoader(false);
+  //     }, 500);
+  //   } else {
+  //     if (timeoutRef.current) {
+  //       clearTimeout(timeoutRef.current);
+  //     }
+  //   }
+  // };
+
   return (
     <TooltipProvider>
       <div
         ref={cardRef}
         className={cn(
-          "group relative overflow-hidden rounded-md bg-background transition-all duration-200 cursor-pointer",
+          "group relative overflow-hidden rounded-md bg-background transition-all duration-200 cursor-pointer will-change-transform",
           // Default border for non-featured cards
           !isFeatured &&
             "border-2 border-border/50 hover:border-border hover:shadow-md",
@@ -220,7 +237,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       >
         <Link href={href} className="block">
           {/* Image Container - 75% of card height */}
-          <div className="relative h-56 overflow-hidden rounded-t-md">
+          <div className="relative h-60 overflow-hidden rounded-t-md">
             <Image
               src={currentImage || "/placeholder.svg"}
               alt={name}
@@ -262,6 +279,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 isHovered ? "opacity-100" : "opacity-0"
               )}
             >
+              {/* onOpenChange={handleOpenChange}, for future use */}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
@@ -269,7 +287,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       e.preventDefault();
                       e.stopPropagation();
                     }}
-                    className="flex items-center justify-center w-7 h-7 backdrop-blur-sm rounded-full transition-colors text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none"
+                    className="flex items-center justify-center w-7 h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100"
                   >
                     <span className="material-icons font-bold">i</span>
                   </button>
@@ -277,64 +295,90 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 <TooltipContent
                   side="right"
                   align="start"
-                  className="max-w-xs p-3"
+                  className="max-w-xs p-5 max-h-96 overflow-y-auto no-scrollbar text-muted-foreground bg-background border-2 border-border"
+                  sideOffset={15}
                 >
-                  <div className="space-y-2">
-                    {description && (
-                      <div>
-                        <p className="text-sm font-medium text-primary-foreground mb-1">
-                          Description
-                        </p>
-                        <p className="text-xs text-muted-foreground leading-relaxed">
-                          {description}
-                        </p>
-                      </div>
+                  {/* Tooltip content loader */}
+                  {/* {tooltipContentLoader ? (
+                    <div className="flex space-x-1">
+                       
+                      {[0, 1, 2].map((i) => (
+                        <div
+                          key={i}
+                          className="w-2 h-2 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full"
+                          style={{
+                            animation: `bounce 1.4s ease-in-out ${i * 0.16}s infinite both`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                  ) : ( */}
+                  {/* <TooltipArrow className="bg-red-500" /> */}
+                  <div className="space-y-1 mb-4">
+                    {name && (
+                      <h3 className="text-lg text-secondary-foreground font-bold leading-tight capitalize">
+                        {name}
+                      </h3>
                     )}
-
                     {creator?.user_name && (
-                      <div>
-                        <p className="text-sm font-medium mb-1 text-primary-foreground">
-                          Creator
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {creator.user_name}
-                        </p>
-                      </div>
+                      <p className="text-sm opacity-90">
+                        Creator: {creator.user_name}
+                      </p>
                     )}
+                  </div>
 
+                  {description && (
+                    <p className="text-sm text-muted-foreground mb-4">
+                      {description.charAt(0).toUpperCase() + description.slice(1)}
+                    </p>
+                  )}
+
+                  {/* Info Sections */}
+                  <div className="space-y-2 mb-4 text-sm">
                     {createdAt && (
                       <div>
-                        <p className="text-sm font-medium mb-1 text-primary-foreground">
-                          Date Added
-                        </p>
-                        <p className="text-xs text-muted-foreground">
+                        <span className="text-secondary-foreground">
+                          Date Added:{" "}
+                        </span>
+                        <span className="text-muted-foreground">
                           {new Date(createdAt).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "2-digit",
                             year: "numeric",
-                            month: "long",
-                            day: "numeric",
                           })}
-                        </p>
+                        </span>
                       </div>
                     )}
 
+                    {/* {tags && tags.length > 0 && (
+                        <div>
+                          <p className="text-sm font-medium mb-1 text-secondary-foreground">
+                            Tags
+                          </p>
+                          <div className="flex flex-wrap gap-1">
+                            {tags.map((tag, index) => (
+                              <span
+                                key={index}
+                                className="text-xs bg-secondary text-muted-foreground px-2 py-0.5 rounded-full"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )} */}
                     {tags && tags.length > 0 && (
                       <div>
-                        <p className="text-sm font-medium mb-1 text-primary-foreground">
-                          Tags
-                        </p>
-                        <div className="flex flex-wrap gap-1">
-                          {tags.map((tag, index) => (
-                            <span
-                              key={index}
-                              className="text-xs bg-secondary text-secondary-foreground px-2 py-0.5 rounded-full"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
+                        <span className="text-secondary-foreground">
+                          Tags:{" "}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {tags.join(", ")}
+                        </span>
                       </div>
                     )}
                   </div>
+                  {/* )} */}
                 </TooltipContent>
               </Tooltip>
             </div>
@@ -358,7 +402,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               </span>
             </div>
             {/* Product Name */}
-            <h3 className="font-bold text-base text-secondary-foreground line-clamp-2 leading-tight">
+            <h3 className="font-bold text-base text-secondary-foreground line-clamp-1 leading-tight">
               {name}
             </h3>
 
@@ -370,7 +414,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     FREE
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold bg-primary/60 text-primary-foreground">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold border-[1px] border-border/80 text-muted-foreground ">
                     <Image
                       // src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
@@ -385,7 +429,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               <button>
                 <span
                   className={cn(
-                    "text-sm font-medium text-muted-foreground bg-background px-4 py-2 rounded-md transition-colors duration-0",{ "text-primary-foreground bg-primary": isHovered }
+                    "text-sm font-medium text-muted-foreground border-[1px] border-border/80 bg-background hover:bg-accent transition-colors duration-100 px-4 py-2 rounded-md"
                   )}
                 >
                   Try now

@@ -896,7 +896,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
             <div className="hidden md:hidden lg:block">
               <div className="flex gap-2">
                 <Button
-                  variant={`${selectedView === "rapps" ? "gradient" : "secondary"}`}
+                  variant={`${selectedView === "rapps" ? "secondary" : "secondaryContrast"}`}
                   className="rounded-lg w-full py-2 px-4 text-center"
                   // className={`w-full p-2 text-center rounded-lg ${
                     // selectedView === "rapps" ? "bg-white" : "bg-gray-200"
@@ -908,7 +908,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
                 </Button>
                 <Button
                   variant={`${
-                    selectedView === "products" ? "gradient" : "secondary"
+                    selectedView === "products" ? "secondary" : "secondaryContrast"
                   }`}
                   className="rounded-lg w-full py-2 px-4  text-center"
 
@@ -946,11 +946,11 @@ const handleViewChange = async (view: "products" | "rapps") => {
           ) : (
             <div className="flex flex-col">
               {/* Grid Layout - Compact cards with better spacing */}
-              <div className="mt-6 border-t-2 border-primary mb-5"></div>
+              {/* <div className="mt-6 border-t-2 border-primary mb-5"></div> */}
 
                 {/* Responsive grid layout for RentReel */}
                
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8 mt-6">
                   <RentReel
                     href=""
                     query={{

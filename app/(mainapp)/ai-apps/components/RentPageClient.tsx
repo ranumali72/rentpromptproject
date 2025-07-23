@@ -173,7 +173,7 @@ const ScrollButton = React.memo(
       onClick={onClick}
       className={`absolute ${
         direction === "left" ? "left-7 sm:left-9" : "right-7 sm:right-9"
-      } top-1/2 -translate-y-1/2 bg-gray-300 p-2 sm:p-3 rounded-full z-10 hover:bg-gray-400 active:scale-90`}
+      } top-1/2 -translate-y-1/2 bg-gray-300 p-2 sm:p-3 rounded-full z-20 hover:bg-gray-400 active:scale-90`}
       aria-label={`Scroll ${direction}`}
     >
       {direction === "left" ? (
