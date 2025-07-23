@@ -72,7 +72,8 @@ const AccountDropdown4 = ({ user }) => {
 
             {/* <span className="sr-only">Open user menu</span> */}
             <div className="pr-2">
-              <Avatar className="cursor-hand shadow-md shadow-[#1e1b4b] ">
+              <Avatar className="h-8 w-8 md:h-10 md:w-10 shadow-md shadow-[#1e1b4b]">
+
                 <AvatarImage
                   className="rounded-full hover:ring-1 hover:ring-offset-2 hover:ring-offset-blue-300"
                   src={profileImage}

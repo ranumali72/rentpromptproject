@@ -135,7 +135,6 @@ const RentReel: React.FC<RentReelProps> = ({
         };
     }, [isLoading, hasMore, paginate, query, sort, model, category, tags, rentReelFilterCriteria, itemsPerPage, page]);
 
-    const classes = className;
     const rentProducts = data?.items || [];
 
     if (isLoading && page === 1) {
@@ -185,8 +184,9 @@ const RentReel: React.FC<RentReelProps> = ({
                 ).filter(Boolean) as string[]
 
                 return (
+                    <div key={`rapp-${i}`} className={className}>
                     <GlobalCard
-                        key={`rapp-${i}`}
+                        // key={`rapp-${i}`}
                         id={rentProduct.id}
                         name={rentProduct.name}
                         description={rentProduct.description}
@@ -204,8 +204,9 @@ const RentReel: React.FC<RentReelProps> = ({
                         creator={creatorData}
                         createdAt={rentProduct.createdAt}
                         tags={tagsData}
-                        className="h-full w-full"
+                        className=""
                     />
+                    </div>
                 )
             })}
             

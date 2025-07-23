@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         // Standard tweakcn.com button variants
-        default: "bg-primary text-primary-foreground hover:bg-primary/50 focus-visible:ring-ring",
+        default: "bg-primary text-primary-foreground hover:bg-primary/80 focus-visible:ring-ring",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 focus-visible:ring-ring",
