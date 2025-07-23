@@ -122,8 +122,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
               </div>
 
               <div className="mt-4 mb-8">
-                <h1 className="text-2xl md:text-4xl font-bold bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text 
-                text-transparent mb-2 capitalize">
+                <h1 className="heading-1 capitalize mb-2">
                   {blogData?.title}
                 </h1>
               </div>
@@ -133,7 +132,6 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                   <Link prefetch={true} href={`/users/${userName}`}>
                     <Image
                       alt={userImage}
-                      // src={userImage}
                       src={userImage ?? "/png/avatar/2.png"}
                       height={40}
                       width={40}
@@ -173,16 +171,14 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                 </div>
                 <BlogDetailButtons user={user} userId={userId} blogId={blogId} />
               </div>
-
               <RichText content={blogData?.richText} className="mt-8 text-white/80  " />
             </div>
-
             {/* Right Side */}
             <div className="lg:w-3/12 max-w-sm space-y-4">
               <div className="">
-                <h2 className="text-xl font-semibold mb-2">Tags:</h2>
+                <h2 className="heading-2 mb-2">Tags:</h2>
                 <div className="flex flex-wrap">
-                  <Badge variant="gradient">#{blogData?.tags} </Badge>
+                  <Badge className="capitalize">#{blogData?.tags} </Badge>
                 </div>{" "}
               </div>
             </div>
