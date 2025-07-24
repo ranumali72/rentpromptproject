@@ -5,9 +5,15 @@ import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../lib/payload-utils";
-import AcademyChild from "./components/AcademyChild";
 import { Metadata } from "next";
-import Carousel from "@/components/ui/academy/imageslider";
+import HeroSection from "@/components/ui/academy/herosection";
+import StagesSection from "@/components/ui/academy/stages";
+import CourseSection from "@/components/ui/academy/course";
+import WorkshopSection from "@/components/ui/academy/workshop";
+import QuoteSection from "@/components/ui/QuoteSection";
+import NetworkSection from "@/components/ui/academy/networkppl";
+import NewsletterSection from "@/components/ui/newsletter";
+import TestimonialsSection from "@/components/ui/academy/testimonials";
 
 
 const words = ["Better", "Strong", "Advance", "Modern"];
@@ -93,7 +99,14 @@ const AcademyPage = async () => {
 
   return (
     <>
-        <Carousel/>
+      <HeroSection />
+      <StagesSection />
+      <CourseSection />
+      <WorkshopSection />
+      <QuoteSection />
+      <NetworkSection />
+      <NewsletterSection />
+      <TestimonialsSection />
 
       <Container>
         <Loader />
@@ -109,7 +122,6 @@ const AcademyPage = async () => {
           </div>
         </BackgroundGradientAnimation> */}
 
-        <AcademyChild user={user} />
       </Container>
     </>
   );
