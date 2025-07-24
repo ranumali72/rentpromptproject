@@ -4,6 +4,7 @@ import NavLoginButtonWrapper from "@/components/NavLoginButtonWrapper";
 import {
   CreditCard,
   LayoutDashboard,
+  Loader2,
   LogOut,
   ShoppingBag,
   User,
@@ -16,6 +17,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "../avatar";
 
 const AccountDropdown4 = ({ user }) => {
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
   const router = useRouter();
   const trigger = useRef<HTMLButtonElement | null>(null);
   const dropdown = useRef<HTMLDivElement | null>(null);
@@ -51,12 +54,18 @@ const AccountDropdown4 = ({ user }) => {
 
   const { signOut } = useAuth();
 
-  // After sign-out, it returns to the previous path
   const handleSignOut = async () => {
-    const currentPath = window.location.pathname + window.location.search; // Include the search parameters
-    await signOut();
-    localStorage.removeItem('token');
-    router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+    try {
+      setIsLoggingOut(true);
+      const currentPath = window.location.pathname + window.location.search;
+      await signOut();
+      localStorage.removeItem("token");
+      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+    } catch (error) {
+      console.error("Sign out failed", error);
+    } finally {
+      setIsLoggingOut(false); // reset just in case
+    }
   };
 
   return (
@@ -75,7 +84,6 @@ const AccountDropdown4 = ({ user }) => {
                 <AvatarImage
                   className="rounded-full hover:ring-1 hover:ring-offset-2 hover:ring-offset-blue-300"
                   src={profileImage}
-                  // src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain"
                 />
                 <AvatarFallback>
                   {user?.email ? user.email.slice(0, 2) : "NA"}
@@ -110,7 +118,8 @@ const AccountDropdown4 = ({ user }) => {
             </div>
           </div>
           <div>
-            <Link prefetch={true}
+            <Link
+              prefetch={true}
               href="/pricing"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400  hover:bg-gray-50 hover:text-yellow-600"
             >
@@ -127,7 +136,6 @@ const AccountDropdown4 = ({ user }) => {
                 </div>
                 Recharge
               </span>
-              {/* <span className="text-xs text-dark-5"> </span> */}
             </Link>
           </div>
           <div>
@@ -140,16 +148,8 @@ const AccountDropdown4 = ({ user }) => {
                 View Profile
               </span>
             </Link>
-            {/* <Link
-                  href="#0"
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
-                >
-                  <span className="flex items-center gap-2">
-                  <Icons.renticon className="h-5 w-5"/>
-                    My Ai Apps
-                  </span>
-                </Link> */}
-            <Link prefetch={true}
+            <Link
+              prefetch={true}
               href="/dashboard"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
@@ -158,7 +158,7 @@ const AccountDropdown4 = ({ user }) => {
                 Dashboard
               </span>
             </Link>
-            <Link 
+            <Link
               href="/dashboard/my-assets"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
@@ -169,8 +169,6 @@ const AccountDropdown4 = ({ user }) => {
             </Link>
           </div>
           <div>
-          
-              
             <Link
               href="/purchases"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
@@ -180,7 +178,7 @@ const AccountDropdown4 = ({ user }) => {
                 Purchases
               </span>
             </Link>
-              <Link
+            <Link
               href="/payout"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
@@ -190,48 +188,22 @@ const AccountDropdown4 = ({ user }) => {
               </span>
             </Link>
           </div>
-          {/* <div>
-                <a
-                  href="#0"
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
-                >
-                  <span className="flex items-center gap-2">
-                    Changelog
-                  </span>
-                </a>
-                <a
-                  href="#0"
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
-                >
-                  <span className="flex items-center gap-2">
-                    Slack Community
-                  </span>
-                </a>
-                <a
-                  href="#0"
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
-                >
-                  <span className="flex items-center gap-2">
-                    Support
-                  </span>
-                </a>
-                <a
-                  href="#0"
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
-                >
-                  <span className="flex items-center gap-2">
-                    API
-                  </span>
-                </a>
-              </div> */}
           <div>
             <button
-              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
+              disabled={isLoggingOut}
+              className={`flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark 
+    hover:bg-gray-50 hover:text-indigo-800 
+    ${isLoggingOut ? "opacity-60 cursor-not-allowed" : ""}
+  `}
               onClick={handleSignOut}
             >
               <span className="flex items-center gap-2">
-                <LogOut className="h-5 w-5" />
-                Log out
+                {isLoggingOut ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  <LogOut className="h-5 w-5" />
+                )}
+                {isLoggingOut ? "Logging out..." : "Log out"}
               </span>
             </button>
           </div>
