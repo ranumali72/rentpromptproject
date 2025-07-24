@@ -5,7 +5,6 @@ import ButtonRotatingBackgroundGradient from "./home/moderngradiant";
 import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 
-
 export default function DynamicSquareBackground({
   title,
   tag,
@@ -107,8 +106,6 @@ const DecorativeTilesBackground = () => {
   const rows = 20;
   const columns = 150;
   const animationDuration = 14; // seconds
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
 
   const [mounted, setMounted] = useState(false);
 

@@ -54,9 +54,9 @@ const RentListing = ({
   const [activeImage, setActiveImage] = useState(validUrls[0] ?? "");
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const rappImage = rentproduct?.images[0]?.image?.url;
-
+  console.log("RentProduct Data:", rentproduct);
   const href = useMemo(() => `/ai-apps/${rentproduct?.slug}`, [rentproduct]);
-
+  console.log("RentProduct Href:", href);
   const toggleDescription = () =>
     setIsDescriptionExpanded(!isDescriptionExpanded);
 
@@ -101,9 +101,16 @@ const RentListing = ({
   }, [href, router]);
 
   const handleClick = () => {
+    if (!rentproduct?.slug) {
+      console.error("Missing slug for rentproduct", rentproduct);
+      return;
+    }
+    console.log("Slug in handleClick:", rentproduct?.slug);
     setbuttonLoading(true);
-      router.push(href); // Fast push
-    }; 
+
+    router.push(`/ai-apps/${rentproduct?.slug}`); // Fast push
+    // Small delay to show loading
+  };
 
   const handleRatingFetched = (rating: number) => {
     setTotalRating(rating);
@@ -112,7 +119,7 @@ const RentListing = ({
   useEffect(() => {
     if (rentproduct?.likes_id && user?.id) {
       setIsLike(
-        rentproduct?.likes_user_id?.includes(user.id) // Check if user.id is in likes_user_id array
+        rentproduct?.likes_user_id?.includes(user?.id) // Check if user.id is in likes_user_id array
       );
     }
     if (rentproduct?.likes_id) {
@@ -188,9 +195,11 @@ const RentListing = ({
           />
           <div className="text-white absolute bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 px-2 py-1 w-full bottom-0 left-0 z-20">
             <div className="flex justify-between items-center gap-2">
-              <p className="font-bold text-sm truncate capitalize">
-                {rentproduct?.name}
-              </p>
+              {rentproduct?.name && (
+                <p className="font-bold text-sm truncate capitalize">
+                  {rentproduct?.name}
+                </p>
+              )}
               <div
                 className={`flex ${totalRating ? "gap-2" : "gap-1"} items-center  px-2 py-1 rounded-md`}
               >
@@ -218,9 +227,11 @@ const RentListing = ({
               </div>
             </div>
           </div>
-          <div className="absolute top-2 left-2 bg-indigo-500 px-2 py-1 rounded text-xs uppercase">
-            {rentproduct?.modelType || ""}
-          </div>
+          {rentproduct?.modelType && (
+            <div className="absolute top-2 left-2 bg-indigo-500 px-2 py-1 rounded text-xs uppercase">
+              {rentproduct?.modelType || ""}
+            </div>
+          )}
           {/* <div className="absolute top-2 right-2 bg-indigo-500 px-2 py-1 rounded text-xs">
             4.0 ★
           </div> */}

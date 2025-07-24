@@ -40,24 +40,24 @@ export const Rapps: CollectionConfig = {
     update: adminsOrLoggedIn,
     delete: adminsOrLoggedIn,
   },
-  hooks:{
-    beforeChange:[addAuditLogs,clearAdminReviewOnStatusChange],
-    afterChange:[
-      async ({ doc }:any) => {
+  hooks: {
+    beforeChange: [addAuditLogs, clearAdminReviewOnStatusChange],
+    afterChange: [
+      async ({ doc }: any) => {
         await purgeCloudflareCache([
-          '/api2/rapps',
-          `/api/rapps/getRappSlug/${doc.slug}`
+          "/api2/rapps",
+          `/api/rapps/getRappSlug/${doc.slug}`,
         ]);
       },
     ],
-    beforeDelete:[
-       async ({ doc }:any) => {
+    beforeDelete: [
+      async ({ doc }: any) => {
         await purgeCloudflareCache([
-          '/api2/rapps',
-           `/api/rapps/getRappSlug/${doc.slug}`
+          "/api2/rapps",
+          `/api/rapps/getRappSlug/${doc.slug}`,
         ]);
       },
-    ]
+    ],
   },
   endpoints: [
     {
@@ -229,6 +229,7 @@ export const Rapps: CollectionConfig = {
       method: "get",
       handler: async (req, res) => {
         const slug = req.params.slug;
+        console.log("Slug received at endpoint:", slug); // Log the slug for debugging
         try {
           const rapp: any = await req.payload.find({
             collection: "rapps",
@@ -242,30 +243,42 @@ export const Rapps: CollectionConfig = {
 
           // Check if the Rapp was found
           if (!rapp || rapp.totalDocs === 0) {
+            console.log("Rapp not found for slug:", slug); // Log if not found
             return res.status(404).json({ message: "Rapp not found" });
           }
 
           const rappData = rapp.docs[0];
-
-          const systemVariables = extractVariablesInBrackets(rappData.systemprompt);
+          console.log("Rapp data found:", rappData.slug); // Log the found Rapp data
+          const systemVariables = extractVariablesInBrackets(
+            rappData.systemprompt
+          );
           const userVariables = extractVariablesInBrackets(rappData.prompt);
           const negativeVariables = extractVariablesInBrackets(
             rappData.negativeprompt
           );
 
-          const systemVar = Array.isArray(rappData.systemVariables) && rappData.systemVariables.length > 0 
-            ? rappData.systemVariables 
-            : systemVariables;
+          const systemVar =
+            Array.isArray(rappData.systemVariables) &&
+            rappData.systemVariables.length > 0
+              ? rappData.systemVariables
+              : systemVariables;
 
-          const userVar = Array.isArray(rappData.promptVariables) && rappData.promptVariables.length > 0 
-            ? rappData.promptVariables 
-            : userVariables;
+          const userVar =
+            Array.isArray(rappData.promptVariables) &&
+            rappData.promptVariables.length > 0
+              ? rappData.promptVariables
+              : userVariables;
 
-          const negativeVar = Array.isArray(rappData.negativeVariables) && rappData.negativeVariables.length > 0 
-            ? rappData.negativeVariables 
-            : negativeVariables;
+          const negativeVar =
+            Array.isArray(rappData.negativeVariables) &&
+            rappData.negativeVariables.length > 0
+              ? rappData.negativeVariables
+              : negativeVariables;
 
-          res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+          res.setHeader(
+            "Cache-Control",
+            "public, max-age=0, s-maxage-172800, stale-while-revalidate=60"
+          );
 
           res.json({
             likes: rappData.likes,
@@ -300,7 +313,7 @@ export const Rapps: CollectionConfig = {
             promptpurchase: rappData.promptpurchase,
             promptcost: rappData.promptcost,
             createdAt: rappData.createdAt,
-            status:rappData.status
+            status: rappData.status,
           });
         } catch (error) {
           res
@@ -402,7 +415,7 @@ export const Rapps: CollectionConfig = {
       },
     },
     // average rating
-    { 
+    {
       name: "rating",
       label: "Rating",
       type: "number",
@@ -448,7 +461,7 @@ export const Rapps: CollectionConfig = {
       required: false,
       admin: {
         hidden: true,
-      },  
+      },
       fields: [
         {
           name: "user",
@@ -492,12 +505,12 @@ export const Rapps: CollectionConfig = {
       ],
     },
     {
-      name: 'approvedDate',
+      name: "approvedDate",
       label: "Approval Date",
-      type: 'date',
+      type: "date",
       required: false,
       admin: {
-        readOnly: true, 
+        readOnly: true,
       },
     },
     {

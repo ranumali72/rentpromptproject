@@ -24,7 +24,6 @@ import { NotificationProvider } from "./context/NotificationContext";
 />;
 import TopLoadingBar from "../components/topLoadingBar";
 
-
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
@@ -92,12 +91,11 @@ export default async function RootLayout({
         style={{ margin: "0px", padding: "0px" }}
       >
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
-        <TopLoadingBar/>
+          <TopLoadingBar />
 
           <NotificationProvider>
             <Providers>{children}</Providers>
           </NotificationProvider>
-        <Providers>{children}</Providers>
         </CoinBalanceProvider>
         <AssistantBubble />
         <Toaster position="top-center" richColors />

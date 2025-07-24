@@ -55,8 +55,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
   const setCoinBalance = useSetCoinBalance();
 
-  const rappsPurchasesCount = rapp?.purchases?.length;
-
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setImageFile(e.target.files?.[0] || null);
     const file = e.target.files?.[0];
@@ -76,7 +74,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       toast.error("Please login to use this app");
       return;
     }
-    if (user.coinBalance <= rapp.totalCost) {
+    if (user?.coinBalance <= rapp?.totalCost) {
       toast.error("Insufficient Credits to Run this app");
       return;
     }
@@ -107,7 +105,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         }
       );
       if (runResponse.success === false) {
-        toast.error(runResponse.message);
+        toast.error(runResponse?.message);
         return;
       }
 
@@ -157,7 +155,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         }
 
         const data = await userRes.json();
-        setCoinBalance(data.data.coinBalance);
+        setCoinBalance(data?.data?.coinBalance);
       } catch (fetchError) {
         console.error("❌ Error fetching coin balance:", fetchError);
         toast.error("Failed to update balance. Please try again.");
@@ -166,14 +164,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       if (rapp.modelType === "text" || rapp.modelType === "vision") {
         if (rapp?.modelName.toLowerCase() === 'deepseek-r1') {
-          let output = runResponse.output?.result || runResponse.output[0];
+          let output = runResponse.output?.result || runResponse?.output[0];
 
           output = output.replace(/<\/?think>/g, '');
           output = output.trim();
           setOutput(output);
         }
         else if (rapp?.modelName.toLowerCase() === 'meta/llama-4-maverick-instruct') {
-          const textOutput = runResponse.output
+          const textOutput = runResponse?.output
             ? runResponse.output.filter(Boolean).join(' ')
             : 'No response from model';
           setOutput(textOutput);
@@ -185,8 +183,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         setData(runResponse.output);
       } else if (rapp.modelType === "audio") {
         const newAudioFile = output.audioUrl || output?.runResponse?.data?.audio?.url;
-        console.log("Audio URL from model:", newAudioFile); // Log the URL
-        console.log("Model details:", rapp.name);
+        // console.log("Audio URL from model:", newAudioFile); // Log the URL
+        // console.log("Model details:", rapp.name);
         setAudioFile(null);
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
@@ -889,7 +887,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           <div>
             {output ? (
               <div>
-                {rapp.modelType === "text" || rapp.modelType === "vision" ? (
+                {rapp?.modelType === "text" || rapp?.modelType === "vision" ? (
                   <div className="text-sm rounded-lg h-fit relative">
                     <div className="bg-dash-foreground px-2 py-1 z-10 w-full absolute">
                       <h2 className="text-lg mt-1 absolute">Output Section:</h2>
