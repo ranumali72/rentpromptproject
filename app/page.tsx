@@ -135,13 +135,13 @@ const Home = async () => {
 
   return (
     <>
-      <div className="relative isolate bg-background mb-16 md:mb-24">
+      <div className="relative isolate bg-background mb-2 md:mb-4">
         <HeroSlider />
       </div>
       <Container>
         <Loader />
-        <div className="space-y-20 px-4">
-          <div className="relative space-y-20 sm:px-4 lg:px-8">
+        <div className="space-y-12 px-4">
+          <div className="relative space-y-12 sm:px-4 lg:px-8">
             <RappReel
               query={{ limit: 16, sort: 'likes' }}
               href="/marketplace"
