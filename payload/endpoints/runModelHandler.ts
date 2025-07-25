@@ -105,6 +105,16 @@ export const runModelHandler: PayloadHandler = async (
           ? model.prodkeys?.runway?.modelname
           : model.testkeys?.runway?.modelname) ?? "";
     }
+     else if (model.provider === "openrouter") {
+      apiKey =
+        (key === "prod"
+          ? model.prodkeys?.openrouter?.apikey
+          : model.testkeys?.openrouter?.apikey) ?? "";
+      modelName =
+        (key === "prod"
+          ? model.prodkeys?.openrouter?.modelname
+          : model.testkeys?.openrouter?.modelname) ?? "";
+    }
     else if(model.provider === 'aws'){
       const awsConfig = key === 'prod' ? model.prodkeys?.aws : model.testkeys?.aws
       
@@ -139,7 +149,6 @@ export const runModelHandler: PayloadHandler = async (
 if (model.provider === 'openai' || model.provider === 'aws') {
   // These providers return ReadableStream for streaming
   if (modelOutput instanceof ReadableStream) {
-    console.log("modelOutput 142==>",modelOutput)
     return new Response(modelOutput, {
       headers: { 
         'Content-Type': 'text/event-stream',
@@ -151,17 +160,14 @@ if (model.provider === 'openai' || model.provider === 'aws') {
   
   // Non-streaming response - should be a string
   if (typeof modelOutput === 'string') {
-    console.log("modelOutput 153==>",modelOutput)
     return Response.json(
       { success: true, message: 'Model run successfully', data: modelOutput },
       { status: 200 },
     )
   }
   
-console.log("modelOutput 159==>",modelOutput)
   // Handle legacy object format from old OpenAI client
   if (modelOutput && typeof modelOutput === 'object' && 'result' in modelOutput) {
-    console.log("modelOutput 163==>")
     return Response.json(
       { success: true, message: 'Model run successfully', data: modelOutput.result },
       { status: 200 },
@@ -169,13 +175,11 @@ console.log("modelOutput 159==>",modelOutput)
   }
 }
 
-console.log("modelOutput line 169==>",modelOutput)
 // Handle other providers (Groq, Replicate, etc.)
 if (modelOutput && (modelOutput as any).error) {
   return Response.json({ success: false, error: (modelOutput as any).error }, { status: 400 })
 }
 
-console.log("modelOutput 175==>",modelOutput)
     // Return success with the model output
     res.status(200).send({
       success: true,
@@ -183,7 +187,6 @@ console.log("modelOutput 175==>",modelOutput)
       message: "Model run successfully",
     });
   } 
-  
   
   catch (error) {
     console.error("Error in runModelHandler:", error);

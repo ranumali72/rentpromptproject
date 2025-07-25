@@ -433,7 +433,7 @@ export interface Model {
   isFeatured?: boolean | null;
   imageinput: boolean;
   imageinputopt: boolean;
-  provider: 'groq' | 'openai' | 'replicate' | 'falai' | 'runway' | 'aws';
+  provider: 'groq' | 'openai' | 'replicate' | 'falai' | 'runway' | 'aws' | 'openrouter';
   settings?:
     | {
         name: string;
@@ -478,6 +478,10 @@ export interface Model {
       awsSecretAccessKey?: string;
       awsRegion?: string;
     };
+    openrouter?: {
+      modelname: string;
+      apikey: string;
+    };
   };
   testkeys?: {
     groq?: {
@@ -506,6 +510,10 @@ export interface Model {
       awsAccessKeyId?: string;
       awsSecretAccessKey?: string;
       awsRegion?: string;
+    };
+    openrouter?: {
+      modelname: string;
+      apikey: string;
     };
   };
   cost: number;

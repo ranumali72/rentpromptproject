@@ -4,9 +4,10 @@ import runOpenAi from "../collections/Models/providers/Openai/client";
 import runReplicate from "../collections/Models/providers/Replicate/client";
 import runRunway from "../collections/Models/providers/Runway/client";
 import runAws from "../collections/Models/providers/Aws/client";
+import runOpenRouter from "../collections/Models/providers/OpenRouter/client";
 
 interface GetOutputPropts {
-  provider: "groq" | "openai" | "replicate" | "falai" | "runway" | "aws";
+  provider: "groq" | "openai" | "replicate" | "falai" | "runway" | "aws" | "openrouter";
   apiKey: string;
   modelName: string;
   prompt: string;
@@ -75,6 +76,16 @@ const getOutput = async (props: GetOutputPropts) => {
     case "openai":
       // Handle OpenAI integration
       output = await runOpenAi({
+        apiKey: apiKey,
+        model: modelName,
+        prompt: prompt,
+        settings: settings,
+        image: image,
+      });
+      break;
+    case "openrouter":
+      // Handle OpenAI integration
+      output = await runOpenRouter({
         apiKey: apiKey,
         model: modelName,
         prompt: prompt,

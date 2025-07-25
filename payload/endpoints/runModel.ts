@@ -123,6 +123,16 @@ export const handler: PayloadHandler = async (req, res) => {
           ? model.prodkeys?.runway?.modelname
           : model.testkeys?.runway?.modelname) ?? "";
     }
+     else if (model.provider === "openrouter") {
+      apiKey =
+        (rapp.key === "prod"
+          ? model.prodkeys?.openrouter?.apikey
+          : model.testkeys?.openrouter?.apikey) ?? "";
+      modelName =
+        (rapp.key === "prod"
+          ? model.prodkeys?.openrouter?.modelname
+          : model.testkeys?.openrouter?.modelname) ?? "";
+    }
     else if(model.provider === 'aws'){
         // Handle AWS Bedrock configuration
         const awsConfig = rapp.key === 'prod' ? model.prodkeys?.aws : model.testkeys?.aws
