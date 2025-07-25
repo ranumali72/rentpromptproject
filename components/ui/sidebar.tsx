@@ -1,23 +1,23 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { IconArrowLeft, IconUserBolt, IconChevronDown, IconChevronRight, IconMenu2, IconX } from "@tabler/icons-react";
-import { Box, Kanban, LayoutDashboard, LogOut, Slack, Users, BookOpen, Zap, ShoppingBag, MessageSquare, Sparkles, GraduationCap, FileText, Info, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { Icons } from "../Icons";
+import { LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { toast } from "sonner";
 
 import { Sidebar, SidebarBody, SidebarLink } from "../siderbar";
 import { useUser } from "@/provider/User";
 import { useAuth } from "@/app/hooks/use-auth";
-import { useRouter } from "next/navigation";
-import { FaHouseUser } from "react-icons/fa";
+import { useRouter, usePathname } from "next/navigation";
 
 export function SidebarComponent() {
   const [open, setOpen] = useState(true); // Start with sidebar open
   const [getStartedOpen, setGetStartedOpen] = useState(true);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
   const user = useUser();
   const { signOut } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
 
   const handleLogout = async () => {
     try {
@@ -33,6 +33,58 @@ export function SidebarComponent() {
   const toggleSidebar = () => {
     setOpen(!open);
   };
+
+  // Get Started section - Main application pages
+  const getStartedLinks = useMemo(() => [
+    {
+      label: "Community",
+      href: "/community",
+      icon: <></>,
+    },
+    {
+      label: "Bounty",
+      href: "/bounties",
+      icon: <></>,
+    },
+    {
+      label: "AI Apps",
+      href: "/ai-apps",
+      icon: <></>,
+    },
+    {
+      label: "Marketplace",
+      href: "/marketplace",
+      icon: <></>,
+    },
+    {
+      label: "Generate",
+      href: "/generate",
+      icon: <></>,
+    },
+    {
+      label: "Academy",
+      href: "/academy",
+      icon: <></>,
+    },
+    {
+      label: "Blogs",
+      href: "/blog",
+      icon: <></>,
+    },
+    {
+      label: "About Us",
+      href: "/aboutus",
+      icon: <></>,
+    },
+  ], []);
+
+  // Debug: Track pathname changes and active link
+  useEffect(() => {
+    const activeIndex = getStartedLinks.findIndex(link => pathname === link.href);
+    console.log('Current pathname:', pathname);
+    console.log('Active index in Get Started:', activeIndex);
+    console.log('Get Started links:', getStartedLinks.map(link => link.href));
+  }, [pathname, getStartedLinks]);
 
   // Add smart scroll handling
   useEffect(() => {
@@ -75,88 +127,22 @@ export function SidebarComponent() {
     };
   }, []);
 
-  // Get Started section - Main application pages
-  const getStartedLinks = [
-    {
-      label: "Community",
-      href: "/community",
-      icon: (
-        <MessageSquare className="text-sidebar-accent-foreground h-4 w-4 flex-shrink-0" />
-      ),
-    },
-    {
-      label: "Bounty",
-      href: "/bounties",
-      icon: (
-        <Icons.bountyicon className="text-sidebar-accent-foreground h-4 w-4 flex-shrink-0" />
-      ),
-    },
-    {
-      label: "AI Apps",
-      href: "/ai-apps",
-      icon: (
-        <Sparkles className="text-sidebar-accent-foreground h-4 w-4 flex-shrink-0" />
-      ),
-    },
-    {
-      label: "Marketplace",
-      href: "/marketplace",
-      icon: (
-        <ShoppingBag className="text-sidebar-accent-foreground h-4 w-4 flex-shrink-0" />
-      ),
-    },
-    {
-      label: "Generate",
-      href: "/generate",
-      icon: (
-        <Zap className="text-sidebar-accent-foreground h-4 w-4 flex-shrink-0" />
-      ),
-    },
-    {
-      label: "Academy",
-      href: "/academy",
-      icon: (
-        <GraduationCap className="text-sidebar-accent-foreground h-4 w-4 flex-shrink-0" />
-      ),
-    },
-    {
-      label: "Blogs",
-      href: "/blog",
-      icon: (
-        <FileText className="text-sidebar-accent-foreground h-4 w-4 flex-shrink-0" />
-      ),
-    },
-    {
-      label: "About Us",
-      href: "/aboutus",
-      icon: (
-        <Info className="text-sidebar-accent-foreground h-4 w-4 flex-shrink-0" />
-      ),
-    },
-  ];
-
   // Dashboard links (existing functionality)
   const dashboardLinks = [
     {
       label: "Home",
       href: "/",
-      icon: (
-        <FaHouseUser className="text-sidebar-primary h-5 w-5 flex-shrink-0" />
-      ),
+      icon: <></>,
     },
     {
       label: "Dashboard",
       href: "/dashboard",
-      icon: (
-        <LayoutDashboard className="text-sidebar-primary h-5 w-5 flex-shrink-0" />
-      ),
+      icon: <></>,
     },
     {
       label: "My Assets",
       href: "/dashboard/my-assets",
-      icon: (
-        <Icons.myassetsicon className="text-sidebar-primary h-5 w-5 flex-shrink-0" />
-      ),
+      icon: <></>,
     },
   ];
 
@@ -170,19 +156,8 @@ export function SidebarComponent() {
           className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden no-scrollbar sidebar-content-scroll"
         >
           <div className="flex flex-col gap-1">
-            {/* Logo and Toggle */}
-            <div className="flex items-center justify-between px-3 py-4 mb-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <Icons.logo
-                  className="text-sidebar-primary h-8 w-8 flex-shrink-0"
-                  fill="hsl(var(--sidebar-primary))"
-                />
-                {open && (
-                  <div className="italic font-bold text-lg text-sidebar-foreground whitespace-nowrap overflow-hidden">
-                    RENTPROMPTS
-                  </div>
-                )}
-              </div>
+            {/* Toggle Button Only */}
+            <div className="flex items-center justify-end px-3 py-4 mb-4">
               <button
                 onClick={toggleSidebar}
                 className="p-2 rounded-lg hover:bg-sidebar-accent transition-colors hidden lg:flex flex-shrink-0"
@@ -203,7 +178,6 @@ export function SidebarComponent() {
                 title={!open ? "Get Started" : ""}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <BookOpen className="h-5 w-5 text-sidebar-primary flex-shrink-0" />
                   {open && (
                     <span className="text-sm font-semibold whitespace-nowrap overflow-hidden">Get Started</span>
                   )}
@@ -219,13 +193,47 @@ export function SidebarComponent() {
 
               {getStartedOpen && open && (
                 <div className="mt-2 space-y-1 pl-3">
-                  <div className="border-l-2 border-sidebar-border pl-4 space-y-1">
+                  <div
+                    className="relative pl-4 space-y-1"
+                    onMouseLeave={() => setHoveredIndex(null)}
+                  >
+                    {/* Background line */}
+                    <div className="absolute left-0 top-0 w-0.5 bg-sidebar-border/30 h-full"></div>
+
+                    {/* Single white indicator line for both active and hover states */}
+                    <div
+                      className="absolute left-0 w-0.5 transition-all duration-200 ease-out rounded-full z-20"
+                      style={{
+                        height: '36px',
+                        backgroundColor: '#ffffff !important',
+                        transform: `translateY(${(() => {
+                          // Priority: hover state first, then active page
+                          if (hoveredIndex !== null) {
+                            return hoveredIndex * 44;
+                          }
+                          const activeIndex = getStartedLinks.findIndex(link => pathname === link.href);
+                          return activeIndex >= 0 ? activeIndex * 44 : 0;
+                        })()}px)`,
+                        opacity: hoveredIndex !== null || getStartedLinks.some(link => pathname === link.href) ? 1 : 0,
+                        boxShadow: '0 0 4px rgba(255, 255, 255, 0.5)'
+                      }}
+                    ></div>
+
                     {getStartedLinks.map((link, idx) => (
-                      <SidebarLink
+                      <div
                         key={`get-started-${idx}`}
-                        link={link}
-                        className="py-2 text-sm"
-                      />
+                        className="relative"
+                        onMouseEnter={() => setHoveredIndex(idx)}
+                      >
+                        <SidebarLink
+                          link={link}
+                          className={`py-2.5 text-sm relative z-10 transition-all duration-200 ${
+                            pathname === link.href
+                              ? 'text-sidebar-primary font-medium bg-sidebar-primary/10 rounded-md'
+                              : 'text-sidebar-foreground hover:text-sidebar-primary'
+                          }`}
+                        />
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -233,7 +241,7 @@ export function SidebarComponent() {
             </div>
 
             {/* Dashboard Links */}
-            <div className="pt-4 border-t border-sidebar-border">
+            <div className="pt-4">
               {open && (
                 <div className="text-xs font-semibold text-sidebar-accent-foreground mb-3 px-3 uppercase tracking-wider">
                   Dashboard
@@ -249,7 +257,7 @@ export function SidebarComponent() {
         </div>
 
         {/* Logout */}
-        <div className="border-t border-sidebar-border pt-4">
+        <div className="pt-4">
           <SidebarLink
             onLogoutClick={handleLogout}
             link={{
