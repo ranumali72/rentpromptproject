@@ -9,6 +9,8 @@ import readAccess from "./access/readAccess";
 import { addAuditLogs } from "../globalHooks/auditlog";
 import { purgeCloudflareCache } from "../../../utils/purgeCloudflare";
 import { getModelNotifications } from "./Hook/getModelNotifications";
+import { aws } from "./providers/Aws/field";
+import { openrouter } from "./providers/OpenRouter/field";
 
 export const Models: CollectionConfig = {
   slug: "models",
@@ -242,6 +244,8 @@ export const Models: CollectionConfig = {
         { label: "Replicate", value: "replicate" },
         { label: "Fal AI", value: "falai" },
         { label: "Runway", value: "runway" },
+        { label: 'AWS Bedrock', value: 'aws' },
+        { label: "OpenRouter", value: "openrouter" },
 
         // { label: 'Azure OpenAI', value: 'azureopenai' },
         // { label: 'Hugging Face', value: 'huggingface' },
@@ -380,14 +384,14 @@ export const Models: CollectionConfig = {
       name: "prodkeys",
       label: "Prod Provider Keys",
       type: "group",
-      fields: [groq, replicate, openai, falai , runway],
+      fields: [groq, replicate, openai, falai , runway , aws , openrouter],
     },
     // testkeys
     {
       name: "testkeys",
       label: "Test Provider Keys",
       type: "group",
-      fields: [groq, replicate, openai, falai , runway],
+      fields: [groq, replicate, openai, falai , runway , aws , openrouter],
     },
     {
       type: "number",
