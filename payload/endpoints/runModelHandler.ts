@@ -21,6 +21,7 @@ export const runModelHandler: PayloadHandler = async (
   const referer = req.headers.referer || "";
   const isDashboard = referer.includes("/livepreview/models");
   const isStoreFront = referer.includes("/rent");
+  const stream = 'true'
 
   if (!id) {
     return res.status(400).send({ success: false, message: "Missing id" });
@@ -53,6 +54,9 @@ export const runModelHandler: PayloadHandler = async (
 
     let apiKey = "";
     let modelName = "";
+     let awsAccessKeyId = ''
+    let awsSecretAccessKey = ''
+    let awsRegion = ''
 
     if (model.provider === "openai") {
       apiKey =
@@ -101,8 +105,28 @@ export const runModelHandler: PayloadHandler = async (
           ? model.prodkeys?.runway?.modelname
           : model.testkeys?.runway?.modelname) ?? "";
     }
-
-
+     else if (model.provider === "openrouter") {
+      apiKey =
+        (key === "prod"
+          ? model.prodkeys?.openrouter?.apikey
+          : model.testkeys?.openrouter?.apikey) ?? "";
+      modelName =
+        (key === "prod"
+          ? model.prodkeys?.openrouter?.modelname
+          : model.testkeys?.openrouter?.modelname) ?? "";
+    }
+    else if(model.provider === 'aws'){
+      const awsConfig = key === 'prod' ? model.prodkeys?.aws : model.testkeys?.aws
+      
+      if (!awsConfig) {
+        return Response.json({ success: false, error: 'AWS configuration not found' }, { status: 400 })
+      }
+      
+      modelName = awsConfig.modelname
+      awsRegion = awsConfig.awsRegion
+      awsAccessKeyId = awsConfig.awsAccessKeyId ?? ''
+      awsSecretAccessKey = awsConfig.awsSecretAccessKey ?? ''
+    }
 
     const modelOutput = await getOutput({
       modelName,
@@ -115,7 +139,46 @@ export const runModelHandler: PayloadHandler = async (
       systemPrompt,
       settings: model.type === "text" || model.type === "vision" ? {} : settings,
       image,
+       // AWS specific fields
+      awsAccessKeyId: awsAccessKeyId,
+      awsSecretAccessKey: awsSecretAccessKey,
+      awsRegion: awsRegion,
     });
+
+         // Handle streaming responses for OpenAI and AWS
+if (model.provider === 'openai' || model.provider === 'aws') {
+  // These providers return ReadableStream for streaming
+  if (modelOutput instanceof ReadableStream) {
+    return new Response(modelOutput, {
+      headers: { 
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive'
+      },
+    });
+  }
+  
+  // Non-streaming response - should be a string
+  if (typeof modelOutput === 'string') {
+    return Response.json(
+      { success: true, message: 'Model run successfully', data: modelOutput },
+      { status: 200 },
+    )
+  }
+  
+  // Handle legacy object format from old OpenAI client
+  if (modelOutput && typeof modelOutput === 'object' && 'result' in modelOutput) {
+    return Response.json(
+      { success: true, message: 'Model run successfully', data: modelOutput.result },
+      { status: 200 },
+    )
+  }
+}
+
+// Handle other providers (Groq, Replicate, etc.)
+if (modelOutput && (modelOutput as any).error) {
+  return Response.json({ success: false, error: (modelOutput as any).error }, { status: 400 })
+}
 
     // Return success with the model output
     res.status(200).send({
@@ -123,7 +186,9 @@ export const runModelHandler: PayloadHandler = async (
       output: modelOutput,
       message: "Model run successfully",
     });
-  } catch (error) {
+  } 
+  
+  catch (error) {
     console.error("Error in runModelHandler:", error);
     res.status(500).send({ success: false, message: error.message });
   }

@@ -29,6 +29,7 @@ import { useSetCoinBalance } from "@/lib/userStore";
 import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
+import { run } from "node:test";
 
 interface RentFormProps {
   rapp: any;
@@ -99,6 +100,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         formData.entries()
       );
 
+      console.log("line 103");
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
         {
@@ -106,6 +108,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           url: base64Image,
         }
       );
+
+      console.log("Run Response:", runResponse);
       if (runResponse.success === false) {
         toast.error(runResponse.message);
         return;
@@ -166,7 +170,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       if (rapp.modelType === "text" || rapp.modelType === "vision") {
         if (rapp?.modelName.toLowerCase() === 'deepseek-r1') {
+          console.log('line 169 output:', runResponse);
           let output = runResponse.output?.result || runResponse.output[0];
+          console.log('line 169 output:', output);
 
           output = output.replace(/<\/?think>/g, '');
           output = output.trim();
