@@ -166,8 +166,6 @@ const RentReel: React.FC<RentReelProps> = ({
 
     const classes = className;
     const rentProducts = data?.items || [];
-// console.log("RentReel data:", data);
-console.log("rentProducts==>", rentProducts);
 
     if (!data?.items && !isLoading) {
         return (

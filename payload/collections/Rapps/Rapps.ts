@@ -229,7 +229,7 @@ export const Rapps: CollectionConfig = {
       method: "get",
       handler: async (req, res) => {
         const slug = req.params.slug;
-        console.log("Slug received at endpoint:", slug); // Log the slug for debugging
+        // console.log("Slug received at endpoint:", slug); // Log the slug for debugging
         try {
           const rapp: any = await req.payload.find({
             collection: "rapps",
@@ -243,12 +243,12 @@ export const Rapps: CollectionConfig = {
 
           // Check if the Rapp was found
           if (!rapp || rapp.totalDocs === 0) {
-            console.log("Rapp not found for slug:", slug); // Log if not found
+            // console.log("Rapp not found for slug:", slug); // Log if not found
             return res.status(404).json({ message: "Rapp not found" });
           }
 
           const rappData = rapp.docs[0];
-          console.log("Rapp data found:", rappData.slug); // Log the found Rapp data
+          // console.log("Rapp data found:", rappData.slug); // Log the found Rapp data
           const systemVariables = extractVariablesInBrackets(
             rappData.systemprompt
           );

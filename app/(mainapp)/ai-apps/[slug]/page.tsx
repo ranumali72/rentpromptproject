@@ -102,7 +102,7 @@ async function fetchRappData(slug: string) {
 export async function generateMetadata({
   params: { slug },
 }: PageProps): Promise<Metadata> {
-  console.log("Slug used in generateMetadata:", slug);
+  // console.log("Slug used in generateMetadata:", slug);
   const rapp = await fetchRappData(slug);
 
   if (!rapp) {
@@ -155,7 +155,7 @@ export async function generateMetadata({
 }
 
 const Page = async ({ params: { slug } }: PageProps) => {
-  console.log("Page component received params:", slug);
+  // console.log("Page component received params:", slug);
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 

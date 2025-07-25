@@ -1,7 +1,6 @@
 // components/NotificationItem.tsx
 "use client";
 
-import { Notification } from "../../app/hooks/useNotifications";
 import Link from "next/link";
 // import image4 from "../../../public/png/avatar/4.png";
 import image4 from "../../public/png/avatar/4.png";
@@ -11,7 +10,7 @@ const NotificationList = ({
   notif,
   onClick,
 }: {
-  notif: Notification;
+  notif: any;
   onClick?: () => void;
 }) => {
   return (

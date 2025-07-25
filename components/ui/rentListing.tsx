@@ -54,9 +54,8 @@ const RentListing = ({
   const [activeImage, setActiveImage] = useState(validUrls[0] ?? "");
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const rappImage = rentproduct?.images[0]?.image?.url;
-  console.log("RentProduct Data:", rentproduct);
   const href = useMemo(() => `/ai-apps/${rentproduct?.slug}`, [rentproduct]);
-  console.log("RentProduct Href:", href);
+ 
   const toggleDescription = () =>
     setIsDescriptionExpanded(!isDescriptionExpanded);
 
@@ -101,11 +100,11 @@ const RentListing = ({
   }, [href, router]);
 
   const handleClick = () => {
-    if (!rentproduct?.slug) {
-      console.error("Missing slug for rentproduct", rentproduct);
-      return;
-    }
-    console.log("Slug in handleClick:", rentproduct?.slug);
+    // if (!rentproduct?.slug) {
+    //   console.error("Missing slug for rentproduct", rentproduct);
+    //   return;
+    // }
+    // console.log("Slug in handleClick:", rentproduct?.slug);
     setbuttonLoading(true);
 
     router.push(`/ai-apps/${rentproduct?.slug}`); // Fast push
