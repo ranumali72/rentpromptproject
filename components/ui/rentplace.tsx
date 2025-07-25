@@ -593,7 +593,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
         <main className="flex-1">
           <div className="flex flex-row gap-2 lg:items-center">
-            <div className="w-full md:w-[50%] md:-mt-6 py-4">
+            {/* <div className="w-full md:w-[50%] md:-mt-6 py-4">
               <Suspense fallback={<Loader />}>
                 <SearchBar
                   mainheader={false}
@@ -601,9 +601,9 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                   query={searchQuery}
                 />
               </Suspense>
-            </div>
+            </div> */}
             <div className="hidden md:hidden lg:block">
-              <div className="flex gap-2">
+              <div className="flex gap-2 mb-2">
                 <Button
                   variant={selectedView === "rapps" ? "gradient" : "white"}
                   className={`w-full p-2 text-center rounded-lg ${selectedView === "rapps" ? "bg-white" : "bg-gray-200"}`}
