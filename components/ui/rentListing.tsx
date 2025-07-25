@@ -20,7 +20,6 @@ import { useRouter } from "next/navigation";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
-import { actionAsyncStorage } from "next/dist/client/components/action-async-storage.external";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 
 interface RentListingProps {
