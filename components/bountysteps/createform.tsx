@@ -274,7 +274,7 @@ export default function CreateBountyForm({ user }) {
         );
         localStorage.removeItem(getStepKey());
         localStorage.removeItem(getStorageKey());
-        router.push("/dashboard/bounties");
+        router.push("/dashboard/bounties?updated=true");
       } else {
         const error = await bountyResponse.json();
         console.error("Failed to create bounty:", error);
@@ -434,7 +434,7 @@ export default function CreateBountyForm({ user }) {
               {currentStep === 2 ? (
                 <div className="flex gap-2 sm:gap-4">
                   {/* Submit Button */}
-                  <button
+                  {/* <button
                     onClick={() => {
                       if (formData.status === "approved") {
                         handleSubmitWrapper("submit");
@@ -470,8 +470,8 @@ export default function CreateBountyForm({ user }) {
                         <span className="sm:hidden">Submit</span>
                       </>
                     )}
-                  </button>
-                  {!formData.needsApproval && (
+                  </button> */}
+                  {
                     <>
                       {/* Publish Button */}
                       <button
@@ -512,7 +512,7 @@ export default function CreateBountyForm({ user }) {
                         )}
                       </button>
                     </>
-                  )}
+                  }
                 </div>
               ) : (
                 <button
