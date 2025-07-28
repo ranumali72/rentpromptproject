@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { getStatusColorClass } from "@/lib/utils";
 import Image from "next/image";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 
 const ActionBtn = dynamic(() => import("./actionbtn"), {
   loading: () => <div className="w-16 h-8 bg-gray-600 animate-pulse rounded" />,
@@ -171,9 +172,15 @@ const BountyItem = React.memo<{
           <Badge className={`${statusBadgeClass} text-gray-200 px-3 py-1 rounded-md cursor-default`}>
             {data.status ? data.status.charAt(0).toUpperCase() + data.status.slice(1) : "Unknown Status"}
           </Badge>
-          <Badge className="bg-purple-500 hover:bg-purple-600 text-white px-3 py-1 rounded-md cursor-default">
-            {data.bountyType ? data.bountyType.charAt(0).toUpperCase() + data.bountyType.slice(1) : "Unknown BountyType"}
-          </Badge>
+
+          {data.bountyType && (
+            <Badge className="bg-purple-500 hover:bg-purple-600 text-white px-3 py-1 rounded-md cursor-default">
+              {data.bountyType
+                ? data.bountyType.charAt(0).toUpperCase() +
+                  data.bountyType.slice(1)
+                : "Unknown BountyType"}
+            </Badge>
+          )}
         </div>
       </div>
     </article>
@@ -193,6 +200,8 @@ const BountyList: React.FC<BountyListProps> = ({
   const [adminReview, setAdminReview] = useState(null);
   const [readMap, setReadMap] = useState<Record<string, boolean>>({});
   const router = useRouter();
+  const searchParams = useSearchParams();
+const isUpdated = searchParams?.get("updated") === "true";
 
   const handleBellClick = useCallback((e: React.MouseEvent, review: any, id: string) => {
     e.stopPropagation();
@@ -256,7 +265,7 @@ const BountyList: React.FC<BountyListProps> = ({
   };
 
   loadInitial();
-}, []);
+}, [isUpdated]);
 
   return (
     <div className="relative overflow-x-hidden">

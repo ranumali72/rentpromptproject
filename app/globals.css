@@ -416,7 +416,7 @@ input[type='range']:hover::-moz-range-thumb {
 }
 
 #nprogress .bar {
-  background: #FF0000; /* YouTube Red */
+  background: linear-gradient(135deg, #f59e0b, #ec4899);
   position: fixed;
   z-index: 9999;
   top: 0;

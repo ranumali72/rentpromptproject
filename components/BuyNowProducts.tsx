@@ -112,11 +112,11 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
         >
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">
-              {product.price === 0 ? (
+              {product?.price === 0 ? (
                 "This asset is free and No credits will be deducted for this asset. Confirm your purchase"
               ) : (
                 <div>
-                  The Assets Price of {product.price}
+                  The Assets Price of {product?.price}
                   <Image
                     src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                     alt="Coin"

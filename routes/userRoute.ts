@@ -74,6 +74,13 @@ const signIn = async (req: Request, res: Response) => {
       },
     });
 
+    if (users.length === 0) {
+  return res.status(200).send({
+    success: false,
+    message: "User not found. Please check your email.",
+  });
+}
+
   if (users[0].role === "entUser") {
     return res.status(200).send({
       success: false,

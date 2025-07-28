@@ -198,7 +198,7 @@ const isExpired = today > completionDay;
                         alt="Coin"
                         width="100"
                         height="100"
-                        className="w-7 h-8 md:w-9 md:h-10 ml-2"
+                        className="w-6 h-7 md:w-8 md:h-9 ml-2"
                         loading="lazy"
                       />
                     </>
