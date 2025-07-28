@@ -14,9 +14,9 @@ import Image from 'next/image';
 
 const Hero = () => {
     return (
-        <section className="text-foreground w-full h-fit bg-transparent grid place-content-center ">
+        <section className="text-foreground w-full h-fit bg-transparent">
         <div className="absolute -z-10 opacity-60 -bottom-40 left-0 right-0 top-0 bg-[linear-gradient(to_right,hsl(var(--primary))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--primary))_1px,transparent_1px)] bg-[size:54px_54px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
-        <div className="flex flex-col items-center justify-center mt-40 md:mt-[115px] ">
+        <div className="flex flex-col items-center justify-start pt-8 md:pt-12 pb-4 md:pb-6">
           <div className='px-4'>
           <ButtonRotatingBackgroundGradient>
             Turn Ideas into Revenue by Bridging Human-AI Collaboration

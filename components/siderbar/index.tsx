@@ -97,7 +97,7 @@ export const DesktopSidebar = ({
   return (
     <MotionDiv
       className={cn(
-        "py-6 flex flex-col bg-sidebar border-r border-sidebar-border flex-shrink-0 h-screen sticky top-0 left-0 z-40 shadow-lg overflow-hidden sidebar-scroll-container w-fit",
+        "py-6 flex flex-col bg-sidebar flex-shrink-0 h-screen sticky top-0 left-0 z-40 shadow-lg overflow-hidden sidebar-scroll-container w-fit",
         className
       )}
       animate={{

@@ -150,9 +150,10 @@ const runOpenAi = async (args: OpenaiInputProps) => {
       };
     }
 
-    const message = new HumanMessage({
+    const message = {
+      role: "user",
       content: imageContent ? [textContent, imageContent] : [textContent],
-    });
+    };
 
     const res = await chat.invoke([message]);
 
