@@ -8,7 +8,8 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp, User } from "@/server/payload-types";
 import { Loader2 } from "lucide-react";
 
-const RentListing = dynamic(() => import("./ui/rentListing"), { ssr: false });
+//const RentListing = dynamic(() => import("./ui/rentListing"), { ssr: false });
+import RentListing from "./ui/rentListing";
 
 interface RentReelProps {
   href?: string;

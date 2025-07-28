@@ -1,7 +1,8 @@
 
-const AIAppList = dynamic(() => import("@/components/ui/dashboard/applist"), {
-  ssr: false // If component doesn't need SSR
-});
+// const AIAppList = dynamic(() => import("@/components/ui/dashboard/applist"), {
+//   ssr: false // If component doesn't need SSR
+// });
+import AIAppList from "@/components/ui/dashboard/applist";
 import TopHeader from "@/components/ui/topheader";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { getPayloadClient } from "@/server/get-payload";

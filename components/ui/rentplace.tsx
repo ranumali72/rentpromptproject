@@ -9,25 +9,33 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Button } from "./button";
 import { debounce } from "lodash";
 
-// Dynamic imports for components
-const BackgroundBeams = dynamic(() => import("@/components/ui/background-beams").then(mod => mod.BackgroundBeams), {
-  // loading: () => <Loader />,
-});
-const SearchBar = dynamic(() => import("@/components/ui/searchbar"), {
-  // loading: () => <Loader />,
-});
-const ProductReelExplore = dynamic(() => import("@/components/ProductReelExplore"), {
-  // loading: () => <Loader />,
-});
-const RentReel = dynamic(() => import("@/components/RentReel"), {
-  // loading: () => <Loader />,
-});
-const FilterComponent = dynamic(() => import("@/components/ui/filterComponent"), {
-  // loading: () => <Loader />,
-});
-const DynamicSquareBackground = dynamic(() => import("@/components/landingWiget"), {
-  // loading: () => <Loader />,
-});
+
+import { BackgroundBeams } from "@/components/ui/background-beams";
+import SearchBar from "@/components/ui/searchbar";
+import ProductReelExplore from "@/components/ProductReelExplore";
+import FilterComponent from "@/components/ui/filterComponent";
+import DynamicSquareBackground from "@/components/landingWiget";
+import RentReel from "@/components/RentReel";
+
+// // Dynamic imports for components
+// const BackgroundBeams = dynamic(() => import("@/components/ui/background-beams").then(mod => mod.BackgroundBeams), {
+//   // loading: () => <Loader />,
+// });
+// const SearchBar = dynamic(() => import("@/components/ui/searchbar"), {
+//   // loading: () => <Loader />,
+// });
+// const ProductReelExplore = dynamic(() => import("@/components/ProductReelExplore"), {
+//   // loading: () => <Loader />,
+// });
+// const RentReel = dynamic(() => import("@/components/RentReel"), {
+//   // loading: () => <Loader />,
+// });
+// const FilterComponent = dynamic(() => import("@/components/ui/filterComponent"), {
+//   // loading: () => <Loader />,
+// });
+// const DynamicSquareBackground = dynamic(() => import("@/components/landingWiget"), {
+//   // loading: () => <Loader />,
+// });
 
 interface FilterOption {
   label: string;
