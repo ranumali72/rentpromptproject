@@ -51,8 +51,9 @@ const CommunityBlog = () => {
       <div className="grid gap-4 md:max-w-4xl md:gap-6 lg:grid-cols-4 md:grid-cols-2 grid-cols-1">
         {filteredBlogs.slice(0, 4).map((blog) => (
           <CardContainer key={blog.id} className="h-full w-full">
-            <Link href={`/blog/${blog.slug}`}>
-              <div className="bg-[hsl(var(--card))] shadow-lg rounded-lg h-full w-full transition-transform duration-200 hover:scale-[1]">
+  <Link href={`/blog/${blog.slug}`}>
+    <div className="bg-[hsl(var(--card))] shadow-lg rounded-lg h-full w-full transition-transform duration-200 hover:scale-[1] border border-[hsl(var(--border))]">
+
                 <div className="relative w-full">
                   <Image
                     className="rounded-t-lg object-cover w-full aspect-video"

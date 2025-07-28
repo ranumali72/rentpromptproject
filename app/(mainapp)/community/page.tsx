@@ -117,7 +117,7 @@ const page = async () => {
 
 
       {/* ----------------------  Features --------------------*/}
-      <div className="my-16"><CommunityFeatures /></div>
+      <div className="my-20"><CommunityFeatures /></div>
 
       {/* ----------------------  CommunityMembers --------------------*/}
       {/* <CommunityMembers sortedUsers={sortedUsers} /> */}
@@ -179,7 +179,7 @@ const page = async () => {
       <div className="bg-[hsl(var(--card))] text-lg md:text-xl font-semibold tracking-tight rounded-xl p-6 md:p-12 text-center relative overflow-hidden space-y-3 mx-4 md:mx-8">
 
       {/* Discord Background Logo */}
-      <div className="absolute -bottom-4 right-0 opacity-10">
+      <div className="absolute -bottom-2 right-0 opacity-10">
       <Icons.discord
   size={40}
   className="mb-2 h-96 w-auto -rotate-45 text-[hsl(var(--muted-foreground))]"

@@ -119,100 +119,99 @@ export default function ChatBottombar({
 
   return (
     <div className="p-4 pb-7 flex justify-between w-full items-center gap-2">
-      <AnimatePresence initial={false}>
-        <div className="w-full items-center flex relative gap-2">
-          {imagePreview && (
-            <div className="absolute top-[-115px] left-[16px] flex justify-start">
-              <div className="relative">
-                <Image
-                  src={imagePreview}
-                  alt="Preview"
-                  className="w-24 h-24 object-cover rounded-lg"
-                  width={96}
-                  height={96}
-                />
-                <button
-                  onClick={handleClearImage}
-                  className="absolute top-0 right-0 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs"
-                >
-                  X
-                </button>
-              </div>
-            </div>
-          )}
-
-          <div className="absolute left-3 z-10">
-           
-          <Button
-  className={`shrink-0 rounded-full p-2 transition-colors ${
-    modelImageSelect[0]?.imageinputopt
-      ? "hover:bg-indigo-600"
-      : "cursor-not-allowed"
-  }`}
-  variant="ghost"
-  size="icon"
-  disabled={!modelImageSelect[0]?.imageinputopt} 
->
-  <label htmlFor="image-upload" className="cursor-pointer">
-    <ImageIcon className="w-5 h-5" />
-  </label>
-  <input
-    type="file"
-    id="image-upload"
-    accept="image/*"
-    className="hidden"
-    onChange={handleImageUpload}
-    disabled={!modelImageSelect[0]?.imageinputopt} 
-  />
-</Button>
-
-      
-          </div>
-          <form
-            onSubmit={submitForm}
-            className="w-full items-center flex relative gap-2"
-          >
-            <TextareaAutosize
-              autoComplete="off"
-              value={input}
-              ref={inputRef}
-              onKeyDown={handleKeyPress}
-              onChange={handleInputChange}
-              name="message"
-              placeholder={"Enter your prompt here"}
-              className=" max-h-24 px-14 bg-accent py-[22px] text-sm placeholder:text-muted-foreground border-2 border-muted-foreground focus-visible:outline-none focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 w-full  rounded-full flex items-center h-16 resize-none overflow-hidden dark:bg-card"
+  <AnimatePresence initial={false}>
+    <div className="w-full items-center flex relative gap-2">
+      {imagePreview && (
+        <div className="absolute top-[-115px] left-[16px] flex justify-start">
+          <div className="relative card-border-enhanced rounded-lg overflow-hidden">
+            <Image
+              src={imagePreview}
+              alt="Preview"
+              className="w-24 h-24 object-cover rounded-lg"
+              width={96}
+              height={96}
             />
-            {!loadingSubmit ? (
-              <div className="flex absolute right-3 items-center">
-                <Button
-                  className="shrink-0 rounded-full hover:bg-indigo-600"
-                  variant="ghost"
-                  size="icon"
-                  type="submit"
-                  disabled={loadingSubmit || !input.trim()}
-                >
-                  <SendHorizonal className="w-5 h-5 " />
-                </Button>
-              </div>
-            ) : (
-              <div className="flex absolute right-3 items-center">
-                <Button
-                  className="shrink-0 rounded-full"
-                  variant="ghost"
-                  size="icon"
-                  type="submit"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    stop();
-                  }}
-                >
-                  <StopCircleIcon className="w-5 h-5  " />
-                </Button>
-              </div>
-            )}
-          </form>
+            <button
+              onClick={handleClearImage}
+              className="absolute top-0 right-0 bg-destructive text-destructive-foreground rounded-full w-5 h-5 flex items-center justify-center text-xs shadow-md"
+            >
+              X
+            </button>
+          </div>
         </div>
-      </AnimatePresence>
+      )}
+
+      <div className="absolute left-3 z-10">
+        <Button
+          className={cn(
+            "shrink-0 rounded-full p-2 transition-colors",
+            modelImageSelect[0]?.imageinputopt
+              ? "hover:bg-[hsl(var(--primary)/0.1)]"
+              : "cursor-not-allowed"
+          )}
+          variant="ghost"
+          size="icon"
+          disabled={!modelImageSelect[0]?.imageinputopt}
+        >
+          <label htmlFor="image-upload" className="cursor-pointer">
+            <ImageIcon className="w-5 h-5 text-[hsl(var(--foreground))]" />
+          </label>
+          <input
+            type="file"
+            id="image-upload"
+            accept="image/*"
+            className="hidden"
+            onChange={handleImageUpload}
+            disabled={!modelImageSelect[0]?.imageinputopt}
+          />
+        </Button>
+      </div>
+
+      <form
+        onSubmit={submitForm}
+        className="w-full items-center flex relative gap-2"
+      >
+        <TextareaAutosize
+          autoComplete="off"
+          value={input}
+          ref={inputRef}
+          onKeyDown={handleKeyPress}
+          onChange={handleInputChange}
+          name="message"
+          placeholder={"Enter your prompt here"}
+          className="max-h-24 px-14 py-[22px] text-sm placeholder:text-muted-foreground border-2 border-muted-foreground w-full rounded-full flex items-center h-16 resize-none overflow-hidden bg-[hsl(var(--accent))] text-[hsl(var(--foreground))] dark:bg-[hsl(var(--card))] focus-visible:outline-none focus-visible:ring-[hsl(var(--ring))]"
+        />
+        {!loadingSubmit ? (
+          <div className="flex absolute right-3 items-center">
+            <Button
+              className="shrink-0 rounded-full hover:bg-[hsl(var(--primary)/0.1)]"
+              variant="ghost"
+              size="icon"
+              type="submit"
+              disabled={loadingSubmit || !input.trim()}
+            >
+              <SendHorizonal className="w-5 h-5 text-[hsl(var(--foreground))]" />
+            </Button>
+          </div>
+        ) : (
+          <div className="flex absolute right-3 items-center">
+            <Button
+              className="shrink-0 rounded-full hover:bg-[hsl(var(--destructive)/0.1)]"
+              variant="ghost"
+              size="icon"
+              type="submit"
+              onClick={(e) => {
+                e.preventDefault();
+                stop();
+              }}
+            >
+              <StopCircleIcon className="w-5 h-5 text-[hsl(var(--foreground))]" />
+            </Button>
+          </div>
+        )}
+      </form>
     </div>
+  </AnimatePresence>
+</div>
   );
 }
