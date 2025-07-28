@@ -611,7 +611,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
               </Suspense>
             </div> */}
             <div className="hidden md:hidden lg:block">
-              <div className="flex gap-2 mb-2">
+              <div className="flex gap-2 mb-2 mt-1">
                 <Button
                   variant={selectedView === "rapps" ? "gradient" : "white"}
                   className={`w-full p-2 text-center rounded-lg ${selectedView === "rapps" ? "bg-white" : "bg-gray-200"}`}
