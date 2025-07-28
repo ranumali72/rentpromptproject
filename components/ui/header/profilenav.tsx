@@ -53,7 +53,7 @@ const AccountDropdown4 = ({ user }) => {
   }, [dropdownOpen]);
 
   const { signOut } = useAuth();
-
+  const closeDropdown = () => setDropdownOpen(false);
   const handleSignOut = async () => {
     try {
       setIsLoggingOut(true);
@@ -121,6 +121,7 @@ const AccountDropdown4 = ({ user }) => {
             <Link
               prefetch={true}
               href="/pricing"
+              onClick={closeDropdown}
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400  hover:bg-gray-50 hover:text-yellow-600"
             >
               <span className="flex items-center gap-2 ">
@@ -141,6 +142,7 @@ const AccountDropdown4 = ({ user }) => {
           <div>
             <Link
               href="/profile"
+              onClick={closeDropdown}
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
               <span className="flex items-center gap-2">
@@ -151,6 +153,7 @@ const AccountDropdown4 = ({ user }) => {
             <Link
               prefetch={true}
               href="/dashboard"
+              onClick={closeDropdown}
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
               <span className="flex items-center gap-2">
@@ -160,6 +163,7 @@ const AccountDropdown4 = ({ user }) => {
             </Link>
             <Link
               href="/dashboard/my-assets"
+              onClick={closeDropdown}
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
               <span className="flex items-center gap-2">
@@ -171,6 +175,7 @@ const AccountDropdown4 = ({ user }) => {
           <div>
             <Link
               href="/purchases"
+              onClick={closeDropdown}
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
               <span className="flex items-center gap-2">
@@ -180,6 +185,7 @@ const AccountDropdown4 = ({ user }) => {
             </Link>
             <Link
               href="/payout"
+              onClick={closeDropdown}
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
               <span className="flex items-center gap-2">
@@ -195,7 +201,11 @@ const AccountDropdown4 = ({ user }) => {
     hover:bg-gray-50 hover:text-indigo-800 
     ${isLoggingOut ? "opacity-60 cursor-not-allowed" : ""}
   `}
-              onClick={handleSignOut}
+              // onClick={handleSignOut}
+              onClick={() => {
+                closeDropdown();
+                handleSignOut();
+              }}
             >
               <span className="flex items-center gap-2">
                 {isLoggingOut ? (
