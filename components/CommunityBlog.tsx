@@ -6,6 +6,7 @@ import { CardContainer } from "@/components/ui/3d-card";
 import axios from "axios";
 import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import Image from "next/image";
+import GlobalCard from "@/app/card";
 
 const CommunityBlog = () => {
   const [loading, setLoading] = useState(true);
@@ -31,6 +32,7 @@ const CommunityBlog = () => {
   if (loading) {
     return <div className="text-center text-foreground">Loading...</div>;
   }
+  console.log("Filtered Blogs:", filteredBlogs);
 
   return (
     <div className="w-11/12 mx-auto pb-12 md:pb-24">
@@ -40,74 +42,87 @@ const CommunityBlog = () => {
         </h2>
         <Link prefetch href="/blog">
           <button
-  className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] 
+            className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] 
              text-[hsl(var(--primary-foreground))] font-semibold 
              py-2 px-4 rounded-full text-sm md:text-md 
              transition-transform transform hover:scale-105 hover:brightness-110 shadow-md"
->
-  READ MORE →
-</button>
-
+          >
+            READ MORE →
+          </button>
         </Link>
       </div>
 
-      <div className="grid gap-4 md:max-w-4xl md:gap-6 lg:grid-cols-4 md:grid-cols-2 grid-cols-1">
+      <div className="grid gap-4 md:gap-6  grid-cols-1  md:grid-cols-2 lg:grid-cols-4">
         {filteredBlogs.slice(0, 4).map((blog) => (
-          <CardContainer key={blog.id} className="h-full w-full">
-            <Link href={`/blog/${blog.slug}`}>
-              <div className="bg-[hsl(var(--card))] shadow-lg rounded-lg h-full w-full transition-transform duration-200 hover:scale-[1.02]">
-                <div className="relative w-full">
-                  <Image
-                    className="rounded-t-lg object-cover w-full aspect-video"
-                    src={
-                      blog.images?.[0]?.image?.sizes?.thumbnail?.url ||
-                      blog.images?.[0]?.image?.url ||
-                      placeholderImg
-                    }
-                    alt={blog.title}
-                    width={400}
-                    height={200}
-                    loading="lazy"
-                  />
-
-                  {blog.isFeatured && (
-                    <div className="absolute top-0 -left-2 z-20">
- <div className="relative bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-                        FEATURED
-                        <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-                      </div>
-                    </div>
-                  )}
-
-                  <p className="absolute top-2 right-2 bg-[hsl(var(--secondary))] text-[hsl(var(--secondary-foreground))] text-xs px-2 py-1 rounded-lg">
-                    {new Date(blog.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                    {" · "}{blog.time} mins
-                  </p>
-                </div>
-
-                <div className="px-4 py-3 pb-16 flex flex-col justify-between h-full">
-                  <h5 className="text-lg font-bold text-[hsl(var(--card-foreground))] line-clamp-2 capitalize mb-2">
-                    {blog.title}
-                  </h5>
-                  <p className="text-sm text-[hsl(var(--muted-foreground))] line-clamp-3 mb-3">
-                    {blog.content.substring(0, 155)}…
-                  </p>
-
-                  <div className="mt-auto flex flex-wrap gap-2">
-                    {blog.tags.split(",").map((tag, i) => (
-                      <span
-                        key={i}
-                        className="bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] text-xs font-medium px-2 py-1 rounded"
-                      >
-                        {tag.trim().charAt(0).toUpperCase() + tag.trim().slice(1)}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </Link>
-          </CardContainer>
+          <GlobalCard
+            key={blog.id}
+            id={blog.id}
+            name={blog.title}
+            description={blog.content.substring(0, 155)}
+            isBlog={true}
+            images={
+              blog.images?.[0]?.image?.sizes?.thumbnail?.url ||
+              blog.images?.[0]?.image?.url ||
+              placeholderImg
+            }
+            isFeatured={blog.isFeatured}
+            href={`/blog/${blog.slug}`}
+            createdAt={blog.createdAt}
+            tags={blog.tags?.split(",").map((tag) => tag.trim())}
+          />
         ))}
+        {
+          //           <CardContainer key={blog.id} className="h-full w-full">
+          //             <Link href={`/blog/${blog.slug}`}>
+          //               <div className="bg-card shadow-lg rounded-lg h-full w-full transition-transform duration-200 hover:scale-[1.02]">
+          //                 <div className="relative w-full">
+          //                   <Image
+          //                     className="rounded-t-lg object-cover w-full aspect-video"
+          //                     src={
+          //                       blog.images?.[0]?.image?.sizes?.thumbnail?.url ||
+          //                       blog.images?.[0]?.image?.url ||
+          //                       placeholderImg
+          //                     }
+          //                     alt={blog.title}
+          //                     width={400}
+          //                     height={200}
+          //                     loading="lazy"
+          //                   />
+          //                   {blog.isFeatured && (
+          //                     <div className="absolute top-0 -left-2 z-20">
+          //  <div className="relative bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+          //                         FEATURED
+          //                         <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+          //                       </div>
+          //                     </div>
+          //                   )}
+          //                   <p className="absolute top-2 right-2 bg-[hsl(var(--secondary))] text-[hsl(var(--secondary-foreground))] text-xs px-2 py-1 rounded-lg">
+          //                     {new Date(blog.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+          //                     {" · "}{blog.time} mins
+          //                   </p>
+          //                 </div>
+          //                 <div className="px-4 py-3 pb-16 flex flex-col justify-between h-full">
+          //                   <h5 className="text-lg font-bold text-[hsl(var(--card-foreground))] line-clamp-2 capitalize mb-2">
+          //                     {blog.title}
+          //                   </h5>
+          //                   <p className="text-sm text-[hsl(var(--muted-foreground))] line-clamp-3 mb-3">
+          //                     {blog.content.substring(0, 155)}…
+          //                   </p>
+          //                   <div className="mt-auto flex flex-wrap gap-2">
+          //                     {blog.tags.split(",").map((tag, i) => (
+          //                       <span
+          //                         key={i}
+          //                         className="bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] text-xs font-medium px-2 py-1 rounded"
+          //                       >
+          //                         {tag.trim().charAt(0).toUpperCase() + tag.trim().slice(1)}
+          //                       </span>
+          //                     ))}
+          //                   </div>
+          //                 </div>
+          //               </div>
+          //             </Link>
+          //           </CardContainer>
+        }
       </div>
     </div>
   );

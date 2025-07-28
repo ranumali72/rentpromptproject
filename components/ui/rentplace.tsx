@@ -806,7 +806,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
   };
   return (
     <Container>
-      <div className="w-full mx-auto mt-20 md:mt-0">
+      <div className="mt-16">
         {/* <DynamicSquareBackground
           buttonHref=""
           buttonHref1="/dashboard"
@@ -821,7 +821,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
 
           {/* Background Gradient */}
           <BackgroundGradient>
-        <div className="max-w-4xl mx-auto text-center space-y-8">
+        <div className="max-w-4xl space-y-6">
     
 
           {/* Main Heading */}
@@ -833,14 +833,14 @@ const handleViewChange = async (view: "products" | "rapps") => {
               </span>
             </h1>
 
-            <p className="text-base sm:text-xl lg:text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed font-light">
+            <p className="text-base sm:text-xl lg:text-lg text-muted-foreground max-w-3xl leading-relaxed font-light">
               Discover our exclusive collection of premium digital assets, templates, and creative resources. Designed
               for professionals who demand excellence.
             </p>
           </div>
 
           {/* CTA Section */}
-          <div className="flex flex-row gap-4 justify-center items-center">
+          <div className="flex flex-row gap-4 justify-start items-center">
              <Link prefetch={true}
                     className="z-20"
                     href={"/dashboard"}
@@ -864,8 +864,8 @@ const handleViewChange = async (view: "products" | "rapps") => {
       <Loader />
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
 
-      <div className="w-full mx-auto flex min-h-screen px-4">
-        <aside
+      <div className="w-full mx-auto flex min-h-screen px-12">
+        {/* <aside
           className="sticky top-16 hidden lg:flex flex-col px-8 w-60 mt-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
           style={{
             scrollbarWidth: "none",
@@ -882,17 +882,20 @@ const handleViewChange = async (view: "products" | "rapps") => {
               onToggleDisplay={handleToggleDisplay}
             />
           </div>
-        </aside>
+        </aside> */}
 
         <main className="flex-1">
           <div className="flex flex-row gap-2 lg:items-center">
-            <div className="w-full md:w-[50%] md:-mt-6 py-4">
+
+            {/* Search bar */}
+            {/* <div className="w-full md:w-[50%] md:-mt-6 py-4">
               <SearchBar
                 mainheader={false}
                 onSearch={handleSearch}
                 query={searchQuery}
               />
-            </div>
+            </div> */}
+
             <div className="hidden md:hidden lg:block">
               <div className="flex gap-2">
                 <Button
@@ -950,7 +953,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
 
                 {/* Responsive grid layout for RentReel */}
                
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8 mt-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10 mt-6">
                   <RentReel
                     href=""
                     query={{

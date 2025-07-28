@@ -61,7 +61,7 @@ const WhoWeAre = () => {
                   <div className="flex flex-row gap-3">
                     <Link prefetch={true} href="/marketplace">
                       <Button
-                        variant="animateButton"
+                        variant="default"
                         size="lg"
                         className=""
                       >
@@ -71,8 +71,8 @@ const WhoWeAre = () => {
                     <Link href="https://rentprompts.ai/">
                       <Button
                         variant="outline"
-                        size="default"
-                        className="h-10 px-4 py-2 bg-muted text-muted-foreground border-2 border-border"
+                        size="lg"
+                        className="bg-muted text-muted-foreground border-2 border-border"
                       >
                         Launch AI Studio
                       </Button>

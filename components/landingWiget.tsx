@@ -41,9 +41,9 @@ export default function DynamicSquareBackground({
         }
       `}
       </style>
-      <div className="relative flex w-full flex-col gap-8 overflow-hidden rounded-xl md:px-8 mt-20 min-h-[16rem] shadow-sm items-center justify-center h-full bg-card/20 backdrop-blur-sm ">
+      <div className="relative flex w-full flex-col gap-8 overflow-hidden rounded-xl md:px-12 mt-20 min-h-[16rem] shadow-sm items-center justify-center h-full bg-card/20 backdrop-blur-sm ">
         <DecorativeTilesBackground />
-        <div className="flex items-center w-[80%] z-20 py-6">
+        <div className="flex items-center z-20 py-6">
           <div className="z-20 md:w-1/2 h-full items-center">
             <div className="space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
@@ -54,7 +54,7 @@ export default function DynamicSquareBackground({
                 >
                   {title}
                 </Heading>
-                <Badge variant="tech" className="uppercase tracking-tight">
+                <Badge variant="tech" className="uppercase tracking-tight border-[1px] border-border/90 py-1 text-muted-foreground text-center">
                   {tag}
                 </Badge>
               </div>
@@ -83,7 +83,7 @@ export default function DynamicSquareBackground({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <Button variant="default" size="default" className="h-10 px-4 py-2 ">
+                    <Button variant="secondary" size="default" className="h-10 px-4 py-2 ">
                       {buttonText1}
                     </Button>
                   </Link>
