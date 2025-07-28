@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { IconArrowLeft, IconUserBolt, IconChevronDown, IconChevronRight, IconMenu2, IconX } from "@tabler/icons-react";
-import { LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { IconChevronDown, IconChevronRight } from "@tabler/icons-react";
+import { LogOut, PanelLeftClose, PanelLeftOpen, Trophy, Zap, ShoppingCart, Sparkles, GraduationCap, BookOpen, Info, Users, Home, BarChart3, FolderOpen } from "lucide-react";
 import { toast } from "sonner";
 
 import { Sidebar, SidebarBody, SidebarLink } from "../siderbar";
@@ -39,44 +39,46 @@ export function SidebarComponent() {
     {
       label: "Community",
       href: "/community",
-      icon: <></>,
+      icon: <Users className="h-4 w-4" />,
     },
     {
       label: "Bounty",
       href: "/bounties",
-      icon: <></>,
+      icon: <Trophy className="h-4 w-4" />,
     },
     {
       label: "AI Apps",
       href: "/ai-apps",
-      icon: <></>,
+      icon: <Zap className="h-4 w-4" />,
     },
     {
       label: "Marketplace",
       href: "/marketplace",
-      icon: <></>,
+      icon: <ShoppingCart className="h-4 w-4" />,
     },
     {
       label: "Generate",
       href: "/generate",
-      icon: <></>,
+      icon: <Sparkles className="h-4 w-4" />,
     },
     {
       label: "Academy",
       href: "/academy",
-      icon: <></>,
+      icon: <GraduationCap className="h-4 w-4" />,
     },
     {
       label: "Blogs",
       href: "/blog",
-      icon: <></>,
-    },
-    {
-      label: "About Us",
-      href: "/aboutus",
-      icon: <></>,
+      icon: <BookOpen className="h-4 w-4" />,
     },
   ], []);
+
+  // About Us - Single link (separate section)
+  const aboutUsLink = {
+    label: "About Us",
+    href: "/aboutus",
+    icon: <Info className="h-4 w-4" />,
+  };
 
   // Debug: Track pathname changes and active link
   useEffect(() => {
@@ -132,17 +134,17 @@ export function SidebarComponent() {
     {
       label: "Home",
       href: "/",
-      icon: <></>,
+      icon: <Home className="h-4 w-4" />,
     },
     {
       label: "Dashboard",
       href: "/dashboard",
-      icon: <></>,
+      icon: <BarChart3 className="h-4 w-4" />,
     },
     {
       label: "My Assets",
       href: "/dashboard/my-assets",
-      icon: <></>,
+      icon: <FolderOpen className="h-4 w-4" />,
     },
   ];
 
@@ -241,7 +243,7 @@ export function SidebarComponent() {
             </div>
 
             {/* Dashboard Links */}
-            <div className="pt-4">
+            <div className="pt-4 mb-6">
               {open && (
                 <div className="text-xs font-semibold text-sidebar-accent-foreground mb-3 px-3 uppercase tracking-wider">
                   Dashboard
@@ -252,6 +254,18 @@ export function SidebarComponent() {
                   <SidebarLink key={`dashboard-${idx}`} link={link} />
                 ))}
               </div>
+            </div>
+
+            {/* About Us Section - Single Link */}
+            <div className="mb-6">
+              <SidebarLink
+                link={aboutUsLink}
+                className={`py-2.5 text-sm transition-all duration-200 ${
+                  pathname === aboutUsLink.href
+                    ? 'text-sidebar-primary font-medium bg-sidebar-primary/10 rounded-md'
+                    : 'text-sidebar-foreground hover:text-sidebar-primary'
+                }`}
+              />
             </div>
           </div>
         </div>
