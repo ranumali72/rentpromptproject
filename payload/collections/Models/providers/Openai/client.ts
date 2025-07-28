@@ -164,7 +164,7 @@ const runOpenAi = async (args: OpenaiInputProps) => {
     // });
     const humanMessage = new HumanMessage({
       content: imageContent ? [textContent, imageContent] : [textContent],
-    });
+    };
 
     // convert HumanMessage to raw message format
     const message = {
