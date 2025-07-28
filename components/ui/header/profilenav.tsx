@@ -14,11 +14,10 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "../avatar";
-
+import Loader from "@/components/Loader";
 const AccountDropdown4 = ({ user }) => {
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-
+  const [loading, setLoading] = useState<boolean>(false);
   const router = useRouter();
   const trigger = useRef<HTMLButtonElement | null>(null);
   const dropdown = useRef<HTMLDivElement | null>(null);
@@ -56,20 +55,20 @@ const AccountDropdown4 = ({ user }) => {
   const closeDropdown = () => setDropdownOpen(false);
   const handleSignOut = async () => {
     try {
-      setIsLoggingOut(true);
+      setLoading(true);
       const currentPath = window.location.pathname + window.location.search;
       await signOut();
       localStorage.removeItem("token");
       router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+      setLoading(false);
     } catch (error) {
       console.error("Sign out failed", error);
-    } finally {
-      setIsLoggingOut(false); // reset just in case
     }
   };
 
   return (
     <section className="bg-gray-2 dark:bg-dark">
+      {loading && <Loader />}
       {!user && <NavLoginButtonWrapper />}
       <div className="flex justify-center items-center relative">
         {user && (
@@ -196,10 +195,8 @@ const AccountDropdown4 = ({ user }) => {
           </div>
           <div>
             <button
-              disabled={isLoggingOut}
               className={`flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark 
     hover:bg-gray-50 hover:text-indigo-800 
-    ${isLoggingOut ? "opacity-60 cursor-not-allowed" : ""}
   `}
               // onClick={handleSignOut}
               onClick={() => {
@@ -208,12 +205,8 @@ const AccountDropdown4 = ({ user }) => {
               }}
             >
               <span className="flex items-center gap-2">
-                {isLoggingOut ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                ) : (
-                  <LogOut className="h-5 w-5" />
-                )}
-                {isLoggingOut ? "Logging out..." : "Log out"}
+                <LogOut className="h-5 w-5" />
+                Logout
               </span>
             </button>
           </div>
