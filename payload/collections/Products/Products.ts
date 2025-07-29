@@ -59,7 +59,7 @@ export const Products: CollectionConfig = {
     },
     {
       path: "/likes/:productId",
-      method: "get",
+      method: "post",
       handler: likes,
     },
     {
@@ -199,7 +199,7 @@ export const Products: CollectionConfig = {
       label: "Generation Type",
       type: "select",
       options: Generation_Type.map(({ label, value }) => ({ label, value })),
-      required: true,
+      // required: true,
       admin: {
         description:
           "Mention the generation type, which type of response product generates",

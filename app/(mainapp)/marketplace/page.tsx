@@ -127,7 +127,6 @@ export default async function ExplorePage() {
   
     const  user = await fetchUser();
 
-
   return (
     <Suspense fallback={<Loader />}>
       <RentPlace user={user} />

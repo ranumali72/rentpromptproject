@@ -102,6 +102,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   };
 
   const handleLikeClick = async (productId: string) => {
+    console.log("productId", productId);
     if (!user?.id) {
       toast.error("Please login to like this product");
       return;
@@ -113,7 +114,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
       const result = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes/${productId}`,
         {
-          method: "GET",
+          method: "post",
           headers: {
             "Content-Type": "application/json",
             "Access-Control-Allow-Origin": "*",
