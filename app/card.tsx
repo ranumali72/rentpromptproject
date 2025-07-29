@@ -13,7 +13,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
-import { TooltipArrow } from "@radix-ui/react-tooltip";
+// import { TooltipArrow } from "@radix-ui/react-tooltip";
 
 // Global Card Component for Products and AI Apps
 interface GlobalCardProps {
@@ -25,6 +25,9 @@ interface GlobalCardProps {
   href: string;
   user?: any;
   className?: string;
+
+  // if blog card or not
+  isBlog?: boolean;
 
   // Product-specific fields
   price?: number;
@@ -66,6 +69,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   href,
   user,
   className,
+  isBlog = false,
   price = 0,
   category,
   listingCategory,
@@ -111,9 +115,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     ? productCategory[0]?.label
     : productCategory?.label || category || listingCategory || "";
 
+  const imageArray = Array.isArray(images) ? images : [images];
   // Process images
   const validImages =
-    images
+    imageArray
       ?.map((img: any) =>
         typeof img === "string" ? img : img?.image?.url || img?.url || img
       )
@@ -258,19 +263,21 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             )}
 
             {/* Like Button - Bottom left corner */}
-            <button
-              onClick={handleLike}
-              disabled={loading}
-              className={cn(
-                "absolute bottom-3 left-3 z-10 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
-                "bg-black/70 backdrop-blur-sm hover:bg-black/80",
-                isLiked ? "text-red-400" : "text-white",
-                loading && "opacity-50 cursor-not-allowed"
-              )}
-            >
-              <Heart className={cn("w-3 h-3", isLiked && "fill-red-400")} />
-              <span className="font-medium">{likeCount}</span>
-            </button>
+            {!isBlog && (
+              <button
+                onClick={handleLike}
+                disabled={loading}
+                className={cn(
+                  "absolute bottom-3 left-3 z-10 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
+                  "bg-black/70 backdrop-blur-sm hover:bg-black/80",
+                  isLiked ? "text-red-400" : "text-white",
+                  loading && "opacity-50 cursor-not-allowed"
+                )}
+              >
+                <Heart className={cn("w-3 h-3", isLiked && "fill-red-400")} />
+                <span className="font-medium">{likeCount}</span>
+              </button>
+            )}
 
             {/* Info Icon - Top right corner (appears on hover) */}
             <div
@@ -295,9 +302,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 <TooltipContent
                   side="right"
                   align="start"
-                  className="max-w-xs p-5 max-h-96 overflow-y-auto no-scrollbar text-muted-foreground bg-background border-2 border-border"
+                  className="max-w-xs px-5 pt-5 pb-2 text-muted-foreground bg-background border-2 border-border"
                   sideOffset={15}
                 >
+                  <div className="max-h-96 overflow-y-auto no-scrollbar" >
                   {/* Tooltip content loader */}
                   {/* {tooltipContentLoader ? (
                     <div className="flex space-x-1">
@@ -329,7 +337,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
                   {description && (
                     <p className="text-sm text-muted-foreground mb-4">
-                      {description.charAt(0).toUpperCase() + description.slice(1)}
+                      {description.charAt(0).toUpperCase() +
+                        description.slice(1)}
                     </p>
                   )}
 
@@ -378,6 +387,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       </div>
                     )}
                   </div>
+                  </div>
                   {/* )} */}
                 </TooltipContent>
               </Tooltip>
@@ -398,44 +408,55 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             {/* Model/Category Label */}
             <div className="flex items-start justify-between">
               <span className="inline-flex items-center text-sm font-medium px-2 py-1 rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 capitalize">
-                {modelName || modelType || categoryLabel || "General"}
+                {modelName ||
+                  modelType ||
+                  categoryLabel ||
+                  (tags ? tags[0] : "") ||
+                  "General"}
               </span>
             </div>
             {/* Product Name */}
-            <h3 className="font-bold text-base text-secondary-foreground line-clamp-1 leading-tight">
+            <h3
+              className={`font-bold text-base text-secondary-foreground ${isBlog ? "line-clamp-2" : "line-clamp-1"} leading-tight`}
+            >
               {name}
             </h3>
 
             {/* Price Badge */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                {finalPrice === 0 ? (
-                  <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-bold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                    FREE
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold border-[1px] border-border/80 text-muted-foreground ">
-                    <Image
-                      // src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                      src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
-                      alt="Coin"
-                      width={20}
-                      height={20}
-                    />
-                    <span>{finalPrice}</span>
-                  </span>
-                )}
-              </div>
-              <button>
-                <span
-                  className={cn(
-                    "text-sm font-medium text-muted-foreground border-[1px] border-border/80 bg-background hover:bg-accent transition-colors duration-100 px-4 py-2 rounded-md"
+            {!isBlog && (
+              <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  {finalPrice === 0 ? (
+                    <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-bold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                      FREE
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold border-[1px] border-border/80 text-muted-foreground ">
+                      <Image
+                        // src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                        src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
+                        alt="Coin"
+                        width={20}
+                        height={20}
+                      />
+                      {finalPrice % 1 !== 0 &&
+                      finalPrice.toString().split(".")[1].length > 5
+                        ? finalPrice.toFixed(5)
+                        : finalPrice}
+                    </span>
                   )}
-                >
-                  Try now
-                </span>
-              </button>
-            </div>
+                </div>
+                <button>
+                  <span
+                    className={cn(
+                      "text-sm font-medium text-muted-foreground border-[1px] border-border/80 bg-background hover:bg-accent transition-colors duration-100 px-4 py-2 rounded-md"
+                    )}
+                  >
+                    Try now
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
         </Link>
       </div>
