@@ -9,25 +9,33 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Button } from "./button";
 import { debounce } from "lodash";
 
-// Dynamic imports for components
-const BackgroundBeams = dynamic(() => import("@/components/ui/background-beams").then(mod => mod.BackgroundBeams), {
-  // loading: () => <Loader />,
-});
-const SearchBar = dynamic(() => import("@/components/ui/searchbar"), {
-  // loading: () => <Loader />,
-});
-const ProductReelExplore = dynamic(() => import("@/components/ProductReelExplore"), {
-  // loading: () => <Loader />,
-});
-const RentReel = dynamic(() => import("@/components/RentReel"), {
-  // loading: () => <Loader />,
-});
-const FilterComponent = dynamic(() => import("@/components/ui/filterComponent"), {
-  // loading: () => <Loader />,
-});
-const DynamicSquareBackground = dynamic(() => import("@/components/landingWiget"), {
-  // loading: () => <Loader />,
-});
+
+import { BackgroundBeams } from "@/components/ui/background-beams";
+import SearchBar from "@/components/ui/searchbar";
+import ProductReelExplore from "@/components/ProductReelExplore";
+import FilterComponent from "@/components/ui/filterComponent";
+import DynamicSquareBackground from "@/components/landingWiget";
+import RentReel from "@/components/RentReel";
+
+// // Dynamic imports for components
+// const BackgroundBeams = dynamic(() => import("@/components/ui/background-beams").then(mod => mod.BackgroundBeams), {
+//   // loading: () => <Loader />,
+// });
+// const SearchBar = dynamic(() => import("@/components/ui/searchbar"), {
+//   // loading: () => <Loader />,
+// });
+// const ProductReelExplore = dynamic(() => import("@/components/ProductReelExplore"), {
+//   // loading: () => <Loader />,
+// });
+// const RentReel = dynamic(() => import("@/components/RentReel"), {
+//   // loading: () => <Loader />,
+// });
+// const FilterComponent = dynamic(() => import("@/components/ui/filterComponent"), {
+//   // loading: () => <Loader />,
+// });
+// const DynamicSquareBackground = dynamic(() => import("@/components/landingWiget"), {
+//   // loading: () => <Loader />,
+// });
 
 interface FilterOption {
   label: string;
@@ -592,7 +600,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         </aside>
 
         <main className="flex-1">
-          <div className="flex flex-row gap-2 lg:items-center">
+          <div className="flex flex-row gap-2 lg:items-center lg:justify-end">
             {/* <div className="w-full md:w-[50%] md:-mt-6 py-4">
               <Suspense fallback={<Loader />}>
                 <SearchBar
@@ -603,7 +611,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
               </Suspense>
             </div> */}
             <div className="hidden md:hidden lg:block">
-              <div className="flex gap-2 mb-2">
+              <div className="flex gap-2 mb-2 mt-1">
                 <Button
                   variant={selectedView === "rapps" ? "gradient" : "white"}
                   className={`w-full p-2 text-center rounded-lg ${selectedView === "rapps" ? "bg-white" : "bg-gray-200"}`}

@@ -8,7 +8,8 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp, User } from "@/server/payload-types";
 import { Loader2 } from "lucide-react";
 
-const RentListing = dynamic(() => import("./ui/rentListing"), { ssr: false });
+//const RentListing = dynamic(() => import("./ui/rentListing"), { ssr: false });
+import RentListing from "./ui/rentListing";
 
 interface RentReelProps {
   href?: string;
@@ -163,9 +164,17 @@ const RentReel: React.FC<RentReelProps> = ({
     itemsPerPage,
     page,
   ]);
+    const classes = className;
+    const rentProducts = data?.items || [];
+// console.log("RentReel data:", data);
 
-  const classes = className;
-  const rentProducts = data?.items || [];
+    if (!data?.items && !isLoading) {
+        return (
+            <div className="text-center text-white py-6">
+                No items available, try another filter.
+            </div>
+        );
+    }
 
   if (!data?.items && !isLoading) {
     return (

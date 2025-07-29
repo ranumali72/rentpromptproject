@@ -7,8 +7,8 @@ import { Button } from '../ui/button';
 import dynamic from 'next/dynamic';
 import React from 'react';
 import { useRouter } from 'next/navigation';
-
-const PortalSvg = dynamic(() => import('./portalSvg'), { ssr: false });
+import PortalSvg from './portalSvg';
+//const PortalSvg = dynamic(() => import('./portalSvg'), { ssr: false });
 const router = useRouter();
 
 const HeroSection = React.memo(() => {

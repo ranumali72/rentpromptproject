@@ -9,10 +9,15 @@ import { AlignEndHorizontal, Bot, Code2, Database, Grid, Library, Sparkles, Stor
 import Link from "next/link";
 import React from "react";
 import dynamic from 'next/dynamic';
-const TestimonialSection = dynamic(() => import('./TestimonialSection'), { ssr: false });
-const InfoSection = dynamic(() => import('./InfoSection'), { ssr: false });
-const CTASection = dynamic(() => import('./CTASection'), { ssr: false });
-const PortalSvg = dynamic(() => import('./portalSvg'), { ssr: false });
+import PortalSvg from "./portalSvg";
+import TestimonialSection from "./TestimonialSection";
+import InfoSection from "./InfoSection";
+import CTASection from "./CTASection";
+
+// const TestimonialSection = dynamic(() => import('./TestimonialSection'), { ssr: false });
+// const InfoSection = dynamic(() => import('./InfoSection'), { ssr: false });
+// const CTASection = dynamic(() => import('./CTASection'), { ssr: false });
+// const PortalSvg = dynamic(() => import('./portalSvg'), { ssr: false });
 
 
 const WhoWeAre = React.memo(() =>{
