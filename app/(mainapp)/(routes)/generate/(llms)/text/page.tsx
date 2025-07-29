@@ -288,36 +288,37 @@ const Chatgpt = () => {
   };
 
 
-  return (
-    <>
-      <Loader /> {/* Assuming Loader visibility is handled internally or via a global state */}
-      <Container>
-        <main className="flex h-[calc(90vh)] mx-4 flex-col items-center relative">
-          <ChatLayout
-            chatId={chatId} // Pass chatId
-            setSelectedModel={setSelectedModel}
-            onImageUrlChange={handleImageUrlChange}
-            messages={messages}
-            generateType="both"
-            input={input}
-            handleInputChange={handleInputChange}
-            handleSubmit={onSubmit} // Use your custom onSubmit
-            isLoading={isLoading} // This is from useChat context, may not represent your custom loadingSubmit
-            loadingSubmit={loadingSubmit} // Pass your custom loading state
-            selectedModel={selectedModel}
-            error={error} // This is from useChat context
-            sendData={handleChildData}
-            stop={handleStop}
-            navCollapsedSize={10}
-            defaultLayout={[30, 160]}
-            formRef={formRef}
-            setMessages={setMessages}
-            setInput={setInput}
-          />
-        </main>
-      </Container>
-    </>
-  );
+return (
+  <>
+    <Loader /> {/* Assuming Loader visibility is handled internally or via a global state */}
+    <Container>
+      <main className="flex h-[calc(90vh)] mx-4 flex-col items-center relative bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
+        <ChatLayout
+          chatId={chatId}
+          setSelectedModel={setSelectedModel}
+          onImageUrlChange={handleImageUrlChange}
+          messages={messages}
+          generateType="both"
+          input={input}
+          handleInputChange={handleInputChange}
+          handleSubmit={onSubmit}
+          isLoading={isLoading}
+          loadingSubmit={loadingSubmit}
+          selectedModel={selectedModel}
+          error={error}
+          sendData={handleChildData}
+          stop={handleStop}
+          navCollapsedSize={10}
+          defaultLayout={[30, 160]}
+          formRef={formRef}
+          setMessages={setMessages}
+          setInput={setInput}
+        />
+      </main>
+    </Container>
+  </>
+);
+
 };
 
 export default Chatgpt;
