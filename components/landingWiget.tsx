@@ -41,7 +41,7 @@ export default function DynamicSquareBackground({
         }
       `}
       </style>
-      <div className="relative flex w-full flex-col gap-8 overflow-hidden rounded-xl md:px-12 mt-20 min-h-[16rem] shadow-sm items-center justify-center h-full bg-card/20 backdrop-blur-sm ">
+      <div className="relative flex w-full flex-col gap-8 overflow-hidden rounded-xl md:px-12 mt-20 min-h-[16rem] shadow-sm h-full  bg-card/20 backdrop-blur-sm">
         <DecorativeTilesBackground />
         <div className="flex items-center z-20 py-6">
           <div className="z-20 md:w-1/2 h-full items-center">

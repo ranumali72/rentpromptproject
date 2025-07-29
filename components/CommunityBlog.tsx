@@ -32,7 +32,6 @@ const CommunityBlog = () => {
   if (loading) {
     return <div className="text-center text-foreground">Loading...</div>;
   }
-  console.log("Filtered Blogs:", filteredBlogs);
 
   return (
     <div className="w-11/12 mx-auto pb-12 md:pb-24">
@@ -58,7 +57,7 @@ const CommunityBlog = () => {
             key={blog.id}
             id={blog.id}
             name={blog.title}
-            description={blog.content.substring(0, 155)}
+            description={blog.content.substring(0, 250) + "..."}
             isBlog={true}
             images={
               blog.images?.[0]?.image?.sizes?.thumbnail?.url ||
@@ -69,6 +68,7 @@ const CommunityBlog = () => {
             href={`/blog/${blog.slug}`}
             createdAt={blog.createdAt}
             tags={blog.tags?.split(",").map((tag) => tag.trim())}
+            category={blog.tags?.split(",")[0]}
           />
         ))}
         {

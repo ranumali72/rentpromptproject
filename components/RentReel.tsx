@@ -188,6 +188,7 @@ const RentReel: React.FC<RentReelProps> = ({
                     <GlobalCard
                         // key={`rapp-${i}`}
                         id={rentProduct.id}
+                        isProd={true}
                         name={rentProduct.name}
                         description={rentProduct.description}
                         totalCost={rentProduct.totalCost}
