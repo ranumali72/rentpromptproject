@@ -49,7 +49,7 @@ const workshopData = [
 ];
 
 const WorkshopSection = () => (
-  <section style={{ width: "100%", background: "transparent", color: "white", padding: "0 0 3rem 0" }}>
+  <section style={{ width: "100%", background: "transparent", color: "white", padding: "4rem 0 3rem 0" }}>
     <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 2rem" }}>
       {workshopData.map((cat, i) => (
         <div key={cat.category} style={{ marginBottom: i === 0 ? "3.5rem" : 0 }}>

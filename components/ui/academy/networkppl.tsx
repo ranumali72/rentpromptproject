@@ -38,7 +38,7 @@ const people = [
 ];
 
 const NetworkSection = () => (
-  <section className="w-full bg-transparent text-foreground pb-12">
+  <section className="w-full bg-transparent text-foreground pb-12 pt-16">
     <div className="max-w-[1400px] mx-auto px-8">
       <h2 className="heading-1 text-left mb-10">Curated AI-First Talent Network</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10 justify-center">

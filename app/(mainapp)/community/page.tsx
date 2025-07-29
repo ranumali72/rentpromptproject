@@ -109,35 +109,36 @@ const page = async () => {
     <Container>
       <Loader />
       {/* ---------------------- Hero Section --------------------*/}
-      <CommunityHeroSec />
+      <div className="my-16"><CommunityHeroSec /></div>
+      
 
       {/* ----------------------  Divider --------------------*/}
       <div className="bg-gradient-to-r from-transparent via-[hsl(var(--border))] dark:via-[hsl(var(--border))] to-transparent mb-8 h-[1px] w-full" />
 
 
       {/* ----------------------  Features --------------------*/}
-      <CommunityFeatures />
+      <div className="my-20"><CommunityFeatures /></div>
 
       {/* ----------------------  CommunityMembers --------------------*/}
       {/* <CommunityMembers sortedUsers={sortedUsers} /> */}
 
       {/* ---------------------- Connect with people --------------------*/}
-      <GlowingEffectDemo />
+       <div className="my-16"><GlowingEffectDemo /></div>
 
       {/* ----------------------- Bounties ------------------ */}
-      <BountySection />
+      <div className="my-16"><BountySection /></div>
 
       {/*-------------------------Blog Section-------------------------*/}
-      <CommunityBlog />
+      <div className="my-16"><CommunityBlog /></div>
 
       {/*-------------------------Academy Section-----------------------*/}
-      <CommunityAcademy />
+      <div className="my-16"><CommunityAcademy /></div>
 
       {/*-------------------------Events Section------------------------*/}
       {/* <CommunityEvents /> */}
 
       {/*-------------------------Discussion Section--------------------*/}
-      <CommunityDiscussion />
+      <div className="my-16"><CommunityDiscussion /></div>
 
       {/* --------------------------- Join Commmunity Section--------------------------- */}
       {/* <div className="flex flex-col w-11/12 mx-auto pb-36 py-12 justify-center items-center gap-5">
@@ -174,10 +175,11 @@ const page = async () => {
         </div>
       </div> */}
 
+      <div className="my-16">
       <div className="bg-[hsl(var(--card))] text-lg md:text-xl font-semibold tracking-tight rounded-xl p-6 md:p-12 text-center relative overflow-hidden space-y-3 mx-4 md:mx-8">
 
       {/* Discord Background Logo */}
-      <div className="absolute -bottom-4 right-0 opacity-10">
+      <div className="absolute -bottom-2 right-0 opacity-10">
       <Icons.discord
   size={40}
   className="mb-2 h-96 w-auto -rotate-45 text-[hsl(var(--muted-foreground))]"
@@ -219,6 +221,7 @@ const page = async () => {
 </HoverBorderGradient>
 
 
+        </div>
         </div>
       </div>
     </div>
