@@ -84,14 +84,14 @@ const RentReel: React.FC<RentReelProps> = ({
   };
 
   useEffect(() => {
-        setData(null);
-        setHasMore(true);
-        setNoMoreData(false);
-    }, []);
+    setData(null);
+    setHasMore(true);
+    setNoMoreData(false);
+  }, []);
 
-     useEffect(() => {
-        setPage(1);
-    }, [query, sort, model, category, tags]);
+  useEffect(() => {
+    setPage(1);
+  }, [query, sort, model, category, tags]);
 
   useEffect(() => {
     const queryParams = {
@@ -164,53 +164,55 @@ const RentReel: React.FC<RentReelProps> = ({
     page,
   ]);
 
-    const classes = className;
-    const rentProducts = data?.items || [];
+  const classes = className;
+  const rentProducts = data?.items || [];
 
-    if (!data?.items && !isLoading) {
-        return (
-            <div className="text-center text-white py-6">
-                No items available, try another filter.
-            </div>
-        );
-    }
-
+  if (!data?.items && !isLoading) {
     return (
-        <>
-            {rentProducts.map((rentProduct, i) => (
-                <React.Suspense
-                    key={`product-placeholder-${i}`}
-                    fallback={<div className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2" />}
-                >
-                    <RentListing
-                        key={`product-${i}`}
-                        rentproduct={rentProduct}
-                        index={i}
-                        className={className}
-                        user={user}
-                    />
-                </React.Suspense>
-            ))}
-            
-            {paginate && !noMoreData &&(
-               <div className="col-span-full"> 
-               <div className="flex justify-center items-center py-4">
-                 <Loader2 className="h-8 w-8 spin-animation font-normal" />
-               </div>
-             </div>
-            )}
-            {paginate && hasMore && !isLoading && !noMoreData && (
-                <div ref={lastItemRef} className="h-1" />
-            )}
-            {paginate && noMoreData &&(
-                <div className="col-span-full">
-                <div className="flex justify-center items-center py-4">
-                    <p>No more app to fetch.</p>
-                </div>
-                </div>
-            )}
-        </>
+      <div className="text-center text-white py-6">
+        No items available, try another filter.
+      </div>
     );
+  }
+
+  return (
+    <>
+      {rentProducts.map((rentProduct, i) => (
+        <React.Suspense
+          key={`product-placeholder-${i}`}
+          fallback={
+            <div className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2" />
+          }
+        >
+          <RentListing
+            key={`product-${i}`}
+            rentproduct={rentProduct}
+            index={i}
+            className={className}
+            user={user}
+          />
+        </React.Suspense>
+      ))}
+
+      {paginate && !noMoreData && (
+        <div className="col-span-full">
+          <div className="flex justify-center items-center py-4">
+            <Loader2 className="h-8 w-8 spin-animation font-normal" />
+          </div>
+        </div>
+      )}
+      {paginate && hasMore && !isLoading && !noMoreData && (
+        <div ref={lastItemRef} className="h-1" />
+      )}
+      {paginate && noMoreData && (
+        <div className="col-span-full">
+          <div className="flex justify-center items-center py-4">
+            <p>No more app to fetch.</p>
+          </div>
+        </div>
+      )}
+    </>
+  );
 };
 
 export default React.memo(RentReel);

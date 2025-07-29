@@ -9,6 +9,7 @@ import React from 'react';
 import { Button } from '../ui/button';
 
 const MagneticButton = dynamic(() => import('./MagnaticButton'), { ssr: false });
+// import MagneticButton from './MagnaticButton';
 
 const CTASection = React.memo(() => {
   return (
