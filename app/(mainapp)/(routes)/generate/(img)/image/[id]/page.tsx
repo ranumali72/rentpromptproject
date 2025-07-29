@@ -52,6 +52,7 @@ const ModelDetails = () => {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
   const [settingsValues, setSettingsValues] = useState({});
+  const [user,setUser] = useState<any>(null);
   const router = useRouter();
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
 
@@ -79,6 +80,11 @@ const ModelDetails = () => {
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (!user) {
+     toast.error("Please login to continue.");
+     return;
+    }
 
     try {
       setSpinLoading(true);
@@ -175,6 +181,8 @@ const ModelDetails = () => {
         }
 
         const data = await userRes.json();
+        setUser(data.data);
+
         setCoinBalance(data.data.coinBalance);
       } catch (fetchError) {
         console.error("❌ Error fetching coin balance:", fetchError);
