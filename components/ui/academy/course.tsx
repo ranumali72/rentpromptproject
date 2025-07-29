@@ -4,7 +4,7 @@ import React from "react";
 const CourseSection = () => (
   <section className="w-full bg-transparent text-foreground pb-12">
     <div className="max-w-[1400px] mx-auto px-8">
-      <div className="subheading-large mt-10 mb-2 tracking-wide uppercase">FIND YOUR NEXT BIG STEP</div>
+      <div className="subheading-large mt-16 mb-2 tracking-wide uppercase">FIND YOUR NEXT BIG STEP</div>
       <h1 className="heading-1 mb-0">Explore Courses</h1>
       <div className="mt-10 mb-2">
         <div className="heading-3">Fellowships</div>

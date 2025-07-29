@@ -1,9 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Media } from "@/server/payload-types";
 import { CardContainer } from "@/components/ui/3d-card";
-import axios from "axios";
 import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import Image from "next/image";
 import GlobalCard from "@/app/card";
@@ -70,6 +68,7 @@ const CommunityBlog = () => {
             tags={blog.tags?.split(",").map((tag) => tag.trim())}
             category={blog.tags?.split(",")[0]}
           />
+
         ))}
         {
           //           <CardContainer key={blog.id} className="h-full w-full">
