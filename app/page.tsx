@@ -139,7 +139,7 @@ const Home = async () => {
     <>
       <HeaderItems user={user} />
       <div className="relative isolate bg-dash md:pt-[calc(60px+40px)]">
-        <HeroSlider />
+        <HeroSlider user={user}/>
       </div>
       <Container>
         <Loader />

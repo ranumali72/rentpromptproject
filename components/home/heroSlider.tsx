@@ -6,6 +6,7 @@ import Hero from "./hero";
 import Slider from "./SlideWiget";
 
 interface HeroSliderProps {
+    user:any
     // Add your props here if needed
 }
 const HeroSlider: React.FC<HeroSliderProps> = () => {

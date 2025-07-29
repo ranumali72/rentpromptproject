@@ -5,9 +5,10 @@ import fetchUser from "./fetchUser";
 import Loader from "@/components/Loader";
 
 // Dynamic import for RentPlace
-const RentPlace = dynamic(() => import("@/components/ui/rentplace"), {
-  loading: () => <Loader />,
-});
+// const RentPlace = dynamic(() => import("@/components/ui/rentplace"), {
+//   loading: () => <Loader />,
+// });
+import RentPlace from "@/components/ui/rentplace";
 
 // Static metadata definition
 export const metadata: Metadata = {
@@ -125,7 +126,6 @@ export const metadata: Metadata = {
 export default async function ExplorePage() {
   
     const  user = await fetchUser();
-
 
   return (
     <Suspense fallback={<Loader />}>

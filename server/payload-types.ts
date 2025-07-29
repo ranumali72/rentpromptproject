@@ -919,6 +919,7 @@ export interface Myasset {
 export interface Notification {
   id: string;
   user?: (string | null) | User;
+  sender?: (string | null) | User;
   message: string;
   link?: string | null;
   read?: boolean | null;

@@ -1,4 +1,4 @@
-import AssistantBubble from "@/components/AssistantBubble"; 
+import AssistantBubble from "@/components/AssistantBubble";
 import "./globals.css";
 // import Header from "@/components/Header";
 import type { Metadata } from "next";
@@ -14,8 +14,15 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import FooterItems from "@/components/ui/header/footeritems";
 import { redirect } from "next/navigation";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
+import { NotificationProvider } from "./context/NotificationContext";
+<link
+  rel="preload"
+  href="/fonts/Inter.woff2"
+  as="font"
+  type="font/woff2"
+  crossOrigin="anonymous"
+/>;
 import TopLoadingBar from "../components/topLoadingBar";
-
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -84,8 +91,11 @@ export default async function RootLayout({
         style={{ margin: "0px", padding: "0px" }}
       >
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
-        <TopLoadingBar/>
-        <Providers>{children}</Providers>
+          <TopLoadingBar />
+
+          <NotificationProvider>
+            <Providers>{children}</Providers>
+          </NotificationProvider>
         </CoinBalanceProvider>
         <AssistantBubble />
         <Toaster position="top-center" richColors />
