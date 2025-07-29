@@ -53,6 +53,7 @@ const ModelDetails = () => {
   const [prompt, setPrompt] = React.useState("");
   const [settingsValues, setSettingsValues] = useState({});
   const [user,setUser] = useState<any>(null);
+  const [checkUser,setCheckUser] = useState<any>(null);
   const router = useRouter();
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
 
@@ -78,10 +79,32 @@ const ModelDetails = () => {
     fetchModel();
   }, [id, type]);
 
+
+useEffect(() => {
+  const fetchUser = async () => {
+    try {
+       const res = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`
+        );
+
+      if (!res.ok) throw new Error("Failed to fetch user data");
+
+      const data = await res.json();
+      setCheckUser(data.data);
+    } catch (err) {
+      console.error("Failed to fetch user:", err);
+      setUser(null); 
+    }
+  };
+
+  fetchUser(); 
+}, []);
+
+
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!user) {
+    if (!checkUser) {
      toast.error("Please login to continue.");
      return;
     }
