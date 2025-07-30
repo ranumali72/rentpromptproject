@@ -98,6 +98,7 @@ const ProductReel = (props: ProductReelProps) => {
                 <GlobalCard
                   key={`product-${i}`}
                   id={product.id}
+                  isProd={true}
                   name={product.name}
                   description={product.description}
                   price={product.price}

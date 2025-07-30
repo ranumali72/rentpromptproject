@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Models } from "@/payload/collections/Models/Models";
+import GlobalCard from "@/app/card";
 
 interface PlanCardProps {
   id: string;
@@ -126,31 +127,49 @@ function HeroBoxes() {
     fetchModels();
   }, []);
 
+  // console.log(model);
+
   return (
     <div className="px-4 py-6 md:py-10 mx-auto">
       {model.length > 0 && (
         <div className="mb-2 flex flex-col max-w-lg">
-          <h2 className="text-2xl md:text-4xl font-semibold text-white">Featured Models</h2>
-          <p className="text-gray-400 max-sm:text-sm">
+          <h2 className="text-2xl md:text-4xl font-semibold text-secondary-foreground">Featured Models</h2>
+          <p className="text-muted-foreground max-sm:text-sm">
             Explore top-tier AI models handpicked for exceptional performance
             and versatility across various creative and professional tasks.
           </p>
         </div>
       )}
       <div className="border-t-2 border-indigo-600">
-        <div className="flex overflow-x-auto no-scrollbar whitespace-nowrap flex-nowrap gap-4 lg:grid lg:grid-cols-4 py-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10 mt-8">
+        {/* <div className="flex overflow-x-auto no-scrollbar whitespace-nowrap flex-nowrap gap-4 lg:grid lg:grid-cols-4 py-2"> */}
           {model
             .filter((model) => model.isFeatured)
             .map((model, index) => (
-              <PlanCard
-                id={model.id}
-                key={index}
-                name={model.name}
-                organization={model.organization}
-                modelImage={model.modelImage[0]?.image?.url}
-                description={model.description}
-                type={model.type}
-              />
+
+              <GlobalCard
+                  key={model.id}
+                  id={model.id}
+                  isModel={true}
+                  isFeatured={model.isFeatured}
+                  name={model.name}
+                  description={model.description}
+                  images={model.modelImage}
+                  modelType={model.type}
+                  modelName={model.organization}
+                  href={model.type === "text" ? `/generate/${model.type}?id=${model.id}` : `/generate/${model.type}/${model.id}`}
+         
+
+              // <PlanCard
+              //   id={model.id}
+              //   key={index}
+              //   name={model.name}
+              //   organization={model.organization}
+              //   modelImage={model.modelImage[0]?.image?.url}
+              //   description={model.description}
+              //   type={model.type}
+              // />
+                   />
             ))}
         </div>
       </div>

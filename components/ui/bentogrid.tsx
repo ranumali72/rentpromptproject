@@ -88,8 +88,8 @@ export default function SolidBento() {
   return (
     <>
       <div className="mx-4 mb-2 flex flex-col max-w-lg">
-        <h2 className="text-2xl md:text-4xl font-semibold text-white">Generation</h2>
-        <p className="text-gray-400 max-sm:text-sm">Harness AI to generate text, images, videos, music, and more—bringing your ideas to life effortlessly.
+        <h2 className="text-2xl md:text-4xl font-semibold text-primary-foreground">Generation</h2>
+        <p className="text-muted-foreground max-sm:text-sm">Harness AI to generate text, images, videos, music, and more—bringing your ideas to life effortlessly.
         </p>
       </div>
 

@@ -88,7 +88,7 @@ const RappReel = (props: RappReelProps) => {
               return (
                 <div
                   key={`rapp-placeholder-${i}`}
-                  className="flex-none w-[280px] min-w-[280px] h-[320px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
+                  className="flex-none w-[300px] min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
                 />
               )
             }
@@ -112,10 +112,11 @@ const RappReel = (props: RappReelProps) => {
             ).filter(Boolean) as string[]
 
             return (
-              <div key={`rapp-${i}`} className="flex-none w-[280px] min-w-[280px] horizontal-scroll-item">
+              <div key={`rapp-${i}`} className="flex-none w-[300px] min-w-[300px] horizontal-scroll-item">
                 <GlobalCard
                   id={rapp.id}
                   name={rapp.name}
+                  isProd={true}
                   description={rapp.description}
                   totalCost={rapp.totalCost}
                   price={rapp.price}

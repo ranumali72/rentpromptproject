@@ -26,8 +26,10 @@ interface GlobalCardProps {
   user?: any;
   className?: string;
 
-  // if blog card or not
+  // to choose which card you want blog or model etc.
   isBlog?: boolean;
+  isModel?: boolean;
+  isProd?: boolean;
 
   // Product-specific fields
   price?: number;
@@ -70,6 +72,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   user,
   className,
   isBlog = false,
+  isModel = false,
+  isProd = false,
   price = 0,
   category,
   listingCategory,
@@ -221,10 +225,56 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
   return (
     <TooltipProvider>
+      {/* this element is added for best SEO ranking */}
+      <div className="sr-only">
+        <article>
+          <header>
+            {name && <h2>{name}</h2>}
+
+            {creator?.user_name && (
+              <section>
+                <h3>Creator</h3>
+                <p>{creator.user_name}</p>
+              </section>
+            )}
+
+            {createdAt && (
+              <section>
+                <h3>Date Added</h3>
+                <time dateTime={new Date(createdAt).toISOString()}>
+                  {new Date(createdAt).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "2-digit",
+                    year: "numeric",
+                  })}
+                </time>
+              </section>
+            )}
+          </header>
+
+          {description && (
+            <section>
+              <h3>Description</h3>
+              <p>
+                {description.charAt(0).toUpperCase() + description.slice(1)}
+              </p>
+            </section>
+          )}
+
+          {tags && tags.length > 0 && (
+            <section>
+              <h3>Tags</h3>
+              <p>{tags.join(", ")}</p>
+            </section>
+          )}
+        </article>
+      </div>
+
+      {/* card component */}
       <div
         ref={cardRef}
         className={cn(
-          "group relative overflow-hidden rounded-md bg-background transition-all duration-200 cursor-pointer will-change-transform",
+          "group relative overflow-hidden rounded-md bg-card transition-all duration-200 cursor-pointer will-change-transform",
           // Default border for non-featured cards
           !isFeatured &&
             "border-2 border-border/50 hover:border-border hover:shadow-md",
@@ -242,7 +292,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       >
         <Link href={href} className="block">
           {/* Image Container - 75% of card height */}
-          <div className="relative h-60 overflow-hidden rounded-t-md">
+          <div className="relative h-60 overflow-hidden">
             <Image
               src={currentImage || "/placeholder.svg"}
               alt={name}
@@ -263,7 +313,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             )}
 
             {/* Like Button - Bottom left corner */}
-            {!isBlog && (
+            {isProd && (
               <button
                 onClick={handleLike}
                 disabled={loading}
@@ -305,9 +355,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   className="max-w-xs px-5 pt-5 pb-2 text-muted-foreground bg-background border-2 border-border"
                   sideOffset={15}
                 >
-                  <div className="max-h-96 overflow-y-auto no-scrollbar" >
-                  {/* Tooltip content loader */}
-                  {/* {tooltipContentLoader ? (
+                  <div className="max-h-96 overflow-y-auto no-scrollbar">
+                    {/* Tooltip content loader */}
+                    {/* {tooltipContentLoader ? (
                     <div className="flex space-x-1">
                        
                       {[0, 1, 2].map((i) => (
@@ -321,72 +371,55 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       ))}
                     </div>
                   ) : ( */}
-                  {/* <TooltipArrow className="bg-red-500" /> */}
-                  <div className="space-y-1 mb-4">
-                    {name && (
-                      <h3 className="text-lg text-secondary-foreground font-bold leading-tight capitalize">
-                        {name}
-                      </h3>
-                    )}
-                    {creator?.user_name && (
-                      <p className="text-sm opacity-90">
-                        Creator: {creator.user_name}
+                    {/* <TooltipArrow className="bg-red-500" /> */}
+                    <div className="space-y-1 mb-4">
+                      {name && (
+                        <h3 className="text-lg text-secondary-foreground font-bold leading-tight capitalize">
+                          {name}
+                        </h3>
+                      )}
+                      {creator?.user_name && (
+                        <p className="text-sm opacity-90">
+                          Creator: {creator.user_name}
+                        </p>
+                      )}
+                    </div>
+
+                    {description && (
+                      <p className="text-sm text-muted-foreground mb-4">
+                        {description.charAt(0).toUpperCase() +
+                          description.slice(1)}
                       </p>
                     )}
-                  </div>
 
-                  {description && (
-                    <p className="text-sm text-muted-foreground mb-4">
-                      {description.charAt(0).toUpperCase() +
-                        description.slice(1)}
-                    </p>
-                  )}
-
-                  {/* Info Sections */}
-                  <div className="space-y-2 mb-4 text-sm">
-                    {createdAt && (
-                      <div>
-                        <span className="text-secondary-foreground">
-                          Date Added:{" "}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {new Date(createdAt).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "2-digit",
-                            year: "numeric",
-                          })}
-                        </span>
-                      </div>
-                    )}
-
-                    {/* {tags && tags.length > 0 && (
+                    {/* Info Sections */}
+                    <div className="space-y-2 mb-4 text-sm">
+                      {createdAt && (
                         <div>
-                          <p className="text-sm font-medium mb-1 text-secondary-foreground">
-                            Tags
-                          </p>
-                          <div className="flex flex-wrap gap-1">
-                            {tags.map((tag, index) => (
-                              <span
-                                key={index}
-                                className="text-xs bg-secondary text-muted-foreground px-2 py-0.5 rounded-full"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
+                          <span className="text-secondary-foreground">
+                            Date Added:{" "}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {new Date(createdAt).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "2-digit",
+                              year: "numeric",
+                            })}
+                          </span>
                         </div>
-                      )} */}
-                    {tags && tags.length > 0 && (
-                      <div>
-                        <span className="text-secondary-foreground">
-                          Tags:{" "}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {tags.join(", ")}
-                        </span>
-                      </div>
-                    )}
-                  </div>
+                      )}
+
+                      {tags && tags.length > 0 && (
+                        <div>
+                          <span className="text-secondary-foreground">
+                            Tags:{" "}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {tags.join(", ")}
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </div>
                   {/* )} */}
                 </TooltipContent>
@@ -407,25 +440,39 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           <div className="p-4 space-y-3">
             {/* Model/Category Label */}
             <div className="flex items-start justify-between">
-              <span className="inline-flex items-center text-sm font-medium px-2 py-1 rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 capitalize">
-                {modelName ||
-                  modelType ||
+
+
+              {modelName && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="border-none capitalize"
+                >
+                  {modelName}
+                </Button>
+              )}
+              <Button
+                variant="secondary"
+                size="sm"
+                className="border-none capitalize"
+              >
+                { modelType ||
                   categoryLabel ||
-                  (tags ? tags[0] : "") ||
                   "General"}
-              </span>
+              </Button>
             </div>
+
             {/* Product Name */}
             <h3
-              className={`font-bold text-base text-secondary-foreground ${isBlog ? "line-clamp-2" : "line-clamp-1"} leading-tight`}
+              className={`font-bold text-base text-secondary-foreground ${isBlog ? "line-clamp-2" : "line-clamp-1"} leading-tight pt-2 capitalize`}
             >
               {name}
             </h3>
 
             {/* Price Badge */}
-            {!isBlog && (
-              <div className="flex items-center justify-between">
-                <div className="flex items-center">
+           
+              <div className={`flex items-center ${isProd ? "justify-between" : "justify-end"}`}>
+                {isProd && (<div className="flex items-center">
                   {finalPrice === 0 ? (
                     <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-bold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
                       FREE
@@ -446,17 +493,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     </span>
                   )}
                 </div>
+                )}
+                {(isProd || isModel) && 
                 <button>
-                  <span
-                    className={cn(
-                      "text-sm font-medium text-muted-foreground border-[1px] border-border/80 bg-background hover:bg-accent transition-colors duration-100 px-4 py-2 rounded-md"
-                    )}
-                  >
-                    Try now
-                  </span>
+                  <Button variant="secondaryContrast" size="sm" className="text-muted-foreground px-4 font-medium"> Try now</Button>
                 </button>
+                }
               </div>
-            )}
           </div>
         </Link>
       </div>

@@ -94,7 +94,7 @@ const ProductReel = (props: ProductReelProps) => {
               return (
                 <div
                   key={`product-placeholder-${i}`}
-                  className="flex-none w-[280px] min-w-[280px] h-[320px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
+                  className="flex-none w-[300px] min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
                 />
               )
             }
@@ -118,9 +118,10 @@ const ProductReel = (props: ProductReelProps) => {
             ).filter(Boolean) as string[] || []
 
             return (
-              <div key={`product-${i}`} className="flex-none w-[280px] min-w-[280px] horizontal-scroll-item">
+              <div key={`product-${i}`} className="flex-none w-[300px] min-w-[300px] horizontal-scroll-item">
                 <GlobalCard
                   id={product.id}
+                  isProd={true}
                   name={product.name}
                   description={product.description}
                   price={product.price}
