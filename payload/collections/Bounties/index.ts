@@ -24,7 +24,7 @@ import { isOwnerOrAdminFieldAccess } from "./hooks/accessHook";
 
 import { createChatRoomOnAccept } from "./hooks/createChatRoomOnAccept";
 
-import CustomUseCaseSelect from "../../components/CustomUseCaseSelect";
+//import CustomUseCaseSelect from "../../components/CustomUseCaseSelect";
 
 const paginatedUrls = Array.from({ length: 10 }, (_, i) =>
   `/api2/bounties?page=${i + 1}&limit=10`
@@ -300,9 +300,9 @@ export const Bounties: CollectionConfig = {
       required: false,
 
       admin: {
-        components: {
-          Field: CustomUseCaseSelect, // 👈 Use our custom field
-        },
+        // components: {
+        //   Field: CustomUseCaseSelect, // 👈 Use our custom field
+        // },
       },
     },
 

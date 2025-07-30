@@ -18,10 +18,7 @@ import { PaymentDetails } from "./payload/collections/PaymentDetails";
 import { verifyRazorPay } from "./payload/endpoints/verify-razorpay";
 import Courses from "./payload/collections/Courses";
 import { handler } from "./payload/endpoints/runModel";
-import Dashboard from "./payload/components/views/Dashboard";
-import { Logo } from "./payload/components/graphics/Logo";
 import { phonepeStatus } from "./payload/endpoints/phonepe-status";
-import { Icon } from "./payload/components/graphics/Icon";
 import { s3Adapter } from "@payloadcms/plugin-cloud-storage/s3";
 import { cloudStorage } from "@payloadcms/plugin-cloud-storage";
 import { ContactInfo } from "./payload/collections/ContactInfo";
@@ -29,7 +26,6 @@ import ForceProvider from "./payload/provider/ForceProvider";
 import ForceThemeProvider from "./payload/ForceThemeProvider"
 import { RappsPurchase } from "./payload/collections/RappsPurchase";
 import { Wallet } from "./payload/collections/Wallet";
-import { Nav } from "./payload/components/Nav";
 import { Payout } from "./payload/collections/Payout";
 import { runModelHandler } from "./payload/endpoints/runModelHandler";
 import purchaseGenerateText from "./payload/endpoints/purchaseGenerateText";
@@ -138,7 +134,7 @@ export default buildConfig({
   },
   admin: {
     user: "users",
-    css: path.resolve(__dirname, "./payload/style.css"),
+    
     bundler: webpackBundler(),
     meta: {
       titleSuffix: "- RentPrompts",
@@ -146,16 +142,11 @@ export default buildConfig({
       ogImage: "/favicon.ico",
     },
     components: {
-      providers:[ForceThemeProvider],
-      //Nav:Nav, 
-      views: {
-        Dashboard: Dashboard,
-      },
-      graphics: {
-        Logo,
-        Icon,
-      },
+    views: {
+      Dashboard: undefined,
     },
+  },
+    
     webpack: (config) => {
       return {
         ...config,
@@ -232,6 +223,7 @@ export default buildConfig({
       };
     },
   },
+  
  
   rateLimit: {
     max: 2000,

@@ -6,7 +6,6 @@ import { customerProxy } from "./endpoints/customer";
 import { publicProfile } from "./endpoints/publicProfile";
 import { followDetails } from "../../endpoints/follow-details";
 import { likesDetails } from "../../endpoints/likes-details";
-// import Dashboard from "@/payload/components/views/Dashboard";
 import { PrimaryActionEmailHtml } from "../../../components/emails/PrimaryActionEmail";
 import { rappCount } from "./endpoints/rappCount";
 import { productCount } from "./endpoints/productCount";
