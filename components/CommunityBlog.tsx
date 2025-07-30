@@ -54,6 +54,7 @@ const CommunityBlog = () => {
           <GlobalCard
             key={blog.id}
             id={blog.id}
+            showCostInfo={false}
             name={blog.title}
             description={blog.content.substring(0, 250) + "..."}
             isBlog={true}
