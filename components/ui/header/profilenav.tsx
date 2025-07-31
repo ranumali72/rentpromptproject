@@ -57,7 +57,7 @@ const AccountDropdown4 = ({ user }) => {
     try {
       setLoading(true);
       const currentPath = window.location.pathname + window.location.search;
-      await signOut();
+      signOut();
       localStorage.removeItem("token");
       router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
       setLoading(false);

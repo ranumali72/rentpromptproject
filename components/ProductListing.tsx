@@ -56,17 +56,24 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   };
 
   useEffect(() => {
-    // if (product?.likes_id && user?.id) {
-    //   setIsLike(product.likes_id.some((like: any) => product.likes_user_id === user.id));
-    // }
-
-    if (product?.likes_id && user?.id) {
-      setIsLike(
-        product?.likes_user_id?.includes(user.id) // Check if user.id is in likes_user_id array
-      );
+    if (user?.id) {
+      if (Array.isArray(product?.likes_user_id)) {
+        // Case 1: likes_user_id is an array
+        setIsLike(product.likes_user_id.includes(user.id));
+      } else if (Array.isArray(product?.likes)) {
+        // Case 2: likes is an array of user IDs
+        setIsLike(product.likes.includes(user.id));
+      } else {
+        setIsLike(false); // default
+      }
     }
-    if (product?.likes_id) {
+
+    if (typeof product?.likes_length === "number") {
       setLikes(product.likes_length);
+    } else if (Array.isArray(product?.likes)) {
+      setLikes(product.likes.length);
+    } else {
+      setLikes(0); // default
     }
   }, [product, user]);
 
@@ -102,7 +109,6 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   };
 
   const handleLikeClick = async (productId: string) => {
-    console.log("productId", productId);
     if (!user?.id) {
       toast.error("Please login to like this product");
       return;
@@ -171,11 +177,11 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   };
 
   const userName =
-  product?.user?.user_name ??
-  product?.user_name ??
-  (product?.user?.user_email || product?.user_email
-    ? (product?.user?.user_email || product?.user_email).split("@")[0]
-    : "Anonymous");
+    product?.user?.user_name ??
+    product?.user_name ??
+    (product?.user?.user_email || product?.user_email
+      ? (product?.user?.user_email || product?.user_email).split("@")[0]
+      : "Anonymous");
 
   return (
     <>
@@ -256,7 +262,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                       src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="Coin"
                       width={20}
-                        height={20}
+                      height={20}
                     />
                   )}
                 </p>
@@ -371,8 +377,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                     href={`/users/${product?.user?.user_name ?? product?.user_name}`}
                     className="first-letter:uppercase"
                   >
-                    @{" "}{capitalizeFirstLetter(userName)}
-                 
+                    @ {capitalizeFirstLetter(userName)}
                   </Link>
                 </DrawerTitle>
                 <div className="flex justify-between items-center mb-2 lg:mb-3">
@@ -388,7 +393,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                       <Image
                         src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
-                         width={23}
+                        width={23}
                         height={23}
                       />
                     )}
@@ -399,7 +404,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                       <Image
                         src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
-                         width={20}
+                        width={20}
                         height={20}
                       />{" "}
                       = <span className="text-xl font-semibold">1</span>
@@ -410,19 +415,17 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
                 <div className="pb-16 lg:pb-20 flex justify-between">
                   <div>
-                    {product.affiliated_with ? (
+                    {product.affiliated_with && (
                       <div>
                         Affiliated With :{" "}
-                        <a
-                          href={product.affiliated_with}
+                        <span
+                          // href={product.affiliated_with}
                           className="text-green-500 underline "
-                          target="_blank"
+                          // target="_blank"
                         >
                           {product.affiliated_with.substring(0, 30) + "..."}
-                        </a>
+                        </span>
                       </div>
-                    ) : (
-                      ""
                     )}
                   </div>
 

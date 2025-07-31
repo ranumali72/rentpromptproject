@@ -171,21 +171,38 @@ import { Cross1Icon } from "@radix-ui/react-icons";
 interface ImageGalleryProps {
   images: string[];
   baseSlug?: string;
+  imageData?: Array<{ image: any }>;
 }
 
-const ImageGallery: React.FC<ImageGalleryProps> = ({ images, baseSlug }) => {
+const ImageGallery: React.FC<ImageGalleryProps> = ({ images, baseSlug, imageData }) => {
+  // console.log("ImageGallery component rendered with images:", images);
   const [currentImageIndex, setCurrentImageIndex] = useState<number>(0);
   const [isFullImageOpen, setIsFullImageOpen] = useState<boolean>(false);
+  const placeholderImage = "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
 
  const isImageUrl = (url?: string) => {
-  if (!url) return false; // Handle undefined/null cases
-  return /\.(jpeg|jpg|gif|png|webp)$/i.test(url);
-};
+    if (!url) return false;
+    return /\.(jpeg|jpg|gif|png|webp|avif)$/i.test(url.split('?')[0]);
+  };
 
-  const currentImage = isImageUrl(images[currentImageIndex])
-    ? images[currentImageIndex]
-    : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+    const getImageUrl = (url: string, index: number) => {
+    if (!isImageUrl(url)) return placeholderImage;
+    
+    // If we have the full image data, use the updatedAt timestamp
+    if (imageData?.[index]?.image?.updatedAt) {
+      const timestamp = new Date(imageData[index].image.updatedAt).getTime();
+      return `${url}${url.includes('?') ? '&' : '?'}ts=${timestamp}`;
+    }
+    
+    // Fallback to current timestamp if no metadata available
+    return `${url}${url.includes('?') ? '&' : '?'}ts=${new Date().getTime()}`;
+  };
 
+ const currentImage = images[currentImageIndex] 
+    ? getImageUrl(images[currentImageIndex], currentImageIndex)
+    : placeholderImage;
+
+// console.log("Current image URL:", currentImage);
   const handleImageClick = (index: number, e: React.MouseEvent) => {
     e.preventDefault();
     setCurrentImageIndex(index);
@@ -262,11 +279,12 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images, baseSlug }) => {
               <Image
                 width={120}
                 height={120}
-                src={
-                  isImageUrl(url)
-                    ? url
-                    : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
-                }
+                // src={
+                //   isImageUrl(url)
+                //     ? url
+                //     : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
+                // }
+                 src={getImageUrl(url, i)}
                 alt={`Thumbnail ${i + 1}`}
                 className={`object-cover min-w-36 h-28 cursor-pointer ${
                   i === currentImageIndex ? "border-2 border-indigo-500" : ""

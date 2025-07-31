@@ -9,7 +9,16 @@ import { Rapp, User } from "@/server/payload-types";
 import { Loader2 } from "lucide-react";
 
 //const RentListing = dynamic(() => import("./ui/rentListing"), { ssr: false });
-import RentListing from "./ui/rentListing";
+// import RentListing from "./ui/rentListing";
+const RentListing = dynamic(
+  () => import('./ui/rentListing'),  // Removed the erroneous comma and quote
+  {
+    suspense: true,
+    loading: () => (
+      <div className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2" />
+    )
+  }
+);
 
 interface RentReelProps {
   href?: string;
@@ -188,13 +197,13 @@ const RentReel: React.FC<RentReelProps> = ({
     <>
       {rentProducts.map((rentProduct, i) => (
         <React.Suspense
-          key={`product-placeholder-${i}`}
+          key={`product-placeholder-${rentProduct?.id}`}
           fallback={
             <div className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2" />
           }
         >
           <RentListing
-            key={`product-${i}`}
+            // key={`product-${i}`}
             rentproduct={rentProduct}
             index={i}
             className={className}
