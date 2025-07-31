@@ -1,3 +1,5 @@
+
+
 import fs from "fs";
 import OpenAI, { toFile } from "openai";
 import { ChatOpenAI } from "@langchain/openai";
@@ -44,8 +46,7 @@ const runOpenAi = async (args: OpenaiInputProps) => {
   try {
     const openai = new OpenAI({ apiKey });
     if (model === "gpt-image-1") {
-      const isDataUrl =
-        typeof image === "string" && image.startsWith("data:image");
+      const isDataUrl = typeof image === "string" && image.startsWith("data:image");
       let localImagePath: string | null = null;
 
       if (isDataUrl) {
@@ -75,10 +76,7 @@ const runOpenAi = async (args: OpenaiInputProps) => {
         const image_base64 = result.data[0].b64_json;
         const imageUrl = `data:image/png;base64,${image_base64}`;
         if (saveImageToFile && image_base64) {
-          fs.writeFileSync(
-            "edited-image.png",
-            Buffer.from(image_base64, "base64")
-          );
+          fs.writeFileSync("edited-image.png", Buffer.from(image_base64, "base64"));
         }
 
         return {
@@ -96,10 +94,7 @@ const runOpenAi = async (args: OpenaiInputProps) => {
         const image_base64 = result.data[0].b64_json;
         const imageUrl = `data:image/png;base64,${image_base64}`;
         if (saveImageToFile && image_base64) {
-          fs.writeFileSync(
-            "generated-image.png",
-            Buffer.from(image_base64, "base64")
-          );
+          fs.writeFileSync("generated-image.png", Buffer.from(image_base64, "base64"));
         }
 
         return {
@@ -109,18 +104,17 @@ const runOpenAi = async (args: OpenaiInputProps) => {
       }
 
       return {
-        error:
-          "Invalid image input. Must be a base64 string or a valid local path.",
+        error: "Invalid image input. Must be a base64 string or a valid local path.",
       };
     }
-
+    
     // ✅ TEXT/VISION MODEL (image as URL or Base64)
     let config: any;
-    if (model === "o3-mini" || model === "o4-mini-2025-04-16") {
+    if (model === "o3-mini"  || model === "o4-mini-2025-04-16") {
       config = {
         model,
         //max_completion_tokens: maxtokens || 500,
-        max_completion_tokens: max_completion_tokens,
+        max_completion_tokens: max_completion_tokens ,
         apiKey,
         frequencyPenalty: frequencyPenalty || 0,
         maxConcurrency: maxConcurrency || 1,
@@ -158,19 +152,11 @@ const runOpenAi = async (args: OpenaiInputProps) => {
       };
     }
 
-    // const message = new HumanMessage({
-
-    //   content: imageContent ? [textContent, imageContent] : [textContent],
-    // });
-    const humanMessage = new HumanMessage({
-      content: imageContent ? [textContent, imageContent] : [textContent],
-    });
-
-    // convert HumanMessage to raw message format
     const message = {
       role: "user",
-      content: humanMessage.content,
+      content: imageContent ? [textContent, imageContent] : [textContent],
     };
+
     const res = await chat.invoke([message]);
 
     return {
@@ -184,3 +170,4 @@ const runOpenAi = async (args: OpenaiInputProps) => {
 };
 
 export default runOpenAi;
+
