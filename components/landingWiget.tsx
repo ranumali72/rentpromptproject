@@ -56,45 +56,47 @@ export default function DynamicSquareBackground({
               {description}
             </p>
             <div className="flex gap-4 mt-4">
-                {buttonText && (
-                  <Link
-                    className="z-20 inline-flex items-center justify-center"
-                    href={buttonHref}
-                  >
-                    <Button variant="white">
-                      {buttonText}
-                    </Button>
-                  </Link>
-                )}
-                {buttonText1 && (
-                  <Link
-                    className="z-20 inline-flex items-center justify-center"
-                    href={buttonHref1}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Button variant="gradient">
-                      {buttonText1}
-                    </Button>
-                  </Link>
-                )}
+              {buttonText && (
+                <Link
+                  prefetch={true}
+                  className="z-20 inline-flex items-center justify-center"
+                  href={buttonHref}
+                >
+                  <Button variant="white">{buttonText}</Button>
+                </Link>
+              )}
+              {buttonText1 && (
+                <Link
+                  prefetch={true}
+                  className="z-20 inline-flex items-center justify-center"
+                  href={buttonHref1}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button variant="gradient">{buttonText1}</Button>
+                </Link>
+              )}
             </div>
           </div>
-          
         </div>
         <div className="absolute w-full h-full items-center z-0">
-            {/* First Image */}
-            {image && (
-                <img src={image} alt="widget image" className="object-cover w-full h-full object-center" loading="lazy" />
-            )}
+          {/* First Image */}
+          {image && (
+            <img
+              src={image}
+              alt="widget image"
+              className="object-cover w-full h-full object-center"
+              loading="lazy"
+            />
+          )}
 
-            {/* Second Image */}
-            {/* {image1 && (
+          {/* Second Image */}
+          {/* {image1 && (
               <div className="absolute top-16 right-10 lg:right-32 h-52 w-40 hidden md:block">
                 <img src={image1} alt="" className="object-fill" />
               </div>
             )} */}
-          </div>
+        </div>
       </div>
     </>
   );

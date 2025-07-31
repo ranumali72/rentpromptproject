@@ -172,9 +172,15 @@ const BountyItem = React.memo<{
           <Badge className={`${statusBadgeClass} text-gray-200 px-3 py-1 rounded-md cursor-default`}>
             {data.status ? data.status.charAt(0).toUpperCase() + data.status.slice(1) : "Unknown Status"}
           </Badge>
-          <Badge className="bg-purple-500 hover:bg-purple-600 text-white px-3 py-1 rounded-md cursor-default">
-            {data.bountyType ? data.bountyType.charAt(0).toUpperCase() + data.bountyType.slice(1) : "Unknown BountyType"}
-          </Badge>
+
+          {data.bountyType && (
+            <Badge className="bg-purple-500 hover:bg-purple-600 text-white px-3 py-1 rounded-md cursor-default">
+              {data.bountyType
+                ? data.bountyType.charAt(0).toUpperCase() +
+                  data.bountyType.slice(1)
+                : "Unknown BountyType"}
+            </Badge>
+          )}
         </div>
       </div>
     </article>

@@ -181,7 +181,7 @@ const ModelDetails = () => {
     } catch (error) {
       toast.dismiss();
       if (error.response) {
-        toast.error(error.response.data.message);
+         toast.error("Failed to communicate with  model. Please contact support.");
       } else {
         toast.error("An error occurred. Please try again.");
       }

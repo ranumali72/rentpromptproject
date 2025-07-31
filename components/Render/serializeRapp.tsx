@@ -194,7 +194,7 @@ const SerializeRapp = (
       console.log("Error caught in catch block:", error); // Check if it enters here
 
       if (error.response) {
-        toast.error(error.response.data.message);
+         toast.error("Failed to communicate with  app. Please contact support.");
       } else {
         console.error("Error during request:", error);
         toast.error("An error occurred. Please try again.");

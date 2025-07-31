@@ -43,6 +43,7 @@ const page = async ({ params }: PageProps) => {
       },
     },
   });
+  console.log("portfolioUsers===>", portfolioUsers);
   const [portfolioUser] = portfolioUsers;
   
 

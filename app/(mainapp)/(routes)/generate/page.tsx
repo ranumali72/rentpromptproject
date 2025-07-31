@@ -4,9 +4,12 @@ import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
 import DynamicSquareBackground from "@/components/landingWiget";
 
+import SolidBento from "@/components/ui/bentogrid";
+import HeroBoxes from "@/components/ui/userprofile/heroBox";
+
 // Dynamically import heavy components with SSR disabled for better performance
-const SolidBento = dynamic(() => import("@/components/ui/bentogrid"), { ssr: false });
-const HeroBoxes = dynamic(() => import("@/components/ui/userprofile/heroBox"), { ssr: false });
+// const SolidBento = dynamic(() => import("@/components/ui/bentogrid"), { ssr: false });
+// const HeroBoxes = dynamic(() => import("@/components/ui/userprofile/heroBox"), { ssr: false });
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"

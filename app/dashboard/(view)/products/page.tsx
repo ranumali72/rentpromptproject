@@ -1,7 +1,9 @@
 
-const ProductsList = dynamic(() => import("@/components/ui/dashboard/productslist"), {
-  ssr: false // If component doesn't need SSR
-});
+// const ProductsList = dynamic(() => import("@/components/ui/dashboard/productslist"), {
+//   ssr: false // If component doesn't need SSR
+// });
+
+import Productslist from "@/components/ui/dashboard/productslist";
 import TopHeader from "@/components/ui/topheader";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { getPayloadClient } from "@/server/get-payload";
@@ -52,7 +54,7 @@ async function AllProducts() {
         buttonLink="/dashboard/create/product"
       />
       <div className="">
-        <ProductsList
+        <Productslist
           initialProducts={initialProducts}
           totalDocs={totalDocs}
           userId={userId}

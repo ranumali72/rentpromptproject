@@ -7,6 +7,7 @@ export const ChatRooms: CollectionConfig = {
   slug: 'chatrooms',
   admin: {
     group: "Admin",
+    hidden: true,
   },
   endpoints: [
     getChats,

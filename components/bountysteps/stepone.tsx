@@ -201,7 +201,7 @@ const StepOne = ({
 
       <div>
         <label htmlFor="description" className=" text-sm font-medium ">
-         Bounty UseCases (For budget references)
+          Bounty UseCases (For budget references)
         </label>
         <>
           {isLoading ? (
@@ -220,49 +220,44 @@ const StepOne = ({
                   (formData.status === "approved" ||
                     formData.status === "expired");
                 return (
-                  <TooltipWrapper
-                    key={useCase.id}
-                    isDisabled={isDisabled}
-                    status={formData.status}
-                  >
-                    <div
-                      className={`rounded-lg p-4 shadow-md transition-colors duration-200 flex flex-col 
+                  <div
+                    // className={`rounded-lg p-4 shadow-md transition-colors duration-200 flex flex-col
+                    //     ${isSelected ? "bg-indigo-600 border-indigo-400" : "bg-dash hover:bg-dash/30"}
+                    //     ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
+                    //   `}
+                    className={`rounded-lg p-4 shadow-md transition-colors duration-200 flex flex-col  cursor-pointer
                         ${isSelected ? "bg-indigo-600 border-indigo-400" : "bg-dash hover:bg-dash/30"}
-                        ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
-                      `}
-                      onClick={() => {
-                        if (!isDisabled) {
-                          handleUseCaseSelect(useCase);
-                        }
-                      }}
-                    >
-                      {/* Container for title and price/coin*/}
-                      <div className="flex items-center justify-between w-full">
-                        <h4 className="text-white font-semibold flex-grow">
-                          {useCase.label}
-                        </h4>
-                        <div className="flex items-center gap-1 flex-shrink-0 ml-2">
-                          <p className="text-sm text-white">
-                            <span className="font-medium">{useCase.price}</span>
-                          </p>
-                          <div className="flex -rotate-45">
-                            <div className="motion-preset-stretch motion-duration-2000">
-                              <Image
-                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                width={20}
-                                height={20}
-                                alt="Coin"
-                              />
-                            </div>
+                                           `}
+                    onClick={() => {
+                      handleUseCaseSelect(useCase);
+                    }}
+                  >
+                    {/* Container for title and price/coin*/}
+                    <div className="flex items-center justify-between w-full">
+                      <h4 className="text-white font-semibold flex-grow">
+                        {useCase.label}
+                      </h4>
+                      <div className="flex items-center gap-1 flex-shrink-0 ml-2">
+                        <p className="text-sm text-white">
+                          <span className="font-medium">{useCase.price}</span>
+                        </p>
+                        <div className="flex -rotate-45">
+                          <div className="motion-preset-stretch motion-duration-2000">
+                            <Image
+                              src="/img/coin-png.png"
+                              width={20}
+                              height={20}
+                              alt="Coin"
+                            />
                           </div>
                         </div>
                       </div>
-                      {/* Description below title and price */}
-                      <p className="text-sm text-gray-200 break-words whitespace-normal overflow-hidden mt-1">
-                        {useCase.description}
-                      </p>
                     </div>
-                  </TooltipWrapper>
+                    {/* Description below title and price */}
+                    <p className="text-sm text-gray-200 break-words whitespace-normal overflow-hidden mt-1">
+                      {useCase.description}
+                    </p>
+                  </div>
                 );
               })}
             </div>

@@ -38,12 +38,15 @@ const GetPrompt = dynamic(() => import("@/components/ui/GetPrompt"), {
   ),
 });
 
-const AnimatedModalDemo = dynamic(() => import("@/components/AnimatedModalDemo"), {
-  ssr: false,
-  loading: () => (
-    <div className="animate-pulse bg-gray-600 h-10 w-32 rounded"></div>
-  ),
-});
+const AnimatedModalDemo = dynamic(
+  () => import("@/components/AnimatedModalDemo"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="animate-pulse bg-gray-600 h-10 w-32 rounded"></div>
+    ),
+  }
+);
 
 // Remove unused Loader component that was causing render blocking
 // const Loader = dynamic(() => import("@/components/Loader"), {
@@ -64,19 +67,23 @@ const BREADCRUMBS = [
 // Optimized fetch function with better error handling and caching
 const cache = new Map<string, any>();
 async function fetchRappData(slug: string) {
+  // console.log("Fetching fetchRappData for slug:", slug);
   // Check cache first
   if (cache.has(slug)) {
     return cache.get(slug);
   }
 
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      next: { revalidate: 300 }, // 5 minutes cache
-    });
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        next: { revalidate: 300 }, // 5 minutes cache
+      }
+    );
 
     if (!res.ok) {
       cache.set(slug, null); // Cache null for failed requests
@@ -84,6 +91,8 @@ async function fetchRappData(slug: string) {
     }
 
     const rapp = await res.json();
+    // console.log("Fetched rapp images data:", rapp.images);
+    // console.log("Fetched rapp data:", rapp);
     cache.set(slug, rapp || null); // Cache the parsed result
     return rapp || null;
   } catch (error) {
@@ -96,6 +105,7 @@ async function fetchRappData(slug: string) {
 export async function generateMetadata({
   params: { slug },
 }: PageProps): Promise<Metadata> {
+  // console.log("Slug used in generateMetadata:", slug);
   const rapp = await fetchRappData(slug);
 
   if (!rapp) {
@@ -107,7 +117,9 @@ export async function generateMetadata({
 
   const img = rapp.images?.[0]?.image?.url;
   const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/ai-apps/${rapp.slug}`;
-  const rappsimg = img || "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
+  const rappsimg =
+    img ||
+    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
 
   const metadata: Metadata = {
     title: rapp.name || "AI App",
@@ -146,22 +158,26 @@ export async function generateMetadata({
 }
 
 const Page = async ({ params: { slug } }: PageProps) => {
+  // console.log("Page component received params:", slug);
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
-  
+
   const rapp = await fetchRappData(slug);
 
   if (!rapp) return notFound();
 
   // Optimize image processing
-  const validUrls = rapp.images
-    ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
-    .filter(Boolean) as string[] || [];
+  const validUrls =
+    (rapp.images
+      ?.map(({ image }: any) =>
+        typeof image === "string" ? image : image?.url
+      )
+      .filter(Boolean) as string[]) || [];
 
   const likes = Array.isArray(rapp.likes) ? rapp.likes.length : 0;
-  const isInitiallyLiked = Array.isArray(rapp.likes) && rapp.likes.some(
-    (like: any) => like.user?.id === user?.id
-  );
+  const isInitiallyLiked =
+    Array.isArray(rapp.likes) &&
+    rapp.likes.some((like: any) => like.user?.id === user?.id);
   const Profile = (rapp.creatorProfile as any)?.url;
 
   // Precompute values to avoid runtime calculations
@@ -176,17 +192,23 @@ const Page = async ({ params: { slug } }: PageProps) => {
       <div className="flex flex-col md:flex-row justify-around md:gap-5 lg:gap-10 text-white py-6 px-4 md:mx-8 md:mt-16">
         <div className="w-full md:w-1/2 bg-indigo-800 h-fit md:border-2 border-indigo-600 text-white md:px-6 md:py-4 pt-4 md:mx-0 rounded-lg shadow-lg">
           <div className="flex flex-col mb-4 w-full">
-            <Suspense fallback={
-              <div className="animate-pulse bg-gray-700 h-60 lg:h-96 rounded mb-3"></div>
-            }>
-              <ImageGallery images={validUrls} />
+            <Suspense
+              fallback={
+                <div className="animate-pulse bg-gray-700 h-60 lg:h-96 rounded mb-3"></div>
+              }
+            >
+              <ImageGallery images={validUrls} baseSlug={rapp?.slug} imageData={rapp?.images} />
             </Suspense>
-            
+
             <div>
               {isApproved && (
                 <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2">
                   <h1 className="text-3xl font-bold capitalize">{rapp.name}</h1>
-                  <Suspense fallback={<div className="animate-pulse bg-gray-600 h-8 w-16 rounded"></div>}>
+                  <Suspense
+                    fallback={
+                      <div className="animate-pulse bg-gray-600 h-8 w-16 rounded"></div>
+                    }
+                  >
                     <LikeButton
                       productId={rapp.id}
                       userId={user?.id ?? null}
@@ -200,17 +222,21 @@ const Page = async ({ params: { slug } }: PageProps) => {
               <div className="text-zinc-400 mb-4 flex items-start">
                 <DescriptionToggle description={rapp.description} />
               </div>
-              
+
               {isApproved && (
                 <div className="flex gap-3">
                   <div>
-                    <Suspense fallback={<div className="animate-pulse bg-gray-600 h-6 w-24 rounded"></div>}>
+                    <Suspense
+                      fallback={
+                        <div className="animate-pulse bg-gray-600 h-6 w-24 rounded"></div>
+                      }
+                    >
                       <StarRating rappId={rapp.id} user={user} />
                     </Suspense>
                   </div>
                 </div>
               )}
-              
+
               {rapp.affiliated_with && (
                 <div className="mt-4">
                   <div>
@@ -228,11 +254,11 @@ const Page = async ({ params: { slug } }: PageProps) => {
               )}
             </div>
           </div>
-          
-          <div className={`flex items-center mb-4 ${isFree ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px]`}>
-            <p className="text-xl font-bold">
-              {isFree ? "FREE" : totalCost}
-            </p>
+
+          <div
+            className={`flex items-center mb-4 ${isFree ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px]`}
+          >
+            <p className="text-xl font-bold">{isFree ? "FREE" : totalCost}</p>
             {!isFree && (
               <Image
                 src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
@@ -247,7 +273,11 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
           {showGetPrompt && (
             <div className="flex items-center mb-4 bg-indigo-900 border border-violet-400 hover:bg-indigo-700 text-white max-w-fit rounded p-1 px-1 text-lg font-bold">
-              <Suspense fallback={<div className="animate-pulse bg-indigo-600 h-8 w-24 rounded"></div>}>
+              <Suspense
+                fallback={
+                  <div className="animate-pulse bg-indigo-600 h-8 w-24 rounded"></div>
+                }
+              >
                 <GetPrompt user={user} rapp={rapp} id={rapp.id} />
               </Suspense>
               &nbsp;
@@ -256,16 +286,24 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
           <div className="flex justify-between">
             <div className="flex flex-row gap-2">
-              <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase">
-                {rapp.modelType}
-              </h2>
-              <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase">
-                {rapp.modelName}
-              </h2>
+  
+              {rapp?.modelType && (
+                <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase ">
+                  {rapp?.modelType}
+                </h2>
+              )}
+              {rapp?.modelName && (
+                <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase">
+                  {rapp?.modelName}
+                </h2>
+              )}
             </div>
-            <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">
-              {getRelativeTime(rapp.createdAt)}
-            </div>
+            {rapp.createdAt && (
+              <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">
+                {" "}
+                {getRelativeTime(rapp.createdAt)}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center mt-4 mb-4">
@@ -284,27 +322,33 @@ const Page = async ({ params: { slug } }: PageProps) => {
               @ {capitalizeFirstLetter(creatorName)}
             </Link>
           </div>
-          
+
           {isApproved && (
             <div className="-mt-14 md:block hidden">
-              <Suspense fallback={<div className="animate-pulse bg-gray-600 h-10 w-32 rounded"></div>}>
+              <Suspense
+                fallback={
+                  <div className="animate-pulse bg-gray-600 h-10 w-32 rounded"></div>
+                }
+              >
                 <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
               </Suspense>
             </div>
           )}
         </div>
-        
+
         <div className="w-full md:w-1/2 mx-auto">
           <div className="bg-dash-foreground border-4 border-muted-foreground text-white pt-4 rounded-lg shadow-lg w-full">
-            <Suspense fallback={
-              <div className="animate-pulse bg-gray-700 h-64 rounded-lg flex items-center justify-center">
-                <div className="text-white">Loading Form...</div>
-              </div>
-            }>
+            <Suspense
+              fallback={
+                <div className="animate-pulse bg-gray-700 h-64 rounded-lg flex items-center justify-center">
+                  <div className="text-white">Loading Form...</div>
+                </div>
+              }
+            >
               <RentForm rapp={rapp} user={user} />
             </Suspense>
           </div>
-          
+
           <p className="-mb-5 mt-3 text-center">
             Need help?{" "}
             <Link
@@ -318,9 +362,13 @@ const Page = async ({ params: { slug } }: PageProps) => {
           </p>
         </div>
       </div>
-      
+
       <div className="md:hidden sm:block p-1">
-        <Suspense fallback={<div className="animate-pulse bg-gray-600 h-10 w-32 rounded"></div>}>
+        <Suspense
+          fallback={
+            <div className="animate-pulse bg-gray-600 h-10 w-32 rounded"></div>
+          }
+        >
           <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
         </Suspense>
       </div>

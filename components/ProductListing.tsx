@@ -56,17 +56,24 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   };
 
   useEffect(() => {
-    // if (product?.likes_id && user?.id) {
-    //   setIsLike(product.likes_id.some((like: any) => product.likes_user_id === user.id));
-    // }
-
-    if (product?.likes_id && user?.id) {
-      setIsLike(
-        product?.likes_user_id?.includes(user.id) // Check if user.id is in likes_user_id array
-      );
+    if (user?.id) {
+      if (Array.isArray(product?.likes_user_id)) {
+        // Case 1: likes_user_id is an array
+        setIsLike(product.likes_user_id.includes(user.id));
+      } else if (Array.isArray(product?.likes)) {
+        // Case 2: likes is an array of user IDs
+        setIsLike(product.likes.includes(user.id));
+      } else {
+        setIsLike(false); // default
+      }
     }
-    if (product?.likes_id) {
+
+    if (typeof product?.likes_length === "number") {
       setLikes(product.likes_length);
+    } else if (Array.isArray(product?.likes)) {
+      setLikes(product.likes.length);
+    } else {
+      setLikes(0); // default
     }
   }, [product, user]);
 
@@ -113,7 +120,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
       const result = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes/${productId}`,
         {
-          method: "GET",
+          method: "post",
           headers: {
             "Content-Type": "application/json",
             "Access-Control-Allow-Origin": "*",
@@ -141,7 +148,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
   const handleLinkClick = () => {
     setbuttonLoading(true);
-    router.push(`/product/${product.slug}`);
+    router.push(`/product/${product?.slug}`);
   };
 
   const getRelativeTime = (dateString: string): string => {
@@ -170,11 +177,11 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   };
 
   const userName =
-  product?.user?.user_name ??
-  product?.user_name ??
-  (product?.user?.user_email || product?.user_email
-    ? (product?.user?.user_email || product?.user_email).split("@")[0]
-    : "Anonymous");
+    product?.user?.user_name ??
+    product?.user_name ??
+    (product?.user?.user_email || product?.user_email
+      ? (product?.user?.user_email || product?.user_email).split("@")[0]
+      : "Anonymous");
 
   return (
     <>
@@ -243,26 +250,26 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               )} */}
               <div className=" w-auto">
                 <p
-                  className={`rounded px-1 pl-[5px] ${product.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
+                  className={`rounded px-1 pl-[5px] ${product?.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
                 >
                   <span className="mb-[1px] text-sm pr-[2px]">
-                    {product.price === 0 ? "FREE" : product.price}
+                    {product?.price === 0 ? "FREE" : product?.price}
                   </span>
-                  {product.price === 0 ? (
+                  {product?.price === 0 ? (
                     ""
                   ) : (
                     <Image
                       src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="Coin"
                       width={20}
-                        height={20}
+                      height={20}
                     />
                   )}
                 </p>
               </div>
               <div>
                 <p className="rounded px-1 py-1 pl-[5px] bg-white/30 text-white flex items-center justify-center font-bold uppercase text-sm">
-                  {listingCategory}
+                  {listingCategory || ""}
                 </p>
               </div>
             </div>
@@ -271,12 +278,12 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           <div className="flex flex-col-2 items-start gap-4 md:gap-6 justify-between mt-1 w-full">
             <div className="w-[78%]">
               <h3 className="font-medium truncate text-lg md:text-md capitalize">
-                {product.name}
+                {product?.name || ""}
               </h3>
             </div>
           </div>
           <h3 className="mt-1 font-medium truncate text-md md:text-sm first-letter:uppercase">
-            {product.description}
+            {product?.description || ""}
           </h3>
           {/* <div className="hover:cursor-default">
             <ProductTotalRating productId={product.id} user={user} />
@@ -317,7 +324,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               <div className="md:w-1/2 flex-grow relative">
                 <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
                   <DrawerTitle className="text-xl capitalize">
-                    {product.name}
+                    {product?.name}
                   </DrawerTitle>
                   <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
                     <Heart
@@ -327,7 +334,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                         loading ? "animate-pulse text-red-500 fill-red-500" : ""
                       }`}
                       onClick={(e) => {
-                        handleLikeClick(product.id);
+                        handleLikeClick(product?.id);
                       }}
                     />
                     <p className="font-bold">{likes}</p>
@@ -352,7 +359,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                     rehypePlugins={[rehypeRaw]}
                   >
                     {isDescriptionExpanded
-                      ? capitalizeFirstLetter(product.description)
+                      ? capitalizeFirstLetter(product?.description)
                       : capitalizeFirstLetter(
                           `${product?.description?.substring(0, 100)}...`
                         )}
@@ -370,24 +377,23 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                     href={`/users/${product?.user?.user_name ?? product?.user_name}`}
                     className="first-letter:uppercase"
                   >
-                    @{" "}{capitalizeFirstLetter(userName)}
-                 
+                    @ {capitalizeFirstLetter(userName)}
                   </Link>
                 </DrawerTitle>
                 <div className="flex justify-between items-center mb-2 lg:mb-3">
                   <p
-                    className={`text-xl font-bold flex gap-[2px] items-center rounded px-3 ${product.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} justify-center`}
+                    className={`text-xl font-bold flex gap-[2px] items-center rounded px-3 ${product?.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} justify-center`}
                   >
                     <span className="mb-[1px]">
-                      {product.price === 0 ? "FREE" : product.price}
+                      {product?.price === 0 ? "FREE" : product?.price}
                     </span>
-                    {product.price === 0 ? (
+                    {product?.price === 0 ? (
                       ""
                     ) : (
                       <Image
                         src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
-                         width={23}
+                        width={23}
                         height={23}
                       />
                     )}
@@ -398,7 +404,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                       <Image
                         src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
-                         width={20}
+                        width={20}
                         height={20}
                       />{" "}
                       = <span className="text-xl font-semibold">1</span>
@@ -409,25 +415,23 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
                 <div className="pb-16 lg:pb-20 flex justify-between">
                   <div>
-                    {product.affiliated_with ? (
+                    {product.affiliated_with && (
                       <div>
                         Affiliated With :{" "}
-                        <a
-                          href={product.affiliated_with}
+                        <span
+                          // href={product.affiliated_with}
                           className="text-green-500 underline "
-                          target="_blank"
+                          // target="_blank"
                         >
                           {product.affiliated_with.substring(0, 30) + "..."}
-                        </a>
+                        </span>
                       </div>
-                    ) : (
-                      ""
                     )}
                   </div>
 
                   <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">
                     {" "}
-                    {getRelativeTime(product.createdAt)}
+                    {getRelativeTime(product?.createdAt)}
                   </div>
                 </div>
                 <div className="flex gap-2 absolute bottom-2 w-full">
