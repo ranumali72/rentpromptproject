@@ -122,7 +122,8 @@ const RappReel = (props: RappReelProps) => {
                   price={rapp.price}
                   images={validUrls}
                   modelType={rapp.modelType}
-                  modelName={typeof rapp.model === 'object' ? rapp.model?.name : rapp.model || ""}
+                  // modelName={typeof rapp.model === 'object' ? rapp.model?.name : rapp.model || ""}
+                  modelName={rapp.modelName}
                   isFeatured={rapp.isFeatured}
                   likes={rapp.likes?.length || 0}
                   likes_user_id={rapp.likes?.map((like: any) => like.user) || []}
