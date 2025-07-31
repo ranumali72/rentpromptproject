@@ -643,7 +643,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           <Suspense fallback={<Loader />}>
             {displayProducts ? (
               <ProductReelExplore
-                query={{}}
+                query={{ limit: 50 }}
                 filters={{ ...productReelFilterCriteria }}
                 title=""
                 user={user}
@@ -668,6 +668,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                     user={user}
                     rentReelFilterCriteria={rentReelFilterCriteria}
                     paginate={true}
+                    itemsPerPage={50}
                   />
                 </div>
               </div>
