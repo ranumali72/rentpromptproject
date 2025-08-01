@@ -600,7 +600,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         </aside>
 
         <main className="flex-1">
-          <div className="flex flex-row gap-2 lg:items-center lg:justify-end">
+          <div className="flex flex-row gap-2 lg:items-center lg:justify-end mt-4">
             {/* <div className="w-full md:w-[50%] md:-mt-6 py-4">
               <Suspense fallback={<Loader />}>
                 <SearchBar
@@ -611,7 +611,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
               </Suspense>
             </div> */}
             <div className="hidden md:hidden lg:block">
-              <div className="flex gap-2 mb-2 mt-1">
+              <div className="flex gap-2 mb-2 ">
                 <Button
                   variant={selectedView === "rapps" ? "gradient" : "white"}
                   className={`w-full p-2 text-center rounded-lg ${selectedView === "rapps" ? "bg-white" : "bg-gray-200"}`}
@@ -643,7 +643,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           <Suspense fallback={<Loader />}>
             {displayProducts ? (
               <ProductReelExplore
-                query={{}}
+                query={{ limit: 50 }}
                 filters={{ ...productReelFilterCriteria }}
                 title=""
                 user={user}
@@ -668,6 +668,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                     user={user}
                     rentReelFilterCriteria={rentReelFilterCriteria}
                     paginate={true}
+                    itemsPerPage={50}
                   />
                 </div>
               </div>

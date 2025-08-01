@@ -67,6 +67,7 @@ const BREADCRUMBS = [
 // Optimized fetch function with better error handling and caching
 const cache = new Map<string, any>();
 async function fetchRappData(slug: string) {
+  // console.log("Fetching fetchRappData for slug:", slug);
   // Check cache first
   if (cache.has(slug)) {
     return cache.get(slug);
@@ -90,6 +91,8 @@ async function fetchRappData(slug: string) {
     }
 
     const rapp = await res.json();
+    // console.log("Fetched rapp images data:", rapp.images);
+    // console.log("Fetched rapp data:", rapp);
     cache.set(slug, rapp || null); // Cache the parsed result
     return rapp || null;
   } catch (error) {
@@ -194,7 +197,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 <div className="animate-pulse bg-gray-700 h-60 lg:h-96 rounded mb-3"></div>
               }
             >
-              <ImageGallery images={validUrls} baseSlug={rapp?.slug} />
+              <ImageGallery images={validUrls} baseSlug={rapp?.slug} imageData={rapp?.images} />
             </Suspense>
 
             <div>
@@ -283,12 +286,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
           <div className="flex justify-between">
             <div className="flex flex-row gap-2">
-              <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase">
-                {rapp.modelType}
-              </h2>
-              <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase">
-                {rapp.modelName}
-              </h2>
               {rapp?.modelType && (
                 <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase ">
                   {rapp?.modelType}

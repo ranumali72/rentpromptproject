@@ -55,7 +55,7 @@ const RentListing = ({
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const rappImage = rentproduct?.images[0]?.image?.url;
   const href = useMemo(() => `/ai-apps/${rentproduct?.slug}`, [rentproduct]);
- 
+
   const toggleDescription = () =>
     setIsDescriptionExpanded(!isDescriptionExpanded);
 
@@ -115,14 +115,36 @@ const RentListing = ({
     setTotalRating(rating);
   };
 
+  // useEffect(() => {
+  //   if (rentproduct?.likes_id && user?.id) {
+  //     setIsLike(
+  //       rentproduct?.likes_user_id?.includes(user?.id) // Check if user.id is in likes_user_id array
+  //     );
+  //   }
+  //   if (rentproduct?.likes_id) {
+  //     setLikes(rentproduct?.likes_length);
+  //   }
+  // }, [rentproduct, user]);
+
   useEffect(() => {
-    if (rentproduct?.likes_id && user?.id) {
-      setIsLike(
-        rentproduct?.likes_user_id?.includes(user?.id) // Check if user.id is in likes_user_id array
-      );
+    if (user?.id) {
+      if (Array.isArray(rentproduct?.likes_user_id)) {
+        // Case 1: likes_user_id is an array
+        setIsLike(rentproduct.likes_user_id.includes(user.id));
+      } else if (Array.isArray(rentproduct?.likes)) {
+        // Case 2: likes is an array of user IDs
+        setIsLike(rentproduct.likes.includes(user.id));
+      } else {
+        setIsLike(false); // default
+      }
     }
-    if (rentproduct?.likes_id) {
-      setLikes(rentproduct?.likes_length);
+
+    if (typeof rentproduct?.likes_length === "number") {
+      setLikes(rentproduct.likes_length);
+    } else if (Array.isArray(rentproduct?.likes)) {
+      setLikes(rentproduct.likes.length);
+    } else {
+      setLikes(0); // default
     }
   }, [rentproduct, user]);
 
@@ -312,7 +334,8 @@ const RentListing = ({
                     {isDescriptionExpanded
                       ? rentproduct?.description
                       : `${rentproduct?.description?.substring(0, 100)}...`}
-                  </ReactMarkdown>
+                  </ReactMarkdown>{" "}
+                  sdfdfdfd
                   <span
                     className="text-indigo-500 cursor-pointer"
                     onClick={toggleDescription}
@@ -364,13 +387,13 @@ const RentListing = ({
                   {rentproduct?.affiliated_with ? (
                     <div>
                       Affiliated With :{" "}
-                      <Link
-                        href={rentproduct?.affiliated_with}
+                      <span
+                        // href={rentproduct?.affiliated_with}
                         className="text-green-500 underline "
-                        target="_blank"
+                        // target="_blank"
                       >
                         {rentproduct?.affiliated_with?.substring(0, 30) + "..."}
-                      </Link>
+                      </span>
                     </div>
                   ) : (
                     ""
