@@ -286,7 +286,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
           <div className="flex justify-between">
             <div className="flex flex-row gap-2">
-  
               {rapp?.modelType && (
                 <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase ">
                   {rapp?.modelType}

@@ -24,7 +24,7 @@
   "dependencies": {
     "-": "^0.0.1",
     "@ai-sdk/react": "^1.2.0",
-    "@aws-sdk/client-bedrock-runtime": "^3.855.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.856.0",
     "@aws-sdk/client-s3": "^3.645.0",
     "@aws-sdk/lib-storage": "^3.614.0",
     "@emoji-mart/data": "^1.2.1",

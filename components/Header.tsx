@@ -27,8 +27,8 @@ const arr = [
   { name: "videos", path: "/marketplace" },
   { name: "profile", path: "/profile" },
   { name: "dashboard", path: "/dashboard" },
-  { name: "ai-apps", path: "/ai-apps" },
-  { name: "rentspace", path: "/ai-apps" },
+  // { name: "ai-apps", path: "/ai-apps" },
+  // { name: "rentspace", path: "/ai-apps" },
   { name: "spaces", path: "/generate" },
   { name: "academy", path: "/academy" },
   { name: "blogs", path: "/blog" },
@@ -278,8 +278,8 @@ const Navbar = ({ user }: { user?: User }) => {
             {[
               { href: "/community", label: "COMMUNITY" },
               { href: "/bounties", label: "BOUNTY" },
-              { href: "/ai-apps", label: "AI APPS" },
-              { href: "/marketplace", label: "MARKETPLACE" },
+              // { href: "/ai-apps", label: "AI APPS" },
+               { href: "/marketplace", label: "MARKETPLACE" },
               // { href: "/products", label: "PRODUCTS" },
               { href: "/generate", label: "GENERATE" },
               { href: "/academy", label: "ACADEMY" },
@@ -298,8 +298,8 @@ const Navbar = ({ user }: { user?: User }) => {
                 <button
                   className={`${
                     [
-                      "/ai-apps",
-                      "/marketplace",
+                      //  "/ai-apps",
+                       "/marketplace",
                       "/products",
                       "/generate",
                     ].includes(href)
@@ -401,7 +401,7 @@ const Navbar = ({ user }: { user?: User }) => {
                 </Link>
               </li>
 
-              <li>
+              {/* <li>
                 <Link 
                 onMouseEnter={() => router.prefetch(`/ai-apps`)}
                   href="/ai-apps"
@@ -413,7 +413,7 @@ const Navbar = ({ user }: { user?: User }) => {
                     AI APPS
                   </span>
                 </Link>
-              </li>
+              </li> */}
               <li>
                 <Link
                   onMouseEnter={() => router.prefetch(`/marketplace`)}
