@@ -5,6 +5,7 @@ import { getServerSideUser } from '@/lib/payload-utils';
 import Container from '@/components/ui/container';
 import Loader from '@/components/Loader';
 import { Metadata } from 'next';
+import Hero from '@/components/home/hero';
 
 // Dynamically import heavy components
 const HeroSlider = dynamic(() => import('@/components/home/heroSlider'), { ssr: false });
@@ -135,9 +136,13 @@ const Home = async () => {
 
   return (
     <>
-      <div className="relative isolate bg-background mb-2 md:mb-4">
-        <HeroSlider />
+      <div className=' min-h-screen flex justify-center '>
+        <Hero/>
       </div>
+      {/* <div className="relative  bg-background mb-2 md:mb-4">
+        <HeroSlider />
+      </div> */}
+      
       <Container>
         <Loader />
         <div className="space-y-12 px-4">

@@ -66,6 +66,7 @@ const CommunityBlog = () => {
             isFeatured={blog.isFeatured}
             href={`/blog/${blog.slug}`}
             createdAt={blog.createdAt}
+            time={blog.time}
             tags={blog.tags?.split(",").map((tag) => tag.trim())}
             category={blog.tags?.split(",")[0]}
           />

@@ -295,7 +295,7 @@ export interface Purchase {
 export interface Rapp {
   id: string;
   modelType: 'text' | 'image' | 'audio' | 'video';
-  modelName?:string | null;
+  modelName:string | null;
   model: string | Model;
   key: 'test' | 'prod';
   systemprompt?: string | null;

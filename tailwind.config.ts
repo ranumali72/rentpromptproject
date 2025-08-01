@@ -1,10 +1,10 @@
 const defaultTheme = require("tailwindcss/defaultTheme");
 const colors = require("tailwindcss/colors");
 const {
-	default: flattenColorPalette,
+  default: flattenColorPalette,
 } = require("tailwindcss/lib/util/flattenColorPalette");
 
-const path = require('path');
+const path = require("path");
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -12,19 +12,19 @@ module.exports = {
     rules: [
       {
         test: /\.node$/,
-        use: 'node-loader',
+        use: "node-loader",
       },
     ],
   },
   resolve: {
-    extensions: ['.js', '.jsx', '.ts', '.tsx', '.node'],
+    extensions: [".js", ".jsx", ".ts", ".tsx", ".node"],
   },
   darkMode: ["class"],
   content: [
-    './pages/**/*.{ts,tsx}',
-    './components/**/*.{ts,tsx}',
-    './app/**/*.{ts,tsx}',
-    './src/**/*.{ts,tsx}',
+    "./pages/**/*.{ts,tsx}",
+    "./components/**/*.{ts,tsx}",
+    "./app/**/*.{ts,tsx}",
+    "./src/**/*.{ts,tsx}",
   ],
   theme: {
     container: {
@@ -36,17 +36,17 @@ module.exports = {
     },
     extend: {
       colors: {
-        'custom-bg1': 'hsl(var(--accent) / <alpha-value>)',
-        'custom-bg2': 'hsl(var(--secondary) / <alpha-value>)',
-        'custom-bg3': 'hsl(var(--muted) / <alpha-value>)',
-        'custom-bg4': 'hsl(var(--accent) / <alpha-value>)',
-        'custom-bg5': 'hsl(var(--primary) / <alpha-value>)',
-        'custom-bg6': 'hsl(var(--secondary) / <alpha-value>)',
-        border: 'hsl(var(--border) / <alpha-value>)',
-        input: 'hsl(var(--input) / <alpha-value>)',
-        ring: 'hsl(var(--ring) / <alpha-value>)',
-        background: 'hsl(var(--background) / <alpha-value>)',
-        foreground: 'hsl(var(--foreground) / <alpha-value>)',
+        "custom-bg1": "hsl(var(--accent) / <alpha-value>)",
+        "custom-bg2": "hsl(var(--secondary) / <alpha-value>)",
+        "custom-bg3": "hsl(var(--muted) / <alpha-value>)",
+        "custom-bg4": "hsl(var(--accent) / <alpha-value>)",
+        "custom-bg5": "hsl(var(--primary) / <alpha-value>)",
+        "custom-bg6": "hsl(var(--secondary) / <alpha-value>)",
+        border: "hsl(var(--border) / <alpha-value>)",
+        input: "hsl(var(--input) / <alpha-value>)",
+        ring: "hsl(var(--ring) / <alpha-value>)",
+        background: "hsl(var(--background) / <alpha-value>)",
+        foreground: "hsl(var(--foreground) / <alpha-value>)",
         primary: {
           DEFAULT: "hsl(var(--primary) / <alpha-value>)",
           foreground: "hsl(var(--primary-foreground) / <alpha-value>)",
@@ -87,9 +87,11 @@ module.exports = {
           DEFAULT: "hsl(var(--sidebar) / <alpha-value>)",
           foreground: "hsl(var(--sidebar-foreground) / <alpha-value>)",
           primary: "hsl(var(--sidebar-primary) / <alpha-value>)",
-          "primary-foreground": "hsl(var(--sidebar-primary-foreground) / <alpha-value>)",
+          "primary-foreground":
+            "hsl(var(--sidebar-primary-foreground) / <alpha-value>)",
           accent: "hsl(var(--sidebar-accent) / <alpha-value>)",
-          "accent-foreground": "hsl(var(--sidebar-accent-foreground) / <alpha-value>)",
+          "accent-foreground":
+            "hsl(var(--sidebar-accent-foreground) / <alpha-value>)",
           border: "hsl(var(--sidebar-border) / <alpha-value>)",
           ring: "hsl(var(--sidebar-ring) / <alpha-value>)",
         },
@@ -106,7 +108,7 @@ module.exports = {
         },
       },
       brightness: {
-        25: '.25',
+        25: ".25",
       },
       fontFamily: {
         sans: ["Outfit", "sans-serif"],
@@ -142,22 +144,22 @@ module.exports = {
         DEFAULT: {
           css: {
             // Typography utilities for consistent heading styles
-            '--tw-prose-headings': 'hsl(var(--foreground))',
-            '--tw-prose-body': 'hsl(var(--foreground))',
-            '--tw-prose-lead': 'hsl(var(--muted-foreground))',
-            '--tw-prose-links': 'hsl(var(--primary))',
-            '--tw-prose-bold': 'hsl(var(--foreground))',
-            '--tw-prose-counters': 'hsl(var(--muted-foreground))',
-            '--tw-prose-bullets': 'hsl(var(--muted-foreground))',
-            '--tw-prose-hr': 'hsl(var(--border))',
-            '--tw-prose-quotes': 'hsl(var(--foreground))',
-            '--tw-prose-quote-borders': 'hsl(var(--border))',
-            '--tw-prose-captions': 'hsl(var(--muted-foreground))',
-            '--tw-prose-code': 'hsl(var(--foreground))',
-            '--tw-prose-pre-code': 'hsl(var(--muted-foreground))',
-            '--tw-prose-pre-bg': 'hsl(var(--muted))',
-            '--tw-prose-th-borders': 'hsl(var(--border))',
-            '--tw-prose-td-borders': 'hsl(var(--border))',
+            "--tw-prose-headings": "hsl(var(--foreground))",
+            "--tw-prose-body": "hsl(var(--foreground))",
+            "--tw-prose-lead": "hsl(var(--muted-foreground))",
+            "--tw-prose-links": "hsl(var(--primary))",
+            "--tw-prose-bold": "hsl(var(--foreground))",
+            "--tw-prose-counters": "hsl(var(--muted-foreground))",
+            "--tw-prose-bullets": "hsl(var(--muted-foreground))",
+            "--tw-prose-hr": "hsl(var(--border))",
+            "--tw-prose-quotes": "hsl(var(--foreground))",
+            "--tw-prose-quote-borders": "hsl(var(--border))",
+            "--tw-prose-captions": "hsl(var(--muted-foreground))",
+            "--tw-prose-code": "hsl(var(--foreground))",
+            "--tw-prose-pre-code": "hsl(var(--muted-foreground))",
+            "--tw-prose-pre-bg": "hsl(var(--muted))",
+            "--tw-prose-th-borders": "hsl(var(--border))",
+            "--tw-prose-td-borders": "hsl(var(--border))",
           },
         },
       },
@@ -187,10 +189,10 @@ module.exports = {
           },
         },
         shimmer: {
-          "from": {
+          from: {
             backgroundPosition: "0 0",
           },
-          "to": {
+          to: {
             backgroundPosition: "-200% 0",
           },
         },
@@ -201,24 +203,24 @@ module.exports = {
         },
         pulse: {
           "0%": {
-            opacity: 1
+            opacity: 1,
           },
           "100%": {
-            opacity: 1
+            opacity: 1,
           },
           "50%": {
-            opacity: .5
+            opacity: 0.5,
           },
         },
         wave: {
-          '0%': { transform: 'rotate(0.0deg)' },
-          '10%': { transform: 'rotate(14.0deg)' },
-          '20%': { transform: 'rotate(-8.0deg)' },
-          '30%': { transform: 'rotate(14.0deg)' },
-          '40%': { transform: 'rotate(-4.0deg)' },
-          '50%': { transform: 'rotate(10.0deg)' },
-          '60%': { transform: 'rotate(0.0deg)' },
-          '100%': { transform: 'rotate(0.0deg)' },
+          "0%": { transform: "rotate(0.0deg)" },
+          "10%": { transform: "rotate(14.0deg)" },
+          "20%": { transform: "rotate(-8.0deg)" },
+          "30%": { transform: "rotate(14.0deg)" },
+          "40%": { transform: "rotate(-4.0deg)" },
+          "50%": { transform: "rotate(10.0deg)" },
+          "60%": { transform: "rotate(0.0deg)" },
+          "100%": { transform: "rotate(0.0deg)" },
         },
         glow: {
           "0%, 100%": { textShadow: "0 0 5px gold, 0 0 10px orange" },
@@ -231,7 +233,8 @@ module.exports = {
         "accordion-up": "accordion-up 0.2s ease-out",
         spotlight: "spotlight 2s ease .75s 1 forwards",
         shimmer: "shimmer 2s linear infinite",
-        scroll: "scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite",
+        scroll:
+          "scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite",
         pulse: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         wave: "wave 2s infinite",
         glow: "glow 0.8s ease-in-out",
@@ -244,16 +247,16 @@ module.exports = {
   },
   plugins: [
     require("tailwindcss-animate"),
-    require('tailwindcss-motion'),
+    require("tailwindcss-motion"),
     addVariablesForColors,
     function ({ addUtilities }) {
       addUtilities({
-        '.no-scrollbar': {
-          'scrollbar-width': 'none',
-          '-ms-overflow-style': 'none',
+        ".no-scrollbar": {
+          "scrollbar-width": "none",
+          "-ms-overflow-style": "none",
         },
-        '.no-scrollbar::-webkit-scrollbar': {
-          'display': 'none',
+        ".no-scrollbar::-webkit-scrollbar": {
+          display: "none",
         },
       });
     },
