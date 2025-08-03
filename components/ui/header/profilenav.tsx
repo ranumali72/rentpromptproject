@@ -110,7 +110,7 @@ const AccountDropdown4 = ({ user }) => {
             </div>
           </div>
           <div>
-            <Link prefetch={true}
+            <Link
               href="/pricing"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400  hover:bg-gray-50 hover:text-yellow-600"
             >
