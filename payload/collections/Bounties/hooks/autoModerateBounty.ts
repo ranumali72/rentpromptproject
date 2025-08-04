@@ -16,20 +16,7 @@ export const autoModerateBounty: BeforeChangeHook = async ({
   collection: SanitizedCollectionConfig;
   originalDoc?: any; // Optional, as it’s only available for updates
 }) => {
-  // Determine if moderation is needed
-  // const isPublishing =
-  // data.needsApproval === true &&
-  // (originalDoc?.needsApproval === false || originalDoc?.needsApproval === undefined);
 
-  // if (
-  //   !isPublishing || (operation === 'update' &&
-  //   originalDoc?.status === 'approved')
-  // ) {
-  //   console.log('✅ Skipping model review: Already approved');
-  //   data.status = originalDoc.status;
-  //   data.adminReview = originalDoc.adminReview;
-  //   return data;
-  // }
 
   const isCreating = operation === 'create';
 const isPublishing = isCreating && data.needsApproval === true;
@@ -44,8 +31,6 @@ const needsModeration =
 
 if (!needsModeration) {
   console.log('✅ Skipping model review: Already approved or not needing moderation');
-  data.status = originalDoc?.status;
-  data.adminReview = originalDoc?.adminReview;
   return data;
 }
 
