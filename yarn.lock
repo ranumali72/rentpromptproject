@@ -1578,11 +1578,6 @@
   dependencies:
     tslib "^2.4.0"
 
-"@emoji-mart/data@^1.2.1":
-  version "1.2.1"
-  resolved "https://registry.npmjs.org/@emoji-mart/data/-/data-1.2.1.tgz"
-  integrity sha512-no2pQMWiBy6gpBEiqGeU77/bFejDqUTRY7KX+0+iur13op3bqUsXdnwoZs6Xb1zbv0gAj5VvS1PWoUUckSr5Dw==
-
 "@emoji-mart/react@^1.1.1":
   version "1.1.1"
   resolved "https://registry.npmjs.org/@emoji-mart/react/-/react-1.1.1.tgz"
