@@ -108,11 +108,43 @@ import CoinBackground from "./CoinBackground"
 
 export default function Hero() {
   return <div className="relative max-w-3xl flex flex-col justify-center items-center mt-32 mx-auto">
-    <CoinBackground/>
+    {/* <CoinBackground/> */}
+    <div className="relative w-full h-fit">
+      <CoinBackground
+  coins={[
+    {
+      size: 200,
+      position: { top: "-100px", left: "-160px" },
+      rotation: "-rotate-45",
+      delay: 0,
+      duration: 9,
+      amplitude: 20,
+    },
+    {
+      size: 250,
+      position: { top: "250px", left: "-30px" },
+      rotation: "-rotate-45",
+      delay: 2,
+      duration: 9,
+      amplitude: 25,
+    },
+    {
+      size: 250,
+      position: { top: "110px", right: "-140px" },
+      rotation: "rotate-[230deg]",
+      delay: 4,
+      duration: 10,
+      amplitude: 25,
+    },
+  ]}
+  opacity={0.8}
+/>
+    </div>
+    
 
   {/* MAIN CONTENT (in front of coins) */}
-  <div className="relative z-10 text-center">
-    <p className="text-[80px] font-thin text-primary-foreground leading-[1.1]">
+  <div className="z-10 text-center">
+    <p className="text-[50px] md:text-[80px]  font-thin text-primary-foreground leading-[1.1]">
       <span className="text-secondary-foreground">Breakthrough</span> AI from Data to Deployment
     </p>
 
