@@ -195,7 +195,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
 
       try {
         const mediaRes = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media`,
           {
             method: "POST",
             credentials: "include",
@@ -248,7 +248,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
 
       try {
         const mediaRes = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media`,
           {
             method: "POST",
             credentials: "include",

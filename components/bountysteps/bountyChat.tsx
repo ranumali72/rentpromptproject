@@ -208,7 +208,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         setError(null);
         setInitialLoadComplete(false);
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms?where[bounty][equals]=${bounty.id}&where[applicant][equals]=${selectedApplicant.userId}&depth=1`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatrooms?where[bounty][equals]=${bounty.id}&where[applicant][equals]=${selectedApplicant.userId}&depth=1`,
           { credentials: "include" }
         );
 
@@ -254,7 +254,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
       setError(null);
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms/${chatId}/messages?page=${page}&limit=${pagination.limit}&depth=2`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatrooms/${chatId}/messages?page=${page}&limit=${pagination.limit}&depth=2`,
         { method: "GET", credentials: "include" }
       );
 
@@ -398,8 +398,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
       const uploadEndpoint =
         filePreview.type === "image"
-          ? `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`
-          : `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`;
+          ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media`
+          : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/product_files`;
 
       const uploadResponse = await fetch(uploadEndpoint, {
         method: "POST",
@@ -424,7 +424,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       }
 
       const messageResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms/${chatRoomId}/send`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatrooms/${chatRoomId}/send`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -498,7 +498,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       formData.append("file", finalSubmissionPreview.file);
 
       const uploadResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/product_files`,
         {
           method: "POST",
           credentials: "include",
@@ -622,7 +622,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     setIsUploading(true);
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms/${chatRoomId}/send`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatrooms/${chatRoomId}/send`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

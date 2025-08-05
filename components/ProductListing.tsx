@@ -118,7 +118,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
     try {
       const result = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes/${productId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${productId}`,
         {
           method: "post",
           headers: {

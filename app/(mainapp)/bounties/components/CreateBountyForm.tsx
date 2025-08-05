@@ -96,7 +96,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
 
         try {
           const mediaRes = await fetch(
-            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files?depth=0`,
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/product_files?depth=0`,
             {
               method: "POST",
               credentials: "include",

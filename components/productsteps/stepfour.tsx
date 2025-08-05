@@ -73,7 +73,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       // console.log("dataToSend save",dataToSend)
       if (isUpdate) {
         response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}?depth=0`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/${id}?depth=0`,
           {
             method: "PATCH",
             headers: {
@@ -84,7 +84,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         );
       } else {
         response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products?depth=0`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?depth=0`,
           {
             method: "POST",
             headers: {
@@ -158,7 +158,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       if (isUpdate) {
         response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}?depth=0`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/${id}?depth=0`,
           {
             method: "PATCH",
             headers: {
@@ -169,7 +169,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         );
       } else {
         response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products?depth=0`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?depth=0`,
           {
             method: "POST",
             headers: {

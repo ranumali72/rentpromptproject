@@ -105,7 +105,7 @@ export const SaveMediaButton = ({
       formData.append("source", sourceType);
 
       // Upload media
-      const uploadResponse = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`, {
+      const uploadResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media`, {
         method: "POST",
         body: formData,
       });

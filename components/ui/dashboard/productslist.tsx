@@ -219,7 +219,7 @@ const ProductsList = ({
   // Memoize the fetch function to prevent unnecessary re-creations
   const fetchProducts = useCallback(async (page: number) => {
     try {
-      const res = await fetch(`/api/products?userId=${userId}&page=${page}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?userId=${userId}&page=${page}`, {
         // Add headers for better caching
         headers: {
           'Cache-Control': 'public, max-age=60',

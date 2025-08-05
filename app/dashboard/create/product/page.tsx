@@ -97,7 +97,7 @@ export default function MultiStepForm() {
     if (id) {
       const fetchProduct = async () => {
         try {
-          const response = await fetch(`/api/products/product-detail/${id}`, {
+          const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/product-detail/${id}`, {
             method: "GET",
             headers: {
               "Content-Type": "application/json",

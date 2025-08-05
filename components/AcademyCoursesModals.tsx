@@ -86,7 +86,7 @@ const AcademyCoursesModals = ({user}:AcademyCoursesModalsProps) => {
         if (fileName === "undefined" || fileName === null) {
           try {
             const req = await fetch(
-              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files/${pdfId}`
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/product_files/${pdfId}`
             );
             const data = await req.json();
             fileName = data.filename;

@@ -55,7 +55,7 @@ export function AnimatedModelProduct({ user, productId, product }) {
     setLoading(true);
     try {
       await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/comment/${productId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}`,
         {
           method: "POST",
           headers: {
@@ -79,7 +79,7 @@ export function AnimatedModelProduct({ user, productId, product }) {
   const fetchComments = async () => {
     try {
       const result = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/comment/${productId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}`,
         {
           method: "GET",
           headers: {

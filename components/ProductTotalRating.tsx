@@ -9,7 +9,7 @@ const ProductTotalRating = ({ productId, user, onRatingFetched }) => {
     const fetchTotalProductRating = async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/rating/${productId}`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/rating/${productId}`,
           {
             method: "GET",
             headers: {
