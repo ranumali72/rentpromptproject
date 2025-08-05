@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Icons } from "@/components/Icons";
-import {  debounce } from "lodash";
+import { debounce } from "lodash";
 import Image from "next/image";
 import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import dynamic from "next/dynamic";
@@ -40,7 +40,7 @@ const BlogChild = () => {
   const observerRef = useRef<IntersectionObserver | null>(null);
 
   const fetchBlogs = async () => {
-    if (isFetching || !hasMore) return; // Prevent unnecessary calls
+    if (isFetching || !hasMore) return;
 
     setIsFetching(true);
 
@@ -53,13 +53,13 @@ const BlogChild = () => {
       const data = await response.json();
 
       if (data.data.length === 0) {
-        setHasMore(false); // Stop fetching when no more blogs are returned
+        setHasMore(false);
       } else {
         setBlogs((prev) => [...prev, ...data.data]);
         setFilteredBlogs((prev) => [...prev, ...data.data]);
 
         if (data.data.length < 10) {
-          setHasMore(false); // No more pages if less than 10 blogs are returned
+          setHasMore(false);
         }
       }
     } catch (err) {
@@ -99,7 +99,7 @@ const BlogChild = () => {
   }, 300);
 
   useEffect(() => {
-    if (!hasMore || isFetching) return; // Stop observing if no more blogs
+    if (!hasMore || isFetching) return;
 
     if (observerRef.current) observerRef.current.disconnect();
 
@@ -120,22 +120,19 @@ const BlogChild = () => {
 
   if (loading) {
     return (
-      <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50">
-        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+      <div className="fixed flex inset-0 items-center justify-center bg-background/80 p-2 backdrop-blur-md z-50">
+        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-primary animate-pulse" />
       </div>
     );
   }
 
   if (error) {
-    return <div>Error: {error}</div>;
+    return <div className="text-destructive">Error: {error}</div>;
   }
   console.log(filteredBlogs)
 
   return (
     <div className="px-12 md:flex lg:space-x-12 sm:space-x-2 mt-3 md:mt-0">
-      {/* <div className="mt-3 hidden md:block">
-        <BlogSidebar onFilterChange={handleFilter} />
-      </div> */}
       <div className="">
         {/* <div className="flex flex-row gap-2">
           <div className="w-full md:w-[50%]">
@@ -146,7 +143,7 @@ const BlogChild = () => {
           </div>
         </div> */}
 
-        <hr className="max-md:hidden block my-4" />
+        <hr className="max-md:hidden block my-4 border-border" />
 
         {filteredBlogs.length > 0 ? (
           <div className="grid grid-cols-1 gap-x-6 gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 h-fit w-full">
@@ -166,6 +163,7 @@ const BlogChild = () => {
                   tags={blog.tags?.split(",").map((tag) => tag.trim())}
                   category={blog.tags?.split(",")[0]}
                 />
+
             ))}
             
             {     
@@ -245,17 +243,17 @@ const BlogChild = () => {
             }
           </div>
         ) : (
-          <div className="text-center py-24">Blog not found</div>
+          <div className="text-center py-24 text-muted-foreground">Blog not found</div>
         )}
 
         {isFetching && (
           <div className="flex justify-center items-center mt-5">
-            <Loader2 className="h-8 w-8 spin-animation font-normal" />
+            <Loader2 className="h-8 w-8 spin-animation font-normal text-primary" />
           </div>
         )}
 
         {!hasMore && !isFetching && (
-          <div className="text-center py-4 text-black-400">No more blogs</div>
+          <div className="text-center py-4 text-muted-foreground">No more blogs</div>
         )}
         <div id="load-more-trigger" className="h-10"></div>
       </div>

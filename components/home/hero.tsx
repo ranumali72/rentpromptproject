@@ -102,6 +102,7 @@ import Image from "next/image"
 import { useState } from "react"
 import GetStarted from "../GetStarted"
 import Link from 'next/link';
+
 import CoinBackground from "./CoinBackground"
 
 
@@ -140,3 +141,4 @@ export default function Hero() {
 
 
 }
+
