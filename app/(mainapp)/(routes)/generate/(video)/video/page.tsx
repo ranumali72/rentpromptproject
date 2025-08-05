@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 import Link from "next/link";
 import Image from "next/image";
+import GlobalCard from "@/app/card";
 
 const Video = () => {
   const [model, setModel] = useState<any>([]);
@@ -39,6 +40,8 @@ const Video = () => {
     };
     fetchModels();
   }, []);
+
+  // console.log(model);
 
   return (
     <>
@@ -65,25 +68,41 @@ const Video = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 items-center justify-center">
-          {model?.map((m: any) => (
-            <Link prefetch href={`/generate/video/${m.id}`} key={m.id} className="h-full">
+        <div className="grid grid-cols-1 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8 ">
+          {model?.map((model: any) => (
+             <GlobalCard
+                key={model.id}
+                id={model.id}
+                isModel={true}
+                isFeatured={model.isFeatured}
+                name={model.name}
+                description={model.description}
+                images={model.modelImage}
+                modelType={model.type}
+                organization={model.organization}
+                href={`/generate/video/${model.id}`}
+                totalCost={model.cost}
+              />
+              ))}
+
+          
+            {/* <Link prefetch href={`/generate/video/${model.id}`} key={model.id} className="h-full">
               <CardContainer className="p-2 w-full">
                 <CardBody className="relative border rounded-xl overflow-hidden border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-md flex flex-col h-auto w-full cursor-pointer transition">
                   <div className="relative">
                     <Image
                       src={
-                        m?.modelImage[0]?.image?.url ||
+                        model?.modelImage[0]?.image?.url ||
                         "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU"
                       }
-                      alt={m.name}
+                      alt={model.name}
                       width={100}
                       height={80}
                       objectFit="cover"
                       className="w-full h-60 sm:h-52 md:h-44 object-cover aspect-video"
                     />
 
-                    {m?.isFeatured && (
+                    {model?.isFeatured && (
                       <div className="absolute top-0 -left-0 z-20">
                       <div className="relative bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
                         FEATURED
@@ -101,7 +120,7 @@ const Video = () => {
                                           translateZ="40"
                                           className="text-lg font-bold text-[hsl(var(--card-foreground))] line-clamp-1 capitalize"
                                         >
-                      {m.organization}/{m.name}
+                      {model.organization}/{model.name}
                     </CardItem>
 
                     <CardItem
@@ -109,7 +128,7 @@ const Video = () => {
                       translateZ="40"
                       className="text-[hsl(var(--muted-foreground))] text-sm mt-2 line-clamp-3 first-letter:uppercase"
                     >
-                      {m.description ||
+                      {model.description ||
                         "Effortlessly generate stunning images using our AI model."}
                     </CardItem>
 
@@ -119,11 +138,11 @@ const Video = () => {
                                           className="text-[hsl(var(--muted-foreground))] absolute bottom-2 text-sm flex items-center bg-white/10 px-2 py-1 rounded-lg"
                                         >
                       <span className="font-bold">Cost: </span>
-                      {m.cost === 0 ? (
+                      {model.cost === 0 ? (
                         <span className="ml-1">Free</span>
                       ) : (
                         <span className="ml-1 flex items-center">
-                          {m.cost}
+                          {model.cost}
                           <Image
                             src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                             alt="Coin"
@@ -148,7 +167,8 @@ const Video = () => {
                 </CardBody>
               </CardContainer>
             </Link>
-          ))}
+  ))} */}
+
         </div>
       </Container>
     </>

@@ -195,7 +195,8 @@ const RentReel: React.FC<RentReelProps> = ({
                         price={rentProduct.price}
                         images={validUrls}
                         modelType={rentProduct.modelType}
-                        modelName={typeof rentProduct.model === 'object' ? rentProduct.model?.name : rentProduct.model || ""}
+                        // modelName={typeof rentProduct.model === 'object' ? rentProduct.model?.name : rentProduct.model || ""}
+                        modelName={typeof rentProduct.model === 'object' ? rentProduct.model?.name : rentProduct.modelName}
                         isFeatured={rentProduct.isFeatured}
                         likes={rentProduct.likes?.length || 0}
                         likes_user_id={rentProduct.likes?.map((like: any) => like.user) || []}

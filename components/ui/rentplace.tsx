@@ -953,7 +953,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
 
                 {/* Responsive grid layout for RentReel */}
                
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10 mt-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8 mt-6">
                   <RentReel
                     href=""
                     query={{

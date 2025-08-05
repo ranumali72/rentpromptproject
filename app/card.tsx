@@ -30,6 +30,7 @@ interface GlobalCardProps {
   isBlog?: boolean;
   isModel?: boolean;
   isProd?: boolean;
+  showCostInfo?: boolean;
 
   // Product-specific fields
   price?: number;
@@ -38,6 +39,7 @@ interface GlobalCardProps {
   productCategory?: any;
 
   // AI App-specific fields
+  organization?:string;
   modelType?: string;
   modelName?: string;
   totalCost?: number;
@@ -74,10 +76,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   isBlog = false,
   isModel = false,
   isProd = false,
+  showCostInfo = true,
   price = 0,
   category,
   listingCategory,
   productCategory,
+  organization,
   modelType,
   modelName,
   totalCost = 0,
@@ -261,6 +265,31 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             </section>
           )}
 
+          {modelName && (
+            <section>
+              <h3>Model Name</h3>
+              <p>
+                {modelName}
+              </p>
+            </section>
+          )}
+          {modelType && (
+            <section>
+              <h3>Model Type</h3>
+              <p>
+                {modelType}
+              </p>
+            </section>
+          )}
+          {organization && (
+            <section>
+              <h3>Organization</h3>
+              <p>
+                {organization}
+              </p>
+            </section>
+          )}
+
           {tags && tags.length > 0 && (
             <section>
               <h3>Tags</h3>
@@ -352,7 +381,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 <TooltipContent
                   side="right"
                   align="start"
-                  className="max-w-xs px-5 pt-5 pb-2 text-muted-foreground bg-background border-2 border-border"
+                  className="max-w-xs min-w-60 px-5 pt-5 pb-2 text-muted-foreground bg-background border-2 border-border"
                   sideOffset={15}
                 >
                   <div className="max-h-96 overflow-y-auto no-scrollbar">
@@ -384,9 +413,42 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         </p>
                       )}
                     </div>
+                    
+                     {organization && (
+                        <div className="text-sm mb-1">
+                            <span className="text-secondary-foreground">
+                              Organization:{" "}
+                            </span>
+                            <span className="text-muted-foreground">
+                              {organization}
+                            </span>
+                          </div>
+                      )}
+
+                    {modelName && (
+                        <div className="text-sm mb-1">
+                            <span className="text-secondary-foreground">
+                              Model Name:{" "}
+                            </span>
+                            <span className="text-muted-foreground">
+                              {modelName}
+                            </span>
+                          </div>
+                      )}
+
+                    {modelType && (
+                        <div className="text-sm">
+                            <span className="text-secondary-foreground">
+                              Model Type:{" "}
+                            </span>
+                            <span className="text-muted-foreground">
+                              {modelType}
+                            </span>
+                          </div>
+                      )}
 
                     {description && (
-                      <p className="text-sm text-muted-foreground mb-4">
+                      <p className="text-sm text-muted-foreground mb-4 mt-2">
                         {description.charAt(0).toUpperCase() +
                           description.slice(1)}
                       </p>
@@ -439,18 +501,29 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           {/* Content Section - 25% of card height */}
           <div className="p-4 space-y-3">
             {/* Model/Category Label */}
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between gap-2">
 
-
+               {/* Also used if we have to display organization */}
               {modelName && (
                 <Button
                   variant="secondary"
                   size="sm"
                   className="border-none capitalize"
                 >
-                  {modelName}
+                  {modelName}   
                 </Button>
               )}
+
+              {organization && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="border-none capitalize"
+                >
+                  {organization}   
+                </Button>
+              )}
+
               <Button
                 variant="secondary"
                 size="sm"
@@ -471,8 +544,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
             {/* Price Badge */}
            
-              <div className={`flex items-center ${isProd ? "justify-between" : "justify-end"}`}>
-                {isProd && (<div className="flex items-center">
+              <div className={`flex items-center ${showCostInfo ? "justify-between" : "justify-end"}`}>
+                {showCostInfo && (<div className="flex items-center">
                   {finalPrice === 0 ? (
                     <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-bold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
                       FREE

@@ -1,6 +1,5 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
@@ -8,7 +7,7 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        // tweakcn.com standard badge variants
+        // Standard badge variants
         default:
           "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
         secondary:
@@ -17,17 +16,17 @@ const badgeVariants = cva(
           "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
         outline: "text-foreground border-border",
 
-        // Status badges matching tweakcn.com theme
+        // Status badges using theme colors
         success:
-          "border-transparent bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900/20 dark:text-green-400 dark:hover:bg-green-900/30",
+          "border-transparent bg-success text-success-foreground hover:bg-success/80",
         warning:
-          "border-transparent bg-yellow-100 text-yellow-800 hover:bg-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-400 dark:hover:bg-yellow-900/30",
+          "border-transparent bg-warning text-warning-foreground hover:bg-warning/80",
         processing:
           "border-transparent bg-blue-100 text-blue-800 hover:bg-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:hover:bg-blue-900/30",
         failed:
-          "border-transparent bg-red-100 text-red-800 hover:bg-red-200 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/30",
+          "border-transparent bg-destructive/20 text-destructive-foreground hover:bg-destructive/30",
         pending:
-          "border-transparent bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-900/20 dark:text-gray-400 dark:hover:bg-gray-900/30",
+          "border-transparent bg-muted text-muted-foreground hover:bg-muted/80",
 
         // Tech/Category badges
         tech:
@@ -35,8 +34,8 @@ const badgeVariants = cva(
         category:
           "border-transparent bg-accent text-accent-foreground hover:bg-accent/80",
 
-        // Custom variants (keeping existing for compatibility)
-        gradient: "bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-1 sm:px-2 rounded text-xs border-transparent text-white",
+        // Custom gradient variant (kept as-is since it's a specific design)
+        gradient: "bg-gradient-to-r from-primary to-accent font-bold px-2 py-1 sm:py-1 sm:px-2 rounded text-xs border-transparent text-primary-foreground",
       },
     },
     defaultVariants: {

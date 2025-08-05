@@ -22,10 +22,7 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }): Promise<Metadata> {
-  
   const payload = await getPayloadClient();
-  // const previousImage = (await parent).openGraph?.images || [];
-  
 
   const blog: any = await payload.find({
     collection: "blogs",
@@ -80,7 +77,6 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
     },
   });
 
- 
   if (!blog) {
     return <p>Blog not found</p>;
   }
@@ -103,16 +99,15 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
             <div className="lg:w-9/12">
               <div className="md:flex md:flex-wrap justify-between items-center">
                 <Link prefetch={true} href="/blog" className="absolute -left-32 top-0">
-                  <button className="text-indigo-200 px-2 bg-indigo-700 py-2 my-2 rounded-lg shadow shadow-indigo-900">
+                  <button className="text-primary-foreground px-2 bg-primary py-2 my-2 rounded-lg shadow shadow-md">
                     <div className="flex items-center text-md font-bold">
                       <ArrowLeft />
-                      {/* <span>Back to Blogs</span> */}
                     </div>
                   </button>
                 </Link>
               </div>
 
-              <div className="text-white/70">
+              <div className="text-muted-foreground">
                 <img
                   alt={blogData?.title}
                   src={imageUrls}
@@ -122,7 +117,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
               </div>
 
               <div className="mt-4 mb-8">
-                <h1 className="heading-1 capitalize mb-2">
+                <h1 className="heading-1 capitalize mb-2 text-foreground">
                   {blogData?.title}
                 </h1>
               </div>
@@ -143,16 +138,16 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     <div className="flex flex-row gap-2">
                       <div>
                         <Link prefetch={true}
-                          className="text-md font-medium capitalize"
+                          className="text-md font-medium capitalize text-foreground"
                           href={`/users/${userName}`}
                         >
                           {userName ?? userEmailName}
                         </Link>
                       </div>
                     </div>
-                    <span className="hidden md:flex">•</span>
+                    <span className="hidden md:flex text-muted-foreground">•</span>
                     <div className="flex flex-row gap-2">
-                      <h4 className="text-md font-medium">
+                      <h4 className="text-md font-medium text-muted-foreground">
                         {new Date(blogData?.createdAt).toLocaleDateString(
                           "en-US",
                           {
@@ -162,8 +157,8 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                           }
                         )}
                       </h4>
-                      <span>•</span>
-                      <h4 className="text-md font-medium">
+                      <span className="text-muted-foreground">•</span>
+                      <h4 className="text-md font-medium text-muted-foreground">
                         {blogData?.time} min read
                       </h4>
                     </div>
@@ -171,15 +166,17 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                 </div>
                 <BlogDetailButtons user={user} userId={userId} blogId={blogId} />
               </div>
-              <RichText content={blogData?.richText} className="mt-8 text-white/80  " />
+              <RichText content={blogData?.richText} className="mt-8 text-muted-foreground" />
             </div>
             {/* Right Side */}
             <div className="lg:w-3/12 max-w-sm space-y-4">
               <div className="">
-                <h2 className="heading-2 mb-2">Tags:</h2>
+                <h2 className="heading-2 mb-2 text-foreground">Tags:</h2>
                 <div className="flex flex-wrap">
-                  <Badge className="capitalize">#{blogData?.tags} </Badge>
-                </div>{" "}
+                  <Badge className="capitalize bg-accent text-accent-foreground">
+                    #{blogData?.tags}
+                  </Badge>
+                </div>
               </div>
             </div>
           </div>
