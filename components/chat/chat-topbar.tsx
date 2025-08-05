@@ -65,32 +65,6 @@ export default function ChatTopbar({
   const [selectedModelId, setSelectedModelId] = React.useState(
     "66b3ca89c94560d255a7f14d"
   );
-  // useEffect(() => {
-  //   setCurrentModel(getSelectedModel());
-
-  //   const env = process.env.NODE_ENV;
-
-  //   const fetchModels = async () => {
-  //     try {
-  //       if (env === "production") {
-  //         const fetchedModels = await fetch(process.env.NEXT_PUBLIC_OLLAMA_URL + "/api/tags");
-  //         const json = await fetchedModels.json();
-  //       const apiModels = json.models.map((model: any) => model.name);
-  //       setModels([...apiModels]);
-  //       } else {
-  //         const fetchedModels = await fetch("/api/tags");
-  //         const json = await fetchedModels.json();
-  //       const apiModels = json.models.map((model: any) => model.name);
-  //       setModels([...apiModels]);
-  //       }
-  //     } catch (error) {
-  //       console.error("Error fetching models:", error);
-  //       toast.error("Failed to fetch models. Please try again later.");
-  //     }
-  //   };
-
-  //   fetchModels();
-  // }, []);
 
   const handleModelChange = (model: string) => {
     setCurrentModel(model);
@@ -109,23 +83,6 @@ export default function ChatTopbar({
 
   return (
     <div className="w-full flex px-4 py-6  items-center justify-between lg:justify-center ">
-      {/* <Sheet>
-        <SheetTrigger>
-          <HamburgerMenuIcon className="lg:hidden w-5 h-5" />
-        </SheetTrigger>
-        <SheetContent side="left">
-          <Sidebar
-            chatId={chatId || ""}
-            isCollapsed={false}
-            isMobile={false}
-            messages={messages}
-            setMessages={function (messages: Message[]): void {
-              // throw new Error("Function not implemented.");
-              toast.error("Function not implemented.");
-            }}
-          />
-        </SheetContent>
-      </Sheet> */}
 
 <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger className="w-[300px] px-4 py-3 bg-indigo-950/40 rounded-xl text-white text-left flex flex-row justify-between items-center border border-white lg:hidden">

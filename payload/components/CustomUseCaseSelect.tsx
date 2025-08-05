@@ -11,7 +11,7 @@ const CustomUseCaseSelect: React.FC<any> = ({ path, label }) => {
   useEffect(() => {
     const fetchUseCases = async () => {
       try {
-        const res = await fetch("/api/useCases");
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/useCases`);
         const data = await res.json();
 
         const opts = data.docs.map((doc: any) => ({

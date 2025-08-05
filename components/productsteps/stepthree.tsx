@@ -56,7 +56,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await axios.get("/api/category?limit=0");
+        const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0`);
         const categories = response.data.docs.map((cat) => ({
           id: cat.id,
           label: cat.label,
@@ -194,78 +194,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     }));
   };
 
-  // console.log("after upload mulitple images", formData.images);
-
-  // const handleProductFileChange = async (
-  //   e: React.ChangeEvent<HTMLInputElement>
-  // ) => {
-  //   const file = e.target.files?.[0];
-  //   if (!file) {
-  //     setErrors((prev) => ({ ...prev, product_files: "No file selected." }));
-  //     return;
-  //   }
-  //   setFileLoading(true);
-
-  //   try {
-  //     const fileFormData = new FormData();
-  //     fileFormData.append("file", file);
-
-  //     const mediaRes = await fetch(
-  //       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
-  //       {
-  //         method: "POST",
-  //         credentials: "include",
-  //         body: fileFormData,
-  //       }
-  //     );
-
-  //     const mediaData = await mediaRes.json();
-
-  //     if (mediaRes.ok) {
-  //       const uploadedFile = {
-  //         id: mediaData.doc.id,
-  //         filename: mediaData.doc.filename,
-  //         url: mediaData?.doc?.url,
-  //       };
-  //       setProductFile(uploadedFile);
-  //       setFileLoading(false); // Stop the loader
-  //       setFormData((prevData) => ({
-  //         ...prevData,
-  //         product_files: uploadedFile,
-  //       }));
-  //       setErrors((prev) => ({ ...prev, product_files: "" }));
-  //     } else {
-  //       setErrors((prev) => ({
-  //         ...prev,
-  //         product_files: "File upload failed.",
-  //       }));
-  //     }
-
-  //     const uploadedFilesIds = Array.isArray(mediaData.doc)
-  //       ? mediaData.doc.map((file: { id: string; filename: string }) => ({
-  //           id: file.id,
-  //           filename: file.filename,
-  //           url: mediaData?.doc?.url,
-  //         }))
-  //       : mediaData.doc
-  //         ? {
-  //             id: mediaData?.doc?.id,
-  //             filename: mediaData?.doc?.filename,
-  //             url: mediaData?.doc?.url,
-  //           }
-  //         : [];
-  //     // Update the product file state
-  //     setProductFile(uploadedFilesIds);
-  //     setFormData((prevData) => ({
-  //       ...prevData,
-  //       product_files: uploadedFilesIds,
-  //     }));
-  //   } catch (error) {
-  //     setErrors((prev) => ({ ...prev, product_files: "File upload failed." }));
-  //     toast.error("Media upload failed. Please try again.");
-  //   }
-  // };
-
   useEffect(() => {
     return () => {
       images.forEach((image) => URL.revokeObjectURL(image));
@@ -327,24 +255,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
   const closeModal = () => setIsModalOpen(false);
 
-  // const handleRemovePdf = () => {
-  //   setProductFile(null);
-  //   setFormData((prev) => ({ ...prev, product_files: null }));
-  // };
-
-  // console.log("create create formData.images", formData);
-
-  // console.log("productFile", productFile);
-
-  // const handleProductFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   handleUploadFile(e, setProductFile, setFileLoading, setFormData, setErrors);
-  // };
-
-  // const handleRemovePdf = () => {
-  //   handleRemoveFile(setProductFile, setFormData);
-  // };
-  // console.log("productCategory", productCategory);
-  // console.log("formData.productCategory", formData);
   return (
     <>
       <div className="p-8 mx-auto text-white">
@@ -467,41 +377,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             </p>
           </div>
         </div>
-
-        {/* <div className="mb-5">
-          <label
-            htmlFor="affiliated_with"
-            className="block text-sm font-medium mb-1"
-          >
-            Affiliated With
-          </label>
-          <Input
-            type="text"
-            id="affiliated_with"
-            name="affiliated_with"
-            value={formData.affiliated_with}
-            onChange={handleChange}
-            placeholder="Enter affiliation link"
-            className="w-full p-3 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
-          />
-          <p className="text-sm text-gray-400 mt-1 ms-1">
-            Please specify the affiliation, if any.
-          </p>
-        </div> */}
-
-        {/* <div className="mb-5">
-          <CustomDropdown
-            label={<>Listing Category</>}
-            options={["asset", "prompt"]}
-            selectedValue={listingCategory}
-            onSelect={handleListingCategoryChange}
-            error={errors.listingCategory}
-          />
-          <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
-            If you are selling digital media(images, audio, or video), please
-            select Assest. If you are selling a prompt, please select Prompt.
-          </p>
-        </div> */}
 
         <div className="mb-5">
           <label

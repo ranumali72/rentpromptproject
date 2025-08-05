@@ -163,7 +163,7 @@ const BlogMultiStepForm = ({ user }) => {
     if (id) {
       const fetchBlogs = async () => {
         try {
-          const response = await fetch(`/api/blogs/getBlogById/${id}`, {
+          const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getBlogById/${id}`, {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
@@ -508,7 +508,7 @@ const BlogMultiStepForm = ({ user }) => {
       if (id) {
         // Edit mode: Update the existing blog
         response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs/${id}?depth=0`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/${id}?depth=0`,
           {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
@@ -518,7 +518,7 @@ const BlogMultiStepForm = ({ user }) => {
       } else {
         // Create mode: Create a new blog
         response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs?depth=0`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?depth=0`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },

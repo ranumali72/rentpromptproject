@@ -232,11 +232,12 @@ const BlogList: React.FC<BlogListProps> = ({
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 10000);
       
-      const res = await fetch(`/api/blogs?userId=${userId}&page=${page}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?userId=${userId}&page=${page}`, {
         signal: controller.signal,
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include'
       });
       
       clearTimeout(timeoutId);

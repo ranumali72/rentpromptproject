@@ -66,7 +66,7 @@ const Pricing: React.FC = () => {
     const fetchPrices = async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/prices?limit=20`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/prices?limit=20`
         );
         const data = await response.json();
 

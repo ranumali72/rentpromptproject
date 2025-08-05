@@ -116,8 +116,8 @@ const RentPlaceProduct: React.FC<RentPlaceProps> = ({ user }) => {
   const fetchCategoriesAndTags = useCallback(async () => {
     try {
       const [categoryResponse, tagResponse] = await Promise.all([
-        axios.get(`/api/category?limit=0`),
-        axios.get(`/api/tags?limit=0`),
+        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0`),
+        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/tags?limit=0`),
       ]);
 
       const categories = categoryResponse.data.docs.map((category) => ({

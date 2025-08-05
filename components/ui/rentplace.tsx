@@ -146,8 +146,8 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const fetchCategoriesAndTatagsAndModels = useCallback(async () => {
     try {
       const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
-        axios.get(`/api/category?limit=0`),
-        axios.get(`/api/tags?limit=0`),
+        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0`),
+        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/tags?limit=0`),
         axios.get(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/models/get-model-name`),
       ]);
 

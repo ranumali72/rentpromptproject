@@ -41,9 +41,8 @@ const BlogChild = () => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const response = await axios.get(`/api/blogs`);
+        const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs`);
         setBlogs(response.data.docs);
-        console.log("response ");
         setFilteredBlogs(response.data.docs);
         setLoading(false);
       } catch (err) {

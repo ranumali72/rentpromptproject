@@ -47,7 +47,7 @@ const BlogChild = () => {
 
     try {
       const response = await fetch(
-        `/api/blogs/getAllBlogs?page=${page}&limit=10`
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getAllBlogs?page=${page}&limit=10`
       );
       if (!response.ok) throw new Error("Failed to load blogs");
 

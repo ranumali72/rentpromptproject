@@ -29,7 +29,7 @@ export const useNotifications = () => {
 
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/notifications/my-notifications?page=${page}&limit=20&filter=${filter}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/notifications/my-notifications?page=${page}&limit=20&filter=${filter}`,
         { credentials: "include" }
       );
       if (!res.ok) throw new Error("Notification fetch failed");
@@ -60,7 +60,7 @@ export const useNotifications = () => {
         })
       );
       await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/notifications/markRead/${id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/notifications/markRead/${id}`,
         { method: "PATCH", credentials: "include" }
       );
     } catch (err) {

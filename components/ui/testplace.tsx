@@ -144,8 +144,8 @@ const TestPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const fetchCategoriesAndTagsAndModels = useCallback(async () => {
     try {
       const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
-        axios.get(`/api/category?limit=0`),
-        axios.get(`/api/tags?limit=0`),
+        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0`),
+        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/tags?limit=0`),
         axios.get(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/models/get-model-name`
         ),
@@ -320,28 +320,6 @@ const TestPlace: React.FC<RentPlaceProps> = ({ user }) => {
     }
   }, []);
 
-  // useEffect(() => {
-  //   console.log("check outsite the settimeout");
-  //   if (selectedView === "products") {
-  //     console.log("check inside the products");
-
-  //     setDisplayProducts(true);
-  //     handleClearFilters();
-  //     setFilters(initialFilters.productsOnly);
-  //   } else if (selectedView === "rapps") {
-  //     setDisplayProducts(false);
-
-  //     console.log("check inside the rapps");
-
-  //     handleClearFilters();
-  //     setFilters(initialFilters.all);
-  //   }
-  // }, [selectedView]);
-  // useEffect(() => {
-  //   if (selectedView) {
-  //     handleClearFilters();
-  //   }
-  // }, [selectedView]);
   const handleViewChange = async (view: "products" | "rapps") => {
     await handleClearFilters();
     // Pass flag if neede
@@ -378,14 +356,7 @@ const TestPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
     // Update the URL using Next.js router
     router.replace(`${pathname}?${newSearchParams.toString()}`);
-    // if (typeof window !== "undefined") {
-    //   const url = new URL(window.location.href);
-    //   url.searchParams.delete("category");
-    //   url.searchParams.delete("tag");
-    //   url.searchParams.delete("model");
-    //   url.searchParams.delete("productType");
-    //   window.history.replaceState({}, "", url.toString());
-    // }
+  
     const resetFilters = filters.map((section) => ({
       ...section,
       options: section.options.map((option) => ({
