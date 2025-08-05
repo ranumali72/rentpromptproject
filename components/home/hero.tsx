@@ -14,7 +14,9 @@ import Image from 'next/image';
 
 const Hero = () => {
     return (
-        <section className="text-foreground w-full h-fit bg-transparent">
+        <section className="relative w-full text-foreground bg-transparent overflow-hidden min-h-[500px] sm:min-h-[600px]">
+
+
         <div className="absolute -z-10 opacity-60 -bottom-40 left-0 right-0 top-0 bg-[linear-gradient(to_right,hsl(var(--primary))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--primary))_1px,transparent_1px)] bg-[size:54px_54px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
         <div className="flex flex-col items-center justify-start pt-8 md:pt-12 pb-4 md:pb-6">
           <div className='px-4'>
@@ -86,7 +88,11 @@ const Hero = () => {
                     "Anything to Everything",
                     "Everything to Anything",
                   ]}/> */}
-          <Icons.herobg className="absolute -z-10 w-11/12 top-44"/>
+          <div className="absolute inset-0 overflow-hidden -z-10 pointer-events-none max-h-[500px]">
+  <Icons.herobg className="w-full h-auto max-h-[500px]" />
+</div>
+
+
         </div>
       </section>
     );

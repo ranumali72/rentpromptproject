@@ -302,9 +302,10 @@ const ApplyBounty: React.FC<PageProps> = ({
             {(bounty?.status === "pending" || bounty?.status === "denied") && (
               <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-white">
-                    Delete
-                  </Button>
+                  <Button className="bg-[hsl(var(--card))] text-[hsl(var(--primary))] px-2 hover:bg-indigo-500 hover:text-white">
+  Delete
+</Button>
+
                 </DialogTrigger>
                 <DialogContent>
                   <div>
@@ -326,11 +327,11 @@ const ApplyBounty: React.FC<PageProps> = ({
 
                       {/* Buttons */}
                       <div className="flex justify-center gap-2 mt-3">
-                        <Button
-                          onClick={() => setISDialogOpen(false)}
-                          variant="outline"
-                          className="bg-transparent text-white px-4 py-1 hover:bg-indigo-800"
-                        >
+  <Button
+    onClick={() => setISDialogOpen(false)}
+    variant="outline"
+    className="bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))] px-4 py-1 hover:bg-indigo-800 hover:text-white"
+  >
                           Cancel
                         </Button>
                         <Button

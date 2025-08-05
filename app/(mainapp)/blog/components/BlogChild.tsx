@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Icons } from "@/components/Icons";
-import {  debounce } from "lodash";
+import { debounce } from "lodash";
 import Image from "next/image";
 import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import dynamic from "next/dynamic";
@@ -39,7 +39,7 @@ const BlogChild = () => {
   const observerRef = useRef<IntersectionObserver | null>(null);
 
   const fetchBlogs = async () => {
-    if (isFetching || !hasMore) return; // Prevent unnecessary calls
+    if (isFetching || !hasMore) return;
 
     setIsFetching(true);
 
@@ -52,13 +52,13 @@ const BlogChild = () => {
       const data = await response.json();
 
       if (data.data.length === 0) {
-        setHasMore(false); // Stop fetching when no more blogs are returned
+        setHasMore(false);
       } else {
         setBlogs((prev) => [...prev, ...data.data]);
         setFilteredBlogs((prev) => [...prev, ...data.data]);
 
         if (data.data.length < 10) {
-          setHasMore(false); // No more pages if less than 10 blogs are returned
+          setHasMore(false);
         }
       }
     } catch (err) {
@@ -98,7 +98,7 @@ const BlogChild = () => {
   }, 300);
 
   useEffect(() => {
-    if (!hasMore || isFetching) return; // Stop observing if no more blogs
+    if (!hasMore || isFetching) return;
 
     if (observerRef.current) observerRef.current.disconnect();
 
@@ -119,21 +119,18 @@ const BlogChild = () => {
 
   if (loading) {
     return (
-      <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50">
-        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+      <div className="fixed flex inset-0 items-center justify-center bg-background/80 p-2 backdrop-blur-md z-50">
+        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-primary animate-pulse" />
       </div>
     );
   }
 
   if (error) {
-    return <div>Error: {error}</div>;
+    return <div className="text-destructive">Error: {error}</div>;
   }
 
   return (
     <div className="px-12 md:flex lg:space-x-12 sm:space-x-2 mt-3 md:mt-0">
-      {/* <div className="mt-3 hidden md:block">
-        <BlogSidebar onFilterChange={handleFilter} />
-      </div> */}
       <div className="">
         <div className="flex flex-row gap-2">
           <div className="w-full md:w-[50%]">
@@ -144,7 +141,7 @@ const BlogChild = () => {
           </div>
         </div>
 
-        <hr className="max-md:hidden block my-4" />
+        <hr className="max-md:hidden block my-4 border-border" />
 
         {filteredBlogs.length > 0 ? (
           <div className="grid grid-cols-1 gap-8 gap-y-12 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 h-fit w-full">
@@ -154,7 +151,7 @@ const BlogChild = () => {
                   href={`/blog/${(blog as any)?.slug}`}
                   className="h-full w-full"
                 >
-                  <div className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-lg rounded-lg h-full w-full">
+                  <div className="bg-card shadow-lg rounded-lg h-full w-full border border-border">
                     <div className="relative w-full">
                       <Image
                         className="rounded-t-lg object-cover w-full aspect-video md:aspect-3/2"
@@ -173,14 +170,14 @@ const BlogChild = () => {
                         loading="lazy"
                       />
                       {blog?.isFeatured === true && (
-                        <div className="absolute top-0 -left-2 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-                          <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+                        <div className="absolute top-0 -left-2 w-auto px-2 z-20 text-sm font-bold rounded-xl flex justify-center items-center">
+                          <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
                             FEATURED
-                            <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+                            <span className="absolute inset-0 bg-gradient-to-r from-transparent to-card-foreground opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
                           </div>
                         </div>
                       )}
-                      <p className="text-xs text-white absolute top-2 bg-indigo-600 w-fit px-2 py-1 right-2 rounded-lg">
+                      <p className="text-xs text-primary-foreground absolute top-2 bg-primary w-fit px-2 py-1 right-2 rounded-lg">
                         {new Date(blog.createdAt).toLocaleDateString("en-US", {
                           year: "numeric",
                           month: "short",
@@ -191,10 +188,10 @@ const BlogChild = () => {
                     </div>
                     <div className="p-3 mb-6 flex flex-col justify-between">
                       <div>
-                        <h5 className="text-gray-100 font-bold text-lg tracking-tight mb-2 break-words whitespace-normal line-clamp-2 capitalize">
+                        <h5 className="text-card-foreground font-bold text-lg tracking-tight mb-2 break-words whitespace-normal line-clamp-2 capitalize">
                           {blog.title}
                         </h5>
-                        <p className="font-normal text-xs text-gray-200 mb-3 line-clamp-3 first-letter:uppercase">
+                        <p className="font-normal text-xs text-muted-foreground mb-3 line-clamp-3 first-letter:uppercase">
                           {blog.content.substring(0, 155)}...
                         </p>
                       </div>
@@ -203,7 +200,7 @@ const BlogChild = () => {
                           ? blog.tags.map((tag, index) => (
                               <Badge
                                 key={index}
-                                className="mr-2 first-letter:uppercase"
+                                className="mr-2 first-letter:uppercase bg-accent text-accent-foreground"
                               >
                                 {capitalizeFirstLetter(tag)}
                               </Badge>
@@ -212,7 +209,7 @@ const BlogChild = () => {
                               <Badge
                                 key={index}
                                 variant="tech"
-                                className="mr-2 first-letter:uppercase"
+                                className="mr-2 first-letter:uppercase bg-secondary text-secondary-foreground"
                               >
                                 {capitalizeFirstLetter(tag.trim())}
                               </Badge>
@@ -225,17 +222,17 @@ const BlogChild = () => {
             ))}
           </div>
         ) : (
-          <div className="text-center py-24">Blog not found</div>
+          <div className="text-center py-24 text-muted-foreground">Blog not found</div>
         )}
 
         {isFetching && (
           <div className="flex justify-center items-center mt-5">
-            <Loader2 className="h-8 w-8 spin-animation font-normal" />
+            <Loader2 className="h-8 w-8 spin-animation font-normal text-primary" />
           </div>
         )}
 
         {!hasMore && !isFetching && (
-          <div className="text-center py-4 text-black-400">No more blogs</div>
+          <div className="text-center py-4 text-muted-foreground">No more blogs</div>
         )}
         <div id="load-more-trigger" className="h-10"></div>
       </div>

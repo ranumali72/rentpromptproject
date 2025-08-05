@@ -155,247 +155,196 @@ const isCompleted = bounty.status === "completed" && today > completionDay;
 // Condition: Expired based on completionDate
 const isExpired = today > completionDay;
   return (
-    <>
-      <Loader />
+  <>
+    <Loader />
+    <Container>
+      {(bounty?.applicants as any)?.map((applicant: any) => {
+        if (applicant?.userId === user?.id) {
+          return <ApplicationStatusMessage applicant={applicant} key={applicant.id} />;
+        }
+        return null;
+      })}
 
-      <Container>
-        {(bounty?.applicants as any)?.map((applicant: any) => {
-          if (applicant?.userId === user?.id) {
-            return <ApplicationStatusMessage applicant={applicant} key={applicant.id} />;
-          }
-          return null;
-        })}
-        <div className="flex flex-col md:flex-row mx-auto justify-center gap-8 w-11/12 py-6 mt-20 md:mt-12">
-          <Link prefetch={true}
-            href="/bounties"
-            className="left-2 "
-          >
-            <button className="text-white px-3 bg-indigo-700 py-2 my-1 rounded-lg shadow-md hover:bg-indigo-600 transition-all duration-200">
-              <div className="flex items-center text-md font-bold">
-                <ArrowLeft size={18} />
+      <div className="flex flex-col md:flex-row mx-auto justify-center gap-8 w-11/12 py-6 mt-20 md:mt-12">
+        <Link href="/bounties" className="left-2" prefetch>
+          <button className="text-[hsl(var(--foreground))] px-3 bg-[hsl(var(--primary))] py-2 my-1 rounded-lg shadow-md hover:bg-[hsl(var(--primary)/0.85)] transition-all duration-200">
+            <div className="flex items-center text-md font-bold">
+              <ArrowLeft size={18} />
+            </div>
+          </button>
+        </Link>
+
+        <div className="w-full md:w-1/3 mx-auto">
+          <div className="bg-[hsl(var(--card))] rounded-xl shadow-xl p-4 mb-6">
+            <div className="gap-6">
+              <h1 className="text-2xl md:text-3xl font-bold capitalize text-[hsl(var(--foreground))]">
+                {bounty.title as string}
+              </h1>
+              <div className="text-3xl md:text-4xl font-extrabold flex items-center mt-4">
+                {bounty.estimatedPrice === 0 ? (
+                  <div className="px-4 py-2 rounded-full bg-gradient-to-r from-green-500 to-green-600 text-white text-xl font-bold uppercase tracking-wider shadow-md transition-all duration-300 ease-in-out hover:scale-105">
+                    FREE
+                  </div>
+                ) : (
+                  <>
+                    <h3 className="text-3xl text-[hsl(var(--foreground))]">
+                      Earn {bounty.estimatedPrice as ReactNode}
+                    </h3>
+                    <Image
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                      alt="Coin"
+                      width="100"
+                      height="100"
+                      className="w-7 h-8 md:w-9 md:h-10 ml-2"
+                      loading="lazy"
+                    />
+                  </>
+                )}
               </div>
-            </button>
-          </Link>
+            </div>
 
-          <div className="w-full md:w-1/3 mx-auto">
-            <div className="bg-gradient-to-br from-indigo-800 to-indigo-700 rounded-xl shadow-xl p-4 mb-6">
-              <div className="gap-6">
-                <h1 className="text-2xl md:text-3xl font-bold capitalize break-words whitespace-normal">
-                  {bounty.title as string}
-                </h1>
-                <div className="text-3xl md:text-4xl font-extrabold flex items-center mt-4">
-                  {bounty.estimatedPrice === 0 ? (
-                    <div className="px-4 py-2 rounded-full bg-gradient-to-r from-green-500 to-green-600 text-white text-xl font-bold uppercase tracking-wider shadow-md transition-all duration-300 ease-in-out hover:scale-105">
-                      FREE
-                    </div>
-                  ) : (
-                    <>
-                      <h3 className="text-3xl">
-                        Earn {bounty.estimatedPrice as ReactNode}
-                      </h3>
-                      <Image
-                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                        alt="Coin"
-                        width="100"
-                        height="100"
-                        className="w-7 h-8 md:w-9 md:h-10 ml-2"
-                        loading="lazy"
-                      />
-                    </>
-                  )}
-                </div>
-              </div>
+            <div className="flex flex-wrap gap-2 my-4">
+              {bounty.bountyType && (
+                <Badge variant="default" className="uppercase">
+                  {bounty.bountyType as string}
+                </Badge>
+              )}
+              {Array.isArray((bounty as any)?.tags) &&
+                (bounty as any).tags.map((item: string) => (
+                  <Badge key={item} variant="tech" className="uppercase">
+                    {item}
+                  </Badge>
+                ))}
+            </div>
 
-              <div className="flex flex-wrap gap-2 my-4">
-               {bounty.bountyType && (
-                 <Badge variant="default" className="uppercase">
-                   {bounty.bountyType as string}
-                 </Badge>
-               )}
-                {Array.isArray((bounty as any)?.tags) &&
-                  (bounty as any).tags.map((item: string, index: number) => (
-                    <Badge
-                      key={item}
-                      variant="tech"
-                      className="uppercase"
-                    >
-                      {item}
-                    </Badge>
-                  ))}
-              </div>
+            <div className="my-2">
+              <p className="text-[hsl(var(--muted-foreground))] text-sm flex items-center">
+                <Clock size={14} className="mr-1" />
+                {(() => {
+                  const createdAtDate = new Date(bounty.createdAt as any);
+                  const currentDate = new Date();
+                  const timeDifference = currentDate.getTime() - createdAtDate.getTime();
+                  const daysDifference = Math.floor(timeDifference / (1000 * 3600 * 24));
+                  if (daysDifference >= 7) {
+                    const weeksDifference = Math.floor(daysDifference / 7);
+                    return `Posted ${weeksDifference} week${weeksDifference > 1 ? "s" : ""} ago`;
+                  } else {
+                    return `Posted ${daysDifference} day${daysDifference > 1 ? "s" : ""} ago`;
+                  }
+                })()}
+              </p>
+            </div>
 
-              <div className="my-2">
-                <p className="text-gray-300 text-sm flex items-center">
-                  <Clock size={14} className="mr-1" />
-                  {(() => {
-                    const createdAtDate = new Date(bounty.createdAt as any);
-                    const currentDate = new Date();
-                    const timeDifference =
-                      currentDate.getTime() - createdAtDate.getTime();
-                    const daysDifference = Math.floor(
-                      timeDifference / (1000 * 3600 * 24)
-                    );
-                    if (daysDifference >= 7) {
-                      const weeksDifference = Math.floor(daysDifference / 7);
-                      return `Posted ${weeksDifference} week${
-                        weeksDifference > 1 ? "s" : ""
-                      } ago`;
-                    } else {
-                      return `Posted ${daysDifference} day${
-                        daysDifference > 1 ? "s" : ""
-                      } ago`;
-                    }
-                  })()}
+            <div className="flex items-center gap-3">
+              <Image
+                src={
+                  userImage ||
+                  "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
+                }
+                width="100"
+                height="100"
+                alt={`${userName}'s Profile`}
+                className="w-10 h-10 md:w-12 md:h-12 rounded-full object-cover border-2 border-[hsl(var(--ring))]"
+                loading="lazy"
+              />
+              <Link
+                href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}
+                prefetch
+              >
+                <p className="text-lg md:text-lg text-[hsl(var(--foreground))] font-bold">
+                  {(bounty?.user as { user_name: string })?.user_name ?? userName}
+                </p>
+              </Link>
+            </div>
+          </div>
+
+          <div className="bg-[hsl(var(--card))] rounded-xl shadow-xl p-4 mb-6">
+            <div className="space-y-1">
+              <div className="flex justify-between items-center py-2 border-b border-[hsl(var(--border))]">
+                <h3 className="text-base font-semibold flex items-center">
+                  <UsersIcon size={16} className="mr-2" />
+                  Total Applicants:
+                </h3>
+                <p className="text-base text-[hsl(var(--muted-foreground))] font-medium">
+                  {(applicant as any[]).length !== 0
+                    ? `${(applicant as any[]).length} Applicants`
+                    : "N/A"}
                 </p>
               </div>
 
-              <div className="flex items-center gap-3 border-indigo-600">
-                {userImage ? (
-                  <Image
-                    src={userImage}
-                    width="100"
-                    height="100"
-                    alt={`${userName}'s Profile`}
-                    className="w-10 h-10 md:w-12 md:h-12 rounded-full object-cover border-2 border-indigo-500"
-                    loading="lazy"
-                  />
-                ) : (
-                  <Image
-                    src={
-                      "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
-                    }
-                    width="100"
-                    height="100"
-                    alt={`${userName}'s Profile`}
-                    className="w-10 h-10 md:w-12 md:h-12 rounded-full border-2 border-indigo-500"
-                    loading="lazy"
-                  />
-                )}
+              <div className="flex justify-between items-center py-2 border-b border-[hsl(var(--border))]">
+                <h3 className="text-base font-semibold flex items-center">
+                  <UsersIcon size={16} className="mr-2" />
+                  Approval Limit:
+                </h3>
+                <p className="text-base text-[hsl(var(--muted-foreground))] font-medium">
+                  {bounty?.applicantsLimit as number}
+                </p>
+              </div>
 
-                <Link prefetch={true}
-                  href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}
-                >
-                  {(bounty?.user as { user_name: string })?.user_name ? (
-                    <p className="text-lg md:text-lg text-gray-300 font-bold">
-                      {" "}
-                      {(bounty?.user as { user_name: string })?.user_name}
-                    </p>
-                  ) : (
-                    <p className="text-lg md:text-lg text-gray-300 font-bold">
-                      {" "}
-                      {userName}
-                    </p>
-                  )}
-                </Link>
+              <div className="flex justify-between items-center py-2 border-b border-[hsl(var(--border))]">
+                <h3 className="text-base font-semibold flex items-center">
+                  <Calendar size={16} className="mr-2" />
+                  Application Deadline:
+                </h3>
+                <p className="text-base text-[hsl(var(--muted-foreground))] font-medium">
+                  {bounty?.applyExpireDate
+                    ? new Date(bounty.applyExpireDate).toLocaleDateString()
+                    : "N/A"}
+                </p>
+              </div>
+
+              <div className="flex justify-between items-center py-2 border-b border-[hsl(var(--border))]">
+                <h3 className="text-base font-semibold flex items-center">
+                  <Calendar size={16} className="mr-2" />
+                  Completion Deadline:
+                </h3>
+                <p className="text-base text-[hsl(var(--muted-foreground))] font-medium">
+                  {bounty?.completionDate
+                    ? new Date(bounty.completionDate).toLocaleDateString()
+                    : "N/A"}
+                </p>
               </div>
             </div>
-            {/* <BountyShareButton />
-            <div className="text-lg text-indigo-200">
-              {isExpired ? " " : ``}
-            </div>
-            {!isCompleted && !isExpired ? (
+
+            <div className="flex justify-between items-center mt-6">
+              <div className="flex gap-2">
+                <button className="bg-[hsl(var(--card))] text-[hsl(var(--primary))] p-2 hover:bg-[hsl(var(--primary))] hover:text-[hsl(var(--card))] rounded-lg">
+  <Link
+    href="https://discord.gg/kPkYbzMvN3"
+    target="_blank"
+    rel="noreferrer"
+  >
+    <span className="sr-only">Discord</span>
+    <Users size={20} />
+  </Link>
+</button>
+
+
+                <BountyShareButton />
+              </div>
+
               <ApplyBounty
                 bounty={bounty}
                 index={0}
                 user={user}
-                bountyStatus={""}
-                
+                bountyStatus=""
+                isApplicantsLimitReached={isApplicantsLimitReached}
               />
-            ) : (
-              ``
-            )} */}
-
-            <div className="bg-gradient-to-br from-indigo-800 to-indigo-700 rounded-xl shadow-xl p-4 mb-6">
-              <div className="space-y-1">
-                <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
-                  <h3 className="text-base font-semibold flex items-center">
-                    <UsersIcon size={16} className="mr-2" />
-                    Total Applicants:
-                  </h3>
-                  <p className="text-base text-indigo-200 font-medium">
-                    {(applicant as any[]).length !== 0
-                      ? `${(applicant as any[]).length as any} Applicants`
-                      : "N/A"}
-                  </p>
-                </div>
-                <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
-                  <h3 className="text-base font-semibold flex items-center">
-                    <UsersIcon size={16} className="mr-2" />
-                    {/* Accept Approval: */}
-                    Approval Limit:
-                  </h3>
-                  <p className="text-base text-indigo-200 font-medium">
-                    {bounty?.applicantsLimit as number}
-                  </p>
-                </div>
-
-                <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
-                  <h3 className="text-base font-semibold flex items-center">
-                    <Calendar size={16} className="mr-2" />
-                    {/* Expiry Date: */}
-                    Application Deadline:
-                  </h3>
-                  <p className="text-base text-indigo-200 font-medium">
-                    {bounty?.applyExpireDate
-                      ? new Date(
-                          bounty?.applyExpireDate as string
-                        ).toLocaleDateString()
-                      : "N/A"}
-                  </p>
-                </div>
-
-                <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
-                  <h3 className="text-base font-semibold flex items-center">
-                    <Calendar size={16} className="mr-2" />
-                    {/* Completion Date: */}
-                    Completion Deadline:
-                  </h3>
-                  <p className="text-base text-indigo-200 font-medium">
-                    {bounty?.completionDate
-                      ? new Date(
-                          bounty?.completionDate as string
-                        ).toLocaleDateString()
-                      : "N/A"}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex justify-between items-center mt-6">
-                <div className="flex gap-2">
-                  <button className="bg-white text-indigo-600 p-2 hover:bg-indigo-500 hover:text-white rounded-lg">
-                    <Link
-                      href={"https://discord.gg/kPkYbzMvN3"}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <span className="sr-only">Discord</span>
-                      <Users size={20} />
-                    </Link>
-                  </button>
-                  <BountyShareButton />
-                </div>
-               
-                  <ApplyBounty
-                    bounty={bounty}
-                    index={0}
-                    user={user}
-                    bountyStatus={""}
-                    isApplicantsLimitReached={isApplicantsLimitReached}
-                  />
-              </div>
-              <div className="text-lg text-indigo-200">
-                {isExpired ? " " : ``}
-              </div>
+            </div>
+            <div className="text-lg text-[hsl(var(--muted-foreground))]">
+              {isExpired ? " " : ``}
             </div>
           </div>
-
-          <div className="w-full md:w-2/3">
-            <ApplicationTabs bounty={bounty} user={user} />
-          </div>
         </div>
-      </Container>
-    </>
-  );
+
+        <div className="w-full md:w-2/3">
+          <ApplicationTabs bounty={bounty} user={user} />
+        </div>
+      </div>
+    </Container>
+  </>
+);
 };
 
 export default Page;
