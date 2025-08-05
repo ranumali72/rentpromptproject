@@ -10,6 +10,7 @@ import dynamic from "next/dynamic";
 import { CardContainer } from "@/components/ui/3d-card";
 import { Loader2 } from "lucide-react";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
+import GlobalCard from "@/app/card";
 
 const BlogSidebar = dynamic(() => import("@/components/BlogSidebar"), {
   ssr: false,
@@ -128,98 +129,118 @@ const BlogChild = () => {
   if (error) {
     return <div className="text-destructive">Error: {error}</div>;
   }
+  console.log(filteredBlogs)
 
   return (
     <div className="px-12 md:flex lg:space-x-12 sm:space-x-2 mt-3 md:mt-0">
       <div className="">
-        <div className="flex flex-row gap-2">
+        {/* <div className="flex flex-row gap-2">
           <div className="w-full md:w-[50%]">
             <SearchBar mainheader={false} onSearch={handleSearch} />
           </div>
           <div className="">
             <BlogSidebar onFilterChange={handleFilter} className="md:hidden" />
           </div>
-        </div>
+        </div> */}
 
         <hr className="max-md:hidden block my-4 border-border" />
 
         {filteredBlogs.length > 0 ? (
-          <div className="grid grid-cols-1 gap-8 gap-y-12 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 h-fit w-full">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 h-fit w-full">
             {filteredBlogs.map((blog, index) => (
-              <CardContainer key={blog.id} className="inter-var h-full w-full">
-                <Link prefetch={true}
-                  href={`/blog/${(blog as any)?.slug}`}
-                  className="h-full w-full"
-                >
-                  <div className="bg-card shadow-lg rounded-lg h-full w-full border border-border">
-                    <div className="relative w-full">
-                      <Image
-                        className="rounded-t-lg object-cover w-full aspect-video md:aspect-3/2"
-                        src={
-                          blog.images && blog.images.length > 0
-                            ? (typeof blog.images[0].image === "string"
-                                ? blog.images[0].image
-                                : blog.images[0].image?.sizes?.thumbnail
-                                    ?.url) || placeholderImg
-                            : placeholderImg
-                        }
-                        alt={blog.title}
-                        width={400}
-                        height={200}
-                        objectFit="cover"
-                        loading="lazy"
-                      />
-                      {blog?.isFeatured === true && (
-                        <div className="absolute top-0 -left-2 w-auto px-2 z-20 text-sm font-bold rounded-xl flex justify-center items-center">
-                          <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-                            FEATURED
-                            <span className="absolute inset-0 bg-gradient-to-r from-transparent to-card-foreground opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-                          </div>
-                        </div>
-                      )}
-                      <p className="text-xs text-primary-foreground absolute top-2 bg-primary w-fit px-2 py-1 right-2 rounded-lg">
-                        {new Date(blog.createdAt).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}{" "}
-                        · {blog.time} mins
-                      </p>
-                    </div>
-                    <div className="p-3 mb-6 flex flex-col justify-between">
-                      <div>
-                        <h5 className="text-card-foreground font-bold text-lg tracking-tight mb-2 break-words whitespace-normal line-clamp-2 capitalize">
-                          {blog.title}
-                        </h5>
-                        <p className="font-normal text-xs text-muted-foreground mb-3 line-clamp-3 first-letter:uppercase">
-                          {blog.content.substring(0, 155)}...
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap gap-2 absolute bottom-3">
-                        {Array.isArray(blog.tags)
-                          ? blog.tags.map((tag, index) => (
-                              <Badge
-                                key={index}
-                                className="mr-2 first-letter:uppercase bg-accent text-accent-foreground"
-                              >
-                                {capitalizeFirstLetter(tag)}
-                              </Badge>
-                            ))
-                          : blog.tags?.split(",").map((tag, index) => (
-                              <Badge
-                                key={index}
-                                variant="tech"
-                                className="mr-2 first-letter:uppercase bg-secondary text-secondary-foreground"
-                              >
-                                {capitalizeFirstLetter(tag.trim())}
-                              </Badge>
-                            ))}
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              </CardContainer>
+               <GlobalCard
+                  key={blog.id}
+                  id={blog.id}
+                  showCostInfo={false}
+                  name={blog.title}
+                  description={blog.content.substring(0, 250) + "..."}
+                  isBlog={true}
+                  images={blog.images}
+                  isFeatured={blog.isFeatured}
+                  href={`/blog/${blog.slug}`}
+                  createdAt={blog.createdAt}
+                  time={blog.time}
+                  tags={blog.tags?.split(",").map((tag) => tag.trim())}
+                  category={blog.tags?.split(",")[0]}
+                />
+
             ))}
+            
+            {     
+              // <CardContainer key={blog.id} className="inter-var h-full w-full">
+              //   <Link prefetch={true}
+              //     href={`/blog/${(blog as any)?.slug}`}
+              //     className="h-full w-full"
+              //   >
+              //     <div className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-lg rounded-lg h-full w-full">
+              //       <div className="relative w-full">
+              //         <Image
+              //           className="rounded-t-lg object-cover w-full aspect-video md:aspect-3/2"
+              //           src={
+              //             blog.images && blog.images.length > 0
+              //               ? (typeof blog.images[0].image === "string"
+              //                   ? blog.images[0].image
+              //                   : blog.images[0].image?.sizes?.thumbnail
+              //                       ?.url) || placeholderImg
+              //               : placeholderImg
+              //           }
+              //           alt={blog.title}
+              //           width={400}
+              //           height={200}
+              //           objectFit="cover"
+              //           loading="lazy"
+              //         />
+              //         {blog?.isFeatured === true && (
+              //           <div className="absolute top-0 -left-2 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+              //             <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+              //               FEATURED
+              //               <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+              //             </div>
+              //           </div>
+              //         )}
+              //         <p className="text-xs text-white absolute top-2 bg-indigo-600 w-fit px-2 py-1 right-2 rounded-lg">
+              //           {new Date(blog.createdAt).toLocaleDateString("en-US", {
+              //             year: "numeric",
+              //             month: "short",
+              //             day: "numeric",
+              //           })}{" "}
+              //           · {blog.time} mins
+              //         </p>
+              //       </div>
+              //       <div className="p-3 mb-6 flex flex-col justify-between">
+              //         <div>
+              //           <h5 className="text-gray-100 font-bold text-lg tracking-tight mb-2 break-words whitespace-normal line-clamp-2 capitalize">
+              //             {blog.title}
+              //           </h5>
+              //           <p className="font-normal text-xs text-gray-200 mb-3 line-clamp-3 first-letter:uppercase">
+              //             {blog.content.substring(0, 155)}...
+              //           </p>
+              //         </div>
+              //         <div className="flex flex-wrap gap-2 absolute bottom-3">
+              //           {Array.isArray(blog.tags)
+              //             ? blog.tags.map((tag, index) => (
+              //                 <Badge
+              //                   key={index}
+              //                   className="mr-2 first-letter:uppercase"
+              //                 >
+              //                   {capitalizeFirstLetter(tag)}
+              //                 </Badge>
+              //               ))
+              //             : blog.tags?.split(",").map((tag, index) => (
+              //                 <Badge
+              //                   key={index}
+              //                   variant="tech"
+              //                   className="mr-2 first-letter:uppercase"
+              //                 >
+              //                   {capitalizeFirstLetter(tag.trim())}
+              //                 </Badge>
+              //               ))}
+              //         </div>
+              //       </div>
+              //     </div>
+              //   </Link>
+              // </CardContainer>
+            }
           </div>
         ) : (
           <div className="text-center py-24 text-muted-foreground">Blog not found</div>

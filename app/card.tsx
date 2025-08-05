@@ -39,7 +39,7 @@ interface GlobalCardProps {
   productCategory?: any;
 
   // AI App-specific fields
-  organization?:string;
+  organization?: string;
   modelType?: string;
   modelName?: string;
   totalCost?: number;
@@ -58,6 +58,7 @@ interface GlobalCardProps {
     id?: string;
   };
   createdAt?: string;
+  time?:string;
   tags?: string[];
 
   // Callbacks
@@ -93,6 +94,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   isLiked: initialIsLiked = false,
   creator,
   createdAt,
+  time,
   tags,
   onLikeClick,
   onClick,
@@ -250,7 +252,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     month: "short",
                     day: "2-digit",
                     year: "numeric",
-                  })}
+                  })}{time &&  ` - ${time} mins`}
                 </time>
               </section>
             )}
@@ -268,25 +270,19 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           {modelName && (
             <section>
               <h3>Model Name</h3>
-              <p>
-                {modelName}
-              </p>
+              <p>{modelName}</p>
             </section>
           )}
           {modelType && (
             <section>
               <h3>Model Type</h3>
-              <p>
-                {modelType}
-              </p>
+              <p>{modelType}</p>
             </section>
           )}
           {organization && (
             <section>
               <h3>Organization</h3>
-              <p>
-                {organization}
-              </p>
+              <p>{organization}</p>
             </section>
           )}
 
@@ -357,6 +353,21 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 <span className="font-medium">{likeCount}</span>
               </button>
             )}
+            {isBlog && createdAt && (
+              <span
+                className={cn(
+                  "absolute bottom-2 left-2 z-10 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200 bg-accent/70 backdrop-blur-sm hover:bg-accent/80"
+                )}
+              >
+                <span className="font-medium">
+                  {new Date(createdAt).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "2-digit",
+                    year: "numeric",
+                  })}{" "}{time &&  ` - ${time} mins`}
+                </span>
+              </span>
+            )}
 
             {/* Info Icon - Top right corner (appears on hover) */}
             <div
@@ -413,39 +424,39 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         </p>
                       )}
                     </div>
-                    
-                     {organization && (
-                        <div className="text-sm mb-1">
-                            <span className="text-secondary-foreground">
-                              Organization:{" "}
-                            </span>
-                            <span className="text-muted-foreground">
-                              {organization}
-                            </span>
-                          </div>
-                      )}
+
+                    {organization && (
+                      <div className="text-sm mb-1">
+                        <span className="text-secondary-foreground">
+                          Organization:{" "}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {organization}
+                        </span>
+                      </div>
+                    )}
 
                     {modelName && (
-                        <div className="text-sm mb-1">
-                            <span className="text-secondary-foreground">
-                              Model Name:{" "}
-                            </span>
-                            <span className="text-muted-foreground">
-                              {modelName}
-                            </span>
-                          </div>
-                      )}
+                      <div className="text-sm mb-1">
+                        <span className="text-secondary-foreground">
+                          Model Name:{" "}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {modelName}
+                        </span>
+                      </div>
+                    )}
 
                     {modelType && (
-                        <div className="text-sm">
-                            <span className="text-secondary-foreground">
-                              Model Type:{" "}
-                            </span>
-                            <span className="text-muted-foreground">
-                              {modelType}
-                            </span>
-                          </div>
-                      )}
+                      <div className="text-sm">
+                        <span className="text-secondary-foreground">
+                          Model Type:{" "}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {modelType}
+                        </span>
+                      </div>
+                    )}
 
                     {description && (
                       <p className="text-sm text-muted-foreground mb-4 mt-2">
@@ -466,7 +477,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                               month: "short",
                               day: "2-digit",
                               year: "numeric",
-                            })}
+                            })}{time &&  ` - ${time} mins`}
                           </span>
                         </div>
                       )}
@@ -502,15 +513,14 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           <div className="p-4 space-y-3">
             {/* Model/Category Label */}
             <div className="flex items-start justify-between gap-2">
-
-               {/* Also used if we have to display organization */}
+              {/* Also used if we have to display organization */}
               {modelName && (
                 <Button
                   variant="secondary"
                   size="sm"
                   className="border-none capitalize"
                 >
-                  {modelName}   
+                  {modelName}
                 </Button>
               )}
 
@@ -520,7 +530,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   size="sm"
                   className="border-none capitalize"
                 >
-                  {organization}   
+                  {organization}
                 </Button>
               )}
 
@@ -529,9 +539,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 size="sm"
                 className="border-none capitalize"
               >
-                { modelType ||
-                  categoryLabel ||
-                  "General"}
+                {modelType || categoryLabel || "General"}
               </Button>
             </div>
 
@@ -543,9 +551,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             </h3>
 
             {/* Price Badge */}
-           
-              <div className={`flex items-center ${showCostInfo ? "justify-between" : "justify-end"}`}>
-                {showCostInfo && (<div className="flex items-center">
+
+            <div
+              className={`flex items-center ${showCostInfo ? "justify-between" : "justify-end"}`}
+            >
+              {showCostInfo && (
+                <div className="flex items-center">
                   {finalPrice === 0 ? (
                     <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-bold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
                       FREE
@@ -566,13 +577,20 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     </span>
                   )}
                 </div>
-                )}
-                {(isProd || isModel) && 
+              )}
+              {(isProd || isModel) && (
                 <button>
-                  <Button variant="secondaryContrast" size="sm" className="text-muted-foreground px-4 font-medium"> Try now</Button>
+                  <Button
+                    variant="secondaryContrast"
+                    size="sm"
+                    className="text-muted-foreground px-4 font-medium"
+                  >
+                    {" "}
+                    Try now
+                  </Button>
                 </button>
-                }
-              </div>
+              )}
+            </div>
           </div>
         </Link>
       </div>
