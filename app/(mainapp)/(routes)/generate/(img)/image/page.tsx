@@ -43,21 +43,22 @@ const Imgen = () => {
     <>
       <Loader />
       <Container>
-        <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-4 md:gap-0 px-4 py-8 relative mt-10 md:mt-12">
-          <div className="self-start md:self-auto my-4 md:my-0 md:absolute md:left-4 md:top-8">
-            <button
-              onClick={() => router.push("/generate")}
-              className="text-white px-3 bg-[hsl(var(--primary))] py-2 rounded-lg shadow-md hover:bg-[hsl(var(--primary)/0.8)] transition-all duration-200"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-          </div>
-
-          <div className="flex flex-col items-center text-center mx-auto">
+        <div className="px-4 py-8 relative mt-10 md:mt-12">
+          <div className="flex flex-col items-start gap-2">
+            <div className="self-start mb-2">
+              <button
+                onClick={() => router.push("/generate")}
+                className="card-border-enhanced bg-card text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
+                style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
+                aria-label="Back"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+            </div>
             <h2 className="text-3xl md:text-5xl font-bold text-[hsl(var(--foreground))]">
               Explore AI Models
             </h2>
-            <p className="text-[hsl(var(--muted-foreground))] md:text-lg mt-4">
+            <p className="text-[hsl(var(--muted-foreground))] md:text-lg mt-2">
               Generate content using advanced AI models with ease.
             </p>
           </div>

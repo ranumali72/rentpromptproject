@@ -290,31 +290,43 @@ const Chatgpt = () => {
 
 return (
   <>
-    <Loader /> {/* Assuming Loader visibility is handled internally or via a global state */}
+    <Loader />
     <Container>
-      <main className="flex h-[calc(90vh)] mx-4 flex-col items-center relative bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
-        <ChatLayout
-          chatId={chatId}
-          setSelectedModel={setSelectedModel}
-          onImageUrlChange={handleImageUrlChange}
-          messages={messages}
-          generateType="both"
-          input={input}
-          handleInputChange={handleInputChange}
-          handleSubmit={onSubmit}
-          isLoading={isLoading}
-          loadingSubmit={loadingSubmit}
-          selectedModel={selectedModel}
-          error={error}
-          sendData={handleChildData}
-          stop={handleStop}
-          navCollapsedSize={10}
-          defaultLayout={[30, 160]}
-          formRef={formRef}
-          setMessages={setMessages}
-          setInput={setInput}
-        />
-      </main>
+      <div className="pt-24 px-4">
+        <div className="flex items-center gap-4 m-0">
+          <button
+            onClick={() => router.push('/generate')}
+            className="card-border-enhanced bg-card text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
+            style={{ boxShadow: '0 2px 8px 0 rgba(0,0,0,0.10)' }}
+            aria-label="Back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+        </div>
+        <main className="flex h-[calc(90vh-5rem)] flex-col items-center relative bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
+          <ChatLayout
+            chatId={chatId}
+            setSelectedModel={setSelectedModel}
+            onImageUrlChange={handleImageUrlChange}
+            messages={messages}
+            generateType="both"
+            input={input}
+            handleInputChange={handleInputChange}
+            handleSubmit={onSubmit}
+            isLoading={isLoading}
+            loadingSubmit={loadingSubmit}
+            selectedModel={selectedModel}
+            error={error}
+            sendData={handleChildData}
+            stop={handleStop}
+            navCollapsedSize={10}
+            defaultLayout={[30, 160]}
+            formRef={formRef}
+            setMessages={setMessages}
+            setInput={setInput}
+          />
+        </main>
+      </div>
     </Container>
   </>
 );
