@@ -4,7 +4,7 @@ import * as z from "zod";
 import { ArrowLeft, ArrowRight, Music } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 
 import { formSchema } from "./constants";
 import { Input } from "@/components/ui/input";
@@ -21,7 +21,7 @@ import Image from "next/image";
 import GlobalCard from "@/app/card";
 
 const MusicGen = () => {
-  const [model, setModel] = useState<any>([]);
+  const [model, setModel] = useState<any[]>([]);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -48,47 +48,46 @@ const MusicGen = () => {
     <>
       <Loader />
       <Container>
-        <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-4 md:gap-0 px-4 py-8 relative mt-10 md:mt-12">
-          {/* Back Arrow */}
-          <div className="self-start md:self-auto my-4 md:my-0 md:absolute md:left-4 md:top-8">
-            <button
-              onClick={() => router.push("/generate")}
-              className="text-[hsl(var(--foreground))] bg-[hsl(var(--primary))] hover:bg-[hsl(var(--primary-dark))] px-3 py-2 rounded-lg shadow-md transition-all duration-200"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Centered Heading */}
-          <div className="flex flex-col items-center text-center mx-auto">
+        <div className="px-4 py-8 relative mt-10 md:mt-12">
+          <div className="flex flex-col items-start gap-2">
+            <div className="self-start mb-2">
+              <button
+                onClick={() => router.push("/generate")}
+                className="card-border-enhanced bg-card text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
+                style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
+                aria-label="Back"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+            </div>
             <h2 className="text-3xl md:text-5xl font-bold text-[hsl(var(--foreground))]">
               Explore AI Models
             </h2>
-            <p className="text-[hsl(var(--muted-foreground))] md:text-lg mt-4">
+            <p className="text-[hsl(var(--muted-foreground))] md:text-lg mt-2">
               Generate content using advanced AI models with ease.
             </p>
           </div>
         </div>
 
-        {/* Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
           {model?.map((model: any) => (
-             <GlobalCard
-                key={model.id}
-                id={model.id}
-                isModel={true}
-                isFeatured={model.isFeatured}
-                name={model.name}
-                description={model.description}
-                images={model?.modelImage}
-                modelType={model.type}
-                organization={model.organization}
-                href={`/generate/audio/${model.id}`}
-                price={model.cost}
-              />
-               ))}
+            <GlobalCard
+              key={model.id}
+              id={model.id}
+              isModel={true}
+              isFeatured={model.isFeatured}
+              name={model.name}
+              description={model.description}
+              images={model?.modelImage}
+              modelType={model.type}
+              organization={model.organization}
+              href={`/generate/audio/${model.id}`}
+              price={model.cost}
+            />
+          ))}
         </div>
-{
+
+        {
          // <Link prefetch={true} href={`/generate/audio/${m.id}`} key={m.id} className="h-full">
             //   <CardContainer className="p-2 w-full">
             //     <CardBody className="relative border shadow-sm rounded-xl overflow-hidden border-[hsl(var(--border))] cursor-pointer flex flex-col h-auto w-full bg-[hsl(var(--card))]">
@@ -159,8 +158,7 @@ const MusicGen = () => {
             //         <div className="mt-auto absolute bottom-0 right-0 p-2 flex justify-end">
             //           <CardItem
             //                                   translateZ={40}
-            //                                   className="flex items-center justify-center px-4 py-2 rounded-lg bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))] hover:text-white text-xs font-bold hover:bg-[hsl(var(--primary))]"
-            //                                 >
+            //                                   className="flex items-center justify-center px-4 py-2 rounded-lg bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))] hover:text-white text-xs font-bold hover:bg-[hsl(var(--primary))]">
             //             <ArrowRight className="w-4 h-4" />
             //           </CardItem>
             //         </div>

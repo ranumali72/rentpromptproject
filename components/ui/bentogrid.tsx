@@ -87,11 +87,7 @@ export default function SolidBento() {
 
   return (
     <>
-      <div className="mx-4 mb-2 flex flex-col max-w-lg">
-        <h2 className="text-2xl md:text-4xl font-semibold text-primary-foreground">Generation</h2>
-        <p className="text-muted-foreground max-sm:text-sm">Harness AI to generate text, images, videos, music, and more—bringing your ideas to life effortlessly.
-        </p>
-      </div>
+      
 
       <div className="border-t-2 border-indigo-600 mx-4">
       <div className="grid h-auto lg:h-[40rem] px-2 py-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3 gap-4">

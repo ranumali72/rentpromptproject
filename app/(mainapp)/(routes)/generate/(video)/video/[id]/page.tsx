@@ -252,187 +252,178 @@ const handleDownloadVideo = async () => {
   if (!model) return <p>No model found.</p>;
 
   return (
-    <>
-      <div className="min-h-screen py-10">
-        {/* Navigate Back Button */}
-
-        <div className="flex justify-start max-w-6xl mx-auto mt-4">
-          <button
-            onClick={() => router.push("/generate/video")}
-            className="text-white px-3 bg-indigo-700 py-2 my-1 ml-4 rounded-lg shadow-md hover:bg-indigo-600 transition-all duration-200"
-
-            // className="flex ml-3 lg:ml-20 md:mt-12 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-        </div>
-        <div className="max-w-6xl mx-auto grid gap-8 p-3 md:p-6">
-          {/* Full-width Model Information */}
-          {/* Main Container with Background */}
-
-          {/* Model Information Section */}
-          <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700">
-            <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
-              <h1 className="text-3xl font-extrabold text-white capitalize">
-                {model.organization}/{model.name}
-              </h1>
-              <div className="text-base bg-indigo-600 px-3 py-2 rounded-md shadow-md">
-                <span className="mb-1 flex items-center">
-                  Cost :
-                  {model.cost + model.commission === 0 ? (
-                    <span className="font-bold text-yellow-300 text-xl ml-1">
-                      Free
+    <div className="min-h-screen pt-16 pb-10">
+      <div className="flex justify-start max-w-6xl mx-auto mt-4 mb-2">
+        <button
+          onClick={() => router.push("/generate/video")}
+          className="card-border-enhanced bg-card text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
+          style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
+          aria-label="Back"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+      </div>
+      <div className="max-w-6xl mx-auto grid gap-8 p-3 md:p-6">
+        {/* Model Information Section */}
+        <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card">
+          <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
+            <h2 className="card-title capitalize">
+              {model.organization}/{model.name}
+            </h2>
+            <div className="card-subtitle bg-secondary text-card-foreground px-3 py-2 rounded-md shadow-md">
+              <span className="mb-1 flex items-center card-title">
+                Cost :
+                {model.cost + model.commission === 0 ? (
+                  <span className="font-bold text-card-foreground text-xl ml-1 card-title">
+                    Free
+                  </span>
+                ) : (
+                  <>
+                    <span className="font-bold text-card-foreground text-xl ml-1 flex items-center card-title">
+                      {model.cost + model.commission}
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                        alt="Coin"
+                        width={17}
+                        height={20}
+                        className="inline ml-[1px] mt-[3px]"
+                      />
                     </span>
-                  ) : (
-                    <>
-                      <span className="font-bold text-yellow-300 text-xl ml-1 flex items-center">
-                        {model.cost + model.commission}
-                        <Image
-                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                          alt="Coin"
-                          width={17}
-                          height={20}
-                          className="inline ml-[1px] mt-[3px]"
-                        />
-                      </span>
-                      <span className="text-lg ml-1 mt-[3px]">credits</span>
-                    </>
-                  )}
-                </span>
+                    <span className="text-lg ml-1 mt-[3px] card-subtitle text-card-foreground">credits</span>
+                  </>
+                )}
+              </span>
+            </div>
+          </div>
+          <p className="card-subtitle mb-4 first-letter:uppercase">
+            {model.description}
+          </p>
+          <p className="text-base mb-2">
+            <strong>Model Type:</strong>
+            <div className="px-2 py-[2px] rounded-md w-fit inline ml-2 bg-secondary text-card-foreground uppercase">
+              {model.modelType}
+            </div>
+          </p>
+          <p className="text-base">
+            <strong>Model Provider:</strong>
+            <div className="px-2 py-[2px] rounded-md w-fit inline ml-2 bg-secondary text-card-foreground uppercase">
+              {model.provider}
+            </div>
+          </p>
+
+          {/* Highlight Examples Section */}
+          {model.examples.length > 0 && (
+            <div className="mt-6">
+              <h4 className="card-title text-yellow-400">
+                Examples:
+              </h4>
+              <div className="flex flex-col md:flex-row gap-1 md:gap-2">
+                {model.examples.map((example, index) => (
+                  <div
+                    key={example.id}
+                    className="bg-card text-card-foreground p-4 mt-3 rounded-md card-border-enhanced w-fit"
+                  >
+                    <p>
+                      <strong className="text-yellow-400">
+                        Example {index + 1}:
+                      </strong>{" "}
+                      {example.example}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
-            <p className="text-lg text-gray-300 mb-4">{model.description}</p>
-            <p className="text-base mb-2">
-              <strong>Model Type:</strong>
-              <div className=" px-2 py-[2px] rounded-md w-fit inline ml-2 bg-indigo-600 uppercase">
-                {" "}
-                {model.modelType}
-              </div>
-            </p>
-            <p className="text-base">
-              <strong>Model Provider:</strong>
-              <div className=" px-2 py-[2px]  rounded-md w-fit inline ml-2 bg-indigo-600 uppercase">
-                {model.provider}
-              </div>
-            </p>
+          )}
+        </div>
 
-            {/* Highlight Examples Section */}
-            {model.examples.length > 0 && (
-              <div className="mt-6">
-                <h4 className="text-lg font-semibold text-yellow-400">
-                  Examples:
-                </h4>
-                <div className="flex flex-col md:flex-row gap-1 md:gap-2">
-                  {model.examples.map((example, index) => (
-                    <div
-                      key={example.id}
-                      className="bg-indigo-600 text-white p-4 mt-3 rounded-md border border-indigo-500 w-fit"
-                    >
-                      <p className="first-letter:uppercase">
-                        <strong className="text-yellow-400">
-                          Example {index + 1}:
-                        </strong>{" "}
-                        {example.example}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+        {/* Form and Output Section in Two-Column Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Form Section */}
+          <form
+            className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card relative"
+            onSubmit={handleOnSubmit}
+          >
+            {model.enablePrompt && (
+              <div className="mb-4">
+                <label
+                  className="card-title mb-2 block"
+                  htmlFor="prompt"
+                >
+                  Enter Prompt:
+                </label>
+                <Textarea
+                  name="prompt"
+                  id="prompt"
+                  className="text-card-foreground bg-secondary border-border focus:outline-none focus:ring-2 focus:ring-primary card-subtitle"
+                  placeholder="Type your prompt here..."
+                  required
+                  value={prompt}
+                  onChange={(e) => {
+                    setPrompt(e.target.value);
+                  }}
+                  style={{ overflow: "hidden", resize: "none" }}
+                  rows={5}
+                />
               </div>
             )}
-          </div>
-          {/* Form and Output Section in Two-Column Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Form Section */}
-            <form
-              className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700"
-              onSubmit={handleOnSubmit}
+
+            {model.imageinput && (
+              <ImageUploader model={model} setBase64Image={setBase64Image} />
+            )}
+
+            {/* Advanced Settings */}
+            {model?.settings?.length > 0 ? (
+              <div className="mb-4">
+                <button
+                  type="button"
+                  onClick={toggleAdvancedSettings}
+                  className="w-full py-2 px-4 bg-primary text-primary-foreground font-semibold rounded-lg card-title"
+                >
+                  {showAdvanced
+                    ? "Hide Advanced Settings"
+                    : "Show Advanced Settings"}
+                </button>
+              </div>
+            ) : (
+              <div className="py-2 card-subtitle">
+                ▶ This model does not support settings.
+              </div>
+            )}
+
+            {/* Dynamically render the provider-specific settings */}
+            {showAdvanced && model.settings?.length > 0 && (
+              <ModelSettings
+                settings={model.settings}
+                model={model}
+                onSettingsChange={handleSettingsChange}
+                showAdvancedSettings={showAdvanced}
+              />
+            )}
+
+            <button
+              type="submit"
+              disabled={spinLoading}
+              className="w-full py-3 mt-4 rounded-lg text-lg font-semibold card-title text-primary-foreground bg-primary hover:bg-primary/80 transition-all ease-in-out shadow-lg"
             >
-              {model.enablePrompt && (
-                <div className="mb-4">
-                  <label
-                    className="block text-lg font-semibold mb-2 text-yellow-300"
-                    htmlFor="prompt"
-                  >
-                    Enter Prompt:
-                  </label>
-                  <Textarea
-                    name="prompt"
-                    id="prompt"
-                    className=" text-white bg-indigo-600 border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
-                    // className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-lg text-white focus:outline-none focus:ring-2"
-                    placeholder="Type your prompt here..."
-                    required
-                    value={prompt} // Bind state
-                    onChange={(e) => {
-                      setPrompt(e.target.value); // Update state
-                    }}
-                    style={{ overflow: "hidden", resize: "none" }}
-                    rows={5}
-                  />
-                </div>
-              )}
-
-              {model.imageinput && (
-                <ImageUploader model={model} setBase64Image={setBase64Image} />
-              )}
-
-              {/* Advanced Settings */}
-              {model?.settings?.length > 0 ? (
-                <div className="mb-4">
-                  <button
-                    type="button"
-                    onClick={toggleAdvancedSettings}
-                    className="w-full py-2 px-4 bg-yellow-400 text-indigo-700 font-semibold rounded-lg"
-                  >
-                    {showAdvanced
-                      ? "Hide Advanced Settings"
-                      : "Show Advanced Settings"}
-                  </button>
-                </div>
+              {spinLoading ? (
+                "Generating..."
               ) : (
-                <div className="py-2">
-                  ▶ This model does not support settings.
+                <div className="flex items-center justify-center text-center space-x-2">
+                  <span>Generate</span>
+                  <Zap className="fill-primary-foreground stroke-2 w-6 h-6" />
                 </div>
               )}
+            </button>
+          </form>
 
-              {/* Dynamically render the provider-specific settings 
-              change this settings to video settings   */}
-              {showAdvanced && model.settings?.length > 0 && (
-                <ModelSettings
-                  settings={model.settings}
-                  model={model}
-                  onSettingsChange={handleSettingsChange}
-                  showAdvancedSettings={showAdvanced}
-                />
-              )}
-
-              <button
-                type="submit"
-                disabled={spinLoading}
-                className="w-full py-3 mt-4 rounded-lg text-lg font-semibold text-white 
-                 bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700
-                transition-all ease-in-out shadow-lg"
-              >
-                {spinLoading ? (
-                  "Generating..."
-                ) : (
-                  <div className="flex items-center justify-center text-center space-x-2">
-                    <span>Generate</span>
-                    <Zap className="fill-yellow-500 stroke-2 w-6 h-6" />
-                  </div>
-                )}
-              </button>
-            </form>
-
-            {/* Output Section */}
-             <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700 flex flex-col justify-between h-full">
+          {/* Output Section */}
+          <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col justify-between h-full">
             {output ? (
-             
               <div className="w-full mt-2 flex flex-col items-end">
                 <div className="relative w-fit">
                   {/* Row: Output label + Dropdown */}
-                  <div className="flex items-center justify-between w-full mb-2">
-                    <h2 className="text-lg font-semibold text-yellow-400 mr-4">
+                  <div className="flex items-center justify-between w-full mb-4">
+                    <h2 className="card-title text-yellow-400 mr-4">
                       Output:
                     </h2>
                     <MediaActionsDropdown
@@ -441,10 +432,11 @@ const handleDownloadVideo = async () => {
                       sourceType="model"
                       sourceName={model?.name}
                       onDownload={handleDownloadVideo}
-                      onShare={handleShareVideo} />
+                      onShare={handleShareVideo}
+                    />
                   </div>
 
-                  {/* video Component */}
+                  {/* Video Component */}
                   <video className="rounded-lg shadow-lg mt-5"
                     controls
                     width="640"
@@ -454,18 +446,15 @@ const handleDownloadVideo = async () => {
                   </video>
                 </div>
               </div>
-             
             ) : (
-              // ""}
-              <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
+              <p className="text-center card-title bg-card flex items-center justify-center h-full">
                 No output generated yet.
               </p>
             )}
           </div>
-          </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
