@@ -99,7 +99,7 @@ export default async function RootLayout({
 
                 {/* Main Content */}
                 <div className="flex-1 flex flex-col overflow-hidden">
-                  <main className="flex-1 overflow-y-auto pt-4 md:pt-6 lg:pt-8">
+                  <main className="flex-1 pt-4 md:pt-6 lg:pt-8">
                     {children}
                   </main>
 
