@@ -1,5 +1,3 @@
-
-
 import fs from "fs";
 import OpenAI, { toFile } from "openai";
 import { ChatOpenAI } from "@langchain/openai";
@@ -170,4 +168,3 @@ const runOpenAi = async (args: OpenaiInputProps) => {
 };
 
 export default runOpenAi;
-
