@@ -17,7 +17,6 @@ export const autoModerateBounty: BeforeChangeHook = async ({
   originalDoc?: any; // Optional, as it’s only available for updates
 }) => {
 
-
   const isCreating = operation === 'create';
 const isPublishing = isCreating && data.needsApproval === true;
 
@@ -33,8 +32,6 @@ if (!needsModeration) {
   console.log('✅ Skipping model review: Already approved or not needing moderation');
   return data;
 }
-
-
 
   const openai = new OpenAI({
     apiKey: process.env.OPENAI_KEY,

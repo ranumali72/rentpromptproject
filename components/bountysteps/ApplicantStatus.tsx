@@ -18,7 +18,7 @@ const ApplicationStatusMessage: React.FC<ApplicationStatusMessageProps> = ({
             <p className="font-medium text-green-700">🎉 Congratulations!</p>
           </div>
           <p className="mt-1">
-            Your final submission has been approved. Your account is credited with{" "}
+            Your final submission has been Approved. Your account is credited with{" "}
             <span className="font-semibold underline">{applicant.rewardJoules} joules</span> for winning this bounty.
           </p>
         </div>,
@@ -34,7 +34,7 @@ const ApplicationStatusMessage: React.FC<ApplicationStatusMessageProps> = ({
       toast(
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
-            <p className="font-medium text-red-700">Application Rejected</p>
+            <p className="font-medium text-red-700">Proposal Rejected.</p>
           </div>
           <p className="mt-1 whitespace-pre-line">
             <span className="font-semibold">Reason:</span> {reason}
@@ -53,7 +53,7 @@ const ApplicationStatusMessage: React.FC<ApplicationStatusMessageProps> = ({
             <p className="font-medium text-green-700">🎉 Congratulations!</p>
           </div>
           <p className="mt-1">
-            Your application has been approved. Click on the{" "}
+            Your proposal has been Approved. Click on the{" "}
             <span className="font-semibold underline">Discussion</span> tab to communicate with the bounty owner.
           </p>
         </div>,

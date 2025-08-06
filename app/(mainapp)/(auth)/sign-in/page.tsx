@@ -82,26 +82,17 @@ const Page = () => {
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
         `/api2/user/signin`,
-        {
-          email,
-          password,
-        }
+        { email, password }
       );
-      setIsLoading(false);
       if (data.success === false) {
-        //toast.error("Invalid email or password.");
+        setIsLoading(false);
         toast.error(data.message);
         return;
       }
-      router.refresh();
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
       const userJourney = credentials?.UserJourney;
-
-      // if (data.success === false && ) {
-      //   toast.error("Invali");
-      //   return;
-      // }
       
+
 
       try {
         const res = await fetch(
@@ -115,7 +106,7 @@ const Page = () => {
       } catch (error) {
         console.error("Error fetching user data:", error);
       }
-
+      
       if(userJourney || redirectTo.startsWith("/verify-email")) {
         setIsModalOpen(true);
       } 
@@ -123,7 +114,7 @@ const Page = () => {
           toast.success("Signed in Successfully");
           window.location.replace(redirectTo);
         }
-      
+
     } catch (e) {
       setIsLoading(false);
       toast.error(e.response.data.message);

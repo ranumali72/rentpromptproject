@@ -117,10 +117,19 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
 
     releaseJoules();
   };
+   const currentDate = new Date();
+  const getDateOnly = (date: Date) =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const today = getDateOnly(currentDate);
+  const completionDate = new Date(bounty.completionDate as string);
+
+  const completionDay = getDateOnly(completionDate);
+
+  const isCompleted = bounty.status === "completed" || today > completionDay;
   
   return (
     <div>
-      {!bounty.rewardReleased && bounty.status === 'completed' && (
+      {!bounty.rewardReleased && isCompleted && (
         <Button
           variant="gradient"
           onClick={() => {

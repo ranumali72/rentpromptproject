@@ -5,16 +5,19 @@ import React, { useMemo } from "react";
 import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 
-// Lazy load balance components since they're not critical for initial render
-const UserBalance = dynamic(() => import("../UserBalance"), {
-  loading: () => <div className="w-20 h-8 bg-gray-200 animate-pulse rounded" />,
-  ssr: false
-});
+import UserBalance from "../UserBalance";
+import StaticUserBalance from "./header/staticpricing";
 
-const StaticUserBalance = dynamic(() => import("./header/staticpricing"), {
-  loading: () => <div className="w-20 h-8 bg-gray-200 animate-pulse rounded" />,
-  ssr: false
-});
+// Lazy load balance components since they're not critical for initial render
+// const UserBalance = dynamic(() => import("../UserBalance"), {
+//   loading: () => <div className="w-20 h-8 bg-gray-200 animate-pulse rounded" />,
+//   ssr: false
+// });
+
+// const StaticUserBalance = dynamic(() => import("./header/staticpricing"), {
+//   loading: () => <div className="w-20 h-8 bg-gray-200 animate-pulse rounded" />,
+//   ssr: false
+// });
 
 interface TopHeaderProps {
   title?: string;

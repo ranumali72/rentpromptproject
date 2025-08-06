@@ -5,7 +5,6 @@ import RentListing from "./rentListing";
 const ExpandableList = ({ items, user }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const itemsToShow = isExpanded ? items : items.slice(0, 6);
-
   return (
     <div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

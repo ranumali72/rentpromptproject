@@ -65,6 +65,7 @@ function Chatbot() {
   const [typing, setTyping] = useState(false);
   const chatRef = useRef(null);
   const { t } = useTranslation();
+  const [hideAssistant, setHideAssistant] = useState(false);
 
   const QUESTIONS_PER_PAGE = 4;
 
@@ -130,6 +131,21 @@ function Chatbot() {
     localStorage.setItem('chat-history', JSON.stringify(messages));
     if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
   }, [messages]);
+
+  useEffect(() => {
+    // Hide assistant if chat fullscreen class is present on body
+    const checkFullscreen = () => {
+      setHideAssistant(document.body.classList.contains('chat-fullscreen-active'));
+    };
+    checkFullscreen();
+    window.addEventListener('fullscreenchange', checkFullscreen);
+    const observer = new MutationObserver(checkFullscreen);
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    return () => {
+      window.removeEventListener('fullscreenchange', checkFullscreen);
+      observer.disconnect();
+    };
+  }, []);
 
   const handleToggle = () => {
     setIsOpen(!isOpen);
@@ -250,60 +266,61 @@ function Chatbot() {
         />
       )}
 
-      <div
-        className={`rounded-xl  px-3 py-2 max-w-[80%] text-sm shadow-md whitespace-pre-wrap ${
-          msg.type === 'bot' ? 'bg-white text-gray-800' : 'bg-indigo-600 text-white'
-        }`}
-      >
-        <ReactMarkdown
-          components={{
-            a: ({ node, ...props }) => (
-              <a
-                {...props}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-indigo-500 underline"
-              />
-            ),
-            strong: ({ node, ...props }) => (
-              <strong className="font-bold text-gray-900" {...props} />
-            ),
-            
-            p: ({ node, ...props }) => (
-              <p className="text-medium leading-snug mb-0 " {...props} /> 
-            ),
-           
-            ul: ({ node, className, children }) => {
-              
-              return <ul className={`my-3  -mt-9 -mb-5 list-disc list-outside pl-3 ${className || ''}`.trim()}>{children}</ul>;
-            },
-            li: ({ node, className, children }) => (
-              <li className={`text-xs leading-tight mt-1 -mb-4 ${className || ''}`}>
-                {children}
-              </li>
-            ),
-          }}
+        <div
+          className={`rounded-xl  px-3 py-2 max-w-[80%] text-sm shadow-md whitespace-pre-wrap ${
+            msg.type === 'bot' ? 'bg-white text-gray-800' : 'bg-indigo-600 text-white'
+          }`}
         >
-          {emboldenBulletCharacter(msg.text || '')}
-        </ReactMarkdown>
-
-        {msg.type === 'bot' && msg.link && msg.linkText && (
-          <a
-            href={msg.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block mt-3 mb-0  text-xs text-white bg-indigo-500 hover:bg-indigo-600 px-2 py-1 rounded transition"
+          <ReactMarkdown
+            components={{
+              a: ({ node, ...props }) => (
+                <a
+                  {...props}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-indigo-500 underline"
+                />
+              ),
+              strong: ({ node, ...props }) => (
+                <strong className="font-bold text-gray-900" {...props} />
+              ),
+              
+              p: ({ node, ...props }) => (
+                <p className="text-medium leading-snug mb-0 " {...props} /> 
+              ),
+             
+              ul: ({ node, className, children }) => {
+                
+                return <ul className={`my-3  -mt-9 -mb-5 list-disc list-outside pl-3 ${className || ''}`.trim()}>{children}</ul>;
+              },
+              li: ({ node, className, children }) => (
+                <li className={`text-xs leading-tight mt-1 -mb-4 ${className || ''}`}>
+                  {children}
+                </li>
+              ),
+            }}
           >
-            🔗 {msg.linkText}
-          </a>
-        )}
-      </div>
+            {emboldenBulletCharacter(msg.text || '')}
+          </ReactMarkdown>
 
-      {msg.type === 'user' && <div className="text-xl self-end flex-shrink-0">🙋‍♂️</div>}
-    </div>
-  );
-};
-  return (
+          {msg.type === 'bot' && msg.link && msg.linkText && (
+            <a
+              href={msg.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block mt-3 mb-0  text-xs text-white bg-indigo-500 hover:bg-indigo-600 px-2 py-1 rounded transition"
+            >
+              🔗 {msg.linkText}
+            </a>
+          )}
+        </div>
+
+        {msg.type === 'user' && <div className="text-xl self-end flex-shrink-0">🙋‍♂️</div>}
+      </div>
+    );
+  };
+
+  return !hideAssistant ? (
     <div className="fixed bottom-5 right-5 z-50 text-white">
       {!isOpen && (
         <div className="relative group w-12 h-12">
@@ -349,8 +366,10 @@ function Chatbot() {
             {messages.length === 0 && !typing && (
               <div className="text-center text-indigo-100 mt-10 px-5">
                 <p className="animate-wave text-4xl">👋</p>
-                <span className='text-lg font-semibold'><p className='text-xl'>{t('Welcome to RentPrompts.')}</p>
-                 <span className='text-sm font-normal'>{t('I’m here to help you with any questions or information you need. Feel free to ask anything!')}</span> </span>
+                <span className='text-lg font-semibold'>
+                  <p className='text-xl'>{t('Welcome to RentPrompts.')}</p>
+                  <span className='text-sm font-normal'>{t("I'm here to help you with any questions or information you need. Feel free to ask anything!")}</span>
+                </span>
               </div>
             )}
 
@@ -419,7 +438,7 @@ function Chatbot() {
         </div>
       )}
     </div>
-  );
+  ) : null;
 }
 
 export default Chatbot;

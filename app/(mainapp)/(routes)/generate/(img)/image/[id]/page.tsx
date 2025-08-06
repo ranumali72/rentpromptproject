@@ -52,6 +52,8 @@ const ModelDetails = () => {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
   const [settingsValues, setSettingsValues] = useState({});
+  const [user,setUser] = useState<any>(null);
+  const [checkUser,setCheckUser] = useState<any>(null);
   const router = useRouter();
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
 
@@ -77,8 +79,35 @@ const ModelDetails = () => {
     fetchModel();
   }, [id, type]);
 
+
+useEffect(() => {
+  const fetchUser = async () => {
+    try {
+       const res = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`
+        );
+
+      if (!res.ok) throw new Error("Failed to fetch user data");
+
+      const data = await res.json();
+      setCheckUser(data.data);
+    } catch (err) {
+      console.error("Failed to fetch user:", err);
+      setUser(null); 
+    }
+  };
+
+  fetchUser(); 
+}, []);
+
+
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (!checkUser) {
+     toast.error("Please login to continue.");
+     return;
+    }
 
     try {
       setSpinLoading(true);
@@ -175,6 +204,8 @@ const ModelDetails = () => {
         }
 
         const data = await userRes.json();
+        setUser(data.data);
+
         setCoinBalance(data.data.coinBalance);
       } catch (fetchError) {
         console.error("❌ Error fetching coin balance:", fetchError);
@@ -194,7 +225,7 @@ const ModelDetails = () => {
     } catch (error) {
       toast.dismiss();
       if (error.response) {
-        toast.error(error.response.data.message);
+         toast.error("Failed to communicate with  model. Please contact support.");
       } else {
         toast.error("An error occurred. Please try again.");
       }
