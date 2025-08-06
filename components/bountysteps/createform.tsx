@@ -434,7 +434,7 @@ export default function CreateBountyForm({ user }) {
               {currentStep === 2 ? (
                 <div className="flex gap-2 sm:gap-4">
                   {/* Submit Button */}
-                  {/* <button
+                  <button
                     onClick={() => {
                       if (formData.status === "approved") {
                         handleSubmitWrapper("submit");
@@ -463,14 +463,14 @@ export default function CreateBountyForm({ user }) {
                     }
                   >
                     {isLoading && clickedButton === "submit" ? (
-                      "Submitting..."
+                      "Saving..."
                     ) : (
                       <>
-                        <span className="hidden sm:inline">Submit</span>
-                        <span className="sm:hidden">Submit</span>
+                        <span className="hidden sm:inline">Save Draft</span>
+                        <span className="sm:hidden">Save Draft</span>
                       </>
                     )}
-                  </button> */}
+                  </button>
                   {
                     <>
                       {/* Publish Button */}
