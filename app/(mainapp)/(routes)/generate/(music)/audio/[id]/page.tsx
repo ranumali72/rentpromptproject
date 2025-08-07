@@ -386,7 +386,7 @@ const ModelDetails = () => {
           {/* Highlight Examples Section */}
           {model.examples.length > 0 && (
             <div className="mt-6">
-              <h4 className="card-title text-yellow-400">
+              <h4 className="card-title text-card-foreground">
                 Examples:
               </h4>
               <div className="flex flex-col md:flex-row gap-1 md:gap-2">
@@ -396,10 +396,10 @@ const ModelDetails = () => {
                     className="bg-card text-card-foreground p-4 mt-3 rounded-md card-border-enhanced w-fit"
                   >
                     <p>
-                      <strong className="text-yellow-400">
+                      <strong className="text-card-foreground">
                         Example {index + 1}:
                       </strong>{" "}
-                      {example.example}
+                      <span className="text-muted-foreground">{example.example}</span>
                     </p>
                   </div>
                 ))}
@@ -449,7 +449,7 @@ const ModelDetails = () => {
                 <button
                   type="button"
                   onClick={toggleAdvancedSettings}
-                  className="w-full py-2 px-4 bg-primary text-primary-foreground font-semibold rounded-lg card-title"
+                  className="w-full py-3 rounded-lg text-lg font-semibold card-title text-primary-foreground bg-primary hover:bg-primary/80 transition-all ease-in-out shadow-lg"
                 >
                   {showAdvanced
                     ? "Hide Advanced Settings"
@@ -494,7 +494,7 @@ const ModelDetails = () => {
               <div className="relative flex flex-col justify-between h-full">
                 <div className="relative flex-1">
                   <div className="flex items-center justify-between w-full mb-4">
-                    <h2 className="card-title text-yellow-400 mr-4">
+                    <h2 className="card-title text-card-foreground mr-4">
                       Output:
                     </h2>
                     <MediaActionsDropdown
