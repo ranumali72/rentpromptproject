@@ -142,7 +142,7 @@ export default function CreateBountyForm({ user }) {
     if (id) {
       const fetchProduct = async () => {
         try {
-          const response = await fetch(`/api/bounties/bounty-detail/${id}`, {
+          const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/bounty-detail/${id}`, {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
@@ -250,7 +250,7 @@ export default function CreateBountyForm({ user }) {
 
       if (id) {
         bountyResponse = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${id}?depth=0`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${id}?depth=0`,
           {
             method: "PATCH",
             credentials: "include",
@@ -259,7 +259,7 @@ export default function CreateBountyForm({ user }) {
         );
       } else {
         bountyResponse = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?depth=0`,
+          `$${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?depth=0`,
           {
             method: "POST",
             credentials: "include",
@@ -283,7 +283,7 @@ export default function CreateBountyForm({ user }) {
         );
       }
       try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
           credentials: "include",
         });
 

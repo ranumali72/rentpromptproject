@@ -1,155 +1,201 @@
 "use client";
 
+import React, { useEffect, useState, useRef, useCallback } from "react";
+import dynamic from "next/dynamic";
+import axios from "axios";
+import { debounce } from "lodash";
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp, User } from "@/server/payload-types";
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import axios from "axios";
-import RappListing from "./RappListing";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
-interface RappReelProps {
-  title: string;
-  subtitle?: string;
+const RentListing = dynamic(
+  () => import("./ui/rentListing"),
+  {
+    suspense: true,
+    loading: () => (
+      <div className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2" />
+    ),
+  }
+);
+
+interface RentReelProps {
   href?: string;
   query: TQueryValidator;
-  user: User;
-  description?: string;
+  sort?: string;
+  model?: string;
+  category?: string;
+  tags?: string;
+  className?: string;
+  user: User | null;
+  rentReelFilterCriteria: any;
+  paginate?: boolean;
+  itemsPerPage?: number;
 }
 
-const FALLBACK_LIMIT = 4;
-
-const RappReel = (props: RappReelProps) => {
-  const { title, subtitle, href, query, user, description } = props;
-  // const [user, setUser] = useState();
-  const [data, setData] = useState<any>();
+const RentReel: React.FC<RentReelProps> = ({
+  query,
+  sort,
+  model,
+  category,
+  tags,
+  className,
+  user,
+  rentReelFilterCriteria,
+  paginate = false,
+  itemsPerPage = 10,
+}) => {
+  const [items, setItems] = useState<Rapp[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const scrollRef = useRef(null); // Reference for scrolling
-  const [selectedItem, setSelectedItem] = useState(null); // State for selected item
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const observer = useRef<IntersectionObserver>();
+  
+  const lastItemRef = useCallback(
+    (node: HTMLDivElement) => {
+      if (isLoading) return;
+      if (observer.current) observer.current.disconnect();
 
-  const handleScroll = (direction) => {
-    if (scrollRef.current) {
-      const scrollAmount = 300; // Adjust scroll amount as needed
-      if (direction === "left") {
-        scrollRef.current.scrollBy({ left: -scrollAmount, behavior: "smooth" });
-      } else if (direction === "right") {
-        scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
+      observer.current = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && hasMore) {
+          setPage((prevPage) => prevPage + 1);
+        }
+      });
+
+      if (node) observer.current.observe(node);
+    },
+    [isLoading, hasMore]
+  );
+
+  const fetchRapps = useCallback(async (pageToFetch: number, queryParams: any) => {
+    if (pageToFetch > 1 && isLoading) return; // Prevent multiple concurrent fetches for new pages
+    setIsLoading(true);
+
+    try {
+      const params = new URLSearchParams();
+      params.append('page', pageToFetch.toString());
+      params.append('limit', itemsPerPage.toString());
+
+      // Destructure known, non-filter params
+      const { sort: qSort, ...filters } = queryParams;
+
+      if (qSort) {
+        params.append('sort', qSort);
       }
-    }
-  };
+      
+      console.log('Client-side filters to serialize:', filters);
 
-  const handleItemClick = (rapp) => {
-    setSelectedItem(rapp); // Set the selected item
-  };
+      // Serialize all remaining query params into the `filters[key]` format
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value === undefined || value === null || value === '') return;
+        
+        const filterValues = Array.isArray(value) ? value : [value];
 
-  //----------------- Fetching Logged in User -----------------
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        setIsLoading(true);
-
-        const result = await axios.post(`/api2/rapps`, {
-          query,
-          limit: query.limit,
-          sort: query.sort,
+        filterValues.forEach((v) => {
+          if (v !== undefined && v !== null && v !== '') {
+            params.append(key, v.toString());
+          }
         });
+      });
 
-        setData(result.data);
-      } catch (error) {
-        console.error("Error fetching products:", error);
-      } finally {
-        setIsLoading(false);
+      const queryString = params.toString();
+      const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-all-apps?${queryString}`;
+      console.log('Request URL:', url);
+
+      const { data } = await axios.get(url);
+
+      if (data && data.items) {
+        setItems((prevItems) => (pageToFetch === 1 ? data.items : [...prevItems, ...data.items]));
+        setHasMore(data.nextPage !== null);
+      } else {
+        setHasMore(false);
       }
+    } catch (error: any) {
+      console.error('Error fetching rapps:', error.response?.data || error.message);
+      setHasMore(false);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [itemsPerPage, isLoading]);
+  
+  // Effect to reset and fetch on filter change
+  useEffect(() => {
+    setItems([]);
+    setPage(1);
+    setHasMore(true);
+    
+    const queryParams = {
+        ...query,
+        ...rentReelFilterCriteria,
+        sort,
+        model,
+        category,
+        tags,
     };
-    fetchProducts();
-  }, []);
+    // Clean up undefined/null values
+    Object.keys(queryParams).forEach(key => 
+        (queryParams[key] === undefined || queryParams[key] === null || queryParams[key] === '') && delete queryParams[key]
+    );
+    
+    fetchRapps(1, queryParams);
+  }, [query, sort, model, category, tags, rentReelFilterCriteria]);
 
-  const rapps = data ? data?.items : [];
-  // console.log("rapps+++",rapps);
-
-  let map: (Rapp | null)[] = [];
-
-  if (rapps && rapps.length) {
-    map = rapps;
-  } else if (isLoading) {
-    map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
+  // Effect to fetch more pages for infinite scroll
+  useEffect(() => {
+    if (page > 1) {
+        const queryParams = {
+            ...query,
+            ...rentReelFilterCriteria,
+            sort,
+            model,
+            category,
+            tags,
+        };
+        // Clean up undefined/null values
+        Object.keys(queryParams).forEach(key => 
+            (queryParams[key] === undefined || queryParams[key] === null || queryParams[key] === '') && delete queryParams[key]
+        );
+        fetchRapps(page, queryParams);
+    }
+  }, [page]);
+  
+  if (items.length === 0 && !isLoading) {
+    return (
+      <div className="text-center text-white py-6 col-span-full">
+        No items available, try another filter.
+      </div>
+    );
   }
 
   return (
-    <section className="md:py-14 py-10">
-      <div className="flex mb-4 justify-between items-center gap-3">
-        <div className="max-w-2xl lg:max-w-4xl lg:px-0 flex items-start flex-col">
-          {title ? (
-            <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">
-              {title}
-            </h3>
-          ) : null}
-          {subtitle ? (
-            <p className="text-sm text-gray-400 max-w-sm md:max-w-md">{subtitle}</p>
-          ) : null}
+    <>
+      {items.map((rentProduct, i) => {
+        const isLastItem = items.length === i + 1;
+        return (
+          <React.Fragment key={rentProduct.id}>
+            <RentListing
+              rentproduct={rentProduct}
+              index={i}
+              className={className}
+              user={user}
+            />
+            {isLastItem && paginate && hasMore && <div ref={lastItemRef} />}
+          </React.Fragment>
+        );
+      })}
 
+      {isLoading && (
+        <div className="col-span-full flex justify-center py-4">
+          <Loader2 className="h-8 w-8 animate-spin" />
         </div>
+      )}
 
-        {href ? (
-          <Link
-            href="/marketplace"
-            className="bg-white/20 hover:bg-white/40 text-white font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1 min-w-fit text-sm md:text-md"
-          >
-            View All
-            <span className="mb-[2px]">&rarr;</span>
-          </Link>
-        ) : null}
-      </div>
-
-      <div className="relative border-t border-muted-foreground">
-        <div className="mt-2 flex items-center w-full">
-          {/* Scrollable Area */}
-          <div
-            className="grid grid-flow-col mt-2 px-1 gap-x-3 md:gap-x-4 w-full overflow-x-auto py-2"
-            id="xscroll"
-            ref={scrollRef}
-          >
-            {map.map((rapp, i) => (
-              <div
-                key={`rapp-${i}`}
-                className=" rounded-lg shadow-lg w-[300px] cursor-pointer"
-                onClick={() => handleItemClick(rapp)}
-              >
-                <RappListing rapp={rapp} index={i} user={user} />
-              </div>
-            ))}
-          </div>
-
-          {/* Left and Right Buttons */}
-          <div className="absolute -bottom-12 right-2 flex gap-2 z-10">
-            {/* Left Button */}
-            <button
-              onClick={() => handleScroll("left")}
-              className="p-2 rounded-full shadow-md bg-white text-indigo-600 hover:opacity-90"
-            >
-              <ChevronLeft size={24} />
-            </button>
-
-            {/* Right Button */}
-            <button
-              onClick={() => handleScroll("right")}
-              className="p-2 rounded-full shadow-md bg-white text-indigo-600 hover:opacity-90"
-            >
-              <ChevronRight size={24} />
-            </button>
-          </div>
-        </div>
-
-        {/* Selected Item Display */}
-        {/* {selectedItem && (
-          <div className="mt-4 p-4 bg-gray-100 rounded-lg shadow-md">
-            <h3 className="text-lg font-semibold">Selected Item</h3>
-            <p>{JSON.stringify(selectedItem)}</p>
-          </div>
-        )} */}
-      </div>
-    </section>
+      {!hasMore && items.length > 0 && (
+         <div className="col-span-full text-center py-4">
+           <p>No more apps to load.</p>
+         </div>
+      )}
+    </>
   );
 };
 
-export default RappReel;
+export default React.memo(RentReel);

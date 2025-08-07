@@ -25,7 +25,7 @@ interface Model {
   id: string;
   name: string;
   description: string;
-  modelType: string;
+  type: string;
   organization: string;
   cost: number;
   commission: number;
@@ -65,7 +65,7 @@ const ModelDetails = () => {
     const fetchModel = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api2/models/${id}?type=${type}`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getModelById/${id}`);
         if (!res.ok) {
           throw new Error("Model not found");
         }
@@ -107,7 +107,7 @@ const ModelDetails = () => {
       const formObject = Object.fromEntries(formData.entries());
       const finalModelSetting = modelSettings ? modelSettings : model.settings;
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${id}`,
         { obj: formObject, settings: finalModelSetting, url: base64Image }
       );
 
@@ -119,7 +119,7 @@ const ModelDetails = () => {
 
       if (output.error) {
         toast.error("Currently Model are not available, Please try after some time.");
-        const emailResponse = await fetch("/api/model-error-email-sent", {
+        const emailResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -139,7 +139,7 @@ const ModelDetails = () => {
       toast.dismiss();         // Increment the key to force a re-render
 
       const purchaseResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
         {
           method: "POST",
           headers: {
@@ -154,7 +154,7 @@ const ModelDetails = () => {
       const data = await purchaseResponse.json();
 
       try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
           credentials: "include",
         });
 
@@ -351,14 +351,14 @@ const ModelDetails = () => {
               <div className="text-base bg-indigo-600 px-3 py-2 rounded-md shadow-md">
                 <span className="mb-1 flex items-center">
                   Cost :
-                  {model.cost + model.commission === 0 ? (
+                  {model.cost === 0 ? (
                     <span className="font-bold text-yellow-300 text-xl ml-1">
                       Free
                     </span>
                   ) : (
                     <>
                       <span className="font-bold text-yellow-300 text-xl ml-1 flex items-center">
-                        {model.cost + model.commission}
+                        {model.cost}
                         <Image
                           src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                           alt="Coin"
@@ -380,7 +380,7 @@ const ModelDetails = () => {
               <strong>Model Type:</strong>
               <div className=" px-2 py-[2px] rounded-md w-fit inline ml-2 bg-indigo-600 uppercase">
                 {" "}
-                {model.modelType}
+                {model.type}
               </div>
             </p>
             <p className="text-base">

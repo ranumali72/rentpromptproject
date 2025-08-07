@@ -8,25 +8,18 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp, User } from "@/server/payload-types";
 import { Loader2 } from "lucide-react";
 
-//const RentListing = dynamic(() => import("./ui/rentListing"), { ssr: false });
-// import RentListing from "./ui/rentListing";
 const RentListing = dynamic(
-  () => import('./ui/rentListing'),  // Removed the erroneous comma and quote
+  () => import("./ui/rentListing"),
   {
     suspense: true,
     loading: () => (
       <div className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2" />
-    )
+    ),
   }
 );
 
 interface RentReelProps {
-  href?: string;
   query: TQueryValidator;
-  sort?: string;
-  model?: string;
-  category?: string;
-  tags?: string;
   className?: string;
   user: User | null;
   rentReelFilterCriteria: any;
@@ -36,10 +29,6 @@ interface RentReelProps {
 
 const RentReel: React.FC<RentReelProps> = ({
   query,
-  sort,
-  model,
-  category,
-  tags,
   className,
   user,
   rentReelFilterCriteria,
@@ -50,16 +39,46 @@ const RentReel: React.FC<RentReelProps> = ({
   const [data, setData] = useState<{ items: Rapp[] } | null>(null);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
+  const [noMoreData, setNoMoreData] = useState(false);
   const observer = useRef<IntersectionObserver | null>(null);
   const lastItemRef = useRef<HTMLDivElement>(null);
-  const [noMoreData, setNoMoreData] = useState(false);
 
-  const fetchRapps = async (queryParams, pageToFetch, limit) => {
+  const fetchRapps = async (queryParams: any, pageToFetch: number, limit: number) => {
     setIsLoading(true);
 
     try {
-      const { data } = await axios.post(`/api2/rapps`, {
-        query: { ...queryParams, page: pageToFetch, limit: limit },
+      const params = new URLSearchParams();
+      params.append('page', pageToFetch.toString());
+      params.append('limit', limit.toString());
+      if (queryParams.sort && queryParams.sort !== "all") {
+        params.append('sort', queryParams.sort);
+      }
+
+      const filters = {
+        category: Array.isArray(queryParams.category) ? queryParams.category : queryParams.category ? [queryParams.category] : [],
+        price: Array.isArray(queryParams.price) ? queryParams.price : queryParams.price ? [queryParams.price] : [],
+        product_type: Array.isArray(queryParams.product_type) ? queryParams.product_type : queryParams.product_type ? [queryParams.product_type] : [],
+        name: Array.isArray(queryParams.name) ? queryParams.name : queryParams.name ? [queryParams.name] : [],
+        model: Array.isArray(queryParams.model) ? queryParams.model : queryParams.model ? [queryParams.model] : [],
+        tags: Array.isArray(queryParams.tags) ? queryParams.tags : queryParams.tags ? [queryParams.tags] : [],
+        generationType: Array.isArray(queryParams.generationType) ? queryParams.generationType : queryParams.generationType ? [queryParams.generationType] : [],
+      };
+
+      Object.entries(filters).forEach(([key, values]) => {
+        values.forEach((value) => {
+          if (value && value !== "all") {
+            params.append(`filters[${key}]`, value);
+          }
+        });
+      });
+
+      const queryString = params.toString();
+      const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-all-apps?${queryString}`;
+
+      const { data } = await axios.get(url, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
       });
 
       if (data && data.items) {
@@ -69,23 +88,20 @@ const RentReel: React.FC<RentReelProps> = ({
           } else {
             const existingItems = prevData?.items || [];
             const newItems = data.items.filter(
-              (newItem) =>
-                !existingItems.some(
-                  (existingItem) => existingItem.id === newItem.id
-                )
+              (newItem: Rapp) => !existingItems.some((existingItem: Rapp) => existingItem.id === newItem.id)
             );
             return { items: [...existingItems, ...newItems] };
           }
         });
 
-        setHasMore(data.items.length === limit);
+        setHasMore(data.nextPage !== null);
         setNoMoreData(data.items.length < limit);
       } else {
         setHasMore(false);
         setNoMoreData(true);
       }
-    } catch (error) {
-      console.error("Error fetching rental items:", error);
+    } catch (error: any) {
+      console.error('Error fetching rental items:', error.response?.data || error.message);
       setHasMore(false);
       setNoMoreData(true);
     } finally {
@@ -97,51 +113,25 @@ const RentReel: React.FC<RentReelProps> = ({
     setData(null);
     setHasMore(true);
     setNoMoreData(false);
-  }, []);
-
-  useEffect(() => {
     setPage(1);
-  }, [query, sort, model, category, tags]);
+  }, [rentReelFilterCriteria]);
 
   useEffect(() => {
     const queryParams = {
       ...query,
-      sort,
-      model,
-      category,
-      tags,
       ...rentReelFilterCriteria,
-      generationType:
-        rentReelFilterCriteria.generationType?.length > 0
-          ? rentReelFilterCriteria.generationType.join(",") // Convert array to string
-          : undefined, // Exclude if empty
     };
 
     fetchRapps(queryParams, page, itemsPerPage);
-  }, [
-    query,
-    sort,
-    model,
-    category,
-    tags,
-    page,
-    rentReelFilterCriteria,
-    itemsPerPage,
-  ]);
+  }, [query, rentReelFilterCriteria, page, itemsPerPage]);
 
   useEffect(() => {
     if (!paginate) return;
-
     if (isLoading) return;
     if (!hasMore) return;
 
-    const debouncedSetPage = debounce((newPage) => {
+    const debouncedSetPage = debounce((newPage: number) => {
       setPage(newPage);
-      fetchRapps(
-        { ...query, sort, model, category, tags, ...rentReelFilterCriteria },
-        newPage,
-        itemsPerPage
-      );
     }, 200);
 
     observer.current = new IntersectionObserver((entries) => {
@@ -160,30 +150,9 @@ const RentReel: React.FC<RentReelProps> = ({
       }
       debouncedSetPage.cancel();
     };
-  }, [
-    isLoading,
-    hasMore,
-    paginate,
-    query,
-    sort,
-    model,
-    category,
-    tags,
-    rentReelFilterCriteria,
-    itemsPerPage,
-    page,
-  ]);
-    const classes = className;
-    const rentProducts = data?.items || [];
-// console.log("RentReel data:", data);
+  }, [isLoading, hasMore, paginate, page]);
 
-    if (!data?.items && !isLoading) {
-        return (
-            <div className="text-center text-white py-6">
-                No items available, try another filter.
-            </div>
-        );
-    }
+  const rentProducts = data?.items || [];
 
   if (!data?.items && !isLoading) {
     return (
@@ -195,7 +164,7 @@ const RentReel: React.FC<RentReelProps> = ({
 
   return (
     <>
-      {rentProducts.map((rentProduct, i) => (
+      {rentProducts.map((rentProduct: Rapp, i: number) => (
         <React.Suspense
           key={`product-placeholder-${rentProduct?.id}`}
           fallback={
@@ -203,7 +172,6 @@ const RentReel: React.FC<RentReelProps> = ({
           }
         >
           <RentListing
-            // key={`product-${i}`}
             rentproduct={rentProduct}
             index={i}
             className={className}
@@ -225,7 +193,7 @@ const RentReel: React.FC<RentReelProps> = ({
       {paginate && noMoreData && (
         <div className="col-span-full">
           <div className="flex justify-center items-center py-4">
-            <p>No more app to fetch.</p>
+            <p>No more apps to fetch.</p>
           </div>
         </div>
       )}

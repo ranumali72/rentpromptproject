@@ -119,7 +119,6 @@ export const Users: CollectionConfig = {
       method: "get",
       handler: publicProfile,
     },
-    //custom endpoint for me api-----------------------------
     {
       path: "/meapi",
       method: "get",
@@ -135,7 +134,6 @@ export const Users: CollectionConfig = {
       method: "get",
       handler: productCount,
     },
-    // Add to Users endpoints array
     {
       path: '/purchase-storage',
       method: 'post',

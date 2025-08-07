@@ -81,7 +81,7 @@ const Page = () => {
     setIsLoading(true);
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
-        `/api2/user/signin`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/login`,
         { email, password }
       );
       if (data.success === false) {
@@ -92,20 +92,8 @@ const Page = () => {
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
       const userJourney = credentials?.UserJourney;
       
-
-
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
-        );
-        
-        const data = await res.json();
-        localStorage.setItem("token", data.token);
-        setUser(data?.user);
-        
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      }
+       localStorage.setItem("token", data?.token);
+      setUser(data?.user);
       
       if(userJourney || redirectTo.startsWith("/verify-email")) {
         setIsModalOpen(true);

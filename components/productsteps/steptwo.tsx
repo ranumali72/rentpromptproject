@@ -80,11 +80,10 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
   useEffect(() => {
     const fetchModels = async () => {
       try {
-        const response = await fetch(`/api/models/get-model-name`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/get-model-name`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
           },
           credentials: "include",
         });

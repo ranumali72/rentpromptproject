@@ -29,7 +29,7 @@ const Imgen = () => {
   useEffect(() => {
     const fetchModels = async () => {
       try {
-        const res = await fetch(`/api2/models?type=image`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=image`);
         const getdata = await res.json();
         setModel(getdata.data);
       } catch (err) {

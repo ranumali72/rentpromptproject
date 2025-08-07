@@ -1,61 +1,90 @@
 "use client";
 
 import { QueryValidator, TQueryValidator } from "@/lib/validators/query-validator";
-import { Product , User} from "@/server/payload-types";
+import { Product, User } from "@/server/payload-types";
 import Link from "next/link";
 import ProductListing from "./ProductListing";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
-
-import { z } from 'zod';
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface ProductReelProps {
-  title: string
-  subtitle?: string
-  href?: string
+  title: string;
+  subtitle?: string;
+  href?: string;
   filters?: { [key: string]: string[] };
   query: TQueryValidator;
-  user: User
+  user: User;
   component?: string;
-  handleClearFilters?:any
+  handleClearFilters?: () => void; // Updated type for clarity
 }
 
 const FALLBACK_LIMIT = 4;
 
 const ProductReel = (props: ProductReelProps) => {
-  const { title, subtitle, href, query, filters, user, component,handleClearFilters } = props;
-  // console.log("<==! filters !==>",filters)
+  const { title, subtitle, href, query, filters = {}, user, component, handleClearFilters } = props;
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef(null);
 
   useEffect(() => {
-    // handleClearFilters()
     setIsLoading(true);
+    setError(null);
+
     const fetchProducts = async () => {
       try {
-        const result = await axios.post(`/api2/products`, {
-          query: {
-            ...query,
-            filters: {
-              ...filters,
+        // Manual query string serialization
+        const params = new URLSearchParams();
+
+        // Add query parameters
+        const validQuery = query && typeof query === 'object' ? query : {};
+        if (validQuery.sort) params.append('sort', validQuery.sort);
+        params.append('limit', validQuery.limit ?? FALLBACK_LIMIT);
+        params.append('cursor', validQuery.cursor ?? 1);
+
+        // Add filters as flat key-value pairs, with fallback for undefined/null
+        const validFilters = filters && typeof filters === 'object' ? filters : {};
+        console.log('Valid filters:', validFilters); // Debug filters
+        Object.entries(validFilters).forEach(([key, values]) => {
+          const filterValues = Array.isArray(values) ? values : [values];
+          filterValues.forEach((value) => {
+            if (value !== undefined && value !== null) {
+              params.append(`filters[${key}][]`, value);
             }
-          }, 
-          limit: query.limit ?? FALLBACK_LIMIT,
+          });
         });
+
+        // Add other query options (e.g., price, status, featured, name)
+        Object.entries(validQuery).forEach(([key, value]) => {
+          if (!['sort', 'limit', 'cursor', 'filters'].includes(key) && value !== undefined && value !== null) {
+            params.append(key, value);
+          }
+        });
+
+        const queryString = params.toString();
+
+        const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-all-products?${queryString}`;
+
+        const result = await axios.get(url, {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        });
+
         setData(result?.data);
-        // console.log("result products==>",result?.data)
-      } catch (error) {
-        console.error("Error fetching products:", error);
+      } catch (error: any) {
+        console.error('Error fetching products:', error);
+        setError(error.message || 'Failed to fetch products');
       } finally {
         setIsLoading(false);
       }
     };
+
     fetchProducts();
   }, [query, filters]);
 
-  const products = data ? data?.items : [];
+  const products = data?.items || [];
   let map: (Product | null)[] = [];
   if (products && products.length) {
     map = products;
@@ -70,8 +99,9 @@ const ProductReel = (props: ProductReelProps) => {
       </div>
     );
   }
+
   return (
-    <section className={`${component === "rentplacePro" || "marketplace" ? "md:py-0 py-0" : "md:py-14 py-10"}`}>
+    <section className={`${component === "rentplacePro" || component === "marketplace" ? "md:py-0 py-0" : "md:py-14 py-10"}`}>
       <div className="flex mb-4 justify-between items-center">
         <div className="max-w-2xl lg:max-w-4xl lg:px-0">
           {title ? (
@@ -84,17 +114,17 @@ const ProductReel = (props: ProductReelProps) => {
 
         {href ? (
           <Link
-          href="/marketplace?displayProducts=true"
-            className="bg-white/20  hover:bg-white/40 text-white font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1 min-w-fit text-sm md:text-md"
+            href="/marketplace?displayProducts=true"
+            className="bg-white/20 hover:bg-white/40 text-white font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1 min-w-fit text-sm md:text-md"
           >
             View All
             <span className="mb-[2px]">&rarr;</span>
           </Link>
         ) : null}
       </div>
- 
-    <div className="relative">
-        <div className=" flex items-center w-full">
+
+      <div className="relative">
+        <div className="flex items-center w-full">
           <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
             {map.map((product, i) => (
               <ProductListing
@@ -106,8 +136,7 @@ const ProductReel = (props: ProductReelProps) => {
             ))}
           </div>
         </div>
-      </div> 
-
+      </div>
     </section>
   );
 };

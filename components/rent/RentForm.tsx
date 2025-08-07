@@ -97,7 +97,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       );
 
       const { data: runResponse } = await axios
-        .post(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`, {
+        .post(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/run/${rapp.id}`, {
           obj: formObject,
           url: base64Image || undefined,
         })
@@ -131,21 +131,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       //audio generation model
       const { output } = runResponse;
-      // if (output?.error) {
-      //   toast.error(
-      //     "Currently Model are not available, Please try after some time."
-      //   );
-      //   const emailResponse = await fetch("/api/model-error-email-sent", {
-      //     method: "POST",
-      //     headers: {
-      //       "Content-Type": "application/json",
-      //     },
-      //     body: JSON.stringify({ errorMessage: output.error }),
-      //   });
-      //   return;
-      // }
       if (output?.error) {
-        await fetch("/api/model-error-email-sent", {
+        await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ errorMessage: output.error }),
@@ -156,12 +143,13 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       }
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchases/purchaseRapps`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchases/deduct-joules`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: 'include',
           body: JSON.stringify({
             RappsId: rapp.id,
           }),
@@ -179,7 +167,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       try {
         const userRes = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
           {
             credentials: "include",
           }

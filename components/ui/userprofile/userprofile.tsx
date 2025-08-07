@@ -77,7 +77,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   useEffect(() => {
     const fetchRappCount = async () => {
       try {
-        const { data } = await axios.get(`/api/users/getRappCount/${userId}`);
+        const { data } = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/getRappCount/${userId}`);
         const count = data.count.totalDocs;
         setRappCount(count);
       } catch (err) {
@@ -94,7 +94,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     const fetchProductCount = async () => {
       try {
         const { data } = await axios.get(
-          `/api/users/getProductCount/${userId}`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/getProductCount/${userId}`
         );
         const count = data.count.totalDocs;
         setProductCount(count);
@@ -211,7 +211,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
             const body = { coverImage: uploadedFilesIds };
 
             const req = await fetch(
-              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user?.id}`,
               {
                 method: "PATCH",
                 credentials: "include",
@@ -264,7 +264,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
             const body = { profileImage: uploadedFilesIds };
 
             const req = await fetch(
-              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user?.id}`,
               {
                 method: "PATCH",
                 credentials: "include",
@@ -374,7 +374,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
 
     try {
       const req = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user?.id}`,
         {
           method: "PATCH",
           credentials: "include",

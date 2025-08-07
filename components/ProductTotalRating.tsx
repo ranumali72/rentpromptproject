@@ -14,7 +14,6 @@ const ProductTotalRating = ({ productId, user, onRatingFetched }) => {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": "*",
             },
             credentials: "include", // Include cookies (optional)
           }

@@ -26,7 +26,7 @@ const RentProduct = (props: ProductReelProps) => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const { data } = await axios.get(`/api2/products`);
+        const { data } = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-all-products`);
         setData(data);
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -37,17 +37,6 @@ const RentProduct = (props: ProductReelProps) => {
   
     fetchProducts();
   }, []);
-  
-  // const { data: queryResults, isLoading } =
-  //   trpc.getInfiniteProducts.useInfiniteQuery(
-  //     {
-  //       limit: query.limit ?? FALLBACK_LIMIT,
-  //       query,
-  //     },
-  //     {
-  //       getNextPageParam: (lastPage) => lastPage.nextPage,
-  //     }
-  //   );
 
   const products = data?.pages.flatMap((page) => page.items);
 

@@ -59,14 +59,8 @@ export const handler: PayloadHandler = async (req, res) => {
     }
 
     const prompt = replaceVariables(rapp.prompt ?? "", obj ?? {});
-    const negativePrompt = replaceVariables(
-      rapp.negativeprompt ?? "",
-      negativeValues ?? {}
-    );
-    const systemPrompt = replaceVariables(
-      rapp.systemprompt ?? "",
-      systemValues ?? {}
-    );
+    const negativePrompt = replaceVariables(rapp.negativeprompt ?? "",negativeValues ?? {});
+    const systemPrompt = replaceVariables(rapp.systemprompt ?? "",systemValues ?? {});
 
     let apiKey = "";
     let modelName = "";

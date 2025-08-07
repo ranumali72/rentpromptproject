@@ -106,7 +106,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
     setLoading(true);
     try {
       const result = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rappId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${rappId}`,
         {
           method: "GET",
           headers: {

@@ -26,6 +26,7 @@ const ProductReel = (props: ProductReelProps) => {
   // const [user, setUser] = useState();
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
   const scrollRef = useRef(null);
 
   // const handleItemClick = (data) => {
@@ -46,20 +47,50 @@ const ProductReel = (props: ProductReelProps) => {
 
   useEffect(() => {
     setIsLoading(true);
+    setError(null);
+
     const fetchProducts = async () => {
       try {
-        const result = await axios.post(`/api2/products`, {
-          query: {
-            ...query,
-            filters: {
-              ...filters,
+
+        // Manual query string serialization
+        const params = new URLSearchParams();
+
+        // Add query parameters
+        if (query.sort) params.append('sort', query.sort);
+        params.append('limit', query.limit ?? FALLBACK_LIMIT);
+        params.append('cursor', query.cursor ?? 1);
+
+        // Add filters as flat key-value pairs, with fallback for undefined/null
+        const validFilters = filters && typeof filters === 'object' ? filters : {};
+        Object.entries(validFilters).forEach(([key, values]) => {
+          const filterValues = Array.isArray(values) ? values : [values];
+          filterValues.forEach((value) => {
+            if (value !== undefined && value !== null) {
+              params.append(`filters[${key}][]`, value);
             }
-          }, 
-          limit: query.limit ?? FALLBACK_LIMIT,
+          });
         });
-        setData(result.data);
-      } catch (error) {
-        console.error("Error fetching products:", error);
+
+        // Add other query options (e.g., price, status, featured, name)
+        const validQuery = query && typeof query === 'object' ? query : {};
+        Object.entries(validQuery).forEach(([key, value]) => {
+          if (!['sort', 'limit', 'cursor', 'filters'].includes(key) && value !== undefined && value !== null) {
+            params.append(key, value);
+          }
+        });
+
+        const response = await axios.get(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-all-products?${params.toString()}`,
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        setData(response.data);
+      } catch (err) {
+        console.error('Error fetching products:', err);
+        setError(err.message || 'Failed to fetch products');
       } finally {
         setIsLoading(false);
       }

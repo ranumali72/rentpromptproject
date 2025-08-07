@@ -139,9 +139,9 @@ const Chatgpt = () => {
     try {
       // --- 1. Call the model API ---
       modelApiResponse = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${selectedModel}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${selectedModel}`,
         {
-          obj: { prompt: userInput }, // Use the captured userInput
+          obj: { prompt: userInput },
           url: base64Image,
         },
         { signal }
@@ -167,7 +167,7 @@ const Chatgpt = () => {
       if (modelOutput.error) {
         toast.error("Model is currently unavailable. Please try again later.");
         // Send error email
-        await fetch("/api/model-error-email-sent", {
+        await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ errorMessage: modelOutput.error }),
@@ -178,7 +178,7 @@ const Chatgpt = () => {
 
       // --- 2. Call the credit deduction API ---
       purchaseApiResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -198,7 +198,7 @@ const Chatgpt = () => {
       }
 
       try {
-          const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+          const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
             credentials: "include",
           });
 

@@ -15,6 +15,8 @@ export const runModelHandler: PayloadHandler = async (
   }: { obj: any; url: string | null; settings: any } = req.body;
   const { user }: { user: User } = req;
 
+  console.log("obj:", obj)
+
   const { prompt, key, negativePrompt, systemPrompt , promptText, promptImage } = obj;
   const payload = req.payload;
   const id = req.params.id;
@@ -34,6 +36,7 @@ export const runModelHandler: PayloadHandler = async (
   }
 
   // let image = url || null;
+  console.log("hitting1")
   let image = null;
   if (url) {
     image = url;
@@ -127,7 +130,7 @@ export const runModelHandler: PayloadHandler = async (
       awsAccessKeyId = awsConfig.awsAccessKeyId ?? ''
       awsSecretAccessKey = awsConfig.awsSecretAccessKey ?? ''
     }
-
+console.log("hitting 2")
     const modelOutput = await getOutput({
       modelName,
       apiKey,

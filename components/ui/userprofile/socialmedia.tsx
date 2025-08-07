@@ -35,7 +35,7 @@ const SocialMediaIcon = ({ user }: MenuItemProps) => {
 
   const onSubmit: SubmitHandler<FormData> = async (formData) => {
     try {
-      const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`, {
+      const req = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user?.id}`, {
         method: "PATCH",
         credentials: "include",
         headers: {

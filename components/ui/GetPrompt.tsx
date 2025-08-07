@@ -44,7 +44,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
   const fetchPrompts = async () => {
     try {
       setIsLoading(true);
-      const result = await axios.get(`/api2/prompts/${id}`);
+      const result = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/getPrompt/${id}`);
       setData(result.data);
     } catch (error) {
       console.error("Error fetching prompts:", error);
@@ -79,7 +79,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
     try {
       toast.loading("Purchasing...");
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/purchasePrompt`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/purchasePrompt`,
         {
           method: "POST",
           headers: {
@@ -106,7 +106,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
       }
 
       try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
           credentials: "include",
         });
 

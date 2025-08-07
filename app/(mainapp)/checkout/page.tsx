@@ -69,7 +69,7 @@ const Checkout = () => {
     try {
       await loadRazorpayScript();
       const result = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/orders/buy-coins`,
         {
           method: "POST",
           headers: {
@@ -115,7 +115,7 @@ const Checkout = () => {
 
             try {
               const result = await fetch(
-                `${process.env.NEXT_PUBLIC_SERVER_URL}/api/verify-razorpay`,
+                `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/verify-razorpay`,
                 {
                   method: "POST",
                   headers: {
@@ -209,7 +209,7 @@ const Checkout = () => {
     } else {
       try {
         const result = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/orders/buy-coins`,
           {
             method: "POST",
             headers: {

@@ -442,7 +442,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
       const formObject = Object.fromEntries(formData.entries());
 
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${id}`,
         {
           obj: formObject,
           settings: modelSettings,

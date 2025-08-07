@@ -21,9 +21,10 @@ export default function ProfilePage() {
   const fetchUserData = async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, //calling custom me api endpoint to prevent data leak
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, //calling custom me api endpoint to prevent data leak
         {
           method: "GET",
+          credentials: 'include'
         }
       );
       if (!response.ok) {

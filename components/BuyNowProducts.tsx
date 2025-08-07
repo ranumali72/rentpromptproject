@@ -43,7 +43,7 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
     try {
       toast.loading("Purchasing...");
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseProduct`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/purchaseProduct`,
         {
           method: "POST",
           headers: {
@@ -73,7 +73,7 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
       }
 
       try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
           credentials: "include",
         });
 

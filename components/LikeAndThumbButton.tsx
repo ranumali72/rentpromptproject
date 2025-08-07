@@ -45,7 +45,7 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
     
     try {
       const result = await fetch(
-        `/api/users/likes-details/${userPortfolio?.id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/likes-details/${userPortfolio?.id}`,
         {
           method: "GET",
           headers: {

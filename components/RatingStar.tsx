@@ -23,7 +23,7 @@ const StarRating = ({ rappId, productId, user, }: StarRatingProps) => {
 
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/${targetId}`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${targetId}`,
           {
             method: "GET",
             headers: {
@@ -60,7 +60,7 @@ const StarRating = ({ rappId, productId, user, }: StarRatingProps) => {
 
     try {
       const result = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/${targetId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${targetId}`,
         {
           method: "POST",
           headers: {

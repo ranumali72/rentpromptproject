@@ -13,7 +13,7 @@ export const BountySection = () => {
   useEffect(() => {
     const fetchBounties = async () => {
       try {
-        const response = await fetch("/api2/bounties");
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/getAllBounty`);
         const data = await response.json();
         setBounties(data.data);
       } catch (error) {

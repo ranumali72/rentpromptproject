@@ -22,7 +22,7 @@ export const useCoinStore = create<CoinStore>((set) => ({
   fetchCoinBalance: async () => {
     set({ isLoading: true, error: null });
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`);
+      const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include'});
       if (!res.ok) throw new Error('Failed to fetch coin balance');
       const data = await res.json();
       set({ coinBalance: data.data.coinBalance, isLoading: false });

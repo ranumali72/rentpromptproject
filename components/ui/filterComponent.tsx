@@ -1,4 +1,5 @@
 "use client";
+
 import React, { useState } from "react";
 import { Button } from "./button";
 
@@ -10,6 +11,7 @@ interface FilterOption {
 
 export interface FilterSection {
   title: string;
+  key: string;
   options: FilterOption[];
 }
 
@@ -17,7 +19,7 @@ interface FilterComponentProps {
   sections: FilterSection[];
   onClearFilters: () => void;
   onOptionChange: (
-    sectionTitle: string,
+    sectionKey: string,
     optionValue: string,
     checked: boolean
   ) => void;
@@ -33,15 +35,15 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
   onToggleDisplay,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-// console.log("sections==>",sections)
+
   const handleCheckboxChange = (
-    sectionTitle: string,
+    sectionKey: string,
     optionValue: string,
     checked: boolean
   ) => {
-    onOptionChange(sectionTitle, optionValue, checked);
+    onOptionChange(sectionKey, optionValue, checked);
   };
-  
+
   const toggleDropdown = () => {
     setIsOpen(!isOpen);
   };
@@ -69,12 +71,12 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
           Reset Filters ✖
         </button>
         {sections.map((section) => (
-          <div className="mb-4" key={section?.title ||""}>
-            <h3 className="font-bold mb-2">{section?.title ||""}</h3>
+          <div className="mb-4" key={section.key}>
+            <h3 className="font-bold mb-2">{section.title}</h3>
             <div className="flex flex-wrap gap-2">
               {section.options.map((option, index) => (
                 <div
-                    key={`${section.title}-${option.label}-${option.value}-${index}`}
+                  key={`${section.key}-${option.value}-${index}`}
                   className={`cursor-pointer flex items-center justify-center px-3 py-1 border rounded-lg text-xs font-semibold ${
                     option.checked
                       ? "bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 text-white border-indigo-600"
@@ -82,70 +84,79 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                   }`}
                   onClick={() =>
                     handleCheckboxChange(
-                      section.title,
+                      section.key,
                       option.value,
                       !option.checked
                     )
                   }
                 >
-                 <span className="first-letter:uppercase"> {option?.label ||""} </span>
+                  <span className="first-letter:uppercase">{option.label}</span>
                 </div>
               ))}
             </div>
           </div>
         ))}
-
-        
       </div>
 
       {/* Popover for medium and small devices */}
       {isOpen && (
         <div className="lg:hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-indigo-800 text-white p-4 rounded-md w-11/12 max-w-lg">
+          <div className="bg-indigo-800 text-white p-4 rounded-md w-11/12 max-w-lg flex flex-col max-h-[80vh]">
+            {/* Fixed Reset Filters button */}
             <button
-              className="bg-transparent border border-white text-whit py-2 px-4 rounded mb-4 w-full"
+              className="bg-transparent border border-white text-white py-2 px-4 rounded mb-4 w-full sticky top-0 bg-indigo-800 z-10"
               onClick={onClearFilters}
             >
               Reset Filters ✖
             </button>
-            
-            <div>
-              <style jsx>{`
-                #filterScroll::-webkit-scrollbar {
-                  display: none;
-                }
 
-                #filterScroll {
-                  -ms-overflow-style: none;
-                  scrollbar-width: none;
+            {/* Scrollable filters container */}
+            <div
+              className="flex-1 overflow-y-auto"
+              style={{
+                overscrollBehavior: 'contain', // Prevent page scroll when filter scroll ends
+                scrollbarWidth: 'auto', // Ensure scrollbar is visible
+                scrollbarColor: '#6b7280 #d1d5db', // Thumb and track colors
+              }}
+            >
+              <style jsx>{`
+                .filter-scroll::-webkit-scrollbar {
+                  width: 8px;
+                }
+                .filter-scroll::-webkit-scrollbar-track {
+                  background: #d1d5db;
+                }
+                .filter-scroll::-webkit-scrollbar-thumb {
+                  background: #6b7280;
+                  border-radius: 4px;
+                }
+                .filter-scroll::-webkit-scrollbar-thumb:hover {
+                  background: #4b5563;
                 }
               `}</style>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-4 filter-scroll">
                 {sections.map((section) => (
-                  <div className="mb-4" key={section?.title ||""}>
-                    <h3 className="font-bold mb-2">{section?.title ||""}</h3>
-                    <div
-                      id="filterScroll"
-                      className="h-36 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300"
-                    >
-                      {section?.options.map((option) => (
+                  <div className="mb-4" key={section.key}>
+                    <h3 className="font-bold mb-2">{section.title}</h3>
+                    <div>
+                      {section.options.map((option) => (
                         <label
                           className="flex items-center mb-2"
-                          key={option?.value || ""}
+                          key={option.value}
                         >
                           <input
                             type="checkbox"
                             className="form-checkbox text-white bg-white border-gray-600"
-                            checked={option?.checked}
+                            checked={option.checked}
                             onChange={(e) =>
                               handleCheckboxChange(
-                                section.title,
+                                section.key,
                                 option.value,
                                 e.target.checked
                               )
                             }
                           />
-                          <span className="ml-2 first-letter:uppercase">{option?.label ||""}</span>
+                          <span className="ml-2 first-letter:uppercase">{option.label}</span>
                         </label>
                       ))}
                     </div>
@@ -154,7 +165,8 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
               </div>
             </div>
 
-            <div className="mb-4">
+            {/* Assets Type and Close buttons */}
+            <div className="mt-4 sticky bottom-0 bg-indigo-800 z-10">
               <h3 className="font-bold mb-2">Assets Type</h3>
               <div className="flex items-center gap-3 mb-2">
                 <Button
@@ -172,13 +184,13 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                   Products
                 </Button>
               </div>
+              <button
+                className="bg-transparent border border-white text-white py-2 px-4 rounded w-full"
+                onClick={toggleDropdown}
+              >
+                Close
+              </button>
             </div>
-            <button
-              className="bg-transparent border border-white text-white py-2 px-4 rounded w-full"
-              onClick={toggleDropdown}
-            >
-              Close
-            </button>
           </div>
         </div>
       )}

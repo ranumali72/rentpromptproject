@@ -55,14 +55,7 @@ export const meapi: PayloadHandler = async (
       coverImage ,
       genInfo : user?.genInfo ,
       socialMediaLinks ,
-      // age : user.genInfo.age ,
-      // profession : user.genInfo?.profession ,
-      // workExperience : user.genInfo.workExperience ,
-      // interests : user.genInfo?.interests,
-      // skills : user.genInfo.skills ,
       productFiles: user.product_files,               
-      // socialMediaLinks: user?.socialMediaLinks,
-      // facebook: user?.socialMediaLinks?.facebook ?? "",
          };
 
     return res.status(200).json( {success: true, data :userDetails });

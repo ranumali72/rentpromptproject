@@ -43,7 +43,6 @@ import Link from "next/link";
 import Image from "next/image";
 import ImageEditor from "@toast-ui/react-image-editor";
 import { Button } from "../ui/button";
-import downloadFile from "@/app/utils/downloadFile";
 interface BountyProps {
   bounty: any;
   user: any | null;
@@ -316,6 +315,48 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   };
 
+  const downloadFile = async (fileName: string, displayFileName: string) => {
+  toast.loading("Downloading...");
+
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/downloadUploadedFile/${fileName}`
+    );
+
+    if (!response.ok) {
+      let errorMessage = `Download failed with status ${response.status}`;
+      try {
+        const errorText = await response.text();
+        if (errorText) {
+          errorMessage += `: ${errorText}`;
+        }
+      } catch (e) {
+      }
+      throw new Error(errorMessage);
+    }
+
+    const blob = await response.blob();
+    if (!blob || blob.size === 0) {
+      throw new Error("Downloaded file is empty.");
+    }
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = displayFileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+
+    toast.dismiss();
+    toast.success("Download Successful");
+  } catch (error: any) {
+    console.error("Download error:", error);
+    toast.dismiss();
+    toast.error(error.message || "Download failed");
+  }
+};
+
   const loadMoreMessages = useCallback(() => {
     if (!chatRoomId || isLoadingMore || !pagination.hasMore) return;
 
@@ -544,7 +585,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         }
       );
       const updateResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -936,7 +977,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     try {
       setLoadingType(status === "accepted" ? "accepted" : "rejected");
       const { data: existingBounty } = await axios.get(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
       );
 
       const updatedSubmissionStatus = existingBounty.applicants.map(
@@ -961,7 +1002,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       );
 
       await axios.patch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
         { applicants: updatedSubmissionStatus }
       );
 

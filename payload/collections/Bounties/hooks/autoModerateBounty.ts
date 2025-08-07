@@ -128,6 +128,23 @@ Terms Accepted: ${data.termsAccepted ? 'Yes' : 'No'}
 Files/Documents Info: ${data.product_files ? 'Attached' : 'Not provided'}
 `;
 
+// Example usage with test data
+const testData = {
+    title: "bounty title",
+    content: "bounty description", 
+    estimatedPrice: 500,
+    applicantsLimit: 10,
+    applyExpireDate: "2025-08-15",
+    completionDate: "2025-08-30",
+    termsAccepted: true,
+    product_files: false
+};
+
+console.log("Generated prompt for bounty moderation:");
+console.log(prompt.replace(/\$\{data\.(\w+)\}/g, (match, prop) => {
+    return testData[prop] || 'Not provided';
+}));
+
   try {
     const res = await openai.chat.completions.create({
       model: 'gpt-3.5-turbo',

@@ -83,7 +83,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
     setLoading(true);
     
     const result = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/follow-details/${userId}`,
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/follow-details/${userId}`,
       {
         method: "GET",
         headers: {

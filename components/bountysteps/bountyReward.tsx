@@ -87,7 +87,7 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
     const releaseJoules = async () => {
       try {
         const response = await fetch(
-          `/api/bounties/bounty-reward/${bounty.id}`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/bounty-reward/${bounty.id}`,
           {
             method: "POST",
             headers: {

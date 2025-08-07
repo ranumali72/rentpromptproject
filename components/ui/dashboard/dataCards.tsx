@@ -11,7 +11,7 @@ const DataCards: React.FC<ItemsListProps> = ({ userId }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`/api/users/dashboard-metrics/${userId}`)
+    fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/dashboard-metrics/${userId}`)
       .then((res) => res.json())
       .then((data) => {
         setData([

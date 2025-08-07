@@ -28,7 +28,7 @@ export interface Model {
   id: string;
   name: string;
   description: string;
-  modelType: "text" | "audio" | "image" | "video"; // Ensure all definitions match!
+  type: "text" | "audio" | "image" | "video"; // Ensure all definitions match!
   organization: string;
   cost: number;
   commission: number;
@@ -64,7 +64,7 @@ const ModelDetails = () => {
     const fetchModel = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api2/models/${id}?type=${type}`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getModelById/${id}`);
         if (!res.ok) {
           throw new Error("Model not found");
         }
@@ -84,7 +84,7 @@ useEffect(() => {
   const fetchUser = async () => {
     try {
        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include'}
         );
 
       if (!res.ok) throw new Error("Failed to fetch user data");
@@ -139,7 +139,7 @@ useEffect(() => {
 
       // Run the model and get the response
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${id}`,
         {
           obj: selectedFields,
           settings: modelSettingsWithSeed,
@@ -182,7 +182,7 @@ useEffect(() => {
       toast.dismiss();
 
       const purchaseResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
         {
           method: "POST",
           headers: {
@@ -195,7 +195,7 @@ useEffect(() => {
       );
 
       try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
           credentials: "include",
         });
 
@@ -375,14 +375,14 @@ useEffect(() => {
             <div className="text-base bg-indigo-600 px-3 py-2 rounded-md shadow-md">
               <span className="mb-1 flex items-center">
                 Cost :
-                {model.cost + model.commission === 0 ? (
+                {model.cost === 0 ? (
                   <span className="font-bold text-yellow-300 text-xl ml-1">
                     Free
                   </span>
                 ) : (
                   <>
                     <span className="font-bold text-yellow-300 text-xl ml-1 flex items-center">
-                      {model.cost + model.commission}
+                      {model.cost}
                       <Image
                         src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
@@ -404,7 +404,7 @@ useEffect(() => {
             <strong>Model Type:</strong>
             <div className=" px-2 py-[2px] rounded-md w-fit inline ml-2 bg-indigo-600 uppercase">
               {" "}
-              {model.modelType}
+              {model?.type}
             </div>
           </p>
           <p className="text-base">
@@ -540,7 +540,7 @@ useEffect(() => {
           <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700 flex flex-col justify-between h-full">
             {output ? (
               <div className="relative flex flex-col justify-between h-full">
-                {model?.modelType === "text" ? (
+                {model?.type === "text" ? (
                   <div className="relative flex-1">
                     <div
                       className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"

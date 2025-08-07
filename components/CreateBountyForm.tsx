@@ -62,7 +62,7 @@ const CreateBountyForm = () => {
     const fetchBounties = async () => {
       try {
         console.log("try function");
-        const res = await fetch(`/api2/bounties`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/getAllBounty`);
         const getdata = await res.json();
         console.log("getData:", getdata);
         setData(getdata?.data);
@@ -81,7 +81,7 @@ const CreateBountyForm = () => {
     const fetchData = async () => {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/me`
         );
         const data = await res.json();
 
@@ -154,7 +154,7 @@ const CreateBountyForm = () => {
 
             try {
               const bountyRes = await fetch(
-                `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
+                `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties`,
                 {
                   method: "POST",
                   credentials: "include",
@@ -192,7 +192,7 @@ const CreateBountyForm = () => {
         // Creating the new bounty without 'product_files'
         try {
           const res = await fetch(
-            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties`,
             {
               method: "POST",
               credentials: "include",

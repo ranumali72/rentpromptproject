@@ -147,7 +147,7 @@ const TestPlace: React.FC<RentPlaceProps> = ({ user }) => {
         axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0`),
         axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/tags?limit=0`),
         axios.get(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/models/get-model-name`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/get-model-name`
         ),
       ]);
 

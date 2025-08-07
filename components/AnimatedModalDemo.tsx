@@ -66,7 +66,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
     setLoading(true);
     try {
       await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/comment/${rappId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}`,
         {
           method: "POST",
           headers: {
@@ -90,7 +90,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
   const fetchComments = async () => {
     try {
       const result = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/comment/${rappId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}`,
         {
           method: "GET",
           headers: {
@@ -113,7 +113,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
   const purchasedStatus = async () => {
     try {
       const result = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappPurchased/${rappId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappPurchased/${rappId}`,
         {
           method: "GET",
           headers: {

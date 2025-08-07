@@ -13,7 +13,7 @@ interface Model {
   id: string;
   name: string;
   description: string;
-  modelType: string;
+  type: string;
   cost: number;
   commission: number;
   provider: string;
@@ -70,10 +70,10 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
     };
 
     const relevantSettings = filterRelevantSettings(
-      model.modelType === "audio"
+      model.type === "audio"
         ? model.settings.ModelAudioFalSettings
         : model.settings.ModelImageReplicateSettings,
-      model.modelType === "audio"
+      model.type === "audio"
         ? model.settings.falaudiosettings
         : model.settings.replicateimagesettings
     );
@@ -84,23 +84,11 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
   const handleFieldChange = (name?: string, value?: any, type?: string) => {
     let updatedSettings = { ...localSettings };
 
-    // if (type === "select" && name) {
-    //   // For select/tag options, toggle selection
-    //   const updatedSelection = selectedOptions === value ? null : value;
-    //   console.log("updatedSelection insdie",updatedSelection)
-    //   setSelectedOptions(updatedSelection); // Update selected option
-    //   updatedSettings = { ...updatedSettings, [name]: updatedSelection }; // Add to settings
-    // } else {
-    //   // For other types (string, integer, float, boolean)
-    //   updatedSettings = { ...updatedSettings, [name]: value };
-    // }
+    
     if (type === "select") {
       const currentValue = selectedOptions[name];
       const updatedSelection = currentValue === value ? null : value;
-  // console.log("updatedSelection",updatedSelection)
-  // console.log("currentValue",currentValue)
 
-      // Update the selectedOptions map
       const updatedSelectedOptions = {
         ...selectedOptions,
         [name]: updatedSelection,
@@ -169,15 +157,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
             <Checkbox
               className="h-6 w-6"
               checked={model.settings[name] || false}
-              // onCheckedChange={(checked) =>
-              // setFormData((prev) => ({
-              //   ...prev,
-              //   settings: {
-              //     ...prev.settings,
-              //     [name]: checked,
-              //   },
-              // }))
-              // }
+
               onCheckedChange={() => handleFieldChange()}
             />
             <div className="flex flex-col items-start">
@@ -246,7 +226,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
   };
 
   const fieldConfigs: Record<string, FieldConfig> =
-    model.modelType === "audio"
+    model.type === "audio"
       ? Object.fromEntries(
           model.settings.map((setting) => [
             setting.name,
@@ -290,45 +270,8 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
       </div>
 
       {/* Dynamic Form Fields */}
-      {model.modelType && (
+      {model.type && (
         <div className="grid grid-cols-1 gap-6">
-          {/* {model.settings?.map((setting, i) => (
-            <motion.div
-              key={i}
-              className="p-4 bg-indigo-800 rounded-xl shadow-lg"
-            >
-              <label className="block text-lg font-semibold text-white mb-2">
-                {setting.replace(/_/g, " ")}:
-              </label>
-              <DynamicFormField
-                setting={setting}
-                value={localSettings[setting] || ""}
-                config={fieldConfigs[setting] || { type: "text" }}
-                onChange={handleFieldChange}
-              />
-            </motion.div>
-          ))} */}
-          {/* <Each
-            of={model.settings || []} // ✅ Directly iterate over the array
-            render={(setting, i) => ( 
-              <motion.div
-                key={i}
-                className="p-4 bg-indigo-800 rounded-xl shadow-lg"
-              >
-                <label className="block text-lg font-semibold text-white mb-2">
-                 
-                  {setting.name}:
-                </label>
-                <DynamicFormField
-                  setting={setting}
-                  value={localSettings[setting] || ""}
-                  config={setting || { type: "text" }}
-                  onChange={handleFieldChange}
-                />
-              
-              </motion.div>
-            )}
-          /> */}
 
           {model.settings?.map((setting, i) => {
             // Find matching config from fieldConfigs
@@ -341,16 +284,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
                 key={i}
                 className="p-4 bg-indigo-800 rounded-xl shadow-lg"
               >
-                {/* <label className="block text-lg font-semibold text-white mb-2">
-                  {setting.name.replace(/_/g, " ")}:
-                </label> */}
                 <div key={setting.name}>{renderSettingInput(setting)}</div>
-                {/* <DynamicFormField
-                  setting={setting.name}
-                  value={localSettings[setting.name] || ""}
-                  config={matchingConfig} // Pass the correct config dynamically
-                  onChange={handleFieldChange}
-                /> */}
               </motion.div>
             );
           })}

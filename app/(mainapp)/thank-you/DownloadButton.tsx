@@ -12,7 +12,7 @@ const DownloadButton = ({ productFiles, product, userId , type}:any) => {
     setLoading(true);
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${product.id}/${filename}/${userId}`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/downloadFile/${type}/${product.id}/${filename}/${userId}`);
 
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);

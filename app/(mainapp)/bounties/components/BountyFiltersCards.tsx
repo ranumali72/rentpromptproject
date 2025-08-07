@@ -40,7 +40,7 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
     // if (page === 1) setLoading(true);
   setIsLoadingMore(true);
   try {
-    const res = await fetch(`/api2/bounties?page=${page}&limit=${limit}`);
+    const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/getAllBounty?page=${page}&limit=${limit}`);
     const getdata = await res.json();
     const newData = getdata?.data || [];
 

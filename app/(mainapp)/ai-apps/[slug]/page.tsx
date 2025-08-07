@@ -75,7 +75,7 @@ async function fetchRappData(slug: string) {
 
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`,
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/getRappSlug/${slug}`,
       {
         method: "GET",
         headers: {

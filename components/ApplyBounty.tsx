@@ -43,7 +43,7 @@ const ApplyBounty: React.FC<PageProps> = ({
     setLoading(true);
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
         {
           method: "DELETE",
           credentials: "include",
@@ -225,7 +225,7 @@ const ApplyBounty: React.FC<PageProps> = ({
     try {
       // Fetch existing bounty applicants
       const { data: existingBounty } = await axios.get(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
       );
 
       const updatedExistingApplicants = existingBounty.applicants?.map(
@@ -243,7 +243,7 @@ const ApplyBounty: React.FC<PageProps> = ({
 
       try {
         await axios.patch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
           { applicants: newUpdatedApplicants }
         );
         toast.success("Applied Successfully!");

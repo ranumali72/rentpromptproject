@@ -30,7 +30,7 @@ const AcademyCoursesModals = ({user}:AcademyCoursesModalsProps) => {
   useEffect(() => {
     const fetchCourses = async () => {
       try {
-        const res = await fetch(`/api2/courses`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/get-approved-course`);
         const getdata = await res.json();
         setcourse(getdata?.data);
         setLoading(false);
@@ -61,7 +61,7 @@ const AcademyCoursesModals = ({user}:AcademyCoursesModalsProps) => {
       toast.loading("Downloading...");
       setIsModalOpen(false);
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/purchaseCourse`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/purchaseCourse`,
         {
           method: "POST",
           headers: {
@@ -106,7 +106,7 @@ const AcademyCoursesModals = ({user}:AcademyCoursesModalsProps) => {
         }
 
         fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${id}/${fileName}/${user.id}`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/downloadFile/${type}/${id}/${fileName}/${user.id}`
         )
           .then((response) => response.blob())
           .then((blob) => {

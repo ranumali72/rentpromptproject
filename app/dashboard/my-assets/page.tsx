@@ -62,7 +62,7 @@ export default function SavedImagesPage() {
     const fetchSavedImages = async () => {
       try {
         setLoading(true);
-        const response = await fetch("/api/myassets/get-all-assets?limit=0");
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myassets/get-all-assets?limit=0`);
         if (!response.ok) throw new Error("Failed to fetch images");
         const responseData = await response.json();
 
@@ -83,7 +83,7 @@ export default function SavedImagesPage() {
     const fetchUserData = async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include'}
         );
         if (!response.ok) throw new Error("Network response was not ok");
         const data = await response.json();
@@ -134,7 +134,7 @@ export default function SavedImagesPage() {
 
   const handleDownload = async (item: SavedItems) => {
     try {
-      const proxyUrl = `/api/proxy-asset?url=${encodeURIComponent(item.media.url)}`;
+      const proxyUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/proxy-asset?url=${encodeURIComponent(item.media.url)}`;
       const response = await fetch(proxyUrl);
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
@@ -154,7 +154,7 @@ export default function SavedImagesPage() {
   const handleShare = async (item: SavedItems) => {
     try {
       // First, fetch the file
-      const proxyUrl = `/api/proxy-asset?url=${encodeURIComponent(item.media.url)}`;
+      const proxyUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/proxy-asset?url=${encodeURIComponent(item.media.url)}`;
       const response = await fetch(proxyUrl);
       if (!response.ok) throw new Error('Failed to fetch file');
       const blob = await response.blob();

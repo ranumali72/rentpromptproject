@@ -34,34 +34,6 @@ export default function UserBankForm() {
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
-//   //----------------- Fetching Logged in User -----------------
-//   const [user, setUser] = useState<User | null>(null);
-//   const [userId, setUserId] = useState<string | null>(null);
-//   const [loading, setLoading] = useState(true);
-
-//   useEffect(() => {
-//    const fetchData = async () => {
-//      try {
-//        const res = await fetch(
-//          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
-//        );
-//        const data = await res.json();
-
-//        if (!data) {
-//          setLoading(false);
-//          return;
-//        }
-//        setUser(data?.user);
-//        setUserId(data?.user?.id);
-//      } catch (error) {
-//        console.error("Error fetching user data:", error);
-//      } finally {
-//        setLoading(false);
-//      }
-//    };
-//    fetchData();
-//  }, []);
-
 
   //------------------------------------- Fetching Logged inUser with custom endpoint ------------------------------
   const [user, setUser] = useState<User | null>(null);
@@ -72,9 +44,10 @@ export default function UserBankForm() {
     const fetchData = async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,              
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,              
           {
             method: "GET",
+            credentials: 'include'
           }
         );
         if (!response.ok) {
@@ -221,7 +194,7 @@ export default function UserBankForm() {
       try {
         toast.loading("Submitting...")
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/Payout`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/Payout`,
           {
             method: "POST",
             headers: {

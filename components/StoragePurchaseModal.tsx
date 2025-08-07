@@ -31,7 +31,7 @@ export const StoragePurchaseModal = ({
   const handlePurchase = async () => {
     setIsPurchasing(true);
     try {
-      const response = await fetch('/api/users/purchase-storage', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/purchase-storage`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

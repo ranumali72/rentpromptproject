@@ -6,7 +6,6 @@ import pdfimg from "../../public/PDF-icon.svg.webp";
 import Image from "next/image";
 import { Button } from "../ui/button";
 import { X } from "lucide-react";
-import downloadFile from "@/app/utils/downloadFile";
 
 interface ProposalCardProps {
   // userName: string;
@@ -44,7 +43,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
       setLoadingType(status === "approved" ? "approved" : "reject");
 
       const { data: existingBounty } = await axios.get(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty?.id}?depth=0`
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty?.id}?depth=0`
       );
 
       const updatedApplicants = existingBounty.applicants.map((applicant) => {
@@ -64,7 +63,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
       });
 
       await axios.patch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty?.id}?depth=0`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty?.id}?depth=0`,
         { applicants: updatedApplicants }
       );
 
@@ -104,6 +103,48 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
       setLoading(false);
     }
   };
+
+  const downloadFile = async (fileName: string, displayFileName: string) => {
+  toast.loading("Downloading...");
+
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/downloadUploadedFile/${fileName}`
+    );
+
+    if (!response.ok) {
+      let errorMessage = `Download failed with status ${response.status}`;
+      try {
+        const errorText = await response.text();
+        if (errorText) {
+          errorMessage += `: ${errorText}`;
+        }
+      } catch (e) {
+      }
+      throw new Error(errorMessage);
+    }
+
+    const blob = await response.blob();
+    if (!blob || blob.size === 0) {
+      throw new Error("Downloaded file is empty.");
+    }
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = displayFileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+
+    toast.dismiss();
+    toast.success("Download Successful");
+  } catch (error: any) {
+    console.error("Download error:", error);
+    toast.dismiss();
+    toast.error(error.message || "Download failed");
+  }
+};
 
   const approvedCount = bounty?.applicants?.filter(
     (app: any) => app.applicantStatus === "approved"

@@ -145,7 +145,7 @@ const SerializeRapp = (
       );
 
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/run/${id}`,
         {
           obj: formObject,
           url: imageUrl,
@@ -167,7 +167,7 @@ const SerializeRapp = (
 
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
         {
           method: "POST",
           headers: {

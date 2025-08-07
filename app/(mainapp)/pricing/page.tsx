@@ -173,9 +173,10 @@ const Pricing: React.FC = () => {
     const fetchUserData = async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
           {
             method: "GET",
+            credentials: 'include'
           }
         );
         if (!response.ok) {
