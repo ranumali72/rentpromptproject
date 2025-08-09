@@ -149,34 +149,34 @@ console.log("hitting 2")
     });
 
          // Handle streaming responses for OpenAI and AWS
-if (model.provider === 'openai' || model.provider === 'aws') {
-  // These providers return ReadableStream for streaming
-  if (modelOutput instanceof ReadableStream) {
-    return new Response(modelOutput, {
-      headers: { 
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        'Connection': 'keep-alive'
-      },
-    });
-  }
+// if (model.provider === 'openai' || model.provider === 'aws') {
+//   // These providers return ReadableStream for streaming
+//   if (modelOutput instanceof ReadableStream) {
+//     return new Response(modelOutput, {
+//       headers: { 
+//         'Content-Type': 'text/event-stream',
+//         'Cache-Control': 'no-cache',
+//         'Connection': 'keep-alive'
+//       },
+//     });
+//   }
   
-  // Non-streaming response - should be a string
-  if (typeof modelOutput === 'string') {
-    return Response.json(
-      { success: true, message: 'Model run successfully', data: modelOutput },
-      { status: 200 },
-    )
-  }
+//   // Non-streaming response - should be a string
+//   if (typeof modelOutput === 'string') {
+//     return Response.json(
+//       { success: true, message: 'Model run successfully', data: modelOutput },
+//       { status: 200 },
+//     )
+//   }
   
-  // Handle legacy object format from old OpenAI client
-  if (modelOutput && typeof modelOutput === 'object' && 'result' in modelOutput) {
-    return Response.json(
-      { success: true, message: 'Model run successfully', data: modelOutput.result },
-      { status: 200 },
-    )
-  }
-}
+//   // Handle legacy object format from old OpenAI client
+//   if (modelOutput && typeof modelOutput === 'object' && 'result' in modelOutput) {
+//     return Response.json(
+//       { success: true, message: 'Model run successfully', data: modelOutput.result },
+//       { status: 200 },
+//     )
+//   }
+// }
 
 // Handle other providers (Groq, Replicate, etc.)
 if (modelOutput && (modelOutput as any).error) {

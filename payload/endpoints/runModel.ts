@@ -160,42 +160,40 @@ export const handler: PayloadHandler = async (req, res) => {
     });
 
     // Handle streaming responses for OpenAI and AWS
-if (model.provider === 'openai' || model.provider === 'aws') {
-  // These providers return ReadableStream for streaming
-  if (output instanceof ReadableStream) {
-    return new Response(output, {
-      headers: { 
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        'Connection': 'keep-alive'
-      },
-    });
-  }
+// if (model.provider === 'openai' || model.provider === 'aws') {
+//   // These providers return ReadableStream for streaming
+//   if (output instanceof ReadableStream) {
+//     return new Response(output, {
+//       headers: { 
+//         'Content-Type': 'text/event-stream',
+//         'Cache-Control': 'no-cache',
+//         'Connection': 'keep-alive'
+//       },
+//     });
+//   }
   
-  // Non-streaming response - should be a string
-  if (typeof output === 'string') {
-    return Response.json(
-      { success: true, message: 'Model run successfully', data: output },
-      { status: 200 },
-    )
-  }
+//   // Non-streaming response - should be a string
+//   if (typeof output === 'string') {
+//     return Response.json(
+//       { success: true, message: 'Model run successfully', data: output },
+//       { status: 200 },
+//     )
+//   }
   
-  // Handle legacy object format from old OpenAI client
-  if (output && typeof output === 'object' && 'result' in output) {
-    return Response.json(
-      { success: true, message: 'Model run successfully', data: output.result },
-      { status: 200 },
-    )
-  }
-}
+//   // Handle legacy object format from old OpenAI client
+//   if (output && typeof output === 'object' && 'result' in output) {
+//     return Response.json(
+//       { success: true, message: 'Model run successfully', data: output.result },
+//       { status: 200 },
+//     )
+//   }
+// }
 
 // Handle other providers (Groq, Replicate, etc.)
 if (output && (output as any).error) {
   return Response.json({ success: false, error: (output as any).error }, { status: 400 })
 }
 
-
- console.log("output.settings ==>",output.settings)
     res.status(200).send({
       success: true,
       output: output,

@@ -46,7 +46,7 @@ const getOutput = async (props: GetOutputPropts) => {
 
   let output;
   switch (provider) {
-      case 'aws': {
+    case 'aws': {
       output = await runAws({
         apiKey: apiKey,
         model: modelName,
