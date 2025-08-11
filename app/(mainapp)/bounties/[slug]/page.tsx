@@ -1,6 +1,5 @@
 import React, { ReactNode } from "react";
 import Link from "next/link";
-import { getPayloadClient } from "@/server/get-payload";
 import { User } from "@/server/payload-types";
 import {
   ArrowLeft,
@@ -20,6 +19,7 @@ import ApplicationTabs from "@/components/bountysteps/bountyChat";
 import Image from "next/image";
 import Container from "@/components/ui/container";
 import ApplicationStatusMessage from "@/components/bountysteps/ApplicantStatus";
+import { notFound } from "next/navigation";
 
 interface PageProps {
   params: {
@@ -27,36 +27,47 @@ interface PageProps {
   };
 }
 
-export async function generateMetadata({ params }): Promise<Metadata> {
-  const payload = await getPayloadClient();
-  // const previousImage = (await parent).openGraph?.images || [];
+async function fetchBountyData(slug: string) {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?depth=2&where[slug][equals]=${encodeURIComponent(slug)}`,
+    {
+      method: "GET",
+    }
+  );
 
-  const bountie: any = await payload.find({
-    collection: "bounties",
-    where: {
-      slug: {
-        equals: params.slug,
-      },
-    },
-  });
-  // console.log("Bountie Data:", bountie);
-  const bountieData = bountie?.docs[0] as any;
+  if (!response.ok) {
+    if (response.status === 404) {
+      throw new Error("Bounty not found");
+    }
+    throw new Error("API fetch failed");
+  }
 
-  const bountieTitle = bountieData?.title ?? "Default Blog Title"; // Fallback title
-  const bountieContent =
-    bountieData?.content?.slice(0, 150) ?? "Default description";
-  // const img = bountie?.docs[0]?.images[0]?.image?.url;
-  const bountieUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/bounties/${bountie.slug}`;
-  const bountieimg =
-    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
+  const data = await response.json();
+  const bounty = data?.docs?.[0];
 
-  const metadata: Metadata =
-    process.env.SERVER_ENV === "prod"
+  if (!bounty) {
+    throw new Error("Bounty not found");
+  }
+
+  return bounty;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  try {
+    const bountyData = await fetchBountyData(params.slug);
+
+    const bountieTitle = bountyData?.title ?? "Default Bounty Title";
+    const bountieContent = bountyData?.content?.slice(0, 150) ?? "Default description";
+    const bountieUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/bounties/${params.slug}`;
+    const bountieimg =
+      "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
+
+    return process.env.SERVER_ENV === "prod"
       ? {
           title: bountieTitle,
           description: bountieContent,
           alternates: {
-            canonical: `/bounties/${bountieData?.slug}`,
+            canonical: `/bounties/${bountyData?.slug}`,
           },
           openGraph: {
             title: bountieTitle,
@@ -70,33 +81,27 @@ export async function generateMetadata({ params }): Promise<Metadata> {
           },
         }
       : null;
-
-  return metadata;
+  } catch (error) {
+    return {
+      title: "Bounty Not Found",
+      description: "The requested bounty could not be found.",
+    };
+  }
 }
 
 const Page = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
-  const payload = await getPayloadClient();
-
-  const bountyData = await payload.find({
-    collection: "bounties",
-    where: {
-      slug: {
-        equals: slug,
-      },
-    },
-  });
-
-  const bounty = bountyData.docs[0];
-  if (!bounty) {
-    return <div>Bounty not found</div>;
+  let bounty;
+  try {
+    bounty = await fetchBountyData(slug);
+  } catch (error) {
+    if (error.message === "Bounty not found") {
+      notFound();
+    }
+    return <div>Error loading bounty. Please try again later.</div>;
   }
-  //opn/close bounty code
-  const createdAtDate = new Date(bounty.createdAt as string);
-  const currentDate = new Date();
-
 
   const calculateDaysLeft = () => {
     const completionDate = new Date(bounty.completionDate as string);
@@ -106,12 +111,29 @@ const Page = async ({ params: { slug } }: PageProps) => {
     return daysLeft;
   };
 
-  // const applyExpireDate = new Date(bounty.applyExpireDate as string);
-  // const isApplyExpired = currentDate > applyExpireDate;
+  // Helper to remove time from date
+  const getDateOnly = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
-  // const { createdAt, completionDate } = bounty;
+  // Parse bounty dates
+  const completionDate = new Date(bounty.completionDate as string);
+  const applyExpireDate = new Date(bounty.applyExpireDate as string);
+  const currentDate = new Date();
+
+  // Get date-only for accurate comparisons
+  const today = getDateOnly(currentDate);
+  const applyExpireDay = getDateOnly(applyExpireDate);
+  const completionDay = getDateOnly(completionDate);
+
+  // Condition: Can still apply?
+  const isApplyExpired = today > applyExpireDay;
+
+  // Condition: Show "Completed" only AFTER completion date
+  const isCompleted = bounty.status === "completed" && today > completionDay;
+
+  // Condition: Expired based on completionDate
+  const isExpired = today > completionDay;
+
   const daysLeft = calculateDaysLeft();
-  // const isExpired = daysLeft < 0;
 
   const bountyUser = bounty.user as User;
   const userName =
@@ -121,55 +143,23 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const userImage = (bounty?.user as any)?.profileImage?.url;
 
-  // const isCompleted = bounty.status === "completed";
-
   const applicant = bounty.applicants as any[];
   const applicantsCount = applicant.length;
 
-  const isApplicantsLimitReached =
-    applicantsCount >= (bounty.applicantsLimit as number);
+  const isApplicantsLimitReached = applicantsCount >= (bounty.applicantsLimit as number);
 
-
-
-
-// const currentDate = new Date();
-
-// Helper to remove time from date
-const getDateOnly = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
-
-// Parse bounty dates
-const completionDate = new Date(bounty.completionDate as string);
-const applyExpireDate = new Date(bounty.applyExpireDate as string);
-
-// Get date-only for accurate comparisons
-const today = getDateOnly(currentDate);
-const applyExpireDay = getDateOnly(applyExpireDate);
-const completionDay = getDateOnly(completionDate);
-
-// Condition: Can still apply?
-const isApplyExpired = today > applyExpireDay;
-
-// Condition: Show "Completed" only AFTER completion date
-const isCompleted = bounty.status === "completed" && today > completionDay;
-
-// Condition: Expired based on completionDate
-const isExpired = today > completionDay;
   return (
     <>
       <Loader />
-
       <Container>
-        {(bounty?.applicants as any)?.map((applicant: any) => {
+        {(bounty?.applicants as any[])?.map((applicant: any) => {
           if (applicant?.userId === user?.id) {
             return <ApplicationStatusMessage applicant={applicant} key={applicant.id} />;
           }
           return null;
         })}
         <div className="flex flex-col md:flex-row mx-auto justify-center gap-8 w-11/12 py-6 mt-20 md:mt-12">
-          <Link 
-            href="/bounties"
-            className="left-2 "
-          >
+          <Link href="/bounties" className="left-2">
             <button className="text-white px-3 bg-indigo-700 py-2 my-1 rounded-lg shadow-md hover:bg-indigo-600 transition-all duration-200">
               <div className="flex items-center text-md font-bold">
                 <ArrowLeft size={18} />
@@ -196,8 +186,8 @@ const isExpired = today > completionDay;
                       <Image
                         src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
-                        width="100"
-                        height="100"
+                        width={100}
+                        height={100}
                         className="w-6 h-7 md:w-8 md:h-9 ml-2"
                         loading="lazy"
                       />
@@ -207,11 +197,11 @@ const isExpired = today > completionDay;
               </div>
 
               <div className="flex flex-wrap gap-2 my-4">
-               {bounty.bountyType && (
-                 <span className="px-3 py-1 rounded-lg text-white bg-indigo-600 uppercase text-sm font-medium">
-                   {bounty.bountyType as string}
-                 </span>
-               )}
+                {bounty.bountyType && (
+                  <span className="px-3 py-1 rounded-lg text-white bg-indigo-600 uppercase text-sm font-medium">
+                    {bounty.bountyType as string}
+                  </span>
+                )}
                 {Array.isArray((bounty as any)?.tags) &&
                   (bounty as any).tags.map((item: string, index: number) => (
                     <span
@@ -229,20 +219,13 @@ const isExpired = today > completionDay;
                   {(() => {
                     const createdAtDate = new Date(bounty.createdAt as any);
                     const currentDate = new Date();
-                    const timeDifference =
-                      currentDate.getTime() - createdAtDate.getTime();
-                    const daysDifference = Math.floor(
-                      timeDifference / (1000 * 3600 * 24)
-                    );
+                    const timeDifference = currentDate.getTime() - createdAtDate.getTime();
+                    const daysDifference = Math.floor(timeDifference / (1000 * 3600 * 24));
                     if (daysDifference >= 7) {
                       const weeksDifference = Math.floor(daysDifference / 7);
-                      return `Posted ${weeksDifference} week${
-                        weeksDifference > 1 ? "s" : ""
-                      } ago`;
+                      return `Posted ${weeksDifference} week${weeksDifference > 1 ? "s" : ""} ago`;
                     } else {
-                      return `Posted ${daysDifference} day${
-                        daysDifference > 1 ? "s" : ""
-                      } ago`;
+                      return `Posted ${daysDifference} day${daysDifference > 1 ? "s" : ""} ago`;
                     }
                   })()}
                 </p>
@@ -252,8 +235,8 @@ const isExpired = today > completionDay;
                 {userImage ? (
                   <Image
                     src={userImage}
-                    width="100"
-                    height="100"
+                    width={100}
+                    height={100}
                     alt={`${userName}'s Profile`}
                     className="w-10 h-10 md:w-12 md:h-12 rounded-full object-cover border-2 border-indigo-500"
                     loading="lazy"
@@ -263,46 +246,25 @@ const isExpired = today > completionDay;
                     src={
                       "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
                     }
-                    width="100"
-                    height="100"
+                    width={100}
+                    height={100}
                     alt={`${userName}'s Profile`}
                     className="w-10 h-10 md:w-12 md:h-12 rounded-full border-2 border-indigo-500"
                     loading="lazy"
                   />
                 )}
 
-                <Link
-                  href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}
-                >
+                <Link href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}>
                   {(bounty?.user as { user_name: string })?.user_name ? (
                     <p className="text-lg md:text-lg text-gray-300 font-bold">
-                      {" "}
                       {(bounty?.user as { user_name: string })?.user_name}
                     </p>
                   ) : (
-                    <p className="text-lg md:text-lg text-gray-300 font-bold">
-                      {" "}
-                      {userName}
-                    </p>
+                    <p className="text-lg md:text-lg text-gray-300 font-bold">{userName}</p>
                   )}
                 </Link>
               </div>
             </div>
-            {/* <BountyShareButton />
-            <div className="text-lg text-indigo-200">
-              {isExpired ? " " : ``}
-            </div>
-            {!isCompleted && !isExpired ? (
-              <ApplyBounty
-                bounty={bounty}
-                index={0}
-                user={user}
-                bountyStatus={""}
-                
-              />
-            ) : (
-              ``
-            )} */}
 
             <div className="bg-gradient-to-br from-indigo-800 to-indigo-700 rounded-xl shadow-xl p-4 mb-6">
               <div className="space-y-1">
@@ -320,7 +282,6 @@ const isExpired = today > completionDay;
                 <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
                   <h3 className="text-base font-semibold flex items-center">
                     <UsersIcon size={16} className="mr-2" />
-                    {/* Accept Approval: */}
                     Approval Limit:
                   </h3>
                   <p className="text-base text-indigo-200 font-medium">
@@ -331,14 +292,11 @@ const isExpired = today > completionDay;
                 <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
                   <h3 className="text-base font-semibold flex items-center">
                     <Calendar size={16} className="mr-2" />
-                    {/* Expiry Date: */}
                     Application Deadline:
                   </h3>
                   <p className="text-base text-indigo-200 font-medium">
                     {bounty?.applyExpireDate
-                      ? new Date(
-                          bounty?.applyExpireDate as string
-                        ).toLocaleDateString()
+                      ? new Date(bounty?.applyExpireDate as string).toLocaleDateString()
                       : "N/A"}
                   </p>
                 </div>
@@ -346,14 +304,11 @@ const isExpired = today > completionDay;
                 <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
                   <h3 className="text-base font-semibold flex items-center">
                     <Calendar size={16} className="mr-2" />
-                    {/* Completion Date: */}
                     Completion Deadline:
                   </h3>
                   <p className="text-base text-indigo-200 font-medium">
                     {bounty?.completionDate
-                      ? new Date(
-                          bounty?.completionDate as string
-                        ).toLocaleDateString()
+                      ? new Date(bounty?.completionDate as string).toLocaleDateString()
                       : "N/A"}
                   </p>
                 </div>
@@ -362,25 +317,20 @@ const isExpired = today > completionDay;
               <div className="flex justify-between items-center mt-6">
                 <div className="flex gap-2">
                   <button className="bg-white text-indigo-600 p-2 hover:bg-indigo-500 hover:text-white rounded-lg">
-                    <Link
-                      href={"https://discord.gg/kPkYbzMvN3"}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
+                    <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank" rel="noreferrer">
                       <span className="sr-only">Discord</span>
                       <Users size={20} />
                     </Link>
                   </button>
                   <BountyShareButton />
                 </div>
-               
-                  <ApplyBounty
-                    bounty={bounty}
-                    index={0}
-                    user={user}
-                    bountyStatus={""}
-                    isApplicantsLimitReached={isApplicantsLimitReached}
-                  />
+                <ApplyBounty
+                  bounty={bounty}
+                  index={0}
+                  user={user}
+                  bountyStatus={""}
+                  isApplicantsLimitReached={isApplicantsLimitReached}
+                />
               </div>
               <div className="text-lg text-indigo-200">
                 {isExpired ? " " : ``}

@@ -18,7 +18,7 @@ import { Suspense } from "react";
 const RentForm = dynamic(() => import("../../../../components/rent/RentForm"), {
   ssr: false,
   loading: () => (
-    <div className="animate-pulse bg-gray-700 h-64 rounded-lg flex items-center justify-center">
+    <div className="animate-pulse h-64 rounded-lg flex items-center justify-center">
       <div className="text-white">Loading Form...</div>
     </div>
   ),
@@ -27,14 +27,14 @@ const RentForm = dynamic(() => import("../../../../components/rent/RentForm"), {
 const LikeButton = dynamic(() => import("@/components/RappLikeButton"), {
   ssr: false,
   loading: () => (
-    <div className="animate-pulse bg-gray-600 h-8 w-16 rounded"></div>
+    <div className="animate-pulse  h-8 w-16 rounded"></div>
   ),
 });
 
 const GetPrompt = dynamic(() => import("@/components/ui/GetPrompt"), {
   ssr: false,
   loading: () => (
-    <div className="animate-pulse bg-indigo-600 h-8 w-24 rounded"></div>
+    <div className="animate-pulse  h-8 w-24 rounded"></div>
   ),
 });
 
@@ -43,7 +43,7 @@ const AnimatedModalDemo = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="animate-pulse bg-gray-600 h-10 w-32 rounded"></div>
+      <div className="animate-pulse h-10 w-32 rounded"></div>
     ),
   }
 );
@@ -67,8 +67,6 @@ const BREADCRUMBS = [
 // Optimized fetch function with better error handling and caching
 const cache = new Map<string, any>();
 async function fetchRappData(slug: string) {
-  // console.log("Fetching fetchRappData for slug:", slug);
-  // Check cache first
   if (cache.has(slug)) {
     return cache.get(slug);
   }
@@ -91,8 +89,6 @@ async function fetchRappData(slug: string) {
     }
 
     const rapp = await res.json();
-    // console.log("Fetched rapp images data:", rapp.images);
-    // console.log("Fetched rapp data:", rapp);
     cache.set(slug, rapp || null); // Cache the parsed result
     return rapp || null;
   } catch (error) {

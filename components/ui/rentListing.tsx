@@ -335,7 +335,6 @@ const RentListing = ({
                       ? rentproduct?.description
                       : `${rentproduct?.description?.substring(0, 100)}...`}
                   </ReactMarkdown>{" "}
-                  sdfdfdfd
                   <span
                     className="text-indigo-500 cursor-pointer"
                     onClick={toggleDescription}
@@ -356,15 +355,15 @@ const RentListing = ({
                 </Link>
                 <div className="flex justify-between">
                   <div
-                    className={`flex flex-row rounded ${rentproduct?.totalCost + rentproduct?.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit mb-3 px-2 items-center lg:mb-3`}
+                    className={`flex flex-row rounded ${rentproduct?.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit mb-3 px-2 items-center lg:mb-3`}
                   >
                     <p className="text-xl font-bold">
                       {" "}
-                      {rentproduct?.totalCost + rentproduct?.price === 0
+                      {rentproduct?.price === 0
                         ? "FREE"
-                        : rentproduct?.totalCost + rentproduct?.price}
+                        : rentproduct?.price}
                     </p>
-                    {rentproduct?.totalCost + rentproduct?.price === 0 ? (
+                    {rentproduct?.price === 0 ? (
                       ""
                     ) : (
                       <Image

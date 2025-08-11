@@ -1,19 +1,16 @@
 import Link from "next/link";
-import { getPayloadClient } from "@/server/get-payload";
 import RichText from "@/components/RichText";
 import { ArrowLeft } from "lucide-react";
 import { TracingBeam } from "@/components/ui/tracing-beam";
 import Loader from "@/components/Loader";
-import { Metadata, ResolvingMetadata } from "next";
+import { Metadata } from "next"; // Note: Removed ResolvingMetadata if not needed
 import Image from "next/image";
-import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
-import { User } from "@/server/payload-types";
-import { Blog, Media } from "@/server/payload-types";
 import { Badge } from "@/components/ui/badge";
-import { getServerSideUser } from "../../../../lib/payload-utils";
 import { cookies } from "next/headers";
 import { Button } from "@/components/ui/button";
 import BlogDetailButtons from "@/components/BlogDetailButtons";
+import { notFound } from "next/navigation"; // Import for 404 handling
+import { getServerSideUser } from "../../../../lib/payload-utils"; // Assuming this is still relevant; adjust if needed
 
 interface PageProps {
   params: {
@@ -21,30 +18,34 @@ interface PageProps {
   };
 }
 
-export async function generateMetadata({ params }): Promise<Metadata> {
-  
-  const payload = await getPayloadClient();
-  // const previousImage = (await parent).openGraph?.images || [];
-  
-
-  const blog: any = await payload.find({
-    collection: "blogs",
-    where: {
-      slug: {
-        equals: params.slug,
-      },
-    },
-    depth: 0,
+// Helper function to fetch blog data from API (reusable to avoid duplication)
+async function fetchBlogData(slug: string) {
+  const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?where[slug][equals]=${encodeURIComponent(slug)}`, {
+    method: "GET",
   });
-  const blogData = blog?.docs[0] as any;
-  const img = blog?.docs[0]?.images[0]?.image?.url;
-  const blogUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/blog/${blog.slug}`;
-  const blogimg = img
-    ? img
-    : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
-  const metadata: Metadata =
-    process.env.SERVER_ENV === "prod"
+  if (!response.ok) {
+    if (response.status === 404) {
+      throw new Error("Blog not found"); // We'll catch this for notFound()
+    }
+    throw new Error("API fetch failed");
+  }
+
+  const data = await response.json();
+  return data.docs[0]; // Assume this matches your blog data shape
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  try {
+    const blogData = await fetchBlogData(params.slug);
+
+    const img = blogData?.images?.[0]?.image?.url;
+    const blogUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/blog/${params.slug}`;
+    const blogimg = img
+      ? img
+      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
+
+    return process.env.SERVER_ENV === "prod"
       ? {
           title: blogData?.title,
           description: blogData?.content,
@@ -63,35 +64,36 @@ export async function generateMetadata({ params }): Promise<Metadata> {
           },
         }
       : null;
-
-  return metadata;
+  } catch (error) {
+    // Fallback metadata if fetch fails
+    return {
+      title: "Blog Not Found",
+      description: "The requested blog could not be found.",
+    };
+  }
 }
 
 const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
-  const payload = await getPayloadClient();
-  const blog = await payload.find({
-    collection: "blogs",
-    where: {
-      slug: {
-        equals: slug,
-      },
-    },
-  });
+  const { user } = await getServerSideUser(nextCookies); // Assuming this is still needed
 
- 
-  if (!blog) {
-    return <p>Blog not found</p>;
+  let blogData;
+  try {
+    blogData = await fetchBlogData(slug);
+  } catch (error) {
+    if (error.message === "Blog not found") {
+      notFound(); // Triggers Next.js 404 page
+    }
+    // Optional: Log error or show generic error page
+    return <p>An error occurred while fetching the blog.</p>;
   }
-  
-  const blogData = blog.docs[0] as any;
-  const userName = (blogData?.user as User)?.user_name;
-  const userEmailName = (blogData?.user as User)?.email?.split("@")[0];
-  const userId = (blogData?.user as User)?.id;
-  const userImage = (blogData?.user as any)?.profileImage?.url;
-  const imageUrls = blogData?.images.map((item) => item.image.url);
-  const blogId = blogData?.id;  
+
+  const userName = blogData?.user?.user_name;
+  const userEmailName = blogData?.user?.email?.split("@")[0];
+  const userId = blogData?.user?.id;
+  const userImage = blogData?.user?.profileImage?.url;
+  const imageUrls = blogData?.images?.map((item: any) => item.image.url);
+  const blogId = blogData?.id;
 
   return (
     <>
@@ -115,7 +117,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
               <div className="text-white/70">
                 <img
                   alt={blogData?.title}
-                  src={imageUrls}
+                  src={imageUrls?.[0]} // Assuming first image; adjust if needed
                   className="w-full object-cover rounded-2xl aspect-video shadow-md"
                   loading="lazy"
                 />
@@ -132,8 +134,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                 <div className="flex gap-3 items-center">
                   <Link href={`/users/${userName}`}>
                     <Image
-                      alt={userImage}
-                      // src={userImage}
+                      alt={userImage ?? "User avatar"}
                       src={userImage ?? "/png/avatar/2.png"}
                       height={40}
                       width={40}
@@ -174,7 +175,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                 <BlogDetailButtons user={user} userId={userId} blogId={blogId} />
               </div>
 
-              <RichText content={blogData?.richText} className="mt-8 text-white/80  " />
+              <RichText content={blogData?.richText} className="mt-8 text-white/80" />
             </div>
 
             {/* Right Side */}

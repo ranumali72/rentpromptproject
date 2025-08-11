@@ -225,19 +225,6 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
           {/* <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} /> */}
           <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">
-            {/* <div className="flex items-center gap-1">
-              <Heart
-                className={`cursor-pointer ${
-                  isLike ? "text-red-500 fill-red-500" : ""
-                }${loading ? "animate-pulse text-red-500 fill-red-500" : ""}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  handleLikeClick(rapp?.id);
-                }}
-              />
-              <p className="font-bold">{likes}</p>
-            </div> */}
             <div className="">
               <p className="px-2 py-[2px] flex items-center text-sm rounded bg-indigo-400 text-white font-semibold uppercase">
                 {rapp.modelType}
@@ -250,14 +237,14 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
               <div className=" w-auto">
                 <p
-                  className={`rounded px-1 pl-[5px] ${rapp.totalCost + rapp.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
+                  className={`rounded px-1 pl-[5px] ${rapp.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
                 >
                   <span className="mb-[1px] text-md pr-[2px]">
-                    {rapp.totalCost + rapp.price === 0
+                    {rapp.price === 0
                       ? "FREE"
-                      : rapp.totalCost + rapp.price}
+                      : rapp.price}
                   </span>
-                  {rapp.totalCost + rapp.price === 0 ? (
+                  {rapp.price === 0 ? (
                     ""
                   ) : (
                     <Image
@@ -380,15 +367,15 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
                 <div className="flex justify-between ">
                   <div
-                    className={`flex flex-row rounded ${rapp.totalCost + rapp.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit px-2 items-center`}
+                    className={`flex flex-row rounded ${rapp.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit px-2 items-center`}
                   >
                     <p className="text-md font-bold">
                       {" "}
-                      {rapp.totalCost + rapp.price === 0
+                      {rapp.price === 0
                         ? "FREE"
-                        : rapp.totalCost + rapp.price}
+                        : rapp.price}
                     </p>
-                    {rapp.totalCost + rapp.price === 0 ? (
+                    {rapp.price === 0 ? (
                       ""
                     ) : (
                       <Image

@@ -1,19 +1,18 @@
-
 import React, { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
-import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
-import { Metadata, ResolvingMetadata } from "next";
+import { Metadata } from "next";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { PRODUCT_CATEGORIES } from "@/constants";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
-// Define prop types to avoid TypeScript errors
+// Define prop types
 type ImageSliderProps = { urls: string[]; label?: string };
 type ProductLikeButtonProps = { productId: string; initialLikes: number; isInitiallyLiked: boolean; userId: string | null };
 type StarRatingProps = { user: any; productId: string };
@@ -39,17 +38,12 @@ const BuyNowProductWrapper = dynamic<BuyNowProductWrapperProps>(() => import("@/
   ssr: false,
   loading: () => <div className="w-32 h-10 bg-gray-300 rounded animate-pulse" />,
 });
-import ProductReel  from "@/components/ProductReel";
+import ProductReel from "@/components/ProductReel";
 import { Icons } from "@/components/Icons";
-// const ProductReel = dynamic<ProductReelProps>(() => import("@/components/ProductReel"), {
-//   ssr: true,
-//   loading: () => <div className="h-64 animate-pulse bg-gray-200 rounded-lg" />,
-// });
 const DescriptionToggle = dynamic(() => import("@/components/DescriptionToggle"), {
   ssr: true,
   loading: () => <div className="h-20 w-full bg-gray-200 animate-pulse rounded" />,
 });
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 // Performance: Memoized time calculation
 const getRelativeTime = (dateString: string): string => {
@@ -72,48 +66,65 @@ const getRelativeTime = (dateString: string): string => {
   return "Just now";
 };
 
+// Fetch product data from external API
+async function fetchProductData(slug: string) {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[slug][equals]=${encodeURIComponent(slug)}`,
+    {
+      method: "GET",
+    }
+  );
+
+  if (!response.ok) {
+    if (response.status === 404) {
+      throw new Error("Product not found");
+    }
+    throw new Error("API fetch failed");
+  }
+
+  const data = await response.json();
+  const product = data?.docs?.[0]; // Payload-style response: { docs: [...] }
+
+  if (!product) {
+    throw new Error("Product not found");
+  }
+
+  return product;
+}
+
 // Performance: Optimized metadata generation
-export async function generateMetadata(
-  { params: { slug } }: PageProps,
-  parent: ResolvingMetadata
-): Promise<Metadata> {
-  const payload = await getPayloadClient();
+export async function generateMetadata({ params: { slug } }: PageProps): Promise<Metadata> {
+  try {
+    const product = await fetchProductData(slug);
 
-  // Performance: Select specific fields to reduce data fetching
-  const products: any = await payload.find({
-    collection: "products",
-    limit: 1,
-    where: {
-      slug: { equals: slug },
-      approvedForSale: { equals: "approved" },
-    },
-  });
+    const productUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/product/${product.slug}`;
+    const validUrls = product.images?.[0]?.image?.url ? [product.images[0].image.url] : [];
 
-  const product = products[0];
-  if (!product) return {};
-
-  const productUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/product/${product.slug}`;
-  const validUrls = product.images?.[0]?.image?.url ? [product.images[0].image.url] : [];
-
-  return process.env.SERVER_ENV === "prod"
-    ? {
-        title: product.name,
-        description: product.description,
-        alternates: { canonical: `/product/${product.slug}` },
-        openGraph: {
+    return process.env.SERVER_ENV === "prod"
+      ? {
           title: product.name,
-          url: productUrl,
-          siteName: "Rentprompt.com",
-          images: validUrls.map((url) => ({
-            url,
-            alt: `${product.name} image`,
-            width: 1200,
-            height: 630,
-          })),
-        },
-        verification: { google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo" },
-      }
-    : {};
+          description: product.description,
+          alternates: { canonical: `/product/${product.slug}` },
+          openGraph: {
+            title: product.name,
+            url: productUrl,
+            siteName: "Rentprompt.com",
+            images: validUrls.map((url) => ({
+              url,
+              alt: `${product.name} image`,
+              width: 1200,
+              height: 630,
+            })),
+            verification: { google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo" },
+          },
+        }
+      : {};
+  } catch (error) {
+    return {
+      title: "Product Not Found",
+      description: "The requested product could not be found.",
+    };
+  }
 }
 
 interface PageProps {
@@ -154,25 +165,13 @@ const ProductImages = ({ validUrls }: { validUrls: string[] }) => (
 
 const Page = async ({ params: { slug } }: PageProps) => {
   // Performance: Parallel data fetching
-  const [userResponse, payload] = await Promise.all([
+  const [userResponse, product] = await Promise.all([
     getServerSideUser(cookies()),
-    getPayloadClient(),
+    fetchProductData(slug),
   ]);
 
   const { user } = userResponse;
 
-  // Performance: Optimized query with specific fields
-  const { docs: products }:any = await payload.find({
-    collection: "products",
-    limit: 1,
-    where: {
-      slug: { equals: slug },
-    },
-    // Performance: Limit depth to reduce data fetching
-    depth: 2,
-  });
-
-  const product = products[0];
   if (!product) return notFound();
 
   // Performance: Cached calculations
@@ -198,7 +197,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
           <div className="lg:p-14 p-4 md:flex gap-3 lg:gap-7 lg:mx-20 shadow-input rounded-xl mt-8 md:mt-16 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
             <div className="w-full md:w-[60%] mx-auto">
               <div className="rounded-lg overflow-hidden">
-                <Suspense fallback={<div className=" bg-gray-200 animate-pulse rounded-lg" />}>
+                <Suspense fallback={<div className="bg-gray-200 animate-pulse rounded-lg" />}>
                   <ImageSlider urls={validUrls} label={label} />
                 </Suspense>
               </div>
@@ -352,8 +351,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
             </Suspense>
           )}
         </div>
-        </div>
-      </Container>
+      </div>
+    </Container>
   );
 };
 

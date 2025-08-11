@@ -16,13 +16,6 @@
 
     const nextCookies = cookies();
     const response = await getServerSideUser(nextCookies);
-
-    // if (response.status === 401) {
-    //   toast.error('Session expired. Please log in again.'); 
-    //   redirect('/sign-in');
-    //   return <div>Loading...</div>;
-    // }
-
     const { user } = response;
 
     

@@ -13,15 +13,15 @@ export const getServerSideUser = async (
       message: 'Authentication token missing',
     };
   }
-  // // Simulate an expired session
-  // const meRes = new Response(null, { status: 401 });
   const meRes = await fetch(
-    `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`,
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/me`,
     {
-      headers: {
-        Authorization: `JWT ${token}`,
-      },
-    }
+        method: 'GET',
+        headers: {
+          Authorization: `JWT ${token}`,
+        },
+        credentials: 'include', // Ensure cookies are sent
+      }
   );
 
   if (meRes.status === 401) {
