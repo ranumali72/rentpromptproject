@@ -66,6 +66,139 @@
   .animate-fadeIn {
     animation: fadeIn 0.4s ease-out;
   }
+
+  /* Mobile Responsive Utilities */
+  @media screen and (max-width: 768px) {
+    /* Prevent zoom on input focus on iOS */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+
+    /* Ensure all content is visible on mobile */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Prevent horizontal overflow */
+    body, html {
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    /* Make images responsive by default */
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Ensure containers don't exceed viewport (no side padding on mobile) */
+    .container, .max-w-7xl, .max-w-6xl, .max-w-5xl, .max-w-4xl {
+      max-width: 100% !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+
+    /* Fix grid layouts for mobile */
+    .grid {
+      grid-template-columns: 1fr !important;
+      gap: 1rem !important;
+    }
+
+    /* Ensure text is readable */
+    .text-xs { font-size: 0.875rem !important; }
+    .text-sm { font-size: 1rem !important; }
+
+    /* Fix button sizes for mobile */
+    button, .btn {
+      min-height: 44px;
+      padding: 0.75rem 1rem;
+    }
+
+    /* Ensure cards and components are mobile friendly */
+    .card, .bg-card {
+      margin: 0.5rem 0;
+      padding: 1rem;
+    }
+
+    /* Fix flex layouts */
+    .flex {
+      flex-wrap: wrap;
+    }
+
+    /* Ensure proper spacing */
+    .space-x-4 > * + * {
+      margin-left: 0.5rem !important;
+    }
+
+    .space-y-4 > * + * {
+      margin-top: 0.5rem !important;
+    }
+
+    /* Fix overflow issues */
+    .overflow-hidden {
+      overflow-x: hidden;
+    }
+
+    /* Responsive typography */
+    h1 { font-size: 1.875rem !important; }
+    h2 { font-size: 1.5rem !important; }
+    h3 { font-size: 1.25rem !important; }
+    h4 { font-size: 1.125rem !important; }
+
+    /* Fix modal and popup positioning */
+    .fixed {
+      position: fixed;
+      max-width: 100vw;
+    }
+
+    /* Ensure proper z-index stacking */
+    .z-50 {
+      z-index: 50;
+    }
+  }
+
+  /* Mobile-specific utilities */
+  .mobile-safe-area {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .mobile-touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Mobile Navigation Styles */
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    transition: background-color 0.2s;
+    min-width: 60px;
+    min-height: 60px;
+    color: hsl(var(--sidebar-foreground));
+    text-decoration: none;
+  }
+
+  .mobile-nav-item:hover {
+    background-color: hsl(var(--sidebar-accent));
+  }
+
+  .mobile-nav-icon {
+    height: 1.25rem;
+    width: 1.25rem;
+    color: hsl(var(--sidebar-foreground));
+    margin-bottom: 0.25rem;
+  }
+
+  .mobile-nav-label {
+    font-size: 0.75rem;
+    color: hsl(var(--sidebar-foreground));
+    font-weight: 500;
+    line-height: 1;
+  }
 }
  
 

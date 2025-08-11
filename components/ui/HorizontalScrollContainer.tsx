@@ -14,16 +14,27 @@ interface HorizontalScrollContainerProps {
 const HorizontalScrollContainer = ({
   children,
   className = "",
-  cardWidth = 280,
+  cardWidth = 300,
   gap = 16,
   showGradients = true,
 }: HorizontalScrollContainerProps) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(false);
+  const [sidePadding, setSidePadding] = useState(0);
 
   // Calculate scroll amount - scroll by 3 cards at a time for better UX
   const scrollAmount = (cardWidth + gap) * 3;
+
+  const computeSidePadding = () => {
+    if (scrollContainerRef.current) {
+      const containerWidth = scrollContainerRef.current.clientWidth;
+      // Estimate how many cards fit. If 1 or less, center the card; otherwise, no side padding.
+      const visibleCount = Math.floor((containerWidth + gap) / (cardWidth + gap));
+      const pad = visibleCount <= 1 ? Math.max((containerWidth - cardWidth) / 2, 0) : 0;
+      setSidePadding(pad);
+    }
+  };
 
   const checkScrollButtons = () => {
     if (scrollContainerRef.current) {
@@ -55,12 +66,16 @@ const HorizontalScrollContainer = ({
   useEffect(() => {
     const scrollContainer = scrollContainerRef.current;
     if (scrollContainer) {
+      computeSidePadding();
       checkScrollButtons();
       scrollContainer.addEventListener("scroll", checkScrollButtons);
-      
-      // Check on resize
+
+      // Check on resize and recompute padding
       const handleResize = () => {
-        setTimeout(checkScrollButtons, 100);
+        setTimeout(() => {
+          computeSidePadding();
+          checkScrollButtons();
+        }, 100);
       };
       window.addEventListener("resize", handleResize);
 
@@ -69,7 +84,7 @@ const HorizontalScrollContainer = ({
         window.removeEventListener("resize", handleResize);
       };
     }
-  }, [children]);
+  }, [children, cardWidth, gap]);
 
   return (
     <div className={`relative ${className}`}>
@@ -124,9 +139,11 @@ const HorizontalScrollContainer = ({
         {/* Scrollable Container */}
         <div
           ref={scrollContainerRef}
-          className="flex overflow-x-auto scrollbar-hide py-2 px-1 scroll-smooth horizontal-scroll-container"
+          className="flex overflow-x-auto scrollbar-hide py-2 scroll-smooth horizontal-scroll-container"
           style={{
             gap: `${gap}px`,
+            paddingLeft: sidePadding,
+            paddingRight: sidePadding,
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
           }}

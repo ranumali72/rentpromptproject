@@ -142,7 +142,7 @@ const Home = async () => {
   return (
     <>
     {/* <Loader/> */}
-      <div className=" min-h-screen flex justify-center">
+      <div className="md:min-h-screen flex justify-center">
         <Hero />
       </div>
       {/* <div className="relative  bg-background mb-2 md:mb-4">
@@ -150,13 +150,15 @@ const Home = async () => {
       </div> */}
       
       <Container>
-        <FeaturesSection />
+        <div className="px-0 md:px-4">
+          <FeaturesSection />
+        </div>
       </Container>
 
       <Container>
         <Loader />
-        <div className="space-y-12 px-4">
-          <div className="relative space-y-12 sm:px-4 lg:px-8">
+        <div className="space-y-12 px-0 md:px-6">
+          <div className="relative space-y-12">
             <RappReel
               query={{ limit: 16, sort: "likes" }}
               href="/marketplace"

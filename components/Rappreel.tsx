@@ -78,7 +78,7 @@ const RappReel = (props: RappReelProps) => {
       <div className="mt-4">
         <div className="relative bg-background">
           <HorizontalScrollContainer
-            cardWidth={280}
+            cardWidth={300}
             gap={16}
             showGradients={true}
             className="relative"

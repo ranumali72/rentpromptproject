@@ -39,7 +39,7 @@ export const FeaturesSection = () => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   return (
-    <div className="mx-12 my-24">
+    <div className="mx-4 md:mx-12 my-16 md:my-24">
       <div className="mb-8">
         <PageHeader
           title={"Frontier AI Research"}

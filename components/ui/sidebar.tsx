@@ -129,6 +129,21 @@ export function SidebarComponent() {
     };
   }, []);
 
+  // Mobile-only: listen for custom logout from slim icon bar
+  useEffect(() => {
+    const handler = () => {
+      handleLogout();
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('sidebar-mobile-logout', handler as EventListener);
+    }
+    return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('sidebar-mobile-logout', handler as EventListener);
+      }
+    };
+  }, []);
+
   // Dashboard links (existing functionality)
   const dashboardLinks = [
     {
@@ -172,8 +187,8 @@ export function SidebarComponent() {
               </button>
             </div>
 
-            {/* Get Started Section */}
-            <div className="mb-6">
+            {/* Get Started Section (hidden on mobile) */}
+            <div className="mb-6 hidden lg:block">
               <button
                 onClick={() => setGetStartedOpen(!getStartedOpen)}
                 className="flex items-center justify-between w-full text-left py-3 px-3 text-sidebar-foreground hover:bg-sidebar-accent rounded-lg transition-all duration-200 group"
@@ -242,8 +257,8 @@ export function SidebarComponent() {
               )}
             </div>
 
-            {/* Dashboard Links */}
-            <div className="pt-4 mb-6">
+            {/* Dashboard Links (hidden on mobile) */}
+            <div className="pt-4 mb-6 hidden lg:block">
               {open && (
                 <div className="text-xs font-semibold text-sidebar-accent-foreground mb-3 px-3 uppercase tracking-wider">
                   Dashboard
@@ -256,8 +271,8 @@ export function SidebarComponent() {
               </div>
             </div>
 
-            {/* About Us Section - Single Link */}
-            <div className="mb-6">
+            {/* About Us Section - Single Link (hidden on mobile) */}
+            <div className="mb-6 hidden lg:block">
               <SidebarLink
                 link={aboutUsLink}
                 className={`py-2.5 text-sm transition-all duration-200 ${

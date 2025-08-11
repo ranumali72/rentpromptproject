@@ -98,9 +98,11 @@ export default async function RootLayout({
                 <SidebarComponent />
 
                 {/* Main Content */}
-                <div className="flex-1 flex flex-col overflow-hidden">
-                  <main className="flex-1 pt-4 md:pt-6 lg:pt-8">
-                    {children}
+                <div className="flex-1 flex flex-col overflow-hidden w-full">
+                  <main className="flex-1 pt-12 md:pt-24 lg:pt-28 pb-16 sm:pb-20 lg:pb-4 px-0 lg:px-6 w-full mt-0">
+                    <div className="w-full max-w-full overflow-hidden">
+                      {children}
+                    </div>
                   </main>
 
                   {/* Footer */}
