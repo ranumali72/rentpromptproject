@@ -64,13 +64,13 @@ const RangeSliderInput = ({ setting, value, onChange }) => {
   return (
     <div className="mb-6 w-full space-y-2">
       <div className="flex gap-1 items-center">
-        <Label className="text-lg">{name.replace(/_/g, " ")}</Label>
+        <Label className="card-title">{name.replace(/_/g, " ")}</Label>
         {description && (
           <div className="relative">
             <div className="group -mt-3">
-              <Info className="w-4 h-4 text-yellow-400 cursor-pointer z-20" />
-              <div className="absolute z-40 left-full top-1/2 transform -translate-y-1/2 ml-2 w-48 sm:w-60 p-2 bg-gray-800 text-white text-sm rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                <p className="italic text-sm text-yellow-400/[0.8] break-words whitespace-normal">
+              <Info className="w-4 h-4 text-card-foreground cursor-pointer z-20" />
+              <div className="absolute z-40 left-full top-1/2 transform -translate-y-1/2 ml-2 w-48 sm:w-60 p-2 bg-secondary rounded-lg shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none card-border-enhanced">
+                <p className="card-subtitle text-muted-foreground italic break-words whitespace-normal">
                   {description}
                 </p>
               </div>
@@ -90,13 +90,13 @@ const RangeSliderInput = ({ setting, value, onChange }) => {
             max={maxValue}
             step={step}
           >
-            <Slider.Track className="bg-gray-300 relative grow rounded-full h-2">
-              <Slider.Range className="absolute bg-blue-500 rounded-full h-full" />
+            <Slider.Track className="bg-secondary relative grow rounded-full h-2">
+              <Slider.Range className="absolute bg-primary rounded-full h-full" />
             </Slider.Track>
             <Slider.Thumb 
-              className="block w-6 h-6 bg-blue-500 rounded-full hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400"
+              className="block w-6 h-6 bg-primary rounded-full hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
             >
-              <div className="absolute top-[-28px] left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded-md shadow-lg">
+              <div className="absolute top-[-28px] left-1/2 transform -translate-x-1/2 bg-secondary text-card-foreground text-xs px-2 py-1 rounded-lg shadow-md card-border-enhanced">
                 {formatDisplayValue(localValue)}
               </div>
             </Slider.Thumb>
@@ -110,12 +110,12 @@ const RangeSliderInput = ({ setting, value, onChange }) => {
             min={minValue}
             max={maxValue}
             step={step}
-            className="w-full"
+            className="w-full bg-secondary text-card-foreground border-border focus:ring-primary"
           />
         </div>
       </div>
 
-      <div className="flex justify-between text-sm text-gray-500">
+      <div className="flex justify-between text-sm text-muted-foreground">
         <span>{formatDisplayValue(minValue)}</span>
         <span>{formatDisplayValue(maxValue)}</span>
       </div>
