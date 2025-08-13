@@ -32,7 +32,7 @@ const PurchasesPage = ({ user, purchases }: any) => {
     <>
       <Loader />
       <div className="mx-auto lg:px-6 pb-16 pt-16 md:pt-0">
-        <h1 className="md:mt-10 text-4xl font-bold tracking-tight sm:text-5xl text-center text-foreground">
+        <h1 className="md:mt-10 text-4xl font-bold tracking-tight sm:text-5xl text-left text-foreground">
           Course Purchases
         </h1>
 
