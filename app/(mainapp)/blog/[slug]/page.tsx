@@ -20,7 +20,7 @@ interface PageProps {
 
 // Helper function to fetch blog data from API (reusable to avoid duplication)
 async function fetchBlogData(slug: string) {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?where[slug][equals]=${encodeURIComponent(slug)}`, {
+  const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?where[slug][equals]=${encodeURIComponent(slug)}&depth=1`, {
     method: "GET",
   });
 

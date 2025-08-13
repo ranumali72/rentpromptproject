@@ -49,6 +49,7 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: 'include',
           body: JSON.stringify({
             productId: product.id,
           }),

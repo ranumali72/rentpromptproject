@@ -23,7 +23,7 @@ import ConfirmationModal from "@/components/ui/dashboard/confirmdelete";
 
 
 interface SavedItems {
-  sourceName: any;
+  modelName: any;
   id: string;
   source?: string; // "model" or "ai-apps"
   image: string | { url: string; };
@@ -62,7 +62,7 @@ export default function SavedImagesPage() {
     const fetchSavedImages = async () => {
       try {
         setLoading(true);
-        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myassets/get-all-assets?limit=0`);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myaiassets/get-all-assets?limit=0`, { credentials: 'include'});
         if (!response.ok) throw new Error("Failed to fetch images");
         const responseData = await response.json();
 
@@ -117,7 +117,7 @@ export default function SavedImagesPage() {
     if (!itemToDelete) return;
 
     try {
-      const response = await fetch(`/api/myassets/${itemToDelete}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myaiassets/${itemToDelete}`, {
         method: "DELETE",
       });
       if (!response.ok) throw new Error("Failed to delete image");
@@ -400,9 +400,9 @@ export default function SavedImagesPage() {
                       })}
                       {item.media.filesize && ` - ${formatBytes(item.media.filesize)}`}
                     </p>
-                    {item.sourceName && (
+                    {item.modelName && (
                       <p className="text-white text-[10px] truncate">
-                        {item.source === "ai-apps" ? "AI App" : "Model"}: {item.sourceName}
+                        {item.source === "ai-apps" ? "AI App" : "Model"}: {item.modelName}
                       </p>
                     )}
                   </div>

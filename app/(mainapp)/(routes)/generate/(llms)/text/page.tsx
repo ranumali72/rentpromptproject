@@ -90,175 +90,160 @@ const Chatgpt = () => {
     setBase64Image(url);
   };
 
-  // Function to handle chatting with Ollama in production (client side)
-  // This function seems unused in the provided onSubmit logic. If it's meant to be an alternative,
-  // it should also be updated with the correct API call order.
-  const handleSubmitProduction = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
-    e.preventDefault();
-    // This is a placeholder, ensure it aligns with your intended logic
-    // For example, it doesn't call the credit deduction API
-    addMessage({ role: "user", content: input, id: chatId }); // Consider unique ID for user message
-    const currentInput = input; // Capture input before clearing
-    setInput("");
+ const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  if (!input.trim()) { // Prevent empty submissions
+    toast.info("Please enter a message.");
+    return;
+  }
+  setLoadingSubmit(true);
+  const userInput = input; // Capture input before clearing
+  const userMessageId = `user-${uuidv4()}`; // Use uuid for uniqueness
 
-    // Placeholder for Ollama specific logic
-    toast.info("Ollama production submit is not fully implemented with credit deduction.");
-    // Example:
-    // try {
-    //   // ... Ollama specific API call ...
-    //   // ... then credit deduction ...
-    //   // ... then add assistant message ...
-    // } catch (error) {
-    //   toast.error("Error with Ollama production model.");
-    // }
-  };
+  // Add user message to UI immediately
+  addMessage({ role: "user", content: userInput, id: userMessageId });
+  setInput(""); // Clear input field after submission
 
-  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!input.trim()) { // Prevent empty submissions
-        toast.info("Please enter a message.");
-        return;
-    }
-    setLoadingSubmit(true);
-    const userInput = input; // Capture input before clearing
-    const userMessageId = `user-${uuidv4()}`; // Use uuid for uniqueness
+  abortControllerRef.current = new AbortController();
+  const { signal } = abortControllerRef.current;
 
-    // Add user message to UI immediately
-    addMessage({ role: "user", content: userInput, id: userMessageId });
-    setInput(""); // Clear input field after submission
+  let modelApiResponse;
+  let modelOutput;
 
-    abortControllerRef.current = new AbortController();
-    const { signal } = abortControllerRef.current;
-
-    let modelApiResponse;
-    let purchaseApiResponse;
-    let modelOutput;
-
-    try {
-      // --- 1. Call the model API ---
-      modelApiResponse = await axios.post(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${selectedModel}`,
-        {
-          obj: { prompt: userInput },
-          url: base64Image,
+  try {
+    // --- 1. Call the model API ---
+    modelApiResponse = await axios.post(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${selectedModel}`,
+      JSON.stringify({
+        obj: { prompt: userInput },
+        url: base64Image,
+      }),
+      {
+        headers: {
+          'Content-Type': 'application/json', // Explicitly set Content-Type to JSON
         },
-        { signal }
-      );
-
-      if (axios.isCancel(modelApiResponse)) { // Check for cancellation early
-        console.log("Model request canceled by axios");
-        toast.info("Request to model was canceled.");
-        setLoadingSubmit(false);
-        // Optionally remove the user message if the request is canceled before sending
-        // setMessages(prev => prev.filter(msg => msg.id !== userMessageId));
-        return;
+        withCredentials: true,
+        signal,
       }
+    );
 
-      if (!modelApiResponse.data.success) {
-        toast.error(modelApiResponse.data.message || "Failed to get response from model.");
-        setLoadingSubmit(false);
-        return;
-      }
-
-      modelOutput = modelApiResponse.data.output;
-
-      if (modelOutput.error) {
-        toast.error("Model is currently unavailable. Please try again later.");
-        // Send error email
-        await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ errorMessage: modelOutput.error }),
-        });
-        setLoadingSubmit(false);
-        return;
-      }
-
-      // --- 2. Call the credit deduction API ---
-      purchaseApiResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ modelId: selectedModel }),
-          // Add signal here if this API call also needs to be abortable
-        }
-      );
-
-      const purchaseData = await purchaseApiResponse.json();
-
-      if (!purchaseApiResponse.ok || purchaseData.status !== "success") {
-        toast.error(purchaseData.message || "Credit deduction failed. Please try again.");
-        // Potentially, you might want to refund or not proceed if credit deduction fails
-        // For now, we stop and don't show the model output
-        setLoadingSubmit(false);
-        return;
-      }
-
-      try {
-          const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
-            credentials: "include",
-          });
-
-          if (!userRes.ok) {
-            throw new Error("Failed to fetch updated user data");
-          }
-
-          const data = await userRes.json();
-          setCoinBalance(data.data.coinBalance);
-        } catch (fetchError) {
-          console.error("❌ Error fetching coin balance:", fetchError);
-          toast.error("Failed to update balance. Please try again.");
-        }
-
-      toast.success("Credits have been successfully deducted for this run.");
-
-      // --- 3. Process and display output ONLY if both APIs were successful ---
-      let finalOutputContent;
-      if (process.env.NEXT_PUBLIC_SERVER_URL === 'https://rentprompts.com' ? selectedModel === '67c960c61312cc2db5915a34' : selectedModel === '67c959068748b9f360130523') {
-        finalOutputContent = modelOutput?.result?.replace(/<\/?think>/g, '') || 'No valid response from model.';
-        finalOutputContent = finalOutputContent.trim();
-      } else if (modelId === selectedModel) { // Assuming modelId is the ID for the llama-4-maverick-instruct
-        finalOutputContent = Array.isArray(modelOutput) // Check if modelOutput is an array
-          ? modelOutput.filter(Boolean).join(' ')
-          : (typeof modelOutput === 'string' ? modelOutput : 'No response from model'); // Handle if it's already a string
-        if (!finalOutputContent) finalOutputContent = 'No response from model';
-      } else {
-        finalOutputContent = modelOutput?.result || 'No valid response from model.';
-      }
-
-      addMessage({
-        role: "assistant",
-        content: finalOutputContent,
-        id: `assistant-${uuidv4()}`, // Use uuid for uniqueness
-      });
-
-      // Store messages in local storage (if needed)
-      // This will now include the assistant's message
-      // The useEffect for localStorage saving will trigger due to messages update
-      // localStorage.setItem(`chat_${chatId}`, JSON.stringify(messages));
-      // window.dispatchEvent(new Event("storage")); // This might be redundant
-
-    } catch (error) {
-      if (axios.isCancel(error)) {
-        console.log("Request canceled:", error.message);
-        toast.info("Request has been stopped by the user.");
-      } else if (error.response) { // Axios error
-        toast.error(
-          error.response.data.message || "An error occurred with the server. Please try again."
-        );
-      } else if (error instanceof Error) { // General JS error (e.g., network error for fetch)
-         toast.error(error.message || "An unexpected error occurred. Please try again.");
-      } else {
-        toast.error("An unknown error occurred. Please try again.");
-      }
-    } finally {
+    if (axios.isCancel(modelApiResponse)) { // Check for cancellation early
+      toast.info("Request to model was canceled.");
       setLoadingSubmit(false);
-      abortControllerRef.current = null; // Clear the abort controller
+      // Optionally remove the user message if the request is canceled before sending
+      // setMessages(prev => prev.filter(msg => msg.id !== userMessageId));
+      return;
     }
-  };
+
+    if (!modelApiResponse.data.success) {
+      toast.error(modelApiResponse.data.message || "Failed to get response from model.");
+      setLoadingSubmit(false);
+      return;
+    }
+
+    modelOutput = modelApiResponse.data.output || modelApiResponse.data.data;
+
+    if (modelOutput.error) {
+      toast.error("Model is currently unavailable. Please try again later.");
+      // Send error email
+      await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ errorMessage: modelOutput.error }),
+      });
+      setLoadingSubmit(false);
+      return;
+    }
+
+    // --- 2. Process and display output immediately ---
+    let finalOutputContent;
+    if (process.env.NEXT_PUBLIC_SERVER_URL === 'https://rentprompts.com' ? selectedModel === '67c959068748b9f360130523' : selectedModel === '67c960c61312cc2db5915a34') {
+      finalOutputContent = modelOutput?.result
+        ? modelOutput.result
+            .replace(/<think>\s*<\/think>\s*/g, '') // Remove <think> and </think> with surrounding whitespace
+            .replace(/\s+/g, ' ') // Normalize all whitespace to single spaces
+            .trim() // Remove leading/trailing whitespace
+            || 'No valid response from model.'
+        : 'No valid response from model.';
+    } else if (modelId === selectedModel) { // Assuming modelId is the ID for the llama-4-maverick-instruct
+      finalOutputContent = Array.isArray(modelOutput) // Check if modelOutput is an array
+        ? modelOutput.filter(Boolean).join(' ')
+        : (typeof modelOutput === 'string' ? modelOutput : 'No response from model');
+      if (!finalOutputContent) finalOutputContent = 'No response from model';
+    } else {
+      finalOutputContent = modelOutput?.result || modelOutput || 'No valid response from model.';
+    }
+
+    addMessage({
+      role: "assistant",
+      content: finalOutputContent,
+      id: `assistant-${uuidv4()}`, // Use uuid for uniqueness
+    });
+
+    // --- 3. Run credit deduction and user data fetch in the background ---
+    const handleBackgroundTasks = async () => {
+      try {
+        // Credit deduction API
+        const purchaseApiResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: 'include',
+            body: JSON.stringify({ modelId: selectedModel }),
+          }
+        );
+
+        const purchaseData = await purchaseApiResponse.json();
+
+        if (!purchaseApiResponse.ok || purchaseData.status !== "success") {
+          console.error("Credit deduction failed:", purchaseData.message);
+          // Optionally log to a service or handle silently
+          toast.error(purchaseData.message || "Credit deduction failed. Please try again.");
+          return;
+        }
+
+        // User data fetch API
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          console.error("Failed to fetch updated user data");
+          return;
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+
+        toast.success("Credits have been successfully deducted for this run.");
+      } catch (fetchError) {
+        console.error("Error in background tasks:", fetchError);
+        toast.error("Failed to update balance or deduct credits. Please try again.");
+      }
+    };
+
+    // Execute background tasks without awaiting
+    handleBackgroundTasks();
+
+  } catch (error) {
+    if (axios.isCancel(error)) {
+      console.log("Request canceled:", error.message);
+      toast.info("Request has been stopped by the user.");
+    } else if (error.response) { // Axios error
+      toast.error(
+        error.response.data.message || "An error occurred with the server. Please try again."
+      );
+    } else if (error instanceof Error) { // General JS error (e.g., network error for fetch)
+      toast.error(error.message || "An unexpected error occurred. Please try again.");
+    } else {
+      toast.error("An unknown error occurred. Please try again.");
+    }
+  } finally {
+    setLoadingSubmit(false);
+    abortControllerRef.current = null; // Clear the abort controller
+  }
+};
 
   const handleStop = () => {
     if (abortControllerRef.current) {

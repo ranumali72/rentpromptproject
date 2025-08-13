@@ -103,6 +103,7 @@ useEffect(() => {
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setOutput('');
 
     if (!checkUser) {
      toast.error("Please login to continue.");
@@ -111,7 +112,6 @@ useEffect(() => {
 
     try {
       setSpinLoading(true);
-      toast.loading("Running...");
 
       const formData = new FormData(e.currentTarget);
 
@@ -144,7 +144,7 @@ useEffect(() => {
           obj: selectedFields,
           settings: modelSettingsWithSeed,
           url: base64Image,
-        }
+        }, { withCredentials: true}
       );
 
       if (runResponse.success === false) {
@@ -157,7 +157,7 @@ useEffect(() => {
 
       if(output.error || output === null) {
         toast.error("Currently Model are not available, Please try after some time.");
-        const emailResponse = await fetch("/api/model-error-email-sent", {
+        const emailResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -176,10 +176,9 @@ useEffect(() => {
         const base64Image = reader.result as string;
         setOutput(base64Image);
       };
+      setSpinLoading(false);
 
       reader.readAsDataURL(blob);  
-
-      toast.dismiss();
 
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
@@ -188,11 +187,20 @@ useEffect(() => {
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: 'include',
           body: JSON.stringify({
             modelId: id,
           }),
         }
       );
+      const purchaseData = await purchaseResponse.json();
+
+      if (purchaseData.status === "success" && model.cost > 0) {
+        toast.success("Credits have been deducted for this run");
+      }
+      if (purchaseData.status === "success" && model.cost === 0) {
+        toast.success("Model run successfully");
+      }
 
       try {
         const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
@@ -213,17 +221,10 @@ useEffect(() => {
       }
 
 
-      const purchaseData = await purchaseResponse.json();
-
-      if (purchaseData.status === "success" && model.cost > 0) {
-        toast.success("Credits have been deducted for this run");
-      }
-      if (purchaseData.status === "success" && model.cost === 0) {
-        toast.success("Successfully run");
-      }
+      
 
     } catch (error) {
-      toast.dismiss();
+      setSpinLoading(false);
       if (error.response) {
          toast.error("Failed to communicate with  model. Please contact support.");
       } else {
@@ -350,7 +351,7 @@ useEffect(() => {
 
   return (
     <div className="min-h-screen py-10 ">
-      <div className="flex justify-start max-w-6xl mx-auto mt-4">
+      <div className="flex justify-start max-w-6xl mx-auto mt-7">
         <button
           onClick={() => router.push("/generate/image")}
           className="text-white px-3 bg-indigo-700 py-2 my-1 ml-4 rounded-lg shadow-md hover:bg-indigo-600 transition-all duration-200"
@@ -521,9 +522,7 @@ useEffect(() => {
             <button
               type="submit"
               disabled={spinLoading}
-              className="w-full py-3 mt-4 rounded-lg text-lg font-semibold text-white 
-              bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700
-               transition-all ease-in-out shadow-lg"
+              className={`w-full py-3 mt-4 rounded-lg text-lg font-semibold text-white bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700 transition-all ease-in-out shadow-lg ${spinLoading ? 'opacity-50' : 'opacity-100'}`}
             >
               {spinLoading ? (
                 "Generating..."
@@ -537,7 +536,7 @@ useEffect(() => {
           </form>
 
           {/* Output Section */}
-          <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700 flex flex-col justify-between h-full">
+          <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700 flex flex-col justify-between min-h-40 lg:h-full">
             {output ? (
               <div className="relative flex flex-col justify-between h-full">
                 {model?.type === "text" ? (
@@ -572,7 +571,7 @@ useEffect(() => {
                           output={output}
                           mediaType="image"
                           sourceType="model"
-                          sourceName={model?.name}
+                          modelName={model?.name}
                           onDownload={handleDownloadImage}
                           onShare={handleShareImage}
                         />
@@ -585,11 +584,43 @@ useEffect(() => {
 
                 )}
               </div>
-            ) : (
-              <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
-                No output generated yet.
-              </p>
-            )}
+            ) : 
+            // (
+            //   <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
+            //     No output generated yet.
+            //   </p>
+            // )
+            (spinLoading ? (
+                    <div className='border border-gray-400 h-full relative rounded-lg flex flex-col justify-center items-center'>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="w-10 h-10 text-indigo-300 animate-sparkle"
+                        fill="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z" />
+                      </svg>
+                      <p className="text-indigo-200 text-sm mt-2 animate-pulse">
+                        Generating output...
+                      </p>
+                    </div>
+                  ) : (
+                    <div className='border border-gray-400 h-full justify-center items-center relative rounded-lg flex flex-col'>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="w-10 h-10 text-indigo-300"
+                        fill="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z" />
+                        <path d="M5 19l.5 1.5L7 21l-1.5.5L5 23l-.5-1.5L3 21l1.5-.5L5 19zM19 17l.5 1.5L21 19l-1.5.5L19 21l-.5-1.5L17 19l1.5-.5L19 17z" />
+                      </svg>
+                      <p className="text-gray-400 text-sm mt-2">
+                        Output will be displayed here.
+                      </p>
+                    </div>
+                  ))
+            }
           </div>
         </div>
       </div>

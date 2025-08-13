@@ -45,7 +45,7 @@ export const getUserAssets = async (req: PayloadRequest, res: Response) => {
         id: asset.user?.id,
       },
       source: asset.source,
-      sourceName: asset.sourceName,
+      modelName: asset.modelName,
       createdAt: asset.createdAt,
       updatedAt: asset.updatedAt,
     }));

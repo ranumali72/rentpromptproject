@@ -429,3 +429,14 @@ input[type='range']:hover::-moz-range-thumb {
 #nprogress .peg {
   box-shadow: 0 0 10px #FF0000, 0 0 5px #FF0000;
 }
+
+
+@keyframes rotateSparkle {
+  0% { transform: rotate(0deg) scale(1); opacity: 1; }
+  50% { transform: rotate(180deg) scale(1.2); opacity: 0.8; }
+  100% { transform: rotate(360deg) scale(1); opacity: 1; }
+}
+
+.animate-sparkle {
+  animation: rotateSparkle 1.6s ease-in-out infinite;
+}
