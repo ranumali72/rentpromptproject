@@ -335,7 +335,7 @@ const RentListing = ({
                       ? rentproduct?.description
                       : `${rentproduct?.description?.substring(0, 100)}...`}
                   </ReactMarkdown>{" "}
-                  sdfdfdfd
+                
                   <span
                     className="text-indigo-500 cursor-pointer"
                     onClick={toggleDescription}
