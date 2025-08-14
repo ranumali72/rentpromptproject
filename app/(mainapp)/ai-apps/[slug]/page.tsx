@@ -85,15 +85,17 @@ async function fetchRappData(slug: string) {
     console.log("Response ok is true or false:", res.ok);
 
     if (!res.ok) {
-      console.log("Failed to fetch rapp data:", res.ok);
-      // cache.set(slug, null); // Cache null for failed requests
+      console.error(
+        `Failed to fetch rapp data for slug: ${slug}, status: ${res.status}, statusText: ${res.statusText}`
+      );
       return null;
     }
 
     // const rapp = await res.json();
-    const responseText = await res.text();
-    const rapp = JSON.parse(responseText);
-
+    // const responseText = await res.text();
+    // const rapp = JSON.parse(responseText);
+    const clonedRes = res.clone();
+    const rapp = await clonedRes.json();
     // console.log("Fetched rapp images data:", rapp.images);
     console.log("Fetched rapp data:", rapp);
     // cache.set(slug, rapp || null); // Cache the parsed result
