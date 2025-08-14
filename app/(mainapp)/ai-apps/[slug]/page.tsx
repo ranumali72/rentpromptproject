@@ -65,15 +65,15 @@ const BREADCRUMBS = [
 ];
 
 // Optimized fetch function with better error handling and caching
-const cache = new Map<string, any>();
-console.log("Cache initialized:", cache);
+// const cache = new Map<string, any>();
+// console.log("Cache initialized:", cache);
 async function fetchRappData(slug: string) {
   console.log("Fetching fetchRappData for slug:", slug);
   // Check cache first
-  if (cache.has(slug)) {
-    console.log("Cache hit for slug:", slug);
-    return cache.get(slug);
-  }
+  // if (cache.has(slug)) {
+  //   console.log("Cache hit for slug:", slug);
+  //   return cache.get(slug);
+  // }
 
   try {
     const res = await fetch(
@@ -91,18 +91,18 @@ console.log("Response ok is true or false:", res.ok);
 
     if (!res.ok) {
       console.log("Failed to fetch rapp data:", res.ok);
-      cache.set(slug, null); // Cache null for failed requests
+      // cache.set(slug, null); // Cache null for failed requests
       return null;
     }
 
     const rapp = await res.json();
     // console.log("Fetched rapp images data:", rapp.images);
     console.log("Fetched rapp data:", rapp);
-    cache.set(slug, rapp || null); // Cache the parsed result
+    // cache.set(slug, rapp || null); // Cache the parsed result
     return rapp || null;
   } catch (error) {
     console.error("Error fetching rapp data:", error);
-    cache.set(slug, null);
+    // cache.set(slug, null);
     return null;
   }
 }
