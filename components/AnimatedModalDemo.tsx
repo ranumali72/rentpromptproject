@@ -209,7 +209,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
           <span className="text-lg"> Comments </span>
         </div>
 
-        <div className="border-t-2 border-gray-300 my-2"></div>
+        <div className="section-divider-subtle"></div>
         <div className="flex items-center justify-between">
           <Modal>
             <span
@@ -222,7 +222,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                     height: isOpen ? 220 : 52,
                   }}
                   className={cn(
-                    "items-center justify-between overflow-hidden rounded-lg bg-black/30 text-indigo-400 p-2 border border-violet-400 hover:border-neo-foreground shadow-lg",
+                    "items-center justify-between overflow-hidden rounded-lg bg-card text-card-foreground p-2 card-border-enhanced shadow-lg",
                     "w-full"
                   )}
                   transition={{
@@ -231,19 +231,19 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                   }}
                   onClick={handleOpenSettings}
                 >
-                  <div className="h-full" >
+                  <div className="h-full">
                     <div className="flex h-full flex-col justify-between gap-2 transition-all duration-300">
                       <div className="group flex items-center justify-between gap-2 transition-all duration-300 cursor-pointer">
                         {isOpen ? (
                           <div className="flex gap-2 items-center">
                             <button
-                              className="flex gap-2 p-2 font-medium text-indigo-200 text-sm transition-all group-hover:text-indigo-100"
+                              className="flex gap-2 p-2 font-medium text-card-foreground text-sm transition-all group-hover:text-card-foreground"
                               onClick={() => setIsOpen(false)}
                             >
                               Add Review
                             </button>
                             {isPurchased && (
-                              <div className="bg-indigo-200 text-indigo-800 p-1 font-bold rounded-lg text-sm">
+                              <div className="bg-primary text-primary-foreground p-1 font-bold rounded-lg text-sm card-border">
                                 Purchased
                               </div>
                             )}
@@ -251,26 +251,26 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                         ) : (
                           <div className="flex gap-2 items-center">
                             <button
-                              className="flex gap-2 p-2 font-medium text-indigo-200 text-sm transition-all group-hover:text-indigo-100"
+                              className="flex gap-2 p-2 font-medium text-card-foreground text-sm transition-all group-hover:text-card-foreground"
                               onClick={() => setIsOpen(true)}
                             >
                               Add Review
                             </button>
                             {isPurchased && (
-                              <div className="bg-indigo-200 text-indigo-800 p-1 font-bold rounded-lg text-sm">
+                              <div className="bg-primary text-primary-foreground p-1 font-bold rounded-lg text-sm card-border">
                                 Purchased
                               </div>
                             )}
                           </div>
                         )}
                         <button
-                          className="size-8 transform-gpu text-neutral-400 transition-colors duration-500 hover:text-neutral-300"
+                          className="size-8 transform-gpu text-muted-foreground transition-colors duration-500 hover:text-foreground"
                           onClick={() => setIsOpen(false)} // Change to just close modal
                           type="button"
                         >
                           <PlusIcon
                             className={cn(
-                              "text-indigo-200 transform-gpu transition-transform duration-300",
+                              "text-card-foreground transform-gpu transition-transform duration-300",
                               isOpen ? "rotate-45" : "rotate-0"
                             )}
                           />
@@ -287,7 +287,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                           value={comments}
                           onChange={(e) => setComments(e.target.value)}
                           onClick={(e) => e.stopPropagation()} // Add this line
-                          className="rounded-[6px] h-28 bg-indigo-900 px-2 mx-2 py-[6px] text-sm text-white placeholder:text-white/30"
+                          className="rounded-[6px] h-28 bg-secondary px-2 mx-2 py-[6px] text-sm text-muted-foreground placeholder:text-card-foreground card-border"
                           placeholder="Add a new comment"
                         />
                         <div className="flex justify-between">
@@ -298,23 +298,23 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                                   key={commentData.id}
                                   onClick={(e) => { e.stopPropagation();
                                     handleEditClick(commentData)}}
-                                  className="text-white underline text-end mb-2"
+                                  className="text-primary underline text-end mb-2 hover:text-primary/80 transition-colors"
                                 >
                                   Edit
                                 </button>
                               ) : null
                             )}
                           </div>
-                          <button
-                            className="rounded-lg bg-indigo-900 px-2 py-1 font-medium text-indigo-200"
-                            onClick={() => {
-                              handleAddComment();
-                              // handleOpenSettings();
-                            }}
-                            type="submit"
-                          >
-                            Comment
-                          </button>
+                                                     <button
+                             className="rounded-lg bg-primary px-2 py-1 font-medium text-primary-foreground hover:bg-secondary transition-colors"
+                             onClick={() => {
+                               handleAddComment();
+                               // handleOpenSettings();
+                             }}
+                             type="submit"
+                           >
+                             Comment
+                           </button>
                         </div>
                       </motion.div>
                     </div>
@@ -324,7 +324,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
             </span>
 
             {isReviewOpen && (
-              <ModalBody className="bg-indigo-800">
+              <ModalBody className="bg-card">
                 <ModalContent>
                   <div className="flex flex-col mt-4">
                     {userComments.map((commentData) =>
@@ -332,7 +332,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                         <button
                           key={commentData.id}
                           onClick={() => handleEditClick(commentData)}
-                          className="text-white underline text-end mb-2"
+                          className="text-primary underline text-end mb-2 hover:text-primary/80 transition-colors"
                         >
                           Edit Comment
                         </button>
@@ -341,7 +341,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                   </div>
                   <>
                     <div className="w-full mt-2">
-                      <h2 className="text-xl font-semibold mb-4">
+                      <h2 className="card-title mb-4">
                         {isEditing
                           ? "Edit Your Comment Here..."
                           : "Comment Here..."}
@@ -355,14 +355,14 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                           target.style.height = `${target.scrollHeight}px`;
                         }}
                         placeholder="Write your comment here..."
-                        className="w-full max-h-40 h-32 p-2 border bg-indigo-700 rounded mb-4 outline-none text-white resize-none overflow-y-auto"
+                        className="w-full max-h-40 h-32 p-2 border bg-secondary rounded mb-4 outline-none text-card-foreground resize-none overflow-y-auto card-border"
                       />
                     </div>
-                    <button
-                      onClick={handleAddComment}
-                      disabled={loading}
-                      className="bg-black/30 text-white dark:bg-white dark:text-black text-sm px-2 py-1 rounded-md border border-black/30 w-28"
-                    >
+                                         <button
+                       onClick={handleAddComment}
+                       disabled={loading}
+                       className="bg-primary text-primary-foreground text-sm px-2 py-1 rounded-md w-28 hover:bg-primary/80 transition-colors disabled:opacity-50"
+                     >
                       {loading
                         ? isEditing
                           ? "Editing..."
@@ -390,7 +390,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
               {userComments.map((commentData, index) => (
                 <div
                   key={commentData.id}
-                  className="flex flex-col mb-4 p-4 bg-black/30 rounded-lg"
+                  className="flex flex-col mb-4 p-4 bg-card rounded-lg card-border"
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <Image
@@ -399,21 +399,21 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                         "https://t4.ftcdn.net/jpg/02/29/75/83/360_F_229758328_7x8jwCwjtBMmC6rgFzLFhZoEpLobB6L8.jpg"
                       }
                       alt={`${commentData.user.user_name}'s profile`}
-                      className="w-10 h-10 rounded-full shadow-md border-2 border-indigo-600"
+                      className="w-10 h-10 rounded-full shadow-md border-2 border-primary"
                       width="500"
                       height="500"
                     />
                     <Link prefetch={true}
                       href={`/users/${commentData.user.user_name}`}
                       // target="_blank"
-                      className=" text-white font-semibold py-1 rounded first-letter:uppercase"
+                      className=" text-card-foreground font-semibold py-1 rounded first-letter:uppercase hover:text-primary transition-colors"
                     >
                       {/* <p className="text-indigo-600 font-medium text-base"> */}
                       {commentData.user.user_name}
                       {/* </p> */}
                     </Link>
                   </div>
-                  <p className="text-indigo-200 text-sm italic break-words">
+                  <p className="text-muted-foreground text-sm italic break-words">
                     {expandedComments.has(commentData.id)
                       ? commentData.comment
                       : `${commentData.comment.slice(0, 500)}`}
@@ -422,7 +422,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                   {commentData.comment.length > 500 && (
                     <button
                       onClick={() => toggleExpanded(commentData.id)}
-                      className="text-blue-500 text-sm mt-2 focus:outline-none"
+                      className="text-primary text-sm mt-2 focus:outline-none hover:text-primary/80 transition-colors"
                     >
                       {expandedComments.has(commentData.id)
                         ? "Show Less"
@@ -435,7 +435,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
             </div>
           </div>
         ) : (
-          <div className="text-center text-white font-semibold">
+          <div className="text-center text-card-foreground font-semibold">
             No comments yet.
           </div>
         )}
