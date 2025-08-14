@@ -69,11 +69,6 @@ const BREADCRUMBS = [
 // console.log("Cache initialized:", cache);
 async function fetchRappData(slug: string) {
   console.log("Fetching fetchRappData for slug:", slug);
-  // Check cache first
-  // if (cache.has(slug)) {
-  //   console.log("Cache hit for slug:", slug);
-  //   return cache.get(slug);
-  // }
 
   try {
     const res = await fetch(
@@ -83,7 +78,7 @@ async function fetchRappData(slug: string) {
         headers: {
           "Content-Type": "application/json",
         },
-       cache: "no-store", // 5 minutes cache
+        cache: "no-store", // 5 minutes cache
       }
     );
     console.log("Response status for fetchRappData:", res.status);

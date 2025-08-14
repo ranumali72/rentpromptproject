@@ -95,9 +95,9 @@ const RentListing = ({
     }
   }, [rentproduct, user]);
 
-  useEffect(() => {
-    router.prefetch(href); // Background prefetch
-  }, [href, router]);
+  // useEffect(() => {
+  //   router.prefetch(href); // Background prefetch
+  // }, [href, router]);
 
   const handleClick = () => {
     // if (!rentproduct?.slug) {
@@ -106,7 +106,7 @@ const RentListing = ({
     // }
     // console.log("Slug in handleClick:", rentproduct?.slug);
     setbuttonLoading(true);
-
+    // router.prefetch(`/ai-apps/${rentproduct?.slug}`); // Prefetch the page
     router.push(`/ai-apps/${rentproduct?.slug}`); // Fast push
     // Small delay to show loading
   };
