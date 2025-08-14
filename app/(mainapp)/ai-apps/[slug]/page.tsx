@@ -83,11 +83,11 @@ async function fetchRappData(slug: string) {
         headers: {
           "Content-Type": "application/json",
         },
-        next: { revalidate: 300 }, // 5 minutes cache
+       cache: "no-store", // 5 minutes cache
       }
     );
-console.log("Response status for fetchRappData:", res.status);
-console.log("Response ok is true or false:", res.ok);
+    console.log("Response status for fetchRappData:", res.status);
+    console.log("Response ok is true or false:", res.ok);
 
     if (!res.ok) {
       console.log("Failed to fetch rapp data:", res.ok);
@@ -95,7 +95,10 @@ console.log("Response ok is true or false:", res.ok);
       return null;
     }
 
-    const rapp = await res.json();
+    // const rapp = await res.json();
+    const responseText = await res.text();
+    const rapp = JSON.parse(responseText);
+
     // console.log("Fetched rapp images data:", rapp.images);
     console.log("Fetched rapp data:", rapp);
     // cache.set(slug, rapp || null); // Cache the parsed result
@@ -168,7 +171,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const { user } = await getServerSideUser(nextCookies);
 
   const rapp = await fetchRappData(slug);
-console.log("Rapp data fetched in Page component:", rapp);
+  console.log("Rapp data fetched in Page component:", rapp);
   if (!rapp) return notFound();
 
   // Optimize image processing
@@ -202,7 +205,11 @@ console.log("Rapp data fetched in Page component:", rapp);
                 <div className="animate-pulse bg-gray-700 h-60 lg:h-96 rounded mb-3"></div>
               }
             >
-              <ImageGallery images={validUrls} baseSlug={rapp?.slug} imageData={rapp?.images} />
+              <ImageGallery
+                images={validUrls}
+                baseSlug={rapp?.slug}
+                imageData={rapp?.images}
+              />
             </Suspense>
 
             <div>
