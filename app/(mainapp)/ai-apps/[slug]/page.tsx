@@ -66,10 +66,12 @@ const BREADCRUMBS = [
 
 // Optimized fetch function with better error handling and caching
 const cache = new Map<string, any>();
+console.log("Cache initialized:", cache);
 async function fetchRappData(slug: string) {
-  // console.log("Fetching fetchRappData for slug:", slug);
+  console.log("Fetching fetchRappData for slug:", slug);
   // Check cache first
   if (cache.has(slug)) {
+    console.log("Cache hit for slug:", slug);
     return cache.get(slug);
   }
 
@@ -84,15 +86,18 @@ async function fetchRappData(slug: string) {
         next: { revalidate: 300 }, // 5 minutes cache
       }
     );
+console.log("Response status for fetchRappData:", res.status);
+console.log("Response ok is true or false:", res.ok);
 
     if (!res.ok) {
+      console.log("Failed to fetch rapp data:", res.ok);
       cache.set(slug, null); // Cache null for failed requests
       return null;
     }
 
     const rapp = await res.json();
     // console.log("Fetched rapp images data:", rapp.images);
-    // console.log("Fetched rapp data:", rapp);
+    console.log("Fetched rapp data:", rapp);
     cache.set(slug, rapp || null); // Cache the parsed result
     return rapp || null;
   } catch (error) {
@@ -158,12 +163,12 @@ export async function generateMetadata({
 }
 
 const Page = async ({ params: { slug } }: PageProps) => {
-  // console.log("Page component received params:", slug);
+  console.log("Page component received params:", slug);
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
   const rapp = await fetchRappData(slug);
-
+console.log("Rapp data fetched in Page component:", rapp);
   if (!rapp) return notFound();
 
   // Optimize image processing
