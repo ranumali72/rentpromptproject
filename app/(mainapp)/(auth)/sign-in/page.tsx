@@ -105,13 +105,14 @@ const Page = () => {
         setIsModalOpen(true);
       } 
       else {
+          setIsLoading(false);
           toast.success("Signed in Successfully");
           window.location.replace(redirectTo);
         }
 
     } catch (e) {
       setIsLoading(false);
-      toast.error(e.response.data.message);
+      toast.error(e.response.data.errors[0].message);
     }
   };
 
@@ -268,8 +269,8 @@ const Page = () => {
                 disabled={isLoading}
                 
               >
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
                 Sign in
+                {isLoading && <Loader2 className="ml-2 h-4 w-4 spin-animation" />}
                 <BottomGradient />
               </Button>
             </form>

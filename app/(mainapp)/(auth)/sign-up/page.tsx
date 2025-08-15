@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import {
@@ -24,6 +24,7 @@ import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import OfferBanner from "@/components/StickyBanner";
 
 
 const Page = () => {
@@ -37,6 +38,7 @@ const Page = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isTermsAccepted, setIsTermsAccepted] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   const checkSession = async () => {
@@ -49,26 +51,43 @@ const Page = () => {
   };
 
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
-    try {
-      const { data }: { data: CustomEndPointResponse } = await axios.post(
-        `/api2/user/create`,
-        {
-          email,
-          password,
-        }
-      );
-      if (data.success === false) {
-        toast.error(data.message);
-        return;
+  // Validate email format()
+  setLoading(true)
+  if (!email.includes("@")) {
+    toast.error("Invalid email format");
+    return;
+  }
+  const nameFromEmail = `${email.split("@")[0]}-${Date.now()}`; // Ensure uniqueness
+  try {
+    const { data }: { data: CustomEndPointResponse } = await axios.post(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users`,
+      {
+        email,
+        password,
+        user_name: nameFromEmail,
+        role: "user",
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
       }
-
-      toast.success(`Verification email sent to ${email}.`);
-      router.push("/verify-email?to=" + email);
-      
-    } catch (e) {
-      toast.error("Something went wrong. Please try again.");
+    );
+    if (data.success === false) {
+      setLoading(false)
+      toast.error(data.message);
+      return;
     }
-  };
+
+    toast.success(`Verification email sent to ${email}.`);
+    router.push("/verify-email?to=" + email);
+    setLoading(false)
+  } catch (e: any) {
+    setLoading(false)
+    console.error("Error creating user:", e.response?.data || e.message);
+    toast.error(e.response?.data.errors[0].data.errors[0].message || "Something went wrong. Please try again.");
+  }
+};
 
   const BottomGradient = () => {
     return (
@@ -91,30 +110,7 @@ const Page = () => {
   return (
     <>
       <Container>
-      <div
-        className={`text-xl md:text-4xl text-center w-11/12 mx-auto  font-bold mt-[100px] md:mt-28 ${
-          isVisible ? 'animate-[fadeInUp_1s_ease-in-out]' : 'opacity-0'
-        }`}
-      >
-        <div className="inline-flex items-center flex-col">
-          <div className="mb-2">
-            <span className="animate-blink animate-[colorChange_8.5s_ease-in-out_infinite]">
-              Sign Up Now and Get 25
-            </span>
-            <Image
-              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-              alt="Coin"
-              width={35}
-              height={36}
-              className="inline mb-1"
-            />
-            <span className="animate-blink animate-[colorChange_8.5s_ease-in-out_infinite]">
-              Credits Free
-            </span>
-          </div>
-        </div>
-      </div>
-      <div className="container md:w-10/12 mx-auto relative flex flex-col gap-5 lg:flex-row pt-10 items-center justify-between lg:px-0">
+      <div className="container md:w-10/12 mx-auto relative mt-[100px] md:mt-16 flex flex-col gap-5 lg:flex-row pt-10 items-center justify-between lg:px-0">
         {/* Left Side: Animation and Logo */}
 
         <motion.div className="flex md:mt-[-30px] flex-col items-center md:items-center md:justify-start space-y-2 text-center">
@@ -139,6 +135,14 @@ const Page = () => {
 
         {/* Right Side: Form */}
         <div className="w-full sm:w-[350px] md:w-1/2">
+        <p className="text-xl md:text-2xl font-bold mb-5">✨Sign up now and get 25 
+          <Image
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+              alt="Coin"
+              width={25}
+              height={26}
+              className="inline mb-1"
+            /> credit!</p>
 
         <Button
                     type="button"
@@ -232,10 +236,11 @@ const Page = () => {
                 </div>
 
                 <Button
-                  className="bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 block w-full text-white rounded-md h-10 font-medium"
-                  disabled={!isTermsAccepted}
+                  className={cn("flex bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium")}
+                  disabled={!isTermsAccepted || loading}
                 >
                   Sign up
+                  {loading && <Loader2 className="ml-2 h-4 w-4 spin-animation" />}
                   <BottomGradient />
                 </Button>
               </div>

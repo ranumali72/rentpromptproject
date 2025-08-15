@@ -30,11 +30,11 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
         //   token
         // );
         const data = await axios.post(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/user/verify-email/${token}`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/verify-email/${token}`,
         );
         setData(data.data);
 
-        if(data.data.status){
+        if(data.data.success){
           toast.success("Email Verified and 25 Credits added to your account")
           // router.push('/sign-in')
         }
@@ -82,7 +82,7 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
     );
   }
 
-  if (data?.status) {
+  if (data?.success) {
     return (
       <div className="flex h-full flex-col items-center justify-center">
         <div className="relative mb-4 h-60 w-60 text-muted-foreground">

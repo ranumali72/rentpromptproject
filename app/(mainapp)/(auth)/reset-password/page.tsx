@@ -35,13 +35,13 @@ const ResetPasswordPage = () => {
 
         setIsLoading(true);
         try {
-            const response = await axios.post("/api2/user/reset-password", {
+            const response = await axios.post(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/reset-password`, {
                 token,
                 password,
             });
 
-            if (response.data?.success) {
-              toast.success("Password reset successfully. Please sign in");
+            if (response.status) {
+                toast.success("Password reset successfully. Please sign in");
                 router.push("/sign-in");
             } else {
               toast.error("Failed to reset password. Please try again");
