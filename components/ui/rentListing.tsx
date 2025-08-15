@@ -100,14 +100,9 @@ const RentListing = ({
   // }, [href, router]);
 
   const handleClick = () => {
-    // if (!rentproduct?.slug) {
-    //   console.error("Missing slug for rentproduct", rentproduct);
-    //   return;
-    // }
-    // console.log("Slug in handleClick:", rentproduct?.slug);
     setbuttonLoading(true);
-    // router.prefetch(`/ai-apps/${rentproduct?.slug}`); // Prefetch the page
-    router.push(`/ai-apps/${rentproduct?.slug}`); // Fast push
+
+    router.push(`/ai-apps/${rentproduct?.slug?.toLowerCase()}`); // Fast push
     // Small delay to show loading
   };
 
@@ -335,7 +330,6 @@ const RentListing = ({
                       ? rentproduct?.description
                       : `${rentproduct?.description?.substring(0, 100)}...`}
                   </ReactMarkdown>{" "}
-                
                   <span
                     className="text-indigo-500 cursor-pointer"
                     onClick={toggleDescription}
