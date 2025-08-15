@@ -235,7 +235,7 @@ export const Rapps: CollectionConfig = {
             collection: "rapps",
             where: {
               slug: {
-                equals: slug, // Match the slug in the collection
+                equals: slug.toLowerCase(), // Match the slug in the collection
               },
             },
             depth: 2,

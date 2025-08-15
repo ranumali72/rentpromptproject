@@ -116,7 +116,7 @@ export async function generateMetadata({
 
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`,
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug.toLowerCase()}`,
       {
         method: "GET",
         headers: { "Content-Type": "application/json" },
@@ -206,7 +206,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`,
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug.toLowerCase()}`,
       {
         method: "GET",
         headers: { "Content-Type": "application/json" },
