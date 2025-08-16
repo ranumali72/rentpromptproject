@@ -136,8 +136,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
             <ImageGallery images={validUrls} />
             <div>
               {rapp?.status === "approved" && (
-                <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2">
-                  <h1 className="text-3xl font-bold capitalize">{rapp.name}</h1>
+                <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2 ">
+                  <h1 className="text-3xl font-bold capitalize text-card-foreground">{rapp.name}</h1>
                   <LikeButton
                     productId={rapp.id}
                     userId={user?.id ?? null}
@@ -158,14 +158,14 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   </div>
                 </div>
               )}
-              <div className="mt-4">
+              <div className="mt-4 text-muted-foreground">
                 <div>
                   {rapp.affiliated_with && (
                     <div>
                       Affiliated With :{" "}
                       <a
                         href={rapp.affiliated_with}
-                        className="text-accent-foreground underline"
+                        className=" text-muted-foreground underline"
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -178,7 +178,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
             </div>
           </div>
           <div
-            className={`flex items-center mb-4 ${rapp.totalCost + rapp.price === 0 ? "bg-primary pl-[7px] tracking-wider" : "bg-secondary/50"} max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px] card-border`}
+            className={`flex items-center mb-4 ${rapp.totalCost + rapp.price === 0 ? "bg-primary pl-[7px] tracking-wider" : "bg-secondary/50"} max-w-fit rounded-2xl pl-[10px] text-lg font-bold pr-[-3px] card-border`}
           >
             <p className="text-xl font-bold">
               {" "}
@@ -201,8 +201,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
           {rapp.getprompt && user?.id !== rapp.creatorId && (
             <div
-              className="flex items-center mb-4 bg-primary card-border
-             hover:bg-primary/80 text-primary-foreground max-w-fit rounded p-1 px-1 text-lg font-bold transition-colors"
+              className="flex items-center mb-4 bg-secondary card-border
+             hover:bg-grey/30 text-card-foreground max-w-fit rounded-2xl p-1 px-1 text-lg font-bold transition-colors"
             >
               <GetPrompt user={user} rapp={rapp} id={rapp.id} />
               &nbsp;
@@ -211,14 +211,14 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
           <div className="flex justify-between">
             <div className="flex flex-row gap-2">
-              <h2 className="bg-secondary w-fit text-card-foreground px-2 py-1 rounded uppercase card-border">
+              <h2 className="bg-secondary w-fit text-card-foreground px-2 py-1 rounded-2xl uppercase card-border text-xl ">
                 {rapp.modelType}
               </h2>
-              <h2 className="bg-secondary w-fit text-card-foreground px-2 py-1 rounded uppercase card-border">
+              <h2 className="bg-secondary w-fit text-card-foreground px-2 py-1 rounded-2xl uppercase card-border text-xl">
                 {rapp.modelName}
               </h2>
             </div>
-            <div className="text-sm bg-secondary/50 text-muted-foreground px-2 py-1 rounded card-border">
+            <div className="text-sm bg-secondary/50 text-muted-foreground px-2 py-1 rounded-2xl uppercase card-border ">
               {" "}
               {getRelativeTime(rapp.createdAt)}
             </div>

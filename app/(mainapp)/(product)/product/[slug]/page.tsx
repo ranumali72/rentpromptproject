@@ -167,183 +167,184 @@ const Page = async ({ params: { slug } }: PageProps) => {
       <Loader />
       <Container>
         <div className="px-4">
-          <div className="bg-background pt-4 md:mt-10 mb-24">
-            <div className="lg:p-14 p-4 md:flex  gap-3 lg:gap-7 lg:mx-20 shadow-input rounded-xl mt-8 md:mt-16 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
-              <div className="w-full md:w-[60%] mx-auto">
-                {/* Product images */}
-                {/* {products[0]?.approvedForSale === "denied" && (
-                  <div className="bg-red-100 text-red-700 px-4 py-2 rounded-lg border border-red-400">
-                    <strong>Notice:</strong> Your Product has been denied by the
-                    admin. <strong>Reason:</strong>{" "}
-                    {products[0]?.adminReview as string}
+          <div className="bg-card pt-4 md:mt-10 mb-24">
+            {/* Product Card - Main container with card styling */}
+            <div className="bg-card rounded-md shadow-lg card-border-enhanced overflow-hidden lg:mx-20 mt-8 md:mt-16">
+              <div className="lg:p-14 p-4 md:flex gap-3 lg:gap-7">
+                <div className="w-full md:w-[60%] mx-auto">
+                  {/* Product images */}
+                  <div className="rounded-md overflow-hidden">
+                    <ImageSlider urls={validUrls} label={label} />
                   </div>
-                )} */}
-                <div className="rounded-lg overflow-hidden">
-                  <ImageSlider urls={validUrls} label={label} />
-                </div>
 
-                {/* Product Details */}
-                <div className="border-x border-b border-muted mt-6">
-                  <div className="lg:px-4 px-2 pt-1">
-                    <div className="mt-4 flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-                      <h1 className="heading-1 capitalize">
-                        {product?.name}
-                      </h1>
-                      {products[0]?.approvedForSale === "approved" && (
-                        <ProductLikeButton
-                          productId={productId}
-                          initialLikes={likes}
-                          isInitiallyLiked={isInitiallyLiked}
-                          userId={user?.id ?? null}
-                        />
-                      )}
-                    </div>
-                    {/* {JSON.stringify(product?.user?.id)} */}
-
-                    <div className="flex mt-4 justify-between items-center">
-                      <div className="flex items-center">
-                        <div className="rounded-full w-10 h-10 overflow-hidden">
-                          <Image
-                            className="h-auto w-10 rounded-full"
-                            src={userImage ?? "/png/avatar/2.png"}
-                            alt=""
-                            width={40}
-                            height={40}
+                  {/* Product Details - Card Content Area */}
+                  <div className="bg-card backdrop-blur-sm rounded-md border border-border mt-6">
+                    {/* Card Header - Product Title and Like Button */}
+                    <div className="bg-card backdrop-blur-sm rounded-t-md lg:px-4 px-2 pt-4 border-b border-border">
+                      <div className="mt-4 flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+                        <h1 className="heading-1 capitalize text-card-foreground">
+                          {product?.name}
+                        </h1>
+                        {products[0]?.approvedForSale === "approved" && (
+                          <ProductLikeButton
+                            productId={productId}
+                            initialLikes={likes}
+                            isInitiallyLiked={isInitiallyLiked}
+                            userId={user?.id ?? null}
                           />
-                        </div>
-                        <Link prefetch={true}
-                          className="ml-2 text-base md:text-xl first-letter:uppercase"
-                          href={`/users/${userName}`}
-                        >
-                          {userName ? userName : "Anonymous"}
-                        </Link>
+                        )}
                       </div>
-                      <div className="flex items-center flex-col">
-                        <div className="flex gap-[2px] items-center">
-                          {products[0]?.approvedForSale === "approved" ? (
-                            <>
-                              <Check
-                                aria-hidden="true"
-                                className="h-5 w-5 md:h-7 md:w-5 flex-shrink-0 text-green-500 font-semibold"
-                                style={{ strokeWidth: "5" }}
-                              />
-                              <p className="text-sm md:text-lg text-white">
-                                Verified
-                              </p>
-                            </>
-                          ) : (
-                            <>
-                              {products[0]?.approvedForSale === "pending" && (
-                                <Icons.pending className="h-5 w-5 md:h-7 md:w-5" />
-                              )}
-                              {products[0]?.approvedForSale === "denied" && (
-                                <Icons.denied />
-                              )}
+                    </div>
 
-                              <p className="text-sm md:text-lg text-white first-letter:uppercase">
-                                {products[0]?.approvedForSale as string}
-                              </p>
-                            </>
+                    {/* Card Body - Main Content */}
+                    <div className="lg:px-4 px-2 py-4">
+                      <div className="flex mt-4 justify-between items-center">
+                        <div className="flex items-center">
+                          <div className="rounded-full w-10 h-10 overflow-hidden">
+                            <Image
+                              className="h-auto w-10 rounded-full"
+                              src={userImage ?? "/png/avatar/2.png"}
+                              alt=""
+                              width={40}
+                              height={40}
+                            />
+                          </div>
+                          <Link prefetch={true}
+                            className="ml-2 text-base md:text-xl first-letter:uppercase text-card-foreground"
+                            href={`/users/${userName}`}
+                          >
+                            {userName ? userName : "Anonymous"}
+                          </Link>
+                        </div>
+                        <div className="flex items-center flex-col">
+                          <div className="flex gap-[2px] items-center">
+                            {products[0]?.approvedForSale === "approved" ? (
+                              <>
+                                <Check
+                                  aria-hidden="true"
+                                  className="h-5 w-5 md:h-7 md:w-5 flex-shrink-0 text-green-500 font-semibold"
+                                  style={{ strokeWidth: "5" }}
+                                />
+                                <p className="text-sm md:text-lg text-card-foreground">
+                                  Verified
+                                </p>
+                              </>
+                            ) : (
+                              <>
+                                {products[0]?.approvedForSale === "pending" && (
+                                  <Icons.pending className="h-5 w-5 md:h-7 md:w-5" />
+                                )}
+                                {products[0]?.approvedForSale === "denied" && (
+                                  <Icons.denied />
+                                )}
+
+                                <p className="text-sm md:text-lg text-white first-letter:uppercase">
+                                  {products[0]?.approvedForSale as string}
+                                </p>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <section className="mt-4">
+                        <DescriptionToggle description={product.description} />
+                      </section>
+                      {products[0]?.approvedForSale === "approved" && (
+                        <div className="mt-2 flex gap-3">
+                          <div>
+                            <StarRating user={user} productId={product.id} />
+                          </div>
+                        </div>
+                      )}
+                      <div className="flex justify-between mt-4 text-muted-foreground">
+                        <div>
+                          {product.affiliated_with && (
+                            <div>
+                              Affiliated With :{" "}
+                              <a
+                                href={product.affiliated_with}
+                                className="text-muted-foreground underline"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {product.affiliated_with.substring(0, 30) + "..."}
+                              </a>
+                            </div>
                           )}
                         </div>
+                        <div className="text-sm bg-secondary text-muted-foreground px-2 py-1 rounded">
+                          {" "}
+                          {getRelativeTime(product.createdAt)}
+                        </div>
                       </div>
                     </div>
 
-                    <section className="mt-4">
-                      <DescriptionToggle description={product.description} />
-                    </section>
-                    {products[0]?.approvedForSale === "approved" && (
-                      <div className="mt-2 flex gap-3">
-                        <div>
-                          <StarRating user={user} productId={product.id} />
+                    {/* Card Footer - Pricing and Actions */}
+                    <div className="bg-card backdrop-blur-sm border-t card-border-enhanced px-4 pb-6 pt-4 rounded-b-md">
+                      <div className="flex justify-between items-center pb-4">
+                        <div className="font-bold text-3xl flex items-center gap-1 text-card-foreground">
+                          {product.price === 0 ? (
+                            <div className="px-4 py-1 rounded-full bg-gradient-to-r text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-2xl">
+                              FREE
+                            </div>
+                          ) : (
+                            product.price
+                          )}
+                          {product.price === 0 ? (
+                            ""
+                          ) : (
+                            <Image
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                              alt="Coin"
+                              width={30}
+                              height={31}
+                              className="mt-[2px]"
+                            />
+                          )}
                         </div>
-                      </div>
-                    )}
-                    <div className="flex justify-between mt-4">
-                      <div>
-                        {product.affiliated_with && (
-                          <div>
-                            Affiliated With :{" "}
-                            <a
-                              href={product.affiliated_with}
-                              className="text-green-500 underline"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {product.affiliated_with.substring(0, 30) + "..."}
-                            </a>
+                        {product.product_type && (
+                          <div className="ml-4 rounded bg-white/30 px-2 pb-[3px] md:px-2 text-card-foreground md:text-md uppercase">
+                            {product.product_type}
                           </div>
                         )}
                       </div>
-                      <div className="text-sm  bg-white/30 text-white px-2 py-1 rounded">
-                        {" "}
-                        {getRelativeTime(product.createdAt)}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-6 h-[1px] w-full" />
-                  {/* Add to cart part */}
-                  <div className="px-4 pb-6">
-                    <div className="flex justify-between items-center pb-4">
-                      <div className="font-bold text-3xl flex items-center gap-1">
-                        {product.price === 0 ? (
-                          <div className="px-4 py-1 rounded-full bg-gradient-to-r text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-2xl">
-                            FREE
-                          </div>
-                        ) : (
-                          product.price
-                        )}
-                        {product.price === 0 ? (
-                          ""
-                        ) : (
-                          <Image
-                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                            alt="Coin"
-                            width={30}
-                            height={31}
-                            className="mt-[2px]"
-                          />
-                        )}
-                      </div>
-                      {product.product_type && (
-                        <div className="ml-4 rounded bg-pink-500 px-2 pb-[3px] md:px-2 text-base md:text-md uppercase">
-                          {product.product_type}
-                        </div>
+                      {product?.user.id !== user?.id && (
+                        <BuyNowProductWrapper product={product} user={user} />
                       )}
                     </div>
-                    {product?.user.id !== user?.id && (
-                      <BuyNowProductWrapper product={product} user={user} />
+                    {products[0]?.approvedForSale === "approved" && (
+                      <div className="mt-4 bg-card rounded-md p-4 card-border-enhanced">
+                        <AnimatedModelProduct
+                          user={user}
+                          productId={product.id}
+                          product={product}
+                        />
+                      </div>
                     )}
                   </div>
-                  {products[0]?.approvedForSale === "approved" && (
-                    <div className="">
-                      <AnimatedModelProduct
-                        user={user}
-                        productId={product.id}
-                        product={product}
-                      />
-                    </div>
-                  )}
                 </div>
+                {/* Card Side Gallery */}
+                <ScrollArea className="hidden md:block md:w-[40%] h-[528px] md:h-[828px] bg-card rounded-md card-border-enhanced p-4">
+                  <div className="flex flex-col gap-4">
+                    {validUrls.map((url, i) => (
+                      <div key={i} className="rounded-lg overflow-hidden">
+                        <img
+                          className="rounded-lg aspect-square object-cover"
+                          src={url}
+                          alt="Product image"
+                          // width={410}
+                          // height={410}
+                          loading="lazy"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <ScrollBar orientation="vertical" />
+                </ScrollArea>
               </div>
-              <ScrollArea className="hidden md:block md:w-[40%] h-[528px] md:h-[828px]">
-                <div className="flex flex-col gap-4">
-                  {validUrls.map((url, i) => (
-                    <div key={i} className="rounded-lg overflow-hidden">
-                      <img
-                        className="rounded-lg aspect-square object-cover"
-                        src={url}
-                        alt="Product image"
-                        // width={410}
-                        // height={410}
-                        loading="lazy"
-                      />
-                    </div>
-                  ))}
-                </div>
-                <ScrollBar orientation="vertical" />
-              </ScrollArea>
             </div>
+            {/* End of Product Card */}
           </div>
 
           {product?.user?.id !== user?.id && (
