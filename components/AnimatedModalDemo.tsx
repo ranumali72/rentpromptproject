@@ -205,7 +205,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
     <>
       <div className="flex flex-col mt-24 mb-4 px-3 md:px-0">
         <div className="flex items-center justify-between text-lg">
-          <h2 className="text-lg">Reviews</h2>
+          <h2 className="text-lg text-card-foreground">Reviews</h2>
           <span className="text-lg"> Comments </span>
         </div>
 

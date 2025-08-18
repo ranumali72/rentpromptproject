@@ -165,10 +165,10 @@ export function AnimatedModelProduct({ user, productId, product }) {
     <>
       <div className="flex flex-col mt-16 mb-4 px-4">
         <div className="flex items-center justify-between text-lg px-2">
-          <h2 className="text-lg">Reviews</h2>
-          <span className="text-lg"> Comments </span>
+          <h2 className="text-lg text-card-foreground">Reviews</h2>
+          <span className="text-lg text-card-foreground"> Comments </span>
         </div>
-        <div className="border-t-2 border-gray-300 my-2"></div>
+        <div className="border-t-2 border-border my-2"></div>
         <div className="flex items-center justify-between">
 
           <Modal>
@@ -182,8 +182,8 @@ export function AnimatedModelProduct({ user, productId, product }) {
                     height: isOpen ? 220 : 52,
                   }}
                   className={cn(
-                    "items-center justify-between overflow-hidden rounded-lg bg-black/30 text-indigo-400 p-2 border border-violet-400 hover:border-neo-foreground shadow-lg",
-                    "w-full lg:w-[620px]"
+                    "items-center justify-between overflow-hidden rounded-lg bg-card text-card-foreground p-2 card-border-enhanced shadow-lg",
+                    "w-full"
                   )}
                   transition={{
                     type: "spring",
@@ -192,78 +192,45 @@ export function AnimatedModelProduct({ user, productId, product }) {
                   onClick={handleOpenSettings}
                 >
                   <div className="h-full">
-                    <div
-                      className="flex h-full flex-col justify-between gap-2 transition-all duration-300 cursor-pointer"
-                      onClick={handleOpenSettings}
-                    >
-                      <div className="group flex items-center justify-between gap-2 transition-all duration-300">
+                    <div className="flex h-full flex-col justify-between gap-2 transition-all duration-300">
+                      <div className="group flex items-center justify-between gap-2 transition-all duration-300 cursor-pointer">
                         {isOpen ? (
-                          <button
-                            className="flex gap-2 p-2 font-medium text-indigo-200 text-sm transition-all group-hover:text-indigo-100"
-                            // onClick={() => setIsOpen(false)}
-                            onClick={handleOpenSettings}
-                          >
-                            Add Review
-                          </button>
+                          <div className="flex gap-2 items-center">
+                            <button
+                              className="flex gap-2 p-2 font-medium text-card-foreground text-sm transition-all group-hover:text-card-foreground"
+                              onClick={() => setIsOpen(false)}
+                            >
+                              Add Review
+                            </button>
+                          </div>
                         ) : (
-                          <button
-                            className="flex gap-2 p-2 font-medium text-indigo-200 text-sm transition-all group-hover:text-indigo-100"
-                            // onClick={() => setIsOpen(true)}
-                            onClick={handleOpenSettings}
-                          >
-                            Add Review
-                          </button>
+                          <div className="flex gap-2 items-center">
+                            <button
+                              className="flex gap-2 p-2 font-medium text-card-foreground text-sm transition-all group-hover:text-card-foreground"
+                              onClick={() => setIsOpen(true)}
+                            >
+                              Add Review
+                            </button>
+                          </div>
                         )}
-                        <button
-                          className="size-8 transform-gpu text-neutral-400 transition-colors duration-500 hover:text-neutral-300"
-                          onClick={() => setIsOpen(false)} // Change to just close modal
-                          type="button"
-                        >
-                          <PlusIcon
-                            className={cn(
-                              "text-indigo-200 transform-gpu transition-transform duration-300",
-                              isOpen ? "rotate-45" : "rotate-0"
-                            )}
-                          />
-                        </button>
                       </div>
-
                       <motion.div
                         animate={{ opacity: 1, filter: "blur(0px)" }}
                         className="flex h-full flex-col justify-between gap-4"
                         initial={{ opacity: 0, filter: "blur(4px)" }}
                         transition={{ duration: 1.2, type: "spring" }}
                       >
-                       <textarea
+                        <textarea
                           value={comments}
                           onChange={(e) => setComments(e.target.value)}
-                          onClick={(e) => e.stopPropagation()} // Add this line
-                          className="rounded-[6px] h-28 bg-indigo-900 px-2 mx-2 py-[6px] text-sm text-white placeholder:text-white/30"
+                          onClick={(e) => e.stopPropagation()}
+                          className="rounded-[6px] h-28 bg-secondary px-2 mx-2 py-[6px] text-sm text-muted-foreground placeholder:text-card-foreground card-border"
                           placeholder="Add a new comment"
                         />
-                        <div className="flex justify-between">
-                          <div className="ml-2 flex items-center gap-2">
-                            {userComments.map((commentData) =>
-                              commentData.user.id === user?.id ? (
-                                <button
-                                  key={commentData.id}
-                                  onClick={(e) =>{
-                                    e.stopPropagation(); // Prevent modal from closing
-                                    handleEditClick(commentData);
-                                  }}
-                                  className="text-white underline text-end mb-2"
-                                >
-                                  Edit
-                                </button>
-                              ) : null
-                            )}
-                          </div>
+                        <div className="flex justify-end">
                           <button
-                            className="rounded-lg bg-indigo-900 px-2 py-1 font-medium text-indigo-200"
-                            onClick={() => {
-                              handleAddComment();
-                              // handleOpenSettings();
-                            }}
+                            className="rounded-lg bg-primary px-2 py-1 font-medium text-primary-foreground hover:bg-secondary transition-colors"
+                            onClick={() => handleAddComment()}
                             type="submit"
                           >
                             Comment
@@ -379,7 +346,7 @@ export function AnimatedModelProduct({ user, productId, product }) {
             </div>
           </div>
         ) : (
-          <div className="text-center text-white font-semibold">
+          <div className="text-center text-card-foreground font-semibold">
             No comments yet.
           </div>
         )}

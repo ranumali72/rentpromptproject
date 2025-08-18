@@ -584,7 +584,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   return (
     <div>
       <div className="flex justify-between items-center mb-2 px-4">
-        <h2 className="text-xl font-bold">Try this App </h2>
+        <h2 className="text-xl text-card-foreground font-bold">Try this App </h2>
         {user && rapp.creatorId === user?.id && (
           <a
             href={`https://rentprompts.ai/dashboard/projects`}
@@ -600,7 +600,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           {rapp ? (
             <div>
               {/* System Variables */}
-              <h2 className="text-xl font-semibold mb-3">Input Variables</h2>
+              <h2 className="text-xl text-card-foreground font-semibold mb-3">Input Variables</h2>
 
               {rapp.systemVariables?.length > 0 && (
                 <>
@@ -625,7 +625,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                             rows={1}
                           />
                           <p className="text-sm text-slate-300">{variable.description}</p>
-
                         </>
                       )}
 

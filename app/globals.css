@@ -490,11 +490,6 @@ input[type='range']::-webkit-slider-thumb {
   cursor: pointer;
   transition: transform 0.2s ease;
 }
-
-input[type='range']:hover::-webkit-slider-thumb {
-  transform: scale(1.1); /* Subtle hover effect */
-}
-
 /* Firefox */
 input[type='range']::-moz-range-thumb {
   height: 28px;
