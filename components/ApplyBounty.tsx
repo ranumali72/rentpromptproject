@@ -291,10 +291,11 @@ const ApplyBounty: React.FC<PageProps> = ({
         {user &&
         user.id === bounty?.user.id &&
         bounty?.status !== "completed" ? (
-          <div className="flex gap-1">
+          <div className="flex gap-1.5">
             <Link prefetch={true} href={`/dashboard/create/bounty?Id=${bounty?.id}`}>
               <Button
-                className={`flex bg-white ${bounty?.status === "pending" || bounty?.status === "denied" ? "px-2" : "px-4"} text-indigo-600 hover:bg-indigo-500 hover:text-white`}
+              variant="secondaryContrast"
+                className="px-4"
               >
                 Edit
               </Button>
@@ -302,7 +303,7 @@ const ApplyBounty: React.FC<PageProps> = ({
             {(bounty?.status === "pending" || bounty?.status === "denied") && (
               <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="bg-[hsl(var(--card))] text-[hsl(var(--primary))] px-2 hover:bg-indigo-500 hover:text-white">
+                  <Button variant="default" size="sm">
   Delete
 </Button>
 
@@ -311,17 +312,18 @@ const ApplyBounty: React.FC<PageProps> = ({
                   <div>
                     <div className="flex flex-col gap-2 mt-3 px-4">
                       {/* X Button aligned to top-right */}
-                      <div className="flex justify-end">
+                      <div className="absolute right-0 top-1">
                         <Button
                           onClick={() => setISDialogOpen(false)}
-                          className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 p-1 h-auto"
+                          variant="secondaryContrast"
+                          className="border-none"
                         >
                           <X size={15} />
                         </Button>
                       </div>
 
                       {/* Title */}
-                      <h1 className="text-center font-bold py-2 text-lg md:text-2xl">
+                      <h1 className="text-center font-bold py-2 text-lg md:text-2xl text-secondary-foreground">
                         Are you sure want to delete bounty?
                       </h1>
 
@@ -329,16 +331,14 @@ const ApplyBounty: React.FC<PageProps> = ({
                       <div className="flex justify-center gap-2 mt-3">
   <Button
     onClick={() => setISDialogOpen(false)}
-    variant="outline"
-    className="bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))] px-4 py-1 hover:bg-indigo-800 hover:text-white"
+    variant="secondaryContrast"
   >
                           Cancel
                         </Button>
                         <Button
                           onClick={() => deleteBounty(bounty)}
                           disabled={loading}
-                          variant="outline"
-                          className="bg-white text-indigo-700 px-4 py-1 hover:bg-indigo-800"
+                          variant="default"
                         >
                           {loading ? "Deleting..." : "Delete"}
                         </Button>

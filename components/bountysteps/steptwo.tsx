@@ -85,7 +85,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
   const today = new Date().toISOString().split("T")[0];
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div className=" space-y-6">
+      <div className=" space-y-6 text-secondary-foreground">
         <div className="flex md:flex-row flex-col gap-4 w-full">
           <div className="flex flex-col md:w-1/2">
             <label
@@ -203,7 +203,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                 }
               }}
               min={0}
-              className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+              className="w-full p-3 border text-foreground border-border rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
               placeholder="Enter bounty price"
               required
               autoComplete="off"
@@ -232,7 +232,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                 to the bounty. This amount will be deducted from your balance.
               </p>
             ) : (
-              <p className="text-sm text-gray-400 mt-1 break-words whitespace-normal truncate items-center gap-1">
+              <p className="text-sm text-muted-foreground/80 mt-1 break-words whitespace-normal truncate items-center gap-1">
                 Enter the bounty price in joules. <br />
                 (1
                 <Image
@@ -281,7 +281,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                 {errors.applicantsLimit}
               </p>
             )}
-            <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-normal truncate items-center">
+            <p className="text-sm text-muted-foreground/80 mt-1 ms-1 break-words whitespace-normal truncate items-center">
               Set how many applicants you will accept to complete this bounty.
               {/* Number of applicants accepted, how many proposals you will accept for this bounty. */}
             </p>
@@ -336,7 +336,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                 }
               }}
               min={today}
-              className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white placeholder-white focus:outline-none focus:ring-2 focus:ring-purple-400
+              className="w-full p-3 border border-border rounded-lg bg-dash text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-purple-400
   [&::-webkit-calendar-picker-indicator]:invert
   [&::-webkit-datetime-edit]:text-white
   [&::-webkit-datetime-edit-year-field]:text-white
@@ -351,7 +351,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                 {errors.completionDate}
               </p>
             )}
-            <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
+            <p className="text-sm text-muted-foreground/80 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
               {/* Please specify the deadline by which the bounty must be completed.{" "} */}
               Please specify the final deadline for completing this bounty.
               Applicants must submit their proposals by this date.
@@ -405,7 +405,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               }}
               min={today}
               // className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
-              className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white placeholder-white focus:outline-none focus:ring-2 focus:ring-purple-400
+              className="w-full p-3 border border-border rounded-lg bg-dash placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-purple-400
   [&::-webkit-calendar-picker-indicator]:invert
   [&::-webkit-datetime-edit]:text-white
   [&::-webkit-datetime-edit-year-field]:text-white
@@ -416,11 +416,11 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               onClick={(e) => (e.target as HTMLInputElement).showPicker()} // This line ensures the date picker opens on click
             />
             {errors.applyExpireDate && (
-              <p className="text-red-500 text-sm mt-1 break-words whitespace-normal">
+              <p className="text-destructive text-sm mt-1 break-words whitespace-normal">
                 {errors.applyExpireDate}
               </p>
             )}
-            <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
+            <p className="text-sm text-muted-foreground/80 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
               {/* Please specify the deadline by which the bounty must be expired.{" "} */}
               Please specify the last date for applicants to submit their
               proposals. After this date, new applications will no longer be
@@ -432,7 +432,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
 
       <div>
         <div className="mb-4">
-          <Label className="block text-sm font-semibold mb-2">
+          <Label className="block text-sm font-semibold mb-2 text-secondary-foreground">
             Upload File
           </Label>
           <TooltipWrapper
@@ -474,12 +474,12 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
             <Link prefetch={true}
               href={"/bountytandc"}
               target="_blank"
-              className="text-blue-500 hover:underline"
+              className="text-secondary-foreground hover:underline"
             >
               Accept Terms and Conditions
             </Link>
           </label>
-          <p className="text-sm text-gray-400 mt-1 ms-1">
+          <p className="text-sm text-muted-foreground/80 mt-1 ms-1">
             Accepting bounty terms and conditions is mandatory.
           </p>
           {errors.termsAccepted && (
