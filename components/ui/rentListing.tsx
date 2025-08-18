@@ -95,19 +95,14 @@ const RentListing = ({
     }
   }, [rentproduct, user]);
 
-  useEffect(() => {
-    router.prefetch(href); // Background prefetch
-  }, [href, router]);
+  // useEffect(() => {
+  //   router.prefetch(href); // Background prefetch
+  // }, [href, router]);
 
   const handleClick = () => {
-    // if (!rentproduct?.slug) {
-    //   console.error("Missing slug for rentproduct", rentproduct);
-    //   return;
-    // }
-    // console.log("Slug in handleClick:", rentproduct?.slug);
     setbuttonLoading(true);
 
-    router.push(`/ai-apps/${rentproduct?.slug}`); // Fast push
+    router.push(`/ai-apps/${rentproduct?.slug?.toLowerCase()}`); // Fast push
     // Small delay to show loading
   };
 
