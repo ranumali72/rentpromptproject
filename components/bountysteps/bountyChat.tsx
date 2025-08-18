@@ -965,12 +965,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   };
   return (
     <div
-      className={`border border-indigo-500 rounded-xl shadow-lg w-full bg-gradient-to-br from-indigo-800 to-indigo-700 ${
+      className={`border border-border rounded-xl shadow-lg w-full bg-card ${
         maximized ? "fixed inset-0 z-50 h-full w-full" : ""
       } flex flex-col overflow-hidden`}
     >
       {/* Tabs */}
-      <div className="flex bg-indigo-900">
+      <div className="flex bg-card">
         <button
           onClick={() => {
             setActiveTab("description");
@@ -978,8 +978,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           }}
           className={`flex-1 py-2 px-4 transition-colors duration-200 ${
             activeTab === "description"
-              ? "bg-indigo-600 font-semibold shadow-inner"
-              : "bg-indigo-800 hover:bg-indigo-500"
+              ? "bg-primary/80 font-semibold shadow-inner"
+              : "bg-transparent hover:bg-accent/80"
           }`}
         >
           Description
@@ -993,8 +993,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           }}
           className={`flex-1 py-2 px-4 flex items-center justify-center gap-2 transition-colors duration-200 ${
             activeTab === "applicants"
-              ? "bg-indigo-600 font-semibold shadow-inner"
-              : "bg-indigo-800 hover:bg-indigo-500"
+              ? "bg-primary/80 font-semibold shadow-inner"
+              : "bg-transparent hover:bg-accent/80"
           }${!user ? "cursor-not-allowed opacity-70" : ""}`}
         >
           {isOwner ? (
@@ -1010,7 +1010,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           )}
 
           {isOwner && (
-            <span className="flex items-center justify-center text-sm bg-indigo-500 rounded-full h-6 w-6 font-medium">
+            <span className="flex items-center justify-center text-sm bg-card rounded-full h-6 w-6 font-medium">
               {(bounty.applicants || []).length}
             </span>
           )}
@@ -1018,16 +1018,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       </div>
       {/* Tab Content */}
       <div
-        className={`bg-indigo-800/50 rounded-lg ${maximized ? "h-[calc(100vh-100px)]" : "h-[500px]"}`}
+        className={`bg-card rounded-lg ${maximized ? "h-[calc(100vh-100px)]" : "h-[500px]"}`}
       >
         {activeTab === "description" && (
           <div
             className={`relative overflow-y-auto whitespace-nowrap no-scrollbar ${maximized ? "h-[calc(100vh-100px)]" : "h-[490px]"}`}
           >
-            <div className="sticky top-0 bg-indigo-600 py-2 px-4 text-white w-full flex justify-between items-center z-10">
-              <h3 className="font-medium">Requirements</h3>
+            <div className="sticky top-0 bg-accent/80 py-2 px-4 text-secondary-foreground w-full flex justify-between items-center z-10">
+              <h3 className="font-medium text-secondary-foreground">Requirements</h3>
               <button
-                className="text-white p-1 hover:bg-indigo-700 rounded-md transition-colors"
+                className="text-secondary-foreground p-1 hover:bg-muted rounded-md transition-colors"
                 onClick={() => setMaximized(!maximized)}
               >
                 {maximized ? <Minimize size={18} /> : <Maximize size={18} />}
@@ -1035,7 +1035,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             </div>
             <div className="relative p-4">
               <div
-                className="text-white/90 pt-1 prose prose-invert max-w-none"
+                className="text-muted-foreground pt-1 prose prose-invert max-w-none"
                 style={{
                   wordBreak: "break-word",
                   overflowWrap: "break-word",
@@ -1049,7 +1049,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-400 hover:underline"
+                        className="text-secondary-foreground hover:underline"
                       >
                         {children as ReactNode}
                       </a>
@@ -1069,17 +1069,17 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
         {activeTab === "applicants" && (
           <div className="relative h-full">
-            <div className="sticky top-0 bg-indigo-600 py-2 px-4 text-white w-full flex justify-between items-center z-10 ">
+            <div className="sticky top-0 bg-accent/80 py-2 px-4 text-secondary-foreground w-full flex justify-between items-center z-10 ">
               <div>
                 {selectedApplicant || viewChat || chatOpen ? (
                   <div className="flex items-center gap-2">
                     <button
                       onClick={goBack}
-                      className="text-white p-1 hover:bg-indigo-700 rounded-md transition-colors"
+                      className="text-secondary-foreground p-1 hover:bg-muted-foreground rounded-md transition-colors"
                     >
                       <ArrowLeft size={18} />
                     </button>
-                    <div className="w-7 h-7 flex items-center justify-center rounded-full bg-indigo-500 text-white font-semibold">
+                    <div className="w-7 h-7 flex items-center justify-center rounded-full bg-accent/80 text-muted-foreground font-semibold">
                       <Link href={`/users/${getChatHeaderName()}`}>
                         {isOwner ? (
                           selectedApplicant?.userImage ? (
@@ -1113,7 +1113,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     </Link>
                   </div>
                 ) : (
-                  <h3 className="font-medium">
+                  <h3 className="font-medium text-secondary-foreground">
                     {isOwner ? "Applicants" : "Discussion"}
                   </h3>
                 )}
@@ -1122,7 +1122,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 {viewChat && chatRoomId && (
                   <button
                     onClick={refreshChat}
-                    className="text-white p-1 hover:bg-indigo-700 rounded-md transition-colors"
+                    className="text-secondary-foreground p-1 hover:bg-muted-foreground rounded-md transition-colors"
                     disabled={loading}
                   >
                     <RefreshCw
@@ -1132,7 +1132,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   </button>
                 )}
                 <button
-                  className="text-white p-1 hover:bg-indigo-700 rounded-md transition-colors"
+                  className="text-secondary-foreground p-1 hover:bg-muted-foreground rounded-md transition-colors"
                   onClick={() => setMaximized(!maximized)}
                 >
                   {maximized ? <Minimize size={18} /> : <Maximize size={18} />}
@@ -1155,7 +1155,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                       {(bounty.applicants || []).map((applicant: Applicant) => (
                         <li
                           key={applicant.userId}
-                          className="p-3 hover:bg-indigo-700 cursor-pointer flex items-center gap-3 transition-colors"
+                          className="p-3 hover:bg-muted-foreground cursor-pointer flex items-center gap-3 transition-colors"
                           onClick={() => {
                             if (!isValidId(applicant.userId)) {
                               setError("Invalid applicant user ID");
@@ -1283,13 +1283,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   </ul>
                 ) : (
                   <div className="p-6 text-center flex flex-col items-center justify-center h-full">
-                    <UserIcon size={40} className="text-indigo-400 mb-4" />
-                    <p className="text-indigo-200 text-lg mb-2">
+                    <UserIcon size={40} className="text-muted-foreground mb-4" />
+                    <p className="text-secondary-foreground text-lg mb-2">
                       {(bounty.applicants || []).length > 0
                         ? "Only approved applicants can discuss"
                         : "No applicants yet"}
                     </p>
-                    <p className="text-indigo-300 text-sm">
+                    <p className="text-muted-foreground text-sm">
                       {(bounty.applicants || []).length > 0
                         ? "Apply to join the discussion"
                         : ""}

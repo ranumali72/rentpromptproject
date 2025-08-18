@@ -584,7 +584,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   return (
     <div>
       <div className="flex justify-between items-center mb-2 px-4">
-        <h2 className="text-xl font-bold">Try this App </h2>
+        <h2 className="text-xl text-card-foreground font-bold">Try this App </h2>
         {user && rapp.creatorId === user?.id && (
           <a
             href={`https://rentprompts.ai/dashboard/projects`}
@@ -600,7 +600,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           {rapp ? (
             <div>
               {/* System Variables */}
-              <h2 className="text-xl font-semibold mb-3">Input Variables</h2>
+              <h2 className="text-xl text-card-foreground font-semibold mb-3">Input Variables</h2>
 
               {rapp.systemVariables?.length > 0 && (
                 <>
@@ -625,7 +625,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                             rows={1}
                           />
                           <p className="text-sm text-slate-300">{variable.description}</p>
-
                         </>
                       )}
 
@@ -867,16 +866,16 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         <div className="w-full text-center px-4">
           <button
             type="submit"
-            className="bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700
-             text-white font-bold px-10 py-4 mb-2 rounded w-full mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20"
+            className="w-full inline-flex items-center justify-center rounded-md bg-primary px-10 py-4 mt-4 mb-2 text-base font-semibold text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
           >
-            {spinLoading ? <div>Generating...</div> :
-              // <div>Generate   <Zap className="fill-yellow-400" /></div>
-              <div className="flex items-center justify-center text-center space-x-2">
+            {spinLoading ? (
+              <div>Generating...</div>
+            ) : (
+              <div className="flex items-center justify-center space-x-2">
                 <span>Generate</span>
-                <Zap className="fill-yellow-500 stroke-2 w-6 h-6" />
+                <Zap className="w-5 h-5" />
               </div>
-            }
+            )}
           </button>
         </div>
 

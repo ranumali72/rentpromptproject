@@ -123,8 +123,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
   return (
     <Container>
       <Loader />
-      <div className="flex flex-col md:flex-row justify-around md:gap-5 lg:gap-10 text-white py-6 px-4  md:mx-8 md:mt-16">
-        <div className="w-full md:w-1/2 bg-indigo-800 h-fit md:border-2 border-indigo-600 text-white md:px-6 md:py-4 pt-4 md:mx-0 rounded-lg shadow-lg">
+      <div className="flex flex-col md:flex-row justify-around md:gap-5 lg:gap-10 text-card-foreground py-6 px-4 md:mx-8 md:mt-16">
+        <div className="w-full md:w-1/2 bg-card h-fit card-border-enhanced text-card-foreground md:px-6 md:py-4 pt-4 md:mx-0 rounded-lg shadow-lg">
           <div className="flex flex-col mb-4 w-full">
             {/* <Image
               width="500"
@@ -136,8 +136,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
             <ImageGallery images={validUrls} />
             <div>
               {rapp?.status === "approved" && (
-                <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2">
-                  <h1 className="text-3xl font-bold capitalize">{rapp.name}</h1>
+                <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2 ">
+                  <h1 className="text-3xl font-bold capitalize text-card-foreground">{rapp.name}</h1>
                   <LikeButton
                     productId={rapp.id}
                     userId={user?.id ?? null}
@@ -147,7 +147,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 </div>
               )}
 
-              <div className="text-zinc-400 mb-4 flex items-start">
+              <div className="text-muted-foreground mb-4 flex items-start">
                 <DescriptionToggle description={rapp.description} />
               </div>
               {rapp?.status === "approved" && (
@@ -158,14 +158,14 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   </div>
                 </div>
               )}
-              <div className="mt-4">
+              <div className="mt-4 text-muted-foreground">
                 <div>
                   {rapp.affiliated_with && (
                     <div>
                       Affiliated With :{" "}
                       <a
                         href={rapp.affiliated_with}
-                        className="text-green-500 underline"
+                        className=" text-muted-foreground underline"
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -178,7 +178,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
             </div>
           </div>
           <div
-            className={`flex items-center mb-4 ${rapp.totalCost + rapp.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px]`}
+            className={`flex items-center mb-4 ${rapp.totalCost + rapp.price === 0 ? "bg-primary pl-[7px] tracking-wider" : "bg-secondary/50"} max-w-fit rounded-2xl pl-[10px] text-lg font-bold pr-[-3px] card-border`}
           >
             <p className="text-xl font-bold">
               {" "}
@@ -201,8 +201,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
           {rapp.getprompt && user?.id !== rapp.creatorId && (
             <div
-              className="flex items-center mb-4 bg-indigo-900 border border-violet-400
-             hover:bg-indigo-700 text-white max-w-fit rounded p-1 px-1 text-lg font-bold "
+              className="flex items-center mb-4 bg-secondary card-border
+             hover:bg-grey/30 text-card-foreground max-w-fit rounded-2xl p-1 px-1 text-lg font-bold transition-colors"
             >
               <GetPrompt user={user} rapp={rapp} id={rapp.id} />
               &nbsp;
@@ -211,14 +211,14 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
           <div className="flex justify-between">
             <div className="flex flex-row gap-2">
-              <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase ">
+              <h2 className="bg-secondary w-fit text-card-foreground px-2 py-1 rounded-2xl uppercase card-border text-xl ">
                 {rapp.modelType}
               </h2>
-              <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase">
+              <h2 className="bg-secondary w-fit text-card-foreground px-2 py-1 rounded-2xl uppercase card-border text-xl">
                 {rapp.modelName}
               </h2>
             </div>
-            <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">
+            <div className="text-sm bg-secondary/50 text-muted-foreground px-2 py-1 rounded-2xl uppercase card-border ">
               {" "}
               {getRelativeTime(rapp.createdAt)}
             </div>
@@ -236,7 +236,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
             <Link prefetch={true}
               href={`/users/${rapp.creatorName}`}
               // target="_blank"
-              className="bg-white text-indigo-600 px-2 py-1 rounded first-letter:uppercase"
+              className="bg-secondary text-card-foreground px-2 py-1 rounded first-letter:uppercase hover:bg-secondary/80 transition-colors card-border"
             >
               @{" "}
               {capitalizeFirstLetter(
@@ -251,7 +251,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
           )}
         </div>
         <div className="w-full md:w-1/2 mx-auto">
-          <div className="bg-dash-foreground border-4 border-muted-foreground text-white pt-4 rounded-lg shadow-lg w-full ">
+          <div className="bg-card card-border-enhanced text-card-foreground pt-4 rounded-lg shadow-lg w-full">
             <RentForm rapp={rapp} user={user} />
             <div className="flex justify-center items-center"></div>
           </div>
@@ -260,7 +260,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
             <Link
               href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
               target="_blank"
-              className="ml-1 underline text-green-400"
+              className="ml-1 underline text-primary"
             >
               Contact Support Team
             </Link>

@@ -19,21 +19,21 @@ const StepNavigation: React.FC<StepNavigationProps> = ({ step, totalSteps }) => 
               key={stepNumber}
               className={`relative flex-1 ${
                 stepNumber < totalSteps
-                  ? "after:content-[''] after:w-full after:h-0.5 after:bg-gray-200 after:inline-block after:absolute after:left-8 md:after:left-10 after:right-0 after:top-1/2 after:-translate-y-1/2"
+                  ? "after:content-[''] after:w-full after:h-0.5 after:bg-border after:inline-block after:absolute after:left-8 md:after:left-10 after:right-0 after:top-1/2 after:-translate-y-1/2"
                   : ""
               }`}
             >
               <div className="flex items-center">
                 <span
                   className={`w-8 md:w-10 h-8 md:h-10 ${
-                    isActive ? "bg-indigo-600" : "bg-gray-50"
-                  } border-2 border-white rounded-full flex justify-center items-center text-sm ${
-                    isActive ? "text-white" : "text-indigo-600"
+                    isActive ? "bg-primary" : "bg-accent/50"
+                  } border-2 border-border rounded-full flex justify-center items-center text-sm ${
+                    isActive ? "text-primary-foreground" : "text-primary"
                   }`}
                 >
                   {isCompleted ? (
                     <svg
-                      className="w-5 h-5 stroke-white"
+                      className="w-5 h-5 stroke-primary-foreground"
                       viewBox="0 0 24 24"
                       fill="none"
                       xmlns="http://www.w3.org/2000/svg"

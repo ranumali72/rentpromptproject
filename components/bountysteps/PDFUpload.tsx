@@ -59,7 +59,7 @@ const PdfUpload: React.FC<PdfUploadProps> = ({
   return (
     <div>
       <div
-        className={`cursor-pointer p-6 flex justify-center bg-dash border border-dashed border-gray-300 rounded-xl dark:bg-neutral-800 dark:border-neutral-600 ${className} ${
+        className={`cursor-pointer p-6 flex justify-center bg-dash border border-dashed border-border rounded-xl ${className} ${
           disabled ? "opacity-50 cursor-not-allowed" : ""
         }`}
         onClick={() => {
@@ -67,7 +67,7 @@ const PdfUpload: React.FC<PdfUploadProps> = ({
         }}
       >
         <div className="text-center">
-          <span className="inline-flex justify-center items-center size-12 bg-gray-100 text-gray-800 rounded-full dark:bg-neutral-700 dark:text-neutral-200">
+          <span className="inline-flex justify-center items-center size-12 text-muted-foreground rounded-full">
             <svg
               className="shrink-0 size-6"
               xmlns="http://www.w3.org/2000/svg"
@@ -85,11 +85,15 @@ const PdfUpload: React.FC<PdfUploadProps> = ({
               <line x1="12" x2="12" y1="3" y2="15"></line>
             </svg>
           </span>
-          <div className="mt-4 flex flex-wrap justify-center text-sm leading-6 text-gray-600">
-            <span className="pe-1 font-medium text-white dark:text-neutral-200">
+          <div className="mt-4 flex flex-wrap justify-center text-sm leading-6">
+            <span className="pe-1 font-medium text-muted-foreground">
               Upload PDF file or
             </span>
+<<<<<<< HEAD
             <span className="bg-white px-1 font-semibold text-card-foreground rounded-lg decoration-2 hover:underline dark:bg-neutral-800 dark:text-blue-500 dark:hover:text-blue-600">
+=======
+            <span className="font-semibold text-secondary-foreground rounded-lg decoration-2 hover:underline dark:bg-neutral-800 dark:text-blue-500 dark:hover:text-blue-600">
+>>>>>>> 77617632ac889ed50b92419a16b3863f62cd8e69
               browse
             </span>
           </div>
