@@ -25,9 +25,9 @@ const TopHeader: React.FC<TopHeaderProps> = ({
   const pathSegments = pathname.split("/").filter((segment) => segment !== "");
 
   return (
-    <nav className="sticky top-4 z-40 m-4 flex flex-row flex-wrap items-center justify-between rounded-xl bg-white/10 p-2 backdrop-blur-xl dark:bg-[#0b14374d] px-4">
+    <nav className="sticky top-4 z-40 m-4 flex flex-row flex-wrap items-center justify-between rounded-xl p-2 backdrop-blur-xl bg-muted-foreground/20 px-4">
       <div>
-        <div className="h-6 w-[224px] pt-1">
+        <div className="h-6 w-[224px] pt-1 ">
           {pathSegments.length > 0 ? (
             pathSegments.map((segment, index) => {
               const isLastSegment = index === pathSegments.length - 1;
@@ -40,17 +40,17 @@ const TopHeader: React.FC<TopHeaderProps> = ({
                   {!isLastSegment && !isExcludedSegment ? (
                     <Link prefetch={true}
                       href={pathToSegment}
-                      className="text-sm font-normal text-navy-700 hover:underline dark:text-white dark:hover:text-white"
+                      className="text-sm font-normal text-navy-700 hover:underline text-muted-foreground hover:text-secondary-foreground"
                     >
                       {segment.replace(/-/g, " ").toLowerCase()}
                     </Link>
                   ) : (
-                    <span className="text-sm cursor-default font-normal text-navy-700 dark:text-white">
+                    <span className="text-sm cursor-default font-normal text-navy-700 text-muted-foreground">
                       {segment.replace(/-/g, " ").toLowerCase()}
                     </span>
                   )}
                   {!isLastSegment && (
-                    <span className="mx-1 cursor-default text-sm text-navy-700 hover:text-navy-700 dark:text-white">
+                    <span className="mx-1 cursor-default text-sm text-navy-700 hover:text-navy-700 text-muted-foreground">
                       /
                     </span>
                   )}
@@ -60,21 +60,21 @@ const TopHeader: React.FC<TopHeaderProps> = ({
           ) : (
             <Link prefetch={true}
               href="/"
-              className="text-sm font-normal text-navy-700 hover:underline dark:text-white dark:hover:text-white"
+              className="text-sm font-normal text-navy-700 hover:underline text-muted-foreground"
             >
               Home
             </Link>
           )}
         </div>
         <div className="flex gap-2 items-center">
-          <p className="shrink text-[33px] capitalize text-navy-700 dark:text-white">
+          <p className="shrink text-[33px] capitalize text-navy-700 text-secondary-foreground">
             <span className="font-bold capitalize">
               {pathSegments.at(-1)?.replace(/-/g, " ") || "Home"}
             </span>
           </p>
           {buttonLink && (
             <Link prefetch={true} href={buttonLink}>
-              <Plus className="bg-gradient-to-r mt-1 from-amber-500 to-pink-500 h-8 w-8 p-2 rounded-full  text-2xl text-white group-hover:text-dash transition-colors relative z-10 duration-300" />
+              <Plus className="bg-gradient-to-r mt-1 from-amber-500 to-pink-500 h-8 w-8 p-2 rounded-full  text-2xl text-muted-foreground group-hover:text-dash transition-colors relative z-10 duration-300" />
             </Link>
           )}
         </div>

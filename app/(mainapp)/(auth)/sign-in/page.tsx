@@ -185,14 +185,16 @@ const Page = () => {
             >
               <Icons.logo className="fill-muted-foreground" />
             </motion.div>
-            <motion.h1 className="text-2xl md:text-5xl font-semibold tracking-tight pt-8 pb-5" variants={itemVariants}>
+            <motion.h1 className="text-2xl md:text-5xl font-semibold tracking-tight pt-8 pb-5 text-secondary-foreground" variants={itemVariants}>
               Sign in to your {isSeller ? "seller" : ""} account
             </motion.h1>
-            <motion.div variants={itemVariants}>
+            <motion.div variants={itemVariants} className="text-muted-foreground">
             Don&apos;t have an account?
             <ArrowRight className="h-4 w-4 inline" />
-              <Link prefetch={true} href="/sign-up" className="border border-gray-300 px-2 md:px-3 py-[6px] md:py-2 rounded-lg ml-2 hover:bg-indigo-700 transition-all duration-200">
+              <Link prefetch={true} href="/sign-up" >
+              <Button variant="default" className="ml-2">
                 Sign Up
+              </Button>
               </Link>
             </motion.div>
           </motion.div>
@@ -207,7 +209,8 @@ const Page = () => {
                 e.preventDefault();
                 signIn("google");
               }}
-              className=" text-indigo-700 border border-indigo-700 w-full rounded-md font-semibold flex items-center justify-center space-x-2"
+              variant="secondary"
+              className=" w-full font-semibold flex items-center justify-center space-x-2"
               
             >
               <FcGoogle className="w-6 h-6 " />
@@ -222,11 +225,12 @@ const Page = () => {
                 e.preventDefault();
                 signIn("github");
               }}
-              className="  border border-indigo-700 w-full rounded-md font-semibold flex items-center justify-center space-x-2"
+              variant="secondary"
+              className=" w-full  font-semibold flex items-center justify-center space-x-2"
               
             >
               <FaGithub className="w-6 h-6 text-black" />
-              <span className="text-indigo-700">Continue with Github</span>
+              <span className="">Continue with Github</span>
             </Button>
           </motion.div>
   
@@ -243,22 +247,27 @@ const Page = () => {
               >
               <motion.div className="grid gap-2" variants={itemVariants}>
                 <motion.div className="grid gap-1 pb-2" variants={itemVariants}>
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email" className="text-secondary-foreground">Email</Label>
                   <Input
                     {...register("email")}
-                    className={cn({ "focus-visible:ring-red-500": errors?.email })}
+                   className={cn(
+  "placeholder:text-muted-foreground text-foreground", // default
+  { "focus-visible:ring-destructive ": errors?.email }
+)}
                     placeholder="you@example.com"
                   />
-                  {errors?.email && <p className="text-sm text-red-500">{errors.email.message}</p>}
+                  {errors?.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
                 </motion.div>
   
                 <motion.div className="grid gap-1 py-2 relative" variants={itemVariants}>
-                  <Label htmlFor="password">Password</Label>
+                  <Label htmlFor="password" className="text-secondary-foreground">Password</Label>
                   <div className="relative">
                     <Input
                       {...register("password")}
                       type={showPassword ? "text" : "password"}
-                      className={cn({ "focus-visible:ring-red-500": errors?.password })}
+                      className={cn(
+                        "placeholder:text-muted-foreground text-foreground", // default
+                        { "focus-visible:ring-destructive": errors?.password })}
                       placeholder="Password"
                     />
                     <button
@@ -266,21 +275,22 @@ const Page = () => {
                       className="absolute inset-y-0 top-1 right-0 pr-3 flex items-center text-sm leading-5"
                       onClick={() => setShowPassword(!showPassword)}
                     >
-                      {showPassword ? <EyeOff className="h-5 w-5 text-indigo-400" /> : <Eye className="h-5 w-5 text-indigo-400" />}
+                      {showPassword ? <EyeOff className="h-5 w-5 text-secondary-foreground" /> : <Eye className="h-5 w-5 text-secondary-foreground" />}
                     </button>
                   </div>
                   {touchedFields.password && errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>}  
                 </motion.div>
                 <div className="text-right">
-                  <Link prefetch={true} href="/forgot-password" className="text-sm text-indigo-400 hover:underline">
+                  <Link prefetch={true} href="/forgot-password" className="text-sm text-muted-foreground hover:underline">
                     Forgot Password?
                   </Link>
                 </div>
               </motion.div>
   
               <Button
-                className={cn("flex bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium")}
+                className={cn("flex bg-gradient-to-br relative group/btn w-full  h-10 font-medium")}
                 disabled={isLoading}
+                variant="default"
                 
               >
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}

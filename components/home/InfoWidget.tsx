@@ -8,7 +8,7 @@ const info = [
   { name: "OpenAI", logo: "" },
   { name: "Replicate", logo: "" },
   { name: "FalAI", logo: "" },
-  { name: "Grow", logo: "" },
+  { name: "Groq", logo: "" },
   { name: "OpenRouter", logo: "" },
   { name: "AWS", logo: "" },
 ]
