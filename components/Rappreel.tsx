@@ -81,6 +81,9 @@ const RappReel = (props: RappReelProps) => {
             cardWidth={300}
             gap={16}
             showGradients={true}
+            autoScroll={true}
+            autoScrollSpeed={0.8}
+            pauseOnHover={true}
             className="relative"
           >
           {map.map((rapp, i) => {

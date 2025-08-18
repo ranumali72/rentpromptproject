@@ -200,12 +200,12 @@
     line-height: 1;
   }
 }
- 
+
 
 @layer base {
   :root {
     /* Light Mode - Commented Out */
-    
+
     /* --background: 0 0% 100%;
     --foreground: 284 47% 20%;
     --card: 0 0% 100%;
@@ -548,7 +548,7 @@ html, body, #__next, [data-nextjs-scroll-focus-boundary] {
 
 /* width */
 ::-webkit-scrollbar {
-    width: 6px; 
+    width: 6px;
 }
 
 /* Track */
@@ -565,6 +565,24 @@ html, body, #__next, [data-nextjs-scroll-focus-boundary] {
 /* To handle height for vertical scrollbar, you can control the thumb height */
 ::-webkit-scrollbar-thumb {
     max-height: 200px; /* Minimum height of the thumb handle */
+}
+
+
+/* Sidebar-specific scrollbar colors (restore old white look) */
+.sidebar-scroll-container, .sidebar-content-scroll {
+  /* Firefox */
+  scrollbar-color: rgba(255,255,255,0.85) rgba(255,255,255,0.18);
+}
+.sidebar-scroll-container::-webkit-scrollbar, .sidebar-content-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar-scroll-container::-webkit-scrollbar-track, .sidebar-content-scroll::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.18);
+  border-radius: 5px;
+}
+.sidebar-scroll-container::-webkit-scrollbar-thumb, .sidebar-content-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.95);
+  border-radius: 24px;
 }
 
 /* Webkit Browsers (Chrome, Edge, Safari) */
@@ -746,7 +764,7 @@ input[type='range']:hover::-moz-range-thumb {
       scale calc(var(--speed) * 0.5) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite alternate; */
       animation:
       hue var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite ease-in-out reverse,
-      transform-travel-scale var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite linear; 
+      transform-travel-scale var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite linear;
   }
 
   /* Define Animatable Property */
@@ -794,7 +812,7 @@ input[type='range']:hover::-moz-range-thumb {
       opacity: 0.2;
       transform: translate3d(-50%, calc(320%), 5px) scale(0.25); /* Full size and bottom */
     }
-  } 
+  }
 }
 
 

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import axios from "axios";
 import Container from "@/components/ui/container";
 import { BackgroundBeams } from "@/components/ui/background-beams";
@@ -21,8 +21,10 @@ import DynamicSquareBackground from "../landingWiget";
 import ProductReelExplore from "../ProductReelExplore";
 import { usePathname } from "next/navigation";
 import BackgroundGradient from "./BackgroundGradient";
-import { ArrowRight, Badge, Star, TrendingUp, User, Zap } from "lucide-react";
+import { ArrowRight, Badge, Star, TrendingUp, User, Zap, SlidersHorizontal, Filter, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./dropdown-menu";
+
 
 interface FilterOption {
   label: string;
@@ -148,6 +150,59 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const [productReelFilterCriteria, setProductReelFilterCriteria] = useState<{
     [key: string]: string[];
   }>({});
+
+  // Toggleable filters sidebar (PromptBase-like)
+  const [showFilters, setShowFilters] = useState(false);
+  const overlayWrapperRef = useRef<HTMLDivElement | null>(null);
+  const overlayInnerRef = useRef<HTMLDivElement | null>(null);
+  const [overlayTop, setOverlayTop] = useState<number>(64);
+
+  const measureLayout = useCallback(() => {
+    if (typeof window === "undefined") return;
+    // Measure header height
+    const header = document.querySelector("header") as HTMLElement | null;
+    const headerH = header ? Math.round(header.getBoundingClientRect().height) : 64;
+    setOverlayTop(headerH);
+
+    // Match width with desktop sidebar container
+    const sidebar = document.querySelector(
+      ".sidebar-scroll-container"
+    ) as HTMLElement | null;
+    if (sidebar && overlayInnerRef.current) {
+      const sidebarWidth = Math.round(sidebar.getBoundingClientRect().width);
+      overlayInnerRef.current.style.width = `${sidebarWidth}px`;
+      overlayInnerRef.current.style.minWidth = `${sidebarWidth}px`;
+      overlayInnerRef.current.style.maxWidth = `${sidebarWidth}px`;
+    }
+  }, []);
+
+  useEffect(() => {
+    measureLayout();
+    const onResize = () => measureLayout();
+    window.addEventListener("resize", onResize);
+    // Account for sidebar animation timing
+    const t = setTimeout(measureLayout, 350);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      clearTimeout(t);
+    };
+  }, [showFilters, measureLayout]);
+
+
+  // Sort dropdown label (PromptBase-like)
+  const sortLabel = useMemo(() => {
+    switch (sortingString) {
+      case "likes":
+        return "Most liked";
+      case "purchases":
+        return "Most popular";
+      case "isFeatured":
+        return "Featured";
+      case "":
+      default:
+        return "Most relevant";
+    }
+  }, [sortingString]);
   const [selectedView, setSelectedView] = useState("rapps");
   const [modelOptions, setModelOptions] = useState([]);
   const [categoryOptions, setCategoryOptions] = useState([]);
@@ -398,8 +453,8 @@ const handleViewChange = async (view: "products" | "rapps") => {
   setRentReelFilterCriteria({});
 
   // Merge category options when switching views
-  const targetFilters = view === "products" 
-    ? initialFilters.productsOnly 
+  const targetFilters = view === "products"
+    ? initialFilters.productsOnly
     : initialFilters.all;
 
   const mergedFilters = targetFilters.map(section => {
@@ -822,7 +877,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
           {/* Background Gradient */}
           <BackgroundGradient>
         <div className="max-w-4xl space-y-6">
-    
+
 
           {/* Main Heading */}
           <div className="space-y-4">
@@ -854,7 +909,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
                   </Link>
-            
+
           </div>
         </div>
       </BackgroundGradient>
@@ -884,7 +939,99 @@ const handleViewChange = async (view: "products" | "rapps") => {
           </div>
         </aside> */}
 
+
+        {/* Filters Overlay above main sidebar (PromptBase-like) */}
+        {showFilters && (
+          <div ref={overlayWrapperRef} className="fixed left-0 z-[60] hidden lg:block" style={{ top: overlayTop }}>
+            <div ref={overlayInnerRef} className="bg-sidebar shadow-xl rounded-md h-[calc(100vh-4rem)] overflow-y-auto p-3 no-scrollbar" style={{ scrollbarWidth: "none", msOverflowStyle: "none", WebkitOverflowScrolling: "touch" }}>
+              <FilterComponent
+                sections={filters}
+                onClearFilters={handleClearFilters}
+                onOptionChange={handleOptionChange}
+                displayProducts={displayProducts}
+                onToggleDisplay={handleToggleDisplay}
+              />
+            </div>
+          </div>
+        )}
+
         <main className="flex-1">
+
+              {/* Toolbar: All Filters (toggle sidebar) and Sort dropdown */}
+              <div className="w-full flex items-center justify-between py-2">
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="secondaryContrast"
+                    className="flex items-center gap-2"
+                    onClick={() => setShowFilters((s) => !s)}
+                  >
+                    <SlidersHorizontal className="h-4 w-4" />
+                    All Filters
+                  </Button>
+                  <div className="hidden lg:flex items-center gap-2">
+                    <Button
+                      variant={`${selectedView === "rapps" ? "secondary" : "secondaryContrast"}`}
+                      className="rounded-lg py-2 px-4 text-center"
+                      onClick={() => handleViewChange("rapps")}
+                    >
+                      AI Apps
+                    </Button>
+                    <Button
+                      variant={`${selectedView === "products" ? "secondary" : "secondaryContrast"}`}
+                      className="rounded-lg py-2 px-4 text-center"
+                      onClick={() => handleViewChange("products")}
+                    >
+                      Products
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Sort dropdown (PromptBase-like) */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="secondaryContrast" className="flex items-center gap-2">
+                      <Sparkles className="h-4 w-4" /> {sortLabel}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-44">
+                    <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => {
+                      setSortingString("");
+                      setFilters(prev => prev.map(section =>
+                        section.title === "Sort By"
+                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "all" })) }
+                          : section
+                      ));
+                    }}>Most relevant</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => {
+                      setSortingString("isFeatured");
+                      setFilters(prev => prev.map(section =>
+                        section.title === "Sort By"
+                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "isFeatured" })) }
+                          : section
+                      ));
+                    }}>Featured</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => {
+                      setSortingString("likes");
+                      setFilters(prev => prev.map(section =>
+                        section.title === "Sort By"
+                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "likes" })) }
+                          : section
+                      ));
+                    }}>Most liked</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => {
+                      setSortingString("purchases");
+                      setFilters(prev => prev.map(section =>
+                        section.title === "Sort By"
+                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "purchases" })) }
+                          : section
+                      ));
+                    }}>Most popular</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+
           <div className="flex flex-row gap-2 lg:items-center">
 
             {/* Search bar */}
@@ -898,31 +1045,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
 
             <div className="hidden md:hidden lg:block">
               <div className="flex gap-2">
-                <Button
-                  variant={`${selectedView === "rapps" ? "secondary" : "secondaryContrast"}`}
-                  className="rounded-lg w-full py-2 px-4 text-center"
-                  // className={`w-full p-2 text-center rounded-lg ${
-                    // selectedView === "rapps" ? "bg-white" : "bg-gray-200"
-                  // }`}
-                  // onClick={() => setSelectedView("rapps")}
-                  onClick={() => handleViewChange("rapps")}
-                >
-                  AI Apps
-                </Button>
-                <Button
-                  variant={`${
-                    selectedView === "products" ? "secondary" : "secondaryContrast"
-                  }`}
-                  className="rounded-lg w-full py-2 px-4  text-center"
-
-                  // className={`w-full p-2 text-center rounded-lg ${
-                    // selectedView === "products" ? "bg-white " : "bg-gray-200"
-                  // }`}
-                  // onClick={() => setSelectedView("products")}
-                  onClick={() => handleViewChange("products")}
-                >
-                  Products
-                </Button>
+                {/* moved AI Apps / Products inline next to All Filters in the toolbar above for lg+; keeping this block minimal */}
               </div>
             </div>
 
@@ -952,7 +1075,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
               {/* <div className="mt-6 border-t-2 border-primary mb-5"></div> */}
 
                 {/* Responsive grid layout for RentReel */}
-               
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8 mt-6">
                   <RentReel
                     href=""

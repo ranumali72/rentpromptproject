@@ -14,9 +14,10 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import FooterItems from "@/components/ui/header/footeritems";
 import { redirect } from "next/navigation";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
-import { SidebarComponent } from "@/components/ui/sidebar";
+import ConditionalSidebar from "@/components/ConditionalSidebar";
 import HeaderItems from "@/components/ui/header/headeritems";
 import Footer from "@/components/Footer";
+import ConditionalMain from "@/components/ConditionalMain";
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -94,16 +95,15 @@ export default async function RootLayout({
 
               {/* Main Layout with Sidebar */}
               <div className="flex flex-1">
-                {/* Sidebar */}
-                <SidebarComponent />
+                {/* Sidebar (hidden on /dashboard via ConditionalSidebar) */}
+                <ConditionalSidebar />
 
                 {/* Main Content */}
                 <div className="flex-1 flex flex-col overflow-hidden w-full">
-                  <main className="flex-1 pt-12 md:pt-24 lg:pt-28 pb-16 sm:pb-20 lg:pb-4 px-0 lg:px-6 w-full mt-0">
-                    <div className="w-full max-w-full overflow-hidden">
-                      {children}
-                    </div>
-                  </main>
+                  {/* Adjust top spacing: tight on /dashboard, roomy elsewhere */}
+                  <ConditionalMain>
+                    {children}
+                  </ConditionalMain>
 
                   {/* Footer */}
                   <FooterItems />

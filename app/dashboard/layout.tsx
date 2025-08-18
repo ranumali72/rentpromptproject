@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import React from 'react'
 import '../globals.css'
 // import { Toaster } from 'sonner'
-import { SidebarComponent } from '@/components/ui/sidebar'
+import { SidebarComponent } from '@/components/ui/Dsidebar'
 import {Providers} from '@/components/Providers'
 import DashFooter from '@/components/ui/dashboard/dashFooter'
 
@@ -11,7 +11,7 @@ import DashFooter from '@/components/ui/dashboard/dashFooter'
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   return (
-      <div className='fixed h-screen w-full bg-background no-scrollbar overflow-hidden' >
+      <div className='fixed h-screen w-full bg-dash no-scrollbar overflow-hidden' >
         <div
           className=
             "flex flex-col lg:flex-row w-full overflow-hidden"
@@ -19,7 +19,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
           <SidebarComponent/>
           <Providers>
-            <div className="flex w-full h-[calc(100vh-64px)] lg:h-screen justify-between no-scrollbar flex-col overflow-y-auto whitespace-nowrap">
+            <div className="flex w-full h-[calc(100vh-64px)] lg:h-screen justify-between no-scrollbar flex-col overflow-y-auto overflow-x-hidden">
                 <div>
                 {children}
                 </div>
@@ -33,5 +33,4 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </div>
   )
 }
-
 

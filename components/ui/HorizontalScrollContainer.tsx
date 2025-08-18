@@ -9,6 +9,9 @@ interface HorizontalScrollContainerProps {
   cardWidth?: number; // Width of each card in pixels
   gap?: number; // Gap between cards in pixels
   showGradients?: boolean; // Show fade gradients on hover
+  autoScroll?: boolean; // Enable continuous marquee-style auto scroll
+  autoScrollSpeed?: number; // Pixels per frame at ~60fps
+  pauseOnHover?: boolean; // Pause auto scroll on hover
 }
 
 const HorizontalScrollContainer = ({
@@ -17,8 +20,13 @@ const HorizontalScrollContainer = ({
   cardWidth = 300,
   gap = 16,
   showGradients = true,
+  autoScroll = false,
+  autoScrollSpeed = 0.8,
+  pauseOnHover = true,
 }: HorizontalScrollContainerProps) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [isPaused, setIsPaused] = useState(false);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(false);
   const [sidePadding, setSidePadding] = useState(0);
@@ -86,6 +94,29 @@ const HorizontalScrollContainer = ({
     }
   }, [children, cardWidth, gap]);
 
+  // Continuous marquee-style auto-scroll using transform for smoothness
+  useEffect(() => {
+    if (!autoScroll) return;
+    const scroller = contentRef.current;
+    if (!scroller) return;
+
+    let raf = 0;
+    let x = 0;
+
+    const tick = () => {
+      if (!(pauseOnHover && isPaused)) {
+        const firstSetWidth = scroller.scrollWidth / 2 || 1; // recalc each frame; avoid 0
+        x -= autoScrollSpeed;
+        if (Math.abs(x) >= firstSetWidth) x = 0;
+        scroller.style.transform = `translateX(${x}px)`;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [autoScroll, autoScrollSpeed, pauseOnHover, isPaused, children]);
+
   return (
     <div className={`relative ${className}`}>
       {/* Navigation Header */}
@@ -139,16 +170,24 @@ const HorizontalScrollContainer = ({
         {/* Scrollable Container */}
         <div
           ref={scrollContainerRef}
-          className="flex overflow-x-auto scrollbar-hide py-2 scroll-smooth horizontal-scroll-container"
+          className="overflow-x-auto scrollbar-hide py-2 scroll-smooth horizontal-scroll-container"
+          onMouseEnter={() => pauseOnHover && setIsPaused(true)}
+          onMouseLeave={() => pauseOnHover && setIsPaused(false)}
           style={{
-            gap: `${gap}px`,
             paddingLeft: sidePadding,
             paddingRight: sidePadding,
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
           }}
         >
-          {children}
+          <div
+            ref={contentRef}
+            className="flex will-change-transform"
+            style={{ gap: `${gap}px` }}
+          >
+            {children}
+            {autoScroll ? children : null}
+          </div>
         </div>
       </div>
 

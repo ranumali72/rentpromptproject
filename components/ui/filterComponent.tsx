@@ -67,7 +67,8 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
       >
         <Button
           variant="default"
-          className="py-2 px-2 rounded mb-4 w-full"
+          size="sm"
+          className="py-1.5 px-2 rounded mb-3 w-full text-xs"
           onClick={onClearFilters}
         >
           Reset Filters
@@ -75,17 +76,13 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
         {sections.map((section) => (
           <div className="mb-4" key={section.title}>
             <Subheading className="font-bold mb-2">{section.title}</Subheading>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {section.options.map((option) => (
                 <Button
                   key={option.value}
                   variant={`${option.checked ? "default" : "secondary"}`}
-                  className="py-1"
-                  // className={`cursor-pointer flex items-center justify-center px-3 py-1 border rounded-lg text-xs font-semibold ${
-                  //   option.checked
-                  //     ? "bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 text-white border-indigo-600"
-                  //     : "bg-white text-dash border-indigo-400"
-                  // }`}
+                  size="sm"
+                  className="h-7 px-2 text-[11px] leading-tight rounded-md"
                   onClick={() =>
                     handleCheckboxChange(
                       section.title,
@@ -232,7 +229,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
       </Heading>
       <div
         id="filterScroll"
-        className="h-36 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300"
+        className="h-36 overflow-y-auto no-scrollbar hide-scrollbar"
       >
         {section.options.map((option) => (
           <label className="flex items-center gap-2 mb-2" key={option.value}>
@@ -270,14 +267,16 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
               <div className="flex items-center gap-3 mb-2">
                 <Button
                   variant={`${displayProducts ? "gradient" : "white"}`}
-                  className="w-full p-2 text-center rounded-lg"
+                  size="sm"
+                  className="w-full py-1.5 px-2 text-center rounded-lg text-xs"
                   onClick={onToggleDisplay}
                 >
                   AI Apps
                 </Button>
                 <Button
                   variant={`${displayProducts ? "white" : "gradient"}`}
-                  className="w-full p-2 text-center rounded-lg"
+                  size="sm"
+                  className="w-full py-1.5 px-2 text-center rounded-lg text-xs"
                   onClick={onToggleDisplay}
                 >
                   Products

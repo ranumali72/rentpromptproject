@@ -7,6 +7,7 @@ import { IconMenu2, IconX } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { Icons } from "../Icons";
 import { Home, BarChart3, FolderOpen, Sparkles, ShoppingCart, LogOut } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 
 
@@ -95,6 +96,11 @@ export const DesktopSidebar = ({
   ...props
 }: MotionDivProps) => {
   const { open, setOpen, animate } = useSidebar();
+  const pathname = usePathname?.() as string | undefined;
+  const isDashboard = pathname ? pathname.startsWith("/dashboard") : false;
+  const expandedMax = isDashboard ? "380px" : "220px";
+  const openRightPad = isDashboard ? "28px" : "12px";
+  const enableAnimate = isDashboard ? animate : false;
   return (
     <MotionDiv
       className={cn(
@@ -102,17 +108,19 @@ export const DesktopSidebar = ({
         className
       )}
       animate={{
-        width: animate ? (open ? "fit-content" : "60px") : "fit-content",
-        minWidth: animate ? (open ? "180px" : "60px") : "180px",
-        maxWidth: animate ? (open ? "220px" : "60px") : "220px",
-        paddingLeft: animate ? (open ? "12px" : "8px") : "12px",
-        paddingRight: animate ? (open ? "12px" : "8px") : "12px",
+        width: (isDashboard && animate) ? (open ? "fit-content" : "60px") : "fit-content",
+        minWidth: (isDashboard && animate) ? (open ? "180px" : "60px") : "180px",
+        maxWidth: (isDashboard && animate) ? (open ? expandedMax : "60px") : expandedMax,
+        paddingLeft: (isDashboard && animate) ? (open ? "12px" : "8px") : "12px",
+        paddingRight: (isDashboard && animate) ? (open ? openRightPad : "8px") : openRightPad,
       }}
       transition={{
         duration: 0.3,
         ease: "easeInOut",
       }}
       {...props}
+      onMouseEnter={isDashboard ? () => setOpen(true) : undefined}
+      onMouseLeave={isDashboard ? () => setOpen(false) : undefined}
     >
       {children}
     </MotionDiv>
@@ -166,6 +174,8 @@ export const SidebarLink = ({
       setOpen(false);
     }
   };
+  const pathname = usePathname?.() as string | undefined;
+  const isDashboard = pathname ? pathname.startsWith("/dashboard") : false;
 
   return (
     <motion.div

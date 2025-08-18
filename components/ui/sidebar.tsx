@@ -75,7 +75,11 @@ export function SidebarComponent() {
 
   // About Us - Single link (separate section)
   const aboutUsLink = {
-    label: "About Us",
+    label: (
+      <span className="text-sm font-semibold whitespace-nowrap overflow-hidden">
+        About Us
+      </span>
+    ),
     href: "/aboutus",
     icon: <Info className="h-4 w-4" />,
   };
@@ -257,7 +261,8 @@ export function SidebarComponent() {
               )}
             </div>
 
-            {/* Dashboard Links (hidden on mobile) */}
+            {/* Dashboard Links (hidden on mobile) - temporarily disabled */}
+            {/*
             <div className="pt-4 mb-6 hidden lg:block">
               {open && (
                 <div className="text-xs font-semibold text-sidebar-accent-foreground mb-3 px-3 uppercase tracking-wider">
@@ -270,12 +275,13 @@ export function SidebarComponent() {
                 ))}
               </div>
             </div>
+            */}
 
             {/* About Us Section - Single Link (hidden on mobile) */}
             <div className="mb-6 hidden lg:block">
               <SidebarLink
                 link={aboutUsLink}
-                className={`py-2.5 text-sm transition-all duration-200 ${
+                className={`py-2.5 text-sm relative z-10 transition-all duration-200 ${
                   pathname === aboutUsLink.href
                     ? 'text-sidebar-primary font-medium bg-sidebar-primary/10 rounded-md'
                     : 'text-sidebar-foreground hover:text-sidebar-primary'

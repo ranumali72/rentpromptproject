@@ -4,8 +4,7 @@
 import Image from "next/image";
 import { PageHeader, SectionDivider } from "../ui/typography";
 import { ArrowUpRight, SquareArrowOutUpRight } from "lucide-react";
-import { useState } from "react";
-import { Carousel, CarouselContent, CarouselItem } from "../ui/carousel";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 const features = [
@@ -35,8 +34,40 @@ const features = [
   },
 ]
 
+
 export const FeaturesSection = () => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+
+  // Marquee-style continuous scroll using transform
+  useEffect(() => {
+    const container = containerRef.current;
+    const scroller = scrollerRef.current;
+    if (!container || !scroller) return;
+
+    let animationFrameId = 0;
+    let currentTranslateX = 0;
+    const speed = 0.8; // pixels per frame @ ~60fps; tune for taste
+
+    // Duplicate children if only one set was rendered (we already render 2x in JSX, this is safety)
+    const firstSetWidth = scroller.scrollWidth / 2;
+
+    const animate = () => {
+      if (!isPaused) {
+        currentTranslateX -= speed;
+        if (Math.abs(currentTranslateX) >= firstSetWidth) {
+          currentTranslateX = 0; // seamless reset
+        }
+        scroller.style.transform = `translateX(${currentTranslateX}px)`;
+      }
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
+    animationFrameId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(animationFrameId);
+  }, [isPaused]);
 
   return (
     <div className="mx-4 md:mx-12 my-16 md:my-24">
@@ -55,39 +86,25 @@ export const FeaturesSection = () => {
       {/* <SectionDivider variant="default" spacing="compact" /> */}
 
       {/* Cards */}
-      <div className="overflow-x-auto">
-        <Carousel
-          opts={{
-            duration: 5,
-            align: "start",
-            dragFree: true,
-            skipSnaps: false,
-            // wheelGestures: true,
-          }}
-        >
-          <CarouselContent className="gap-8 mt-16 cursor-grab select-none touch-auto">
-            {features.map((feature, idx) => (
-              <CarouselItem
-                key={idx}
-                className="relative  max-w-[500px] rounded-sm bg-card px-2 py-10 border border-border/50 hover:border-border transition-all duration-200 cursor-pointer "
-                onMouseEnter={() => setHoveredIndex(idx)}
-                onMouseLeave={() => setHoveredIndex(null)}
-              >
-                <Link
-                prefetch={true}
-                href={feature.href}
-                className="flex gap-2 items-center justify-center flex-shrink-0 h-full">
-               
+      <div
+        className="overflow-hidden"
+        ref={containerRef}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+      >
+        <div ref={scrollerRef} className="flex gap-8 mt-16 will-change-transform">
+          {features.concat(features).map((feature, idx) => (
+            <div
+              key={idx}
+              className="relative max-w-[500px] rounded-sm bg-card px-2 py-10 border border-border/50 hover:border-border transition-all duration-200 cursor-pointer flex-shrink-0"
+              onMouseEnter={() => { setHoveredIndex(idx % features.length); setIsPaused(true); }}
+              onMouseLeave={() => { setHoveredIndex(null); setIsPaused(false); }}
+            >
+              <Link prefetch={true} href={feature.href} className="flex gap-2 items-center justify-center flex-shrink-0 h-full">
                 {/* Image */}
                 <div className="relative w-full max-w-[80px] aspect-square sm:max-w-[100px] md:max-w-[120px]">
-                  <Image
-                    src={feature.image}
-                    alt={feature.label}
-                    fill
-                    className="object-cover"
-                  />
+                  <Image src={feature.image} alt={feature.label} fill className="object-cover" />
                 </div>
-
                 {/* Text */}
                 <div className="h-full">
                   <div>
@@ -101,20 +118,14 @@ export const FeaturesSection = () => {
                     </p>
                   </div>
                 </div>
-
                 {/* Hover Icon */}
-                <div
-                  className={`absolute ${
-                    hoveredIndex === idx ? "bg-primary" : "bg-accent"
-                  } p-3 bottom-3 right-3 border-[1px] border-border rounded-full transition-all ease-linear duration-150`}
-                >
+                <div className={`absolute ${hoveredIndex === (idx % features.length) ? "bg-primary" : "bg-accent"} p-3 bottom-3 right-3 border-[1px] border-border rounded-full transition-all ease-linear duration-150`}>
                   <ArrowUpRight size={20} className="text-primary-foreground" />
                 </div>
-                 </Link>
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-        </Carousel>
+              </Link>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
