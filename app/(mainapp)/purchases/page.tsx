@@ -21,7 +21,7 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
 
   // Fetch product purchases
   const productResponse = await fetch(
-    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases?where[user][equals]=${user.id}&where[purchaseType][equals]=assets&depth=4`,
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases?where[user][equals]=${user.id}&where[purchaseType][equals]=assets&depth=1`,
     {
       method: "GET",
       headers: {
@@ -29,15 +29,14 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
       },
     }
   );
-  
 
   const purchasesProduct = productResponse.ok
-    ? (await productResponse.json()).docs
-    : [];
+  ? (await productResponse.json()).docs
+  : [];
 
   // Fetch course purchases
   const courseResponse = await fetch(
-    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases?where[user][equals]=${user.id}&where[purchaseType][equals]=course`,
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases?where[user][equals]=${user.id}&where[purchaseType][equals]=course&depth=1`,
     {
       method: "GET",
       headers: {

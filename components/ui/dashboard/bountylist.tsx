@@ -196,11 +196,12 @@ const BountyList: React.FC<BountyListProps> = ({
   limit,
 }) => {
   const [bountyData, setBountyData] = useState(initialBounty);
+  const [totalItems, setTotalItems] = useState(totalDocs);
   const [adminReview, setAdminReview] = useState(null);
   const [readMap, setReadMap] = useState<Record<string, boolean>>({});
   const router = useRouter();
   const searchParams = useSearchParams();
-const isUpdated = searchParams?.get("updated") === "true";
+  const isUpdated = searchParams?.get("updated") === "true";
 
   const handleBellClick = useCallback((e: React.MouseEvent, review: any, id: string) => {
     e.stopPropagation();
@@ -224,7 +225,7 @@ const isUpdated = searchParams?.get("updated") === "true";
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 10000);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?userId=${userId}&page=${page}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=0`, {
         signal: controller.signal,
         headers: {
           "Content-Type": "application/json",
@@ -241,7 +242,7 @@ const isUpdated = searchParams?.get("updated") === "true";
       console.error("Error fetching bounties:", error);
       return { items: [], total: 0 };
     }
-  }, [userId]);
+  }, [userId, limit]);
 
   const renderBounties = useCallback((data: any) => (
     <BountyItem
@@ -255,16 +256,17 @@ const isUpdated = searchParams?.get("updated") === "true";
 
   const shouldShowEmpty = useMemo(() => bountyData.length === 0, [bountyData.length]);
 
-
   useEffect(() => {
-  const loadInitial = async () => {
-    const result = await fetchBounties(1);
-    setBountyData(result.items || []);
-    setBountyData(result.total || 0);
-  };
+    if (isUpdated) {
+      const loadInitial = async () => {
+        const result = await fetchBounties(1);
+        setBountyData(result.items || []);
+        setTotalItems(result.total || 0);
+      };
 
-  loadInitial();
-}, [isUpdated]);
+      loadInitial();
+    }
+  }, [isUpdated, fetchBounties]);
 
   return (
     <div className="relative overflow-x-hidden">
@@ -279,7 +281,7 @@ const isUpdated = searchParams?.get("updated") === "true";
           fetchData={fetchBounties}
           renderItem={renderBounties}
           initialItems={bountyData}
-          totalItems={totalDocs}
+          totalItems={totalItems}
         />
       )}
 

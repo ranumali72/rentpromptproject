@@ -36,7 +36,6 @@ const CheckoutButtons = () => {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
           },
           credentials: "include",
           body: JSON.stringify({
@@ -180,7 +179,6 @@ const CheckoutButtons = () => {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": "*",
             },
             credentials: "include",
             body: JSON.stringify({

@@ -10,6 +10,7 @@ async function handleDelete(Id: string, collectionName: string) {
   try {
     const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${collectionName}/${Id}`, {
       method: "DELETE",
+      credentials: 'include'
     });
 
     if (response.ok) {

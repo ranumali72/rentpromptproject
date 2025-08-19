@@ -11,7 +11,7 @@ import React from "react";
 
 async function fetchBountyData(userId: string, limit: number, page: number) {
   const response = await fetch(
-    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?where[user][equals]=${userId}&limit=${limit}&page=${page}`,
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=0`,
     {
       method: "GET",
       credentials: 'include',
@@ -46,7 +46,6 @@ async function AllBounty() {
     redirect("/sign-in");
     return null;
   }
-  console.log("user:", user)
 
   const userId = user.id;
   const limit = 10; // Items per page

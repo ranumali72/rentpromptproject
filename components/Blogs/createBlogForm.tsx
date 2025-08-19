@@ -373,75 +373,145 @@ const BlogMultiStepForm = ({ user }) => {
     ],
   };
 
-  const htmlToPayloadRichText = (htmlString) => {
-    try {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(htmlString, "text/html");
+  const htmlToPayloadRichText = (htmlString: string): any => {
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlString, "text/html");
 
-      const parseNode = (node: Node): any => {
-        if (node.nodeType === Node.TEXT_NODE) {
-          return { text: node.textContent || "" };
-        } else if (node.nodeName === "B" || node.nodeName === "STRONG") {
-          return {
-            text: node.textContent || "",
-            bold: true,
-          };
-        } else if (node.nodeName === "I" || node.nodeName === "EM") {
-          return {
-            text: node.textContent || "",
-            italic: true,
-          };
-        } else if (node.nodeName === "U") {
-          return {
-            text: node.textContent || "",
-            underline: true,
-          };
-        } else if (node.nodeName === "A") {
-          return {
-            type: "link",
-            url: (node as HTMLAnchorElement).getAttribute("href") || "",
-            children: Array.from(node.childNodes).map(parseNode),
-          };
-        } else if (node.nodeName === "P") {
-          return {
-            type: "paragraph",
-            children: Array.from(node.childNodes).map(parseNode),
-          };
-        } else if (/^H[1-6]$/.test(node.nodeName)) {
-          return {
-            type: `heading-${node.nodeName.slice(1)}`,
-            children: Array.from(node.childNodes).map(parseNode),
-          };
-        } else if (node.nodeName === "OL") {
-          return {
-            type: "ordered-list",
-            children: Array.from(node.childNodes).map((child) => ({
-              type: "list-item",
-              children: Array.from(child.childNodes).map(parseNode),
-            })),
-          };
-        } else if (node.nodeName === "UL") {
-          return {
-            type: "unordered-list",
-            children: Array.from(node.childNodes).map((child) => ({
-              type: "list-item",
-              children: Array.from(child.childNodes).map(parseNode),
-            })),
-          };
-        }
-
+    const parseNode = (node: Node): any => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent?.trim() || "";
+        if (!text) return null;
         return {
-          text: node.textContent || "",
+          detail: 0,
+          format: 0,
+          mode: "normal",
+          style: "",
+          text: text,
+          type: "text",
+          version: 1,
         };
-      };
+      }
 
-      const blocks = Array.from(doc.body.childNodes).map(parseNode);
-      return blocks;
-    } catch (error) {
-      console.error("Error converting HTML to Payload rich text:", error);
-      return [];
-    }
-  };
+      const nodeName = node.nodeName.toLowerCase();
+      const children = Array.from(node.childNodes)
+        .map(parseNode)
+        .filter((child) => child !== null);
+
+      if (!children.length) return null;
+
+      if (nodeName === "b" || nodeName === "strong") {
+        return children.map((child) => ({
+          ...child,
+          format: child.format | 1, // Bold flag (1)
+        }));
+      } else if (nodeName === "i" || nodeName === "em") {
+        return children.map((child) => ({
+          ...child,
+          format: child.format | 2, // Italic flag (2)
+        }));
+      } else if (nodeName === "u") {
+        return children.map((child) => ({
+          ...child,
+          format: child.format | 4, // Underline flag (4)
+        }));
+      } else if (nodeName === "a") {
+        const href = (node as HTMLAnchorElement).getAttribute("href") || "";
+        return {
+          children,
+          direction: "ltr",
+          format: "",
+          indent: 0,
+          type: "link",
+          url: href,
+          version: 1,
+        };
+      } else if (nodeName === "p") {
+        return {
+          children,
+          direction: "ltr",
+          format: "",
+          indent: 0,
+          type: "paragraph",
+          version: 1,
+        };
+      } else if (/^h[1-6]$/.test(nodeName)) {
+        const level = nodeName.slice(1);
+        return {
+          children,
+          direction: "ltr",
+          format: "",
+          indent: 0,
+          type: `h${level}`,
+          version: 1,
+        };
+      } else if (nodeName === "ol") {
+        return {
+          children: children.map((child) => ({
+            children: child.children,
+            direction: "ltr",
+            format: "",
+            indent: 0,
+            type: "listitem",
+            version: 1,
+          })),
+          direction: "ltr",
+          format: "",
+          indent: 0,
+          type: "list",
+          listType: "number",
+          version: 1,
+        };
+      } else if (nodeName === "ul") {
+        return {
+          children: children.map((child) => ({
+            children: child.children,
+            direction: "ltr",
+            format: "",
+            indent: 0,
+            type: "listitem",
+            version: 1,
+          })),
+          direction: "ltr",
+          format: "",
+          indent: 0,
+          type: "list",
+          listType: "bulleted",
+          version: 1,
+        };
+      }
+
+      return children.length ? { children, type: "paragraph", version: 1 } : null;
+    };
+
+    const blocks = Array.from(doc.body.childNodes)
+      .map(parseNode)
+      .filter((node) => node !== null);
+
+    return {
+      root: {
+        children: blocks,
+        direction: "ltr",
+        format: "",
+        indent: 0,
+        type: "root",
+        version: 1,
+      },
+    };
+  } catch (error) {
+    console.error("Error converting HTML to Payload rich text:", error);
+    return {
+      root: {
+        children: [],
+        direction: "ltr",
+        format: "",
+        indent: 0,
+        type: "root",
+        version: 1,
+      },
+    };
+  }
+};
 
   const handleSave = async () => {
     setIsLoading(true);
@@ -511,6 +581,7 @@ const BlogMultiStepForm = ({ user }) => {
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/${id}?depth=0`,
           {
             method: "PATCH",
+            credentials: 'include',
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(blogData),
           }
@@ -521,6 +592,7 @@ const BlogMultiStepForm = ({ user }) => {
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?depth=0`,
           {
             method: "POST",
+            credentials: 'include',
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(blogData),
           }

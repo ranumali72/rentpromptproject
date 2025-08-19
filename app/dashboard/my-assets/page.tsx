@@ -62,11 +62,11 @@ export default function SavedImagesPage() {
     const fetchSavedImages = async () => {
       try {
         setLoading(true);
-        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myaiassets/get-all-assets?limit=0`, { credentials: 'include'});
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myaiassets?limit=0&depth=1`, { credentials: 'include'});
         if (!response.ok) throw new Error("Failed to fetch images");
         const responseData = await response.json();
 
-        setItems(responseData.data || [])
+        setItems(responseData.docs || [])
 
       } catch (error) {
 
@@ -118,7 +118,7 @@ export default function SavedImagesPage() {
 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myaiassets/${itemToDelete}`, {
-        method: "DELETE",
+        method: "DELETE", credentials: 'include'
       });
       if (!response.ok) throw new Error("Failed to delete image");
       setItems((prev) => prev.filter((item) => item.id !== itemToDelete));
@@ -134,7 +134,7 @@ export default function SavedImagesPage() {
 
   const handleDownload = async (item: SavedItems) => {
     try {
-      const proxyUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/proxy-asset?url=${encodeURIComponent(item.media.url)}`;
+      const proxyUrl = `/api/proxy-asset?url=${encodeURIComponent(item.media.url)}`;
       const response = await fetch(proxyUrl);
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
@@ -154,7 +154,7 @@ export default function SavedImagesPage() {
   const handleShare = async (item: SavedItems) => {
     try {
       // First, fetch the file
-      const proxyUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/proxy-asset?url=${encodeURIComponent(item.media.url)}`;
+      const proxyUrl = `/api/proxy-asset?url=${encodeURIComponent(item.media.url)}`;
       const response = await fetch(proxyUrl);
       if (!response.ok) throw new Error('Failed to fetch file');
       const blob = await response.blob();
@@ -467,7 +467,7 @@ export default function SavedImagesPage() {
           <DialogPortal>
             <div className="fixed inset-0 z-50 flex items-center justify-center">
               <DialogOverlay className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
-              <DialogContent className="max-w-5xl w-full bg-black text-white relative fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+              <DialogContent className="max-w-5xl w-full bg-black text-white fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
                 {selectedIndex !== null && filteredItems[selectedIndex] && (
                   <div className="flex justify-center items-center">
                     {filteredItems[selectedIndex].mediaType === "video" ? (

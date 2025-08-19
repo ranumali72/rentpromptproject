@@ -43,8 +43,6 @@ const UserBalance = () => {
 
   return (
     <Link prefetch={true} href="/pricing?openModal=true" className="cursor-pointer">
-      {/* Hidden audio for sound */}
-      <audio ref={audioRef} src="/sounds/coin.mp3" preload="auto" />
 
       <ShinnyButton
         className={cn(

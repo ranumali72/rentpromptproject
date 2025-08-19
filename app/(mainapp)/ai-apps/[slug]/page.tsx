@@ -112,16 +112,14 @@ const BREADCRUMBS = [
 export async function generateMetadata({
   params: { slug },
 }: PageProps): Promise<Metadata> {
-  // console.log("Slug used in generateMetadata:", slug);
-  // const rapp = await fetchRappData(slug);
   let rapp = null;
 
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug.toLowerCase()}`,
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/getRappSlug/${slug.toLowerCase()}?_m=1`,
       {
         method: "GET",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json"},
         cache: "no-store",
       }
     );
@@ -136,13 +134,7 @@ export async function generateMetadata({
       };
     }
 
-    // if (process.env.NODE_ENV === "development") {
-    //   const resClone = res.clone();
-    //   // console.log("Metadata raw body:", await resClone.text());
-    // }
-
     rapp = await res.json();
-    console.log("Fetched rapp data:", rapp);
   } catch (error) {
     console.error("Error fetching rapp data:", error);
     return {
@@ -201,17 +193,16 @@ export async function generateMetadata({
 }
 
 const Page = async ({ params: { slug } }: PageProps) => {
-  console.log("Page component received params:", slug);
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
   let rapp = null;
 
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug.toLowerCase()}`,
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/getRappSlug/${slug.toLowerCase()}?_p=1`,
       {
         method: "GET",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json"},
         cache: "no-store",
       }
     );
@@ -222,11 +213,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
       );
       return notFound();
     }
-
-    // if (process.env.NODE_ENV === "development") {
-    //   const resClone = res.clone();
-    //   console.log("Page raw body:", await resClone.text());
-    // }
 
     rapp = await res.json();
     // console.log("Rapp data fetched in Page component:", rapp);
@@ -253,7 +239,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const Profile = (rapp.creatorProfile as any)?.url;
 
   // Precompute values to avoid runtime calculations
-  const totalCost = (rapp.totalCost || 0) + (rapp.price || 0);
+  const totalCost = rapp.price || 0;
   const isFree = totalCost === 0;
   const isApproved = rapp?.status === "approved";
   const showGetPrompt = rapp.getprompt && user?.id !== rapp.creatorId;

@@ -79,6 +79,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: 'include',
             body: JSON.stringify(dataToSend),
           }
         );
@@ -90,6 +91,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: 'include',
             body: JSON.stringify(dataToSend),
           }
         );
@@ -164,6 +166,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: 'include',
             body: JSON.stringify(dataToSend),
           }
         );
@@ -175,6 +178,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: 'include',
             body: JSON.stringify(dataToSend),
           }
         );
@@ -431,13 +435,15 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
                 ? "Update"
                 : "Save"}
           </button>
-            <button
+          { !formData.needsApproval &&
+          <button
               onClick={SubmitData}
               className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
               disabled={isSubmitting || loading}
             >
               {isSubmitting ? "Publishing..." : "Publish"}
             </button>
+          }
         </div>
       </div>
     </div>

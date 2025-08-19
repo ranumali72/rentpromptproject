@@ -69,6 +69,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
   const handleOnSubmit = async (e: any) => {
   e.preventDefault();
+  setOutput('')
   if (!user) {
     toast.error("Please login to use this app");
     return;
@@ -155,50 +156,16 @@ try {
       );
     }
 
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchases/deduct-joules`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          RappsId: rapp.id,
-        }),
-      }
-    );
-
-    const result = await response.json();
+    setSpinLoading(false);
     toast.dismiss();
 
-    if (response.ok) {
+    if (runResponse.success) {
       toast.success("App Run Successful and Credits have been deducted.");
     } else {
-      toast.error(result.message);
+      toast.error(runResponse?.message || "App run failed. Please try again.");
     }
 
-    try {
-      const userRes = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-        {
-          credentials: "include",
-        }
-      );
-
-      if (!userRes.ok) {
-        throw new Error("Failed to fetch updated user data");
-      }
-
-      const data = await userRes.json();
-      setCoinBalance(data?.data?.coinBalance);
-    } catch (fetchError) {
-      console.error("❌ Error fetching coin balance:", fetchError);
-      toast.error("Failed to update balance. Please try again.");
-    }
-
-    // Updated output handling logic (from first handleSubmit)
-    if (rapp.modelType === "text" || rapp.modelType === "vision") {
+     if (rapp.modelType === "text" || rapp.modelType === "vision") {
       if (['deepseek-r1', 'qwen-2.5-32b'].includes(rapp?.modelName?.toLowerCase())) {
         let output = runResponse.data?.result || runResponse.data;
         output = output.replace(/<\/?think>/g, '');
@@ -230,6 +197,45 @@ try {
       reader.readAsDataURL(blob);
       setOutput(imageUrl);
     }
+
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchases/deduct-joules`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          RappsId: rapp.id,
+        }),
+      }
+    );
+
+    const result = await response.json();
+    
+
+    try {
+      const userRes = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+        {
+          credentials: "include",
+        }
+      );
+
+      if (!userRes.ok) {
+        throw new Error("Failed to fetch updated user data");
+      }
+
+      const data = await userRes.json();
+      setCoinBalance(data?.data?.coinBalance);
+    } catch (fetchError) {
+      console.error("❌ Error fetching coin balance:", fetchError);
+      toast.error("Failed to update balance. Please try again.");
+    }
+
+    // Updated output handling logic (from first handleSubmit)
+   
 
   } catch (error) {
     toast.dismiss();
@@ -1101,23 +1107,36 @@ try {
                 ) : null}
               </div>
             ) : (
-              <p className="text-2xl font-bold text-center mt-28 animate-pulse">
-                Running this app will deduct {"  "}
-                {rapp.totalCost + rapp.price}
-                <Image
-                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                  alt="Coin"
-                  style={{
-                    width: "25px",
-                    height: "27px",
-                    display: "inline",
-                    margin: "0px 4px 4px 2px",
-                  }}
-                  width={25}
-                  height={27}
-                />
-                from your account.
-              </p>
+              (spinLoading ? (
+                    <div className='min-h-80  h-full relative rounded-lg flex flex-col justify-center items-center'>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="w-10 h-10 text-indigo-300 animate-sparkle"
+                        fill="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z" />
+                      </svg>
+                      <p className="text-indigo-200 text-sm mt-2 animate-pulse">
+                        Generating output...
+                      </p>
+                    </div>
+                  ) : (
+                    <div className='min-h-80 h-full justify-center items-center relative rounded-lg flex flex-col'>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="w-10 h-10 text-indigo-300"
+                        fill="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z" />
+                        <path d="M5 19l.5 1.5L7 21l-1.5.5L5 23l-.5-1.5L3 21l1.5-.5L5 19zM19 17l.5 1.5L21 19l-1.5.5L19 21l-.5-1.5L17 19l1.5-.5L19 17z" />
+                      </svg>
+                      <p className="text-gray-400 text-sm mt-2">
+                        Output will be displayed here.
+                      </p>
+                    </div>
+                  ))
             )}
           </div>
         </div>

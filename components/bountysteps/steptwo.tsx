@@ -10,7 +10,6 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
   const [updatePriceMessage, setUpdatePriceMessage] = useState(false);
   const [initialCompletionDate] = useState(formData.completionDate);
   const [initialApplyExpireDate] = useState(formData.applyExpireDate);
-  console.log("formData step 2", formData);
   const originalApprovedPriceRef = useRef(null);
 
   useEffect(() => {

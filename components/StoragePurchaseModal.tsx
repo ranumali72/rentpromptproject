@@ -9,6 +9,8 @@ import { Cross1Icon } from "@radix-ui/react-icons";
 import { Button } from "@/components/ui/button";
 import coinImage from "../public/img/coin-png.png";
 import { useRouter } from "next/navigation";
+import { Loader2 } from 'lucide-react';
+import { useSetCoinBalance } from '@/lib/userStore';
 
 export const StoragePurchaseModal = ({ 
   isOpen, 
@@ -22,6 +24,7 @@ export const StoragePurchaseModal = ({
   const [selectedOption, setSelectedOption] = useState<20 | 45 | 100>(20);
   const [isPurchasing, setIsPurchasing] = useState(false);
  const router = useRouter();
+ const setCoinBalance = useSetCoinBalance();
   const purchaseOptions = [
     { sizeMB: 20, cost: 10 },
     { sizeMB: 45, cost: 20 },
@@ -36,6 +39,7 @@ export const StoragePurchaseModal = ({
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify({ sizeMB: selectedOption }),
       });
 
@@ -45,9 +49,19 @@ export const StoragePurchaseModal = ({
       }
 
       const data = await response.json();
-      onPurchaseSuccess(data.newLimit);
       toast.success(`Successfully purchased ${selectedOption}MB of storage!`);
-      onClose();
+
+       const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          console.error("Failed to fetch updated user data");
+          return;
+        }
+
+        const res = await userRes.json();
+        setCoinBalance(res.data.coinBalance);
     } catch (error) {
       toast.error(error.message);
     } finally {
@@ -74,7 +88,7 @@ export const StoragePurchaseModal = ({
           </div>
 
           <DialogDescription className="mb-4 text-gray-300">
-            You've reached your storage limit. Buy more space to continue saving assets.
+            You've reached storage limit. Buy more space to continue saving assets.
           </DialogDescription>
           
           <div className="space-y-3 mb-6">
@@ -115,18 +129,11 @@ export const StoragePurchaseModal = ({
             </DialogClose>
             <Button 
               onClick={handlePurchase}
-              className="bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white"
+              className="bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white flex items-center"
               disabled={isPurchasing}
             >
-              {isPurchasing ? (
-                <span className="flex items-center">
-                  <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Processing...
-                </span>
-              ) : 'Purchase'}
+             Purchase 
+             {isPurchasing && <Loader2 className="ml-2 h-4 w-4 spin-animation" />}
             </Button>
           </div>
         </DialogContent>

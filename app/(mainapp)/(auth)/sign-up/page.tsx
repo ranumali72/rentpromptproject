@@ -24,7 +24,6 @@ import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import OfferBanner from "@/components/StickyBanner";
 
 
 const Page = () => {

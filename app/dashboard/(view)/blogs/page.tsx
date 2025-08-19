@@ -4,7 +4,6 @@ const BlogList = dynamic(() => import("@/components/ui/dashboard/blogslist"), {
 });
 import TopHeader from "@/components/ui/topheader";
 import { getServerSideUser } from "@/lib/payload-utils";
-import { getPayloadClient } from "@/server/get-payload";
 import dynamic from "next/dynamic";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -28,20 +27,23 @@ async function AllBlogs() {
       redirect("/sign-in"); // Redirect to login page
       return null; // Ensure no further rendering
     }
-    const payload = await getPayloadClient();
   const userId = user?.id;
   const limit = 10; // Items per page
   const page = 1; // Initial page
 
-  // Fetch products during SSR
-  const { docs: initialBlogs, totalDocs }: any = await payload.find({
-    collection: "blogs",
-    where: {
-      user: { equals: userId },
-    },
-    limit,
-    page,
-  });
+const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=0`, {
+  method: 'GET',
+  credentials: 'include',
+});
+
+if (!res.ok) {
+  const errorText = await res.text();
+  throw new Error(`HTTP error! status: ${res.status}, details: ${errorText}`);
+}
+
+const data = await res.json();
+const { docs: initialBlogs, totalDocs } = data;
+
   return (
     <>
       <TopHeader

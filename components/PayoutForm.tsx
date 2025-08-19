@@ -189,12 +189,13 @@ export default function PayoutForm() {
       try {
         toast.loading("Submitting...");
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/Payout`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/payout?depth=0`,
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: 'include',
             body: JSON.stringify({
               bankDetails: {
                 accountNumber: formData.bankAccount,

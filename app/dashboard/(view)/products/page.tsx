@@ -31,20 +31,23 @@ async function AllProducts() {
      // Ensure no further rendering
   }
 
-  const payload = await getPayloadClient();
+  // const payload = await getPayloadClient();
   const userId = user?.id;
   const limit = 10; // Items per page
   const page = 1; // Initial page
 
-  // Fetch products during SSR
-  const { docs: initialProducts, totalDocs }: any = await payload.find({
-    collection: "products",
-    where: {
-      user: { equals: userId },
-    },
-    limit,
-    page,
-  });
+  const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=1`, {
+  method: 'GET',
+  credentials: 'include',
+});
+
+if (!res.ok) {
+  const errorText = await res.text();
+  throw new Error(`HTTP error! status: ${res.status}, details: ${errorText}`);
+}
+
+const data = await res.json();
+const { docs: initialProducts, totalDocs } = data;
   return (
     <>
       <TopHeader
