@@ -264,7 +264,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                 type="number"
                 value={formData?.applicantsLimit || ""}
                 onChange={handleInputChange}
-                className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
+                className="w-full p-3 border text-foreground border-border/80 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
                 placeholder="Enter applicants limit"
                 required
                 min={0}

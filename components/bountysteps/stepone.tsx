@@ -152,7 +152,7 @@ const StepOne = ({
               }
             />
           </TooltipWrapper>
-          <p className="text-sm text-gray-400 mt-1 ms-1">
+          <p className="text-sm text-muted-foreground/80 mt-1 ms-1">
             Please enter the bounty title.
           </p>
           {errors.title && (
@@ -269,7 +269,7 @@ const StepOne = ({
           )}
         </>
         {(errors.useCases || errors.bountyType) && (
-          <p className="text-destructive text-sm mt-1">
+          <p className="text-red-500 text-sm mt-1">
             {errors.useCases || errors.bountyType}
           </p>
         )}

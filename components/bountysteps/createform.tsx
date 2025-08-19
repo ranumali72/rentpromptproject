@@ -491,7 +491,7 @@ export default function CreateBountyForm({ user }) {
                           !formData.applyExpireDate ||
                           clickedButton === "submit"
                             ? "bg-muted-foreground/30 cursor-not-allowed"
-                            : "bg-indigo-600 hover:bg-indigo-700"
+                            : "bg-primary/80 hover:bg-primary"
                         } text-white py-2 px-3 sm:px-6 rounded-lg font-semibold shadow-md transition-all duration-300`}
                         disabled={
                           !formData.termsAccepted ||
@@ -515,13 +515,14 @@ export default function CreateBountyForm({ user }) {
                   )}
                 </div>
               ) : (
-                <button
+                <Button
                   onClick={nextStep}
-                  className="bg-indigo-600 text-white py-2 px-3 sm:px-10 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
+                  variant="default"
+                  className=" py-2 px-3 sm:px-10 font-semibold shadow-md"
                 >
                   <span className="hidden sm:inline">Save & Next</span>
                   <span className="sm:hidden">Next</span>
-                </button>
+                </Button>
               )}
             </div>
           </div>

@@ -89,7 +89,7 @@ const PdfUpload: React.FC<PdfUploadProps> = ({
             <span className="pe-1 font-medium text-muted-foreground">
               Upload PDF file or
             </span>
-            <span className="font-semibold text-secondary-foreground rounded-lg decoration-2 hover:underline dark:bg-neutral-800 dark:text-blue-500 dark:hover:text-blue-600">
+            <span className="font-semibold text-secondary-foreground rounded-lg decoration-2 hover:underline">
               browse
             </span>
           </div>
@@ -106,10 +106,10 @@ const PdfUpload: React.FC<PdfUploadProps> = ({
       />
 
       {errors?.product_files && (
-        <p className="text-red-500 text-sm mt-2">{errors.product_files}</p>
+        <p className="text-destructive text-sm mt-2">{errors.product_files}</p>
       )}
 
-      {isLoading && <p className="text-sm text-gray-400 mt-2">Uploading...</p>}
+      {isLoading && <p className="text-sm text-muted-foreground mt-2">Uploading...</p>}
 
       {uploadedFile && uploadedFile.url && (
         <div className="mt-4 p-3 bg-dash rounded-xl dark:bg-neutral-800 dark:border-neutral-600">
@@ -118,15 +118,15 @@ const PdfUpload: React.FC<PdfUploadProps> = ({
               <Image alt="pdf" src={pdfimg} width={40} height={50} />
             </Link>
             <div className="flex-1">
-              <p className="text-sm font-medium text-white truncate">
+              <p className="text-sm font-medium text-secondary-foreground truncate">
                 {uploadedFile.filename || "PDF File"}
               </p>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-muted-foreground">
                 <a
                   href={uploadedFile.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline text-blue-400"
+                  className="underline text-primary"
                 >
                   View PDF
                 </a>
@@ -135,7 +135,7 @@ const PdfUpload: React.FC<PdfUploadProps> = ({
             {!disabled && (
             <button
               onClick={onRemove}
-              className="text-red-500 hover:text-gray-800 dark:text-neutral-500 dark:hover:text-neutral-200 text-xl"
+              className=" text-xl"
             >
               ❌
             </button>
