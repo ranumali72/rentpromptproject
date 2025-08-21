@@ -73,10 +73,10 @@ const UserBalance = () => {
   </div>
 <span
   className={cn(
-    "text-sm md:text-base font-bold flex items-center truncate max-w-[50px] transition-transform duration-500 ease-in-out",
-    "bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent",
-    animate && "animate-glow"
-  )}
+  "text-sm md:text-base font-bold flex items-center truncate max-w-[50px] transition-transform duration-500 ease-in-out",
+  "bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--primary))] bg-clip-text text-transparent",
+  animate && "animate-glow"
+)}
 >
   {formatBalance(coinBalance)}
   <ChevronRight className="text-white ml-[2px] h-4 w-4" />

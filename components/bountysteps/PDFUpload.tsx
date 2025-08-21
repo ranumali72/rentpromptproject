@@ -75,7 +75,7 @@ const PdfUpload: React.FC<PdfUploadProps> = ({
               height="24"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#4F46E5"
+              stroke="#AF9CE5"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -89,7 +89,11 @@ const PdfUpload: React.FC<PdfUploadProps> = ({
             <span className="pe-1 font-medium text-muted-foreground">
               Upload PDF file or
             </span>
+<<<<<<< HEAD
+            <span className="bg-white px-1 font-semibold text-card-foreground rounded-lg decoration-2 hover:underline dark:bg-neutral-800 dark:text-blue-500 dark:hover:text-blue-600">
+=======
             <span className="font-semibold text-secondary-foreground rounded-lg decoration-2 hover:underline dark:bg-neutral-800 dark:text-blue-500 dark:hover:text-blue-600">
+>>>>>>> 77617632ac889ed50b92419a16b3863f62cd8e69
               browse
             </span>
           </div>

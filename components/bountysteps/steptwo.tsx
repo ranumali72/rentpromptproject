@@ -90,7 +90,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
           <div className="flex flex-col md:w-1/2">
             <label
               htmlFor="estimatedPrice"
-              className="block text-sm font-medium mb-1"
+              className="block text-sm font-medium mb-1 text-card-foreground"
             >
               Bounty Price <span className="text-red-500">*</span> :
               <span className="inline-flex items-center gap-1"></span>
@@ -247,7 +247,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
             )}
           </div>
           <div className="flex flex-col w-full md:w-1/2">
-            <label className="block text-sm font-medium mb-1">
+            <label className="block text-sm font-medium mb-1 text-card-foreground">
               Number of Accepted Applicants{" "}
               <span className="text-red-500">*</span>{" "}
             </label>
@@ -291,7 +291,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
         {/* Dates - Now fully responsive */}
         <div className="flex flex-col md:flex-row gap-4 w-full">
           <div className="flex flex-col w-full md:w-1/2">
-            <label className="block text-sm font-medium mb-1">
+            <label className="block text-sm font-medium mb-1 text-card-foreground">
               Bounty Completion Date <span className="text-red-500">*</span>
             </label>
             <Input
@@ -359,7 +359,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
           </div>
 
           <div className="flex flex-col w-full md:w-1/2">
-            <label className="block text-sm font-medium mb-1">
+            <label className="block text-sm font-medium mb-1 text-card-foreground">
               Bounty Expiry Date <span className="text-red-500">*</span>
             </label>
             <Input
@@ -432,7 +432,11 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
 
       <div>
         <div className="mb-4">
+<<<<<<< HEAD
+          <Label className="block text-sm font-semibold mb-2 text-card-foreground">
+=======
           <Label className="block text-sm font-semibold mb-2 text-secondary-foreground">
+>>>>>>> 77617632ac889ed50b92419a16b3863f62cd8e69
             Upload File
           </Label>
           <TooltipWrapper
@@ -462,7 +466,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
         <div
           className={`${id && (formData.status === "approved" || formData.status === "expired") ? "mt-10" : ""}`}
         >
-          <label className={`flex items-center cursor-pointer`}>
+          <label className={`flex items-center cursor-pointer text-card-foreground`}>
             <input
               type="checkbox"
               name="termsAccepted"
@@ -474,12 +478,20 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
             <Link prefetch={true}
               href={"/bountytandc"}
               target="_blank"
+<<<<<<< HEAD
+              className="text-card-foreground hover:underline"
+=======
               className="text-secondary-foreground hover:underline"
+>>>>>>> 77617632ac889ed50b92419a16b3863f62cd8e69
             >
               Accept Terms and Conditions
             </Link>
           </label>
+<<<<<<< HEAD
+          <p className="text-sm text-gray-400 mt-1 ms-1 ">
+=======
           <p className="text-sm text-muted-foreground/80 mt-1 ms-1">
+>>>>>>> 77617632ac889ed50b92419a16b3863f62cd8e69
             Accepting bounty terms and conditions is mandatory.
           </p>
           {errors.termsAccepted && (

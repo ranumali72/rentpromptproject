@@ -1,3 +1,5 @@
+
+
 import { Each } from "@/components/each";
 import { DashboardCard } from "@/components/ui/dashboardcard";
 import EaringCard from "@/components/ui/earingcard";
@@ -84,7 +86,7 @@ const DashboardContent = ({ user }: { user: any }) => {
   ];
 
   return (
-    <div className="items-center">
+    <div className="w-full max-w-full overflow-x-hidden">
       <TopHeader user={user} title={"Dashboard"} />
       <div>
         <div>
