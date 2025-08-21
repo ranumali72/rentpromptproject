@@ -31,6 +31,21 @@ const testimonials = [
     img: "/img/testimonial-shrajik.png",
     text: `I joined RentPrompts in May 2024 to explore AI-driven solutions and cutting-edge prompt engineering. The opportunity to work with LangChain and contribute to impactful projects in a supportive environment was truly exciting. Collaborating with talented individuals helped me grow both technically and professionally. RentPrompts has been a game-changer in my AI journey!`,
   },
+  {
+    name: "Alex G",
+    img: "/img/testimonial-dipti.png",
+    text: `I’ve taken plenty of courses, but this one gave me actionable skills I use every day.`,
+  },
+  {
+    name: "Priya S",
+    img: "/img/testimonial-dipti.png",
+    text: `The real-life examples made the lessons click instantly.`,
+  },
+  {
+    name: "Chris M",
+    img: "/img/testimonial-dipti.png",
+    text: `I landed a new job just weeks after finishing the course.`,
+  },
 ];
 
 const TestimonialsSection = () => (

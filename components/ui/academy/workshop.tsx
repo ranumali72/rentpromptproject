@@ -24,28 +24,7 @@ const workshopData = [
       },
     ],
   },
-  {
-    category: "Self-Paced",
-    description: "Learn AI fundamentals and tools at your own speed, anytime",
-    cards: [
-      {
-        title: "AI Fundamentals",
-        desc: "Master the basics of AI and build a strong foundation for advanced learning.",
-        img: "/img/self-paced-pyramid.png",
-        duration: "8 hours",
-        mode: "Self-Paced",
-        countries: "20+ Countries",
-      },
-      {
-        title: "AI Product Launchpad",
-        desc: "Learn to launch your own AI products with step-by-step guidance and real projects.",
-        img: "/img/self-paced-cube.png",
-        duration: "10 hours",
-        mode: "Self-Paced",
-        countries: "20+ Countries",
-      },
-    ],
-  },
+
 ];
 
 const WorkshopSection = () => (
