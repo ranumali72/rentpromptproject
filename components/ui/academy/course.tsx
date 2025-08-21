@@ -5,9 +5,9 @@ const CourseSection = () => (
   <section className="w-full bg-transparent text-foreground pb-12">
     <div className="max-w-[1400px] mx-auto px-8">
       <div className="subheading-large mt-16 mb-2 tracking-wide uppercase">FIND YOUR NEXT BIG STEP</div>
-      <h1 className="heading-1 mb-0">Explore Courses</h1>
+      <h1 className="heading-1 mb-0">Your Learning, Your Way</h1>
       <div className="mt-10 mb-2">
-        <div className="heading-3">Fellowships</div>
+        <div className="heading-3">Courses</div>
         <div className="subheading mt-1">Deep-dive AI programs to master advanced skills and real projects.</div>
       </div>
       {/* First Course Card */}
@@ -50,7 +50,7 @@ const CourseSection = () => (
             href="#"
             className="inline-block bg-primary text-primary-foreground font-bold rounded-xl px-8 py-3 text-lg shadow-md mt-2 transition-colors duration-200 hover:bg-primary/80 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
-            Explore Courses
+            Start Learning Today
           </a>
         </div>
       </div>
@@ -95,7 +95,7 @@ const CourseSection = () => (
             href="#"
             className="inline-block bg-primary text-primary-foreground font-bold rounded-xl px-8 py-3 text-lg shadow-md mt-2 transition-colors duration-200 hover:bg-primary/80 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
-            Explore Courses
+            Start Learning Today
           </a>
         </div>
       </div>

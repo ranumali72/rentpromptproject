@@ -104,7 +104,7 @@ const AcademyPage = async () => {
       <CourseSection />
       <WorkshopSection />
       <QuoteSection />
-      <NetworkSection />
+      {/* <NetworkSection /> */}
       <NewsletterSection />
       <TestimonialsSection />
 

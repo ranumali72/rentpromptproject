@@ -10,12 +10,12 @@ const NewsletterSection = () => (
         {/* Left: Text and Form */}
         <div className="flex-1.2 flex flex-col justify-center p-10 z-10">
           <h2 className="card-title text-3xl md:text-4xl mb-5 leading-snug">
-            Join thousands already learning smarter with<br />Our Outskill Newsletter
+           Stay Ahead of the Curve
           </h2>
           <div className="card-subtitle text-lg mb-8 leading-relaxed">
-            Subscribe to Outskill with AI and get practical insights, industry trends,<br />
-            and hands-on tools that make learning a habit--not a hassle.
+            Get weekly tips, resources, and insights from experts <br/>to keep your skills sharp and your opportunities growing.
           </div>
+          
           <form className="flex max-w-[420px] w-full">
             <input
               type="email"
@@ -23,6 +23,7 @@ const NewsletterSection = () => (
               className="flex-1 px-5 py-3 rounded-l-full text-base outline-none bg-background text-foreground font-sans shadow-sm border-2 border-border border-r-0"
               required
             />
+            
             <button
               type="submit"
               className="bg-primary text-primary-foreground font-bold text-base px-8 py-3 rounded-r-full shadow-md border-2 border-border border-l-0 transition-colors duration-200 hover:bg-primary/80 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
