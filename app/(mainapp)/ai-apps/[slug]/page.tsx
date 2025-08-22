@@ -220,8 +220,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
     console.error("Error fetching rapp in Page:", error);
     return notFound();
   }
-  // const rapp = await fetchRappData(slug);
-  console.log("Rapp data fetched in Page component:", rapp);
+
   if (!rapp) return notFound();
 
   // Optimize image processing

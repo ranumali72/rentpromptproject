@@ -177,6 +177,7 @@ try {
           : 'No response from model';
         setOutput(textOutput);
       } else {
+        console.log("runresponse:", runResponse)
         setOutput(runResponse.data?.result || runResponse.data);
       }
     } else if (rapp.modelType === "audio") {
