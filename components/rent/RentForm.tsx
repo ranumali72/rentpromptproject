@@ -112,7 +112,6 @@ try {
       }),
     }
   );
-
   runResponse = await response.json();
 
   if (!response.ok) {
@@ -168,6 +167,7 @@ try {
      if (rapp.modelType === "text" || rapp.modelType === "vision") {
       if (['deepseek-r1', 'qwen-2.5-32b'].includes(rapp?.modelName?.toLowerCase())) {
         let output = runResponse.data?.result || runResponse.data;
+
         output = output.replace(/<\/?think>/g, '');
         output = output.trim();
         setOutput(output);
@@ -177,17 +177,18 @@ try {
           : 'No response from model';
         setOutput(textOutput);
       } else {
-        console.log("runresponse:", runResponse)
-        setOutput(runResponse.data?.result || runResponse.data);
+        setOutput(runResponse.data?.imageUrl || runResponse.data);
       }
-    } else if (rapp.modelType === "audio") {
+    } 
+    else if (rapp.modelType === "audio") {
       const newAudioFile = runResponse.data?.audioUrl || runResponse.data?.rawResponse?.data?.audio?.url;
       setAudioFile(newAudioFile);
       setAudioKey((prevKey) => prevKey + 1);
     } else if (rapp.modelType === "video") {
       setVideoOutput(runResponse.data?.videoUrl || runResponse.data);
     } else {
-      const imageUrl = runResponse.data?.imageUrl || runResponse.data;
+      const imageUrl = runResponse.output?.imageUrl || runResponse.data?.imageUrl || runResponse.data;
+
       const responseimage = await fetch(imageUrl);
       const blob = await responseimage.blob();
       const reader = new FileReader();
@@ -197,6 +198,8 @@ try {
       };
       reader.readAsDataURL(blob);
       setOutput(imageUrl);
+
+    console.log("image url set to:203 ", imageUrl);
     }
 
     const response = await fetch(
