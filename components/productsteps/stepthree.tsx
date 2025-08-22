@@ -10,7 +10,6 @@ import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
 import Select from "react-select";
-import pdfimg from "../../public/PDF-icon.svg.webp";
 
 import Image from "next/image";
 
@@ -443,7 +442,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             <div className="flex gap-2 items-center mt-2">
               <div className="relative">
                 <Link href={formData?.product_files?.url} target="_blank">
-                  <Image alt="pdf" src={pdfimg} width={30} height={40} />
+                  <Image alt="pdf" src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/PDF-icon.svg.webp`} width={30} height={40} />
                 </Link>
 
                 <button

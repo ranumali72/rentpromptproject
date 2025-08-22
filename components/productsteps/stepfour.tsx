@@ -8,7 +8,6 @@ import CustomDropdown from "../ui/dashboard/customdropdown";
 import axios from "axios";
 import Link from "next/link";
 import Image from "next/image";
-import pdfimg from "../../public/PDF-icon.svg.webp";
 
 export const Step4 = ({ prevStep, formData, setFormData }) => {
   const [loading, setLoading] = useState(false);
@@ -390,7 +389,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           <div className="flex gap-2 items-center mt-3">
             <div className="relative">
               <Link href={formData?.product_files?.url} target="_blank">
-                <Image alt="pdf" src={pdfimg} width={30} height={40} />
+                <Image alt="pdf" src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/PDF-icon.svg.webp`} width={30} height={40} />
               </Link>
             </div>
             <Link href={formData?.product_files?.url} target="_blank">

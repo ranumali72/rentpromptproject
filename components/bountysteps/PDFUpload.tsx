@@ -5,7 +5,6 @@ import {
 } from "../../app/utils/fileuploadhelper"; // adjust path as needed
 import Link from "next/link";
 import Image from "next/image";
-import pdfimg from "../../public/PDF-icon.svg.webp";
 
 interface PdfUploadProps {
   name: string;
@@ -115,7 +114,7 @@ const PdfUpload: React.FC<PdfUploadProps> = ({
         <div className="mt-4 p-3 bg-dash rounded-xl dark:bg-neutral-800 dark:border-neutral-600">
           <div className="flex items-center gap-4">
             <Link href={uploadedFile.url} target="_blank">
-              <Image alt="pdf" src={pdfimg} width={40} height={50} />
+              <Image alt="pdf" src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/PDF-icon.svg.webp`} width={40} height={50} />
             </Link>
             <div className="flex-1">
               <p className="text-sm font-medium text-white truncate">

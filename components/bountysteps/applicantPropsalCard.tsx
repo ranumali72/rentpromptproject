@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import Link from "next/link";
-import pdfimg from "../../public/PDF-icon.svg.webp";
 import Image from "next/image";
 import { Button } from "../ui/button";
 import { X } from "lucide-react";
@@ -197,7 +196,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
             // href={applicant?.relatedFile[0].url}
             // target="_blank"
             >
-              <Image alt="pdf" src={pdfimg} width={30} height={40} />
+              <Image alt="pdf" src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/PDF-icon.svg.webp`} width={30} height={40} />
             </div>
             <div className="flex flex-col gap-1">
               <span>{selectedApplicant?.relatedFile[0].filename}</span>

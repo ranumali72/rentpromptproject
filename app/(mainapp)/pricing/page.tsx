@@ -9,7 +9,6 @@ import TiltCard from "@/components/TiltCard";
 import { User } from "@/server/payload-types";
 import Inception from "../../public/png/Inception.png";
 import AILetters from "../../public/png/AILetters.png";
-import Winner from "../../../public/png/Winner.png";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -321,7 +320,7 @@ const Pricing: React.FC = () => {
             <div className="flex justify-center relative h-fit">
               <div className="absolute w-10 h-10 rounded-full bg-gradient-to-r from-blue-400 to-purple-400 blur-3xl opacity-90"></div>
               <Image
-                src={Winner.src}
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Winner.png`}
                 alt="pricing logo"
                 width={100}
                 height={50}

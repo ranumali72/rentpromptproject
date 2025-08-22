@@ -5,7 +5,6 @@ import { Badge } from "@/components/ui/badge";
 import { Icons } from "@/components/Icons";
 import {  debounce } from "lodash";
 import Image from "next/image";
-import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import dynamic from "next/dynamic";
 import { CardContainer } from "@/components/ui/3d-card";
 import { Loader2 } from "lucide-react";
@@ -166,8 +165,8 @@ const BlogChild = () => {
                             ? (typeof blog.images[0].image === "string"
                                 ? blog.images[0].image
                                 : blog.images[0].image?.sizes?.thumbnail
-                                    ?.url) || placeholderImg
-                            : placeholderImg
+                                    ?.url) || `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`
+                            : `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`
                         }
                         alt={blog.title}
                         width={400}

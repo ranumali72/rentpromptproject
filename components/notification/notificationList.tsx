@@ -2,8 +2,6 @@
 "use client";
 
 import Link from "next/link";
-// import image4 from "../../../public/png/avatar/4.png";
-import image4 from "../../public/png/avatar/4.png";
 import Image from "next/image";
 
 const NotificationList = ({
@@ -50,7 +48,7 @@ const NotificationList = ({
         <div className="relative flex-shrink-0 w-10 h-10">
           {/* Sender Image */}
           <Image
-            src={notif.sender?.profileImage || image4}
+            src={notif.sender?.profileImage || `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/4.png`}
             alt="Sender"
             width={40}
             height={40}

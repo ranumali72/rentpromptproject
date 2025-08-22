@@ -3,10 +3,6 @@ import Image from "next/image";
 import { PencilIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import image1 from "../../../public/png/avatar/1.png";
-import image2 from "../../../public/png/avatar/2.png";
-import image3 from "../../../public/png/avatar/3.png";
-import image4 from "../../../public/png/avatar/4.png";
 import { toast } from "sonner";
 import axios from "axios";
 import { Button } from "../button";
@@ -39,7 +35,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const [productCount, setProductCount] = useState(0);
   const [isEditing, setIsEditing] = useState(false);
   const [usernameExists, setUsernameExists] = useState(false);
-  const images = [image1, image2, image3, image4];
+  const images = [`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/1.png`, `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/2.png`, `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/3.png`, `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/4.png`];
   const colors = ["#6EACDA", "#E3A5C7", "#E2E2B6", "#088395", "#824D74"];
 
   // Zustand hooks for coin balance

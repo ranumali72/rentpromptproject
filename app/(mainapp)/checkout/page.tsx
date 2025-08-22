@@ -1,8 +1,6 @@
 "use client";
 import React, { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Phoenepelogo from "../../../public/phonepe logo.png";
-import razorpaylogo from "../../../public/razorpay logo.png";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -308,7 +306,7 @@ const Checkout = () => {
             }
           >
             <Image
-              src={Phoenepelogo.src}
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/phonepe logo.png`}
               alt="PhonePe"
               width={24}
               height={24}
@@ -326,7 +324,7 @@ const Checkout = () => {
             }
           >
             <Image
-              src={razorpaylogo.src}
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/razorpay logo.png`}
               alt="Razorpay"
               width={24}
               height={24}

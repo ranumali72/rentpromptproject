@@ -6,7 +6,6 @@ import { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Link from "next/link";
-import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import DescriptionToggle from "@/components/DescriptionToggle";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
@@ -63,49 +62,6 @@ const BREADCRUMBS = [
   { id: 1, name: "Home", href: "/" },
   { id: 2, name: "AI Apps", href: "/ai-apps" },
 ];
-
-// Optimized fetch function with better error handling and caching
-// const cache = new Map<string, any>();
-// console.log("Cache initialized:", cache);
-// async function fetchRappData(slug: string) {
-//   console.log("Fetching fetchRappData for slug:", slug);
-
-//   try {
-//     const res = await fetch(
-//       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`,
-//       {
-//         method: "GET",
-//         headers: {
-//           "Content-Type": "application/json",
-//         },
-//         cache: "no-store", // 5 minutes cache
-//       }
-//     );
-//     console.log("Response status for fetchRappData:", res.status);
-//     console.log("Response ok is true or false:", res.ok);
-
-//     if (!res.ok) {
-//       console.error(
-//         `Failed to fetch rapp data for slug: ${slug}, status: ${res.status}, statusText: ${res.statusText}`
-//       );
-//       return null;
-//     }
-
-//     // const rapp = await res.json();
-//     // const responseText = await res.text();
-//     // const rapp = JSON.parse(responseText);
-//     const clonedRes = res.clone();
-//     const rapp = await clonedRes.json();
-//     // console.log("Fetched rapp images data:", rapp.images);
-//     console.log("Fetched rapp data:", rapp);
-//     // cache.set(slug, rapp || null); // Cache the parsed result
-//     return rapp || null;
-//   } catch (error) {
-//     console.error("Error fetching rapp data:", error);
-//     // cache.set(slug, null);
-//     return null;
-//   }
-// }
 
 
 
@@ -370,7 +326,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
             <Image
               width={40}
               height={40}
-              src={Profile || userIcon}
+              src={Profile || `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/6c4457344663501.647c92db82cef-1-1024x1024.jpg`}
               alt="User Avatar"
               className="w-10 h-10 rounded-full mr-2 object-cover"
               loading="lazy"

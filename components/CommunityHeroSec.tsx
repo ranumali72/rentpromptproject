@@ -3,7 +3,6 @@ import { Spotlight } from "@/components/ui/Spotlight";
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 import Image from "next/image";
 import Link from "next/link";
-import Graphic from "../public/svg/Graphic_Element.svg"
 const CommunityHeroSec = () => {
   return (
     <>
@@ -35,7 +34,7 @@ const CommunityHeroSec = () => {
             </div>
           </div>
         </div>
-        <Image src={Graphic} alt="community" className="" />
+        <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Graphic_Element.svg`} alt="community" className="" />
       </div>
     </>
   );

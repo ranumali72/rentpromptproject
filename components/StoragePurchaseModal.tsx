@@ -1,13 +1,9 @@
 
-
-
-
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogOverlay, DialogPortal, DialogDescription, DialogClose, DialogTitle } from "@/components/ui/dialog";
 import { Cross1Icon } from "@radix-ui/react-icons";
 import { Button } from "@/components/ui/button";
-import coinImage from "../public/img/coin-png.png";
 import { useRouter } from "next/navigation";
 import { Loader2 } from 'lucide-react';
 import { useSetCoinBalance } from '@/lib/userStore';
@@ -107,7 +103,7 @@ export const StoragePurchaseModal = ({
                   <span className="flex items-center">
                     {option.cost} 
                     <img 
-                      src={coinImage.src}
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.png`}
                       alt="Coins" 
                       className="w-4 h-4 ml-1"
                     />

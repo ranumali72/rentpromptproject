@@ -3,10 +3,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Media } from "@/server/payload-types";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
-import { Badge } from "@/components/ui/badge";
-import axios from "axios";
-import { Sparkles, Star } from "lucide-react";
-import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
@@ -96,8 +92,8 @@ const CommunityBlog = () => {
                           ? (typeof blog.images[0].image === "string"
                               ? blog.images[0].image
                               : blog.images[0].image?.sizes?.thumbnail?.url) ||
-                            placeholderImg
-                          : placeholderImg
+                            `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`
+                          : `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`
                       }
                       alt={blog.title}
                       width={400}

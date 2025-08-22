@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { getPayloadClient } from "@/server/get-payload";
 import { Button } from "@/components/ui/button";
 
 interface PageProps {
@@ -9,11 +8,17 @@ interface PageProps {
 }
 
 const CourseDetails = async ({ searchParams: { id } }: PageProps) => {
-  const payload = await getPayloadClient();
-  const course: any = await payload.findByID({
-    collection: "courses",
-    id: id,
-  });
+    const res = await fetch(
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses?where[id][equals]=${id}&depth=0`,
+    {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    }
+  )
+
+  const course = await res.json();
   if (!course) {
     return <p>Blog not found</p>;
   }
