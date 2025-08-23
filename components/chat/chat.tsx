@@ -3,7 +3,6 @@ import ChatTopbar from "./chat-topbar";
 import ChatList from "./chat-list";
 import ChatBottombar from "./chat-bottombar";
 import { ChatRequestOptions } from "ai";
-import { v4 as uuidv4 } from "uuid";
 
 export interface ChatProps {
   chatId?: string;

@@ -10,24 +10,23 @@ import { Suspense } from "react";
 
 const TopHeader = dynamic(() => import("@/components/ui/topheader"), {
   ssr: false,
-  loading: () => <div className="text-white">Loading Header...</div>,
 });
 
 const EarningCard = dynamic(() => import("@/components/ui/earingcard"), {
   ssr: false,
-  loading: () => <div className="bg-indigo-800 p-4 rounded">Loading Card...</div>,
+  loading: () => <div className="mt-16 bg-gray-400 p-8 py-16 rounded animate-pulse"></div>,
 });
 
 const DashboardCard = dynamic(() =>
   import("@/components/ui/dashboardcard").then((mod) => mod.DashboardCard), {
   ssr: false,
-  loading: () => <div className="bg-indigo-800 p-4 rounded">Loading Card...</div>,
+  loading: () => <div className="bg-gray-400 p-8 py-16 rounded animate-pulse"></div>,
 });
 
 
 const DataCardsWrapper = dynamic(() => import("@/components/ui/dashboard/datatable"), {
   ssr: false,
-  loading: () => <div className="text-white">Loading Data Table...</div>,
+  loading: () => <div className="bg-gray-400 p-8 py-16 rounded animate-pulse"></div>,
 });
 
 const CardData = [

@@ -1,30 +1,15 @@
 "use client";
 
-import * as z from "zod";
 import axios from "axios";
-import { ArrowLeft, MessageSquare } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useChat } from '@ai-sdk/react'
 import React, { useEffect, useRef, useState } from "react";
 import { ChatOllama } from "@langchain/community/chat_models/ollama";
 import { ChatLayout } from "@/components/chat/chat-layout";
-import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
-import { Button } from "@/components/ui/button";
-import { SpacesHeading } from "@/components/SpacesHeading";
-import {
-  ChatCompletionMessage,
-  ChatCompletionUserMessageParam,
-} from "openai/resources/index.mjs";
 import Loader from "@/components/Loader";
 import { toast } from "sonner";
 import { getSelectedModel } from "@/lib/model-helper";
 import { v4 as uuidv4 } from "uuid";
-import { AIMessage, HumanMessage } from "@langchain/core/messages";
-import { BytesOutputParser } from "@langchain/core/output_parsers";
-import { ChatRequestOptions } from "ai";
 import Container from "@/components/ui/container";
 import { useSetCoinBalance } from "@/lib/userStore";
 

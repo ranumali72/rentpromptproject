@@ -2,21 +2,24 @@
 FROM node:20-alpine AS base
 RUN apk add --no-cache libc6-compat
 
+# Enable corepack (comes with Node 20)
+RUN corepack enable
+
 # Stage 2: Build stage
 FROM base AS builder
 WORKDIR /app
 
 # Copy package files first (for caching)
-COPY package.json yarn.lock ./
+COPY package.json pnpm-lock.yaml* ./
 
 # Install dependencies (including dev)
-RUN yarn install --frozen-lockfile
+RUN pnpm install --frozen-lockfile
 
 # Copy rest of the code
 COPY . .
 
 # Build Next.js app
-RUN yarn build
+RUN pnpm build
 
 # Stage 3: Runtime image
 FROM base AS runtime
@@ -24,11 +27,11 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
-# Copy package files
-COPY package.json yarn.lock ./
+# Copy only package files
+COPY package.json pnpm-lock.yaml* ./
 
 # Install only production dependencies
-RUN yarn install --production --frozen-lockfile --ignore-scripts
+RUN pnpm install --prod --frozen-lockfile
 
 # Copy built app from builder
 COPY --from=builder /app/.next ./.next
@@ -38,4 +41,4 @@ COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 3000
 
-CMD ["yarn", "start"]
+CMD ["pnpm", "start"]

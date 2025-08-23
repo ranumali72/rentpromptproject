@@ -331,7 +331,7 @@ function Chatbot() {
             aria-label={t('Open Chat')}
           >
             <Image
-              src="/logo12.png" 
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/rentprompts%20logo-12.png`} 
               alt="Chat Assistant Logo"
               className="w-10 h-10 mx-auto my-auto object-contain drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]"
               width={40}

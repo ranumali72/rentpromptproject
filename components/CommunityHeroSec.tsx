@@ -34,7 +34,7 @@ const CommunityHeroSec = () => {
             </div>
           </div>
         </div>
-        <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Graphic_Element.svg`} alt="community" className="" />
+        <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Graphic_Element.svg`} alt="community" className="" height={1400} width={800}/>
       </div>
     </>
   );
