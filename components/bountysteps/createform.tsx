@@ -142,13 +142,16 @@ export default function CreateBountyForm({ user }) {
     if (id) {
       const fetchProduct = async () => {
         try {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/bounty-detail/${id}`, {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            credentials: "include",
-          });
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/bounty-detail/${id}`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              credentials: "include",
+            }
+          );
           if (response.ok) {
             const bountyData = await response.json();
             const bounty = bountyData.data;
@@ -195,7 +198,7 @@ export default function CreateBountyForm({ user }) {
 
   const handleFormSubmit = async (needsApprovalValue) => {
     setIsLoading(true);
-
+    console.log("Submitting form with data:", formData);
     try {
       const BountyStatus =
         formData?.status === "denied"
@@ -208,43 +211,23 @@ export default function CreateBountyForm({ user }) {
           ? "0"
           : formData?.updatedEstimatedPrice;
 
-      const formDataToSend = new FormData();
-      formDataToSend.append("title", formData.title);
-      formDataToSend.append("content", formData.content);
-      formDataToSend.append("completionDate", formData.completionDate);
-      formDataToSend.append("applyExpireDate", formData.applyExpireDate);
-      formDataToSend.append("applicantsLimit", formData.applicantsLimit);
-      formDataToSend.append("estimatedPrice", formData.estimatedPrice);
-      formDataToSend.append(
-        "updatedEstimatedPrice",
-        updatedEstimatedPriceStatus
-      );
-      formDataToSend.append("bountyType", formData.bountyType);
-      formData.useCases.forEach((useCaseId) => {
-        formDataToSend.append("useCases", useCaseId);
-      });
-
-      formDataToSend.append("user", user?.id);
-      formDataToSend.append("status", BountyStatus || "pending");
-      // formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
-      if (id) {
-        formDataToSend.append("slug", formData?.slug);
-      }
-      formDataToSend.append(
-        "termsAccepted",
-        (formData.termsAccepted as any) ? "true" : "false"
-      );
-
-      // Use the passed `needsApprovalValue` instead of formData.needsApproval
-      formDataToSend.append(
-        "needsApproval",
-        needsApprovalValue ? "true" : "false"
-      );
-      formDataToSend.append("product_files", formData?.product_files?.id || "");
-      formData.tags.forEach((tag) => {
-        formDataToSend.append("tags", tag);
-      });
-
+      const bountyData = {
+        title: formData.title,
+        content: formData.content,
+        completionDate: new Date(formData.completionDate).toISOString(),
+        applyExpireDate: new Date(formData.applyExpireDate).toISOString(),
+        applicantsLimit: Number(formData.applicantsLimit),
+        estimatedPrice: Number(formData.estimatedPrice),
+        updatedEstimatedPrice: Number(updatedEstimatedPriceStatus) || 0,
+        bountyType: formData.bountyType,
+        useCases: formData.useCases,
+        user: user?.id,
+        status: BountyStatus,
+        termsAccepted: Boolean(formData.termsAccepted),
+        needsApproval: Boolean(needsApprovalValue),
+        product_files: formData.product_files?.id || "",
+        tags: formData.tags,
+      };
       let bountyResponse;
 
       if (id) {
@@ -253,7 +236,9 @@ export default function CreateBountyForm({ user }) {
           {
             method: "PATCH",
             credentials: "include",
-            body: formDataToSend,
+            headers: { "Content-Type": "application/json" },
+
+            body: JSON.stringify(bountyData),
           }
         );
       } else {
@@ -262,7 +247,8 @@ export default function CreateBountyForm({ user }) {
           {
             method: "POST",
             credentials: "include",
-            body: formDataToSend,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(bountyData),
           }
         );
       }
@@ -282,9 +268,12 @@ export default function CreateBountyForm({ user }) {
         );
       }
       try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
-          credentials: "include",
-        });
+        const userRes = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+          {
+            credentials: "include",
+          }
+        );
 
         if (!userRes.ok) {
           throw new Error("Failed to fetch updated user data");
@@ -296,7 +285,6 @@ export default function CreateBountyForm({ user }) {
         console.error("❌ Error fetching coin balance:", fetchError);
         toast.error("Failed to update balance. Please try again.");
       }
-
     } catch (error) {
       console.error("Error submitting form:", error);
       toast.error("An error occurred. Please try again.");
