@@ -61,10 +61,8 @@ const CreateBountyForm = () => {
   useEffect(() => {
     const fetchBounties = async () => {
       try {
-        console.log("try function");
         const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/getAllBounty`);
         const getdata = await res.json();
-        console.log("getData:", getdata);
         setData(getdata?.data);
       } catch (error) {
         //console.log("catch function");

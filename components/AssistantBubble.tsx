@@ -258,7 +258,7 @@ function Chatbot() {
     >
       {msg.type === 'bot' && (
         <Image
-          src="/logo1.png" 
+          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/RentpromptsIcon-1.png`}
           alt="Bot Logo"
           className="h-8 w-8 object-contain rounded-full flex-shrink-0"
           width={32}
@@ -331,7 +331,7 @@ function Chatbot() {
             aria-label={t('Open Chat')}
           >
             <Image
-              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/rentprompts%20logo-12.png`} 
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/output-onlinepngtools.png`} 
               alt="Chat Assistant Logo"
               className="w-10 h-10 mx-auto my-auto object-contain drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]"
               width={40}
@@ -345,7 +345,7 @@ function Chatbot() {
        <div className="rounded-2xl mt-4 bg-gradient-to-br from-indigo-800 to-purple-800 shadow-[0_0_25px_rgba(139,92,246,0.6)] w-[90vw] max-w-[340px] h-[80vh] max-h-[490px] overflow-hidden flex flex-col">
           <div className="px-2 pr-3 py-1 border-b border-indigo-600 flex items-center justify-between h-10 flex-shrink-0">
             <div className="flex items-center gap-0">
-              <Image src="/logo1.png" alt="RentPrompts Assistant" className="h-10 object-contain"
+              <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/RentpromptsIcon-1.png`} alt="RentPrompts Assistant" className="h-10 object-contain"
   width={40} height={40}/>
               <span className="text-white font-bold text-sm">RentPrompts Assistant</span>
             </div>
@@ -378,7 +378,7 @@ function Chatbot() {
             {typing && (
               <div className="flex items-start gap-2 my-2 justify-start">
                 <Image
-                  src="/logo1.png"
+                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/RentpromptsIcon-1.png`}
                   alt="Bot Logo"
                   className="h-8 w-8 object-contain rounded-full flex-shrink-0"
                   width={32}
