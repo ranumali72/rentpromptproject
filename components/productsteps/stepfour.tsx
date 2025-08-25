@@ -66,10 +66,8 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       let response;
       let isUpdate = !!id;
       if (isUpdate) {
-        // dataToSend.productCategory = formData.productCategory?.id;
         dataToSend.needsApproval = formData.needsApproval;
       }
-      // console.log("dataToSend save",dataToSend)
       if (isUpdate) {
         response = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/${id}?depth=0`,
@@ -152,11 +150,6 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       let response;
       let isUpdate = !!id;
-      // if (isUpdate) {
-      //   dataToSend.productCategory = formData.productCategory?.id;
-      // }
-      // console.log("dataToSend submit",dataToSend)
-
       if (isUpdate) {
         response = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/${id}?depth=0`,
@@ -209,7 +202,6 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       listingCategory: value,
     }));
   };
-// console.log("formdata.productfile step 4",formData)
   const handleListingCategorySelect = (value: string) => {
     setFormData((prevData) => ({
       ...prevData,
@@ -305,20 +297,6 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
       </div>
-      {/* <div className="mb-6">
-        <label className="block text-sm font-medium mb-1">
-          Affiliated With
-        </label>
-        <input
-          type="text"
-          name="affiliated_with"
-          value={formData.affiliated_with}
-          onChange={handleChange}
-          readOnly
-          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
-        />
-      </div>*/}
-
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">
           Product Category
@@ -355,36 +333,10 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         )}
       </div>
 
-      {/* New Fields: listingCategory and product_files */}
-      {/* <div className="mb-6">
-        <CustomDropdown
-          options={["Asset", "Prompt"]}
-          selectedValue={formData.listingCategory}
-          onSelect={handleListingCategorySelect}
-          label="Listing Category"
-          disabled
-        />
-      </div> */}
-
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">
           Product File
         </label>
-        {/* <input
-          type="file"
-          name="product_files"
-          onChange={(e) => {
-            const file = e.target.files[0];
-            if (file) {
-              setFormData((prev) => ({
-                ...prev,
-                product_files: file,
-              }));
-            }
-          }}
-          disabled
-          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
-        /> */}
         {formData?.product_files && (
           <div className="flex gap-2 items-center mt-3">
             <div className="relative">
@@ -402,14 +354,6 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             </Link>
           </div>
         )}
-        {/* {formData.product_files && (
-          <p className="mt-2 text-gray-500">
-            File:{" "}
-            {formData.product_files?.filename
-              ? formData.product_files?.filename
-              : formData.product_files?.name}
-          </p>
-        )} */}
       </div>
 
       {/* Submit Section */}
@@ -434,7 +378,6 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
                 ? "Update"
                 : "Save"}
           </button>
-          { !formData.needsApproval &&
           <button
               onClick={SubmitData}
               className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
@@ -442,7 +385,6 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             >
               {isSubmitting ? "Publishing..." : "Publish"}
             </button>
-          }
         </div>
       </div>
     </div>

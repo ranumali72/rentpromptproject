@@ -218,9 +218,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
               }
             );
             toast.success("Cover Image Updated Successfully");
-            setTimeout(() => {
-              window.location.reload();
-            }, 2000);
             setSpinLoading(false);
             setShowUpdateButton(false);
           } catch (error) {
@@ -271,9 +268,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
               }
             );
             toast.success("Profile Image Updated Successfully");
-            setTimeout(() => {
-              window.location.reload();
-            }, 2000);
             setSpinLoading(false);
             setShowUpdateButton(false);
           } catch (error) {
@@ -403,14 +397,12 @@ const UserProfile = ({ user }: UserProfileProps) => {
           <form onSubmit={handleSubmit(handleOnSubmitImage)}>
             <div
               className="relative mt-1 flex h-40 w-full justify-center rounded-t-lg bg-cover pb-6"
-              style={{
-                backgroundImage: coverImagePreview
-                  ? `url(${coverImagePreview})`
-                  : `url(${coverImageUrl})`,
-                backgroundColor: color,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
+           style={{
+           backgroundImage: `url(${encodeURI(coverImagePreview ?? coverImageUrl)})`,
+           backgroundColor: color,
+           backgroundSize: "cover",
+           backgroundPosition: "center",
+           }}
             >
               <input
                 type="file"
