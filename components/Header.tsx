@@ -328,9 +328,9 @@ const Navbar = ({ user }: { user?: User }) => {
       >
         <div className="container mx-auto flex justify-around w-full">
           <div className="flex gap-3 overflow-x-auto whitespace-nowrap no-scrollbar">
-            {categories?.map((category) => (
+            {categories?.map((category,index) => (
               <button
-                key={category.id}
+                key={index}
                 onClick={() => handleCategoryClick(category)}
                 className="flex flex-row items-center justify-between text-sm font-bold hover:text-muted-foreground transition-colors rounded-lg py-1 px-2 bg-white/[0.1]"
               >
