@@ -611,6 +611,7 @@ const BlogMultiStepForm = ({ user }) => {
         localStorage.removeItem("blogFormData");
         localStorage.removeItem("blogFormStep");
         router.push("/dashboard/blogs");
+        router.refresh();
 
         setFormData({
           title: "",
@@ -1012,13 +1013,13 @@ const BlogMultiStepForm = ({ user }) => {
                 </div>
               </div>
               <div className="p-4">
-                <p className="flex justify-between items-center mb-4">
+                <div className="flex justify-between items-center mb-4">
                   <p className="text-md font-semibold">Content:</p>
 
-                  <p className="text-md font-semibold">
+                  <span className="text-md font-semibold">
                     Status: {formData.status}
-                  </p>
-                </p>
+                  </span>
+                </div>
                 <div
                   className="text-white break-words whitespace-pre-wrap w-full overflow-auto"
                   dangerouslySetInnerHTML={{
