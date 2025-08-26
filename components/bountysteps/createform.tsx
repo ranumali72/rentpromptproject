@@ -198,7 +198,26 @@ export default function CreateBountyForm({ user }) {
 
   const handleFormSubmit = async (needsApprovalValue) => {
     setIsLoading(true);
-    console.log("Submitting form with data:", formData);
+
+    const today = new Date();
+    const completionDate = new Date(formData?.completionDate);
+    const applyExpireDate = new Date(formData?.applyExpireDate);
+    // Remove time part for comparison (so only date matters)
+    today.setHours(0, 0, 0, 0);
+    completionDate.setHours(0, 0, 0, 0);
+    applyExpireDate.setHours(0, 0, 0, 0);
+    if (!id || formData?.status === "denied") {
+      if (completionDate < today) {
+        toast.error("Bounty completion date cannot be in the past.");
+        setIsLoading(false);
+        return; // ❌ Stop form submission
+      }
+      if (applyExpireDate < today) {
+        toast.error("Bounty expire date cannot be in the past.");
+        setIsLoading(false);
+        return;
+      }
+    }
     try {
       const BountyStatus =
         formData?.status === "denied"

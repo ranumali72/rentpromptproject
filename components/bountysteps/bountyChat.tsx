@@ -43,6 +43,7 @@ import Link from "next/link";
 import Image from "next/image";
 import ImageEditor from "@toast-ui/react-image-editor";
 import { Button } from "../ui/button";
+import ApplicantList from "./appliCantlist";
 interface BountyProps {
   bounty: any;
   user: any | null;
@@ -316,46 +317,45 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   };
 
   const downloadFile = async (fileName: string, displayFileName: string) => {
-  toast.loading("Downloading...");
+    toast.loading("Downloading...");
 
-  try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/downloadUploadedFile/${fileName}`
-    );
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/downloadUploadedFile/${fileName}`
+      );
 
-    if (!response.ok) {
-      let errorMessage = `Download failed with status ${response.status}`;
-      try {
-        const errorText = await response.text();
-        if (errorText) {
-          errorMessage += `: ${errorText}`;
-        }
-      } catch (e) {
+      if (!response.ok) {
+        let errorMessage = `Download failed with status ${response.status}`;
+        try {
+          const errorText = await response.text();
+          if (errorText) {
+            errorMessage += `: ${errorText}`;
+          }
+        } catch (e) {}
+        throw new Error(errorMessage);
       }
-      throw new Error(errorMessage);
-    }
 
-    const blob = await response.blob();
-    if (!blob || blob.size === 0) {
-      throw new Error("Downloaded file is empty.");
-    }
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = displayFileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.URL.revokeObjectURL(url);
+      const blob = await response.blob();
+      if (!blob || blob.size === 0) {
+        throw new Error("Downloaded file is empty.");
+      }
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = displayFileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
 
-    toast.dismiss();
-    toast.success("Download Successful");
-  } catch (error: any) {
-    console.error("Download error:", error);
-    toast.dismiss();
-    toast.error(error.message || "Download failed");
-  }
-};
+      toast.dismiss();
+      toast.success("Download Successful");
+    } catch (error: any) {
+      console.error("Download error:", error);
+      toast.dismiss();
+      toast.error(error.message || "Download failed");
+    }
+  };
 
   const loadMoreMessages = useCallback(() => {
     if (!chatRoomId || isLoadingMore || !pagination.hasMore) return;
@@ -797,10 +797,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           </span>
           <button
             onClick={() =>
-              downloadFile(
-                message.file.filename,
-                message.file.filename
-              )
+              downloadFile(message.file.filename, message.file.filename)
             }
             className="ml-1 p-1 rounded hover:bg-indigo-600 transition-colors"
             title="Download file"
@@ -1024,12 +1021,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
   useEffect(() => {
     if (maximized) {
-      document.body.classList.add('chat-fullscreen-active');
+      document.body.classList.add("chat-fullscreen-active");
     } else {
-      document.body.classList.remove('chat-fullscreen-active');
+      document.body.classList.remove("chat-fullscreen-active");
     }
     return () => {
-      document.body.classList.remove('chat-fullscreen-active');
+      document.body.classList.remove("chat-fullscreen-active");
     };
   }, [maximized]);
 
@@ -1088,11 +1085,15 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       </div>
       {/* Tab Content */}
       <div
-        className={`bg-indigo-800/50 rounded-lg ${maximized ? "h-[calc(100vh-100px)]" : "h-[500px]"}`}
+        className={`bg-indigo-800/50 rounded-lg ${
+          maximized ? "h-[calc(100vh-100px)]" : "h-[500px]"
+        }`}
       >
         {activeTab === "description" && (
           <div
-            className={`relative overflow-y-auto whitespace-nowrap no-scrollbar ${maximized ? "h-[calc(100vh-100px)]" : "h-[490px]"}`}
+            className={`relative overflow-y-auto whitespace-nowrap no-scrollbar ${
+              maximized ? "h-[calc(100vh-100px)]" : "h-[490px]"
+            }`}
           >
             <div className="sticky top-0 bg-indigo-600 py-2 px-4 text-white w-full flex justify-between items-center z-10">
               <h3 className="font-medium">Requirements</h3>
@@ -1222,86 +1223,23 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 {(bounty.applicants || []).length === 0 ? (
                   <div className="p-6 text-center flex flex-col items-center justify-center h-full">
                     <UserIcon size={48} className="text-indigo-400 mb-4" />
-                    <p className="text-indigo-100 text-xl font-semibold mb-2">No applicants yet</p>
-                    <p className="text-indigo-300 text-sm">Be the first to apply for this bounty!</p>
+                    <p className="text-indigo-100 text-xl font-semibold mb-2">
+                      No applicants yet
+                    </p>
+                    <p className="text-indigo-300 text-sm">
+                      Be the first to apply for this bounty!
+                    </p>
                   </div>
                 ) : isOwner ? (
                   <div>
-                    <ul className="divide-y divide-indigo-700">
-                      {(bounty.applicants || []).map((applicant: Applicant) => (
-                        <li
-                          key={applicant.userId}
-                          className="p-3 hover:bg-indigo-700 cursor-pointer flex items-center gap-3 transition-colors"
-                          onClick={() => {
-                            if (!isValidId(applicant.userId)) {
-                              setError("Invalid applicant user ID");
-                              return;
-                            }
-                            setSelectedApplicant(applicant);
-                            setViewChat(true);
-                            setChatOpen(
-                              applicant.applicantStatus === "approved"
-                            );
-                          }}
-                        >
-                          <div className="w-10 h-10 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
-                            <Link href={`/users/${applicant?.userName}`}>
-                              {applicant?.userImage ? (
-                                <Image
-                                  alt="User Avatar"
-                                  width={10}
-                                  height={10}
-                                  src={applicant?.userImage}
-                                  className="rounded-full w-10 h-10 object-cover"
-                                />
-                              ) : (
-                                applicant?.userName?.charAt(0)
-                              )}
-                            </Link>
-                          </div>
-                          <div className="flex-1">
-                            <p className="font-medium">
-                              <Link href={`/users/${applicant?.userName}`}>
-                                {applicant?.userName}
-                              </Link>
-                            </p>
-                            <p className="text-sm text-indigo-200 truncate">
-                              {applicant.approach?.length > 100
-                                ? `${applicant.approach.slice(0, 100)}...`
-                                : applicant.approach}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            {applicant.applicantStatus === "approved" && (
-                              <>
-                                <span className="bg-indigo-800 text-indigo-100 hover:text-indigo-300 p-1 rounded h-7 ">
-                                  <List
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setSelectedApplicant(applicant);
-                                      setViewChat(false);
-                                      setChatOpen(false);
-                                    }}
-                                    className="cursor-pointer h-full"
-                                  />
-                                </span>
-                              </>
-                            )}
-                            <span
-                              className={`text-xs px-2 py-1 rounded font-semibold capitalize ${
-                                applicant.applicantStatus === "approved"
-                                  ? "bg-green-600"
-                                  : applicant.applicantStatus === "rejected"
-                                    ? "bg-red-600"
-                                    : "bg-yellow-600"
-                              }`}
-                            >
-                              {applicant.applicantStatus}
-                            </span>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
+                    <ApplicantList
+                      applicants={bounty.applicants || []}
+                      isValidId={isValidId}
+                      setError={setError}
+                      setSelectedApplicant={setSelectedApplicant}
+                      setViewChat={setViewChat}
+                      setChatOpen={setChatOpen}
+                    />
                     <BountyReward bounty={bounty} />
                   </div>
                 ) : isApprovedApplicant ? (
@@ -1479,7 +1417,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                     <div className="text-xs text-indigo-300">
                                       {selectedApplicant.finalSubmissions
                                         ?.length || 0}
-                                      /1 submissions
+                                      /1 submissions sket
                                     </div>
                                     <button
                                       onClick={handleSendFinalSubmission}
@@ -1540,7 +1478,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             <div className="flex-1 bg-indigo-800/30 px-6 rounded h-full">
                               <div
                                 ref={chatContainerRef}
-                                className={`chat-container space-y-3 py-3 pb-16 ${maximized ? "h-[calc(100vh-160px)] pb-16" : "h-[405px]"} overflow-auto no-scrollbar`}
+                                className={`chat-container space-y-3 py-3 pb-16 ${
+                                  maximized
+                                    ? "h-[calc(100vh-160px)] pb-16"
+                                    : "h-[405px]"
+                                } overflow-auto no-scrollbar`}
                               >
                                 {isLoadingMore && (
                                   <div className="flex justify-center py-2">
@@ -1565,13 +1507,24 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                   return (
                                     <div
                                       key={message.id}
-                                      className={`flex ${isOwnMessage ? "justify-end" : "justify-start"} mb-3`}
+                                      className={`flex ${
+                                        isOwnMessage
+                                          ? "justify-end"
+                                          : "justify-start"
+                                      } mb-3`}
                                     >
                                       <div className="flex items-end gap-1 group">
                                         {/* Timestamp */}
                                         {isOwnMessage && (
                                           <div className="text-xs text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200 mr-2">
-                                            {message.timestamp.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })}
+                                            {message.timestamp.toLocaleTimeString(
+                                              [],
+                                              {
+                                                hour: "numeric",
+                                                minute: "2-digit",
+                                                hour12: true,
+                                              }
+                                            )}
                                           </div>
                                         )}
 
@@ -1594,7 +1547,14 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                         {/* Timestamp for others */}
                                         {!isOwnMessage && (
                                           <div className="text-xs text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ml-2">
-                                            {message.timestamp.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })}
+                                            {message.timestamp.toLocaleTimeString(
+                                              [],
+                                              {
+                                                hour: "numeric",
+                                                minute: "2-digit",
+                                                hour12: true,
+                                              }
+                                            )}
                                           </div>
                                         )}
                                       </div>
@@ -1619,8 +1579,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                       src={filePreview?.url}
                                       alt="Preview"
                                       className="h-12 w-12 object-cover rounded"
-                                       width={48}
-                        height={48}
+                                      width={48}
+                                      height={48}
                                     />
                                   ) : (
                                     <div className="flex items-center gap-2">
@@ -1708,7 +1668,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 {!chatOpen &&
                   !(
                     selectedApplicant.applicantStatus === "approved" &&
-                    (selectedApplicant.userId === user?.id)
+                    selectedApplicant.userId === user?.id
                   ) && (
                     <ApplicantProposalCard
                       isOwner={isOwner}

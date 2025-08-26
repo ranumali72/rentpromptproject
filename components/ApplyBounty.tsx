@@ -223,26 +223,20 @@ const ApplyBounty: React.FC<PageProps> = ({
     };
 
     try {
-      try {
-        await axios.post(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.slug}/apply`,
-          updatedApplicant,
-          {
-            withCredentials: true, // 👈 sends cookies (important!)
-          }
-        );
-        toast.success("Applied Successfully!");
-        setIsApplied(true);
-        window.location.reload();
-        // Optionally reload the data without reloading the page
-      } catch (patchError) {
-        console.error("Error updating bounty:", patchError);
-        toast.error("Failed to Apply.");
-      } finally {
-        setLoading(false); // Enable button when API call completes
-      }
-    } catch (error) {
-      toast.error("Failed to apply.");
+      await axios.post(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.slug}/apply`,
+        updatedApplicant,
+        {
+          withCredentials: true, // 👈 sends cookies (important!)
+        }
+      );
+      toast.success("Applied Successfully!");
+      setIsApplied(true);
+      window.location.reload();
+      // Optionally reload the data without reloading the page
+    } catch (patchError) {
+      console.error("Error updating bounty:", patchError);
+      toast.error("Failed to Apply.");
     } finally {
       setLoading(false); // Enable button when API call completes
     }

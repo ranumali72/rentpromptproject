@@ -29,7 +29,9 @@ interface PageProps {
 
 async function fetchBountyData(slug: string) {
   const response = await fetch(
-    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?depth=2&where[slug][equals]=${encodeURIComponent(slug)}`,
+    `${
+      process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+    }/api/bounties?depth=2&where[slug][equals]=${encodeURIComponent(slug)}`,
     {
       method: "GET",
     }
@@ -52,12 +54,15 @@ async function fetchBountyData(slug: string) {
   return bounty;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   try {
     const bountyData = await fetchBountyData(params.slug);
 
     const bountieTitle = bountyData?.title ?? "Default Bounty Title";
-    const bountieContent = bountyData?.content?.slice(0, 150) ?? "Default description";
+    const bountieContent =
+      bountyData?.content?.slice(0, 150) ?? "Default description";
     const bountieUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/bounties/${params.slug}`;
     const bountieimg =
       "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
@@ -112,7 +117,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
   };
 
   // Helper to remove time from date
-  const getDateOnly = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const getDateOnly = (date: Date) =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
   // Parse bounty dates
   const completionDate = new Date(bounty.completionDate as string);
@@ -146,7 +152,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const applicant = bounty.applicants as any[];
   const applicantsCount = applicant.length;
 
-  const isApplicantsLimitReached = applicantsCount >= (bounty.applicantsLimit as number);
+  const isApplicantsLimitReached =
+    applicantsCount >= (bounty.applicantsLimit as number);
 
   return (
     <>
@@ -154,7 +161,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
       <Container>
         {(bounty?.applicants as any[])?.map((applicant: any) => {
           if (applicant?.userId === user?.id) {
-            return <ApplicationStatusMessage applicant={applicant} key={applicant.id} />;
+            return (
+              <ApplicationStatusMessage
+                applicant={applicant}
+                key={applicant.id}
+              />
+            );
           }
           return null;
         })}
@@ -219,13 +231,20 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   {(() => {
                     const createdAtDate = new Date(bounty.createdAt as any);
                     const currentDate = new Date();
-                    const timeDifference = currentDate.getTime() - createdAtDate.getTime();
-                    const daysDifference = Math.floor(timeDifference / (1000 * 3600 * 24));
+                    const timeDifference =
+                      currentDate.getTime() - createdAtDate.getTime();
+                    const daysDifference = Math.floor(
+                      timeDifference / (1000 * 3600 * 24)
+                    );
                     if (daysDifference >= 7) {
                       const weeksDifference = Math.floor(daysDifference / 7);
-                      return `Posted ${weeksDifference} week${weeksDifference > 1 ? "s" : ""} ago`;
+                      return `Posted ${weeksDifference} week${
+                        weeksDifference > 1 ? "s" : ""
+                      } ago`;
                     } else {
-                      return `Posted ${daysDifference} day${daysDifference > 1 ? "s" : ""} ago`;
+                      return `Posted ${daysDifference} day${
+                        daysDifference > 1 ? "s" : ""
+                      } ago`;
                     }
                   })()}
                 </p>
@@ -254,13 +273,19 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   />
                 )}
 
-                <Link href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}>
+                <Link
+                  href={`/users/${
+                    (bounty?.user as { user_name: string })?.user_name
+                  }`}
+                >
                   {(bounty?.user as { user_name: string })?.user_name ? (
                     <p className="text-lg md:text-lg text-gray-300 font-bold">
                       {(bounty?.user as { user_name: string })?.user_name}
                     </p>
                   ) : (
-                    <p className="text-lg md:text-lg text-gray-300 font-bold">{userName}</p>
+                    <p className="text-lg md:text-lg text-gray-300 font-bold">
+                      {userName}
+                    </p>
                   )}
                 </Link>
               </div>
@@ -296,7 +321,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   </h3>
                   <p className="text-base text-indigo-200 font-medium">
                     {bounty?.applyExpireDate
-                      ? new Date(bounty?.applyExpireDate as string).toLocaleDateString()
+                      ? new Date(
+                          bounty?.applyExpireDate as string
+                        ).toLocaleDateString()
                       : "N/A"}
                   </p>
                 </div>
@@ -308,7 +335,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   </h3>
                   <p className="text-base text-indigo-200 font-medium">
                     {bounty?.completionDate
-                      ? new Date(bounty?.completionDate as string).toLocaleDateString()
+                      ? new Date(
+                          bounty?.completionDate as string
+                        ).toLocaleDateString()
                       : "N/A"}
                   </p>
                 </div>
@@ -317,7 +346,11 @@ const Page = async ({ params: { slug } }: PageProps) => {
               <div className="flex justify-between items-center mt-6">
                 <div className="flex gap-2">
                   <button className="bg-white text-indigo-600 p-2 hover:bg-indigo-500 hover:text-white rounded-lg">
-                    <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank" rel="noreferrer">
+                    <Link
+                      href={"https://discord.gg/kPkYbzMvN3"}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
                       <span className="sr-only">Discord</span>
                       <Users size={20} />
                     </Link>

@@ -41,7 +41,9 @@ const StepOne = ({
     const fetchUseCases = async () => {
       try {
         setIsLoading(true);
-        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/useCases`);
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/useCases`
+        );
         const data = await res.json();
         if (data?.docs) {
           const formatted = data.docs.map((item) => ({
@@ -226,7 +228,11 @@ const StepOne = ({
                     //     ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
                     //   `}
                     className={`rounded-lg p-4 shadow-md transition-colors duration-200 flex flex-col  cursor-pointer
-                        ${isSelected ? "bg-indigo-600 border-indigo-400" : "bg-dash hover:bg-dash/30"}
+                        ${
+                          isSelected
+                            ? "bg-indigo-600 border-indigo-400"
+                            : "bg-dash hover:bg-dash/30"
+                        }
                                            `}
                     onClick={() => {
                       handleUseCaseSelect(useCase);
@@ -244,7 +250,7 @@ const StepOne = ({
                         <div className="flex -rotate-45">
                           <div className="motion-preset-stretch motion-duration-2000">
                             <Image
-                              src="/img/coin-png.png"
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.png`}
                               width={20}
                               height={20}
                               alt="Coin"
