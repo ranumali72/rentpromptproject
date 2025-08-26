@@ -35,17 +35,17 @@ const ProductReel = (props: ProductReelProps) => {
     const fetchProducts = async () => {
       try {
         // Manual query string serialization
-        const params = new URLSearchParams();
+         const params = new URLSearchParams();
 
         // Add query parameters
         const validQuery = query && typeof query === 'object' ? query : {};
         if (validQuery.sort) params.append('sort', validQuery.sort);
-        params.append('limit', validQuery.limit ?? FALLBACK_LIMIT);
-        params.append('cursor', validQuery.cursor ?? 1);
+    //    params.append('limit', (validQuery.limit ?? FALLBACK_LIMIT).toString());
+        params.append('offset', (validQuery.offset ?? 0).toString());
 
-        // Add filters as flat key-value pairs, with fallback for undefined/null
+       // Add filters as flat key-value pairs, with fallback for undefined/null
         const validFilters = filters && typeof filters === 'object' ? filters : {};
-        console.log('Valid filters:', validFilters); // Debug filters
+        // console.log('Valid filters:', validFilters); // Debug filters
         Object.entries(validFilters).forEach(([key, values]) => {
           const filterValues = Array.isArray(values) ? values : [values];
           filterValues.forEach((value) => {
@@ -57,15 +57,14 @@ const ProductReel = (props: ProductReelProps) => {
 
         // Add other query options (e.g., price, status, featured, name)
         Object.entries(validQuery).forEach(([key, value]) => {
-          if (!['sort', 'limit', 'cursor', 'filters'].includes(key) && value !== undefined && value !== null) {
-            params.append(key, value);
+          if (!['sort',  'cursor', 'filters'].includes(key) && value !== undefined && value !== null) {
+            params.append(key, value.toString());
           }
         });
 
         const queryString = params.toString();
 
         const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-all-products?${queryString}`;
-
         const result = await axios.get(url, {
           headers: {
             'Content-Type': 'application/json',
@@ -82,9 +81,10 @@ const ProductReel = (props: ProductReelProps) => {
     };
 
     fetchProducts();
-  }, [query, filters]);
+  },  [JSON.stringify(query), JSON.stringify(filters)]);
 
   const products = data?.items || [];
+ 
   let map: (Product | null)[] = [];
   if (products && products.length) {
     map = products;
