@@ -77,17 +77,12 @@ const Page = () => {
     }
   }, [encodedCredentials, setValue, handleSubmit, searchParams]);
 
-   function setTokenCookie(token) {
-  const expires = new Date();
-  expires.setTime(expires.getTime() + (24 * 60 * 60 * 1000)); // 1 day expiry
-  document.cookie = `payload-token=${token}; expires=${expires.toUTCString()}; path=/`;
-}
 
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
     setIsLoading(true);
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/login?depth=0`,
+        `/api/auth/login`,
         { email, password }
       );
       if (data.success === false) {
@@ -97,8 +92,6 @@ const Page = () => {
       }
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
       const userJourney = credentials?.UserJourney;
-      setTokenCookie(data?.token)
-      localStorage.setItem("token", data?.token);
       setUser(data?.user);
       
       if(userJourney || redirectTo.startsWith("/verify-email")) {
