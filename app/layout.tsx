@@ -8,7 +8,7 @@ const cabin = Cabin({ subsets: ["latin"] });
 import { Toaster } from "sonner";
 // import SecondaryNav from "@/components/SecondaryNav";
 import Script from "next/script";
-import { cookies, headers } from "next/headers";   // ⬅️ added headers
+import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
 
 import FooterItems from "@/components/ui/header/footeritems";
@@ -56,11 +56,13 @@ export default async function RootLayout({
   const nextCookies = cookies();
   const response = await getServerSideUser(nextCookies);
 
-  const { user } = response;
+  // if (response.status === 401) {
+  //   toast.error("Session expired. Please log in again.");
+  //   redirect("/sign-in");
+  //   return <html lang="en" className="no-scrollbar"><body>Loading...</body></html>;
+  // }
 
-  // ✅ Check current pathname from headers
-  const pathname = headers().get("x-invoke-path") || headers().get("next-url") || "";
-  const isAcademy = pathname.startsWith("/academy");
+  const { user } = response;
 
   return (
     <html lang="en" className="no-scrollbar">
@@ -75,6 +77,7 @@ export default async function RootLayout({
           gtag('js', new Date());
 
           gtag('config', 'G-S8TFD37YL7');
+
         `}
       </Script>
       <body
@@ -85,16 +88,14 @@ export default async function RootLayout({
           <Providers>
             <div className="flex flex-col min-h-screen bg-background">
               {/* Header */}
-              {!isAcademy && (
-                <div className="sticky top-0 z-50">
-                  <HeaderItems user={user} />
-                </div>
-              )}
+              <div className="sticky top-0 z-50">
+                <HeaderItems user={user} />
+              </div>
 
               {/* Main Layout with Sidebar */}
               <div className="flex flex-1">
                 {/* Sidebar */}
-                {!isAcademy && <SidebarComponent />}
+                <SidebarComponent />
 
                 {/* Main Content */}
                 <div className="flex-1 flex flex-col overflow-hidden">
@@ -103,7 +104,7 @@ export default async function RootLayout({
                   </main>
 
                   {/* Footer */}
-                  {!isAcademy && <FooterItems />}
+                  <FooterItems />
                 </div>
               </div>
             </div>
