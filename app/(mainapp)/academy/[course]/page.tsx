@@ -347,7 +347,7 @@ export default function ProgramPage({ params }: ProgramPageProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-8">
           {sampleCourses.map(({ id, title, instructor, price, image }) => (
             <CourseCard
-              // key={id}
+              key={id}
               id={id}
               title={title}
               instructor={instructor}

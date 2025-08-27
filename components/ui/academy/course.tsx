@@ -288,7 +288,6 @@ const CourseSection = () => (
       <h1 className="heading-1 mb-0">Your Learning, Your Way</h1>
 
       {courses.map((course, index) => (
-        <div>
         <div
           key={index}
           className="card-border-enhanced bg-card text-card-foreground rounded-2xl flex items-end min-h-[420px] relative overflow-hidden mt-10"
@@ -351,7 +350,6 @@ const CourseSection = () => (
               {course.button}
             </Link>
           </div>
-        </div>
         </div>
       ))}
       </div>
