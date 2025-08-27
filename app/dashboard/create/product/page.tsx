@@ -163,7 +163,6 @@ export default function MultiStepForm() {
   };
 
   if (!isClient) return null;
-
   return (
     <>
       <TopHeader user={user} title="Create Product" buttonName="Products" />

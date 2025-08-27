@@ -1013,7 +1013,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
       toast.success(`Final submission ${status} successfully!`);
       setLoadingType(null);
-      // window.location.reload();
+      window.location.reload();
     } catch (err) {
       console.error(err);
       toast.error("Failed to update status.");

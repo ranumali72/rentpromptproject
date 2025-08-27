@@ -54,7 +54,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         .filter(Boolean);
 
       const productFile_id = formData.product_files?.id;
-      const productCategory_id = formData.productCategory?.id
+      const productCategory_id = formData.productCategory?.id;
       const dataToSend = {
         ...formData,
         price,
@@ -78,7 +78,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             headers: {
               "Content-Type": "application/json",
             },
-            credentials: 'include',
+            credentials: "include",
             body: JSON.stringify(dataToSend),
           }
         );
@@ -90,7 +90,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             headers: {
               "Content-Type": "application/json",
             },
-            credentials: 'include',
+            credentials: "include",
             body: JSON.stringify(dataToSend),
           }
         );
@@ -109,7 +109,6 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       localStorage.removeItem("productFormStep");
 
       router.push("/dashboard/products");
-      
     } catch (error) {
       console.error("api error", error);
       toast.error("An error occurred while saving data.");
@@ -120,10 +119,10 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
   const SubmitData = async () => {
     setIsSubmitting(true);
-    setFormData((prev) => ({
-      ...prev,
-      needsApproval: true,
-    }));
+    // setFormData((prev) => ({
+    //   ...prev,
+    //   needsApproval: true,
+    // }));
 
     try {
       const productimg = formData.images
@@ -138,7 +137,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         .filter(Boolean);
 
       const productFile_id = formData.product_files?.id;
-      const productCategory_id = formData.productCategory?.id
+      const productCategory_id = formData.productCategory?.id;
 
       const dataToSend = {
         ...formData,
@@ -147,7 +146,6 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         product_files: productFile_id,
         needsApproval: true,
         productCategory: productCategory_id,
-        
       };
 
       let response;
@@ -165,7 +163,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             headers: {
               "Content-Type": "application/json",
             },
-            credentials: 'include',
+            credentials: "include",
             body: JSON.stringify(dataToSend),
           }
         );
@@ -177,7 +175,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             headers: {
               "Content-Type": "application/json",
             },
-            credentials: 'include',
+            credentials: "include",
             body: JSON.stringify(dataToSend),
           }
         );
@@ -209,7 +207,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       listingCategory: value,
     }));
   };
-// console.log("formdata.productfile step 4",formData)
+  // console.log("formdata.productfile step 4",formData)
   const handleListingCategorySelect = (value: string) => {
     setFormData((prevData) => ({
       ...prevData,
@@ -227,14 +225,19 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           selectedValue={formData.listingCategory}
           onSelect={handleDropdownChange}
           error={
-            !formData.listingCategory ? "Please select a product type." : undefined
+            !formData.listingCategory
+              ? "Please select a product type."
+              : undefined
           }
           disabled
         />
       </div>
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">
-        {formData.listingCategory === "prompt" ? 'Generation Type' : 'Asset Type'}</label>
+          {formData.listingCategory === "prompt"
+            ? "Generation Type"
+            : "Asset Type"}
+        </label>
 
         <input
           type="text"
@@ -367,9 +370,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div> */}
 
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-1">
-          Product File
-        </label>
+        <label className="block text-sm font-medium mb-1">Product File</label>
         {/* <input
           type="file"
           name="product_files"
@@ -389,7 +390,12 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           <div className="flex gap-2 items-center mt-3">
             <div className="relative">
               <Link href={formData?.product_files?.url} target="_blank">
-                <Image alt="pdf" src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/PDF-icon.svg.webp`} width={30} height={40} />
+                <Image
+                  alt="pdf"
+                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/PDF-icon.svg.webp`}
+                  width={30}
+                  height={40}
+                />
               </Link>
             </div>
             <Link href={formData?.product_files?.url} target="_blank">
@@ -431,18 +437,19 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
                 ? "Updating..."
                 : "Saving..."
               : id
-                ? "Update"
-                : "Save"}
+              ? "Update"
+              : "Save"}
           </button>
-          { !formData.needsApproval &&
-          <button
+
+          {!formData.needsApproval && (
+            <button
               onClick={SubmitData}
               className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
               disabled={isSubmitting || loading}
             >
               {isSubmitting ? "Publishing..." : "Publish"}
             </button>
-          }
+          )}
         </div>
       </div>
     </div>
