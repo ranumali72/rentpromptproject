@@ -1000,10 +1000,15 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           };
         }
       );
-
       await axios.patch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
-        { applicants: updatedSubmissionStatus }
+        { applicants: updatedSubmissionStatus },
+        {
+          withCredentials: true,
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
       );
 
       toast.success(`Final submission ${status} successfully!`);

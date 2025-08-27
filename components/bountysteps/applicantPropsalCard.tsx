@@ -15,6 +15,7 @@ interface ProposalCardProps {
     id: string;
     applicantsLimit: number;
     applicants: any[];
+    slug: string;
   };
   selectedApplicant?: any;
 }
@@ -40,35 +41,31 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
   ) => {
     try {
       setLoadingType(status === "approved" ? "approved" : "reject");
+      setLoading(true);
 
-      const { data: existingBounty } = await axios.get(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty?.id}?depth=0`
+      // Call the new backend endpoint directly
+      const response = await axios.post(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty?.id}/updateApplicant`,
+        {
+          applicantId: selectedApplicant?.userId, // or id depending on your schema
+          status,
+          rejectionReason: reason,
+        },
+        {
+          withCredentials: true,
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
       );
 
-      const updatedApplicants = existingBounty.applicants.map((applicant) => {
-        const isTargetApplicant = applicant.id === selectedApplicant?.id;
-        return {
-          ...applicant,
-          applicantStatus: isTargetApplicant
-            ? status
-            : applicant.applicantStatus,
-          rejectionReason: isTargetApplicant
-            ? status === "rejected"
-              ? reason
-              : applicant.rejectionReason // keep existing reason if not rejecting
-            : applicant.rejectionReason,
-          // relatedFile: applicant.relatedFile?.map((file) => file.id) || [],
-        };
-      });
+      const updatedApplicant = response.data.applicant;
+      console.log("Updated applicant:", updatedApplicant);
 
-      await axios.patch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty?.id}?depth=0`,
-        { applicants: updatedApplicants }
-      );
+      // Optionally update your local state
 
       toast.success(`Applicant ${status} successfully!`);
       setLoadingType(null);
-      window.location.reload();
     } catch (err) {
       console.error(err);
       toast.error("Failed to update status.");
@@ -104,46 +101,45 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
   };
 
   const downloadFile = async (fileName: string, displayFileName: string) => {
-  toast.loading("Downloading...");
+    toast.loading("Downloading...");
 
-  try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/downloadUploadedFile/${fileName}`
-    );
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/downloadUploadedFile/${fileName}`
+      );
 
-    if (!response.ok) {
-      let errorMessage = `Download failed with status ${response.status}`;
-      try {
-        const errorText = await response.text();
-        if (errorText) {
-          errorMessage += `: ${errorText}`;
-        }
-      } catch (e) {
+      if (!response.ok) {
+        let errorMessage = `Download failed with status ${response.status}`;
+        try {
+          const errorText = await response.text();
+          if (errorText) {
+            errorMessage += `: ${errorText}`;
+          }
+        } catch (e) {}
+        throw new Error(errorMessage);
       }
-      throw new Error(errorMessage);
-    }
 
-    const blob = await response.blob();
-    if (!blob || blob.size === 0) {
-      throw new Error("Downloaded file is empty.");
-    }
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = displayFileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.URL.revokeObjectURL(url);
+      const blob = await response.blob();
+      if (!blob || blob.size === 0) {
+        throw new Error("Downloaded file is empty.");
+      }
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = displayFileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
 
-    toast.dismiss();
-    toast.success("Download Successful");
-  } catch (error: any) {
-    console.error("Download error:", error);
-    toast.dismiss();
-    toast.error(error.message || "Download failed");
-  }
-};
+      toast.dismiss();
+      toast.success("Download Successful");
+    } catch (error: any) {
+      console.error("Download error:", error);
+      toast.dismiss();
+      toast.error(error.message || "Download failed");
+    }
+  };
 
   const approvedCount = bounty?.applicants?.filter(
     (app: any) => app.applicantStatus === "approved"
@@ -196,7 +192,12 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
             // href={applicant?.relatedFile[0].url}
             // target="_blank"
             >
-              <Image alt="pdf" src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/PDF-icon.svg.webp`} width={30} height={40} />
+              <Image
+                alt="pdf"
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/PDF-icon.svg.webp`}
+                width={30}
+                height={40}
+              />
             </div>
             <div className="flex flex-col gap-1">
               <span>{selectedApplicant?.relatedFile[0].filename}</span>
