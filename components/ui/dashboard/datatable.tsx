@@ -70,19 +70,19 @@ const DataCards: React.FC<ItemsListProps> = async ({ userId, title }) => {
   ];
 
   return (
-    <div className="relative overflow-x-hidden">
+    <div className="relative overflow-x-hidden text-left ">
       {title && (
-        <h3 className="text-base md:text-3xl font-bold text-white mb-5">
+        <h3 className="text-base md:text-3xl font-bold text-white mb-5 ">
           {title}
         </h3>
       )}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 ">
         {data.map((item, index) => (
           <div
             key={index}
-            className="p-4 bg-dash-foreground rounded-lg shadow-md text-white"
+            className="p-4 bg-dash-foreground rounded-lg shadow-md text-card-foreground "
           >
-            <h4 className="text-lg font-bold mb-4 text-center">{item.type}</h4>
+            <h4 className="text-lg font-bold mb-4 text-left">{item.type}</h4>
             <div className="space-y-4">
               {["approved", "pending", "denied"].map((status) => {
                 const percentage =
@@ -99,13 +99,13 @@ const DataCards: React.FC<ItemsListProps> = async ({ userId, title }) => {
                     <div className="w-full bg-gray-700 rounded-full h-2.5">
                       <div
                         className={`h-2.5 rounded-full ${
-                          status === "approved"
-                            ? "bg-green-500"
-                            : status === "pending"
-                            ? "bg-yellow-500"
-                            : "bg-red-500"
-                        }`}
-                        style={{ width: `${percentage}%` }}
+  status === "approved"
+    ? "bg-[hsl(var(--chart-3))]"
+    : status === "pending"
+    ? "bg-[hsl(var(--chart-4))]"
+    : "bg-[hsl(var(--destructive))]"
+}`}
+style={{ width: `${percentage}%` }}
                       ></div>
                     </div>
                   </div>

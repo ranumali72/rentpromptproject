@@ -620,7 +620,7 @@ const BlogMultiStepForm = ({ user }) => {
                     nextStep();
                   }
                 }}
-                className="py-2 px-3 rounded text-white text-sm font-medium focus:outline-none bg-indigo-600 hover:bg-indigo-700"
+                className="py-2 px-3 rounded text-white text-sm font-medium focus:outline-none bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]  hover:bg-secondary card-border-enhanced"
               >
                 Save & Next
               </button>
@@ -629,7 +629,7 @@ const BlogMultiStepForm = ({ user }) => {
                 {/* Always show "Update" or "Save" button */}
                 <button
                   onClick={handleSave}
-                  className="py-2 px-3 rounded text-white text-sm font-medium focus:outline-none bg-indigo-600 hover:bg-indigo-700"
+                  className="py-2 px-3 rounded text-white text-sm font-medium focus:outline-none bg-card-foreground hover:bg-secondary"
                   disabled={isLoading || isPublishLoading}
                 >
                   {isLoading
@@ -661,7 +661,7 @@ const BlogMultiStepForm = ({ user }) => {
             {step === 1 && (
               <div>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium mb-1">
+                  <label className="block text-sm font-medium mb-1 text-card-foreground">
                     Blog Title <span className="text-red-500">*</span> :
                   </label>
                   <Input
@@ -680,7 +680,7 @@ const BlogMultiStepForm = ({ user }) => {
                   </p>
                 </div>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium mb-1">
+                  <label className="block text-sm font-medium mb-1 text-card-foreground">
                     Blog Description <span className="text-red-500">*</span> :
                   </label>
                   <Textarea
@@ -707,7 +707,7 @@ const BlogMultiStepForm = ({ user }) => {
                 {isEditorFullScreen ? (
                   <div className="fixed inset-0 z-50 bg-slate-800 p-4 flex flex-col overflow-hidden">
                     <div className="flex justify-between items-center mb-2">
-                      <label className="block text-sm font-medium text-white">
+                      <label className="block text-sm font-medium text-card-foreground">
                         Blog Content <span className="text-red-500">*</span> :
                       </label>
                       <button
@@ -737,7 +737,7 @@ const BlogMultiStepForm = ({ user }) => {
                 ) : (
                   <div className="mb-4 relative">
                     <div className="sticky top-0 z-10 bg-dash-foreground border-b border-indigo-400/30 flex justify-between items-center">
-                      <label className="block text-sm font-medium">
+                      <label className="block text-sm font-medium text-card-foreground">
                         Blog Content <span className="text-red-500">*</span> :
                       </label>
                       <button
@@ -885,11 +885,11 @@ const BlogMultiStepForm = ({ user }) => {
             <div className="overflow-hidden max-w-2xl w-full">
               <div className="bg-dash-foreground">
                 <div className="flex justify-between">
-                  <p className="text-sm">
+                  <p className="text-sm text-card-foreground">
                     Reading Time:{" "}
                     <span className="text-white">{formatTime()}</span>
                   </p>
-                  <p className="text-sm font-medium text-white">
+                  <p className="text-sm font-medium text-card-foreground">
                     Tags:{" "}
                     <span className="text-white">
                       {formData.tags ? formData.tags : "No tags"}

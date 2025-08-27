@@ -126,7 +126,7 @@ const StepOne = ({
       <div className="text-secondary-foreground">
         {/* Bounty Title */}
         <div className="flex flex-col">
-          <label htmlFor="title" className=" text-sm font-medium mb-1">
+          <label htmlFor="title" className=" text-sm font-medium mb-1 text-card-foreground">
             Bounty Title <span className="text-red-500">*</span>
           </label>
           <TooltipWrapper
@@ -144,6 +144,7 @@ const StepOne = ({
               onChange={handleInputChange}
               placeholder="Enter Bounty title"
               className="w-full p-3 border text-foreground border-border/90 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed hover:border-border"
+
               required
               disabled={
                 Boolean(id) &&
@@ -162,7 +163,7 @@ const StepOne = ({
 
         {/* Bounty Description */}
         <div className="flex flex-col mt-2">
-          <label htmlFor="description" className=" text-sm font-medium mb-1">
+          <label htmlFor="description" className=" text-sm font-medium mb-1 text-card-foreground">
             Bounty Description <span className="text-red-500">*</span>
           </label>
           <TooltipWrapper
@@ -190,6 +191,7 @@ const StepOne = ({
             />
           </TooltipWrapper>
           <p className="text-sm text-muted-foreground/80 mt-1 ms-1 break-words whitespace-pre-wrap">
+
             Please provide a detailed description of the requirements and
             criteria needed to complete the bounty.
           </p>

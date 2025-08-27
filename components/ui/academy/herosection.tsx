@@ -17,8 +17,8 @@ const HeroSection = () => {
           {/* Left: Text Content */}
           <div className="flex-1 flex flex-col items-start justify-center">
             <div className="w-full max-w-2xl flex flex-col items-start justify-center py-24 md:py-40 gap-2 md:gap-3">
-              <h1 className="heading-1 mb-2 md:mb-3 text-left" style={{ color: 'white' }}>Where RARE minds shape the future of AI</h1>
-              <h2 className="font-semibold mb-1 md:mb-2 animate-fadeIn text-left" style={{ color: '#AF9CE5' }}>Learn and Earn with Generative AI….</h2>
+              <h1 className="heading-1 mb-2 md:mb-3 text-left" style={{ color: 'white' }}>Level Up Your Skills. Unlock Your Potential.</h1>
+              <h2 className="font-semibold mb-1 md:mb-2 animate-fadeIn text-left" style={{ color: '#AF9CE5' }}>Practical, hands-on learning experiences to help you stay ahead in today’s fast-changing world.</h2>
             </div>
           </div>
         </div>

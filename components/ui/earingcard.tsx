@@ -4,39 +4,39 @@ import Image from "next/image";
 
 function EarningCard({ title, value, tooltipMessage }) {
   return (
-    <div className="rounded-lg p-4 bg-dash-foreground w-full relative transform transition duration-500 hover:scale-105 hover:shadow-xl">
+    <div className="rounded-lg p-4 bg-[hsl(var(--card))] w-full relative transform transition duration-500 hover:scale-105 hover:shadow-[var(--shadow-xl)] border border-[hsl(var(--border))]">
       <div className="flex items-center space-x-1">
-        <span className="text-slate-400 font-medium">{title}</span>
+        <span className="text-[hsl(var(--muted-foreground))] font-medium">{title}</span>
         <div className="relative group">
-          <button className="flex items-center justify-center text-gray-600 hover:text-gray-800">
+          <button className="flex items-center justify-center text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
-              className="h-5 w-5 border-2 border-gray-600 rounded-full"
+              className="h-5 w-5 border-2 border-[hsl(var(--border))] rounded-full"
               fill="none"
             >
-              <circle cx="12" cy="12" r="10" fill="white" />
+              <circle cx="12" cy="12" r="10" fill={title === "Balance" ? "hsl(var(--primary-foreground))" : "hsl(var(--card))"} />
               <text
                 x="12"
                 y="16"
                 textAnchor="middle"
                 fontSize="12"
                 fontWeight="bold"
-                fill="black"
+                fill={title === "Balance" ? "hsl(var(--card))" : "hsl(var(--foreground))"}
               >
                 i
               </text>
             </svg>
           </button>
           {/* Tooltip */}
-          <div className="absolute left-0 -top-8 w-max bg-gray-800 text-white text-xs rounded-md px-2 py-1 opacity-0 group-hover:opacity-100 transition duration-300">
+          <div className="absolute left-0 -top-8 w-max bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))] text-xs rounded-md px-2 py-1 opacity-0 group-hover:opacity-100 transition duration-300 z-50">
             {tooltipMessage}
           </div>
         </div>
       </div>
-      <div className="flex items-center mt-2 text-2xl font-bold text-white gap-1">
+      <div className="flex items-center mt-2 text-2xl font-bold text-[hsl(var(--foreground))] gap-1">
         {title !== "Balance" ? (
-          <button className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent text-xs">
+          <button className="bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--primary))] bg-clip-text text-transparent text-xs">
             Coming Soon
           </button>
         ) : (
