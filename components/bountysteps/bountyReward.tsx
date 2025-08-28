@@ -144,18 +144,18 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
         <div className="space-y-6 py-4 max-h-[70vh] overflow-y-auto no-scrollbar">
           <div className="bg-gradient-to-r from-violet-600/10 via-indigo-500/10 to-blue-600/10 p-5 rounded-xl mb-6 border border-indigo-500/20">
             <h3 className="text-xl font-semibold mb-2 text-white flex items-center">
-              <Sparkles className="h-5 w-5 mr-2 text-violet-400" />
+              <Sparkles className="h-5 w-5 mr-2 text-secondary-foreground" />
               Reward Distribution
             </h3>
-            <p className="text-sm text-gray-300">
-              Allocate the total bounty amount of <span className="font-bold text-violet-400">{bounty.estimatedPrice} joules</span> among accepted submissions.
+            <p className="text-sm text-muted-foreground">
+              Allocate the total bounty amount of <span className="font-bold text-secondary-foreground">{bounty.estimatedPrice} joules</span> among accepted submissions.
             </p>
           </div>
           
           {acceptedSubmissionUsers.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-12 text-center bg-black/20 backdrop-filter backdrop-blur-sm rounded-xl border border-gray-800"> 
-              <AlertCircle className="h-12 w-12 text-gray-400 mb-4" />
-              <p className="text-gray-300">No accepted submissions found</p>
+              <AlertCircle className="h-12 w-12 text-muted-foreground mb-4" />
+              <p className="text-muted-foreground">No accepted submissions found</p>
             </div>
           ) : (
             <div className="grid gap-5">
@@ -180,7 +180,7 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold text-white">{user.userName}</h3>
-                      <p className="text-xs text-indigo-200">{user.finalSubmissions?.length || 0} accepted submission(s)</p>
+                      <p className="text-xs text-muted-foreground">{user.finalSubmissions?.length || 0} accepted submission(s)</p>
                     </div>
                     <div className="ml-auto">
                       <Button 

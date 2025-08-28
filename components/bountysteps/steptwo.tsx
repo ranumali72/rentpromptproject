@@ -264,7 +264,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                 type="number"
                 value={formData?.applicantsLimit || ""}
                 onChange={handleInputChange}
-                className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
+                className="w-full p-3 border text-foreground border-border/80 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
                 placeholder="Enter applicants limit"
                 required
                 min={0}
@@ -432,11 +432,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
 
       <div>
         <div className="mb-4">
-<<<<<<< HEAD
-          <Label className="block text-sm font-semibold mb-2 text-card-foreground">
-=======
           <Label className="block text-sm font-semibold mb-2 text-secondary-foreground">
->>>>>>> 77617632ac889ed50b92419a16b3863f62cd8e69
             Upload File
           </Label>
           <TooltipWrapper
@@ -478,20 +474,12 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
             <Link prefetch={true}
               href={"/bountytandc"}
               target="_blank"
-<<<<<<< HEAD
-              className="text-card-foreground hover:underline"
-=======
               className="text-secondary-foreground hover:underline"
->>>>>>> 77617632ac889ed50b92419a16b3863f62cd8e69
             >
               Accept Terms and Conditions
             </Link>
           </label>
-<<<<<<< HEAD
-          <p className="text-sm text-gray-400 mt-1 ms-1 ">
-=======
           <p className="text-sm text-muted-foreground/80 mt-1 ms-1">
->>>>>>> 77617632ac889ed50b92419a16b3863f62cd8e69
             Accepting bounty terms and conditions is mandatory.
           </p>
           {errors.termsAccepted && (

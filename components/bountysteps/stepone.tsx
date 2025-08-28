@@ -143,11 +143,8 @@ const StepOne = ({
               value={formData.title}
               onChange={handleInputChange}
               placeholder="Enter Bounty title"
-<<<<<<< HEAD
-              className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed "
-=======
               className="w-full p-3 border text-foreground border-border/90 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed hover:border-border"
->>>>>>> 77617632ac889ed50b92419a16b3863f62cd8e69
+
               required
               disabled={
                 Boolean(id) &&
@@ -156,7 +153,7 @@ const StepOne = ({
               }
             />
           </TooltipWrapper>
-          <p className="text-sm text-muted-foreground mt-1 ms-1">
+          <p className="text-sm text-muted-foreground/80 mt-1 ms-1">
             Please enter the bounty title.
           </p>
           {errors.title && (
@@ -193,11 +190,8 @@ const StepOne = ({
               }
             />
           </TooltipWrapper>
-<<<<<<< HEAD
-          <p className="text-sm text-muted-foreground mt-1 ms-1 break-words whitespace-pre-wrap">
-=======
           <p className="text-sm text-muted-foreground/80 mt-1 ms-1 break-words whitespace-pre-wrap">
->>>>>>> 77617632ac889ed50b92419a16b3863f62cd8e69
+
             Please provide a detailed description of the requirements and
             criteria needed to complete the bounty.
           </p>
@@ -277,7 +271,7 @@ const StepOne = ({
           )}
         </>
         {(errors.useCases || errors.bountyType) && (
-          <p className="text-destructive text-sm mt-1">
+          <p className="text-red-500 text-sm mt-1">
             {errors.useCases || errors.bountyType}
           </p>
         )}
