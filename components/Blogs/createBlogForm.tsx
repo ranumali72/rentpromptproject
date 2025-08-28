@@ -217,7 +217,6 @@ const payloadRichTextToHTML = (richText: any): string => {
           const richTextHTML = payloadRichTextToHTML(
             blogsData?.richText || {}
           );
-          console.log("richTextHTML", richTextHTML);
             const blogStatus =
               blogsData.status === "denied" ? "pending" : blogsData.status;
 
@@ -310,7 +309,6 @@ const payloadRichTextToHTML = (richText: any): string => {
         );
 
         const mediaData = await mediaRes.json();
-        // console.log("mediaData", mediaData);
         if (mediaRes.ok) {
           const uploadedImages = Array.isArray(mediaData.doc)
             ? mediaData.doc.map(
@@ -329,7 +327,6 @@ const payloadRichTextToHTML = (richText: any): string => {
                   },
                 ]
               : [];
-          // console.log("uploadedImages", uploadedImages);
           setFormData((prevData) => ({
             ...prevData,
             images: uploadedImages,
@@ -399,15 +396,14 @@ const payloadRichTextToHTML = (richText: any): string => {
 
     return () => clearTimeout(timer);
   }, []);
-  // console.log("formData ==>>", formData);
 
 const modules = {
   toolbar: [
     [{ header: [1, 2, 3, 4, 5, 6, false] }],
-    [{ list: "ordered" }, { list: "bullet" }], // Add bullet list
+    [{ list: "ordered" }],
     ["bold", "italic", "underline"],
     ["link"],
-    ["clean"], // Optional: clear formatting button
+    ["clean"], 
   ],
 };
 
@@ -625,7 +621,6 @@ const htmlToPayloadRichText = (htmlString: string): any => {
   };
 
   const saveBlog = async (data, publishing) => {
-    // console.log("data inside saveblogs", data);
     if (publishing) {
       setisPublishLoading(true);
     } else {
@@ -643,9 +638,6 @@ const htmlToPayloadRichText = (htmlString: string): any => {
       .filter(Boolean);
 
     const richTextPayloadFormat = htmlToPayloadRichText(data.richText);
-    console.log("richTextPayloadFormat", richTextPayloadFormat,null,2);
-      console.log("Converted payload:", JSON.stringify(richTextPayloadFormat, null, 2));
-    // console.log("Final blogData being sent:", JSON.stringify(blogData, null, 2));
     const blogData = {
       ...data,
       tags: data.tags,
@@ -655,7 +647,6 @@ const htmlToPayloadRichText = (htmlString: string): any => {
       user: user.id,
       status: formData.status,
     };
-    console.log("blogData", blogData);
     try {
       let response;
       if (id) {
@@ -669,8 +660,6 @@ const htmlToPayloadRichText = (htmlString: string): any => {
             body: JSON.stringify(blogData),
           }
         );
-        
-      console.log("patch response", response);
 
       } else {
         // Create mode: Create a new blog
@@ -684,7 +673,6 @@ const htmlToPayloadRichText = (htmlString: string): any => {
           }
         );
       }
-      console.log("post response", response);
       if (response.ok) {
         toast.success(
           id
