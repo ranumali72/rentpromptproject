@@ -1,21 +1,3 @@
-// import React from 'react'
-// import serialize from './serialize'
-
-// const RichText: React.FC<{ className?: string; content: any }> = ({ className, content }) => {
-//   if (!content) {
-//     return null
-//   }
-
-//   return (
-//     <div className={[ className].filter(Boolean).join(' ')}>
-//        {serialize(content)} 
-//     </div>
-//   )
-// }
-
-// export default RichText
-
-
 "use client";
 
 import React from "react";
@@ -74,6 +56,21 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
             <li key={index} style={{ marginBottom: "0.25rem" }}>
               {children}
             </li>
+          );
+
+        // ---- Link nodes ----
+        case "link":
+          return (
+            <a
+              key={index}
+              href={node.fields?.url || node.url || "#"}
+              target={node.fields?.newTab ? "_blank" : "_self"}
+              rel={node.fields?.newTab ? "noopener noreferrer" : ""}
+              style={{ color: "#3b82f6", textDecoration: "underline" }}
+              title={node.fields?.url || node.url}
+            >
+              {children}
+            </a>
           );
 
         // ---- Headings (Payload provides type = 'h1', 'h2', etc.) ----

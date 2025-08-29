@@ -158,7 +158,9 @@ const payloadRichTextToHTML = (richText: any): string => {
       }
 
       case "link":
-        return `<a href="${node.url || "#"}">${node.children?.map(renderNode).join("")}</a>`;
+        // FIX: Check both node.url and node.fields.url
+        const url = node.fields?.url || node.url || "#";
+        return `<a href="${url}">${node.children?.map(renderNode).join("")}</a>`;
 
       case "paragraph":
         return `<p>${node.children?.map(renderNode).join("") || ""}</p>`;
@@ -188,7 +190,6 @@ const payloadRichTextToHTML = (richText: any): string => {
 
   return root.children.map(renderNode).join("");
 };
-
 
 
   useEffect(() => {
@@ -426,6 +427,16 @@ const htmlToPayloadRichText = (htmlString: string): any => {
       };
     }
 
+    // URL validation function
+    const isValidUrl = (url: string): boolean => {
+      try {
+        new URL(url);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    };
+
     const parser = new DOMParser();
     const doc = parser.parseFromString(htmlString, "text/html");
 
@@ -477,14 +488,36 @@ const htmlToPayloadRichText = (htmlString: string): any => {
               version: 1,
             });
           } else if (tag === "a") {
-            const href = element.getAttribute("href") || "";
+            let href = element.getAttribute("href") || "#";
+            const target = element.getAttribute("target") || "_self";
+            
+            // Validate and fix URL if needed
+            if (href !== "#" && !isValidUrl(href)) {
+              // Try to fix common URL issues
+              if (href.startsWith("www.")) {
+                href = `https://${href}`;
+              } else if (!href.startsWith("http") && href.includes(".") && !href.includes(" ")) {
+                href = `https://${href}`;
+              }
+              
+              // If still not valid, fall back to empty string
+              if (!isValidUrl(href)) {
+                href = "";
+              }
+            }
+            
+            // Create link node with proper structure for Payload
             results.push({
               children: elementChildren,
               direction: "ltr",
+              fields: {
+                linkType: "custom",
+                newTab: target === "_blank",
+                url: href,
+              },
               format: "",
               indent: 0,
               type: "link",
-              url: href,
               version: 1,
             });
           } else if (["ul", "ol"].includes(tag)) {
@@ -495,7 +528,7 @@ const htmlToPayloadRichText = (htmlString: string): any => {
                 direction: "ltr",
                 format: "",
                 indent: 0,
-                type: "list-item",
+                type: "listitem",
                 version: 1,
               }));
 
@@ -620,101 +653,141 @@ const htmlToPayloadRichText = (htmlString: string): any => {
     setisPublishLoading(false);
   };
 
-  const saveBlog = async (data, publishing) => {
-    if (publishing) {
-      setisPublishLoading(true);
-    } else {
-      setIsLoading(true);
+ const saveBlog = async (data, publishing) => {
+  if (publishing) {
+    setisPublishLoading(true);
+  } else {
+    setIsLoading(true);
+  }
+
+  const blogImg = data.images
+    .map((item) =>
+      item.image && item.image.id
+        ? { image: item.image.id }
+        : item.id
+          ? { image: item.id }
+          : null
+    )
+    .filter(Boolean);
+
+  const richTextPayloadFormat = htmlToPayloadRichText(data.richText);
+  console.log("richTextPayloadFormat", richTextPayloadFormat);
+  
+  // Additional validation: Check if any link has an invalid URL
+// Additional validation: Check if any link has an invalid URL
+const validateLinks = (node: any): boolean => {
+  if (node.type === "link" && node.fields?.url) {
+    const url = node.fields.url;
+    
+    // Allow empty hash URLs (they're commonly used as placeholders)
+    if (url === "#" || url === "" || url === "https://" || url === "http://") {
+      return true; // Allow these common placeholder URLs
     }
-
-    const blogImg = data.images
-      .map((item) =>
-        item.image && item.image.id
-          ? { image: item.image.id }
-          : item.id
-            ? { image: item.id }
-            : null
-      )
-      .filter(Boolean);
-
-    const richTextPayloadFormat = htmlToPayloadRichText(data.richText);
-    const blogData = {
-      ...data,
-      tags: data.tags,
-      richText: richTextPayloadFormat,
-      images: blogImg,
-      time: parseInt(data.time, 10) || 0,
-      user: user.id,
-      status: formData.status,
-    };
+    
     try {
-      let response;
-      if (id) {
-        // Edit mode: Update the existing blog
-        response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/${id}?depth=0`,
-          {
-            method: "PATCH",
-            credentials: 'include',
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(blogData),
-          }
-        );
-
-      } else {
-        // Create mode: Create a new blog
-        response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?depth=0`,
-          {
-            method: "POST",
-            credentials: 'include',
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(blogData),
-          }
-        );
-        // console.log("Response blog ", response);
-      }
-      if (response.ok) {
-        toast.success(
-          id
-            ? "Blog Updated Successfully"
-            : data.needsApproval
-              ? "Blog Created Successfully and Sent for Approval"
-              : "Blog saved Successfully"
-        );
-
-        localStorage.removeItem("blogFormData");
-        localStorage.removeItem("blogFormStep");
-        router.push("/dashboard/blogs");
-        router.refresh();
-
-        setFormData({
-          title: "",
-          content: "",
-          richText: "",
-          images: [],
-          tags: "",
-          time: "",
-          needsApproval: false,
-          user: null,
-          slug: "",
-          status: "",
-        });
-      } else {
-        const errorData = await response.json();
-        console.error("Error saving blog:", errorData);
-      }
-    } catch (error) {
-      console.error("Failed to save the blog:", error);
-      alert("Failed to save the blog. Please try again.");
-    } finally {
-      if (publishing) {
-        setisPublishLoading(false);
-      } else {
-        setIsLoading(false);
-      }
+      new URL(url);
+      return true;
+    } catch (e) {
+      console.error("Invalid URL found:", node.fields.url);
+      return false;
     }
+  }
+  
+  if (node.children) {
+    return node.children.every(validateLinks);
+  }
+  
+  return true;
+};
+  
+  if (!validateLinks(richTextPayloadFormat.root)) {
+    toast.error("One or more links contain invalid URLs. Please check and try again.");
+    if (publishing) {
+      setisPublishLoading(false);
+    } else {
+      setIsLoading(false);
+    }
+    return;
+  }
+
+  const blogData = {
+    ...data,
+    tags: data.tags,
+    richText: richTextPayloadFormat,
+    images: blogImg,
+    time: parseInt(data.time, 10) || 0,
+    user: user.id,
+    status: formData.status,
   };
+  
+  try {
+    let response;
+    if (id) {
+      // Edit mode: Update the existing blog
+      response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/${id}?depth=0`,
+        {
+          method: "PATCH",
+          credentials: 'include',
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(blogData),
+        }
+      );
+
+    } else {
+      // Create mode: Create a new blog
+      response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?depth=0`,
+        {
+          method: "POST",
+          credentials: 'include',
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(blogData),
+        }
+      );
+      console.log("Response blog ", response);
+    }
+    if (response.ok) {
+      toast.success(
+        id
+          ? "Blog Updated Successfully"
+          : data.needsApproval
+            ? "Blog Created Successfully and Sent for Approval"
+            : "Blog saved Successfully"
+      );
+
+      localStorage.removeItem("blogFormData");
+      localStorage.removeItem("blogFormStep");
+      router.push("/dashboard/blogs");
+      router.refresh();
+
+      setFormData({
+        title: "",
+        content: "",
+        richText: "",
+        images: [],
+        tags: "",
+        time: "",
+        needsApproval: false,
+        user: null,
+        slug: "",
+        status: "",
+      });
+    } else {
+      const errorData = await response.json();
+      console.error("Error saving blog:", errorData);
+    }
+  } catch (error) {
+    console.error("Failed to save the blog:", error);
+    alert("Failed to save the blog. Please try again.");
+  } finally {
+    if (publishing) {
+      setisPublishLoading(false);
+    } else {
+      setIsLoading(false);
+    }
+  }
+};
 
   const htmlWithStyles = `<style>
   h1 { font-size: 2rem; }
