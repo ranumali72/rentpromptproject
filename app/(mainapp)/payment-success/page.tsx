@@ -94,7 +94,7 @@ const Page = async ({ searchParams }: PageProps) => {
                     className="flex justify-between items-center border-b border-indigo-600 py-2"
                   >
                     <span className="text-md font-semibold text-gray-100">{item.label}</span>
-                    <span className="text-md text-gray-300">{item.value}</span>
+                    <span className="text-md text-gray-300 capitalize">{item.value}</span>
                   </div>
                 ))}
               </div>
