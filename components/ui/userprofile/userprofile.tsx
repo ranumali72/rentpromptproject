@@ -207,7 +207,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
             const body = { coverImage: uploadedFilesIds };
 
             const req = await fetch(
-              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user?.id}`,
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/update-cover-image`,
               {
                 method: "PATCH",
                 credentials: "include",
@@ -259,7 +259,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
             const body = { profileImage: uploadedFilesIds };
 
             const req = await fetch(
-              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user?.id}`,
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/update-profile-image`,
               {
                 method: "PATCH",
                 credentials: "include",
