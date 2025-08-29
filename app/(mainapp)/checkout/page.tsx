@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { useSetCoinBalance } from "@/lib/userStore";
 
 const Checkout = () => {
   const searchParams = useSearchParams();
@@ -18,6 +19,7 @@ const Checkout = () => {
   const receivedCoins = searchParams.get("receivedCoins");
   const userName = searchParams.get("userName");
   const userEmail = searchParams.get("userEmail");
+  const setCoinBalance = useSetCoinBalance();
 
 
   const formatIndianNumber = (number) => {
@@ -91,7 +93,7 @@ const Checkout = () => {
       if (body.success) {
         const { id, receipt, amount, currency, status } = body.data;
         const options = {
-          key: process.env.RAZORPAY_KEY, // need to remove hardcoded keys
+          key: process.env.NEXT_PUBLIC_RAZORPAY_KEY, // need to remove hardcoded keys
           amount: new String(amount),
           currency: currency ? currency : "INR",
           name: "RentPrompts",
@@ -117,7 +119,6 @@ const Checkout = () => {
                   method: "POST",
                   headers: {
                     "Content-Type": "application/json",
-                    "Access-Control-Allow-Origin": "*",
                     "x-razorpay-signature": data.razorpaySignature,
                   },
                   credentials: "include",
@@ -141,12 +142,14 @@ const Checkout = () => {
                 body.data.isPaid === true
               ) {
                 toast.dismiss();
+                setCoinBalance(body.data.coinBalance);
                 return router.push(
                   `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
                 );
               }
 
               if (body.data.status === "pending") {
+                toast.dismiss();
                 toast.loading("Your Payment is Pending...");
                 return router.push(
                   `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
@@ -154,9 +157,11 @@ const Checkout = () => {
               }
 
               if (body.data.status === "rejected") {
+                toast.dismiss();
                 toast.error("Your Payment has been Failed, Please try again later");
               }
             } catch (error) {
+              toast.dismiss();
               console.error("Error verifying payment:", error);
             }
           },
@@ -176,7 +181,7 @@ const Checkout = () => {
         const paymentObject = new window.Razorpay(options);
         paymentObject.open();
       } else {
-        // console.log("some error loading razor pay");
+        toast.dismiss();
         toast.error(
           "Something went wrong while processing your request, Please reach out to support team. "
         );
@@ -187,7 +192,7 @@ const Checkout = () => {
         "Something went wrong while processing your request, Please reach out to support team."
       );
     } finally {
-      //console.log("inside final");
+      toast.dismiss();
       setLoading(false);
     }
   };
