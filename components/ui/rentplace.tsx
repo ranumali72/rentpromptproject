@@ -371,7 +371,8 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     []
   );
 
-  const memoizedQuery = useMemo(() => ({ limit: 10, ...queryParams }), [queryParams]);
+  // const memoizedQuery = useMemo(() => ({ limit: 10, ...queryParams }), [queryParams]);
+    const memoizedQuery = useMemo(() => ({  ...queryParams }), [queryParams]);
 
   return (
     <Container>
