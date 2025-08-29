@@ -672,6 +672,7 @@ const htmlToPayloadRichText = (htmlString: string): any => {
             body: JSON.stringify(blogData),
           }
         );
+        // console.log("Response blog ", response);
       }
       if (response.ok) {
         toast.success(

@@ -1,6 +1,5 @@
 import Image from "next/image";
 import dummyImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
-import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
 import { MessageSquarePlus, Rocket, Dot, Info } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
@@ -25,96 +24,101 @@ interface PageProps {
   };
 }
 
+// Helper function to fetch data from API
+async function fetchData(url: string, options?: RequestInit) {
+  try {
+    const response = await fetch(url, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers,
+      },
+      ...options,
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    return await response.json();
+  } catch (error) {
+    console.error('Fetch error:', error);
+    throw error;
+  }
+}
+
 const page = async ({ params }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
   const { slug } = params;
-
   const decodedSlug = decodeURIComponent(slug);
 
-  const payload = await getPayloadClient();
-  const { docs: portfolioUsers }: any = await payload.find({
-    collection: "users",
-    limit: 1,
-    where: {
-      user_name: {
-        equals: decodedSlug,
-      },
-    },
-  });
-  console.log("portfolioUsers===>", portfolioUsers);
-  const [portfolioUser] = portfolioUsers;
   
-
-  const userId = portfolioUser?.id;
+  let portfolioUser = null;
+  try {
+    const usersResponse = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users?where[user_name][equals]=${decodedSlug}&limit=1`
+    );
+    portfolioUser = usersResponse.docs[0] || null;
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    return notFound();
+  }
 
   if (!portfolioUser) return notFound();
 
-  //fetching rapps for rapp count
-  const { docs: rapps }: any = await payload.find({
-    collection: "rapps",
-    where: {
-      creator: {
-        equals: userId,
-      },
-      status: {
-        equals: "approved",
-      },
-      // private: {
-      //   equals: false,
-      // },
-    },
-  });
+  const userId = portfolioUser?.id;
+  let rapps = [], products = [], blogs = [], courses = [], bounties = [];
 
-  //fetching products
-  const { docs: products }: any = await payload.find({
-    collection: "products",
-    where: {
-      user: {
-        equals: userId,
-      },
-      approvedForSale: {
-        equals: "approved",
-      },
-    },
-  });
+  // Fetch rapps
+  try {
+    const rappsResponse = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps?where[creator][equals]=${userId}&where[status][equals]=approved`
+    );
+    rapps = rappsResponse.docs || [];
+  } catch (error) {
+    console.error("Error fetching rapps:", error);
+  }
 
-  const { docs: blogs }: any = await payload.find({
-    collection: "blogs",
-    where: {
-      user: {
-        equals: userId,
-      },
-      status: {
-        equals: "approved",
-      },
-    },
-  });
+  // Fetch products
+  try {
+    const productsResponse = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&where[approvedForSale][equals]=approved`
+    );
+    products = productsResponse.docs || [];
+  } catch (error) {
+    console.error("Error fetching products:", error);
+  }
 
-  const { docs: courses }: any = await payload.find({
-    collection: "courses",
-    where: {
-      user: {
-        equals: userId,
-      },
-      status: {
-        equals: "approved",
-      },
-    },
-  });
+  // Fetch blogs
+  try {
+    const blogsResponse = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?where[user][equals]=${userId}&where[status][equals]=approved`
+    );
+    blogs = blogsResponse.docs || [];
+  } catch (error) {
+    console.error("Error fetching blogs:", error);
+  }
 
-  const { docs: bounties }: any = await payload.find({
-    collection: "bounties",
-    where: {
-      user: {
-        equals: userId,
-      },
-      status: {
-        equals: "approved",
-      },
-    },
-  });
+  // Fetch courses
+  try {
+    const coursesResponse = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses?where[user][equals]=${userId}&where[status][equals]=approved`
+    );
+    courses = coursesResponse.docs || [];
+  } catch (error) {
+    console.error("Error fetching courses:", error);
+  }
+
+  // Fetch bounties
+  try {
+    const bountiesResponse = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?where[user][equals]=${userId}&where[status][equals]=approved`
+    );
+    bounties = bountiesResponse.docs || [];
+  } catch (error) {
+    console.error("Error fetching bounties:", error);
+  }
 
   const userImage = portfolioUser?.profileImage?.url;
   const userCoverImage = portfolioUser?.coverImage?.url;

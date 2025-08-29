@@ -364,7 +364,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
 
     try {
       const req = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user?.id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/update-username`,
         {
           method: "PATCH",
           credentials: "include",
