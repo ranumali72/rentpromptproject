@@ -226,10 +226,12 @@ const UserProfile = ({ user }: UserProfileProps) => {
             setSpinLoading(false);
           }
         } else {
+          setSpinLoading(false);
           console.error("Error uploading media:", mediaData);
           toast.error("Media upload failed. Please try again.");
         }
       } catch (mediaError) {
+        setSpinLoading(false);
         console.error("Media upload error:", mediaError);
         toast.error("Media upload failed. Please try again.");
       }
@@ -276,10 +278,12 @@ const UserProfile = ({ user }: UserProfileProps) => {
             setSpinLoading(false);
           }
         } else {
+          setSpinLoading(false);
           console.error("Error uploading media:", mediaData);
           toast.error("Media upload failed. Please try again.");
         }
       } catch (mediaError) {
+        setSpinLoading(false);
         console.error("Media upload error:", mediaError);
         toast.error("Media upload failed. Please try again.");
       }
