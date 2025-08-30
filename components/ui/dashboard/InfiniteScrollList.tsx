@@ -52,7 +52,7 @@ const InfiniteScrollList = <T,>({
           )}
         />
       </div>
-      <div ref={loaderRef} className="text-center mt-5">
+      <div ref={loaderRef} className="text-center my-5">
         {loading && (
           <div className="flex justify-center items-center">
             <div role="status">

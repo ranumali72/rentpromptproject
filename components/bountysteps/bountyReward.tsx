@@ -105,7 +105,7 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
           setIsLoading(false);
           toast.success("Released rewards successfully.");
           setIsModalOpen(false);
-          window.location.reload();
+          // window.location.reload();
         } else {
           toast.error("Failed to release joules.");
         }

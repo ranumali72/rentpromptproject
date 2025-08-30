@@ -33,10 +33,10 @@ async function AllProducts() {
 
   // const payload = await getPayloadClient();
   const userId = user?.id;
+  
   const limit = 10; // Items per page
   const page = 1; // Initial page
-
-  const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=1`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&limit=${limit}&page=${page}`, {
   method: 'GET',
   credentials: 'include',
 });
@@ -48,6 +48,9 @@ if (!res.ok) {
 
 const data = await res.json();
 const { docs: initialProducts, totalDocs } = data;
+// console.log("initialProducts", initialProducts.length);
+// console.log("data saket by", data);
+
   return (
     <>
       <TopHeader
