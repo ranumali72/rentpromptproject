@@ -12,9 +12,6 @@ const RentListing = dynamic(
   () => import("./ui/rentListing"),
   {
     suspense: true,
-    loading: () => (
-      <div className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2" />
-    ),
   }
 );
 

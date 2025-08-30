@@ -43,8 +43,8 @@ const NotificationBell = () => {
           <div className="sticky top-0 bg-indigo-600 px-4 py-2 border-b border-gray-100 font-medium text-white z-10">
             Notifications
           </div>
-          {notifications.map((notif) => (
-            <div key={notif?.id}>
+          {notifications.map((notif,index) => (
+            <div key={index}>
               <NotificationList
                 key={notif.id}
                 notif={notif}

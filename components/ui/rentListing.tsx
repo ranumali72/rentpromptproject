@@ -304,8 +304,9 @@ const RentListing = ({
                     <p className="font-bold">{likes}</p>
                   </div>
                 </div>
-                <DrawerDescription className="mb-1 max-h-20 md:max-h-48 overflow-y-auto">
-                  <ReactMarkdown
+                <DrawerDescription asChild className="mb-1 max-h-20 md:max-h-48 overflow-y-auto">
+                 <div>
+                   <ReactMarkdown
                     components={{
                       a: ({ href, children }) => (
                         <Link
@@ -336,6 +337,7 @@ const RentListing = ({
                   >
                     {isDescriptionExpanded ? " Show less" : " Show more"}
                   </span>
+                 </div>
                 </DrawerDescription>
 
                 <Link

@@ -22,16 +22,15 @@ async function AllBlogs() {
   }
 
   const { user } = response;
-  
-    if (!user) {
-      redirect("/sign-in"); // Redirect to login page
-      return null; // Ensure no further rendering
-    }
+  if (!user) {
+    redirect("/sign-in"); // Redirect to login page
+    return null; // Ensure no further rendering
+  }
   const userId = user?.id;
   const limit = 10; // Items per page
   const page = 1; // Initial page
 
-const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=0`, {
+const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=1`, {
   method: 'GET',
   credentials: 'include',
 });
