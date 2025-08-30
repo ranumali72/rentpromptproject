@@ -215,14 +215,14 @@ const StepOne = ({
             </div>
           ) : (
             <div className="overflow-y-auto max-h-80 pr-2 space-y-2 mt-2">
-              {tagOptions.map((useCase) => {
+              {tagOptions.map((useCase,index) => {
                 const isSelected = formData.bountyType === useCase.value;
                 const isDisabled =
                   id &&
                   (formData.status === "approved" ||
                     formData.status === "expired");
                 return (
-                  <div
+                  <div key={index}
                     // className={`rounded-lg p-4 shadow-md transition-colors duration-200 flex flex-col
                     //     ${isSelected ? "bg-indigo-600 border-indigo-400" : "bg-dash hover:bg-dash/30"}
                     //     ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}

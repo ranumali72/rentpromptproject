@@ -207,7 +207,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
             const body = { coverImage: uploadedFilesIds };
 
             const req = await fetch(
-              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user?.id}`,
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/update-cover-image`,
               {
                 method: "PATCH",
                 credentials: "include",
@@ -218,9 +218,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
               }
             );
             toast.success("Cover Image Updated Successfully");
-            setTimeout(() => {
-              window.location.reload();
-            }, 2000);
             setSpinLoading(false);
             setShowUpdateButton(false);
           } catch (error) {
@@ -229,10 +226,12 @@ const UserProfile = ({ user }: UserProfileProps) => {
             setSpinLoading(false);
           }
         } else {
+          setSpinLoading(false);
           console.error("Error uploading media:", mediaData);
           toast.error("Media upload failed. Please try again.");
         }
       } catch (mediaError) {
+        setSpinLoading(false);
         console.error("Media upload error:", mediaError);
         toast.error("Media upload failed. Please try again.");
       }
@@ -260,7 +259,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
             const body = { profileImage: uploadedFilesIds };
 
             const req = await fetch(
-              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user?.id}`,
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/update-profile-image`,
               {
                 method: "PATCH",
                 credentials: "include",
@@ -271,9 +270,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
               }
             );
             toast.success("Profile Image Updated Successfully");
-            setTimeout(() => {
-              window.location.reload();
-            }, 2000);
             setSpinLoading(false);
             setShowUpdateButton(false);
           } catch (error) {
@@ -282,10 +278,12 @@ const UserProfile = ({ user }: UserProfileProps) => {
             setSpinLoading(false);
           }
         } else {
+          setSpinLoading(false);
           console.error("Error uploading media:", mediaData);
           toast.error("Media upload failed. Please try again.");
         }
       } catch (mediaError) {
+        setSpinLoading(false);
         console.error("Media upload error:", mediaError);
         toast.error("Media upload failed. Please try again.");
       }
@@ -329,7 +327,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const checkUsernameExists = async (user_name: string) => {
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
-        `/api2/user/check-username`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/check-username`,
         {
           user_name,
         }
@@ -370,7 +368,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
 
     try {
       const req = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user?.id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/update-username`,
         {
           method: "PATCH",
           credentials: "include",
@@ -403,14 +401,12 @@ const UserProfile = ({ user }: UserProfileProps) => {
           <form onSubmit={handleSubmit(handleOnSubmitImage)}>
             <div
               className="relative mt-1 flex h-40 w-full justify-center rounded-t-lg bg-cover pb-6"
-              style={{
-                backgroundImage: coverImagePreview
-                  ? `url(${coverImagePreview})`
-                  : `url(${coverImageUrl})`,
-                backgroundColor: color,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
+           style={{
+           backgroundImage: `url(${encodeURI(coverImagePreview ?? coverImageUrl)})`,
+           backgroundColor: color,
+           backgroundSize: "cover",
+           backgroundPosition: "center",
+           }}
             >
               <input
                 type="file"
