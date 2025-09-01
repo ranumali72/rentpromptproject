@@ -108,7 +108,7 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
         </label>
         <Input
           type="text"
-          className="cursor-pointer w-full mx-auto border p-2 text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="cursor-pointer w-full mx-auto border p-2 text-secondary-foreground border-border rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
           // className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
 
           value={
@@ -138,11 +138,11 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
               updateErrors: setErrors,
             })
           }
-          className="hidden w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="hidden w-full mx-auto border text-secondary-foreground border-border rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
-        <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
+        <p className="text-sm text-muted-foreground mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
           {loading && (
-            <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin me-1"></span>
+            <span className="loader border-2 border-t-primary border-border rounded-full w-5 h-5 animate-spin me-1"></span>
           )}
           {"  "}
           If you have any file that would help clarify the bounty requirements,
@@ -163,7 +163,7 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
                 </Link>
                 {/* Close (X) Button */}
                 <button
-                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"
+                  className="absolute -top-2 -right-2 bg-red-500 text-secondary-foreground rounded-full w-4 h-4 flex items-center justify-center text-xs"
                   // onClick={() => handleRemovePdf()}
                   // onClick={() => handleRemoveFile(setFile, setFormData)}
                   onClick={() =>
@@ -177,7 +177,7 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
                 </button>
               </div>
               <Link href={formData?.product_files?.url} target="_blank">
-                <p className="text-gray-500">
+                <p className="text-muted-foreground">
                   {formData.product_files?.filename
                     ? formData.product_files?.filename
                     : formData.product_files?.name}
@@ -201,16 +201,16 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
           <Link prefetch={true}
             href={"/bountytandc"}
             target="_blank"
-            className="text-blue-500 hover:underline"
+            className="text-muted-foreground hover:underline"
           >
             Accept Terms and Conditions
           </Link>
         </label>
-        <p className="text-sm text-gray-400 mt-1 ms-1">
+        <p className="text-sm text-muted-foreground mt-1 ms-1">
           Accepting bounty terms and conditions is mandatory.
         </p>
         {errors.termsAccepted && (
-          <p className="text-red-500 text-sm mt-1">{errors.termsAccepted}</p>
+          <p className="text-destructive text-sm mt-1">{errors.termsAccepted}</p>
         )}
       </div>
     </div>

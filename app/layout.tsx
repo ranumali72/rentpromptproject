@@ -65,7 +65,31 @@ export default async function RootLayout({
       <body className={cabin.className}>
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
           <Providers>
+
             <LayoutWrapper user={user}>{children}</LayoutWrapper>
+            <div className="flex flex-col min-h-screen bg-background">
+              {/* Header */}
+              <div className="sticky top-0 z-50">
+                <HeaderItems user={user} />
+              </div>
+
+              {/* Main Layout with Sidebar */}
+              <div className="flex flex-1">
+                {/* Sidebar */}
+                <SidebarComponent />
+
+                {/* Main Content */}
+                <div className="flex-1 flex flex-col overflow-clip">
+                  <main className="flex-1 pt-4 md:pt-6 lg:pt-8">
+                    {children}
+                  </main>
+
+                  {/* Footer */}
+                  <FooterItems />
+                </div>
+              </div>
+            </div>
+
           </Providers>
         </CoinBalanceProvider>
         <AssistantBubble />
