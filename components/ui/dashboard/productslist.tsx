@@ -36,6 +36,7 @@ interface ProductsListProps {
   totalDocs?: number;
   userId: string;
   title?: string;
+  token?: any;
   limit: number;
 }
 
@@ -211,6 +212,7 @@ const ProductsList = ({
   totalDocs = 0,
   userId,
   title,
+  token,
   limit,
 }: ProductsListProps) => {
   const [adminReview, setAdminReview] = useState<string | null>(null);
@@ -219,10 +221,13 @@ const ProductsList = ({
   // Memoize the fetch function to prevent unnecessary re-creations
   const fetchProducts = useCallback(async (page: number) => {
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&limit=${limit}&page=${page}`, {
-        // Add headers for better caching
-       method: 'GET',
-       credentials: 'include'
+        const res = await fetch(
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-products?limit=${limit}&page=${page}`,
+      {
+        headers: {
+          Authorization: `JWT ${token}`,
+        },
+        credentials: 'include'
       });
       
       if (!res.ok) {

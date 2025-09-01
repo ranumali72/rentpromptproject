@@ -12,12 +12,16 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import React from "react";
 
-async function fetchBountyData(userId: string, limit: number, page: number) {
+async function fetchBountyData(token: string, limit: number, page: number) {
+
   const response = await fetch(
-    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=0`,
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/my-bounties?limit=${limit}&page=${page}&depth=0`,
     {
       method: "GET",
       credentials: "include",
+      headers: {
+        Authorization: `JWT ${token}`,
+      },
     }
   );
 
@@ -29,7 +33,6 @@ async function fetchBountyData(userId: string, limit: number, page: number) {
   }
 
   const data = await response.json();
-  console.log("y", data);
   return {
     docs: data.docs || [],
     totalDocs: data.totalDocs || 0,
@@ -38,6 +41,7 @@ async function fetchBountyData(userId: string, limit: number, page: number) {
 
 async function AllBounty() {
   const nextCookies = cookies();
+  const token = nextCookies.get("payload-token")?.value;
   const response = await getServerSideUser(nextCookies);
 
   if (response.status === 401) {
@@ -59,19 +63,16 @@ async function AllBounty() {
   let initialBounty, totalDocs;
 
   try {
-    const bountyData = await fetchBountyData(userId, limit, page);
+    const bountyData = await fetchBountyData(token, limit, page);
     initialBounty = bountyData.docs;
     totalDocs = bountyData.totalDocs;
 
-    // console.log("Fetched bounties:", initialBounty);
   } catch (error) {
     console.error("Error fetching bounties:", error);
     initialBounty = [];
     totalDocs = 0;
   }
 
-  // console.log("Fetched bounties:", data);
-  // console.log("fetched bounties:",data.length)
 
   return (
     <>
@@ -87,6 +88,7 @@ async function AllBounty() {
           totalDocs={totalDocs}
           userId={userId}
           //  title={title}
+          token={token}
           limit={limit}
         />
       </div>
