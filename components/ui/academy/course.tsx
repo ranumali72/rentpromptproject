@@ -282,6 +282,7 @@ const courses = [
 ]
 
 const CourseSection = () => (
+  <section id="courses">
   <section className="w-full bg-transparent text-foreground pb-12">
     <div className="max-w-[1400px] mx-auto px-8">
       <div className="subheading-large mt-16 mb-2 tracking-wide uppercase">FIND YOUR NEXT BIG STEP</div>
@@ -353,6 +354,7 @@ const CourseSection = () => (
         </div>
       ))}
       </div>
+  </section>
   </section>
 );
 

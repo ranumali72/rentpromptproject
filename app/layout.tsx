@@ -8,7 +8,7 @@ const cabin = Cabin({ subsets: ["latin"] });
 import { Toaster } from "sonner";
 // import SecondaryNav from "@/components/SecondaryNav";
 import Script from "next/script";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";   // ⬅️ added headers
 import { getServerSideUser } from "@/lib/payload-utils";
 
 import FooterItems from "@/components/ui/header/footeritems";
@@ -17,6 +17,9 @@ import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
 import { SidebarComponent } from "@/components/ui/sidebar";
 import HeaderItems from "@/components/ui/header/headeritems";
 import Footer from "@/components/Footer";
+import LayoutWrapper from "@/components/LayoutWrapper";
+
+
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -55,37 +58,15 @@ export default async function RootLayout({
 }) {
   const nextCookies = cookies();
   const response = await getServerSideUser(nextCookies);
-
-  // if (response.status === 401) {
-  //   toast.error("Session expired. Please log in again.");
-  //   redirect("/sign-in");
-  //   return <html lang="en" className="no-scrollbar"><body>Loading...</body></html>;
-  // }
-
   const { user } = response;
 
   return (
     <html lang="en" className="no-scrollbar">
-      <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=G-S8TFD37YL7`}
-        strategy="afterInteractive"
-      />
-      <Script id="G-S8TFD37YL7" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-
-          gtag('config', 'G-S8TFD37YL7');
-
-        `}
-      </Script>
-      <body
-        className={cabin.className}
-        style={{ margin: "0px", padding: "0px" }}
-      >
+      <body className={cabin.className}>
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
           <Providers>
+
+            <LayoutWrapper user={user}>{children}</LayoutWrapper>
             <div className="flex flex-col min-h-screen bg-background">
               {/* Header */}
               <div className="sticky top-0 z-50">
@@ -108,6 +89,7 @@ export default async function RootLayout({
                 </div>
               </div>
             </div>
+
           </Providers>
         </CoinBalanceProvider>
         <AssistantBubble />

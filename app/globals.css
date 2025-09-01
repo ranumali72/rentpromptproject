@@ -329,6 +329,7 @@ body {
 /* Force background color for all major containers */
 html, body, #__next, [data-nextjs-scroll-focus-boundary] {
   background-color: #070010 !important;
+  scroll-behavior: smooth;
 }
 
 /* Override any white backgrounds */
