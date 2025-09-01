@@ -65,7 +65,6 @@ const StarRating = ({ rappId, productId, user, }: StarRatingProps) => {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
           },
           credentials: "include",
           body: JSON.stringify({ rate }),

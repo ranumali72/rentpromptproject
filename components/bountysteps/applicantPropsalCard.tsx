@@ -34,7 +34,6 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
   const [loadingType, setLoadingType] = useState<null | "approved" | "reject">(
     null
   );
-
   const handleStatusChange = async (
     status: "approved" | "rejected",
     reason?: string
@@ -60,12 +59,13 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
       );
 
       const updatedApplicant = response.data.applicant;
-      console.log("Updated applicant:", updatedApplicant);
 
       // Optionally update your local state
 
       toast.success(`Applicant ${status} successfully!`);
+
       setLoadingType(null);
+      window.location.reload();
     } catch (err) {
       console.error(err);
       toast.error("Failed to update status.");
@@ -232,11 +232,12 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
               {/* {loading ? "Processing..." : "Accept"} */}
             </Button>
           )}
-          {!canAcceptMore && (
-            <p className="text-sm text-red-500">
-              Applicant limit reached — can&apos;t accept more.
-            </p>
-          )}
+          {!canAcceptMore &&
+            selectedApplicant?.applicantStatus === "approved" && (
+              <p className="text-sm text-red-500">
+                Applicant limit reached — can&apos;t accept more.
+              </p>
+            )}
           {selectedApplicant?.applicantStatus !== "rejected" && (
             <Button
               variant="red"
