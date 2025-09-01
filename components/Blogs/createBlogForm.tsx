@@ -146,55 +146,60 @@ const BlogMultiStepForm = ({ user }) => {
     });
   };
 
-  const payloadRichTextToHTML = (richText: any): string => {
-    if (!richText) return "";
+const payloadRichTextToHTML = (richText: any): string => {
+  if (!richText) return "";
 
-    const root = richText.root || richText;
-    if (!Array.isArray(root.children)) return "";
+  const root = richText.root || richText;
+  if (!Array.isArray(root.children)) return "";
 
-    const renderNode = (node: any): string => {
-      if (!node) return "";
+  const renderNode = (node: any): string => {
+    if (!node) return "";
 
-      switch (node.type) {
-        case "text": {
-          let formatted = node.text || "";
-          if (node.format & 1) formatted = `<b>${formatted}</b>`;
-          if (node.format & 2) formatted = `<i>${formatted}</i>`;
-          if (node.format & 4) formatted = `<u>${formatted}</u>`;
-          return formatted;
-        }
-
-        case "link":
-          const url = node.fields?.url || node.url || "#";
-          return `<a href="${url}">${node.children?.map(renderNode).join("")}</a>`;
-
-        case "paragraph":
-          return `<p>${node.children?.map(renderNode).join("") || ""}</p>`;
-
-        case "list":
-          const listTag = node.listType === "number" ? "ol" : "ul";
-          const items = node.children
-            ?.map(
-              (li: any) =>
-                `<li>${li.children?.map(renderNode).join("") || ""}</li>`
-            )
-            .join("");
-          return `<${listTag} style="list-style:${node.listType === "number" ? "decimal" : "disc"};padding-left:20px;">${items}</${listTag}>`;
-
-        case "image":
-          return `<img src="${node.src}" alt="${node.alt || ""}" />`;
-
-        default:
-          if (node.type?.startsWith("h") && node.type.length === 2) {
-            const level = node.type.charAt(1);
-            return `<h${level}>${node.children?.map(renderNode).join("")}</h${level}>`;
-          }
-          return node.children?.map(renderNode).join("") || "";
+    switch (node.type) {
+      case "text": {
+        let formatted = node.text || "";
+        if (node.format & 1) formatted = `<b>${formatted}</b>`;
+        if (node.format & 2) formatted = `<i>${formatted}</i>`;
+        if (node.format & 4) formatted = `<u>${formatted}</u>`;
+        return formatted;
       }
-    };
 
-    return root.children.map(renderNode).join("");
+      case "link":
+        const url = node.fields?.url || node.url || "#";
+        return `<a href="${url}">${node.children?.map(renderNode).join("")}</a>`;
+
+      case "paragraph":
+        return `<p>${node.children?.map(renderNode).join("") || ""}</p>`;
+
+      case "list":
+        const listTag = node.listType === "number" ? "ol" : "ul";
+        const items = node.children
+          ?.map(
+            (li: any) =>
+              `<li>${li.children?.map(renderNode).join("") || ""}</li>`
+          )
+          .join("");
+        return `<${listTag} style="list-style:${node.listType === "number" ? "decimal" : "disc"};padding-left:20px;">${items}</${listTag}>`;
+
+      case "image":
+        return `<img src="${node.src}" alt="${node.alt || ""}" />`;
+
+      case "heading":
+        if (node.tag && node.tag.match(/^h[1-6]$/)) {
+          return `<${node.tag}>${node.children?.map(renderNode).join("")}</${node.tag}>`;
+        }
+        return `<div>${node.children?.map(renderNode).join("")}</div>`;
+
+      default:
+        if (node.type?.match(/^h[1-6]$/)) {
+          return `<${node.type}>${node.children?.map(renderNode).join("")}</${node.type}>`;
+        }
+        return node.children?.map(renderNode).join("") || "";
+    }
   };
+
+  return root.children.map(renderNode).join("");
+};
 
   useEffect(() => {
     if (!user) {
@@ -407,7 +412,7 @@ const BlogMultiStepForm = ({ user }) => {
   const modules = {
     toolbar: [
       [{ header: [1, 2, 3, 4, 5, 6, false] }],
-      [{ list: "ordered" }],
+      [{ list: "ordered" }, { list: "bullet" }],
       ["bold", "italic", "underline"],
       ["link"],
       ["clean"],
@@ -422,208 +427,12 @@ const BlogMultiStepForm = ({ user }) => {
     "italic",
     "underline",
     "link",
+
   ];
 
-  const htmlToPayloadRichText = (htmlString: string): any => {
-    try {
-      if (!htmlString || htmlString.trim() === "") {
-        return {
-          root: {
-            children: [],
-            direction: "ltr",
-            format: "",
-            indent: 0,
-            type: "root",
-            version: 1,
-          },
-        };
-      }
-
-      const isValidUrl = (url: string): boolean => {
-        try {
-          new URL(url);
-          return true;
-        } catch (e) {
-          return false;
-        }
-      };
-
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(htmlString, "text/html");
-
-      const processNode = (node: Node, inheritedFormat = 0): any[] => {
-        const results: any[] = [];
-
-        node.childNodes.forEach((childNode) => {
-          if (childNode.nodeType === Node.TEXT_NODE) {
-            const text = childNode.textContent;
-            if (text && text.trim() !== "") {
-              results.push({
-                detail: 0,
-                format: inheritedFormat,
-                mode: "normal",
-                style: "",
-                text,
-                type: "text",
-                version: 1,
-              });
-            } else if (text && text.includes(" ")) {
-              results.push({
-                detail: 0,
-                format: inheritedFormat,
-                mode: "normal",
-                style: "",
-                text: " ",
-                type: "text",
-                version: 1,
-              });
-            }
-          } else if (childNode.nodeType === Node.ELEMENT_NODE) {
-            const element = childNode as HTMLElement;
-            const tag = element.tagName.toLowerCase();
-
-            let currentFormat = inheritedFormat;
-            if (tag === "b" || tag === "strong") currentFormat |= 1;
-            if (tag === "i" || tag === "em") currentFormat |= 2;
-            if (tag === "u") currentFormat |= 4;
-
-            const elementChildren = processNode(element, currentFormat);
-
-            if (tag === "p") {
-              results.push({
-                children: elementChildren,
-                direction: "ltr",
-                format: "",
-                indent: 0,
-                type: "paragraph",
-                version: 1,
-              });
-            } else if (tag === "a") {
-              let href = element.getAttribute("href") || "#";
-              const target = element.getAttribute("target") || "_self";
-
-              if (href !== "#" && !isValidUrl(href)) {
-                if (href.startsWith("www.")) {
-                  href = `https://${href}`;
-                } else if (
-                  !href.startsWith("http") &&
-                  href.includes(".") &&
-                  !href.includes(" ")
-                ) {
-                  href = `https://${href}`;
-                }
-
-                if (!isValidUrl(href)) {
-                  href = "";
-                }
-              }
-
-              results.push({
-                children: elementChildren,
-                direction: "ltr",
-                fields: {
-                  linkType: "custom",
-                  newTab: target === "_blank",
-                  url: href,
-                },
-                format: "",
-                indent: 0,
-                type: "link",
-                version: 1,
-              });
-            } else if (["ul", "ol"].includes(tag)) {
-              const listItems = Array.from(element.children)
-                .filter((li) => li.tagName.toLowerCase() === "li")
-                .map((li) => ({
-                  children: processNode(li, currentFormat),
-                  direction: "ltr",
-                  format: "",
-                  indent: 0,
-                  type: "listitem",
-                  version: 1,
-                }));
-
-              results.push({
-                children: listItems,
-                direction: "ltr",
-                format: "",
-                indent: 0,
-                type: "list",
-                listType: tag === "ol" ? "number" : "bullet",
-                version: 1,
-              });
-            } else if (tag === "img") {
-              results.push({
-                type: "image",
-                src: element.getAttribute("src") || "",
-                alt: element.getAttribute("alt") || "",
-                version: 1,
-              });
-            } else if (/^h[1-6]$/.test(tag)) {
-              results.push({
-                children: elementChildren,
-                direction: "ltr",
-                format: "",
-                indent: 0,
-                type: tag,
-                version: 1,
-              });
-            } else {
-              results.push(...elementChildren);
-            }
-          }
-        });
-
-        return results;
-      };
-
-      const bodyChildren = processNode(doc.body);
-
-      const finalChildren: any[] = [];
-      let currentTextChildren: any[] = [];
-
-      for (const child of bodyChildren) {
-        if (child.type === "text") {
-          currentTextChildren.push(child);
-        } else {
-          if (currentTextChildren.length > 0) {
-            finalChildren.push({
-              children: currentTextChildren,
-              direction: "ltr",
-              format: "",
-              indent: 0,
-              type: "paragraph",
-              version: 1,
-            });
-            currentTextChildren = [];
-          }
-          finalChildren.push(child);
-        }
-      }
-
-      if (currentTextChildren.length > 0) {
-        finalChildren.push({
-          children: currentTextChildren,
-          direction: "ltr",
-          format: "",
-          indent: 0,
-          type: "paragraph",
-          version: 1,
-        });
-      }
-
-      return {
-        root: {
-          children: finalChildren,
-          direction: "ltr",
-          format: "",
-          indent: 0,
-          type: "root",
-          version: 1,
-        },
-      };
-    } catch (error) {
-      console.error("Error converting HTML to Payload rich text:", error);
+const htmlToPayloadRichText = (htmlString: string): any => {
+  try {
+    if (!htmlString || htmlString.trim() === "") {
       return {
         root: {
           children: [],
@@ -635,8 +444,204 @@ const BlogMultiStepForm = ({ user }) => {
         },
       };
     }
-  };
 
+    const isValidUrl = (url: string): boolean => {
+      try {
+        new URL(url);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    };
+
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlString, "text/html");
+
+    const processNode = (node: Node, inheritedFormat = 0): any[] => {
+      const results: any[] = [];
+
+      node.childNodes.forEach((childNode) => {
+        if (childNode.nodeType === Node.TEXT_NODE) {
+          const text = childNode.textContent;
+          if (text && text.trim() !== "") {
+            results.push({
+              detail: 0,
+              format: inheritedFormat,
+              mode: "normal",
+              style: "",
+              text,
+              type: "text",
+              version: 1,
+            });
+          } else if (text && text.includes(" ")) {
+            results.push({
+              detail: 0,
+              format: inheritedFormat,
+              mode: "normal",
+              style: "",
+              text: " ",
+              type: "text",
+              version: 1,
+            });
+          }
+        } else if (childNode.nodeType === Node.ELEMENT_NODE) {
+          const element = childNode as HTMLElement;
+          const tag = element.tagName.toLowerCase();
+
+          let currentFormat = inheritedFormat;
+          if (tag === "b" || tag === "strong") currentFormat |= 1;
+          if (tag === "i" || tag === "em") currentFormat |= 2;
+          if (tag === "u") currentFormat |= 4;
+
+          const elementChildren = processNode(element, currentFormat);
+
+          if (tag === "p") {
+            results.push({
+              children: elementChildren,
+              direction: "ltr",
+              format: "",
+              indent: 0,
+              type: "paragraph",
+              version: 1,
+            });
+          } else if (tag === "a") {
+            let href = element.getAttribute("href") || "#";
+            const target = element.getAttribute("target") || "_self";
+
+            if (href !== "#" && !isValidUrl(href)) {
+              if (href.startsWith("www.")) {
+                href = `https://${href}`;
+              } else if (
+                !href.startsWith("http") &&
+                href.includes(".") &&
+                !href.includes(" ")
+              ) {
+                href = `https://${href}`;
+              }
+
+              if (!isValidUrl(href)) {
+                href = "";
+              }
+            }
+
+            results.push({
+              children: elementChildren,
+              direction: "ltr",
+              fields: {
+                linkType: "custom",
+                newTab: target === "_blank",
+                url: href,
+              },
+              format: "",
+              indent: 0,
+              type: "link",
+              version: 1,
+            });
+          } else if (["ul", "ol"].includes(tag)) {
+            const listItems = Array.from(element.children)
+              .filter((li) => li.tagName.toLowerCase() === "li")
+              .map((li) => ({
+                children: processNode(li, currentFormat),
+                direction: "ltr",
+                format: "",
+                indent: 0,
+                type: "listitem",
+                version: 1,
+              }));
+
+            results.push({
+              children: listItems,
+              direction: "ltr",
+              format: "",
+              indent: 0,
+              type: "list",
+              listType: tag === "ol" ? "number" : "bullet",
+              version: 1,
+            });
+          } else if (tag === "img") {
+            results.push({
+              type: "image",
+              src: element.getAttribute("src") || "",
+              alt: element.getAttribute("alt") || "",
+              version: 1,
+            });
+          } else if (/^h[1-6]$/.test(tag)) {
+            results.push({
+              children: elementChildren,
+              direction: "ltr",
+              format: "",
+              indent: 0,
+              type: tag,
+              version: 1,
+            });
+          } else {
+            results.push(...elementChildren);
+          }
+        }
+      });
+
+      return results;
+    };
+
+    const bodyChildren = processNode(doc.body);
+
+    const finalChildren: any[] = [];
+    let currentTextChildren: any[] = [];
+
+    for (const child of bodyChildren) {
+      if (child.type === "text") {
+        currentTextChildren.push(child);
+      } else {
+        if (currentTextChildren.length > 0) {
+          finalChildren.push({
+            children: currentTextChildren,
+            direction: "ltr",
+            format: "",
+            indent: 0,
+            type: "paragraph",
+            version: 1,
+          });
+          currentTextChildren = [];
+        }
+        finalChildren.push(child);
+      }
+    }
+
+    if (currentTextChildren.length > 0) {
+      finalChildren.push({
+        children: currentTextChildren,
+        direction: "ltr",
+        format: "",
+        indent: 0,
+        type: "paragraph",
+        version: 1,
+      });
+    }
+
+    return {
+      root: {
+        children: finalChildren,
+        direction: "ltr",
+        format: "",
+        indent: 0,
+        type: "root",
+        version: 1,
+      },
+    };
+  } catch (error) {
+    console.error("Error converting HTML to Payload rich text:", error);
+    return {
+      root: {
+        children: [],
+        direction: "ltr",
+        format: "",
+        indent: 0,
+        type: "root",
+        version: 1,
+      },
+    };
+  }
+};
   const handleSave = async () => {
     setIsLoading(true);
     await saveBlog(

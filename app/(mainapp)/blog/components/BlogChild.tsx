@@ -257,17 +257,6 @@ const BlogChild = () => {
         ) : (
           <div className="text-center py-24">Blog not found</div>
         )}
-
-        {isFetching && (
-          <div className="flex justify-center items-center mt-5">
-            <Loader2 className="h-8 w-8 spin-animation font-normal" />
-          </div>
-        )}
-
-        {!hasMore && !isFetching && (
-          <div className="text-center py-4 text-black-400">No more blogs</div>
-        )}
-        <div id="load-more-trigger" className="h-10"></div>
       </div>
     </div>
   );
