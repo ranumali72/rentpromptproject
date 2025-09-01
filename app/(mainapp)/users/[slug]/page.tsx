@@ -53,22 +53,15 @@ const page = async ({ params }: PageProps) => {
   const { slug } = params;
   const decodedSlug = decodeURIComponent(slug);
 
-  const payload = await getPayloadClient();
-  const { docs: portfolioUsers }: any = await payload.find({
-    collection: "users",
-    limit: 1,
-    where: {
-      user_name: {
-        equals: decodedSlug,
-      },
-    },
-  });
-  const [portfolioUser] = portfolioUsers;
-    const userId = portfolioUser?.id;
+    const userDetails = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users?where[user_name][equals]=${decodedSlug}&depth=1`
+    );
 
-  if (!portfolioUser) return notFound();
+  const userId = userDetails.docs[0].id;
+  const portfolioUser = userDetails.docs[0];
 
-  const userId = portfolioUser?.id;
+  if (!userId) return notFound();
+
   let rapps = [], products = [], blogs = [], courses = [], bounties = [];
 
   // Fetch rapps
