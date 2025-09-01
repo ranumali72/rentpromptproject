@@ -34,6 +34,7 @@ interface BountyListProps {
   initialBounty?: any[];
   totalDocs?: number;
   userId: string;
+  token?: any;
   title?: string;
   limit: number;
 }
@@ -193,6 +194,7 @@ const BountyList: React.FC<BountyListProps> = ({
   totalDocs = 0,
   userId,
   title,
+  token,
   limit,
 }) => {
   const [bountyData, setBountyData] = useState(initialBounty);
@@ -225,11 +227,12 @@ const BountyList: React.FC<BountyListProps> = ({
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 10000);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=0`, {
-        signal: controller.signal,
-        headers: {
-          "Content-Type": "application/json",
-        },
+      const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/my-bounties?limit=${limit}&page=${page}&depth=0`, {
+         method: "GET",
+      credentials: "include",
+      headers: {
+        Authorization: `JWT ${token}`,
+      },
       });
 
       clearTimeout(timeoutId);
