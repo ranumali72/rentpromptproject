@@ -1,9 +1,9 @@
 echo "husky - pre-push"
 echo "Running pre-push hooks..."
 
-echo "🏃 Running generate:types..."
+# echo "🏃 Running generate:types..."
 # yarn generate:types
-echo "✅ Done generate:types"
+# echo "✅ Done generate:types"
 
 echo "🏃 Running yarn build..."
 # yarn build
