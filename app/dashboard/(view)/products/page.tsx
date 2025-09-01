@@ -1,4 +1,3 @@
-
 // const ProductsList = dynamic(() => import("@/components/ui/dashboard/productslist"), {
 //   ssr: false // If component doesn't need SSR
 // });
@@ -19,35 +18,39 @@ async function AllProducts() {
 
   if (response.status === 401) {
     // toast.error("Session expired. Please log in again.");
-    redirect('/sign-in');
+    redirect("/sign-in");
     return <div>Loading...</div>;
   }
-
   const { user } = response;
-  // console.log("user inside create product", user);
-
   if (!user) {
     redirect("/sign-in"); // Redirect to login page
-     // Ensure no further rendering
+    // Ensure no further rendering
   }
-
   // const payload = await getPayloadClient();
   const userId = user?.id;
+  const createdByEmail = user?.email;
   const limit = 10; // Items per page
   const page = 1; // Initial page
+ 
+  const token = nextCookies.get("payload-token")?.value;
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-products?limit=${limit}&page=${page}`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `JWT ${token}`,
+      },
+      credentials: "include", // important to send cookies/session
+    }
+  );
+  if (!res.ok) {
+    const errorText = await res.text();
+    throw new Error(`HTTP error! status: ${res.status}, details: ${errorText}`);
+  }
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=1`, {
-  method: 'GET',
-  credentials: 'include',
-});
+  const data = await res.json();
+  const { docs: initialProducts, totalDocs } = data;
 
-if (!res.ok) {
-  const errorText = await res.text();
-  throw new Error(`HTTP error! status: ${res.status}, details: ${errorText}`);
-}
-
-const data = await res.json();
-const { docs: initialProducts, totalDocs } = data;
   return (
     <>
       <TopHeader
@@ -62,6 +65,7 @@ const { docs: initialProducts, totalDocs } = data;
           totalDocs={totalDocs}
           userId={userId}
           //  title={title}
+          token={token}
           limit={limit}
         />
       </div>

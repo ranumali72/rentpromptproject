@@ -299,7 +299,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               value={formData?.completionDate || ""}
               onChange={(e) => {
                 const newDate = e.target.value;
-
+``
                 if (
                   formData.status === "approved" ||
                   formData.status === "expired"

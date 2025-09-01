@@ -16,7 +16,7 @@ import { redirect } from "next/navigation";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
 import { NotificationProvider } from "./context/NotificationContext";
 <link
-  rel="preload"
+  // rel="preload"
   href="/fonts/Inter.woff2"
   as="font"
   type="font/woff2"

@@ -48,7 +48,7 @@ const NotificationList = ({
         <div className="relative flex-shrink-0 w-10 h-10">
           {/* Sender Image */}
           <Image
-            src={notif.sender?.profileImage || `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/4.png`}
+            src={notif.sender?.profileImage || `https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp`}
             alt="Sender"
             width={40}
             height={40}

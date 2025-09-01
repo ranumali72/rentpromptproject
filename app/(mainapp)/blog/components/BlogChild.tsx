@@ -46,7 +46,7 @@ const BlogChild = () => {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getAllBlogs?page=${page}&limit=10`
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getAllBlogs?page=${page}&limit=10&depth=2`
       );
       if (!response.ok) throw new Error("Failed to load blogs");
 
@@ -55,8 +55,12 @@ const BlogChild = () => {
       if (data.data.length === 0) {
         setHasMore(false); // Stop fetching when no more blogs are returned
       } else {
-        setBlogs((prev) => [...prev, ...data.data]);
-        setFilteredBlogs((prev) => [...prev, ...data.data]);
+     setBlogs((prev) => {
+  const merged = [...prev, ...data.data];
+  const unique = Array.from(new Map(merged.map(blog => [blog.id, blog])).values());
+  return unique;
+});
+        // setFilteredBlogs((prev) => [...prev, ...data.data]);
 
         if (data.data.length < 10) {
           setHasMore(false); // No more pages if less than 10 blogs are returned
@@ -129,7 +133,39 @@ const BlogChild = () => {
   if (error) {
     return <div>Error: {error}</div>;
   }
+ const getImageUrl = (blog: any) => {
+    if (!blog.images || blog.images.length === 0) {
+      return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`;
+    }
 
+    const imageData = blog.images[0];
+
+    // Case 1: Direct image relation with url
+    if (imageData?.image?.url) {
+      return imageData.image.url;
+    }
+
+    // Case 2: If only a URL exists at the root level
+    if (imageData?.url) {
+      return imageData.url;
+    }
+
+    // Case 3: If only an ID is provided (not yet populated)
+    if (typeof imageData.image === "string") {
+      return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`;
+    }
+
+    // Case 4: Sizes available
+    if (imageData?.image?.sizes) {
+      return (
+        imageData.image.sizes.card?.url ||
+        imageData.image.sizes.tablet?.url ||
+        imageData.image.sizes.thumbnail?.url
+      );
+    }
+
+    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`;
+  };
   return (
     <div className="px-4 md:flex lg:space-x-12 sm:space-x-2 mt-3 md:mt-0">
       <div className="mt-3 hidden md:block">
@@ -160,14 +196,7 @@ const BlogChild = () => {
                     <div className="relative w-full">
                       <Image
                         className="rounded-t-lg object-cover w-full aspect-video md:aspect-3/2"
-                        src={
-                          blog.images && blog.images.length > 0
-                            ? (typeof blog.images[0].image === "string"
-                                ? blog.images[0].image
-                                : blog.images[0].image?.sizes?.thumbnail
-                                    ?.url) || `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`
-                            : `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`
-                        }
+                        src={getImageUrl(blog)}
                         alt={blog.title}
                         width={400}
                         height={200}

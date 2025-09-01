@@ -90,7 +90,6 @@ export function AnimatedModelProduct({ user, productId, product }) {
       );
 
       const data = await result.json();
-
       if (data.success) {
         setUserComments(data.comments);
       }
@@ -243,8 +242,8 @@ export function AnimatedModelProduct({ user, productId, product }) {
                         />
                         <div className="flex justify-between">
                           <div className="ml-2 flex items-center gap-2">
-                            {userComments.map((commentData) =>
-                              commentData.user.id === user?.id ? (
+                            {userComments?.map((commentData) =>
+                              commentData?.user?.id === user?.id ? (
                                 <button
                                   key={commentData.id}
                                   onClick={(e) =>{
@@ -344,7 +343,7 @@ export function AnimatedModelProduct({ user, productId, product }) {
                   <div className="flex items-center gap-2 mb-2">
                     <Image
                       src={
-                        commentData.user.profileImage?.url ||
+                        commentData?.user?.profileImage?.url ||
                         "https://t4.ftcdn.net/jpg/02/29/75/83/360_F_229758328_7x8jwCwjtBMmC6rgFzLFhZoEpLobB6L8.jpg"
                       }
                       alt={`${commentData.user.user_name}'s profile`}
@@ -360,11 +359,11 @@ export function AnimatedModelProduct({ user, productId, product }) {
                     </Link>
                   </div>
                   <p className="text-indigo-200 text-sm italic break-words">
-                    {expandedComments.has(commentData.id)
-                      ? commentData.comment
-                      : `${commentData.comment.slice(0, 500)}`}
+                    {expandedComments.has(commentData?.id)
+                      ? commentData?.comment
+                      : `${commentData?.comment?.slice(0, 500)}`}
                   </p>
-                  {commentData.comment.length > 500 && (
+                  {commentData?.comment && commentData.comment.length > 500 && (
                     <button
                       onClick={() => toggleExpanded(commentData.id)}
                       className="text-blue-500 text-sm mt-2 focus:outline-none"

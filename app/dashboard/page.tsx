@@ -1,5 +1,3 @@
-
-
 import dynamic from "next/dynamic";
 import { Each } from "@/components/each";
 import { cookies } from "next/headers";

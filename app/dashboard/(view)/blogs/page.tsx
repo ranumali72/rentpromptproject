@@ -1,6 +1,5 @@
-
 const BlogList = dynamic(() => import("@/components/ui/dashboard/blogslist"), {
-  ssr: false // If component doesn't need SSR
+  ssr: false, // If component doesn't need SSR
 });
 import TopHeader from "@/components/ui/topheader";
 import { getServerSideUser } from "@/lib/payload-utils";
@@ -17,21 +16,22 @@ async function AllBlogs() {
 
   if (response.status === 401) {
     // toast.error("Session expired. Please log in again.");
-    redirect('/sign-in');
+    redirect("/sign-in");
     return <div>Loading...</div>;
   }
 
   const { user } = response;
-  
-    if (!user) {
-      redirect("/sign-in"); // Redirect to login page
-      return null; // Ensure no further rendering
-    }
+
+  if (!user) {
+    redirect("/sign-in"); // Redirect to login page
+    return null; // Ensure no further rendering
+  }
   const userId = user?.id;
   const limit = 10; // Items per page
   const page = 1; // Initial page
+  const userIdAsString = userId.toString();
 
-const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=0`, {
+const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=1`, {
   method: 'GET',
   credentials: 'include',
 });
@@ -41,8 +41,8 @@ if (!res.ok) {
   throw new Error(`HTTP error! status: ${res.status}, details: ${errorText}`);
 }
 
-const data = await res.json();
-const { docs: initialBlogs, totalDocs } = data;
+  const data = await res.json();
+  const { docs: initialBlogs, totalDocs } = data;
 
   return (
     <>
@@ -53,11 +53,13 @@ const { docs: initialBlogs, totalDocs } = data;
         buttonLink="/dashboard/create/blog"
       />
       <div className="px-6">
-        <BlogList initialBlogs={initialBlogs}
+        <BlogList
+          initialBlogs={initialBlogs}
           totalDocs={totalDocs}
           userId={userId}
           //  title={title}
-          limit={limit} />
+          limit={limit}
+        />
       </div>
     </>
   );

@@ -3,12 +3,15 @@
 import "../../components/Render/global.css";
 import React, { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-const ReactQuill = dynamic(async () => {
-  await import("react-quill/dist/quill.snow.css");
-  return import("react-quill");
-}, {
-  ssr: false,
-});
+const ReactQuill = dynamic(
+  async () => {
+    await import("react-quill/dist/quill.snow.css");
+    return import("react-quill");
+  },
+  {
+    ssr: false,
+  }
+);
 
 import TopHeader from "@/components/ui/topheader";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -55,7 +58,6 @@ const BlogMultiStepForm = ({ user }) => {
     return savedStep ? parseInt(savedStep, 10) : 1;
   };
 
-  // Validation functions
   const validateStep1 = () => {
     if (!formData.title || !formData.content) {
       toast.error("Please fill in all fields before proceeding.");
@@ -65,12 +67,20 @@ const BlogMultiStepForm = ({ user }) => {
   };
 
   const validateStep2 = () => {
-    if (!formData.richText) {
-      toast.error("Please fill in blog content before proceeding.");
+    const hasRichTextContent = () => {
+      if (!formData.richText) return false;
+
+      const textContent = formData.richText.replace(/<[^>]*>/g, "").trim();
+      return textContent.length > 0;
+    };
+
+    if (!hasRichTextContent()) {
+      toast.error("Please add content to the blog editor before proceeding.");
       return false;
     }
     return true;
   };
+
   const [isBlurred, setIsBlurred] = useState(true);
   const [error, setError] = useState("");
   const [imageUpload, setImageUpload] = useState(false);
@@ -107,7 +117,7 @@ const BlogMultiStepForm = ({ user }) => {
         setFormData((prev) => ({
           ...prev,
           ...savedFormData,
-          status: savedFormData.status || "pending", // Ensure status exists
+          status: savedFormData.status || "pending",
         }));
       }
       if (savedStep && !id) setStep(savedStep);
@@ -130,27 +140,60 @@ const BlogMultiStepForm = ({ user }) => {
 
   const totalSteps = 3;
   const handleInputChange = (field, value) => {
-    // setFormData((prev) => ({ ...prev, [field]: value }));
     setFormData((prev) => {
       const updated = { ...prev, [field]: value };
       return updated;
     });
   };
 
-  const payloadRichTextToHTML = (richText) => {
-    if (!Array.isArray(richText)) return "";
+  const payloadRichTextToHTML = (richText: any): string => {
+    if (!richText) return "";
 
-    return richText
-      .map((block) => {
-        if (block?.children?.length) {
-          const content = block.children
-            .map((child) => child.text || "")
-            .join("");
-          return `<p className="break-words">${content}</p>`;
+    const root = richText.root || richText;
+    if (!Array.isArray(root.children)) return "";
+
+    const renderNode = (node: any): string => {
+      if (!node) return "";
+
+      switch (node.type) {
+        case "text": {
+          let formatted = node.text || "";
+          if (node.format & 1) formatted = `<b>${formatted}</b>`;
+          if (node.format & 2) formatted = `<i>${formatted}</i>`;
+          if (node.format & 4) formatted = `<u>${formatted}</u>`;
+          return formatted;
         }
-        return "";
-      })
-      .join("");
+
+        case "link":
+          const url = node.fields?.url || node.url || "#";
+          return `<a href="${url}">${node.children?.map(renderNode).join("")}</a>`;
+
+        case "paragraph":
+          return `<p>${node.children?.map(renderNode).join("") || ""}</p>`;
+
+        case "list":
+          const listTag = node.listType === "number" ? "ol" : "ul";
+          const items = node.children
+            ?.map(
+              (li: any) =>
+                `<li>${li.children?.map(renderNode).join("") || ""}</li>`
+            )
+            .join("");
+          return `<${listTag} style="list-style:${node.listType === "number" ? "decimal" : "disc"};padding-left:20px;">${items}</${listTag}>`;
+
+        case "image":
+          return `<img src="${node.src}" alt="${node.alt || ""}" />`;
+
+        default:
+          if (node.type?.startsWith("h") && node.type.length === 2) {
+            const level = node.type.charAt(1);
+            return `<h${level}>${node.children?.map(renderNode).join("")}</h${level}>`;
+          }
+          return node.children?.map(renderNode).join("") || "";
+      }
+    };
+
+    return root.children.map(renderNode).join("");
   };
 
   useEffect(() => {
@@ -163,20 +206,23 @@ const BlogMultiStepForm = ({ user }) => {
     if (id) {
       const fetchBlogs = async () => {
         try {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getBlogById/${id}`, {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            credentials: "include",
-          });
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getBlogById/${id}`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              credentials: "include",
+            }
+          );
 
           if (response.ok) {
             const Blog = await response.json();
             const blogsData = Blog.blogData;
 
             const richTextHTML = payloadRichTextToHTML(
-              blogsData?.richText || []
+              blogsData?.richText || {}
             );
             const blogStatus =
               blogsData.status === "denied" ? "pending" : blogsData.status;
@@ -189,7 +235,7 @@ const BlogMultiStepForm = ({ user }) => {
               tags: blogsData?.tags || "",
               time: blogsData?.time || "",
               status: blogStatus,
-              needsApproval: blogsData?.needsApproval || false, // Ensure needsApproval is set
+              needsApproval: blogsData?.needsApproval || false,
               user: user?.id,
               slug: blogsData?.slug || "",
             });
@@ -270,7 +316,6 @@ const BlogMultiStepForm = ({ user }) => {
         );
 
         const mediaData = await mediaRes.json();
-        // console.log("mediaData", mediaData);
         if (mediaRes.ok) {
           const uploadedImages = Array.isArray(mediaData.doc)
             ? mediaData.doc.map(
@@ -289,7 +334,6 @@ const BlogMultiStepForm = ({ user }) => {
                   },
                 ]
               : [];
-          // console.log("uploadedImages", uploadedImages);
           setFormData((prevData) => ({
             ...prevData,
             images: uploadedImages,
@@ -359,159 +403,239 @@ const BlogMultiStepForm = ({ user }) => {
 
     return () => clearTimeout(timer);
   }, []);
-  // console.log("formData ==>>", formData);
 
   const modules = {
     toolbar: [
       [{ header: [1, 2, 3, 4, 5, 6, false] }],
       [{ list: "ordered" }],
       ["bold", "italic", "underline"],
-      [
-        "link",
-        // "image"
-      ],
+      ["link"],
+      ["clean"],
     ],
   };
 
-  const htmlToPayloadRichText = (htmlString: string): any => {
-  try {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(htmlString, "text/html");
+  const formats = [
+    "header",
+    "list",
+    "bullet",
+    "bold",
+    "italic",
+    "underline",
+    "link",
+  ];
 
-    const parseNode = (node: Node): any => {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const text = node.textContent?.trim() || "";
-        if (!text) return null;
+  const htmlToPayloadRichText = (htmlString: string): any => {
+    try {
+      if (!htmlString || htmlString.trim() === "") {
         return {
-          detail: 0,
-          format: 0,
-          mode: "normal",
-          style: "",
-          text: text,
-          type: "text",
-          version: 1,
+          root: {
+            children: [],
+            direction: "ltr",
+            format: "",
+            indent: 0,
+            type: "root",
+            version: 1,
+          },
         };
       }
 
-      const nodeName = node.nodeName.toLowerCase();
-      const children = Array.from(node.childNodes)
-        .map(parseNode)
-        .filter((child) => child !== null);
+      const isValidUrl = (url: string): boolean => {
+        try {
+          new URL(url);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      };
 
-      if (!children.length) return null;
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlString, "text/html");
 
-      if (nodeName === "b" || nodeName === "strong") {
-        return children.map((child) => ({
-          ...child,
-          format: child.format | 1, // Bold flag (1)
-        }));
-      } else if (nodeName === "i" || nodeName === "em") {
-        return children.map((child) => ({
-          ...child,
-          format: child.format | 2, // Italic flag (2)
-        }));
-      } else if (nodeName === "u") {
-        return children.map((child) => ({
-          ...child,
-          format: child.format | 4, // Underline flag (4)
-        }));
-      } else if (nodeName === "a") {
-        const href = (node as HTMLAnchorElement).getAttribute("href") || "";
-        return {
-          children,
-          direction: "ltr",
-          format: "",
-          indent: 0,
-          type: "link",
-          url: href,
-          version: 1,
-        };
-      } else if (nodeName === "p") {
-        return {
-          children,
+      const processNode = (node: Node, inheritedFormat = 0): any[] => {
+        const results: any[] = [];
+
+        node.childNodes.forEach((childNode) => {
+          if (childNode.nodeType === Node.TEXT_NODE) {
+            const text = childNode.textContent;
+            if (text && text.trim() !== "") {
+              results.push({
+                detail: 0,
+                format: inheritedFormat,
+                mode: "normal",
+                style: "",
+                text,
+                type: "text",
+                version: 1,
+              });
+            } else if (text && text.includes(" ")) {
+              results.push({
+                detail: 0,
+                format: inheritedFormat,
+                mode: "normal",
+                style: "",
+                text: " ",
+                type: "text",
+                version: 1,
+              });
+            }
+          } else if (childNode.nodeType === Node.ELEMENT_NODE) {
+            const element = childNode as HTMLElement;
+            const tag = element.tagName.toLowerCase();
+
+            let currentFormat = inheritedFormat;
+            if (tag === "b" || tag === "strong") currentFormat |= 1;
+            if (tag === "i" || tag === "em") currentFormat |= 2;
+            if (tag === "u") currentFormat |= 4;
+
+            const elementChildren = processNode(element, currentFormat);
+
+            if (tag === "p") {
+              results.push({
+                children: elementChildren,
+                direction: "ltr",
+                format: "",
+                indent: 0,
+                type: "paragraph",
+                version: 1,
+              });
+            } else if (tag === "a") {
+              let href = element.getAttribute("href") || "#";
+              const target = element.getAttribute("target") || "_self";
+
+              if (href !== "#" && !isValidUrl(href)) {
+                if (href.startsWith("www.")) {
+                  href = `https://${href}`;
+                } else if (
+                  !href.startsWith("http") &&
+                  href.includes(".") &&
+                  !href.includes(" ")
+                ) {
+                  href = `https://${href}`;
+                }
+
+                if (!isValidUrl(href)) {
+                  href = "";
+                }
+              }
+
+              results.push({
+                children: elementChildren,
+                direction: "ltr",
+                fields: {
+                  linkType: "custom",
+                  newTab: target === "_blank",
+                  url: href,
+                },
+                format: "",
+                indent: 0,
+                type: "link",
+                version: 1,
+              });
+            } else if (["ul", "ol"].includes(tag)) {
+              const listItems = Array.from(element.children)
+                .filter((li) => li.tagName.toLowerCase() === "li")
+                .map((li) => ({
+                  children: processNode(li, currentFormat),
+                  direction: "ltr",
+                  format: "",
+                  indent: 0,
+                  type: "listitem",
+                  version: 1,
+                }));
+
+              results.push({
+                children: listItems,
+                direction: "ltr",
+                format: "",
+                indent: 0,
+                type: "list",
+                listType: tag === "ol" ? "number" : "bullet",
+                version: 1,
+              });
+            } else if (tag === "img") {
+              results.push({
+                type: "image",
+                src: element.getAttribute("src") || "",
+                alt: element.getAttribute("alt") || "",
+                version: 1,
+              });
+            } else if (/^h[1-6]$/.test(tag)) {
+              results.push({
+                children: elementChildren,
+                direction: "ltr",
+                format: "",
+                indent: 0,
+                type: tag,
+                version: 1,
+              });
+            } else {
+              results.push(...elementChildren);
+            }
+          }
+        });
+
+        return results;
+      };
+
+      const bodyChildren = processNode(doc.body);
+
+      const finalChildren: any[] = [];
+      let currentTextChildren: any[] = [];
+
+      for (const child of bodyChildren) {
+        if (child.type === "text") {
+          currentTextChildren.push(child);
+        } else {
+          if (currentTextChildren.length > 0) {
+            finalChildren.push({
+              children: currentTextChildren,
+              direction: "ltr",
+              format: "",
+              indent: 0,
+              type: "paragraph",
+              version: 1,
+            });
+            currentTextChildren = [];
+          }
+          finalChildren.push(child);
+        }
+      }
+
+      if (currentTextChildren.length > 0) {
+        finalChildren.push({
+          children: currentTextChildren,
           direction: "ltr",
           format: "",
           indent: 0,
           type: "paragraph",
           version: 1,
-        };
-      } else if (/^h[1-6]$/.test(nodeName)) {
-        const level = nodeName.slice(1);
-        return {
-          children,
-          direction: "ltr",
-          format: "",
-          indent: 0,
-          type: `h${level}`,
-          version: 1,
-        };
-      } else if (nodeName === "ol") {
-        return {
-          children: children.map((child) => ({
-            children: child.children,
-            direction: "ltr",
-            format: "",
-            indent: 0,
-            type: "listitem",
-            version: 1,
-          })),
-          direction: "ltr",
-          format: "",
-          indent: 0,
-          type: "list",
-          listType: "number",
-          version: 1,
-        };
-      } else if (nodeName === "ul") {
-        return {
-          children: children.map((child) => ({
-            children: child.children,
-            direction: "ltr",
-            format: "",
-            indent: 0,
-            type: "listitem",
-            version: 1,
-          })),
-          direction: "ltr",
-          format: "",
-          indent: 0,
-          type: "list",
-          listType: "bulleted",
-          version: 1,
-        };
+        });
       }
 
-      return children.length ? { children, type: "paragraph", version: 1 } : null;
-    };
-
-    const blocks = Array.from(doc.body.childNodes)
-      .map(parseNode)
-      .filter((node) => node !== null);
-
-    return {
-      root: {
-        children: blocks,
-        direction: "ltr",
-        format: "",
-        indent: 0,
-        type: "root",
-        version: 1,
-      },
-    };
-  } catch (error) {
-    console.error("Error converting HTML to Payload rich text:", error);
-    return {
-      root: {
-        children: [],
-        direction: "ltr",
-        format: "",
-        indent: 0,
-        type: "root",
-        version: 1,
-      },
-    };
-  }
-};
+      return {
+        root: {
+          children: finalChildren,
+          direction: "ltr",
+          format: "",
+          indent: 0,
+          type: "root",
+          version: 1,
+        },
+      };
+    } catch (error) {
+      console.error("Error converting HTML to Payload rich text:", error);
+      return {
+        root: {
+          children: [],
+          direction: "ltr",
+          format: "",
+          indent: 0,
+          type: "root",
+          version: 1,
+        },
+      };
+    }
+  };
 
   const handleSave = async () => {
     setIsLoading(true);
@@ -521,7 +645,7 @@ const BlogMultiStepForm = ({ user }) => {
         needsApproval: formData.needsApproval,
       },
       false
-    ); // Save with needsApproval: false
+    );
     setIsLoading(false);
   };
 
@@ -540,12 +664,11 @@ const BlogMultiStepForm = ({ user }) => {
     await saveBlog(
       { ...formData, needsApproval: true, status: formData.status },
       true
-    ); // Save with needsApproval: true
+    );
     setisPublishLoading(false);
   };
 
   const saveBlog = async (data, publishing) => {
-    // console.log("data inside saveblogs", data);
     if (publishing) {
       setisPublishLoading(true);
     } else {
@@ -564,6 +687,47 @@ const BlogMultiStepForm = ({ user }) => {
 
     const richTextPayloadFormat = htmlToPayloadRichText(data.richText);
 
+    const validateLinks = (node: any): boolean => {
+      if (node.type === "link" && node.fields?.url) {
+        const url = node.fields.url;
+
+        if (
+          url === "#" ||
+          url === "" ||
+          url === "https://" ||
+          url === "http://"
+        ) {
+          return true;
+        }
+
+        try {
+          new URL(url);
+          return true;
+        } catch (e) {
+          console.error("Invalid URL found:", node.fields.url);
+          return false;
+        }
+      }
+
+      if (node.children) {
+        return node.children.every(validateLinks);
+      }
+
+      return true;
+    };
+
+    if (!validateLinks(richTextPayloadFormat.root)) {
+      toast.error(
+        "One or more links contain invalid URLs. Please check and try again."
+      );
+      if (publishing) {
+        setisPublishLoading(false);
+      } else {
+        setIsLoading(false);
+      }
+      return;
+    }
+
     const blogData = {
       ...data,
       tags: data.tags,
@@ -573,32 +737,30 @@ const BlogMultiStepForm = ({ user }) => {
       user: user.id,
       status: formData.status,
     };
+
     try {
       let response;
       if (id) {
-        // Edit mode: Update the existing blog
         response = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/${id}?depth=0`,
           {
             method: "PATCH",
-            credentials: 'include',
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(blogData),
           }
         );
       } else {
-        // Create mode: Create a new blog
         response = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?depth=0`,
           {
             method: "POST",
-            credentials: 'include',
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(blogData),
           }
         );
       }
-
       if (response.ok) {
         toast.success(
           id
@@ -611,6 +773,7 @@ const BlogMultiStepForm = ({ user }) => {
         localStorage.removeItem("blogFormData");
         localStorage.removeItem("blogFormStep");
         router.push("/dashboard/blogs");
+        router.refresh();
 
         setFormData({
           title: "",
@@ -686,14 +849,9 @@ const BlogMultiStepForm = ({ user }) => {
             {step < totalSteps ? (
               <button
                 onClick={() => {
-                  if (step === 2 && validateStep2()) {
+                  if (step === 1 && validateStep1()) {
                     nextStep();
-                  } else if (
-                    step === 1 &&
-                    (!formData.title || !formData.content)
-                  ) {
-                    toast.error("Please fill in all fields before proceeding.");
-                  } else {
+                  } else if (step === 2 && validateStep2()) {
                     nextStep();
                   }
                 }}
@@ -703,7 +861,6 @@ const BlogMultiStepForm = ({ user }) => {
               </button>
             ) : (
               <div className="flex gap-2">
-                {/* Always show "Update" or "Save" button */}
                 <button
                   onClick={handleSave}
                   className="py-2 px-3 rounded text-white text-sm font-medium focus:outline-none bg-indigo-600 hover:bg-indigo-700"
@@ -717,7 +874,6 @@ const BlogMultiStepForm = ({ user }) => {
                       ? "Update"
                       : "Save"}
                 </button>
-                {/* Conditionally show "Publish" button */}
                 {!formData.needsApproval && (
                   <button
                     onClick={handlePublish}
@@ -766,7 +922,6 @@ const BlogMultiStepForm = ({ user }) => {
                       handleInputChange("content", e.target.value)
                     }
                     placeholder="Enter description"
-                    // className="w-full p-3 border border-gray-300 rounded-lg overflow-y-auto bg-dash text-white focus:outline-none no-scrollbar"
                     className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
                     style={{ overflow: "hidden", resize: "none" }}
                     rows={5}
@@ -809,6 +964,7 @@ const BlogMultiStepForm = ({ user }) => {
                         marginBottom: "40px",
                       }}
                       modules={modules}
+                      formats={formats}
                     />
                   </div>
                 ) : (
@@ -838,6 +994,7 @@ const BlogMultiStepForm = ({ user }) => {
                         minHeight: "300px",
                       }}
                       modules={modules}
+                      formats={formats}
                     />
 
                     <p className="text-sm text-gray-400 mt-1 ms-1">
@@ -861,7 +1018,6 @@ const BlogMultiStepForm = ({ user }) => {
                     <Input
                       type="text"
                       className="cursor-pointer w-full mx-auto border p-2 text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
-                      // className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
                       value={
                         formData?.images[0]
                           ? formData?.images[0]?.filename
@@ -870,7 +1026,7 @@ const BlogMultiStepForm = ({ user }) => {
                           : "Click here to upload a image"
                       }
                       readOnly
-                      onClick={() => fileInputRef.current?.click()} // Clicking will trigger file input
+                      onClick={() => fileInputRef.current?.click()}
                     />
                     <Input
                       type="file"
@@ -1012,13 +1168,13 @@ const BlogMultiStepForm = ({ user }) => {
                 </div>
               </div>
               <div className="p-4">
-                <p className="flex justify-between items-center mb-4">
+                <div className="flex justify-between items-center mb-4">
                   <p className="text-md font-semibold">Content:</p>
 
-                  <p className="text-md font-semibold">
+                  <span className="text-md font-semibold">
                     Status: {formData.status}
-                  </p>
-                </p>
+                  </span>
+                </div>
                 <div
                   className="text-white break-words whitespace-pre-wrap w-full overflow-auto"
                   dangerouslySetInnerHTML={{
