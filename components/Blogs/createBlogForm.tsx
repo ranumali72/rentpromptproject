@@ -412,7 +412,7 @@ const payloadRichTextToHTML = (richText: any): string => {
   const modules = {
     toolbar: [
       [{ header: [1, 2, 3, 4, 5, 6, false] }],
-      [{ list: "ordered" }, { list: "bullet" }],
+      [{ list: "bullet" }],
       ["bold", "italic", "underline"],
       ["link"],
       ["clean"],
