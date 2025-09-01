@@ -4,16 +4,16 @@ import React, { useRef, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { User } from "../../../../server/payload-types";
-import RentReel  from "@/components/RentReel";
+// import RentReel  from "@/components/RentReel";
 
 
 // // Use SSR-enabled dynamic import with fallback
-// const RentReel = dynamic(() => import("@/components/RentReel"), {
-//   // loading: () => (
-//   //   <div className="w-full lg:w-72 h-48 bg-gray-200 animate-pulse rounded-xl" />
-//   // ),
-//   ssr: true,
-// });
+const RentReel = dynamic(() => import("@/components/RentReel"), {
+  loading: () => (
+    <div className="w-full lg:w-72 h-48  rounded-xl" />
+  ),
+  ssr: true,
+});
 
 interface RentPageClientProps {
   href?: string;

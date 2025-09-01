@@ -5,10 +5,10 @@ import fetchUser from "./fetchUser";
 import Loader from "@/components/Loader";
 
 // Dynamic import for RentPlace
-// const RentPlace = dynamic(() => import("@/components/ui/rentplace"), {
-//   loading: () => <Loader />,
-// });
-import RentPlace from "@/components/ui/rentplace";
+const RentPlace = dynamic(() => import("@/components/ui/rentplace"), {
+  // loading: () => <Loader />,
+});
+// import RentPlace from "@/components/ui/rentplace";
 
 // Static metadata definition
 export const metadata: Metadata = {

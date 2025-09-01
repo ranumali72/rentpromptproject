@@ -15,10 +15,11 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
   const renderNode = (node: any, index: number): React.ReactNode => {
     if (!node) return null;
 
-    // ---- Text nodes ----
+    // Handle text nodes
     if (node.type === "text") {
       let element: React.ReactNode = node.text;
 
+      // Apply text formatting
       if (node.format & 1) element = <strong key={index}>{element}</strong>;
       if (node.format & 2) element = <em key={index}>{element}</em>;
       if (node.format & 4) element = <u key={index}>{element}</u>;
@@ -27,7 +28,7 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
       return element;
     }
 
-    // ---- Element nodes with children ----
+    // Handle element nodes with children
     if (node.children) {
       const children = node.children.map((child: any, i: number) => renderNode(child, i));
 
@@ -58,7 +59,6 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
             </li>
           );
 
-        // ---- Link nodes ----
         case "link":
           return (
             <a
@@ -73,27 +73,39 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
             </a>
           );
 
-        // ---- Headings (Payload provides type = 'h1', 'h2', etc.) ----
-        case "h1":
-        case "h2":
-        case "h3":
-        case "h4":
-        case "h5":
-        case "h6":
-          const HeadingTag = node.type as keyof JSX.IntrinsicElements;
-          const headingStyles: Record<string, React.CSSProperties> = {
-            h1: { fontSize: "2rem", fontWeight: "bold", margin: "2rem 0 1rem" },
-            h2: { fontSize: "1.75rem", fontWeight: "bold", margin: "1.75rem 0 0.875rem" },
-            h3: { fontSize: "1.5rem", fontWeight: "bold", margin: "1.5rem 0 0.75rem" },
-            h4: { fontSize: "1.25rem", fontWeight: "bold", margin: "1.25rem 0 0.625rem" },
-            h5: { fontSize: "1.125rem", fontWeight: "bold", margin: "1.125rem 0 0.5rem" },
-            h6: { fontSize: "1rem", fontWeight: "bold", margin: "1rem 0 0.5rem" },
-          };
-          return React.createElement(HeadingTag, { key: index, style: headingStyles[HeadingTag] }, children);
+      // In your RichText component, update the heading handling:
+case "h1":
+case "h2":
+case "h3":
+case "h4":
+case "h5":
+case "h6":
+  const HeadingTag = node.type as keyof JSX.IntrinsicElements;
+  const headingStyles: Record<string, React.CSSProperties> = {
+    h1: { fontSize: "2rem", fontWeight: "bold", margin: "2rem 0 1rem" },
+    h2: { fontSize: "1.75rem", fontWeight: "bold", margin: "1.75rem 0 0.875rem" },
+    h3: { fontSize: "1.5rem", fontWeight: "bold", margin: "1.5rem 0 0.75rem" },
+    h4: { fontSize: "1.25rem", fontWeight: "bold", margin: "1.25rem 0 0.625rem" },
+    h5: { fontSize: "1.125rem", fontWeight: "bold", margin: "1.125rem 0 0.5rem" },
+    h6: { fontSize: "1rem", fontWeight: "bold", margin: "1rem 0 0.5rem" },
+  };
+  return React.createElement(HeadingTag, { key: index, style: headingStyles[HeadingTag] }, children);
 
-        default:
-          // fallback
-          return <div key={index}>{children}</div>;
+case "heading":
+  // Handle the case where heading type is "heading" with a tag property
+  if (node.tag && node.tag.match(/^h[1-6]$/)) {
+    const HeadingTagFromProp = node.tag as keyof JSX.IntrinsicElements;
+    const headingStyles: Record<string, React.CSSProperties> = {
+      h1: { fontSize: "2rem", fontWeight: "bold", margin: "2rem 0 1rem" },
+      h2: { fontSize: "1.75rem", fontWeight: "bold", margin: "1.75rem 0 0.875rem" },
+      h3: { fontSize: "1.5rem", fontWeight: "bold", margin: "1.5rem 0 0.75rem" },
+      h4: { fontSize: "1.25rem", fontWeight: "bold", margin: "1.25rem 0 0.625rem" },
+      h5: { fontSize: "1.125rem", fontWeight: "bold", margin: "1.125rem 0 0.5rem" },
+      h6: { fontSize: "1rem", fontWeight: "bold", margin: "1rem 0 0.5rem" },
+    };
+    return React.createElement(HeadingTagFromProp, { key: index, style: headingStyles[HeadingTagFromProp] }, children);
+  }
+  return <div key={index}>{children}</div>;
       }
     }
 

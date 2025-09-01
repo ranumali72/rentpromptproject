@@ -53,21 +53,15 @@ const page = async ({ params }: PageProps) => {
   const { slug } = params;
   const decodedSlug = decodeURIComponent(slug);
 
-  
-  let portfolioUser = null;
-  try {
-    const usersResponse = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users?where[user_name][equals]=${decodedSlug}&limit=1`
+    const userDetails = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users?where[user_name][equals]=${decodedSlug}&depth=1`
     );
-    portfolioUser = usersResponse.docs[0] || null;
-  } catch (error) {
-    console.error("Error fetching user:", error);
-    return notFound();
-  }
 
-  if (!portfolioUser) return notFound();
+  const userId = userDetails.docs[0].id;
+  const portfolioUser = userDetails.docs[0];
 
-  const userId = portfolioUser?.id;
+  if (!userId) return notFound();
+
   let rapps = [], products = [], blogs = [], courses = [], bounties = [];
 
   // Fetch rapps
