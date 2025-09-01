@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Icons } from "@/components/Icons";
-import {  debounce } from "lodash";
+import { debounce } from "lodash";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { CardContainer } from "@/components/ui/3d-card";
@@ -51,15 +51,16 @@ const BlogChild = () => {
       if (!response.ok) throw new Error("Failed to load blogs");
 
       const data = await response.json();
-
       if (data.data.length === 0) {
         setHasMore(false); // Stop fetching when no more blogs are returned
       } else {
-     setBlogs((prev) => {
-  const merged = [...prev, ...data.data];
-  const unique = Array.from(new Map(merged.map(blog => [blog.id, blog])).values());
-  return unique;
-});
+        setBlogs((prev) => {
+          const merged = [...prev, ...data.data];
+          const unique = Array.from(
+            new Map(merged.map((blog) => [blog.id, blog])).values()
+          );
+          return unique;
+        });
         // setFilteredBlogs((prev) => [...prev, ...data.data]);
 
         if (data.data.length < 10) {
@@ -133,7 +134,7 @@ const BlogChild = () => {
   if (error) {
     return <div>Error: {error}</div>;
   }
- const getImageUrl = (blog: any) => {
+  const getImageUrl = (blog: any) => {
     if (!blog.images || blog.images.length === 0) {
       return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`;
     }
@@ -187,8 +188,10 @@ const BlogChild = () => {
           <div className="grid grid-cols-1 gap-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 h-fit w-full">
             {filteredBlogs.map((blog, index) => (
               <CardContainer key={index} className="inter-var h-full w-full">
-                <Link 
-                  onMouseEnter={() => router.prefetch(`/blog/${(blog as any)?.slug}`)}
+                <Link
+                  onMouseEnter={() =>
+                    router.prefetch(`/blog/${(blog as any)?.slug}`)
+                  }
                   href={`/blog/${(blog as any)?.slug}`}
                   className="h-full w-full"
                 >
@@ -254,9 +257,22 @@ const BlogChild = () => {
               </CardContainer>
             ))}
           </div>
+        ) : !hasMore ? (
+          <div className="text-center py-4 text-black-400">No more blogs</div>
         ) : (
           <div className="text-center py-24">Blog not found</div>
         )}
+
+        {isFetching && filteredBlogs.length > 0 && (
+          <div className="flex justify-center items-center mt-6">
+            <Loader2 className="h-8 w-8 spin-animation font-normal" />
+          </div>
+        )}
+
+        {!hasMore && filteredBlogs.length > 0 && (
+          <div className="text-center py-4 text-black-400">No more blogs</div>
+        )}
+        <div id="load-more-trigger" className="h-10"></div>
       </div>
     </div>
   );
