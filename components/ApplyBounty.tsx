@@ -370,12 +370,17 @@ const ApplyBounty: React.FC<PageProps> = ({
                             "Apply"
                           )}
                         </Button>
-                        {isApplicantsLimitReached && !isApplied && user && (
-                          <div className="mt-2 text-xs text-red-400 text-center">
-                            Applicant limit reached — you can't apply for this
-                            bounty.
+                     {isApplicantsLimitReached && !isApplied && user && (
+                        <div
+                          className="absolute top-full mt-2 z-50 hidden group-hover:flex justify-center w-auto max-w-[calc(100vw-2rem)] px-2"
+                          style={{ left: '50%', transform: 'translateX(-50%)' }}
+                        >
+                          <div className="bg-white border border-gray-300 text-red-500 text-xs px-3 py-2 rounded shadow-lg text-center break-words whitespace-normal">
+                            Applicant limit reached you can't apply
                           </div>
-                        )}
+                        </div>
+                      )}
+
 
                         {/* Tooltip message shown on button hover */}
                         {isApplied &&
