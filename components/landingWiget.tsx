@@ -63,6 +63,7 @@ export default function DynamicSquareBackground({
                   prefetch={true}
                   className="z-20 inline-flex items-center justify-center"
                   href={buttonHref}
+                  target="_blank"
                 >
                   <Button variant="white">{buttonText}</Button>
                 </Link>
