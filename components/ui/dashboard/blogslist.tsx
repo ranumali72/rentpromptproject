@@ -102,7 +102,7 @@ const BlogItem = React.memo<{
       {/* Left Image Section */}
       <div className="md:w-1/4">
         <Image
-          src={data.images?.[0]?.image?.url || "https://via.placeholder.com/350x400"}
+          src={data.images?.[0]?.image?.url || "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"}
           alt={data.title || "Unnamed Blog"}
           width={350}
           height={400}
