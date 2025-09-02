@@ -63,6 +63,7 @@ const ProductReel = (props: ProductReelProps) => {
         });
 
         const queryString = params.toString();
+        console.log('Constructed query string: PRODUCT RELL EXPLORE LINE 66', queryString); // Debug query string
 
         const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-all-products?${queryString}`;
         const result = await axios.get(url, {
@@ -79,7 +80,6 @@ const ProductReel = (props: ProductReelProps) => {
         setIsLoading(false);
       }
     };
-
     fetchProducts();
   },  [JSON.stringify(query), JSON.stringify(filters)]);
 

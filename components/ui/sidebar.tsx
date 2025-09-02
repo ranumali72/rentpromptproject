@@ -38,13 +38,13 @@ export function SidebarComponent() {
         <LayoutDashboard className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
       ),
     },
-    {
-      label: "AI Apps",
-      href: "/dashboard/AI-Apps",
-      icon: (
-        <Icons.renticon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
-      ),
-    },
+    // {
+    //   label: "AI Apps",
+    //   href: "/dashboard/AI-Apps",
+    //   icon: (
+    //     <Icons.renticon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+    //   ),
+    // },
     {
       label: "Products",
       href: "/dashboard/products",

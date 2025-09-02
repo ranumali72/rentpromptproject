@@ -14,8 +14,19 @@ import React from "react";
 
 async function fetchBountyData(token: string, limit: number, page: number) {
 
+   const nextCookies = cookies();
+  const res = await getServerSideUser(nextCookies);
+   const { user } = res;
+  
+    if (!user) {
+      redirect("/sign-in"); // Redirect to login page
+      return null; // Ensure no further rendering
+    }
+    const userId = user?.id;
+
   const response = await fetch(
-    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/my-bounties?limit=${limit}&page=${page}&depth=0`,
+   // `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/my-bounties?limit=${limit}&page=${page}&depth=0`,
+     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?where[user][equals]=${userId}&?limit=${limit}&page=${page}&depth=0`,
     {
       method: "GET",
       credentials: "include",
