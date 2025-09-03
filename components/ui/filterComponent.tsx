@@ -25,6 +25,8 @@ interface FilterComponentProps {
   ) => void;
   displayProducts: boolean;
   onToggleDisplay: () => void;
+  showDirectly?: boolean; // New prop to control direct display
+  onClose?: () => void; // New prop for close callback
 }
 
 const FilterComponent: React.FC<FilterComponentProps> = ({
@@ -33,6 +35,8 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
   onOptionChange,
   displayProducts,
   onToggleDisplay,
+  showDirectly = false,
+  onClose,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 // console.log("sections==>",sections)
@@ -50,29 +54,48 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
 
   return (
     <div className=" justify-between">
-      {/* Dropdown button for medium and small devices */}
-      <div className="block lg:hidden mb-4">
-        <Button
-          variant="default"
-          className="py-2 px-4 rounded w-full text-sm"
-          onClick={toggleDropdown}
-        >
-          {isOpen ? "Filters ▲" : "Filters ▼"}
-        </Button>
-      </div>
+      {/* Dropdown button for medium and small devices - only show if not direct display */}
+      {!showDirectly && (
+        <div className="block lg:hidden mb-4">
+          <Button
+            variant="default"
+            className="py-2 px-4 rounded w-full text-sm"
+            onClick={toggleDropdown}
+          >
+            {isOpen ? "Filters ▲" : "Filters ▼"}
+          </Button>
+        </div>
+      )}
 
       {/* Filters container for large devices */}
       <div
-        className={`hidden lg:block ${isOpen ? "block" : "hidden"} lg:mt-0 mt-4`}
+        className={`${showDirectly || isOpen ? "block" : "hidden lg:block"} lg:mt-0 mt-4`}
       >
-        <Button
-          variant="default"
-          size="sm"
-          className="py-1.5 px-2 rounded mb-3 w-full text-xs"
-          onClick={onClearFilters}
-        >
-          Reset Filters
-        </Button>
+        {/* Desktop Close Button */}
+        <div className="flex justify-between items-center mb-3">
+          <Button
+            variant="default"
+            size="sm"
+            className="py-1.5 px-2 rounded text-xs flex-1 mr-2"
+            onClick={onClearFilters}
+          >
+            Reset Filters
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="py-1.5 px-2 rounded text-xs w-8 h-8 p-0"
+            onClick={() => {
+              setIsOpen(false);
+              if (onClose) {
+                onClose();
+              }
+            }}
+            title="Close Filters"
+          >
+            ✕
+          </Button>
+        </div>
         {sections.map((section) => (
           <div className="mb-4" key={section.title}>
             <Subheading className="font-bold mb-2">{section.title}</Subheading>
@@ -82,7 +105,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                   key={option.value}
                   variant={`${option.checked ? "default" : "secondary"}`}
                   size="sm"
-                  className="h-7 px-2 text-[11px] leading-tight rounded-md"
+                  className="h-1.5 sm:h-7 px-1.5 sm:px-2 text-xs sm:text-[11px] leading-tight rounded-md"
                   onClick={() =>
                     handleCheckboxChange(
                       section.title,
@@ -126,7 +149,12 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
             <Button
             variant="secondary"
               className="py-2 px-4 rounded w-full"
-              onClick={toggleDropdown}
+              onClick={() => {
+                toggleDropdown();
+                if (onClose) {
+                  onClose();
+                }
+              }}
             >
               Close
             </Button>

@@ -157,8 +157,8 @@ const Home = async () => {
 
       <Container>
         <Loader />
-        <div className="space-y-12 px-0 md:px-6">
-          <div className="relative space-y-12">
+        <div className="space-y-8 sm:space-y-12">
+          <div className="relative space-y-8 sm:space-y-12">
             <RappReel
               query={{ limit: 16, sort: "likes" }}
               href="/marketplace"

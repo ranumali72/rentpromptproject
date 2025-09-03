@@ -28,15 +28,13 @@ export const InfoWidget = () => {
                           today.
                         </Subheading> */}
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 px-4 mt-12 justify-items-center">
-
-
+      <div className="flex flex-wrap justify-center items-center gap-3 px-4 mt-12">
         {info.map((info, idx) => (
           <div
             key={idx}
-            className="bg-card/80 border border-border/60 relative flex items-center justify-center w-full h-24 rounded-2xl hover:border-border/100 transition-all duration-100"
+            className="bg-card/80 border border-border/60 relative flex items-center justify-center px-4 py-3 rounded-2xl hover:border-border/100 transition-all duration-100"
           >
-             <span className="text-2xl font-semibold text-muted-foreground">{info.name}</span>
+             <span className="text-base font-semibold text-muted-foreground whitespace-nowrap">{info.name}</span>
             {/* {info.logo ? (
               <Image
                 src={info.logo}

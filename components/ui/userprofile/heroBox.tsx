@@ -141,7 +141,7 @@ function HeroBoxes() {
         </div>
       )}
       <div className="border-t-2 border-indigo-600">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8 mt-8">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-8 mt-8">
         {/* <div className="flex overflow-x-auto no-scrollbar whitespace-nowrap flex-nowrap gap-4 lg:grid lg:grid-cols-4 py-2"> */}
           {model
             .filter((model) => model.isFeatured)

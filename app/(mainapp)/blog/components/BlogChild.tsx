@@ -8,9 +8,12 @@ import Image from "next/image";
 import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import dynamic from "next/dynamic";
 import { CardContainer } from "@/components/ui/3d-card";
-import { Loader2 } from "lucide-react";
+import { Loader2, SlidersHorizontal, Sparkles } from "lucide-react";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import GlobalCard from "@/app/card";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import FilterComponent from "@/components/ui/filterComponent";
 
 const BlogSidebar = dynamic(() => import("@/components/BlogSidebar"), {
   ssr: false,
@@ -39,6 +42,42 @@ const BlogChild = () => {
   const [isFetching, setIsFetching] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
 
+  // Marketplace-style filter states
+  const [showFilters, setShowFilters] = useState(false);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [sortingString, setSortingString] = useState("");
+  const [readingTimeFilter, setReadingTimeFilter] = useState("");
+  const [filters, setFilters] = useState([
+    {
+      title: "Sort By",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "Featured", value: "isFeatured", checked: false },
+        { label: "Most Popular", value: "likes", checked: false },
+        { label: "Latest", value: "createdAt", checked: false },
+      ],
+    },
+    {
+      title: "Blog Categories",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "Research", value: "Research", checked: false },
+        { label: "Case Study", value: "Casestudy", checked: false },
+        { label: "Learning", value: "Learning", checked: false },
+        { label: "Development", value: "Development", checked: false },
+      ],
+    },
+    {
+      title: "Reading Time",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "Quick Read (< 5 min)", value: "quick", checked: false },
+        { label: "Medium Read (5-10 min)", value: "medium", checked: false },
+        { label: "Long Read (> 10 min)", value: "long", checked: false },
+      ],
+    },
+  ]);
+
   const fetchBlogs = async () => {
     if (isFetching || !hasMore) return;
 
@@ -55,8 +94,15 @@ const BlogChild = () => {
       if (data.data.length === 0) {
         setHasMore(false);
       } else {
-        setBlogs((prev) => [...prev, ...data.data]);
-        setFilteredBlogs((prev) => [...prev, ...data.data]);
+        // Remove duplicates when adding new blogs
+        setBlogs((prev) => {
+          const combined = [...prev, ...data.data];
+          const unique = combined.filter((blog, index, self) => 
+            index === self.findIndex(b => b.id === blog.id)
+          );
+          return unique;
+        });
+        // Don't directly update filteredBlogs here - let the useEffect handle filtering
 
         if (data.data.length < 10) {
           setHasMore(false);
@@ -76,9 +122,18 @@ const BlogChild = () => {
 
   useEffect(() => {
     let filtered = blogs;
-    if (selectedTags && selectedTags !== "All Blogs") {
-      filtered = blogs.filter((blog) => blog.tags.includes(selectedTags));
+    
+    // Apply tag/category filter
+    if (selectedTags && selectedTags !== "All Blogs" && selectedTags !== "") {
+      filtered = filtered.filter((blog) => {
+        if (typeof blog.tags === 'string') {
+          return blog.tags.toLowerCase().includes(selectedTags.toLowerCase());
+        }
+        return false;
+      });
     }
+    
+    // Apply search filter
     if (searchQuery) {
       const lowerCaseQuery = searchQuery.toLowerCase();
       filtered = filtered.filter(
@@ -87,8 +142,59 @@ const BlogChild = () => {
           blog.content.toLowerCase().includes(lowerCaseQuery)
       );
     }
-    setFilteredBlogs(filtered);
-  }, [selectedTags, searchQuery, blogs]);
+    
+    // Apply reading time filter
+    if (readingTimeFilter && readingTimeFilter !== "all") {
+      filtered = filtered.filter((blog) => {
+        const readingTime = parseInt(blog.time) || 0;
+        let matches = false;
+        switch (readingTimeFilter) {
+          case "quick":
+            matches = readingTime < 5;
+            break;
+          case "medium":
+            matches = readingTime >= 5 && readingTime <= 10;
+            break;
+          case "long":
+            matches = readingTime > 10;
+            break;
+          default:
+            matches = true;
+        }
+        return matches;
+      });
+    }
+    
+    // Apply featured filter (this should be a filter, not just sorting)
+    if (sortingString === "isFeatured") {
+      filtered = filtered.filter((blog) => {
+        return blog.isFeatured === true;
+      });
+    }
+    
+    // Apply sorting (likes, createdAt) - these are actual sorting, not filtering
+    if (sortingString && sortingString !== "isFeatured") {
+      filtered = [...filtered].sort((a, b) => {
+        switch (sortingString) {
+          case "likes":
+            return (b.likes || 0) - (a.likes || 0);
+          case "createdAt":
+            const dateA = new Date(a.createdAt).getTime();
+            const dateB = new Date(b.createdAt).getTime();
+            return dateB - dateA; // Latest first (descending order)
+          default:
+            return 0;
+        }
+      });
+    }
+    
+    // Remove duplicates based on blog ID
+    const uniqueFiltered = filtered.filter((blog, index, self) => 
+      index === self.findIndex(b => b.id === blog.id)
+    );
+    
+    setFilteredBlogs(uniqueFiltered);
+  }, [selectedTags, searchQuery, blogs, sortingString, readingTimeFilter]);
 
   const handleFilter = (tag: Tags) => {
     setSelectedTags(tag);
@@ -97,6 +203,72 @@ const BlogChild = () => {
   const handleSearch = debounce((query: string) => {
     setSearchQuery(query);
   }, 300);
+
+  // Marketplace-style filter handlers
+  const handleClearFilters = () => {
+    setFilters(prevFilters => prevFilters.map(section => ({
+      ...section,
+      options: section.options.map(option => ({
+        ...option,
+        checked: option.value === "all"
+      }))
+    })));
+    setSelectedTags("");
+    setSortingString("");
+    setReadingTimeFilter("");
+  };
+
+  const handleOptionChange = (sectionTitle: string, optionValue: string, checked: boolean) => {
+    console.log("Filter clicked:", sectionTitle, optionValue, checked);
+    
+    setFilters(prevFilters => prevFilters.map(section => {
+      if (section.title === sectionTitle) {
+        return {
+          ...section,
+          options: section.options.map(option => ({
+            ...option,
+            checked: option.value === optionValue
+          }))
+        };
+      }
+      return section;
+    }));
+
+    // Handle specific filter logic
+    if (sectionTitle === "Blog Categories") {
+      if (optionValue !== "all") {
+        console.log("Setting selectedTags to:", optionValue);
+        setSelectedTags(optionValue as Tags);
+      } else {
+        console.log("Clearing selectedTags");
+        setSelectedTags("");
+      }
+    } else if (sectionTitle === "Sort By") {
+      setSortingString(optionValue === "all" ? "" : optionValue);
+    } else if (sectionTitle === "Reading Time") {
+      if (optionValue !== "all") {
+        console.log("Setting reading time filter to:", optionValue);
+        setReadingTimeFilter(optionValue);
+      } else {
+        console.log("Clearing reading time filter");
+        setReadingTimeFilter("");
+      }
+    }
+  };
+
+  // Sort dropdown label
+  const sortLabel = () => {
+    switch (sortingString) {
+      case "likes":
+        return "Most liked";
+      case "isFeatured":
+        return "Featured";
+      case "createdAt":
+        return "Latest";
+      default:
+        return "Most relevant";
+    }
+  };
 
   useEffect(() => {
     if (!hasMore || isFetching) return;
@@ -129,24 +301,109 @@ const BlogChild = () => {
   if (error) {
     return <div className="text-destructive">Error: {error}</div>;
   }
-  console.log(filteredBlogs)
 
   return (
-    <div className="px-12 md:flex lg:space-x-12 sm:space-x-2 mt-3 md:mt-0">
-      <div className="">
-        {/* <div className="flex flex-row gap-2">
-          <div className="w-full md:w-[50%]">
-            <SearchBar mainheader={false} onSearch={handleSearch} />
+    <div className="w-full mx-auto flex min-h-screen px-4">
+      {/* Filters Overlay for desktop */}
+      {showFilters && (
+        <div className="fixed left-0 z-[60] hidden lg:block top-28">
+          <div className="bg-sidebar shadow-xl rounded-md h-[calc(100vh-7rem)] overflow-y-auto p-3 no-scrollbar w-56">
+            <FilterComponent
+              sections={filters}
+              onClearFilters={handleClearFilters}
+              onOptionChange={handleOptionChange}
+              displayProducts={false}
+              onToggleDisplay={() => {}}
+              showDirectly={true}
+              onClose={() => setShowFilters(false)}
+            />
           </div>
-          <div className="">
-            <BlogSidebar onFilterChange={handleFilter} className="md:hidden" />
-          </div>
-        </div> */}
+        </div>
+      )}
 
-        <hr className="max-md:hidden block my-4 border-border" />
+      {/* Mobile Filters Overlay */}
+      {showMobileFilters && (
+        <div className="fixed inset-0 z-[60] block lg:hidden bg-black bg-opacity-50">
+          <div className="absolute top-4 left-4 right-4 bottom-4 bg-sidebar shadow-xl rounded-md overflow-y-auto p-3">
+            <FilterComponent
+              sections={filters}
+              onClearFilters={handleClearFilters}
+              onOptionChange={handleOptionChange}
+              displayProducts={false}
+              onToggleDisplay={() => {}}
+              showDirectly={true}
+              onClose={() => setShowMobileFilters(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      <main className="flex-1">
+        {/* Toolbar: All Filters and Sort dropdown */}
+        <div className="w-full flex items-center justify-between py-2">
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondaryContrast"
+              className="flex items-center gap-2"
+              onClick={() => {
+                setShowMobileFilters((s) => !s);
+                setShowFilters((s) => !s);
+              }}
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              All Filters
+            </Button>
+          </div>
+
+          {/* Sort dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="secondaryContrast" className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4" /> {sortLabel()}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => {
+                setSortingString("");
+                setFilters(prev => prev.map(section =>
+                  section.title === "Sort By"
+                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "all" })) }
+                    : section
+                ));
+              }}>Most relevant</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                setSortingString("isFeatured");
+                setFilters(prev => prev.map(section =>
+                  section.title === "Sort By"
+                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "isFeatured" })) }
+                    : section
+                ));
+              }}>Featured</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                setSortingString("likes");
+                setFilters(prev => prev.map(section =>
+                  section.title === "Sort By"
+                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "likes" })) }
+                    : section
+                ));
+              }}>Most liked</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                setSortingString("createdAt");
+                setFilters(prev => prev.map(section =>
+                  section.title === "Sort By"
+                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "createdAt" })) }
+                    : section
+                ));
+              }}>Latest</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
 
         {filteredBlogs.length > 0 ? (
-          <div className="grid grid-cols-1 gap-x-6 gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 h-fit w-full">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full">
+            {console.log("Rendering blogs:", filteredBlogs.length, "blogs")}
             {filteredBlogs.map((blog, index) => (
                <GlobalCard
                   key={blog.id}
@@ -163,84 +420,7 @@ const BlogChild = () => {
                   tags={blog.tags?.split(",").map((tag) => tag.trim())}
                   category={blog.tags?.split(",")[0]}
                 />
-
             ))}
-            
-            {     
-              // <CardContainer key={blog.id} className="inter-var h-full w-full">
-              //   <Link prefetch={true}
-              //     href={`/blog/${(blog as any)?.slug}`}
-              //     className="h-full w-full"
-              //   >
-              //     <div className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-lg rounded-lg h-full w-full">
-              //       <div className="relative w-full">
-              //         <Image
-              //           className="rounded-t-lg object-cover w-full aspect-video md:aspect-3/2"
-              //           src={
-              //             blog.images && blog.images.length > 0
-              //               ? (typeof blog.images[0].image === "string"
-              //                   ? blog.images[0].image
-              //                   : blog.images[0].image?.sizes?.thumbnail
-              //                       ?.url) || placeholderImg
-              //               : placeholderImg
-              //           }
-              //           alt={blog.title}
-              //           width={400}
-              //           height={200}
-              //           objectFit="cover"
-              //           loading="lazy"
-              //         />
-              //         {blog?.isFeatured === true && (
-              //           <div className="absolute top-0 -left-2 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-              //             <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-              //               FEATURED
-              //               <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-              //             </div>
-              //           </div>
-              //         )}
-              //         <p className="text-xs text-white absolute top-2 bg-indigo-600 w-fit px-2 py-1 right-2 rounded-lg">
-              //           {new Date(blog.createdAt).toLocaleDateString("en-US", {
-              //             year: "numeric",
-              //             month: "short",
-              //             day: "numeric",
-              //           })}{" "}
-              //           · {blog.time} mins
-              //         </p>
-              //       </div>
-              //       <div className="p-3 mb-6 flex flex-col justify-between">
-              //         <div>
-              //           <h5 className="text-gray-100 font-bold text-lg tracking-tight mb-2 break-words whitespace-normal line-clamp-2 capitalize">
-              //             {blog.title}
-              //           </h5>
-              //           <p className="font-normal text-xs text-gray-200 mb-3 line-clamp-3 first-letter:uppercase">
-              //             {blog.content.substring(0, 155)}...
-              //           </p>
-              //         </div>
-              //         <div className="flex flex-wrap gap-2 absolute bottom-3">
-              //           {Array.isArray(blog.tags)
-              //             ? blog.tags.map((tag, index) => (
-              //                 <Badge
-              //                   key={index}
-              //                   className="mr-2 first-letter:uppercase"
-              //                 >
-              //                   {capitalizeFirstLetter(tag)}
-              //                 </Badge>
-              //               ))
-              //             : blog.tags?.split(",").map((tag, index) => (
-              //                 <Badge
-              //                   key={index}
-              //                   variant="tech"
-              //                   className="mr-2 first-letter:uppercase"
-              //                 >
-              //                   {capitalizeFirstLetter(tag.trim())}
-              //                 </Badge>
-              //               ))}
-              //         </div>
-              //       </div>
-              //     </div>
-              //   </Link>
-              // </CardContainer>
-            }
           </div>
         ) : (
           <div className="text-center py-24 text-muted-foreground">Blog not found</div>
@@ -256,7 +436,7 @@ const BlogChild = () => {
           <div className="text-center py-4 text-muted-foreground">No more blogs</div>
         )}
         <div id="load-more-trigger" className="h-10"></div>
-      </div>
+      </main>
     </div>
   );
 };

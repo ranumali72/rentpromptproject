@@ -78,13 +78,13 @@ const ProductReel = (props: ProductReelProps) => {
       </div>
 
       {/* Simple Grid Layout - PromptBase style */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8 mt-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-8 mt-6">
             {map.map((product, i) => {
               if (!product) {
                 return (
                   <div
                     key={`product-placeholder-${i}`}
-                    className="h-[350px] w-[295px] bg-secondary/20 animate-pulse rounded-lg"
+                    className="h-[350px] w-full bg-secondary/20 animate-pulse rounded-lg"
                   />
                 )
               }

@@ -157,6 +157,12 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const overlayInnerRef = useRef<HTMLDivElement | null>(null);
   const [overlayTop, setOverlayTop] = useState<number>(64);
 
+  // Toggleable mobile filters overlay
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const mobileOverlayWrapperRef = useRef<HTMLDivElement | null>(null);
+  const mobileOverlayInnerRef = useRef<HTMLDivElement | null>(null);
+  const [mobileOverlayTop, setMobileOverlayTop] = useState<number>(64);
+
   const measureLayout = useCallback(() => {
     if (typeof window === "undefined") return;
     // Measure header height
@@ -955,6 +961,35 @@ const handleViewChange = async (view: "products" | "rapps") => {
           </div>
         )}
 
+        {/* Mobile Filters Overlay */}
+        {showMobileFilters && (
+          <div className="fixed inset-0 z-[60] block lg:hidden bg-black bg-opacity-50">
+            <div className="absolute top-4 left-4 right-4 bottom-4 bg-sidebar shadow-xl rounded-md overflow-y-auto p-3">
+              {/* Close Button */}
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-bold">Filters</h3>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="h-8 w-8 p-0"
+                  onClick={() => setShowMobileFilters(false)}
+                >
+                  ✕
+                </Button>
+              </div>
+
+              <FilterComponent
+                sections={filters}
+                onClearFilters={handleClearFilters}
+                onOptionChange={handleOptionChange}
+                displayProducts={displayProducts}
+                onToggleDisplay={handleToggleDisplay}
+                showDirectly={true}
+              />
+            </div>
+          </div>
+        )}
+
         <main className="flex-1">
 
               {/* Toolbar: All Filters (toggle sidebar) and Sort dropdown */}
@@ -963,7 +998,14 @@ const handleViewChange = async (view: "products" | "rapps") => {
                   <Button
                     variant="secondaryContrast"
                     className="flex items-center gap-2"
-                    onClick={() => setShowFilters((s) => !s)}
+                    onClick={() => {
+                      console.log("All Filters clicked, current showMobileFilters:", showMobileFilters);
+                      // Toggle mobile filters for mobile view
+                      setShowMobileFilters((s) => !s);
+                      // Also toggle desktop filters for desktop view
+                      setShowFilters((s) => !s);
+                      console.log("Toggled showMobileFilters to:", !showMobileFilters);
+                    }}
                   >
                     <SlidersHorizontal className="h-4 w-4" />
                     All Filters
@@ -1049,14 +1091,24 @@ const handleViewChange = async (view: "products" | "rapps") => {
               </div>
             </div>
 
-            <div className="block md:block lg:hidden md:w-36 w-36 py-4">
-              <FilterComponent
-                sections={filters}
-                onClearFilters={handleClearFilters}
-                onOptionChange={handleOptionChange}
-                displayProducts={displayProducts}
-                onToggleDisplay={handleToggleDisplay}
-              />
+            {/* Mobile AI Apps / Products Toggle Buttons */}
+            <div className="block lg:hidden mb-4">
+              <div className="flex items-center gap-2">
+                <Button
+                  variant={`${selectedView === "rapps" ? "secondary" : "secondaryContrast"}`}
+                  className="rounded-lg py-2 px-4 text-center text-sm"
+                  onClick={() => handleViewChange("rapps")}
+                >
+                  AI Apps
+                </Button>
+                <Button
+                  variant={`${selectedView === "products" ? "secondary" : "secondaryContrast"}`}
+                  className="rounded-lg py-2 px-4 text-center text-sm"
+                  onClick={() => handleViewChange("products")}
+                >
+                  Products
+                </Button>
+              </div>
             </div>
           </div>
           {displayProducts ? (
@@ -1076,7 +1128,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
 
                 {/* Responsive grid layout for RentReel */}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8 mt-6">
+                <div className="grid grid-cols-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-3 sm:gap-x-6 sm:gap-y-8 mt-6">
                   <RentReel
                     href=""
                     query={{
@@ -1092,7 +1144,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
                     model={modelString}
                     category={categoryString}
                     tags={tagsString}
-                    className="h-full"
+                    className="h-full w-full"
                     user={user}
                     rentReelFilterCriteria={rentReelFilterCriteria}
                     paginate={true}

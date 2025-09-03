@@ -67,8 +67,8 @@ const ProductReel = (props: ProductReelProps) => {
   }
 
   return (
-    <section className="md:py-20 py-16">
-      <div className="mb-8">
+    <section className="py-8 sm:py-16 md:py-20">
+      <div className="mb-6 sm:mb-8">
         <PageHeader
           title={title}
           subtitle={subtitle}
@@ -97,7 +97,7 @@ const ProductReel = (props: ProductReelProps) => {
               return (
                 <div
                   key={`product-placeholder-${i}`}
-                  className="flex-none w-[300px] min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
+                  className="flex-none w-[200px] min-w-[200px] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
                 />
               )
             }
@@ -121,7 +121,7 @@ const ProductReel = (props: ProductReelProps) => {
             ).filter(Boolean) as string[] || []
 
             return (
-              <div key={`product-${i}`} className="flex-none w-[300px] min-w-[300px] horizontal-scroll-item">
+              <div key={`product-${i}`} className="flex-none w-[200px] min-w-[200px] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item">
                 <GlobalCard
                   id={product.id}
                   isProd={true}

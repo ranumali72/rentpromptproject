@@ -164,10 +164,10 @@ export default function Hero() {
         </button>
       </Link>
     </div>
-
-    <p className="mt-32 text-center text-muted-foreground">
-      Scale works with Generative AI Companies, U.S. Government Agencies & Enterprises
-    </p>
+ 
+   <p className="mt-32 text-center text-muted-foreground">
+     
+   </p> 
   </div>
 </div>
 

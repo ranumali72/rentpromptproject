@@ -46,11 +46,7 @@ export function SidebarComponent() {
       href: "/bounties",
       icon: <Trophy className="h-4 w-4" />,
     },
-    {
-      label: "AI Apps",
-      href: "/ai-apps",
-      icon: <Zap className="h-4 w-4" />,
-    },
+
     {
       label: "Marketplace",
       href: "/marketplace",

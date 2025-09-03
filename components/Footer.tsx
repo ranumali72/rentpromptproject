@@ -7,7 +7,7 @@ const Footer = () => {
   return (
     <footer className="">
       <div className="max-w-screen-xl px-4 py-16  mx-auto sm:px-6 lg:px-8 bg-background border-t-2 border-t-border mt-16">
-        <div className=" grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <div className="flex flex-col gap-8 lg:grid lg:grid-cols-3">
           <div className="pl-0 lg:pl-12 items-center lg:items-start lg:justify-start justify-center">
             <Link prefetch={true}
               href="/"
@@ -107,7 +107,7 @@ const Footer = () => {
                © {currentYear} CREX RentPrompts Pvt Ltd. All rights reserved.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-8 lg:col-span-2 sm:grid-cols-3 lg:grid-cols-3">
+          <div className="grid grid-cols-3 gap-4 sm:gap-8 lg:col-span-2">
             <div className="">
               <p className="font-medium text-center text-secondary-foreground">Explore</p>
               <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary items-center justify-center">
