@@ -58,6 +58,7 @@ export const StoragePurchaseModal = ({
 
         const res = await userRes.json();
         setCoinBalance(res.data.coinBalance);
+         onClose();
     } catch (error) {
       toast.error(error.message);
     } finally {
