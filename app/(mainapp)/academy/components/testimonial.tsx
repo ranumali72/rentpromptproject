@@ -68,7 +68,7 @@ const Testimonials = () => {
                   <div className="w-full flex mb-4 items-center">
                     <div className="overflow-hidden rounded-full w-10 h-10 bg-gray-50 border border-gray-200">
                       <Image
-                        src={testimonial.imgUrl}
+                        src={testimonial.imgUrl || "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"}
                         alt={testimonial.name}
                         width={40}
                         height={40}

@@ -41,7 +41,7 @@ const Vision: FC = () => {
           {/* <h2 className="text-3xl sm:text-4xl font-bold text-transparent bg-gradient-to-b from-white to-gray-400 bg-clip-text">
             The VISION
           </h2> */}
-          <Image src="../svg/accVision.svg" className="" alt="Vission" width="500" height="500" />
+          <Image src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/accVision.svg" className="" alt="Vission" width="500" height="500" />
         </div>
 
         <div className="space-y-10 text-left">
