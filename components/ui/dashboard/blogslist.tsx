@@ -1,4 +1,3 @@
-
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -60,6 +59,10 @@ const BlogItem = React.memo<{
   onNavigate: (slug: string) => void;
 }>(({ data, onBellClick, onNavigate }) => {
   const router = useRouter();
+  const [imgSrc, setImgSrc] = useState(
+    data.images?.[0]?.image?.url?.trim() ||
+      "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
+  );
 
   const formattedDate = useMemo(() => {
     return new Date(data.createdAt).toLocaleDateString("en-US", {
@@ -83,12 +86,15 @@ const BlogItem = React.memo<{
     return getStatusColorClass(data.status, "status");
   }, [data.status]);
 
-  const handleClick = useCallback((e: React.MouseEvent) => {
-    if (e.target instanceof HTMLElement && e.target.closest(".prevent-navigation")) {
-      return;
-    }
-    onNavigate(data.slug);
-  }, [data.slug, onNavigate]);
+  const handleClick = useCallback(
+    (e: React.MouseEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest(".prevent-navigation")) {
+        return;
+      }
+      onNavigate(data.slug);
+    },
+    [data.slug, onNavigate]
+  );
 
   const handlePrefetch = useCallback(() => {
     router.prefetch(`/blog/${data.slug}`);
@@ -102,7 +108,7 @@ const BlogItem = React.memo<{
       {/* Left Image Section */}
       <div className="md:w-1/4">
         <Image
-          src={data.images?.[0]?.image?.url || "https://via.placeholder.com/350x400"}
+          src={imgSrc}
           alt={data.title || "Unnamed Blog"}
           width={350}
           height={400}
@@ -111,6 +117,11 @@ const BlogItem = React.memo<{
           blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzUwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDM1MCA0MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzNTAiIGhlaWdodD0iNDAwIiBmaWxsPSIjZjlmYWZiIi8+Cjwvc3ZnPgo="
           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 350px"
           className="object-cover w-full md:h-56 h-full"
+          onError={() =>
+            setImgSrc(
+              "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
+            )
+          }
         />
       </div>
 
@@ -156,24 +167,21 @@ const BlogItem = React.memo<{
             )}
           </div>
         </div>
-        
+
         <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal capitalize">
-          <Link 
-            onMouseEnter={handlePrefetch}
-            href={`/blog/${data.slug}`}
-          >
+          <Link onMouseEnter={handlePrefetch} href={`/blog/${data.slug}`}>
             {truncatedTitle}
           </Link>
         </h2>
-        
+
         <p className="text-sm text-gray-300 mb-2 break-all whitespace-normal first-letter:uppercase">
           {truncatedContent}
         </p>
-        
+
         <div className="text-sm font-medium text-gray-400 mb-2">
           Reading time: {data.time || "Unknown"} mins
         </div>
-        
+
         <div className="flex items-center justify-between gap-2 text-gray-400">
           <div className="text-sm font-medium">
             <Badge className="bg-purple-500 hover:bg-purple-600 text-white rounded-lg cursor-default">
@@ -204,7 +212,6 @@ const BlogList: React.FC<BlogListProps> = ({
   const [adminReview, setAdminReview] = useState<string | null>(null);
   const router = useRouter();
 
-  // Preload InfiniteScrollList if initialBlogs exist
   useEffect(() => {
     if (initialBlogs.length > 0) {
       import("./InfiniteScrollList");
@@ -222,46 +229,54 @@ const BlogList: React.FC<BlogListProps> = ({
     setAdminReview(null);
   }, []);
 
-  const handleNavigate = useCallback((slug: string) => {
-    router.push(`/blog/${slug}`);
-  }, [router]);
+  const handleNavigate = useCallback(
+    (slug: string) => {
+      router.push(`/blog/${slug}`);
+    },
+    [router]
+  );
 
-  // Debounced fetchBlogs to prevent rapid API calls
-  const fetchBlogs = useCallback(async (page: number) => {
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000);
-      
-      const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?userId=${userId}&page=${page}`, {
-        signal: controller.signal,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include'
-      });
-      
-      clearTimeout(timeoutId);
-      
-      if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`);
+  const fetchBlogs = useCallback(
+    async (page: number) => {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?userId=${userId}&page=${page}`,
+          {
+            signal: controller.signal,
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+          }
+        );
+
+        clearTimeout(timeoutId);
+
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
+        }
+
+        const data = await res.json();
+        return { items: Object.freeze(data.docs), total: data.totalDocs };
+      } catch (error) {
+        console.error("Error fetching blogs:", error);
+        return { items: [], total: 0 };
       }
-      
-      const data = await res.json();
-      return { items: Object.freeze(data.docs), total: data.totalDocs };
-    } catch (error) {
-      console.error('Error fetching blogs:', error);
-      return { items: [], total: 0 };
-    }
-  }, [userId]);
+    },
+    [userId]
+  );
 
   const renderBlogs = useCallback((data: Blog) => (
-    <BlogItem
-      key={data.id}
-      data={data}
-      onBellClick={handleBellClick}
-      onNavigate={handleNavigate}
-    />
-  ), [handleBellClick, handleNavigate]);
+      <BlogItem
+        key={data.id}
+        data={data}
+        onBellClick={handleBellClick}
+        onNavigate={handleNavigate}
+      />
+    ), [handleBellClick, handleNavigate]);
 
   return (
     <div className="relative overflow-x-hidden">
@@ -279,7 +294,7 @@ const BlogList: React.FC<BlogListProps> = ({
           totalItems={totalDocs}
         />
       )}
-      
+
       {adminReview && (
         <SpaceModal
           title="Admin Review"

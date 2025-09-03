@@ -197,7 +197,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
             {/* Like Button and Likes Count */}
             <div
-              className={`absolute z-10 bottom-1 backdrop-blur-sm left-1 flex items-center justify-center ${totalRating ? "gap-2" : "gap-0"} bg-black bg-opacity-50 rounded-md px-2 py-[2px]`}
+              className={`absolute z-10 bottom-1 backdrop-blur-sm left-1 flex items-center justify-center ${totalRating ? "gap-2" : "gap-2"} bg-black bg-opacity-50 rounded-md px-2 py-[2px]`}
             >
               <div className="flex gap-1 rounded-lg items-center">
                 <Heart

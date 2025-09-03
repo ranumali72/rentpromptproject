@@ -31,7 +31,7 @@ async function AllBlogs() {
   const page = 1; // Initial page
   const userIdAsString = userId.toString();
 
-const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=0`, {
+const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=1`, {
   method: 'GET',
   credentials: 'include',
 });
