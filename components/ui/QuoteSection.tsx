@@ -7,7 +7,7 @@ const quotes = [
   {
     text: (
       <>
-        AI is a tool. The choice about how<br />it gets deployed is ours.
+        Learning is the best<br />investment you can make.
       </>
     ),
     author: "Mark Zuckerberg",
@@ -34,6 +34,58 @@ const quotes = [
     text: (
       <>
         AI is the most powerful technology force of our time. It's enabling breakthroughs in<br />every industry, from healthcare to transportation to finance.
+      </>
+    ),
+    author: "Jensen Huang",
+    title: "Founder, NVIDIA",
+    img: "/img/jensen-huang-quote.png",
+    color: "#b39dfa",
+    gradient: "linear-gradient(90deg, rgba(40,80,30,0.0) 0%, #5627FF 100%)",
+    border: "2px solid #b39dfa",
+  },
+  {
+    text: (
+      <>
+        Skills open doors.<br />Mastery opens every door.
+      </>
+    ),
+    author: "Jensen Huang",
+    title: "Founder, NVIDIA",
+    img: "/img/jensen-huang-quote.png",
+    color: "#b39dfa",
+    gradient: "linear-gradient(90deg, rgba(40,80,30,0.0) 0%, #5627FF 100%)",
+    border: "2px solid #b39dfa",
+  },
+  {
+    text: (
+      <>
+        Success is built on continuous learning.
+      </>
+    ),
+    author: "Jensen Huang",
+    title: "Founder, NVIDIA",
+    img: "/img/jensen-huang-quote.png",
+    color: "#b39dfa",
+    gradient: "linear-gradient(90deg, rgba(40,80,30,0.0) 0%, #5627FF 100%)",
+    border: "2px solid #b39dfa",
+  },
+  {
+    text: (
+      <>
+        Don’t wait for opportunities<br/>prepare for them.
+      </>
+    ),
+    author: "Jensen Huang",
+    title: "Founder, NVIDIA",
+    img: "/img/jensen-huang-quote.png",
+    color: "#b39dfa",
+    gradient: "linear-gradient(90deg, rgba(40,80,30,0.0) 0%, #5627FF 100%)",
+    border: "2px solid #b39dfa",
+  },
+  {
+    text: (
+      <>
+       Small daily improvements lead to big changes.
       </>
     ),
     author: "Jensen Huang",

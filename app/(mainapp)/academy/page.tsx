@@ -14,6 +14,8 @@ import QuoteSection from "@/components/ui/QuoteSection";
 import NetworkSection from "@/components/ui/academy/networkppl";
 import NewsletterSection from "@/components/ui/newsletter";
 import TestimonialsSection from "@/components/ui/academy/testimonials";
+import AcademyNavbar from "@/components/ui/academy/AcademyNavbar";
+
 
 
 const words = ["Better", "Strong", "Advance", "Modern"];
@@ -99,12 +101,13 @@ const AcademyPage = async () => {
 
   return (
     <>
+    <AcademyNavbar />
       <HeroSection />
       <StagesSection />
       <CourseSection />
       <WorkshopSection />
       <QuoteSection />
-      <NetworkSection />
+      {/* <NetworkSection /> */}
       <NewsletterSection />
       <TestimonialsSection />
 

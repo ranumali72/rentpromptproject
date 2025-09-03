@@ -50,7 +50,7 @@ const FileUpload: React.FC<FileUploadProps> = ({ name, onChange, className ,remo
   return (
     <div>
       <div
-        className={`cursor-pointer p-6 flex justify-center bg-dash border border-dashed border-gray-300 rounded-xl dark:bg-neutral-800 dark:border-neutral-600 ${className}`}
+        className={`cursor-pointer p-6 flex justify-center bg-dash border border-dashed border-border rounded-xl ${className}`}
         onClick={() => {
           const fileInput = document.getElementById("file-input") as HTMLInputElement;
           if (fileInput) {
@@ -59,7 +59,7 @@ const FileUpload: React.FC<FileUploadProps> = ({ name, onChange, className ,remo
         }}
       >
         <div className="text-center">
-          <span className="inline-flex justify-center items-center size-12 bg-gray-100 text-gray-800 rounded-full dark:bg-neutral-700 dark:text-neutral-200">
+          <span className="inline-flex justify-center items-center size-12 bg-gray-100 text-muted-foreground rounded-full">
             <svg
               className="shrink-0 size-6"
               xmlns="http://www.w3.org/2000/svg"
@@ -78,11 +78,14 @@ const FileUpload: React.FC<FileUploadProps> = ({ name, onChange, className ,remo
             </svg>
           </span>
 
-          <div className="mt-4 flex flex-wrap justify-center text-sm leading-6 text-gray-600">
-            <span className="pe-1 font-medium text-white dark:text-neutral-200">
+          <div className="mt-4 flex flex-wrap justify-center text-sm leading-6 text-muted-foreground">
+            <span className="pe-1 font-medium text-secondary-foreground">
               Drop your files here or
             </span>
-            <span className="bg-white px-1 font-semibold text-indigo-600 hover:text-blue-700 rounded-lg decoration-2 hover:underline focus-within:outline-none focus-within:ring-2 focus-within:ring-blue-600 focus-within:ring-offset-2 dark:bg-neutral-800 dark:text-blue-500 dark:hover:text-blue-600">
+            {/* <span className="bg-white px-1 font-semibold text-indigo-600 hover:text-blue-700 rounded-lg decoration-2 hover:underline focus-within:outline-none focus-within:ring-2 focus-within:ring-blue-600 focus-within:ring-offset-2 dark:bg-neutral-800 dark:text-blue-500 dark:hover:text-blue-600">
+              browse
+            </span> */}
+            <span className="text-indigo-600 font-medium hover:underline cursor-pointer">
               browse
             </span>
           </div>
@@ -99,7 +102,7 @@ const FileUpload: React.FC<FileUploadProps> = ({ name, onChange, className ,remo
         onChange={handleFileChange}
       />
 
-      {errors && <p className="text-red-500 text-sm mt-2">{errors}</p>}
+      {errors && <p className="text-destructive text-sm mt-2">{errors}</p>}
 
       <div className="mt-4 space-y-2">
         {uploadedFiles.length > 0 &&
@@ -110,7 +113,7 @@ const FileUpload: React.FC<FileUploadProps> = ({ name, onChange, className ,remo
             >
               <div className="mb-1 flex justify-between items-center">
                 <div className="flex items-center gap-x-3">
-                  <span className="size-10 flex justify-center items-center border border-gray-200 text-gray-500 rounded-lg dark:border-neutral-700 dark:text-neutral-500">
+                  <span className="size-10 flex justify-center items-center border border-border text-muted-foreground rounded-lg">
                     <Image
                       src={URL.createObjectURL(file)}
                       alt={file.name}
@@ -120,12 +123,12 @@ const FileUpload: React.FC<FileUploadProps> = ({ name, onChange, className ,remo
                     />
                   </span>
                   <div>
-                    <p className="text-sm font-medium text-gray-100 dark:text-white">
+                    <p className="text-sm font-medium text-secondary-foreground">
                       <span className="truncate inline-block max-w-[300px] align-bottom">
                         {file.name}
                       </span>
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-neutral-500">
+                    <p className="text-xs text-muted-foreground">
                       {(file.size / 1024).toFixed(2)} KB
                     </p>
                   </div>
@@ -133,7 +136,7 @@ const FileUpload: React.FC<FileUploadProps> = ({ name, onChange, className ,remo
                 <div className="flex items-center gap-x-2">
                   <button
                     type="button"
-                    className="text-red-500 hover:text-gray-800 dark:text-neutral-500 dark:hover:text-neutral-200"
+                    className="text-secondary-foreground hover:text-destructive"
                     onClick={() => removeFile(index)}
                   >
                     <svg
@@ -159,14 +162,14 @@ const FileUpload: React.FC<FileUploadProps> = ({ name, onChange, className ,remo
               </div>
 
               <div
-                className="flex w-full h-2 bg-gray-200 rounded-full overflow-hidden dark:bg-neutral-700 mt-2"
+                className="flex w-full h-2 bg-accent/90 rounded-full overflow-hidden mt-2"
                 role="progressbar"
                 aria-valuenow={uploadProgress}
                 aria-valuemin={0}
                 aria-valuemax={100}
               >
                 <div
-                  className="flex flex-col justify-center rounded-full bg-indigo-600 text-xs text-white text-center transition-all duration-500"
+                  className="flex flex-col justify-center rounded-full bg-accent text-xs text-secondary-foreground text-center transition-all duration-500"
                   style={{ width: `${uploadProgress}%` }}
                 ></div>
               </div>

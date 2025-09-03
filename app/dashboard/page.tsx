@@ -1,6 +1,9 @@
 
 
+<<<<<<< HEAD
 import dynamic from "next/dynamic";
+=======
+>>>>>>> d2d9e7a92fd9c2bc1af17553cf5753216d87aa8e
 import { Each } from "@/components/each";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
@@ -96,6 +99,7 @@ function DashboardContent({ user }: { user: any }) {
   ];
 
   return (
+<<<<<<< HEAD
     <div className="items-center">
       <TopHeader user={user} title="Dashboard" />
       <div className="h-full px-4 py-2 md:px-6">
@@ -108,6 +112,24 @@ function DashboardContent({ user }: { user: any }) {
                 title={item.title}
                 value={item.value}
                 tooltipMessage={item.tooltipMessage}
+=======
+    <div className="w-full max-w-full overflow-x-hidden">
+      <TopHeader user={user} title={"Dashboard"} />
+      <div>
+        <div>
+          <div className="h-full px-4 py-2 md:px-6">
+            <div className="grid grid-cols-1 w-full md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <Each
+                of={earningsData}
+                render={(item, index) => (
+                  <EaringCard
+                    key={index}
+                    title={item.title}
+                    value={item.value}
+                    tooltipMessage={item.tooltipMessage}
+                  />
+                )}
+>>>>>>> d2d9e7a92fd9c2bc1af17553cf5753216d87aa8e
               />
             )}
           />

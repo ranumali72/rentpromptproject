@@ -706,11 +706,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       return (
         <>
           <div className="max-w-xs mb-2">
-            <div className="relative group overflow-hidden rounded-md">
+            <div className="relative group overflow-hidden rounded-md ">
               <img
                 src={message.media.url}
                 alt={message.media.filename}
-                className="max-w-full h-auto rounded-md max-h-64 object-contain bg-indigo-900/40 p-1 transition-transform group-hover:scale-[1.02]"
+                className="max-w-full h-auto rounded-md max-h-64 object-contain bg-card p-1 transition-transform group-hover:scale-[1.02]"
                 onError={(e) => {
                   e.currentTarget.src = "/fallback-image.png";
                 }}
@@ -719,9 +719,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               <div className="absolute inset-0 bg-gradient-to-t from-indigo-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end gap-2 p-2">
                 <button
                   onClick={(e) => openPreview(e, message.media.url)}
-                  className="inline-flex items-center text-black text-xs rounded-md transition-colors shadow-sm p-1 bg-black/30 hover:bg-black/50"
+                  className="inline-flex items-center text-xs rounded-md transition-colors shadow-sm p-1 bg-black/30 hover:bg-black/50"
                 >
-                  <Eye size={16} className="text-white" />
+                  <Eye size={16} className="text-primary-foreground" />
                 </button>
                 {/* <button
                   className="inline-flex items-center text-black text-xs rounded-md transition-colors shadow-sm p-1 bg-black/30 hover:bg-black/50"
@@ -741,7 +741,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     } else if (message?.file) {
       return (
         <div className="flex items-center gap-2 p-2 mb-2 bg-indigo-800/70 rounded-md shadow-sm border border-indigo-600/30 hover:bg-indigo-700/70 transition-colors">
-          <File size={16} className="flex-shrink-0 text-indigo-300" />
+          <File size={16} className="flex-shrink-0 text-muted-foreground" />
           <span
             onClick={() =>
               downloadFile(
@@ -750,7 +750,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               )
             }
             rel="noopener noreferrer"
-            className="text-indigo-100 text-sm hover:text-white transition-colors truncate max-w-[180px]"
+            className="text-muted-foreground text-sm hover:text-secondary-foreground transition-colors truncate max-w-[180px]"
           >
             {message.file.filename}
           </span>
@@ -763,7 +763,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const renderFinalSubmissions = () => {
     if (!selectedApplicant?.finalSubmissions?.length) {
       return (
-        <div className="p-4 text-center text-indigo-200">
+        <div className="p-4 text-center text-muted-foreground">
           No final submissions yet
         </div>
       );
@@ -775,27 +775,27 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           <>
             <div
               key={`${submission.file}-${index}`}
-              className="flex items-center gap-3 p-3 bg-indigo-700/30 rounded-lg"
+              className="flex items-center gap-3 p-3 bg-card rounded-lg"
             >
-              <File size={16} className="flex-shrink-0 text-indigo-300" />
+              <File size={16} className="flex-shrink-0 text-secondary-foreground" />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-white truncate">
+                <p className="text-sm font-medium text-secondary-foreground truncate">
                   {submission.filename
                     ? submission.filename
                     : submission.file?.filename || `Submission ${index + 1}`}
                 </p>
-                <p className="text-xs text-indigo-300">
+                <p className="text-xs text-muted-foreground">
                   Submitted on{" "}
                   {new Date(submission.submittedAt).toLocaleString()}
                 </p>
                 {submission.notes && (
-                  <p className="text-xs text-indigo-200 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Notes: {submission.notes}
                   </p>
                 )}
-                <p className="text-xs text-white p-1 rounded-lg bg-indigo-600 mt-1 w-max">
+                <span className="text-xs px-2 rounded-md py-0.5 mt-1 w-max text-primary-foreground border border-border/80">
                   {submission.status}
-                </p>
+                </span>
               </div>
               {submission.status !== "rejected" && (
                 <Button
@@ -810,7 +810,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                         : submission.file?.filename || `Submission ${index + 1}`
                     )
                   }
-                  className="px-3 py-1 bg-indigo-600 text-white text-xs rounded hover:bg-indigo-500 transition-colors"
+                  variant="secondary"
+                  className="px-3 py-1 text-xs border-none"
                 >
                   Download
                 </Button>
@@ -818,7 +819,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             </div>
             {submission.status === "rejected" &&
               submission?.rejectionReason && (
-                <div className="p-3 rounded-md text-sm bg-red-100 text-red-700 border border-red-200">
+                <div className="p-3 rounded-md text-sm bg-card text-destructive border border-border">
                   <div className="flex flex-wrap items-center gap-1">
                     <span className="font-semibold">
                       Rejection Reason: {submission.rejectionReason}
@@ -834,41 +835,44 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             (sub) => sub.status === "pending"
           )?.status && (
             <div className="flex gap-2 justify-end">
-              <button
+              <Button
                 onClick={() => handleStatusChange("accepted")}
-                className="bg-green-600 px-2 py-1 rounded-lg"
+                variant="green"
+                className="px-2 rounded-md"
                 disabled={
                   loadingType === "accepted" || loadingType === "rejected"
                 }
               >
                 {loadingType === "accepted" ? "Accepting..." : "Accept"}
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => setShowRejectionPopup(true)}
-                className="bg-red-600 px-2 py-1 rounded-lg"
+                variant="red"
+                className="px-2 rounded-md"
                 disabled={
                   loadingType === "accepted" || loadingType === "rejected"
                 }
               >
                 {loadingType === "rejected" ? "Rejecting..." : "Reject"}
-              </button>
+              </Button>
             </div>
           )}
         {showRejectionPopup && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-            <div className="bg-indigo-700 rounded-2xl shadow-lg p-6 w-96 relative">
-              <button
+            <div className="bg-card border-2 border-border/80 rounded-2xl shadow-lg p-6 w-96 relative">
+              <Button
                 onClick={closeModal}
-                className="absolute top-3 right-3 text-white text-xl hover:bg-red-700 rounded-lg"
+                variant="secondary"
+                className="absolute top-3 right-3 text-xl rounded-lg border-none"
               >
                 <X />
-              </button>
-              <h2 className="text-lg font-semibold mb-4">
+              </Button>
+              <h2 className="text-lg font-semibold mb-4 text-secondary-foreground">
                 Enter Rejection Reason
               </h2>
               <textarea
-                className={`w-full h-32 p-2 border border-gray-300 rounded-lg mb-4 resize-none bg-transparent placeholder-gray-400 ${
-                  rejectionReason.trim() ? "text-white" : "text-black"
+                className={`w-full h-32 p-2 border border-border rounded-lg mb-4 resize-none bg-transparent placeholder-muted-foreground ${
+                  rejectionReason.trim() ? "text-foreground" : "text-black"
                 }`}
                 placeholder="Please enter the rejection reason..."
                 value={rejectionReason}
@@ -876,23 +880,25 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               ></textarea>
 
               <div className="flex justify-end gap-3">
-                <button
+                <Button
                   onClick={() => {
                     setShowRejectionPopup(false);
                     setRejectionReason("");
                   }}
-                  className="px-4 py-2 border border-purple-300 text-purple-200 rounded-xl hover:bg-purple-600/30 transition-all duration-200 text-sm sm:text-base focus:outline-none focus:ring-1 focus:ring-purple-500"
+                  variant="secondary"
+                  className="px-4 py-2 rounded-xl  transition-all duration-200 text-sm sm:text-base"
                 >
                   Cancel
-                </button>
+                </Button>
 
-                <button
+                <Button
                   onClick={confirmRejection}
-                  className="px-4 py-2 bg-red-600 hover:bg-red-700 transition-all duration-200 text-white rounded-xl text-sm sm:text-base disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-red-400"
+                  variant="red"
+                  className="px-4 py-2 rounded-xl text-sm sm:text-base disabled:opacity-50"
                   disabled={loading || !rejectionReason.trim()}
                 >
                   {loadingType === "rejected" ? "Rejecting..." : "Reject"}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -965,12 +971,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   };
   return (
     <div
-      className={`border border-indigo-500 rounded-xl shadow-lg w-full bg-gradient-to-br from-indigo-800 to-indigo-700 ${
+      className={`border border-border rounded-xl shadow-lg w-full bg-card ${
         maximized ? "fixed inset-0 z-50 h-full w-full" : ""
       } flex flex-col overflow-hidden`}
     >
       {/* Tabs */}
-      <div className="flex bg-indigo-900">
+      <div className="flex bg-card">
         <button
           onClick={() => {
             setActiveTab("description");
@@ -978,8 +984,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           }}
           className={`flex-1 py-2 px-4 transition-colors duration-200 ${
             activeTab === "description"
-              ? "bg-indigo-600 font-semibold shadow-inner"
-              : "bg-indigo-800 hover:bg-indigo-500"
+              ? "bg-primary/80 font-semibold shadow-inner"
+              : "bg-transparent hover:bg-accent/80"
           }`}
         >
           Description
@@ -993,8 +999,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           }}
           className={`flex-1 py-2 px-4 flex items-center justify-center gap-2 transition-colors duration-200 ${
             activeTab === "applicants"
-              ? "bg-indigo-600 font-semibold shadow-inner"
-              : "bg-indigo-800 hover:bg-indigo-500"
+              ? "bg-primary/80 font-semibold shadow-inner"
+              : "bg-transparent hover:bg-accent/80"
           }${!user ? "cursor-not-allowed opacity-70" : ""}`}
         >
           {isOwner ? (
@@ -1010,7 +1016,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           )}
 
           {isOwner && (
-            <span className="flex items-center justify-center text-sm bg-indigo-500 rounded-full h-6 w-6 font-medium">
+            <span className="flex items-center justify-center text-sm bg-card rounded-full h-6 w-6 font-medium">
               {(bounty.applicants || []).length}
             </span>
           )}
@@ -1018,16 +1024,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       </div>
       {/* Tab Content */}
       <div
-        className={`bg-indigo-800/50 rounded-lg ${maximized ? "h-[calc(100vh-100px)]" : "h-[500px]"}`}
+        className={`bg-card rounded-lg ${maximized ? "h-[calc(100vh-100px)]" : "h-[500px]"}`}
       >
         {activeTab === "description" && (
           <div
             className={`relative overflow-y-auto whitespace-nowrap no-scrollbar ${maximized ? "h-[calc(100vh-100px)]" : "h-[490px]"}`}
           >
-            <div className="sticky top-0 bg-indigo-600 py-2 px-4 text-white w-full flex justify-between items-center z-10">
-              <h3 className="font-medium">Requirements</h3>
+            <div className="sticky top-0 bg-accent/80 py-2 px-4 text-secondary-foreground w-full flex justify-between items-center z-10">
+              <h3 className="font-medium text-secondary-foreground">Requirements</h3>
               <button
-                className="text-white p-1 hover:bg-indigo-700 rounded-md transition-colors"
+                className="text-secondary-foreground p-1 hover:bg-muted rounded-md transition-colors"
                 onClick={() => setMaximized(!maximized)}
               >
                 {maximized ? <Minimize size={18} /> : <Maximize size={18} />}
@@ -1035,7 +1041,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             </div>
             <div className="relative p-4">
               <div
-                className="text-white/90 pt-1 prose prose-invert max-w-none"
+                className="text-muted-foreground pt-1 prose prose-invert max-w-none"
                 style={{
                   wordBreak: "break-word",
                   overflowWrap: "break-word",
@@ -1049,7 +1055,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-400 hover:underline"
+                        className="text-secondary-foreground hover:underline"
                       >
                         {children as ReactNode}
                       </a>
@@ -1069,17 +1075,19 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
         {activeTab === "applicants" && (
           <div className="relative h-full">
-            <div className="sticky top-0 bg-indigo-600 py-2 px-4 text-white w-full flex justify-between items-center z-10 ">
+            <div className="sticky top-0 bg-accent/80 py-2 px-4 text-secondary-foreground w-full flex justify-between items-center z-10">
               <div>
                 {selectedApplicant || viewChat || chatOpen ? (
                   <div className="flex items-center gap-2">
-                    <button
+                    <Button
                       onClick={goBack}
-                      className="text-white p-1 hover:bg-indigo-700 rounded-md transition-colors"
+                      variant="outline"
+                      className="border-none bg-transparent hover:bg-card"
+                      size="smicon"
                     >
                       <ArrowLeft size={18} />
-                    </button>
-                    <div className="w-7 h-7 flex items-center justify-center rounded-full bg-indigo-500 text-white font-semibold">
+                    </Button>
+                    <div className="w-7 h-7 flex items-center justify-center rounded-full bg-card text-muted-foreground font-semibold border border-border">
                       <Link href={`/users/${getChatHeaderName()}`}>
                         {isOwner ? (
                           selectedApplicant?.userImage ? (
@@ -1113,7 +1121,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     </Link>
                   </div>
                 ) : (
-                  <h3 className="font-medium">
+                  <h3 className="font-medium text-secondary-foreground">
                     {isOwner ? "Applicants" : "Discussion"}
                   </h3>
                 )}
@@ -1122,7 +1130,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 {viewChat && chatRoomId && (
                   <button
                     onClick={refreshChat}
-                    className="text-white p-1 hover:bg-indigo-700 rounded-md transition-colors"
+                    className="text-secondary-foreground p-1 hover:bg-card/80 rounded-md transition-colors"
                     disabled={loading}
                   >
                     <RefreshCw
@@ -1132,7 +1140,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   </button>
                 )}
                 <button
-                  className="text-white p-1 hover:bg-indigo-700 rounded-md transition-colors"
+                  className="text-secondary-foreground p-1 hover:bg-card/80 rounded-md transition-colors"
                   onClick={() => setMaximized(!maximized)}
                 >
                   {maximized ? <Minimize size={18} /> : <Maximize size={18} />}
@@ -1141,7 +1149,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             </div>
 
             {error && (
-              <div className="p-4 text-red-400 bg-red-900/20 rounded-lg mx-4 mt-2">
+              <div className="p-4 text-destructive bg-muted-foreground rounded-lg mx-4 mt-2">
                 {error}
               </div>
             )}
@@ -1151,11 +1159,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               <div className="h-[460px] overflow-y-auto ">
                 {isOwner ? (
                   <div>
-                    <ul className="divide-y divide-indigo-700">
+                    <ul className="divide-y divide-muted-foreground">
                       {(bounty.applicants || []).map((applicant: Applicant) => (
                         <li
                           key={applicant.userId}
-                          className="p-3 hover:bg-indigo-700 cursor-pointer flex items-center gap-3 transition-colors"
+                          className="p-3 hover:bg-accent/40 cursor-pointer flex items-center gap-3 transition-colors"
                           onClick={() => {
                             if (!isValidId(applicant.userId)) {
                               setError("Invalid applicant user ID");
@@ -1168,7 +1176,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             );
                           }}
                         >
-                          <div className="w-10 h-10 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
+                          <div className="w-10 h-10 flex items-center justify-center rounded-full border border-border bg-accent text-secondary-foreground font-medium">
                             <Link prefetch={true} href={`/users/${applicant?.userName}`}>
                               {applicant?.userImage ? (
                                 <Image
@@ -1184,12 +1192,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             </Link>
                           </div>
                           <div className="flex-1">
-                            <p className="font-medium">
+                            <p className="font-medium text-secondary-foreground">
                               <Link prefetch={true} href={`/users/${applicant?.userName}`}>
                                 {applicant?.userName}
                               </Link>
                             </p>
-                            <p className="text-sm text-indigo-200 truncate">
+                            <p className="text-sm text-muted-foreground truncate">
                               {applicant.approach?.length > 100
                                 ? `${applicant.approach.slice(0, 100)}...`
                                 : applicant.approach}
@@ -1198,7 +1206,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           <div className="flex items-center gap-1">
                             {applicant.applicantStatus === "approved" && (
                               <>
-                                <span className="bg-indigo-800 text-indigo-100 hover:text-indigo-300 p-1 rounded h-7 ">
+                                <span className="border border-border bg-accent/50 text-secondary-foreground p-1 rounded h-7 ">
                                   <List
                                     onClick={(e) => {
                                       e.stopPropagation();
@@ -1212,7 +1220,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                               </>
                             )}
                             <span
-                              className={`text-xs px-2 py-1 rounded font-semibold capitalize h-7 ${
+                              className={`text-xs px-2 py-1 rounded-md font-semibold items-center capitalize h-7 ${
                                 applicant.applicantStatus === "approved"
                                   ? "bg-green-600"
                                   : applicant.applicantStatus === "rejected"
@@ -1232,13 +1240,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     <BountyReward bounty={bounty} />
                   </div>
                 ) : isApprovedApplicant ? (
-                  <ul className="divide-y divide-indigo-700">
+                  <ul className="divide-y divide-border/70">
                     {(bounty.applicants || [])
                       .filter((app: Applicant) => app.userId === user?.id)
                       .map((applicant: Applicant) => (
                         <li
                           key={applicant.userId}
-                          className="p-3 hover:bg-indigo-700 cursor-pointer flex items-center gap-3 transition-colors"
+                          className="p-3 hover: cursor-pointer flex items-center gap-3 transition-colors hover:bg-accent/50"
                           onClick={() => {
                             if (!isValidId(applicant.userId)) {
                               setError("Invalid applicant user ID");
@@ -1251,7 +1259,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             );
                           }}
                         >
-                          <div className="w-10 h-10 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
+                          <div className="w-10 h-10 flex items-center justify-center rounded-full bg-accent text-secondary-foreground border border-border font-medium">
                             <Link prefetch={true} href={`/users/${bounty.user?.user_name}`}>
                               {/* {bounty.user?.user_name?.charAt(0) || "O"} */}
                               {bounty.user?.profileImage?.url ? (
@@ -1269,7 +1277,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           </div>
                           <div className="flex-1">
                             <p className="font-medium">
-                              <Link prefetch={true} href={`/users/${bounty.user?.user_name}`}>
+                              <Link prefetch={true} href={`/users/${bounty.user?.user_name}`}
+                              className="text-secondary-foreground">
                                 {bounty.user?.user_name || "Bounty Owner"}
                               </Link>
                             </p>
@@ -1277,19 +1286,19 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                               Your approved application
                             </p> */}
                           </div>
-                          <MessageCircleIcon />
+                          <MessageCircleIcon className="text-secondary-foreground" />
                         </li>
                       ))}
                   </ul>
                 ) : (
                   <div className="p-6 text-center flex flex-col items-center justify-center h-full">
-                    <UserIcon size={40} className="text-indigo-400 mb-4" />
-                    <p className="text-indigo-200 text-lg mb-2">
+                    <UserIcon size={40} className="text-muted-foreground mb-4" />
+                    <p className="text-secondary-foreground text-lg mb-2">
                       {(bounty.applicants || []).length > 0
                         ? "Only approved applicants can discuss"
                         : "No applicants yet"}
                     </p>
-                    <p className="text-indigo-300 text-sm">
+                    <p className="text-muted-foreground text-sm">
                       {(bounty.applicants || []).length > 0
                         ? "Apply to join the discussion"
                         : ""}
@@ -1301,7 +1310,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               // Chat View
               <div className={`relative ${maximized ? "h-full" : "h-[460px]"}`}>
                 {loading && !isUploading && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-indigo-800/50 z-10">
+                  <div className="absolute inset-0 flex items-center justify-center bg-accent/50 z-10">
                     <div className="flex justify-center items-center py-4">
                       <Loader2 className="h-8 w-8 spin-animation font-normal" />
                     </div>
@@ -1312,15 +1321,15 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   (selectedApplicant.applicantStatus === "approved" &&
                     selectedApplicant.userId === user?.id)) && (
                   <>
-                    <div className="flex-1 bg-indigo-800/30 rounded h-full">
+                    <div className="flex-1 bg-card rounded h-full">
                       {/* Final Submission Toggle */}
-                      <div className="flex border-b sticky top-0 z-10 border-indigo-700">
+                      <div className="flex border-b sticky top-0 z-10 border-border/80">
                         <button
                           onClick={() => setShowFinalSubmission(false)}
                           className={`flex-1 py-2 text-center ${
                             !showFinalSubmission
-                              ? "bg-indigo-700 text-white"
-                              : "text-indigo-300 hover:bg-indigo-800"
+                              ? "bg-primary/80 text-primary-foreground"
+                              : "text-secondary-foreground hover:bg-accent/30"
                           }`}
                         >
                           Chat
@@ -1329,13 +1338,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           onClick={() => setShowFinalSubmission(true)}
                           className={`flex-1 py-2 text-center ${
                             showFinalSubmission
-                              ? "bg-indigo-700 text-white"
-                              : "text-indigo-300 hover:bg-indigo-800"
+                              ? "bg-primary/80 text-primary-foreground"
+                              : "text-secondary-foreground hover:bg-accent/30"
                           }`}
                         >
                           Final Submission
                           {selectedApplicant.finalSubmissions?.length ? (
-                            <span className="ml-2 inline-flex items-center justify-center w-5 h-5 text-xs font-bold bg-indigo-500 rounded-full">
+                            <span className="ml-2 inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-primary-foreground bg-accent rounded-full">
                               {selectedApplicant.finalSubmissions.length}
                             </span>
                           ) : null}
@@ -1355,21 +1364,23 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
                             {/* Final Submission Input */}
                             {!isOwner && (
-                              <div className="p-3 absolute bottom-0 w-full bg-indigo-900/80 border-t border-indigo-700">
+                              <div className="p-3 absolute bottom-0 w-full bg-card border-t border-border">
                                 {finalSubmissionPreview && (
-                                  <div className="flex items-center gap-2 bg-indigo-700/50 p-2 rounded-lg mb-2">
-                                    <button
+                                  <div className="flex items-center gap-2 bg-accent/80 p-2 rounded-lg mb-2">
+                                    <Button
                                       onClick={clearFinalSubmissionPreview}
-                                      className="text-white p-1 hover:bg-indigo-600 rounded-full transition-colors"
+                                      variant="secondary"
+                                      size="smicon"
+                                      className="p-1  rounded-full bg-transparent border-none"
                                     >
                                       <X size={16} />
-                                    </button>
+                                    </Button>
                                     <div className="flex items-center gap-2">
                                       <File
                                         size={16}
-                                        className="text-indigo-300"
+                                        className="text-muted-foreground"
                                       />
-                                      <span className="text-sm text-white truncate max-w-xs">
+                                      <span className="text-sm text-secondary-foreground truncate max-w-xs">
                                         {finalSubmissionPreview?.filename}
                                       </span>
                                     </div>
@@ -1377,16 +1388,17 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                 )}
 
                                 <div className="flex gap-2">
-                                  <button
+                                  <Button
                                     onClick={() =>
                                       finalSubmissionInputRef.current?.click()
                                     }
-                                    className="cursor-pointer p-2 rounded-lg transition-colors flex items-center justify-center hover:bg-indigo-600"
+                                    variant="secondary"
+                                    className="cursor-pointer p-2 flex items-center justify-center border-none"
                                     disabled={loading || isUploading}
                                   >
                                     <Paperclip
                                       size={18}
-                                      className="text-white"
+                                      className="text-secondary-foreground"
                                     />
                                     <input
                                       id="final-submission-upload"
@@ -1401,16 +1413,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                         bounty.status === "completed"
                                       }
                                     />
-                                  </button>
+                                  </Button>
                                   <div className="flex-1 flex items-center justify-between">
-                                    <div className="text-xs text-indigo-300">
+                                    <div className="text-xs text-muted-foreground">
                                       {selectedApplicant.finalSubmissions
                                         ?.length || 0}
                                       /1 submissions
                                     </div>
                                     <button
                                       onClick={handleSendFinalSubmission}
-                                      className="px-8 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 transition-colors flex items-center gap-2 disabled:opacity-50"
+                                      className="px-8 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/80 transition-colors flex items-center gap-2 disabled:opacity-50"
                                       disabled={
                                         loading ||
                                         isUploading ||
@@ -1422,15 +1434,15 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                       {isUploading ? (
                                         <div className="flex space-x-1">
                                           <div
-                                            className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                            className="w-2 h-2 bg-primary-foreground/80 rounded-full animate-pulse"
                                             style={{ animationDelay: "0ms" }}
                                           ></div>
                                           <div
-                                            className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                            className="w-2 h-2 bg-primary-foreground/80 rounded-full animate-pulse"
                                             style={{ animationDelay: "150ms" }}
                                           ></div>
                                           <div
-                                            className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                            className="w-2 h-2 bg-primary-foreground/80 rounded-full animate-pulse"
                                             style={{ animationDelay: "300ms" }}
                                           ></div>
                                         </div>
@@ -1451,7 +1463,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                           </button>
 
                                           {/* Tooltip */}
-                                          <div className="absolute hidden group-hover:block bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs bg-gray-800 text-white rounded whitespace-nowrap">
+                                          <div className="absolute hidden group-hover:block bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs bg-accent text-accent-foreground rounded whitespace-nowrap">
                                             1 submissions allowed
                                           </div>
                                         </div>
@@ -1464,24 +1476,24 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           </div>
                         ) : (
                           <>
-                            <div className="flex-1 bg-indigo-800/30 px-6 rounded h-full">
+                            <div className="flex-1 bg-card px-6 rounded h-full">
                               <div
                                 ref={chatContainerRef}
                                 className={`chat-container space-y-3 py-3 pb-16 ${maximized ? "h-[calc(100vh-160px)] pb-16" : "h-[405px]"} overflow-auto no-scrollbar`}
                               >
                                 {isLoadingMore && (
                                   <div className="flex justify-center py-2">
-                                    <Loader2 className="animate-spin h-5 w-5 text-indigo-300" />
+                                    <Loader2 className="animate-spin h-5 w-5 text-muted-foreground" />
                                   </div>
                                 )}
 
-                                <div className="mb-4 text-sm bg-indigo-600 w-full px-4 py-3 rounded-lg shadow-md max-w-[70%]">
-                                  <p className="font-medium mb-1">
+                                <div className="mb-4 text-sm bg-accent/80 w-full px-4 py-3 rounded-lg shadow-md max-w-[70%]">
+                                  <p className="font-medium mb-1 text-secondary-foreground">
                                     {isOwner
                                       ? `${selectedApplicant?.userName}'s proposal:`
                                       : "Your proposal:"}
                                   </p>
-                                  <p className="text-indigo-100">
+                                  <p className="text-muted-foreground">
                                     &quot;{selectedApplicant?.approach}&quot;
                                   </p>
                                 </div>
@@ -1497,7 +1509,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                       <div className="flex items-end gap-1 group">
                                         {/* Timestamp */}
                                         {isOwnMessage && (
-                                          <div className="text-xs text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200 mr-2">
+                                          <div className="text-xs text-secondary-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-200 mr-2">
                                             {message.timestamp.toLocaleTimeString(
                                               [],
                                               {
@@ -1509,16 +1521,23 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                         )}
 
                                         {/* Message bubble */}
-                                        <div
+                                        {/* <div
                                           className={`relative max-w-xs px-4 py-3 rounded-lg shadow-md transition-all duration-200 hover:shadow-lg ${
                                             isOwnMessage
                                               ? "bg-gradient-to-r from-indigo-600 to-indigo-500 text-white border-r-4 border-indigo-400 hover:translate-x-[-2px]"
                                               : "bg-gradient-to-r from-indigo-500 to-indigo-400 text-white border-l-4 border-indigo-300 hover:translate-x-[2px]"
                                           }`}
+                                        > */}
+                                        <div
+                                          className={`relative max-w-xs px-4 py-3 rounded-lg shadow-md transition-all duration-200 hover:shadow-lg ${
+                                            isOwnMessage
+                                              ? "bg-gradient-to-r from-accent/60 to-accent text-accent-foreground border-r-4 border-border/80 hover:translate-x-[-2px]"
+                                              : "bg-gradient-to-r from-accent/50 to-accent/40 text-accent-foreground border-l-4 border-border/80 hover:translate-x-[2px]"
+                                          }`}
                                         >
                                           {renderFileContent(message)}
                                           {message.content && (
-                                            <div className="text-white/95 leading-relaxed">
+                                            <div className="text-muted-foreground leading-relaxed">
                                               {message.content}
                                             </div>
                                           )}
@@ -1526,7 +1545,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
                                         {/* Timestamp for others */}
                                         {!isOwnMessage && (
-                                          <div className="text-xs text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ml-2">
+                                          <div className="text-xs text-secondary-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-200 ml-2">
                                             {message.timestamp.toLocaleTimeString(
                                               [],
                                               {
@@ -1544,12 +1563,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             </div>
 
                             {/* Input area */}
-                            <div className="absolute bottom-0 w-full p-3 bg-gradient-to-r from-indigo-700 to-indigo-600 backdrop-blur-sm border-t border-indigo-500/30">
+                            <div className="absolute bottom-0 w-full p-3 border-t border-border/80 bg-card">
                               {filePreview && (
-                                <div className="flex items-center gap-2 bg-indigo-700/50 p-2 rounded-lg mb-2">
+                                <div className="flex items-center gap-2 bg-accent/80  p-2 rounded-lg mb-2">
                                   <button
                                     onClick={clearFilePreview}
-                                    className="text-white p-1 hover:bg-indigo-600 rounded-full transition-colors"
+                                    className="text-muted-foreground p-1 hover:bg-accent/60 rounded-full transition-colors"
                                   >
                                     <X size={16} />
                                   </button>
@@ -1565,9 +1584,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                     <div className="flex items-center gap-2">
                                       <File
                                         size={16}
-                                        className="text-indigo-300"
+                                        className="text-muted-foreground"
                                       />
-                                      <span className="text-sm text-white truncate max-w-xs">
+                                      <span className="text-sm text-secondary-foreground truncate max-w-xs">
                                         {filePreview.filename}
                                       </span>
                                     </div>
@@ -1576,14 +1595,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                               )}
 
                               <div className="flex gap-2">
-                                <button
+                                <Button
                                   onClick={() => fileInputRef.current?.click()}
-                                  className="cursor-pointer p-2 rounded-lg transition-all duration-200 flex items-center justify-center bg-indigo-800/80 hover:bg-indigo-900 hover:shadow-md"
+                                  variant="secondary"
+                                  size="sm"
+                                  className="cursor-pointer p-2  flex items-center justify-center "
                                   disabled={loading || isUploading}
                                 >
                                   <Paperclip
                                     size={24}
-                                    className="text-white hover:scale-110 transition-transform"
+                                    className="text-secondary-foreground hover:scale-110 transition-transform"
                                   />
                                   <input
                                     id="file-upload"
@@ -1593,7 +1614,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                     ref={fileInputRef}
                                     accept="image/*,.pdf,.txt,.doc,.docx"
                                   />
-                                </button>
+                                </Button>
                                 <input
                                   type="text"
                                   value={newMessage}
@@ -1601,15 +1622,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                     setNewMessage(e.target.value)
                                   }
                                   placeholder="Type your message..."
-                                  className="flex-1 p-2 border rounded-lg bg-indigo-800/80 border-indigo-500/50 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-white placeholder-indigo-300/80 shadow-inner"
+                                  className="flex-1 p-2 border rounded-lg bg-card focus:ring-1 focus:ring-ring text-foreground placeholder-muted-foreground shadow-inner"
                                   onKeyPress={(e) =>
                                     e.key === "Enter" && handleSendMessage()
                                   }
                                   disabled={loading || isUploading}
                                 />
-                                <button
+                                <Button
                                   onClick={handleSendMessage}
-                                  className="px-3 py-2 bg-gradient-to-r from-amber-500 to-pink-500 font-bold text-white rounded-lg hover:from-amber-400 hover:to-pink-400 transition-all duration-200 flex items-center gap-2 disabled:opacity-50 shadow-md hover:shadow-lg hover:scale-105 active:scale-95"
+                                  className="px-3 py-2  font-bold rounded-lg  transition-all duration-200 flex items-center gap-2 disabled:opacity-50 shadow-md hover:shadow-lg hover:scale-105 active:scale-95"
+                                  variant="default"
                                   disabled={
                                     loading ||
                                     isUploading ||
@@ -1619,22 +1641,22 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                   {isUploading ? (
                                     <div className="flex space-x-1">
                                       <div
-                                        className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                        className="w-2 h-2 bg-primary-foreground rounded-full animate-pulse"
                                         style={{ animationDelay: "0ms" }}
                                       ></div>
                                       <div
-                                        className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                        className="w-2 h-2 bg-primary-foreground rounded-full animate-pulse"
                                         style={{ animationDelay: "150ms" }}
                                       ></div>
                                       <div
-                                        className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                        className="w-2 h-2 bg-primary-foreground rounded-full animate-pulse"
                                         style={{ animationDelay: "300ms" }}
                                       ></div>
                                     </div>
                                   ) : (
                                     <Send size={24} />
                                   )}
-                                </button>
+                                </Button>
                               </div>
                             </div>
                           </>
@@ -1675,12 +1697,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               className="max-w-[90vw] max-h-[90vh] object-contain"
               loading="lazy"
             />
-            <button
+            <Button
               onClick={closePreview}
-              className="absolute top-2 right-2 bg-red-400 text-white rounded-full p-2 z-10 shadow-sm hover:bg-white hover:text-red-400 transition-colors"
+              variant="secondary"
+              className="absolute top-2 right-2"
             >
               <XIcon size={20} />
-            </button>
+            </Button>
           </div>
         </div>
       )}

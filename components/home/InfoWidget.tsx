@@ -6,6 +6,13 @@ import { Heading, Subheading } from "../ui/typography"
 
 const info = [
   { name: "OpenAI", logo: "" },
+<<<<<<< HEAD
+=======
+  { name: "Replicate", logo: "" },
+  { name: "FalAI", logo: "" },
+  { name: "Groq", logo: "" },
+  { name: "OpenRouter", logo: "" },
+>>>>>>> d2d9e7a92fd9c2bc1af17553cf5753216d87aa8e
   { name: "AWS", logo: "" },
   { name: "FalAI", logo: "" },
   { name: "Groq", logo: "" },

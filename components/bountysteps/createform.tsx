@@ -411,23 +411,23 @@ export default function CreateBountyForm({ user }) {
               {/* Left Side Buttons (Cancel/Previous) */}
               <div className="flex gap-2 sm:gap-4">
                 {currentStep !== 1 && (
-                  <button
+                  <Button
                     onClick={prevStep}
-                    className="bg-white text-indigo-800 font-semibold py-2 px-3 sm:px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+                    variant="default"
                   >
                     <span className="hidden sm:inline">Previous</span>
-                    <span className="sm:hidden">Previous</span>
-                  </button>
+                    {/* <span className="sm:hidden">Previous</span> */}
+                  </Button>
                 )}
 
                 {/* Cancel Button (Shown on all steps) */}
-                <button
+                <Button
                   onClick={() => setIsModalOpen(true)}
-                  className="bg-white text-indigo-800 font-semibold py-2 px-3 sm:px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-                >
+                  variant="secondaryContrast"                
+                  >
                   <span className="hidden sm:inline">Cancel</span>
-                  <span className="sm:hidden">Cancel</span>
-                </button>
+                  {/* <span className="lg:hidden">Cancel</span> */}
+                </Button>
               </div>
 
               {/* Right Side Buttons (Save & Next or Submit/Publish) */}
@@ -450,9 +450,9 @@ export default function CreateBountyForm({ user }) {
                       !formData.completionDate ||
                       !formData.applyExpireDate ||
                       clickedButton === "publish"
-                        ? "bg-gray-400 cursor-not-allowed"
-                        : "bg-green-600 hover:bg-green-700"
-                    } text-white py-2 px-3 sm:px-6 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                        ? "bg-muted-foreground/30 cursor-not-allowed"
+                        : "bg-transparent hover:bg-accent text-secondary-foreground"
+                    } text-primary-foreground border py-2 px-3 sm:px-6 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={
                       !formData.termsAccepted ||
                       !formData.estimatedPrice ||
@@ -490,8 +490,8 @@ export default function CreateBountyForm({ user }) {
                           !formData.completionDate ||
                           !formData.applyExpireDate ||
                           clickedButton === "submit"
-                            ? "bg-gray-400 cursor-not-allowed"
-                            : "bg-indigo-600 hover:bg-indigo-700"
+                            ? "bg-muted-foreground/30 cursor-not-allowed"
+                            : "bg-primary/80 hover:bg-primary"
                         } text-white py-2 px-3 sm:px-6 rounded-lg font-semibold shadow-md transition-all duration-300`}
                         disabled={
                           !formData.termsAccepted ||
@@ -515,13 +515,14 @@ export default function CreateBountyForm({ user }) {
                   )}
                 </div>
               ) : (
-                <button
+                <Button
                   onClick={nextStep}
-                  className="bg-indigo-600 text-white py-2 px-3 sm:px-10 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
+                  variant="default"
+                  className=" py-2 px-3 sm:px-10 font-semibold shadow-md"
                 >
                   <span className="hidden sm:inline">Save & Next</span>
                   <span className="sm:hidden">Next</span>
-                </button>
+                </Button>
               )}
             </div>
           </div>

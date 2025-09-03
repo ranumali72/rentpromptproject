@@ -21,6 +21,7 @@ import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import Container from "@/components/ui/container";
 import ApplicationStatusMessage from "@/components/bountysteps/ApplicantStatus";
+import { Button } from "@/components/ui/button";
 
 interface PageProps {
   params: {
@@ -154,6 +155,8 @@ const isCompleted = bounty.status === "completed" && today > completionDay;
 
 // Condition: Expired based on completionDate
 const isExpired = today > completionDay;
+
+// console.log(bounty)
   return (
   <>
     <Loader />
@@ -165,19 +168,21 @@ const isExpired = today > completionDay;
         return null;
       })}
 
-      <div className="flex flex-col md:flex-row mx-auto justify-center gap-8 w-11/12 py-6 mt-20 md:mt-12">
+      <div className="flex flex-col md:flex-row mx-auto justify-center gap-8 w-11/12 py-6 mt-20 md:mt-16">
         <Link href="/bounties" className="left-2" prefetch>
-          <button className="text-[hsl(var(--foreground))] px-3 bg-[hsl(var(--primary))] py-2 my-1 rounded-lg shadow-md hover:bg-[hsl(var(--primary)/0.85)] transition-all duration-200">
+          <Button
+          variant="secondaryContrast"
+          className="border-2">
             <div className="flex items-center text-md font-bold">
               <ArrowLeft size={18} />
             </div>
-          </button>
+          </Button>
         </Link>
 
         <div className="w-full md:w-1/3 mx-auto">
-          <div className="bg-[hsl(var(--card))] rounded-xl shadow-xl p-4 mb-6">
+          <div className="bg-card rounded-xl shadow-xl p-4 mb-6">
             <div className="gap-6">
-              <h1 className="text-2xl md:text-3xl font-bold capitalize text-[hsl(var(--foreground))]">
+              <h1 className="text-2xl md:text-3xl font-bold capitalize text-secondary-foreground">
                 {bounty.title as string}
               </h1>
               <div className="text-3xl md:text-4xl font-extrabold flex items-center mt-4">
@@ -187,7 +192,7 @@ const isExpired = today > completionDay;
                   </div>
                 ) : (
                   <>
-                    <h3 className="text-3xl text-[hsl(var(--foreground))]">
+                    <h3 className="text-3xl text-muted-foreground">
                       Earn {bounty.estimatedPrice as ReactNode}
                     </h3>
                     <Image
@@ -205,7 +210,7 @@ const isExpired = today > completionDay;
 
             <div className="flex flex-wrap gap-2 my-4">
               {bounty.bountyType && (
-                <Badge variant="default" className="uppercase">
+                <Badge variant="secondary" className="uppercase">
                   {bounty.bountyType as string}
                 </Badge>
               )}
@@ -218,7 +223,7 @@ const isExpired = today > completionDay;
             </div>
 
             <div className="my-2">
-              <p className="text-[hsl(var(--muted-foreground))] text-sm flex items-center">
+              <p className="text-muted-foreground text-sm flex items-center">
                 <Clock size={14} className="mr-1" />
                 {(() => {
                   const createdAtDate = new Date(bounty.createdAt as any);
@@ -251,57 +256,57 @@ const isExpired = today > completionDay;
                 href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}
                 prefetch
               >
-                <p className="text-lg md:text-lg text-[hsl(var(--foreground))] font-bold">
+                <p className="text-lg md:text-lg text-secondary-foreground font-bold">
                   {(bounty?.user as { user_name: string })?.user_name ?? userName}
                 </p>
               </Link>
             </div>
           </div>
 
-          <div className="bg-[hsl(var(--card))] rounded-xl shadow-xl p-4 mb-6">
-            <div className="space-y-1">
-              <div className="flex justify-between items-center py-2 border-b border-[hsl(var(--border))]">
-                <h3 className="text-base font-semibold flex items-center">
+          <div className="bg-card rounded-xl shadow-xl p-4 mb-6">
+            <div className="space-y-1 ">
+              <div className="flex justify-between items-center py-2 border-b border-border">
+                <h3 className="text-base font-semibold flex items-center text-secondary-foreground">
                   <UsersIcon size={16} className="mr-2" />
                   Total Applicants:
                 </h3>
-                <p className="text-base text-[hsl(var(--muted-foreground))] font-medium">
+                <p className="text-base text-muted-foreground font-medium">
                   {(applicant as any[]).length !== 0
                     ? `${(applicant as any[]).length} Applicants`
                     : "N/A"}
                 </p>
               </div>
 
-              <div className="flex justify-between items-center py-2 border-b border-[hsl(var(--border))]">
-                <h3 className="text-base font-semibold flex items-center">
+              <div className="flex justify-between items-center py-2 border-b border-border">
+                <h3 className="text-base font-semibold flex items-center text-secondary-foreground">
                   <UsersIcon size={16} className="mr-2" />
                   Approval Limit:
                 </h3>
-                <p className="text-base text-[hsl(var(--muted-foreground))] font-medium">
+                <p className="text-base text-muted-foreground font-medium">
                   {bounty?.applicantsLimit as number}
                 </p>
               </div>
 
-              <div className="flex justify-between items-center py-2 border-b border-[hsl(var(--border))]">
-                <h3 className="text-base font-semibold flex items-center">
+              <div className="flex justify-between items-center py-2 border-b border-border">
+                <h3 className="text-base font-semibold flex items-center text-secondary-foreground">
                   <Calendar size={16} className="mr-2" />
                   Application Deadline:
                 </h3>
-                <p className="text-base text-[hsl(var(--muted-foreground))] font-medium">
+                <p className="text-base text-muted-foreground font-medium">
                   {bounty?.applyExpireDate
-                    ? new Date(bounty.applyExpireDate).toLocaleDateString()
+                    ? new Date(bounty.applyExpireDate as string).toLocaleDateString()
                     : "N/A"}
                 </p>
               </div>
 
-              <div className="flex justify-between items-center py-2 border-b border-[hsl(var(--border))]">
-                <h3 className="text-base font-semibold flex items-center">
+              <div className="flex justify-between items-center py-2 border-b border-border">
+                <h3 className="text-base font-semibold flex items-center text-secondary-foreground">
                   <Calendar size={16} className="mr-2" />
                   Completion Deadline:
                 </h3>
-                <p className="text-base text-[hsl(var(--muted-foreground))] font-medium">
+                <p className="text-base text-muted-foreground font-medium">
                   {bounty?.completionDate
-                    ? new Date(bounty.completionDate).toLocaleDateString()
+                    ? new Date(bounty.completionDate as string).toLocaleDateString()
                     : "N/A"}
                 </p>
               </div>
@@ -309,7 +314,7 @@ const isExpired = today > completionDay;
 
             <div className="flex justify-between items-center mt-6">
               <div className="flex gap-2">
-                <button className="bg-[hsl(var(--card))] text-[hsl(var(--primary))] p-2 hover:bg-[hsl(var(--primary))] hover:text-[hsl(var(--card))] rounded-lg">
+                <button className="bg-card text-primary p-2 hover:bg-primary hover:text-primary-foreground rounded-lg transition-all duration-150">
   <Link
     href="https://discord.gg/kPkYbzMvN3"
     target="_blank"

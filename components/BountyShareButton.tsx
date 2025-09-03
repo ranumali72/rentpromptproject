@@ -20,7 +20,7 @@ const BountyShareButton = () =>{
    <> 
      <button 
       onClick={copyURLToClipboard}
-      className="bg-white text-indigo-600 px-2 py-2 hover:bg-indigo-500 hover:text-white rounded"> 
+      className="bg-card text-primary p-2 hover:bg-primary hover:text-primary-foreground rounded-lg transition-all duration-150"> 
       <Send size={20} />
       </button> 
    </>

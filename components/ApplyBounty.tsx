@@ -291,10 +291,11 @@ const ApplyBounty: React.FC<PageProps> = ({
         {user &&
         user.id === bounty?.user.id &&
         bounty?.status !== "completed" ? (
-          <div className="flex gap-1">
+          <div className="flex gap-1.5">
             <Link prefetch={true} href={`/dashboard/create/bounty?Id=${bounty?.id}`}>
               <Button
-                className={`flex bg-white ${bounty?.status === "pending" || bounty?.status === "denied" ? "px-2" : "px-4"} text-indigo-600 hover:bg-indigo-500 hover:text-white`}
+              variant="secondaryContrast"
+                className="px-4"
               >
                 Edit
               </Button>
@@ -302,7 +303,7 @@ const ApplyBounty: React.FC<PageProps> = ({
             {(bounty?.status === "pending" || bounty?.status === "denied") && (
               <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="bg-[hsl(var(--card))] text-[hsl(var(--primary))] px-2 hover:bg-indigo-500 hover:text-white">
+                  <Button variant="default" size="sm">
   Delete
 </Button>
 
@@ -311,17 +312,18 @@ const ApplyBounty: React.FC<PageProps> = ({
                   <div>
                     <div className="flex flex-col gap-2 mt-3 px-4">
                       {/* X Button aligned to top-right */}
-                      <div className="flex justify-end">
+                      <div className="absolute right-0 top-1">
                         <Button
                           onClick={() => setISDialogOpen(false)}
-                          className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 p-1 h-auto"
+                          variant="secondaryContrast"
+                          className="border-none"
                         >
                           <X size={15} />
                         </Button>
                       </div>
 
                       {/* Title */}
-                      <h1 className="text-center font-bold py-2 text-lg md:text-2xl">
+                      <h1 className="text-center font-bold py-2 text-lg md:text-2xl text-secondary-foreground">
                         Are you sure want to delete bounty?
                       </h1>
 
@@ -329,16 +331,14 @@ const ApplyBounty: React.FC<PageProps> = ({
                       <div className="flex justify-center gap-2 mt-3">
   <Button
     onClick={() => setISDialogOpen(false)}
-    variant="outline"
-    className="bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))] px-4 py-1 hover:bg-indigo-800 hover:text-white"
+    variant="secondaryContrast"
   >
                           Cancel
                         </Button>
                         <Button
                           onClick={() => deleteBounty(bounty)}
                           disabled={loading}
-                          variant="outline"
-                          className="bg-white text-indigo-700 px-4 py-1 hover:bg-indigo-800"
+                          variant="default"
                         >
                           {loading ? "Deleting..." : "Delete"}
                         </Button>
@@ -483,8 +483,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                       <div className="relative flex items-center w-full group">
                         <Button
                           onClick={message}
-                          variant="gradient"
-                          className="relative bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
+                          variant="default"
                           disabled={loading || isApplied}
                         >
                           {isApplied ? (
@@ -537,7 +536,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                               applicant.applicantStatus === "rejected"
                             ) {
                               icon = (
-                                <XCircle className="text-red-500" size={16} />
+                                <XCircle className="text-destructive" size={16} />
                               );
                               label = "Rejected";
                               message = "Your application has been rejected.";
@@ -552,13 +551,13 @@ const ApplyBounty: React.FC<PageProps> = ({
                                   {icon}
                                   <span>{label}</span>
                                 </div>
-                                <p className="text-gray-700 text-sm leading-snug">
+                                <p className="text-muted-foreground text-sm leading-snug">
                                   {message}
                                 </p>
 
                                 {applicant.applicantStatus === "rejected" &&
                                   applicant.rejectionReason && (
-                                    <div className="mt-2 p-2 bg-red-50 text-red-600 text-xs rounded">
+                                    <div className="mt-2 p-2 text-destructive text-xs rounded">
                                       <strong>Reason:</strong>{" "}
                                       {applicant.rejectionReason}
                                     </div>
@@ -579,7 +578,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                       <X size={15} />
                     </button>
                     <DialogHeader>
-                      <DialogTitle className="text-center">
+                      <DialogTitle className="text-center text-secondary-foreground">
                         Enter details to apply
                       </DialogTitle>
                     </DialogHeader>
@@ -592,40 +591,40 @@ const ApplyBounty: React.FC<PageProps> = ({
                       <div className="mb-4 flex flex-wrap">
                         <label
                           htmlFor="number"
-                          className="block text-white font-normal mb-1"
+                          className="block text-secondary-foreground font-normal mb-1"
                         >
                           Phone Number :{" "}
-                          <sup className="text-red-500 font-bold">*</sup>
+                          <sup className="text-destructive font-bold">*</sup>
                         </label>
                         <input
                           type="text"
                           id="number"
                           value={phone}
                           onChange={(e) => setNumber(e.target.value)}
-                          className="flex shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                          className="flex shadow ring-0 appearance-none border border-border rounded font-thin w-full py-2 px-3 text-foreground leading-tight bg-card focus:ring-1 focus:ring-ring"
                         />
                         {phoneError && (
-                          <p className="text-red-500 text-sm">{phoneError}</p>
+                          <p className="text-destructive text-sm">{phoneError}</p>
                         )}
                       </div>
 
                       <div className="mb-4 flex flex-wrap">
                         <label
                           htmlFor="linkedInId"
-                          className=" block text-white font-normal mb-1"
+                          className=" block text-secondary-foreground font-normal mb-1"
                         >
                           LinkedIn ID :{" "}
-                          <sup className="text-red-500 font-bold">*</sup>
+                          <sup className="text-destructive font-bold">*</sup>
                         </label>
                         <input
                           type="text"
                           id="linkedInId"
                           value={linkedin}
                           onChange={(e) => setLinkedInId(e.target.value)}
-                          className="flex shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                          className="flex shadow ring-0 appearance-none border border-border rounded w-full py-2 px-3 text-foreground bg-card font-thin leading-tight focus:ring-1 focus:ring-ring"
                         />
                         {linkedinError && (
-                          <p className="text-red-500 text-sm">
+                          <p className="text-destructive text-sm">
                             {linkedinError}
                           </p>
                         )}
@@ -634,16 +633,16 @@ const ApplyBounty: React.FC<PageProps> = ({
                       <div className="mb-4 flex flex-wrap">
                         <label
                           htmlFor="approach"
-                          className=" block text-white font-normal mb-1"
+                          className=" block text-secondary-foreground font-normal mb-1"
                         >
                           Approach for the solution :{" "}
-                          <sup className="text-red-500 font-bold">*</sup>
+                          <sup className="text-destructive font-bold">*</sup>
                         </label>
                         <textarea
                           id="approach"
                           value={approach}
                           onChange={(e) => setApproach(e.target.value)}
-                          className="flex shadow appearance-none resize-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                          className="flex shadow ring-0 appearance-none border border-border rounded w-full py-2 px-3 text-foreground bg-card font-thin leading-tight focus:ring-1 focus:ring-ring"
                         />
                         {approachError && (
                           <p className="text-red-500 text-sm">
@@ -655,7 +654,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                       <div className="mb-4 flex flex-wrap">
                         <label
                           htmlFor="relatedFile"
-                          className="block text-white font-normal mb-1"
+                          className="block text-secondary-foreground font-normal mb-1"
                         >
                           Related Files :
                           {/* <sup className="text-red-500 font-bold">*</sup> */}
@@ -664,10 +663,10 @@ const ApplyBounty: React.FC<PageProps> = ({
                           type="file"
                           id="relatedFile"
                           onChange={(e) => setFile(e.target.files?.[0] || null)}
-                          className="border border-gray-200 px-1 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                          className="flex shadow ring-0 appearance-none border border-border text-muted-foreground rounded w-full py-2 px-3 bg-card font-thin leading-tight focus:ring-1 focus:ring-ring"
                         />
                         {fileError && (
-                          <p className="text-red-500 text-sm">{fileError}</p>
+                          <p className="text-destructive text-sm">{fileError}</p>
                         )}
                       </div>
 
@@ -689,34 +688,35 @@ const ApplyBounty: React.FC<PageProps> = ({
                           />
                           <Link prefetch={true}
                             href={"/bountytandc"}
-                            className=" hover:text-blue-500"
+                            className="text-muted-foreground hover:text-secondary-foreground"
                             target="_blank"
                           >
                             Accept Terms and Conditions
                           </Link>
                         </label>
                         {termsError && (
-                          <p className="text-red-500 text-sm text-start">
+                          <p className="text-destructive text-sm text-start">
                             {termsError}
                           </p>
                         )}
                       </div>
 
                       <div className="items-center justify-between pt-4">
-                        <button
+                        <Button
                           type="submit"
-                          className="bg-white text-indigo-900 rounded-l hover:bg-indigo-500 hover:text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition-all duration-200"
+                          variant="default"   
+                          className="w-full"                       
                           disabled={loading}
                         >
                           {loading ? "Applying..." : "Apply"}
-                        </button>
+                        </Button>
                       </div>
                     </form>
                   </DialogContent>
                 </Dialog>
               </div>
             ) : (
-              <div className="text-amber-400 font-medium">
+              <div className="text-primary font-medium">
                 {isCompleted ? "Completed" : "Expired"}
               </div>
             )}

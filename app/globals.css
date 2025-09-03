@@ -491,6 +491,7 @@ body {
 /* Force background color for all major containers */
 html, body, #__next, [data-nextjs-scroll-focus-boundary] {
   background-color: #070010 !important;
+  scroll-behavior: smooth;
 }
 
 /* Override any white backgrounds */
@@ -670,11 +671,6 @@ input[type='range']::-webkit-slider-thumb {
   cursor: pointer;
   transition: transform 0.2s ease;
 }
-
-input[type='range']:hover::-webkit-slider-thumb {
-  transform: scale(1.1); /* Subtle hover effect */
-}
-
 /* Firefox */
 input[type='range']::-moz-range-thumb {
   height: 28px;

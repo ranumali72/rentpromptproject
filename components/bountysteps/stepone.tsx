@@ -122,11 +122,11 @@ const StepOne = ({
   }, []);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div className="">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 ">
+      <div className="text-secondary-foreground">
         {/* Bounty Title */}
         <div className="flex flex-col">
-          <label htmlFor="title" className=" text-sm font-medium mb-1">
+          <label htmlFor="title" className=" text-sm font-medium mb-1 text-card-foreground">
             Bounty Title <span className="text-red-500">*</span>
           </label>
           <TooltipWrapper
@@ -143,7 +143,8 @@ const StepOne = ({
               value={formData.title}
               onChange={handleInputChange}
               placeholder="Enter Bounty title"
-              className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed"
+              className="w-full p-3 border text-foreground border-border/90 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed hover:border-border"
+
               required
               disabled={
                 Boolean(id) &&
@@ -152,7 +153,7 @@ const StepOne = ({
               }
             />
           </TooltipWrapper>
-          <p className="text-sm text-gray-400 mt-1 ms-1">
+          <p className="text-sm text-muted-foreground/80 mt-1 ms-1">
             Please enter the bounty title.
           </p>
           {errors.title && (
@@ -162,7 +163,7 @@ const StepOne = ({
 
         {/* Bounty Description */}
         <div className="flex flex-col mt-2">
-          <label htmlFor="description" className=" text-sm font-medium mb-1">
+          <label htmlFor="description" className=" text-sm font-medium mb-1 text-card-foreground">
             Bounty Description <span className="text-red-500">*</span>
           </label>
           <TooltipWrapper
@@ -178,7 +179,7 @@ const StepOne = ({
               placeholder="Enter Bounty Description"
               value={formData.content}
               onChange={handleInputChange}
-              className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed disabled:opacity-100"
+              className=" text-primary-foreground bg-dash border-primary focus:outline-none focus:ring-2 focus:ring-input disabled:cursor-not-allowed disabled:opacity-100"
               style={{ overflow: "hidden", resize: "none" }}
               rows={5}
               required
@@ -189,7 +190,8 @@ const StepOne = ({
               }
             />
           </TooltipWrapper>
-          <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
+          <p className="text-sm text-muted-foreground/80 mt-1 ms-1 break-words whitespace-pre-wrap">
+
             Please provide a detailed description of the requirements and
             criteria needed to complete the bounty.
           </p>
@@ -200,7 +202,7 @@ const StepOne = ({
       </div>
 
       <div>
-        <label htmlFor="description" className=" text-sm font-medium ">
+        <label htmlFor="description" className=" text-sm font-medium text-secondary-foreground">
          Bounty UseCases (For budget references)
         </label>
         <>
@@ -227,7 +229,7 @@ const StepOne = ({
                   >
                     <div
                       className={`rounded-lg p-4 shadow-md transition-colors duration-200 flex flex-col 
-                        ${isSelected ? "bg-indigo-600 border-indigo-400" : "bg-dash hover:bg-dash/30"}
+                        ${isSelected ? "bg-primary/80 border-primary/60" : "bg-dash hover:bg-dash/30"}
                         ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
                       `}
                       onClick={() => {
@@ -238,11 +240,11 @@ const StepOne = ({
                     >
                       {/* Container for title and price/coin*/}
                       <div className="flex items-center justify-between w-full">
-                        <h4 className="text-white font-semibold flex-grow">
+                        <h4 className="text-secondary-foreground font-semibold flex-grow">
                           {useCase.label}
                         </h4>
                         <div className="flex items-center gap-1 flex-shrink-0 ml-2">
-                          <p className="text-sm text-white">
+                          <p className="text-sm text-muted-foreground">
                             <span className="font-medium">{useCase.price}</span>
                           </p>
                           <div className="flex -rotate-45">
@@ -258,7 +260,7 @@ const StepOne = ({
                         </div>
                       </div>
                       {/* Description below title and price */}
-                      <p className="text-sm text-gray-200 break-words whitespace-normal overflow-hidden mt-1">
+                      <p className="text-sm text-muted-foreground break-words whitespace-normal overflow-hidden mt-1">
                         {useCase.description}
                       </p>
                     </div>

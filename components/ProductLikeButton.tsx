@@ -64,7 +64,7 @@ const LikeButton = ({
 
   return (
     <div
-      className="flex items-center gap-2 rounded-xl bg-white/30 px-2 py-1 w-fit cursor-pointer"
+      className="flex items-center gap-2 rounded-xl bg-white/30 px-2 py-1 w-fit cursor-pointer text-card-foreground"
       onClick={handleLikeClick}
     >
       <Heart

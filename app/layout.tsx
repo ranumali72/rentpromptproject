@@ -1,23 +1,22 @@
 import AssistantBubble from "@/components/AssistantBubble";
 import "./globals.css";
-// import Header from "@/components/Header";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
 import { Providers } from "@/components/Providers";
 const cabin = Cabin({ subsets: ["latin"] });
 import { Toaster } from "sonner";
-// import SecondaryNav from "@/components/SecondaryNav";
 import Script from "next/script";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
-
-import FooterItems from "@/components/ui/header/footeritems";
-import { redirect } from "next/navigation";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
+<<<<<<< HEAD
 import ConditionalSidebar from "@/components/ConditionalSidebar";
 import HeaderItems from "@/components/ui/header/headeritems";
 import Footer from "@/components/Footer";
 import ConditionalMain from "@/components/ConditionalMain";
+=======
+import LayoutWrapper from "@/components/LayoutWrapper";
+>>>>>>> d2d9e7a92fd9c2bc1af17553cf5753216d87aa8e
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -56,37 +55,14 @@ export default async function RootLayout({
 }) {
   const nextCookies = cookies();
   const response = await getServerSideUser(nextCookies);
-
-  // if (response.status === 401) {
-  //   toast.error("Session expired. Please log in again.");
-  //   redirect("/sign-in");
-  //   return <html lang="en" className="no-scrollbar"><body>Loading...</body></html>;
-  // }
-
   const { user } = response;
 
   return (
     <html lang="en" className="no-scrollbar">
-      <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=G-S8TFD37YL7`}
-        strategy="afterInteractive"
-      />
-      <Script id="G-S8TFD37YL7" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-
-          gtag('config', 'G-S8TFD37YL7');
-
-        `}
-      </Script>
-      <body
-        className={cabin.className}
-        style={{ margin: "0px", padding: "0px" }}
-      >
+      <body className={cabin.className}>
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
           <Providers>
+<<<<<<< HEAD
             <div className="flex flex-col min-h-screen bg-background">
               {/* Header */}
               <div className="sticky top-0 z-50">
@@ -110,6 +86,10 @@ export default async function RootLayout({
                 </div>
               </div>
             </div>
+=======
+            {/* ✅ Only ONE layout wrapper */}
+            <LayoutWrapper user={user}>{children}</LayoutWrapper>
+>>>>>>> d2d9e7a92fd9c2bc1af17553cf5753216d87aa8e
           </Providers>
         </CoinBalanceProvider>
         <AssistantBubble />
