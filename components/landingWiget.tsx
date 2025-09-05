@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import ButtonRotatingBackgroundGradient from "./home/moderngradiant";
 import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
+
 
 export default function DynamicSquareBackground({
   title,
@@ -26,6 +26,8 @@ export default function DynamicSquareBackground({
   image: string;
   image1: string;
 }>) {
+
+
   return (
     <>
       <style>
@@ -61,8 +63,7 @@ export default function DynamicSquareBackground({
                   prefetch={true}
                   className="z-20 inline-flex items-center justify-center"
                   href={buttonHref}
-                    target="_blank"
-                  rel="noopener noreferrer"
+                  target="_blank"
                 >
                   <Button variant="white">{buttonText}</Button>
                 </Link>
@@ -70,9 +71,10 @@ export default function DynamicSquareBackground({
               {buttonText1 && (
                 <Link
                   prefetch={true}
+                  // onClick={handleButton1Click}
                   className="z-20 inline-flex items-center justify-center"
                   href={buttonHref1}
-                  target="_blank"
+                  // target="_blank"
                   rel="noopener noreferrer"
                 >
                   <Button variant="gradient">{buttonText1}</Button>
