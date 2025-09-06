@@ -11,7 +11,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { toast } from "sonner";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Edit2, Plus, Trash2 } from "lucide-react";
 
 import { AnimatePresence } from "framer-motion";
 import { PlusIcon, SquareIcon } from "lucide-react";
@@ -34,9 +34,12 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [expandedComments, setExpandedComments] = useState(new Set());
   const [isReviewOpen, setIsReviewOpen] = useState(false);
+  const [deleteCommentId, setDeleteCommentId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const [isOpen, setIsOpen] = useState(false);
   const [subMenuSelected, setSubMenuSelected] = useState("dimensions");
+  const [editLoadingId, setEditLoadingId] = useState<string | null>(null);
 
   const handleOpenSettings = () => {
     setIsOpen(!isOpen);
@@ -58,35 +61,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
     setIsReviewOpen(true);
     setIsEditing(false);
   };
-  const handleAddComment = async () => {
-    if (!user?.id || !rappId) {
-      toast.error("You are not logged in.");
-      return;
-    }
-    setLoading(true);
-    try {
-      await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({ comments }),
-        }
-      );
-      toast.success("Comment added successfully!");
-      fetchComments();
-      setComments("");
-      setIsOpen(false); 
-    } catch (error) {
-      toast.error("Failed to add comment. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  
   const fetchComments = async () => {
     try {
       const result = await fetch(
@@ -107,6 +82,90 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
     } catch (error) {
       console.error("Error submitting comment:", error);
       toast.error("Something went wrong. Please try again.");
+    }
+  };
+
+const handleAddComment = async () => {
+  if (!user?.id || !rappId) {
+    toast.error("You are not logged in.");
+    return;
+  }
+  setLoading(true);
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ comments }),
+      }
+    );
+    const data = await res.json();
+    if (data.success) {
+      toast.success("Comment added successfully!");
+      await fetchComments();
+      setComments("");
+      setIsOpen(false); // 🔥 Ab sirf success ke baad modal band hoga
+    } else {
+      toast.error(data.error || "Failed to add comment.");
+    }
+  } catch (error) {
+    toast.error("Failed to add comment. Please try again.");
+  } finally {
+    setLoading(false);
+  }
+};
+
+const handleUpdateComment = async (id: string) => {
+  try {
+    setEditLoadingId(id); // 🔥 loader start
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}/${id}`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ comments }),
+      }
+    );
+    const data = await res.json();
+    if (data.success) {
+      setIsEditing(false);
+      toast.success("Comment updated");
+      setComments("");
+      await fetchComments();
+    } else {
+      toast.error(data.error || "Failed to update");
+    }
+  } catch {
+    toast.error("Something went wrong");
+  } finally {
+    setEditLoadingId(null); // 🔥 loader stop
+  }
+};
+
+
+const handleDelete = async (id: string) => {
+    try {
+      setDeletingId(id);
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}/${id}`,
+        { method: "DELETE", credentials: "include" }
+      );
+      const data = await res.json();
+      if (data.success) {
+        toast.success("Comment deleted");
+        fetchComments();
+        setDeleteCommentId(null); // close modal after delete
+      } else {
+        toast.error(data.error || "Failed to delete");
+      }
+    } catch (err) {
+      console.error("Delete failed:", err);
+      toast.error("Something went wrong while deleting.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -279,7 +338,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
 
                       <motion.div
                         animate={{ opacity: 1, filter: "blur(0px)" }}
-                        className="flex h-full flex-col justify-between gap-4"
+                        className="flex h-full flex-col justify-between"
                         initial={{ opacity: 0, filter: "blur(4px)" }}
                         transition={{ duration: 1.2, type: "spring" }}
                       >
@@ -291,26 +350,12 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                           placeholder="Add a new comment"
                         />
                         <div className="flex justify-between">
-                          <div className="ml-2 flex items-center gap-2">
-                            {userComments.map((commentData) =>
-                              commentData.user.id === user?.id ? (
-                                <button
-                                  key={commentData.id}
-                                  onClick={(e) => { e.stopPropagation();
-                                    handleEditClick(commentData)}}
-                                  className="text-white underline text-end mb-2"
-                                >
-                                  Edit
-                                </button>
-                              ) : null
-                            )}
-                          </div>
                           <button
-                            className="rounded-lg bg-indigo-900 px-2 py-1 font-medium text-indigo-200"
+                            className="rounded-lg bg-indigo-900 px-2 mx-2 py-1 font-medium text-indigo-200"
                             onClick={() => {
                               handleAddComment();
-                              // handleOpenSettings();
                             }}
+                            disabled={loading || !comments.trim()}
                             type="submit"
                           >
                             Comment
@@ -342,9 +387,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                   <>
                     <div className="w-full mt-2">
                       <h2 className="text-xl font-semibold mb-4">
-                        {isEditing
-                          ? "Edit Your Comment Here..."
-                          : "Comment Here..."}
+                        Comment Here...
                       </h2>
                       <textarea
                         value={comments}
@@ -364,12 +407,8 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                       className="bg-black/30 text-white dark:bg-white dark:text-black text-sm px-2 py-1 rounded-md border border-black/30 w-28"
                     >
                       {loading
-                        ? isEditing
-                          ? "Editing..."
-                          : "Commenting..."
-                        : isEditing
-                          ? "Save"
-                          : "Comment"}
+                        ? "Commenting..."
+                        : "Comment"}
                     </button>
                   </>
                 </ModalContent>
@@ -387,50 +426,139 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                 className="overflow-y-auto h-64  rounded-lg shadow-md"
                 style={{ height: "400px" }}
               > */}
-              {userComments.map((commentData, index) => (
-                <div
-                  key={commentData.id}
-                  className="flex flex-col mb-4 p-4 bg-black/30 rounded-lg"
-                >
-                  <div className="flex items-center gap-2 mb-2">
-                    <Image
-                      src={
-                        commentData.user.profileImage?.url ||
-                        "https://t4.ftcdn.net/jpg/02/29/75/83/360_F_229758328_7x8jwCwjtBMmC6rgFzLFhZoEpLobB6L8.jpg"
-                      }
-                      alt={`${commentData.user.user_name}'s profile`}
-                      className="w-10 h-10 rounded-full shadow-md border-2 border-indigo-600"
-                      width="500"
-                      height="500"
-                    />
-                    <Link
-                      href={`/users/${commentData.user.user_name}`}
-                      // target="_blank"
-                      className=" text-white font-semibold py-1 rounded first-letter:uppercase"
-                    >
-                      {/* <p className="text-indigo-600 font-medium text-base"> */}
-                      {commentData.user.user_name}
-                      {/* </p> */}
-                    </Link>
-                  </div>
-                  <p className="text-indigo-200 text-sm italic break-words">
-                    {expandedComments.has(commentData.id)
-                      ? commentData.comment
-                      : `${commentData.comment.slice(0, 500)}`}
-                  </p>
+              {userComments.map((commentData) => (
+  <div
+    key={commentData.id}
+    className="flex flex-col mb-4 p-4 bg-black/30 rounded-lg"
+  >
+    <div className="flex items-center gap-2 mb-2">
+      <Image
+        src={
+          commentData.user.profileImage?.url ||
+          "https://t4.ftcdn.net/jpg/02/29/75/83/360_F_229758328_7x8jwCwjtBMmC6rgFzLFhZoEpLobB6L8.jpg"
+        }
+        alt={`${commentData.user.user_name}'s profile`}
+        className="w-10 h-10 rounded-full shadow-md border-2 border-indigo-600"
+        width="40"
+        height="40"
+      />
+      <Link
+        href={`/users/${commentData.user.user_name}`}
+        className="text-white font-semibold first-letter:uppercase"
+      >
+        {commentData.user.user_name}
+      </Link>
 
-                  {commentData.comment.length > 500 && (
-                    <button
-                      onClick={() => toggleExpanded(commentData.id)}
-                      className="text-blue-500 text-sm mt-2 focus:outline-none"
-                    >
-                      {expandedComments.has(commentData.id)
-                        ? "Show Less"
-                        : "Show More"}
-                    </button>
-                  )}
-                </div>
-              ))}
+      {/* Edit/Delete sirf owner ke liye */}
+      {commentData.user.id === user?.id && (
+        <div className="ml-auto flex gap-2">
+          <button
+            onClick={() => {
+              setIsEditing(commentData.id);
+              setComments(commentData.comment);
+            }}
+            className="text-indigo-400 text-sm"
+          >
+            <Edit2 size={16} className="text-indigo-400" />
+          </button>
+          <button
+            onClick={() => setDeleteCommentId(commentData.id)} 
+            className="text-red-400 text-sm"
+          >
+           <Trash2 size={16} className="text-red-400" />
+          </button>
+        </div>
+      )}
+    </div>
+
+    {/* Agar edit mode ON hai to textarea dikhaye */}
+    {isEditing === commentData.id ? (
+      <div className="flex flex-col gap-2">
+        <textarea
+          value={comments}
+          onChange={(e) => setComments(e.target.value)}
+          className="w-full rounded-md bg-indigo-900 px-2 py-1 text-sm text-white"
+        />
+        <div className="flex gap-2">
+          <button
+  onClick={() => handleUpdateComment(commentData.id)}
+  disabled={editLoadingId === commentData.id}
+  className="px-3 py-1 bg-indigo-600 text-white rounded flex items-center gap-2 disabled:opacity-50"
+>
+  {editLoadingId === commentData.id ? (
+    <>
+      Saving
+      <span className="animate-spin border-2 border-white border-t-transparent rounded-full w-4 h-4" />
+    </>
+  ) : (
+    "Save"
+  )}
+</button>
+
+          <button
+            onClick={() => {
+              setIsEditing(false);
+              setComments("");
+            }}
+            className="px-3 py-1 bg-gray-600 text-white rounded"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    ) : (
+      <>
+        <p className="text-indigo-200 text-sm italic break-words">
+          {expandedComments.has(commentData.id)
+            ? commentData.comment
+            : `${commentData.comment.slice(0, 500)}`}
+        </p>
+        {commentData.comment.length > 500 && (
+          <button
+            onClick={() => toggleExpanded(commentData.id)}
+            className="text-blue-500 text-sm mt-2 focus:outline-none"
+          >
+            {expandedComments.has(commentData.id) ? "Show Less" : "Show More"}
+          </button>
+        )}
+      </>
+    )}
+
+    {deleteCommentId && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/60 z-50">
+          <div className="bg-indigo-800 p-6 rounded-lg shadow-lg">
+            <h3 className="text-white text-lg mb-4">
+              Are you sure you want to delete this comment?
+            </h3>
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => handleDelete(deleteCommentId)}
+                disabled={deletingId === deleteCommentId}
+                className="px-3 py-1 bg-red-600 text-white rounded flex items-center gap-2 disabled:opacity-50"
+              >
+                {deletingId === deleteCommentId ? (
+                  <>
+                    Deleting
+                    <span className="animate-spin border-2 border-white border-t-transparent rounded-full w-4 h-4" />
+                  </>
+                ) : (
+                  "Yes, Delete"
+                )}
+              </button>
+              <button
+                onClick={() => setDeleteCommentId(null)}
+                disabled={deletingId === deleteCommentId}
+                className="px-3 py-1 bg-gray-600 text-white rounded"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+  </div>
+))}
+
               {/* </div> */}
             </div>
           </div>

@@ -41,8 +41,8 @@ const RentListing = ({
   const validUrls = useMemo(
     () =>
       rentproduct?.images
-        ?.map(({ image }) => (typeof image === "string" ? image : image?.url))
-        .filter(Boolean) || [],
+  .map((img: any) => img.url)
+  .filter(Boolean) as string[],
     [rentproduct]
   );
   const [isVisible, setIsVisible] = useState<boolean>(false);

@@ -27,7 +27,7 @@ const authOptions = {
 
       try {
         // Check if user exists in Payload CMS
-        const response = await axios.get(`${payloadApiUrl}/api/users`, {
+        const response = await axios.get(`${payloadApiUrl}/api/users?depth=0`, {
           params: {
             where: { email: { equals: user.email } },
           },
@@ -39,7 +39,6 @@ const authOptions = {
         if (users.length > 0) {
           const credentials = {
             email: user.email,
-            InputCred: 'R8f$2nZx&9pQ@6jT!mD',
             authProvider: users[0].AuthProvider,
           };
           const encodedCredentials = encodeURIComponent(JSON.stringify(credentials));
@@ -47,7 +46,7 @@ const authOptions = {
         } else {
           // Create new user in Payload CMS
           await axios.post(
-            `${payloadApiUrl}/api/users`,
+            `${payloadApiUrl}/api/users?depth=0`,
             {
               email: user.email,
               password: 'R8f$2nZx&9pQ@6jT!mD',
@@ -66,7 +65,6 @@ const authOptions = {
 
           const credentials = {
             email: user.email,
-            InputCred: 'R8f$2nZx&9pQ@6jT!mD',
             UserJourney: true,
             authprovider: account.provider,
           };

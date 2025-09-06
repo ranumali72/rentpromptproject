@@ -30,9 +30,12 @@ interface RappListingProps {
 }
 
 const RappListing = ({ rapp, index, user }: RappListingProps) => {
+  // const validUrls = rapp?.images
+  //   .map(({ image }: any) => (typeof image === "string" ? image : image.url))
+  //   .filter(Boolean) as string[];
   const validUrls = rapp?.images
-    .map(({ image }: any) => (typeof image === "string" ? image : image.url))
-    .filter(Boolean) as string[];
+  .map((img: any) => img.url)
+  .filter(Boolean) as string[];
 
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -196,7 +199,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
             {/* Like Button and Likes Count */}
             <div
-              className={`absolute z-10 bottom-1 backdrop-blur-sm left-1 flex items-center justify-center ${totalRating ? "gap-2" : "gap-2"} bg-black bg-opacity-50 rounded-md px-2 py-[2px]`}
+              className={`absolute z-10 bottom-1 backdrop-blur-sm left-1 flex items-center justify-center ${rapp.rating ? "gap-2" : "gap-0"} bg-black bg-opacity-50 rounded-md px-2 py-[2px]`}
             >
               <div className="flex gap-1 rounded-lg items-center">
                 <Heart

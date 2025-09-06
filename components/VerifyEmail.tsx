@@ -25,10 +25,6 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        // const data = await axios.post(
-        //   `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/user/verify-email`,
-        //   token
-        // );
         const data = await axios.post(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/verify-email/${token}`,
         );

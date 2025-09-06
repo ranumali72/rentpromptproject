@@ -22,30 +22,33 @@ export const useNotifications = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [readCount, setReadCount] = useState(0);
   const [filter, setFilter] = useState<"all" | "read" | "unread">("all");
+  const [loading, setLoading] = useState(false);
 
 
-  const fetchNotifications = async (page = 1, selectedFilter = filter) => {
-    if (!userId || hasFetchedRef.current) return;
+  const fetchNotifications = async (page = currentPage, selectedFilter = filter) => {
+  if (!userId) return;
+  setLoading(true);
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/notifications/my-notifications?page=${page}&limit=20&filter=${selectedFilter}`,
+      { credentials: "include" }
+    );
+    if (!res.ok) throw new Error("Notification fetch failed");
 
-    try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/notifications/my-notifications?page=${page}&limit=20&filter=${filter}`,
-        { credentials: "include" }
-      );
-      if (!res.ok) throw new Error("Notification fetch failed");
+    const data = await res.json();
+    const docs = Array.isArray(data?.docs) ? data.docs : [];
 
-      const data = await res.json();
-      const docs = Array.isArray(data?.docs) ? data.docs : [];
+    setNotifications(docs);
+    setUnreadCount(data.unreadCount?.totalDocs || 0);
+    setTotalPages(data.totalPages || 1);
+    setReadCount(data.readCount?.totalDocs || 0);
+  } catch (err) {
+    console.error("❌ Error fetching notifications:", err);
+  } finally {
+    setLoading(false);
+  }
+};
 
-      setNotifications(docs);
-      setUnreadCount(data.unreadCount?.totalDocs || 0);
-      setTotalPages(data.totalPages || 1);
-      setCurrentPage(data.page || 1);
-      setReadCount(data.readCount?.totalDocs || 0);
-    } catch (err) {
-      console.error("❌ Error fetching notifications:", err);
-    }
-  };
 
   const markAsRead = async (id: string) => {
     try {
@@ -134,9 +137,10 @@ export const useNotifications = () => {
     fetchNotifications(currentPage, filter);
   };
   const changePage = (newPage: number) => {
-    setCurrentPage(newPage);
-    fetchNotifications(newPage, filter);
-  };
+  if (newPage >= 1 && newPage <= totalPages) {
+    setCurrentPage(newPage); // this triggers useEffect → fetchNotifications
+  }
+};
 
   const changeFilter = (tab: "all" | "unread" | "read") => {
     setFilter(tab);
@@ -144,8 +148,10 @@ export const useNotifications = () => {
   };
 
   useEffect(() => {
-    if (userId) fetchNotifications(1, filter);
-  }, [userId, filter, currentPage]);
+  if (userId) {
+    fetchNotifications(currentPage, filter);
+  }
+}, [userId, filter, currentPage]);
 
   return {
     notifications,
@@ -161,5 +167,6 @@ export const useNotifications = () => {
     setUnreadCount,
     loadNotifications,
     count,
+    loading
   };
 };

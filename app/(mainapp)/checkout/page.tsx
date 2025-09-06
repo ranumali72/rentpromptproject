@@ -119,7 +119,6 @@ const Checkout = () => {
                   method: "POST",
                   headers: {
                     "Content-Type": "application/json",
-                    "x-razorpay-signature": data.razorpaySignature,
                   },
                   credentials: "include",
                   body: JSON.stringify(data),

@@ -1,3 +1,4 @@
+import { Loader2 } from "lucide-react";
 import React, { useEffect, useRef } from "react";
 
 interface ConfirmationModalProps {
@@ -7,6 +8,7 @@ interface ConfirmationModalProps {
   onCancel: () => void;
   title?: string;
   message?: string;
+  loading: boolean
 }
 
 const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
@@ -14,6 +16,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   isOpen,
   onConfirm,
   onCancel,
+  loading,
   title = "Confirm Action",
   message = "Are you sure you want to proceed?",
 }) => {
@@ -53,17 +56,18 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
               e.stopPropagation();
               onCancel();
             }}
-
-
+            disabled={loading}
             className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
-            className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
+            disabled={loading}
+            className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 flex"
           >
             Confirm
+            { loading && <Loader2 className="w-5 h-5 spin-animation ml-2"/>}
           </button>
         </div>
       </div>

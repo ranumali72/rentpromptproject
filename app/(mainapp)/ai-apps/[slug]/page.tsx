@@ -12,13 +12,14 @@ import StarRating from "@/components/RatingStar";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { getRelativeTime } from "@/lib/getRelativeTime";
 import { Suspense } from "react";
+import { Loader2 } from "lucide-react";
 
 // Lazy load non-critical components with better loading states
 const RentForm = dynamic(() => import("../../../../components/rent/RentForm"), {
   ssr: false,
   loading: () => (
     <div className="animate-pulse h-64 rounded-lg flex items-center justify-center">
-      <div className="text-white">Loading Form...</div>
+       <Loader2 className="mr-2 h-4 w-4 spin-animation" />
     </div>
   ),
 });
@@ -26,14 +27,14 @@ const RentForm = dynamic(() => import("../../../../components/rent/RentForm"), {
 const LikeButton = dynamic(() => import("@/components/RappLikeButton"), {
   ssr: false,
   loading: () => (
-    <div className="animate-pulse  h-8 w-16 rounded"></div>
+    <div className="animate-pulse  h-8 w-16 rounded flex items-center justify-center"> <Loader2 className="mr-2 h-4 w-4 spin-animation" /></div>
   ),
 });
 
 const GetPrompt = dynamic(() => import("@/components/ui/GetPrompt"), {
   ssr: false,
   loading: () => (
-    <div className="animate-pulse  h-8 w-24 rounded"></div>
+    <div className="animate-pulse  h-8 w-24 rounded flex items-center justify-center"> <Loader2 className="mr-2 h-4 w-4 spin-animation" /></div>
   ),
 });
 
@@ -42,7 +43,7 @@ const AnimatedModalDemo = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="animate-pulse h-10 w-32 rounded"></div>
+      <div className="animate-pulse h-10 w-32 rounded flex items-center justify-center"> <Loader2 className="mr-2 h-4 w-4 spin-animation" /></div>
     ),
   }
 );
@@ -289,7 +290,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
           </div>
 
           {showGetPrompt && (
-            <div className="flex items-center mb-4 bg-indigo-900 border border-violet-400 hover:bg-indigo-700 text-white max-w-fit rounded p-1 px-1 text-lg font-bold">
+            <div className="flex items-center mb-4 bg-indigo-900 border border-violet-400 hover:bg-indigo-700 text-white max-w-fit rounded py-0.5 px-1 pl-2 text-lg font-bold">
               <Suspense
                 fallback={
                   <div className="animate-pulse bg-indigo-600 h-8 w-24 rounded"></div>

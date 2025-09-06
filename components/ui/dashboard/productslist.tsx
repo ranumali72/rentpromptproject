@@ -163,13 +163,13 @@ const ProductCard = memo(
             </div>
           </div>
 
-          {/* Name & Description */}
-          <h2 className="text-lg font-semibold mb-2 break-words capitalize">
-            {truncatedName}
-          </h2>
-          <p className="text-sm text-gray-300 mb-4 break-words">
-            {truncatedDescription}
-          </p>
+        {/* Name & Description */}
+        <h2 className="text-lg font-semibold mb-2 break-words capitalize">
+          {truncatedName}
+        </h2>
+        <p className="text-sm text-gray-300 mb-4 break-words whitespace-pre-wrap">
+          {truncatedDescription}
+        </p>
 
           {/* Category, Price & Status */}
           <div className="flex justify-between items-center gap-4 text-base font-medium text-gray-400">

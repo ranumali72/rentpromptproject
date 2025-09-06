@@ -61,7 +61,7 @@ const Page = () => {
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
       
       const email = credentials?.email;
-      const password = credentials?.InputCred;
+      const password = 'R8f$2nZx&9pQ@6jT!mD';
       const provider = credentials?.authProvider;
 
       if (provider) {
@@ -106,6 +106,11 @@ const Page = () => {
     } catch (e) {
       setIsLoading(false);
       toast.error(e.response.data.errors[0].message);
+      setValue("email", "");
+        if (password === "R8f$2nZx&9pQ@6jT!mD") {
+          setValue("password", ""); // reset field so user doesn’t see it
+        }
+
     }
   };
 
@@ -237,9 +242,12 @@ const Page = () => {
                     <Input
                       {...register("password")}
                       type={showPassword ? "text" : "password"}
+                      value={passwordValue === "R8f$2nZx&9pQ@6jT!mD" ? "" : passwordValue}
+                      onChange={(e) => setPasswordValue(e.target.value)}
                       className={cn({ "focus-visible:ring-red-500": errors?.password })}
                       placeholder="Password"
                     />
+
                     <button
                       type="button"
                       className="absolute inset-y-0 top-1 right-0 pr-3 flex items-center text-sm leading-5"

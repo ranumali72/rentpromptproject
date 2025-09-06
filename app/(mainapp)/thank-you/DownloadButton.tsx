@@ -39,7 +39,7 @@ const DownloadButton = ({ productFiles, product, userId , type}:any) => {
 
   return (
     <div>
-      <h2 className="text-lg font-bold text-gray-200">Download Files:</h2>
+      {/* <h2 className="text-lg font-bold text-gray-200">Download Files:</h2> */}
       <div className="mt-4 flex flex-wrap gap-4">
         {productFiles && (
           <button

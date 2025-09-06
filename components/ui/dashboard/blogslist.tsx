@@ -12,22 +12,22 @@ import dynamic from "next/dynamic";
 
 // Lazy load components
 const ActionBtn = dynamic(() => import("./actionbtn"), {
-  loading: () => <div className="w-16 h-8 bg-gray-600 animate-pulse rounded" />,
+  loading: () => <div className="w-16 h-8  animate-pulse rounded" />,
   ssr: false,
 });
 
 const CreateNew = dynamic(() => import("./createnew"), {
-  loading: () => <div className="w-full h-32 bg-gray-600 animate-pulse rounded" />,
+  loading: () => <div className="w-full h-32  animate-pulse rounded" />,
   ssr: false,
 });
 
 const InfiniteScrollList = dynamic(() => import("./InfiniteScrollList"), {
-  loading: () => <div className="w-full h-64 bg-gray-600 animate-pulse rounded" />,
+  loading: () => <div className="w-full h-64  animate-pulse rounded" />,
   ssr: false,
 });
 
 const SpaceModal = dynamic(() => import("@/components/SpaceModal").then(mod => ({ default: mod.SpaceModal })), {
-  loading: () => <div className="w-full h-20 bg-gray-600 animate-pulse rounded" />,
+  loading: () => <div className="w-full h-20  animate-pulse rounded" />,
   ssr: false,
 });
 

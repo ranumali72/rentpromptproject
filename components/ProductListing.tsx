@@ -37,12 +37,12 @@ interface ProductListingProps {
 
 const ProductListing = ({ product, index, user }: ProductListingProps) => {
   const validUrls = product?.images
-    .map(({ image }: any) => (typeof image === "string" ? image : image?.url))
-    .filter(Boolean) as string[];
+  .map((img: any) => img.url)
+  .filter(Boolean) as string[];
 
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [activeImage, setActiveImage] = useState(validUrls ? validUrls[0] : "");
+  const [activeImage, setActiveImage] = useState(validUrls ? validUrls : "");
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [likes, setLikes] = useState(product?.likes_length ?? 0);
   const [isLike, setIsLike] = useState(false);
@@ -215,7 +215,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
             {/* Like Button and Likes Count */}
             <div
-              className={`absolute z-10 backdrop-blur-sm bottom-1 left-1 flex ${totalRating ? "gap-2" : "gap-0"} items-center bg-black bg-opacity-50 rounded-md px-2 py-[2px]`}
+              className={`absolute z-10 backdrop-blur-sm bottom-1 left-1 flex ${product.rating ? "gap-2" : "gap-0"} items-center bg-black bg-opacity-50 rounded-md px-2 py-[2px]`}
             >
               <div className="flex gap-1 rounded-lg items-center">
                 <Heart
@@ -235,6 +235,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                   productId={product.id}
                   user={user}
                   onRatingFetched={handleRatingFetched}
+                  totalRating={product?.rating}
                 />
               </div>
             </div>

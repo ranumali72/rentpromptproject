@@ -144,7 +144,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
       {purchaseuserIds?.includes(user?.id) ? (
         <button
           onClick={handleViewPrompt}
-          className="font-semibold text-base"
+          className="font-normal text-base"
         >
           View Prompt
         </button>
@@ -153,7 +153,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
           onClick={handleBuyNow}
           className="font-semibold text-base"
         >
-          Get Prompt
+          Buy Prompt
         </button>
       )}
 
@@ -174,7 +174,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
               ) : (
                 <div>
                   The Prompt Price of
-                  <span style={{ marginLeft: "6px", marginRight: "6px" }}>
+                  <span style={{ marginLeft: "5px", marginRight: "0px" }}>
                     {rapp?.promptcost}
                   </span>
                   <Image
@@ -203,7 +203,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                 onClick={handleConfirmPurchase}
                 className="bg-white text-indigo-800"
               >
-                Get Prompt
+                Buy Prompt
               </Button>
             </div>
           </div>

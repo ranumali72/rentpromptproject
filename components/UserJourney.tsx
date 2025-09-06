@@ -128,7 +128,7 @@ const UserJourney = ({
   const checkUsernameExists = async (user_name: string) => {
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
-        `/api2/user/check-username`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/check-username`,
         {
           user_name,
         }
