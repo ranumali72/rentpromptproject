@@ -388,98 +388,120 @@ return (
         </div>
 
         {/* Recharge Modal */}
-        {isPopupOpen && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-            <div className="bg-card text-card-foreground p-4 rounded-lg max-w-4xl w-[400px] md:w-[500px] relative card-border-enhanced">
-              <h3 className="text-lg font-bold">Recharge:</h3>
+{isPopupOpen && (
+  <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+    <div className="bg-card p-8 rounded-2xl shadow-2xl w-full max-w-md relative">
+      <h2 className="text-3xl font-bold text-secondary-foreground text-center">Recharge</h2>
+      <p className="text-gray-400 mt-2 text-center">
+        Top up your account and enjoy our services.
+      </p>
+
+      <button
+        onClick={handleClosePopup}
+        className="absolute top-2 right-4 text-4xl font-bold text-white"
+      >
+        ×
+      </button>
+
+      <div className="space-y-6 mt-6">
+        {/* Preset Joules */}
+        <div>
+          <label className="block text-sm font-medium text-gray-300 mb-2">
+            Select Joules
+          </label>
+          <div className="grid grid-cols-3 gap-4">
+            {[100, 200, 500, 1000, 2000, 5000].map((amt) => (
               <button
-                onClick={handleClosePopup}
-                className="absolute top-0 right-2 text-4xl font-bold text-foreground"
+                key={amt}
+                onClick={() => setCustomAmount(String(amt))}
+                className={`${
+                  customAmount === String(amt)
+                    ? "bg-primary ring-2 ring-primary"
+                    : "bg-gray-700 hover:bg-secondary-foreground"
+                } text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-300`}
               >
-                ×
+                {amt} Joules
               </button>
+            ))}
+          </div>
+        </div>
 
-              <div className="mt-3 overflow-y-auto max-md:no-scrollbar md:w-full mx-auto flex flex-col gap-4 no-scrollbar">
-                
-                  <TopUpSlider topUp={topUp} onPayClick={handlePayClick} />
+        {/* Divider */}
+        <div className="relative flex items-center">
+          <div className="flex-grow border-t border-gray-600"></div>
+          <span className="flex-shrink mx-4 text-gray-400 text-sm">OR</span>
+          <div className="flex-grow border-t border-gray-600"></div>
+        </div>
 
-                  <div className="flex items-center w-full justify-center border-t border-border pt-6">
-                    <div className="text-center text-xl font-extrabold mb-4 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                      CUSTOM RECHARGE
-                    </div>
-                  </div>
+        {/* Custom Joules Input */}
+        <div>
+          <label
+            htmlFor="custom-amount"
+            className="block text-sm font-medium text-gray-300 mb-2"
+          >
+            Enter Custom Joules
+          </label>
+          <div className="relative">
+            <input
+              id="custom-amount"
+              type="number"
+              value={customAmount}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (/^\d*$/.test(value) && value.length <= 7) {
+                  setCustomAmount(value);
+                }
+              }}
+              onKeyPress={(e) => {
+                if ([".", "-", "e"].includes(e.key)) e.preventDefault();
+              }}
+              placeholder="Enter Joules"
+              className="w-full bg-gray-700 border border-gray-600 rounded-lg py-3 px-4 text-white placeholder-gray-400 focus:ring-purple-500 focus:border-purple-500 transition-colors duration-300"
+            />
+          </div>
+          {customAmount.length > 7 && (
+            <p className="text-destructive text-sm mt-1">
+              Maximum 7 digits allowed.
+            </p>
+          )}
+        </div>
 
-                  <Label
-                    htmlFor="rechargeAmount"
-                    className="block text-lg font-semibold mb-2"
-                  >
-                    Enter amount of Joules
-                  </Label>
-
-                  <div className="flex items-center gap-3 w-full">
-                    <div className="flex-1">
-                      <Input
-                        type="number"
-                        id="rechargeAmount"
-                        value={customAmount}
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          if (/^\d*$/.test(value) && value.length <= 7) {
-                            setCustomAmount(value);
-                          }
-                        }}
-                        onKeyPress={(e) => {
-                          if (['.', '-', 'e'].includes(e.key)) e.preventDefault();
-                        }}
-                        placeholder="Enter amount"
-                        className="w-full p-3 text-foreground font-bold text-xl rounded-lg border border-input focus:outline-none focus:ring-2 focus:ring-primary"
-                      />
-                      {customAmount.length > 7 && (
-                        <p className="text-destructive text-sm mt-1">
-                          Maximum 7 digits allowed.
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {customAmount && !isNaN(parseInt(customAmount, 10)) && (
-                    <div className="text-center flex justify-center mt-4">
-                      <div className="flex gap-2 items-center">
-                        <Image
-                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                          width={40}
-                          height={40}
-                          alt="Coin"
-                          className="rotate-45"
-                        />
-                        <p className="text-2xl font-bold">
-                          Get {formatIndianNumber(customAmount)} Joules
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  <button
-                    onClick={handlePay}
-                    disabled={!customAmount || isNaN(parseInt(customAmount, 10))}
-                    className="w-full bg-gradient-to-r from-primary to-accent hover:from-primary/80 hover:to-accent/80 text-primary-foreground md:text-xl font-black py-2 px-6 mt-6 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Pay Now <span className="mx-1 text-xl font-bold" />
-                    <span className="md:text-xl font-bold">
-                      ₹{formatIndianNumber(customAmount)}
-                    </span>
-                    <span className="mx-1 text-xl font-bold">/</span>
-                    <span className="text-sm font-bold">
-                      ${(
-                        parseInt(customAmount, 10) * conversionRate
-                      ).toFixed(2)}
-                    </span>
-                  </button>
-                
-              </div>
-            </div>
+        {/* Joules Preview */}
+        {customAmount && !isNaN(parseInt(customAmount, 10)) && (
+          <div className="bg-gray-700 p-4 rounded-lg text-center">
+            <p className="text-gray-300">You will get</p>
+            <p className="text-2xl font-bold text-muted-foreground flex items-center justify-center">
+              {/* <span className="material-icons mr-2 text-3xl">flash_on</span> logo */}
+              {formatIndianNumber(customAmount)} Joules
+            </p>
           </div>
         )}
+
+        {/* Pay Now → Only Rupees + Dollars */}
+        <button
+          onClick={handlePay}
+          disabled={!customAmount || isNaN(parseInt(customAmount, 10))}
+          className="w-full bg-gradient-to-r from-primary to-accent hover:from-primary/80 hover:to-accent/80 text-primary-foreground font-bold py-4 px-4 rounded-lg transition-colors duration-300 text-lg flex items-center justify-center shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span className="material-icons mr-2">payment</span>
+          Pay Now&nbsp;
+          <span className="font-bold">
+            ₹{formatIndianNumber(customAmount || "0")}
+          </span>
+          <span className="mx-1 font-bold">/</span>
+          <span className="font-bold">
+            $
+            {customAmount
+              ? (parseInt(customAmount, 10) * conversionRate).toFixed(2)
+              : "0.00"}
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
+
       </div>
     </Container>
   </>
