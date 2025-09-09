@@ -404,10 +404,10 @@ return (
       </button>
 
       <div className="space-y-6 mt-6">
-        {/* Preset Joules */}
+        {/* Preset Coins */}
         <div>
           <label className="block text-sm font-medium text-gray-300 mb-2">
-            Select Joules
+            Select Amount
           </label>
           <div className="grid grid-cols-3 gap-4">
             {[100, 200, 500, 1000, 2000, 5000].map((amt) => (
@@ -418,9 +418,16 @@ return (
                   customAmount === String(amt)
                     ? "bg-primary ring-2 ring-primary"
                     : "bg-gray-700 hover:bg-secondary-foreground"
-                } text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-300`}
+                } text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-300 flex items-center justify-center gap-2`}
               >
-                {amt} Joules
+                {amt}
+                <Image
+                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                  alt="Coin"
+                  width={22}
+                  height={22}
+                  className="inline-block"
+                />
               </button>
             ))}
           </div>
@@ -433,13 +440,13 @@ return (
           <div className="flex-grow border-t border-gray-600"></div>
         </div>
 
-        {/* Custom Joules Input */}
+        {/* Custom Coin Input */}
         <div>
           <label
             htmlFor="custom-amount"
             className="block text-sm font-medium text-gray-300 mb-2"
           >
-            Enter Custom Joules
+            Enter Custom Amount
           </label>
           <div className="relative">
             <input
@@ -455,7 +462,7 @@ return (
               onKeyPress={(e) => {
                 if ([".", "-", "e"].includes(e.key)) e.preventDefault();
               }}
-              placeholder="Enter Joules"
+              placeholder="Enter amount"
               className="w-full bg-gray-700 border border-gray-600 rounded-lg py-3 px-4 text-white placeholder-gray-400 focus:ring-purple-500 focus:border-purple-500 transition-colors duration-300"
             />
           </div>
@@ -466,24 +473,29 @@ return (
           )}
         </div>
 
-        {/* Joules Preview */}
+        {/* Coin Preview */}
         {customAmount && !isNaN(parseInt(customAmount, 10)) && (
           <div className="bg-gray-700 p-4 rounded-lg text-center">
             <p className="text-gray-300">You will get</p>
-            <p className="text-2xl font-bold text-muted-foreground flex items-center justify-center">
-              {/* <span className="material-icons mr-2 text-3xl">flash_on</span> logo */}
-              {formatIndianNumber(customAmount)} Joules
+            <p className="text-2xl font-bold text-muted-foreground flex items-center justify-center gap-2">
+              {formatIndianNumber(customAmount)}
+              <Image
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                alt="Coin"
+                width={30}
+                height={31}
+                className="mt-[2px]"
+              />
             </p>
           </div>
         )}
 
-        {/* Pay Now → Only Rupees + Dollars */}
+        {/* Pay Now → Rupees + Dollars */}
         <button
           onClick={handlePay}
           disabled={!customAmount || isNaN(parseInt(customAmount, 10))}
           className="w-full bg-gradient-to-r from-primary to-accent hover:from-primary/80 hover:to-accent/80 text-primary-foreground font-bold py-4 px-4 rounded-lg transition-colors duration-300 text-lg flex items-center justify-center shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          
           Pay Now&nbsp;
           <span className="font-bold">
             ₹{formatIndianNumber(customAmount || "0")}
