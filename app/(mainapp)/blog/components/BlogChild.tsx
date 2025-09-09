@@ -124,7 +124,7 @@ const BlogChild = () => {
     let filtered = blogs;
     
     // Apply tag/category filter
-    if (selectedTags && selectedTags !== "All Blogs" && selectedTags !== "") {
+    if (selectedTags && selectedTags !== "All Blogs") {
       filtered = filtered.filter((blog) => {
         if (typeof blog.tags === 'string') {
           return blog.tags.toLowerCase().includes(selectedTags.toLowerCase());
@@ -303,7 +303,7 @@ const BlogChild = () => {
   }
 
   return (
-    <div className="w-full mx-auto flex min-h-screen px-4">
+    <div className="w-full mx-auto flex min-h-screen px-8 sm:px-4 md:px-6 lg:px-8">
       {/* Filters Overlay for desktop */}
       {showFilters && (
         <div className="fixed left-0 z-[60] hidden lg:block top-28">
@@ -402,8 +402,7 @@ const BlogChild = () => {
         </div>
 
         {filteredBlogs.length > 0 ? (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full">
-            {console.log("Rendering blogs:", filteredBlogs.length, "blogs")}
+          <div className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full px-6 sm:px-0">
             {filteredBlogs.map((blog, index) => (
                <GlobalCard
                   key={blog.id}

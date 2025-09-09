@@ -37,9 +37,9 @@ const HorizontalScrollContainer = ({
   const computeSidePadding = () => {
     if (scrollContainerRef.current) {
       const containerWidth = scrollContainerRef.current.clientWidth;
-      // Estimate how many cards fit. If 1 or less, center the card; otherwise, no side padding.
+      // Always add some padding to ensure first card is fully visible
       const visibleCount = Math.floor((containerWidth + gap) / (cardWidth + gap));
-      const pad = visibleCount <= 1 ? Math.max((containerWidth - cardWidth) / 2, 0) : 0;
+      const pad = visibleCount <= 1 ? Math.max((containerWidth - cardWidth) / 2, 16) : 16;
       setSidePadding(pad);
     }
   };
@@ -161,7 +161,6 @@ const HorizontalScrollContainer = ({
             style={{ gap: `${gap}px` }}
           >
             {children}
-            {autoScroll ? children : null}
           </div>
         </div>
       </div>

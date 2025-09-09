@@ -107,6 +107,7 @@ export const DesktopSidebar = ({
         "hidden lg:flex py-6 flex-col bg-sidebar flex-shrink-0 h-screen sticky top-0 left-0 z-40 shadow-lg overflow-hidden sidebar-scroll-container w-fit",
         className
       )}
+      style={{ top: isDashboard ? '0px' : '80px', height: isDashboard ? '100vh' : 'calc(100vh - 80px)' }}
       animate={{
         width: (isDashboard && animate) ? (open ? "fit-content" : "60px") : "fit-content",
         minWidth: (isDashboard && animate) ? (open ? "180px" : "60px") : "180px",

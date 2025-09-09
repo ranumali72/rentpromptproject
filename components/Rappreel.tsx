@@ -17,7 +17,7 @@ interface RappReelProps {
   description?: string;
 }
 
-const FALLBACK_LIMIT = 12; // Show more AI apps for better scrolling experience
+const FALLBACK_LIMIT = 8; // Show 8 AI apps for landing page
 
 const RappReel = (props: RappReelProps) => {
   const { title, subtitle, href, query, user, description } = props;
@@ -32,13 +32,18 @@ const RappReel = (props: RappReelProps) => {
     const fetchProducts = async () => {
       try {
         setIsLoading(true);
+        console.log("RappReel - Query limit:", query.limit);
+        console.log("RappReel - Full query:", query);
 
         const result = await axios.post(`/api2/rapps`, {
-          query,
-          limit: query.limit,
-          sort: query.sort,
+          query: {
+            ...query,
+            limit: query.limit,
+            sort: query.sort,
+          },
         });
 
+        console.log("RappReel - API Response items count:", result.data?.items?.length);
         setData(result.data);
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -55,9 +60,10 @@ const RappReel = (props: RappReelProps) => {
   let map: (Rapp | null)[] = [];
 
   if (rapps && rapps.length) {
-    map = rapps;
+    // Force limit to 8 for landing page
+    map = rapps.slice(0, 8);
   } else if (isLoading) {
-    map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
+    map = new Array<null>(8).fill(null);
   }
 
   return (

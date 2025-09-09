@@ -67,7 +67,7 @@ const ProductReel = (props: ProductReelProps) => {
     );
   }
   return (
-    <section className={`${component === "rentplacePro" || "marketplace" ? "md:py-0 py-0" : "md:py-14 py-10"}`}>
+    <section className={`${component === "rentplacePro" || "marketplace" ? "md:py-0 py-0" : "md:py-14 py-10"} w-full max-w-full`}>
       <div className="mb-6">
         {title ? (
           <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h3>
@@ -78,7 +78,7 @@ const ProductReel = (props: ProductReelProps) => {
       </div>
 
       {/* Simple Grid Layout - PromptBase style */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-8 mt-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full overflow-hidden sm:overflow-visible min-w-0 px-6 sm:px-0">
             {map.map((product, i) => {
               if (!product) {
                 return (
@@ -95,24 +95,25 @@ const ProductReel = (props: ProductReelProps) => {
                 .filter(Boolean) as string[]
 
               return (
-                <GlobalCard
-                  key={`product-${i}`}
-                  id={product.id}
-                  isProd={true}
-                  name={product.name}
-                  description={product.description}
-                  price={product.price}
-                  images={validUrls}
-                  // category={product.category}
-                  listingCategory={product.listingCategory}
-                  productCategory={product.productCategory}
-                  isFeatured={product.isFeatured}
-                  likes={product.likes?.length || 0}
-                  likes_user_id={product.likes?.map((like: any) => like.user) || []}
-                  rating={product.rating}
-                  href={`/product/${product.slug}`}
-                  user={user}
-                />
+                <div key={`product-${i}`} className="w-full min-w-0 overflow-hidden sm:overflow-visible flex-shrink-0 max-w-[calc(100vw-2rem)] sm:max-w-none">
+                  <GlobalCard
+                    id={product.id}
+                    isProd={true}
+                    name={product.name}
+                    description={product.description}
+                    price={product.price}
+                    images={validUrls}
+                    // category={product.category}
+                    listingCategory={product.listingCategory}
+                    productCategory={product.productCategory}
+                    isFeatured={product.isFeatured}
+                    likes={product.likes?.length || 0}
+                    likes_user_id={product.likes?.map((like: any) => like.user) || []}
+                    rating={product.rating}
+                    href={`/product/${product.slug}`}
+                    user={user}
+                  />
+                </div>
               )
             })}
           </div>

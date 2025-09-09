@@ -925,7 +925,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
       <Loader />
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
 
-      <div className="w-full mx-auto flex min-h-screen px-4">
+      <div className="w-full mx-auto flex min-h-screen px-8 sm:px-4 md:px-6 lg:px-8">
         {/* <aside
           className="sticky top-16 hidden lg:flex flex-col px-8 w-60 mt-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
           style={{
@@ -948,14 +948,16 @@ const handleViewChange = async (view: "products" | "rapps") => {
 
         {/* Filters Overlay above main sidebar (PromptBase-like) */}
         {showFilters && (
-          <div ref={overlayWrapperRef} className="fixed left-0 z-[60] hidden lg:block" style={{ top: overlayTop }}>
-            <div ref={overlayInnerRef} className="bg-sidebar shadow-xl rounded-md h-[calc(100vh-4rem)] overflow-y-auto p-3 no-scrollbar" style={{ scrollbarWidth: "none", msOverflowStyle: "none", WebkitOverflowScrolling: "touch" }}>
+          <div className="fixed left-0 z-[60] hidden lg:block top-28">
+            <div className="bg-sidebar shadow-xl rounded-md h-[calc(100vh-7rem)] overflow-y-auto p-3 no-scrollbar w-56">
               <FilterComponent
                 sections={filters}
                 onClearFilters={handleClearFilters}
                 onOptionChange={handleOptionChange}
                 displayProducts={displayProducts}
                 onToggleDisplay={handleToggleDisplay}
+                showDirectly={true}
+                onClose={() => setShowFilters(false)}
               />
             </div>
           </div>
@@ -965,19 +967,6 @@ const handleViewChange = async (view: "products" | "rapps") => {
         {showMobileFilters && (
           <div className="fixed inset-0 z-[60] block lg:hidden bg-black bg-opacity-50">
             <div className="absolute top-4 left-4 right-4 bottom-4 bg-sidebar shadow-xl rounded-md overflow-y-auto p-3">
-              {/* Close Button */}
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-bold">Filters</h3>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="h-8 w-8 p-0"
-                  onClick={() => setShowMobileFilters(false)}
-                >
-                  ✕
-                </Button>
-              </div>
-
               <FilterComponent
                 sections={filters}
                 onClearFilters={handleClearFilters}
@@ -985,51 +974,47 @@ const handleViewChange = async (view: "products" | "rapps") => {
                 displayProducts={displayProducts}
                 onToggleDisplay={handleToggleDisplay}
                 showDirectly={true}
+                onClose={() => setShowMobileFilters(false)}
               />
             </div>
           </div>
         )}
 
         <main className="flex-1">
+          {/* Toolbar: All Filters and Sort dropdown */}
+          <div className="w-full flex items-center justify-between py-2">
+            <div className="flex items-center gap-2">
+              <Button
+                variant="secondaryContrast"
+                className="flex items-center gap-2"
+                onClick={() => {
+                  setShowMobileFilters((s) => !s);
+                  setShowFilters((s) => !s);
+                }}
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                All Filters
+              </Button>
+              <div className="hidden lg:flex items-center gap-2">
+                <Button
+                  variant={`${selectedView === "rapps" ? "secondary" : "secondaryContrast"}`}
+                  className="rounded-lg py-2 px-4 text-center"
+                  onClick={() => handleViewChange("rapps")}
+                >
+                  AI Apps
+                </Button>
+                <Button
+                  variant={`${selectedView === "products" ? "secondary" : "secondaryContrast"}`}
+                  className="rounded-lg py-2 px-4 text-center"
+                  onClick={() => handleViewChange("products")}
+                >
+                  Products
+                </Button>
+              </div>
+            </div>
 
-              {/* Toolbar: All Filters (toggle sidebar) and Sort dropdown */}
-              <div className="w-full flex items-center justify-between py-2">
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="secondaryContrast"
-                    className="flex items-center gap-2"
-                    onClick={() => {
-                      console.log("All Filters clicked, current showMobileFilters:", showMobileFilters);
-                      // Toggle mobile filters for mobile view
-                      setShowMobileFilters((s) => !s);
-                      // Also toggle desktop filters for desktop view
-                      setShowFilters((s) => !s);
-                      console.log("Toggled showMobileFilters to:", !showMobileFilters);
-                    }}
-                  >
-                    <SlidersHorizontal className="h-4 w-4" />
-                    All Filters
-                  </Button>
-                  <div className="hidden lg:flex items-center gap-2">
-                    <Button
-                      variant={`${selectedView === "rapps" ? "secondary" : "secondaryContrast"}`}
-                      className="rounded-lg py-2 px-4 text-center"
-                      onClick={() => handleViewChange("rapps")}
-                    >
-                      AI Apps
-                    </Button>
-                    <Button
-                      variant={`${selectedView === "products" ? "secondary" : "secondaryContrast"}`}
-                      className="rounded-lg py-2 px-4 text-center"
-                      onClick={() => handleViewChange("products")}
-                    >
-                      Products
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Sort dropdown (PromptBase-like) */}
-                <DropdownMenu>
+            {/* Sort dropdown */}
+            <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="secondaryContrast" className="flex items-center gap-2">
                       <Sparkles className="h-4 w-4" /> {sortLabel}
@@ -1072,7 +1057,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
                     }}>Most popular</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-              </div>
+          </div>
 
           <div className="flex flex-row gap-2 lg:items-center">
 
@@ -1128,7 +1113,7 @@ const handleViewChange = async (view: "products" | "rapps") => {
 
                 {/* Responsive grid layout for RentReel */}
 
-                <div className="grid grid-cols-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-3 sm:gap-x-6 sm:gap-y-8 mt-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full px-6 sm:px-0">
                   <RentReel
                     href=""
                     query={{

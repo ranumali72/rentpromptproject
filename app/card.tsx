@@ -301,7 +301,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       <div
         ref={cardRef}
         className={cn(
-          "group relative overflow-hidden rounded-md bg-card transition-all duration-200 cursor-pointer will-change-transform",
+          "group relative overflow-hidden rounded-md bg-card transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0 sm:max-w-none",
+          // Force mobile constraints
+          "max-w-[calc(100vw-2rem)] sm:max-w-none",
           // Default border for non-featured cards
           !isFeatured &&
             "border-2 border-border/50 hover:border-border hover:shadow-md",
@@ -319,7 +321,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       >
         <Link href={href} className="block">
           {/* Image Container - 75% of card height */}
-          <div className="relative h-36 sm:h-60 overflow-hidden">
+          <div className="relative h-48 sm:h-60 overflow-hidden">
             <Image
               src={currentImage || "/placeholder.svg"}
               alt={name}
@@ -371,11 +373,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               </span>
             )}
 
-            {/* Info Icon - Top right corner (appears on hover) */}
+            {/* Info Icon - Top right corner (appears on hover) - HIDDEN */}
             <div
               className={cn(
-                "absolute top-2 right-2 sm:top-3 sm:right-3 z-10 transition-all duration-200 hidden sm:block",
-                isHovered ? "opacity-100" : "opacity-0"
+                "absolute top-2 right-2 sm:top-3 sm:right-3 z-50 transition-all duration-200 !hidden"
               )}
             >
               {/* onOpenChange={handleOpenChange}, for future use */}
@@ -386,7 +387,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       e.preventDefault();
                       e.stopPropagation();
                     }}
-                    className="flex items-center justify-center w-5 h-5 sm:w-7 sm:h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 flex-shrink-0"
+                    className="flex items-center justify-center w-5 h-5 sm:w-7 sm:h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 flex-shrink-0 z-50 relative"
                   >
                     <span className="material-icons font-bold text-xs sm:text-sm leading-none flex items-center justify-center">i</span>
                   </button>
@@ -512,15 +513,15 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           </div>
 
           {/* Content Section - 25% of card height */}
-          <div className="px-2 pt-1 pb-0.5 sm:p-4 space-y-1 sm:space-y-3">
+          <div className="px-4 pt-3 pb-3 sm:p-4 space-y-2 sm:space-y-3 w-full max-w-full overflow-hidden min-w-0">
             {/* Model/Category Label */}
-            <div className="w-full flex items-start justify-center sm:justify-between gap-1 sm:gap-1 px-1 sm:px-0">
+            <div className="w-full flex items-start justify-between gap-1 px-0 min-w-0 overflow-hidden">
               {/* Also used if we have to display organization */}
               {modelName && (
                 <Button
                   variant="secondary"
                   size="sm"
-                  className="border-none capitalize text-xs sm:text-sm px-2 sm:px-3 py-1 sm:py-2"
+                  className="border-none capitalize text-xs px-1 py-1 flex-shrink-0"
                 >
                   {modelName}
                 </Button>
@@ -530,7 +531,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 <Button
                   variant="secondary"
                   size="sm"
-                  className="border-none capitalize text-xs sm:text-sm px-2 sm:px-3 py-1 sm:py-2"
+                  className="border-none capitalize text-xs px-1 py-1 flex-shrink-0"
                 >
                   {organization}
                 </Button>
@@ -539,7 +540,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               <Button
                 variant="secondary"
                 size="sm"
-                className="border-none capitalize text-xs sm:text-sm px-2 sm:px-3 py-1 sm:py-2"
+                className="border-none capitalize text-xs px-1 py-1 flex-shrink-0"
               >
                 {modelType || categoryLabel || "General"}
               </Button>
@@ -547,30 +548,29 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
             {/* Product Name */}
             <h3
-              className={`font-bold text-xs sm:text-base text-secondary-foreground ${isBlog ? "line-clamp-2" : "line-clamp-1"} leading-tight pt-1 sm:pt-2 capitalize`}
+              className={`font-bold text-sm sm:text-base text-secondary-foreground ${isBlog ? "line-clamp-2" : "line-clamp-1"} leading-tight pt-1 sm:pt-2 capitalize`}
             >
               {name}
             </h3>
 
             {/* Price Badge */}
             <div
-              className={`flex items-center justify-center sm:justify-between gap-7 sm:gap-2 mt-auto pt-0 sm:pt-0`}
+              className={`flex items-center justify-between gap-1 mt-auto pt-0 sm:pt-0 w-full max-w-full overflow-hidden px-0 min-w-0`}
             >
               {showCostInfo && (
-                <div className="flex items-center">
+                <div className="flex items-center flex-shrink-0 max-w-[50%] overflow-hidden min-w-0">
                   {finalPrice === 0 ? (
-                    <span className="inline-flex items-center px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                    <span className="inline-flex items-center px-1 py-1 rounded text-xs font-bold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
                       FREE
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-bold border-[1px] border-border/80 text-muted-foreground ">
+                    <span className="inline-flex items-center gap-1 px-1 py-1 rounded text-xs font-bold border-[1px] border-border/80 text-muted-foreground">
                       <Image
                         // src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
                         alt="Coin"
-                        width={14}
-                        height={14}
-                        className="sm:w-5 sm:h-5"
+                        width={10}
+                        height={10}
                       />
                       {finalPrice % 1 !== 0 &&
                       finalPrice.toString().split(".")[1].length > 5
@@ -584,7 +584,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 <Button
                   variant="secondaryContrast"
                   size="sm"
-                  className="text-muted-foreground px-2 sm:px-4 font-medium text-xs sm:text-sm h-6 sm:h-9"
+                  className="text-muted-foreground px-1 font-medium text-xs h-6 flex-shrink-0 max-w-[50%] overflow-hidden min-w-0"
                 >
                   Try now
                 </Button>

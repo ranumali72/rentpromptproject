@@ -24,8 +24,8 @@ const features = [
   },
   {
     image: "https://scale.com/_next/image?url=https%3A%2F%2Fsite-assets.plasmic.app%2F62504a0fd5e733c8bd172a6297418a11.png&w=768&q=80",
-    label: "AI Apps",
-    description: "Create, share, and monetize AI apps in seconds.",
+    label: "Community",
+    description: "Explore a dynamic hub where innovation, collaboration, and cutting-edge AI technology converge.",
     href: "/ai-apps",
     gradient: "from-green-400 via-blue-500 to-green-300"
   },

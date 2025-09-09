@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { IconChevronDown, IconChevronRight } from "@tabler/icons-react";
-import { LogOut, PanelLeftClose, PanelLeftOpen, Trophy, Zap, ShoppingCart, Sparkles, GraduationCap, BookOpen, Info, Users, Home, BarChart3, FolderOpen } from "lucide-react";
+import { LogOut, Trophy, Zap, ShoppingCart, Sparkles, GraduationCap, BookOpen, Info, Users, Home, BarChart3, FolderOpen } from "lucide-react";
 import { toast } from "sonner";
 
 import { Sidebar, SidebarBody, SidebarLink } from "../siderbar";
@@ -173,19 +173,6 @@ export function SidebarComponent() {
           className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden no-scrollbar sidebar-content-scroll"
         >
           <div className="flex flex-col gap-1">
-            {/* Toggle Button Only */}
-            <div className="flex items-center justify-end px-3 py-4 mb-4">
-              <button
-                onClick={toggleSidebar}
-                className="p-2 rounded-lg hover:bg-sidebar-accent transition-colors hidden lg:flex flex-shrink-0"
-              >
-                {open ? (
-                  <PanelLeftClose className="h-4 w-4 text-sidebar-accent-foreground" />
-                ) : (
-                  <PanelLeftOpen className="h-4 w-4 text-sidebar-accent-foreground" />
-                )}
-              </button>
-            </div>
 
             {/* Get Started Section (hidden on mobile) */}
             <div className="mb-6 hidden lg:block">

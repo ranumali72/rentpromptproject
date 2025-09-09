@@ -15,7 +15,7 @@ export default function AcademyNavbar() {
         
         {/* Logo */}
         <Link href="/" className="flex items-center betalogo min-h-[40px]">
-          <Icons.betalogo
+          <Icons.academylogo
             className={`${
               true ? "h-10" : "h-8"
             } hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto mt-2`}

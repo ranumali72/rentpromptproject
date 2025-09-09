@@ -160,14 +160,14 @@ const Home = async () => {
         <div className="space-y-8 sm:space-y-12">
           <div className="relative space-y-8 sm:space-y-12">
             <RappReel
-              query={{ limit: 16, sort: "likes" }}
+              query={{ limit: 8, sort: "likes" }}
               href="/marketplace"
               title="Trending AI Apps"
               subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
               user={user}
             />
             <ProductReel
-              query={{ sort: "-likes", limit: 16 }}
+              query={{ sort: "-likes", limit: 8 }}
               href="/marketplace"
               title="Trending Products"
               subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
