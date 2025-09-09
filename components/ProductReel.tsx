@@ -18,7 +18,7 @@ interface ProductReelProps {
   user: User
 }
 
-const FALLBACK_LIMIT = 12; // Show more products for better scrolling experience
+const FALLBACK_LIMIT = 8; // Show 8 products for landing page
 
 const ProductReel = (props: ProductReelProps) => {
   const { title, subtitle, href, query, filters, user } = props;
@@ -29,15 +29,20 @@ const ProductReel = (props: ProductReelProps) => {
     setIsLoading(true);
     const fetchProducts = async () => {
       try {
+        console.log("ProductReel - Query limit:", query.limit);
+        console.log("ProductReel - Full query:", query);
+        
         const result = await axios.post(`/api2/products`, {
           query: {
             ...query,
             filters: {
               ...filters,
-            }
-          }, 
-          limit: query.limit ?? FALLBACK_LIMIT,
+            },
+            limit: query.limit ?? FALLBACK_LIMIT,
+          },
         });
+        
+        console.log("ProductReel - API Response items count:", result.data?.items?.length);
         setData(result.data);
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -53,9 +58,10 @@ const ProductReel = (props: ProductReelProps) => {
   let map: (Product | null)[] = [];
 
   if (products && products.length) {
-    map = products;
+    // Force limit to 8 for landing page
+    map = products.slice(0, 8);
   } else if (isLoading) {
-    map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
+    map = new Array<null>(8).fill(null);
   }
 
   if (!isLoading && products.length === 0) {
@@ -67,8 +73,8 @@ const ProductReel = (props: ProductReelProps) => {
   }
 
   return (
-    <section className="md:py-20 py-16">
-      <div className="mb-8">
+    <section className="py-8 sm:py-16 md:py-20">
+      <div className="mb-6 sm:mb-8">
         <PageHeader
           title={title}
           subtitle={subtitle}
@@ -84,9 +90,12 @@ const ProductReel = (props: ProductReelProps) => {
       <div className="mt-4">
         <div className="relative bg-background">
           <HorizontalScrollContainer
-            cardWidth={280}
+            cardWidth={300}
             gap={16}
             showGradients={true}
+            autoScroll={true}
+            autoScrollSpeed={0.8}
+            pauseOnHover={true}
             className="relative"
           >
           {map.map((product, i) => {
@@ -94,7 +103,7 @@ const ProductReel = (props: ProductReelProps) => {
               return (
                 <div
                   key={`product-placeholder-${i}`}
-                  className="flex-none w-[300px] min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
+                  className="flex-none w-[200px] min-w-[200px] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
                 />
               )
             }
@@ -118,7 +127,7 @@ const ProductReel = (props: ProductReelProps) => {
             ).filter(Boolean) as string[] || []
 
             return (
-              <div key={`product-${i}`} className="flex-none w-[300px] min-w-[300px] horizontal-scroll-item">
+              <div key={`product-${i}`} className="flex-none w-[200px] min-w-[200px] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item">
                 <GlobalCard
                   id={product.id}
                   isProd={true}

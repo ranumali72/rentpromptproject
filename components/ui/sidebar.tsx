@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { IconChevronDown, IconChevronRight } from "@tabler/icons-react";
-import { LogOut, PanelLeftClose, PanelLeftOpen, Trophy, Zap, ShoppingCart, Sparkles, GraduationCap, BookOpen, Info, Users, Home, BarChart3, FolderOpen } from "lucide-react";
+import { LogOut, Trophy, Zap, ShoppingCart, Sparkles, GraduationCap, BookOpen, Info, Users, Home, BarChart3, FolderOpen } from "lucide-react";
 import { toast } from "sonner";
 
 import { Sidebar, SidebarBody, SidebarLink } from "../siderbar";
@@ -46,11 +46,7 @@ export function SidebarComponent() {
       href: "/bounties",
       icon: <Trophy className="h-4 w-4" />,
     },
-    {
-      label: "AI Apps",
-      href: "/ai-apps",
-      icon: <Zap className="h-4 w-4" />,
-    },
+
     {
       label: "Marketplace",
       href: "/marketplace",
@@ -75,7 +71,11 @@ export function SidebarComponent() {
 
   // About Us - Single link (separate section)
   const aboutUsLink = {
-    label: "About Us",
+    label: (
+      <span className="text-sm font-semibold whitespace-nowrap overflow-hidden">
+        About Us
+      </span>
+    ),
     href: "/aboutus",
     icon: <Info className="h-4 w-4" />,
   };
@@ -129,6 +129,21 @@ export function SidebarComponent() {
     };
   }, []);
 
+  // Mobile-only: listen for custom logout from slim icon bar
+  useEffect(() => {
+    const handler = () => {
+      handleLogout();
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('sidebar-mobile-logout', handler as EventListener);
+    }
+    return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('sidebar-mobile-logout', handler as EventListener);
+      }
+    };
+  }, []);
+
   // Dashboard links (existing functionality)
   const dashboardLinks = [
     {
@@ -158,22 +173,9 @@ export function SidebarComponent() {
           className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden no-scrollbar sidebar-content-scroll"
         >
           <div className="flex flex-col gap-1">
-            {/* Toggle Button Only */}
-            <div className="flex items-center justify-end px-3 py-4 mb-4">
-              <button
-                onClick={toggleSidebar}
-                className="p-2 rounded-lg hover:bg-sidebar-accent transition-colors hidden lg:flex flex-shrink-0"
-              >
-                {open ? (
-                  <PanelLeftClose className="h-4 w-4 text-sidebar-accent-foreground" />
-                ) : (
-                  <PanelLeftOpen className="h-4 w-4 text-sidebar-accent-foreground" />
-                )}
-              </button>
-            </div>
 
-            {/* Get Started Section */}
-            <div className="mb-6">
+            {/* Get Started Section (hidden on mobile) */}
+            <div className="mb-6 hidden lg:block">
               <button
                 onClick={() => setGetStartedOpen(!getStartedOpen)}
                 className="flex items-center justify-between w-full text-left py-3 px-3 text-sidebar-foreground hover:bg-sidebar-accent rounded-lg transition-all duration-200 group"
@@ -242,8 +244,9 @@ export function SidebarComponent() {
               )}
             </div>
 
-            {/* Dashboard Links */}
-            <div className="pt-4 mb-6">
+            {/* Dashboard Links (hidden on mobile) - temporarily disabled */}
+            {/*
+            <div className="pt-4 mb-6 hidden lg:block">
               {open && (
                 <div className="text-xs font-semibold text-sidebar-accent-foreground mb-3 px-3 uppercase tracking-wider">
                   Dashboard
@@ -255,12 +258,13 @@ export function SidebarComponent() {
                 ))}
               </div>
             </div>
+            */}
 
-            {/* About Us Section - Single Link */}
-            <div className="mb-6">
+            {/* About Us Section - Single Link (hidden on mobile) */}
+            <div className="mb-6 hidden lg:block">
               <SidebarLink
                 link={aboutUsLink}
-                className={`py-2.5 text-sm transition-all duration-200 ${
+                className={`py-2.5 text-sm relative z-10 transition-all duration-200 ${
                   pathname === aboutUsLink.href
                     ? 'text-sidebar-primary font-medium bg-sidebar-primary/10 rounded-md'
                     : 'text-sidebar-foreground hover:text-sidebar-primary'

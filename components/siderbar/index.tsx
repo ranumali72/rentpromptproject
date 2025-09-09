@@ -6,6 +6,8 @@ import { AnimatePresence, motion, type MotionProps } from "framer-motion";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { Icons } from "../Icons";
+import { Home, BarChart3, FolderOpen, Sparkles, ShoppingCart, LogOut } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 
 
@@ -94,83 +96,57 @@ export const DesktopSidebar = ({
   ...props
 }: MotionDivProps) => {
   const { open, setOpen, animate } = useSidebar();
+  const pathname = usePathname?.() as string | undefined;
+  const isDashboard = pathname ? pathname.startsWith("/dashboard") : false;
+  const expandedMax = isDashboard ? "380px" : "220px";
+  const openRightPad = isDashboard ? "28px" : "12px";
+  const enableAnimate = isDashboard ? animate : false;
   return (
     <MotionDiv
       className={cn(
-        "py-6 flex flex-col bg-sidebar flex-shrink-0 h-screen sticky top-0 left-0 z-40 shadow-lg overflow-hidden sidebar-scroll-container w-fit",
+        "hidden lg:flex py-6 flex-col bg-sidebar flex-shrink-0 h-screen sticky top-0 left-0 z-40 shadow-lg overflow-hidden sidebar-scroll-container w-fit",
         className
       )}
+      style={{ top: isDashboard ? '0px' : '80px', height: isDashboard ? '100vh' : 'calc(100vh - 80px)' }}
       animate={{
-        width: animate ? (open ? "fit-content" : "60px") : "fit-content",
-        minWidth: animate ? (open ? "180px" : "60px") : "180px",
-        maxWidth: animate ? (open ? "220px" : "60px") : "220px",
-        paddingLeft: animate ? (open ? "12px" : "8px") : "12px",
-        paddingRight: animate ? (open ? "12px" : "8px") : "12px",
+        width: (isDashboard && animate) ? (open ? "fit-content" : "60px") : "fit-content",
+        minWidth: (isDashboard && animate) ? (open ? "180px" : "60px") : "180px",
+        maxWidth: (isDashboard && animate) ? (open ? expandedMax : "60px") : expandedMax,
+        paddingLeft: (isDashboard && animate) ? (open ? "12px" : "8px") : "12px",
+        paddingRight: (isDashboard && animate) ? (open ? openRightPad : "8px") : openRightPad,
       }}
       transition={{
         duration: 0.3,
         ease: "easeInOut",
       }}
-
       {...props}
+      onMouseEnter={isDashboard ? () => setOpen(true) : undefined}
+      onMouseLeave={isDashboard ? () => setOpen(false) : undefined}
     >
       {children}
     </MotionDiv>
   );
 };
 
-export const MobileSidebar = ({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => {
-  const { open, setOpen } = useSidebar();
+export const MobileSidebar = () => {
+  // Render a slim, icon-only vertical stack on mobile with no background/box
   return (
-    <div
-      className={cn(
-        "h-16 px-4 py-3 flex flex-row lg:hidden items-center justify-between bg-sidebar/95 backdrop-blur-md w-full z-50 border-b border-sidebar-border sticky top-0 left-0",
-        className
-      )}
-      {...props}
-    >
-      <div className="flex justify-between items-center z-20 w-full">
-        <Link prefetch={true} href="/" className="flex items-center">
-          <Icons.betalogo className="h-8 w-auto fill-sidebar-primary" />
-        </Link>
-        <button
-          onClick={() => setOpen(!open)}
-          className="p-2 rounded-lg hover:bg-sidebar-accent transition-colors"
-        >
-          <IconMenu2 className="text-sidebar-foreground h-6 w-6" />
-        </button>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <MotionDiv
-            initial={{ x: "-100%", opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: "-100%", opacity: 0 }}
-            transition={{
-              duration: 0.3,
-              ease: "easeInOut",
-            }}
-            className={cn(
-              "fixed h-screen w-full inset-0 bg-sidebar p-6 z-[100] flex flex-col justify-between overflow-y-auto sidebar-scroll-container",
-              className
-            )}
+    <>
 
-          >
-            <div
-              className="absolute right-6 top-6 z-50 p-2 hover:bg-sidebar-accent rounded-lg transition-colors cursor-pointer"
-              onClick={() => setOpen(!open)}
-            >
-              <IconX className="text-sidebar-foreground h-6 w-6" />
-            </div>
-            {children}
-          </MotionDiv>
-        )}
-      </AnimatePresence>
-    </div>
+
+      <button
+        className="lg:hidden fixed left-2 bottom-6 z-40 hover:opacity-80 transition-opacity"
+        onClick={() => {
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('sidebar-mobile-logout'));
+          }
+        }}
+        title="Logout"
+        aria-label="Logout"
+      >
+        <LogOut className="h-6 w-6 text-destructive" />
+      </button>
+    </>
   );
 };
 
@@ -199,6 +175,8 @@ export const SidebarLink = ({
       setOpen(false);
     }
   };
+  const pathname = usePathname?.() as string | undefined;
+  const isDashboard = pathname ? pathname.startsWith("/dashboard") : false;
 
   return (
     <motion.div

@@ -306,7 +306,7 @@ function Chatbot() {
   return (
     <div className="fixed bottom-5 right-5 z-50">
       {!isOpen && (
-        <div className="relative group w-12 h-12">
+        <div className="relative group w-14 h-14 md:w-12 md:h-12">
           <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-500 via-indigo-500 to-blue-500 shadow-[inset_0_3px_6px_rgba(255,255,255,0.2),_0_8px_20px_rgba(80,0,200,0.5)] group-hover:scale-110 transition-transform duration-300 ease-out"></div>
           <button
             onClick={handleToggle}
@@ -316,7 +316,7 @@ function Chatbot() {
             <Image
               src="/logo12.png"
               alt="Chat Assistant Logo"
-              className="w-10 h-10 mx-auto my-auto object-contain drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]"
+              className="w-full h-full object-cover rounded-full drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]"
               width={40}
               height={40}
             />

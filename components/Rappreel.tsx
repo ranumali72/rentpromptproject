@@ -17,7 +17,7 @@ interface RappReelProps {
   description?: string;
 }
 
-const FALLBACK_LIMIT = 12; // Show more AI apps for better scrolling experience
+const FALLBACK_LIMIT = 8; // Show 8 AI apps for landing page
 
 const RappReel = (props: RappReelProps) => {
   const { title, subtitle, href, query, user, description } = props;
@@ -32,13 +32,18 @@ const RappReel = (props: RappReelProps) => {
     const fetchProducts = async () => {
       try {
         setIsLoading(true);
+        console.log("RappReel - Query limit:", query.limit);
+        console.log("RappReel - Full query:", query);
 
         const result = await axios.post(`/api2/rapps`, {
-          query,
-          limit: query.limit,
-          sort: query.sort,
+          query: {
+            ...query,
+            limit: query.limit,
+            sort: query.sort,
+          },
         });
 
+        console.log("RappReel - API Response items count:", result.data?.items?.length);
         setData(result.data);
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -55,14 +60,15 @@ const RappReel = (props: RappReelProps) => {
   let map: (Rapp | null)[] = [];
 
   if (rapps && rapps.length) {
-    map = rapps;
+    // Force limit to 8 for landing page
+    map = rapps.slice(0, 8);
   } else if (isLoading) {
-    map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
+    map = new Array<null>(8).fill(null);
   }
 
   return (
-    <section className="md:py-20 py-16">
-      <div className="mb-8">
+    <section className="py-8 sm:py-16 md:py-20">
+      <div className="mb-6 sm:mb-8">
         <PageHeader
           title={title}
           subtitle={subtitle}
@@ -78,9 +84,12 @@ const RappReel = (props: RappReelProps) => {
       <div className="mt-4">
         <div className="relative bg-background">
           <HorizontalScrollContainer
-            cardWidth={280}
+            cardWidth={300}
             gap={16}
             showGradients={true}
+            autoScroll={true}
+            autoScrollSpeed={0.8}
+            pauseOnHover={true}
             className="relative"
           >
           {map.map((rapp, i) => {
@@ -88,7 +97,7 @@ const RappReel = (props: RappReelProps) => {
               return (
                 <div
                   key={`rapp-placeholder-${i}`}
-                  className="flex-none w-[300px] min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
+                  className="flex-none w-[200px] min-w-[200px] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
                 />
               )
             }
@@ -112,7 +121,7 @@ const RappReel = (props: RappReelProps) => {
             ).filter(Boolean) as string[]
 
             return (
-              <div key={`rapp-${i}`} className="flex-none w-[300px] min-w-[300px] horizontal-scroll-item">
+              <div key={`rapp-${i}`} className="flex-none w-[200px] min-w-[200px] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item">
                 <GlobalCard
                   id={rapp.id}
                   name={rapp.name}
