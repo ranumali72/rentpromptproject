@@ -2,7 +2,7 @@
 "use client";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import { Globe, LayoutDashboard, Menu, Search, X } from "lucide-react";
+import { Globe, LayoutDashboard, Menu, Search, X, Home, BarChart3, FolderOpen } from "lucide-react";
 import SearchWrapper from "./SearchWrapper";
 import UserBalance from "./UserBalance";
 import { FaExternalLinkAlt } from 'react-icons/fa';
@@ -13,6 +13,7 @@ import AccountDropdown4 from "./ui/header/profilenav";
 import ShinnyButton from "./ui/ShinnyButton";
 import { usePathname, useRouter } from "next/navigation";
 import StaticUserBalance from "./ui/header/staticpricing";
+import NavLoginButtonWrapper from "@/components/NavLoginButtonWrapper";
 
 // Static data
 const arr = [ /* unchanged routes list */ ];
@@ -65,7 +66,7 @@ const Navbar = ({ user }) => {
 
   useEffect(() => {
   const handleResize = () => {
-    if (window.innerWidth >= 768 && menuOpen) {
+    if (window.innerWidth >= 1024 && menuOpen) {
       setMenuOpen(false);
     }
   };
@@ -100,15 +101,15 @@ const Navbar = ({ user }) => {
   };
 
   return (
-<header className="fixed top-0 left-0 w-full z-50">
+<header className="fixed top-0 left-0 w-full z-50 bg-[hsl(var(--background))] backdrop-blur-md">
   <div
     className={`${
-      showLayers ? "md:py-4" : "md:py-3"
-    } px-4 md:px-6
-    bg-[hsl(var(--background))] text-[hsl(var(--foreground))]
+      showLayers ? "md:py-4 py-3" : "md:py-3 py-2"
+    } px-2 sm:px-4 md:px-6
+    bg-[hsl(var(--background))]/95 text-[hsl(var(--foreground))]
     border-b border-[hsl(var(--border))]
     relative transition-all duration-300
-    rounded-b-[var(--radius)]`}
+    rounded-b-[var(--radius)] w-full`}
   >
 
 
@@ -116,25 +117,46 @@ const Navbar = ({ user }) => {
 
 
 {/* Right side - Desktop & Mobile combined */}
-<div className="flex items-center justify-between px-4 w-full min-h-[64px]">
+<div className="flex items-center justify-between px-2 sm:px-4 w-full min-h-[56px] sm:min-h-[64px]">
   <div className="flex justify-between items-center w-full">
     {/* Left: Logo */}
-    <Link href="/" className="flex items-center betalogo min-h-[40px]">
+    <Link href="/" className="flex items-center betalogo min-h-[40px] flex-shrink-0">
 
-      <Icons.betalogo className={`${showLayers ? "h-10" : "h-8"} hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto mt-2`} />
-      <Icons.logo className="md:hidden h-8 w-auto text-[hsl(var(--foreground))] fill-[hsl(var(--foreground))]" />
+      <Icons.betalogo className={`${showLayers ? "h-8 sm:h-10" : "h-6 sm:h-8"} hidden md:block font-bold transition-all duration-300 fill-primary w-auto mt-2`} />
+      <Icons.logo className="md:hidden h-6 sm:h-8 w-auto text-[hsl(var(--foreground))] fill-[hsl(var(--foreground))]" />
 
 
     </Link>
 
     {/* Right: Search + Menu on mobile, Search + AI Studio + Profile on desktop */}
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-2 sm:gap-4">
       {/* Mobile Only */}
-      <div className="flex items-center gap-4 md:hidden">
+      <div className="flex items-center gap-3 lg:hidden">
         {!searchOpen ? (
           <Search className="text-2xl cursor-pointer searchanything" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
         ) : (
           <X className="text-3xl cursor-pointer" onClick={() => setSearchOpen(false)} />
+        )}
+
+        {user?.id ? (
+          <div className="flex items-center gap-2">
+            <button className="flex items-center justify-center gap-1
+              bg-gradient-to-r from-primary to-secondary text-primary-foreground
+              font-semibold text-xs px-2 h-8 rounded-[var(--radius)]
+              border border-border transition-all duration-200 hover:brightness-110 relative overflow-hidden">
+              <Link href="https://rentprompts.ai" target="_blank" rel="noopener noreferrer" className="flex items-center z-10">
+                <span className="z-10">AI Studio</span>
+              </Link>
+              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent
+                opacity-0 group-hover:opacity-100 transition-opacity duration-500
+                blur-sm animate-shimmer pointer-events-none" />
+            </button>
+            <AccountDropdown4 user={user} />
+          </div>
+        ) : (
+          <div className="min-w-[64px]">
+            <NavLoginButtonWrapper />
+          </div>
         )}
 
         {!menuOpen ? (
@@ -145,7 +167,7 @@ const Navbar = ({ user }) => {
       </div>
 
       {/* Desktop Only */}
-      <div className="hidden md:flex items-center gap-4">
+      <div className="hidden lg:flex items-center gap-4">
         {!searchOpen ? (
           <Search className="text-2xl cursor-pointer searchanything" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
         ) : (
@@ -153,20 +175,20 @@ const Navbar = ({ user }) => {
         )}
 
         {/* AI Studio Button */}
-        <button className="hidden sm:flex items-center justify-center gap-2
+        <button className="hidden lg:flex items-center justify-center gap-2
           bg-gradient-to-r from-primary to-secondary text-primary-foreground
-          font-semibold text-sm px-3 h-9 rounded-[var(--radius)]
+          font-semibold text-xs lg:text-sm px-2 lg:px-3 h-8 lg:h-9 rounded-[var(--radius)]
           border border-border transition-all duration-200 hover:brightness-110 relative overflow-hidden">
           <Link href="https://rentprompts.ai" target="_blank" rel="noopener noreferrer" className="flex items-center z-10">
             <span className="z-10">AI Studio</span>
           </Link>
-          <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent 
-            opacity-0 group-hover:opacity-100 transition-opacity duration-500 
+          <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent
+            opacity-0 group-hover:opacity-100 transition-opacity duration-500
             blur-sm animate-shimmer pointer-events-none" />
         </button>
 
         {/* Profile + Balance Pill */}
-        <div className="flex items-center bg-white/10 px-3 py-1.5 rounded-full gap-2 backdrop-blur-md border border-white/20">
+        <div className="flex items-center bg-white/10 px-2 lg:px-3 py-1 lg:py-1.5 rounded-full gap-1 lg:gap-2 backdrop-blur-md border border-white/20">
           <AccountDropdown4 user={user} />
           {user?.id ? <UserBalance user={user} /> : <StaticUserBalance />}
         </div>
@@ -190,14 +212,29 @@ const Navbar = ({ user }) => {
           className={`fixed ${showLayers ? "md:top-[80px]" : "top-[60px]"} left-0 w-full bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto whitespace-nowrap no-scrollbar`}
         >
            <ul className="text-lg space-y-6 px-4 py-6 mb-10">
-              {/* First Navbar Options */}
+              {/* First Navbar Options: Consolidated with Sidebar items */}
 
+              {/* Dashboard group */}
               <li>
-                <Link href="/dashboard" className="flex gap-2 items-center">
-                  <LayoutDashboard />
-                  SELL
+                <Link href="/" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <Home />
+                  HOME
                 </Link>
               </li>
+              <li>
+                <Link href="/dashboard" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <BarChart3 />
+                  DASHBOARD
+                </Link>
+              </li>
+              <li>
+                <Link href="/dashboard/my-assets" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <FolderOpen />
+                  MY ASSETS
+                </Link>
+              </li>
+
+              {/* Get Started group from sidebar */}
               <li>
                 <Link href="/community/" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Icons.communtiy />
@@ -210,44 +247,16 @@ const Navbar = ({ user }) => {
                   BOUNTY
                 </Link>
               </li>
-
-              <li>
-                <Link
-                  href="https://rentprompts.ai"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex gap-2 items-center"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <HiOutlineCpuChip className="w-6 h-6 text-white" />
-                  <span className="bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] bg-clip-text text-transparent font-semibold">AI STUDIO</span>
-                </Link>
-              </li>
-
-
-
-              <li>
-                <Link href="/ai-apps" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                  <Icons.renticon />
-                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-                    AI APPS
-                  </span>
-                </Link>
-              </li>
               <li>
                 <Link href="/marketplace" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Icons.exploreicon />
-                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-                    MARKETPLACE
-                  </span>
+                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">MARKETPLACE</span>
                 </Link>
               </li>
               <li>
                 <Link href="/generate" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Icons.generateicon />
-                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-                    GENERATE
-                  </span>
+                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">GENERATE</span>
                 </Link>
               </li>
               <li>
@@ -266,6 +275,20 @@ const Navbar = ({ user }) => {
                 <Link href="/aboutus" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Globe />
                   ABOUT US
+                </Link>
+              </li>
+
+              {/* External */}
+              <li>
+                <Link
+                  href="https://rentprompts.ai"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <HiOutlineCpuChip className="w-6 h-6 text-white" />
+                  <span className="bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] bg-clip-text text-transparent font-semibold">AI STUDIO</span>
                 </Link>
               </li>
             </ul>

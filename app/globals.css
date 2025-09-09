@@ -66,13 +66,175 @@
   .animate-fadeIn {
     animation: fadeIn 0.4s ease-out;
   }
+
+  /* Mobile Responsive Utilities */
+  @media screen and (max-width: 768px) {
+    /* Prevent zoom on input focus on iOS */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+
+    /* Ensure all content is visible on mobile */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Prevent horizontal overflow */
+    body, html {
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    /* Make images responsive by default */
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Ensure containers don't exceed viewport (no side padding on mobile) */
+    .container, .max-w-7xl, .max-w-6xl, .max-w-5xl, .max-w-4xl {
+      max-width: 100% !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+
+    /* Fix grid layouts for mobile */
+    .grid {
+      grid-template-columns: 1fr !important;
+      gap: 1rem !important;
+    }
+
+    /* Ensure text is readable */
+    .text-xs { font-size: 0.875rem !important; }
+    .text-sm { font-size: 1rem !important; }
+
+    /* Fix button sizes for mobile */
+    button, .btn {
+      min-height: 44px;
+      padding: 0.75rem 1rem;
+    }
+
+    /* Ensure cards and components are mobile friendly */
+    .card, .bg-card {
+      margin: 0.5rem 0;
+      padding: 1rem;
+    }
+
+    /* Ensure proper spacing */
+    .space-x-4 > * + * {
+      margin-left: 0.5rem !important;
+    }
+
+    .space-y-4 > * + * {
+      margin-top: 0.5rem !important;
+    }
+
+    /* Fix overflow issues */
+    .overflow-hidden {
+      overflow-x: hidden;
+    }
+
+    /* Responsive typography */
+    h1 { font-size: 1.875rem !important; }
+    h2 { font-size: 1.5rem !important; }
+    h3 { font-size: 1.25rem !important; }
+    h4 { font-size: 1.125rem !important; }
+
+    /* Fix modal and popup positioning */
+    .fixed {
+      position: fixed;
+      max-width: 100vw;
+    }
+
+    /* Ensure proper z-index stacking */
+    .z-50 {
+      z-index: 50;
+    }
+
+    /* Mobile-specific horizontal scroll fixes */
+    .horizontal-scroll-container {
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .horizontal-scroll-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Ensure horizontal scroll container maintains horizontal layout on mobile */
+    .horizontal-scroll-container .flex {
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+    }
+
+    /* Ensure InfoWidget grid maintains 2-column layout on mobile */
+    .grid.grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    /* Ensure cards don't overflow on mobile */
+    .horizontal-scroll-item {
+      flex-shrink: 0;
+    }
+
+    /* Prevent horizontal scroll on body */
+    body {
+      overflow-x: hidden !important;
+      max-width: 100vw !important;
+    }
+  }
+
+  /* Mobile-specific utilities */
+  .mobile-safe-area {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .mobile-touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Mobile Navigation Styles */
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    transition: background-color 0.2s;
+    min-width: 60px;
+    min-height: 60px;
+    color: hsl(var(--sidebar-foreground));
+    text-decoration: none;
+  }
+
+  .mobile-nav-item:hover {
+    background-color: hsl(var(--sidebar-accent));
+  }
+
+  .mobile-nav-icon {
+    height: 1.25rem;
+    width: 1.25rem;
+    color: hsl(var(--sidebar-foreground));
+    margin-bottom: 0.25rem;
+  }
+
+  .mobile-nav-label {
+    font-size: 0.75rem;
+    color: hsl(var(--sidebar-foreground));
+    font-weight: 500;
+    line-height: 1;
+  }
 }
- 
+
 
 @layer base {
   :root {
     /* Light Mode - Commented Out */
-    
+
     /* --background: 0 0% 100%;
     --foreground: 284 47% 20%;
     --card: 0 0% 100%;
@@ -416,7 +578,7 @@ html, body, #__next, [data-nextjs-scroll-focus-boundary] {
 
 /* width */
 ::-webkit-scrollbar {
-    width: 6px; 
+    width: 6px;
 }
 
 /* Track */
@@ -433,6 +595,24 @@ html, body, #__next, [data-nextjs-scroll-focus-boundary] {
 /* To handle height for vertical scrollbar, you can control the thumb height */
 ::-webkit-scrollbar-thumb {
     max-height: 200px; /* Minimum height of the thumb handle */
+}
+
+
+/* Sidebar-specific scrollbar colors (restore old white look) */
+.sidebar-scroll-container, .sidebar-content-scroll {
+  /* Firefox */
+  scrollbar-color: rgba(255,255,255,0.85) rgba(255,255,255,0.18);
+}
+.sidebar-scroll-container::-webkit-scrollbar, .sidebar-content-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar-scroll-container::-webkit-scrollbar-track, .sidebar-content-scroll::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.18);
+  border-radius: 5px;
+}
+.sidebar-scroll-container::-webkit-scrollbar-thumb, .sidebar-content-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.95);
+  border-radius: 24px;
 }
 
 /* Webkit Browsers (Chrome, Edge, Safari) */
@@ -609,7 +789,7 @@ input[type='range']:hover::-moz-range-thumb {
       scale calc(var(--speed) * 0.5) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite alternate; */
       animation:
       hue var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite ease-in-out reverse,
-      transform-travel-scale var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite linear; 
+      transform-travel-scale var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite linear;
   }
 
   /* Define Animatable Property */
@@ -657,7 +837,7 @@ input[type='range']:hover::-moz-range-thumb {
       opacity: 0.2;
       transform: translate3d(-50%, calc(320%), 5px) scale(0.25); /* Full size and bottom */
     }
-  } 
+  }
 }
 
 

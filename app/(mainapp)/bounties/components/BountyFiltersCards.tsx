@@ -11,7 +11,17 @@ import {
 import { Icons } from "@/components/Icons";
 import BountyCard from "@/components/BountyCard";
 import { User } from "@/server/payload-types";
-import { Loader2 } from "lucide-react";
+import { Loader2, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import FilterComponent from "@/components/ui/filterComponent";
 
 interface BountyFiltersCardsProps {
   user: User | null;
@@ -33,6 +43,42 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
   const [noMoreData, setNoMoreData] = useState(false);
   const lastBountyRef = useRef<HTMLDivElement>(null);
   const observerRef = useRef<HTMLDivElement | null>(null);
+
+  // Marketplace-style filter states
+  const [showFilters, setShowFilters] = useState(false);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [sortingString, setSortingString] = useState("");
+  const [filters, setFilters] = useState([
+    {
+      title: "Sort By",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "Featured", value: "isFeatured", checked: false },
+        { label: "Most Popular", value: "likes", checked: false },
+        { label: "Latest", value: "posting_date", checked: false },
+        { label: "Highest Reward", value: "reward", checked: false },
+      ],
+    },
+    {
+      title: "Bounty Categories",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "AI", value: "AI", checked: false },
+        { label: "Blockchain", value: "Blockchain", checked: false },
+        { label: "Mobile", value: "Mobile", checked: false },
+        { label: "ML", value: "ML", checked: false },
+        { label: "Web", value: "Web", checked: false },
+      ],
+    },
+    {
+      title: "Bounty Status",
+      options: [
+        { label: "All Bounties", value: "all", checked: true },
+        { label: "My Bounties", value: "myBounty", checked: false },
+        { label: "Applied Bounties", value: "myApplidBounties", checked: false },
+      ],
+    },
+  ]);
   // console.log("user==>", user);
  const fetchBounties = async () => {
   if (!hasMore) return;
@@ -73,9 +119,14 @@ const updateFilteredBounties = useCallback(() => {
 
   const query = searchQuery.trim().toLowerCase();
 
-  if (bountyStatus === "myBounty") {
+  // Get active filter values from filters state
+  const activeSortBy = filters.find(section => section.title === "Sort By")?.options.find(opt => opt.checked)?.value || "all";
+  const activeCategory = filters.find(section => section.title === "Bounty Categories")?.options.find(opt => opt.checked)?.value || "all";
+  const activeBountyStatus = filters.find(section => section.title === "Bounty Status")?.options.find(opt => opt.checked)?.value || "all";
+
+  if (activeBountyStatus === "myBounty") {
     filtered = myBounties;
-  } else if (bountyStatus === "myApplidBounties") {
+  } else if (activeBountyStatus === "myApplidBounties") {
     const appliedIds = new Set(
       (user?.bountiesApplied || []).map((item) => item.bountyId)
     );
@@ -83,22 +134,25 @@ const updateFilteredBounties = useCallback(() => {
   } else {
     filtered = data
       .filter((bounty) => {
-        if (
-          selectedCategory !== "all" &&
-          !bounty.title?.toLowerCase().includes(selectedCategory.toLowerCase())
-        ) {
+        // Category filter
+        if (activeCategory !== "all" && !bounty.title?.toLowerCase().includes(activeCategory.toLowerCase())) {
           return false;
         }
-        if (bountyStatus && bountyStatus !== "all" && bounty.status !== bountyStatus) {
+        
+        // Featured filter
+        if (activeSortBy === "isFeatured" && !bounty.isFeatured) {
           return false;
         }
+        
+        // Search query filter
         if (query && !bounty.title.toLowerCase().includes(query)) {
           return false;
         }
+        
         return true;
       })
       .sort((a, b) => {
-        if (sortBy === "reward") {
+        if (activeSortBy === "reward") {
           const priceA = typeof a.estimatedPrice === "string"
             ? parseFloat(a.estimatedPrice.replace("$", ""))
             : a.estimatedPrice;
@@ -107,8 +161,11 @@ const updateFilteredBounties = useCallback(() => {
             : b.estimatedPrice;
           return priceB - priceA;
         }
-        if (sortBy === "posting_date") {
+        if (activeSortBy === "posting_date") {
           return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        }
+        if (activeSortBy === "likes") {
+          return (b.likes?.length || 0) - (a.likes?.length || 0);
         }
         return 0;
       });
@@ -116,7 +173,7 @@ const updateFilteredBounties = useCallback(() => {
 
   setFilteredBounties(filtered);
   setNoMoreData(filtered.length === 0 && data.length > 0);
-}, [data, selectedCategory, bountyStatus, searchQuery, sortBy, myBounties, user]);
+}, [data, filters, searchQuery, myBounties, user]);
 
 useEffect(() => {
   updateFilteredBounties();
@@ -184,63 +241,175 @@ useEffect(() => {
     setSearchQuery(query.toLowerCase());
   };
 
+  // Filter handlers
+  const handleClearFilters = () => {
+    setFilters(prevFilters => prevFilters.map(section => ({
+      ...section,
+      options: section.options.map(option => ({
+        ...option,
+        checked: option.value === "all"
+      }))
+    })));
+    setSelectedCategory("all");
+    setSortBy("");
+    setBountyStatus("");
+    setSortingString("");
+  };
+
+  const handleOptionChange = (sectionTitle: string, optionValue: string, checked: boolean) => {
+    console.log("Filter clicked:", sectionTitle, optionValue, checked);
+    
+    setFilters(prevFilters => prevFilters.map(section => {
+      if (section.title === sectionTitle) {
+        return {
+          ...section,
+          options: section.options.map(option => ({
+            ...option,
+            checked: option.value === optionValue
+          }))
+        };
+      }
+      return section;
+    }));
+
+    // Update legacy state variables for backward compatibility
+    if (sectionTitle === "Bounty Categories") {
+      setSelectedCategory(optionValue === "all" ? "all" : optionValue);
+    } else if (sectionTitle === "Sort By") {
+      setSortBy(optionValue === "all" ? "" : optionValue);
+      setSortingString(optionValue === "all" ? "" : optionValue);
+    } else if (sectionTitle === "Bounty Status") {
+      setBountyStatus(optionValue === "all" ? "" : optionValue);
+    }
+  };
+
+  // Sort dropdown label
+  const sortLabel = () => {
+    switch (sortingString) {
+      case "likes":
+        return "Most liked";
+      case "isFeatured":
+        return "Featured";
+      case "posting_date":
+        return "Latest";
+      case "reward":
+        return "Highest Reward";
+      default:
+        return "Most relevant";
+    }
+  };
+
   return (
     <div className="px-4 md:px-0 md:w-9/12 mx-auto py-2">
+      {/* Filters Overlay for desktop */}
+      {showFilters && (
+        <div className="fixed left-0 z-[60] hidden lg:block top-28">
+          <div className="bg-sidebar shadow-xl rounded-md h-[calc(100vh-7rem)] overflow-y-auto p-3 no-scrollbar w-56">
+            <FilterComponent
+              sections={filters}
+              onClearFilters={handleClearFilters}
+              onOptionChange={handleOptionChange}
+              displayProducts={false}
+              onToggleDisplay={() => {}}
+              showDirectly={true}
+              onClose={() => setShowFilters(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Filters Overlay */}
+      {showMobileFilters && (
+        <div className="fixed inset-0 z-[60] block lg:hidden bg-black bg-opacity-50">
+          <div className="absolute top-4 left-4 right-4 bottom-4 bg-sidebar shadow-xl rounded-md overflow-y-auto p-3">
+            <FilterComponent
+              sections={filters}
+              onClearFilters={handleClearFilters}
+              onOptionChange={handleOptionChange}
+              displayProducts={false}
+              onToggleDisplay={() => {}}
+              showDirectly={true}
+              onClose={() => setShowMobileFilters(false)}
+            />
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-col md:flex-row items-center pb-5 justify-between gap-3 md:gap-8 w-full">
         <div className="w-full md:w-[50%] md:-mt-6">
           <SearchBar mainheader={false} onSearch={handleSearch} />
         </div>
 
-        <div>
-          <form className="flex gap-3 md:justify-end">
-            <div className="py-2 col-span-12 lg:col-span-10">
-              <Select onValueChange={(value) => setSelectedCategory(value)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Sort By Categories" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All</SelectItem>
-                  <SelectItem value="AI">AI</SelectItem>
-                  <SelectItem value="Blockchain">Blockchain</SelectItem>
-                  <SelectItem value="Mobile">Mobile</SelectItem>
-                  <SelectItem value="ML">ML</SelectItem>
-                  <SelectItem value="Web">Web</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="secondaryContrast"
+            className="flex items-center gap-2"
+            onClick={() => {
+              setShowMobileFilters((s) => !s);
+              setShowFilters((s) => !s);
+            }}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            All Filters
+          </Button>
 
-            <div className="py-2 col-span-12 lg:col-span-10">
-              <Select onValueChange={(value) => setSortBy(value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Sort By" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="posting_date">Posting Date</SelectItem>
-                  <SelectItem value="recommended">Recommended</SelectItem>
-                  <SelectItem value="reward">Reward</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {user ? (
-              <div className="py-2 col-span-12 lg:col-span-10">
-                <Select onValueChange={handleValueChange}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="All Bounties" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Bounties</SelectItem>
-                    <SelectItem value="myBounty">My Bounties</SelectItem>
-                    <SelectItem value="myApplidBounties">
-                      Applied Bounties
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            ) : (
-              ""
-            )}
-          </form>
+          {/* Sort dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="secondaryContrast" className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4" /> {sortLabel()}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => {
+                setSortingString("");
+                setSortBy("");
+                setFilters(prev => prev.map(section =>
+                  section.title === "Sort By"
+                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "all" })) }
+                    : section
+                ));
+              }}>Most relevant</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                setSortingString("isFeatured");
+                setSortBy("isFeatured");
+                setFilters(prev => prev.map(section =>
+                  section.title === "Sort By"
+                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "isFeatured" })) }
+                    : section
+                ));
+              }}>Featured</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                setSortingString("likes");
+                setSortBy("likes");
+                setFilters(prev => prev.map(section =>
+                  section.title === "Sort By"
+                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "likes" })) }
+                    : section
+                ));
+              }}>Most liked</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                setSortingString("posting_date");
+                setSortBy("posting_date");
+                setFilters(prev => prev.map(section =>
+                  section.title === "Sort By"
+                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "posting_date" })) }
+                    : section
+                ));
+              }}>Latest</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                setSortingString("reward");
+                setSortBy("reward");
+                setFilters(prev => prev.map(section =>
+                  section.title === "Sort By"
+                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "reward" })) }
+                    : section
+                ));
+              }}>Highest Reward</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
       <div className="grid gap-5 mt-5">

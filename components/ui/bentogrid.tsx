@@ -95,7 +95,7 @@ export default function SolidBento() {
           <Link prefetch={true}
             key={category.id}
             href={category.link}
-            className={`group relative flex overflow-hidden rounded-2xl  transition-all duration-300 hover:scale-[1.02] h-72 lg:h-auto ${
+            className={`group relative flex overflow-hidden rounded-2xl  transition-all duration-300 hover:scale-[1.02] h-48 sm:h-72 lg:h-auto ${
               index === 0
                 ? "sm:col-span-2 sm:row-span-2"
                 : index === 1

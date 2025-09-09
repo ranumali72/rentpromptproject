@@ -107,7 +107,7 @@ import CoinBackground from "./CoinBackground"
 
 
 export default function Hero() {
-  return <div className="relative max-w-3xl flex flex-col justify-center items-center mt-32 mx-auto">
+  return <div className="relative max-w-3xl flex flex-col justify-center items-center mt-16 md:mt-32 lg:mt-32 mx-auto">
     {/* <CoinBackground/> */}
     <div className="relative w-full h-fit">
       <CoinBackground
@@ -164,10 +164,10 @@ export default function Hero() {
         </button>
       </Link>
     </div>
-
-    <p className="mt-32 text-center text-muted-foreground">
-      Scale works with Generative AI Companies, U.S. Government Agencies & Enterprises
-    </p>
+ 
+   <p className="mt-32 text-center text-muted-foreground">
+     
+   </p> 
   </div>
 </div>
 

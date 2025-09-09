@@ -1,7 +1,5 @@
 "use client";
 import { useState, useEffect } from "react";
-import ProfileSidebar from "@/components/ProfileSidebar";
-import { spacelists } from "../data/spacelists";
 import UserProfile from "@/components/ui/userprofile/userprofile";
 import GeneralInfo from "@/components/ui/userprofile/generalinfo";
 import AllProject from "@/components/ui/userprofile/allproject";
@@ -52,11 +50,8 @@ export default function ProfilePage() {
       <div className="block md:block md:mt-14">
         <div className="border-t">
           <div className="bg-background">
-            <div className="grid lg:grid-cols-5 ">
-              <div className="hidden lg:block">
-                <ProfileSidebar playlists={spacelists} />
-              </div>
-              <div className="col-span-3 lg:col-span-4 lg:border-l">
+            <div className="w-full">
+              <div className="w-full">
                 <div className="h-full px-4 py-6 lg:px-8">
                   <UserProfile user={user} /> 
                   <GeneralInfo user={user} />

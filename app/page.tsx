@@ -142,7 +142,7 @@ const Home = async () => {
   return (
     <>
     {/* <Loader/> */}
-      <div className=" min-h-screen flex justify-center">
+      <div className="md:min-h-screen flex justify-center">
         <Hero />
       </div>
       {/* <div className="relative  bg-background mb-2 md:mb-4">
@@ -150,22 +150,24 @@ const Home = async () => {
       </div> */}
       
       <Container>
-        <FeaturesSection />
+        <div className="px-0 md:px-4">
+          <FeaturesSection />
+        </div>
       </Container>
 
       <Container>
         <Loader />
-        <div className="space-y-12 px-4">
-          <div className="relative space-y-12 sm:px-4 lg:px-8">
+        <div className="space-y-8 sm:space-y-12">
+          <div className="relative space-y-8 sm:space-y-12">
             <RappReel
-              query={{ limit: 16, sort: "likes" }}
+              query={{ limit: 8, sort: "likes" }}
               href="/marketplace"
               title="Trending AI Apps"
               subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
               user={user}
             />
             <ProductReel
-              query={{ sort: "-likes", limit: 16 }}
+              query={{ sort: "-likes", limit: 8 }}
               href="/marketplace"
               title="Trending Products"
               subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."

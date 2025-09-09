@@ -60,12 +60,12 @@ const WhoWeAre = () => {
                     full applications, rentprompts is your one-stop platform for
                     generative AI innovation.
                   </Subheading>
-                  <div className="flex flex-row gap-3">
+                  <div className="flex flex-col sm:flex-row gap-3">
                     <Link prefetch={true} href="/marketplace">
                       <Button
                         variant="default"
                         size="lg"
-                        className=""
+                        className="w-full sm:w-auto text-sm sm:text-base px-4 sm:px-6 py-2 sm:py-3"
                       >
                         Explore Marketplace
                       </Button>
@@ -74,7 +74,7 @@ const WhoWeAre = () => {
                       <Button
                         variant="outline"
                         size="lg"
-                        className="bg-muted text-muted-foreground border-2 border-border"
+                        className="w-full sm:w-auto text-sm sm:text-base px-4 sm:px-6 py-2 sm:py-3 bg-muted text-muted-foreground border-2 border-border"
                       >
                         Launch AI Studio
                       </Button>

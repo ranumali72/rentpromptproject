@@ -42,7 +42,7 @@ const Blog = ({ blogs, user }) => {
         <div className="sm:text-3xl text-lg font-medium">Blogs</div>
       </div>
       {blogs?.length !== 0 ? (
-        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-3 md:gap-y-10 lg:gap-x-8">
+        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-3 md:gap-y-10 lg:gap-x-8 px-6 sm:px-0">
           {blogsToShow.map((blog, index) => (
             <CardContainer key={blog.id} className="inter-var">
               <CardBody>

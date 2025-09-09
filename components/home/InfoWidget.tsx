@@ -5,12 +5,12 @@ import Image from "next/image"
 import { Heading, Subheading } from "../ui/typography"
 
 const info = [
-  { name: "OpenAI", logo: "" },
-  { name: "Replicate", logo: "" },
+  { name: "AWS", logo: "" },
   { name: "FalAI", logo: "" },
   { name: "Groq", logo: "" },
   { name: "OpenRouter", logo: "" },
-  { name: "AWS", logo: "" },
+  { name: "Replicate", logo: "" },
+  { name: "Runway",logo:""},
 ]
 
 export const InfoWidget = () => {
@@ -26,14 +26,14 @@ export const InfoWidget = () => {
                           sharing, and monetizing your AI assets, Apps and Workflows
                           today.
                         </Subheading> */}
-      
-      <div className="flex flex-wrap justify-center gap-6 px-4 mt-12">
+
+      <div className="flex flex-wrap justify-center items-center gap-3 px-4 mt-12">
         {info.map((info, idx) => (
           <div
             key={idx}
-            className="bg-card/80 border border-border/60 relative flex items-center justify-center w-[230px] h-28 rounded-2xl hover:border-border/100 transition-all duration-100"
+            className="bg-card/80 border border-border/60 relative flex items-center justify-center px-4 py-3 rounded-2xl hover:border-border/100 transition-all duration-100"
           >
-             <span className="text-2xl font-semibold text-muted-foreground">{info.name}</span>
+             <span className="text-base font-semibold text-muted-foreground whitespace-nowrap">{info.name}</span>
             {/* {info.logo ? (
               <Image
                 src={info.logo}
@@ -43,7 +43,7 @@ export const InfoWidget = () => {
                 className="object-contain max-h-6"
               />
             ) : (
-             
+
             )} */}
           </div>
         ))}
