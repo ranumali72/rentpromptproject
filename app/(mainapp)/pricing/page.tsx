@@ -483,7 +483,7 @@ return (
           disabled={!customAmount || isNaN(parseInt(customAmount, 10))}
           className="w-full bg-gradient-to-r from-primary to-accent hover:from-primary/80 hover:to-accent/80 text-primary-foreground font-bold py-4 px-4 rounded-lg transition-colors duration-300 text-lg flex items-center justify-center shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <span className="material-icons mr-2">payment</span>
+          
           Pay Now&nbsp;
           <span className="font-bold">
             ₹{formatIndianNumber(customAmount || "0")}
