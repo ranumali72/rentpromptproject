@@ -34,18 +34,23 @@ const ProductReel = (props: ProductReelProps) => {
 
     const fetchProducts = async () => {
       try {
-        // Manual query string serialization
          const params = new URLSearchParams();
 
         // Add query parameters
         const validQuery = query && typeof query === 'object' ? query : {};
-        if (validQuery.sort) params.append('sort', validQuery.sort);
-    //    params.append('limit', (validQuery.limit ?? FALLBACK_LIMIT).toString());
         params.append('offset', (validQuery.offset ?? 0).toString());
+
+        if (validQuery.sort && Array.isArray(validQuery.sort)) {
+          // Join array elements into a string (in case of multiple sorting options)
+          const sortValue = validQuery.sort.join(',');
+          params.append('sort', sortValue);
+        } else if (validQuery.sort) {
+          // If sort is already a single string, append it directly
+          params.append('sort', validQuery.sort);
+        }
 
        // Add filters as flat key-value pairs, with fallback for undefined/null
         const validFilters = filters && typeof filters === 'object' ? filters : {};
-        // console.log('Valid filters:', validFilters); // Debug filters
         Object.entries(validFilters).forEach(([key, values]) => {
           const filterValues = Array.isArray(values) ? values : [values];
           filterValues.forEach((value) => {
@@ -63,7 +68,6 @@ const ProductReel = (props: ProductReelProps) => {
         });
 
         const queryString = params.toString();
-        console.log('Constructed query string: PRODUCT RELL EXPLORE LINE 66', queryString); // Debug query string
 
         const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-all-products?${queryString}`;
         const result = await axios.get(url, {
