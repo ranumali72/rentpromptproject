@@ -59,13 +59,13 @@ export function SidebarComponent() {
         <Icons.blogicon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
       ),
     },
-    {
-      label: "Bounty",
-      href: "/dashboard/bounties",
-      icon: (
-        <Icons.bountyicon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
-      ),
-    },
+    // {
+    //   label: "Bounty",
+    //   href: "/dashboard/bounties",
+    //   icon: (
+    //     <Icons.bountyicon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+    //   ),
+    // },
     {
       label: "Marketplace",
       href: "/marketplace",

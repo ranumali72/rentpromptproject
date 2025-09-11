@@ -60,7 +60,7 @@ const Professions = [
 const EnterpriseStageThree = [
   {
     name: "For Create Bounty",
-    link: "/bounties",
+    link: "https://rentprompts.ai/bounties",
   },
   {
     name: "For Create Private or Public AI App",

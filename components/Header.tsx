@@ -8,8 +8,6 @@ import { FaExternalLinkAlt } from "react-icons/fa";
 import { HiOutlineCpuChip } from "react-icons/hi2";
 
 const arr = [
-  { name: "bounties", path: "/bounties" },
-  { name: "bounty term & cond.", path: "/bountytandc" },
   // { name: "events", path: "/events" },
   { name: "terms and conditions", path: "/termsandconditions" },
   { name: "purchases", path: "/purchases" },
@@ -277,7 +275,7 @@ const Navbar = ({ user }: { user?: User }) => {
           <nav className="flex gap-4">
             {[
               { href: "/community", label: "COMMUNITY" },
-              { href: "/bounties", label: "BOUNTY" },
+              // { href: "/bounties", label: "BOUNTY" },
               // { href: "/ai-apps", label: "AI APPS" },
                { href: "/marketplace", label: "MARKETPLACE" },
               // { href: "/products", label: "PRODUCTS" },
@@ -375,7 +373,7 @@ const Navbar = ({ user }: { user?: User }) => {
                   COMMUNITY
                 </Link>
               </li>
-              <li>
+              {/* <li>
                 <Link prefetch={true}
                   href="/bounties"
                   onClick={() => setMenuOpen(false)}
@@ -384,7 +382,7 @@ const Navbar = ({ user }: { user?: User }) => {
                   <Icons.bountyicon />
                   BOUNTY
                 </Link>
-              </li>
+              </li> */}
 
               <li>
                 <Link

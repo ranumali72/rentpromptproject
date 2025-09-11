@@ -18,7 +18,7 @@ export function GlowingEffectDemo() {
         icon={<Award className="h-10 w-10 text-white dark:text-neutral-400" />}
         title="Bounties"
         description="Explore rewarding opportunities and incentives through our diverse array of bounties."
-        href= "/bounties"
+        href= "https://rentprompts.ai/bounties"
       />
 
       <GridItem

@@ -175,13 +175,13 @@ const Footer = () => {
                   {" "}
                   Sell{" "}
                 </Link>
-                <Link
+                {/* <Link
                   className="hover:text-indigo-500 text-center"
                   href="/bounties"
                 >
                   {" "}
                   Bounties{" "}
-                </Link>
+                </Link> */}
                 <Link
                   className="hover:text-indigo-500 text-center"
                   href="/generate/text"

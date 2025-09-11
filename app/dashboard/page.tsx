@@ -12,7 +12,7 @@ const TopHeader = dynamic(() => import("@/components/ui/topheader"), {
 
 const EarningCard = dynamic(() => import("@/components/ui/earingcard"), {
   ssr: false,
-  loading: () => <div className="mt-16 bg-gray-400 p-8 py-16 rounded animate-pulse"></div>,
+  loading: () => <div className="mt-5 md:mt-16 bg-gray-400 p-8 py-16 rounded animate-pulse"></div>,
 });
 
 const DashboardCard = dynamic(() =>
@@ -29,25 +29,10 @@ const DataCardsWrapper = dynamic(() => import("@/components/ui/dashboard/datatab
 
 const CardData = [
   {
-    title: "Create AI Apps",
-    description: "Create an AI App to generate anything from text, to image, to video.",
-    Icon: "Speaker",
-    href: "https://rentprompts.ai/",
-    target: "_blank",
-    disabled: false,
-  },
-  {
     title: "Create Product",
     description: "Easily create and manage your products.",
     Icon: "Speaker",
     href: "/dashboard/create/product",
-    disabled: false,
-  },
-  {
-    title: "Create Bounty",
-    description: "Set up bounties and reward users for contributions.",
-    Icon: "Speaker",
-    href: "/dashboard/create/bounty",
     disabled: false,
   },
   {
@@ -57,6 +42,23 @@ const CardData = [
     href: "/dashboard/create/blog",
     disabled: false,
   },
+  {
+    title: "Create AI Apps",
+    description: "Create an AI App to generate anything from text, to image, to video.",
+    Icon: "Speaker",
+    href: "https://rentprompts.ai/dashboard/ai-app/create/public",
+    target: "_blank",
+    disabled: false,
+  },
+  {
+    title: "Create Bounty",
+    description: "Set up bounties and reward users for contributions.",
+    Icon: "Speaker",
+    href: "https://rentprompts.ai/dashboard/bounty/create",
+    target: "_blank",
+    disabled: false,
+  },
+  
 ];
 
 export default async function Dashboard() {

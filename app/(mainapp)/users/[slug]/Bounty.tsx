@@ -46,7 +46,7 @@ const Bounty = ({ bounties, user }) => {
               <React.Fragment key={i}>
                 {bounty.status === "approved" ||
                 bounty.status === "completed" ? (
-                  <Link href={`/bounties/${bounty.slug}`}>
+                  <Link href={`https://rentprompts.ai/bounties/${bounty.slug}`}>
                     <div className="flex w-full">
                       <div className="bg-indigo-700 w-full p-4 rounded-xl shadow-md border border-slate-300 hover:shadow-lg hover:border-indigo-400 transition-all transform hover:-translate-y-1">
                         <div className="flex justify-between items-center mb-4">

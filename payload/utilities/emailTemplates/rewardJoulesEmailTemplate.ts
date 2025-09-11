@@ -28,7 +28,7 @@ export const rewardJoulesEmailTemplate = ({
           </p>
 
           <div style="margin: 30px 0; text-align: center;">
-            <a href="${process.env.NEXT_PUBLIC_SERVER_URL}/bounties/${bountySlug}"
+            <a href="https://rentprompts.ai/bounties/${bountySlug}"
               style="background-color: #007bff; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">
               View Bounty
             </a>

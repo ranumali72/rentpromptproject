@@ -35,7 +35,7 @@ export const handleStatusChange = async ({
             ? `Your bounty joules ${doc?.estimatedPrice} has been refunded to you. Reason: ${doc?.adminReview}`
             : `You can now view it live.`
         }`,
-        link: `/bounties/${doc?.slug || ""}`,
+        link: `https://rentprompts.ai/bounties/${doc?.slug || ""}`,
       },
     });
   } catch (error) {
