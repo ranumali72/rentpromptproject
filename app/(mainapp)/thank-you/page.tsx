@@ -73,13 +73,13 @@ if (!user) {
   return (
     <>
     <Loader />
-    <main className='relative lg:min-h-full  text-white py-16 md:mt-16'>
+    <main className='relative lg:min-h-full  text-white pt-16 mt-4 md:mt-10'>
       <div className='container mx-auto px-6'>
         <div className='text-center'>
           <p className='text-lg font-medium text-green-400 animate-pulse'>
             Purchase Successful
           </p>
-          <h1 className='mt-4 text-4xl font-bold tracking-tight sm:text-5xl'>
+          <h1 className='mt-4 text-2xl font-bold tracking-tight sm:text-4xl'>
             Thank You for Your Purchase!
           </h1>
           <p className='mt-2 text-base text-gray-400'>
@@ -87,23 +87,26 @@ if (!user) {
           </p>
         </div>
 
-        <div className='mt-12 text-xl font-medium'>
-          <div className='bg-indigo-700 p-6 rounded-lg shadow-lg'>
-            <div className='space-y-3'>
+        <div className='mt-6 md:mt-10 text-lg font-medium'>
+          <div className='bg-indigo-700 p-6 rounded-lg shadow-lg w-full md:w-[70%] lg:w-[50%] mx-auto'>
+            <div className='space-y-2'>
               <p>Purchase ID: <span className='text-gray-300'>{purchase.id}</span></p>
               <p>Product Name: <span className='text-gray-300'>{purchase.product.name}</span></p>
               <p className='flex items-center gap-1'>
                 Remaining Credits: <span className='text-gray-300'>{purchase.user?.coinBalance?.toFixed(1)}</span> 
                 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" width={23} height={23} />
               </p>
-
+              <div className='flex flex-col md:flex-row justify-between items-center'>
               <DownloadButton productFiles={product.product_files} product={product} userId={user.id} type="product"/>
 
-              <div className='mt-12 text-right'>
+              <div className='text-right'>
                 <Link href='/' className='text-sm font-medium text-blue-400 hover:text-blue-500 transition'>
                   Continue Shopping →
                 </Link>
               </div>
+              </div>
+
+
             </div>
           </div>
         </div>

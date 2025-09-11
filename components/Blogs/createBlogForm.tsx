@@ -348,12 +348,15 @@ const payloadRichTextToHTML = (richText: any): string => {
 
           setError("");
         } else {
+          setLoading(false);
           setError("Media upload failed. Please try again.");
         }
       } catch (mediaError) {
+        setLoading(false);
         setError("Media upload failed. Please try again.");
       }
     } else {
+      setLoading(false);
       setError("Please select valid image files (max 2MB each).");
     }
   };
@@ -1046,10 +1049,10 @@ const htmlToPayloadRichText = (htmlString: string): any => {
                       <p className="mt-2 text-sm text-red-400">{error}</p>
                     )}
                     <div className="flex flex-col-reverse md:flex-row items-start md:items-center mt-1">
-                      <p className="text-sm text-gray-400 ms-1">
+                      <p className="text-sm text-gray-400">
                         Please upload thumbnail image for the blog.
                       </p>
-                      <div className="flex items-center space-x-2 ms-2">
+                      <div className="flex items-center space-x-2 ms-2 whitespace-pre-wrap">
                         {loading && (
                           <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
                         )}
@@ -1084,7 +1087,7 @@ const htmlToPayloadRichText = (htmlString: string): any => {
                     </div>
                   ))}
                 </div>
-                <p className="text-sm text-gray-400 mt-1 ms-1">
+                <p className="text-sm text-gray-400 mt-1 ms-1 whitespace-pre-wrap">
                   Please select a tag that is best suitable for the blog for
                   better user understanding.
                 </p>
@@ -1172,7 +1175,7 @@ const htmlToPayloadRichText = (htmlString: string): any => {
                   )}
                 </div>
               </div>
-              <div className="p-4">
+              <div >
                 <div className="flex justify-between items-center mb-4">
                   <p className="text-md font-semibold">Content:</p>
 

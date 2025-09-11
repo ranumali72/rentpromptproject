@@ -67,7 +67,7 @@ const page = async ({ params }: PageProps) => {
   // Fetch rapps
   try {
     const rappsResponse = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps?where[creator][equals]=${userId}&where[status][equals]=approved`
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps?where[creator][equals]=${userId}&where[status][equals]=approved&depth=0`
     );
     rapps = rappsResponse.docs || [];
   } catch (error) {

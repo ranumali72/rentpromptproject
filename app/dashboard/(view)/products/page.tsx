@@ -35,13 +35,10 @@ async function AllProducts() {
   const token = nextCookies.get("payload-token")?.value;
   const res = await fetch(
    // `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-products?limit=${limit}&page=${page}`,
-     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&?limit=${limit}&page=${page}&depth=0`,
+     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&?limit=${limit}&page=${page}&depth=1`,
     {
       method: "GET",
-      headers: {
-        Authorization: `JWT ${token}`,
-      },
-      credentials: "include", // important to send cookies/session
+      credentials: "include",
     }
   );
   if (!res.ok) {
@@ -65,8 +62,6 @@ async function AllProducts() {
           initialProducts={initialProducts}
           totalDocs={totalDocs}
           userId={userId}
-          //  title={title}
-          token={token}
           limit={limit}
         />
       </div>

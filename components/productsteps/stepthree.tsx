@@ -351,7 +351,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               {formData.images.map((img, index) => (
                 <div key={index} className="relative">
                   <img
-                    src={img?.image?.url || img?.image}
+                    src={img?.url || img?.image}
                     alt="Uploaded"
                     className="w-full h-20 object-cover rounded-lg"
                     loading="lazy"

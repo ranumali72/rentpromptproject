@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useSetCoinBalance } from "@/lib/userStore";
 import Image from "next/image";
+import { Loader2 } from "lucide-react";
 
 interface BuyNowProductsProps {
   product: Product;
@@ -22,6 +23,7 @@ interface User {
 
 const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const setCoinBalance = useSetCoinBalance();
 
@@ -41,7 +43,7 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
 
   const handleConfirmPurchase = async () => {
     try {
-      toast.loading("Purchasing...");
+      setLoading(true)
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/purchaseProduct`,
         {
@@ -57,9 +59,9 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
       );
 
       const result = await response.json();
-      toast.dismiss();
 
       if (response.ok) {
+        setLoading(false)
         setIsModalOpen(false);
         toast.success(
           "Product Purchase Successful and Credits have been deducted."
@@ -68,8 +70,7 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
           `${process.env.NEXT_PUBLIC_SERVER_URL}/thank-you?purchaseId=${result.purchase.id}`
         );
       } else {
-        // throw new Error(result.message);
-        toast.dismiss();
+        setLoading(false)
         toast.error(result.message);
       }
 
@@ -136,11 +137,11 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
             </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">
-              <Button variant="outline" onClick={() => setIsModalOpen(false)}>
+              <Button variant="outline" onClick={() => setIsModalOpen(false) } disabled={loading}>
                 Close
               </Button>
-              <Button variant="outline" onClick={handleConfirmPurchase}>
-                Confirm
+              <Button variant="outline" onClick={handleConfirmPurchase} disabled={loading}>
+                {loading ? <span className='flex items-center'>Purchasing <Loader2 className='w-5 h-5 ml-2 spin-animation' /></span> : 'Confirm'}
               </Button>
             </div>
           </div>

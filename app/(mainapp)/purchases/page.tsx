@@ -21,7 +21,7 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
 
   // Fetch product purchases
   const productResponse = await fetch(
-    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases?where[user][equals]=${user.id}&where[purchaseType][equals]=assets&depth=1`,
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases?where[user][equals]=${user.id}&where[purchaseType][equals]=assets&depth=2`,
     {
       method: "GET",
       headers: {

@@ -103,10 +103,10 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       } else {
         toast.success("Product Created Successfully!");
       }
+      window.location.replace("/dashboard/products");
       localStorage.removeItem("productFormData");
       localStorage.removeItem("productFormStep");
 
-      router.push("/dashboard/products");
     } catch (error) {
       console.error("api error", error);
       toast.error("An error occurred while saving data.");
@@ -183,10 +183,10 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       } else {
         toast.success("Product Created Successfully and Sent for Approval");
       }
+      window.location.replace("/dashboard/products")
       localStorage.removeItem("productFormData");
       localStorage.removeItem("productFormStep");
 
-      router.push("/dashboard/products");
     } catch (error) {
       toast.error("An error occurred during submission.");
     } finally {
@@ -323,7 +323,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             {formData.images.map((image, index) => (
               <Image
                 key={index}
-                src={image?.image?.url ? image?.image?.url : image?.image}
+                src={image?.url ? image?.url : image?.image}
                 alt="Product Image"
                 className="w-32 h-32 object-cover rounded-lg"
                 width={128}
