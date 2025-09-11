@@ -185,7 +185,7 @@ try {
       setAudioFile(newAudioFile);
       setAudioKey((prevKey) => prevKey + 1);
     } else if (rapp.modelType === "video") {
-      setVideoOutput(runResponse.data?.videoUrl || runResponse.data);
+      setVideoOutput(runResponse.data?.imageUrl || runResponse.data?.videoUrl || runResponse.data);
     } else {
       const imageUrl = runResponse.output?.imageUrl || runResponse.data?.imageUrl || runResponse.data;
 
