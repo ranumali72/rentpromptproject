@@ -123,12 +123,8 @@ const ModelDetails = () => {
         });
         return;
       }
-
-      setOutput(
-        runResponse?.output?.videoUrl
-        ? runResponse.output.videoUrl
-        : runResponse.output
-      );
+      
+      setOutput(  runResponse.output?.imageUrl || runResponse?.output?.videoUrl || runResponse.output);
       setSpinLoading(false);
 
       const purchaseResponse = await fetch(
