@@ -1,361 +1,244 @@
 
-// import React from "react";
+'use client';
 
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Clock, BookOpen, User } from "lucide-react";
 
+interface Course {
+  id: string;
+  title: string;
+  description?: string | any[];
+  shortDescription?: string;
+  cost: number;
+  isFree?: boolean;
+  level?: string;
+  slug?: string;
+  instructor?: {
+    name: string;
+    bio?: string;
+    image?: string;
+  };
+  attachment?: any[];
+  time?: string;
+  type?: string[];
+  isFeatured?: boolean;
+  image?: string;
+}
 
-// const CourseSection = () => (
-//   <section className="w-full bg-transparent text-foreground pb-12">
-//     <div className="max-w-[1400px] mx-auto px-8">
-//       <div className="subheading-large mt-16 mb-2 tracking-wide uppercase">FIND YOUR NEXT BIG STEP</div>
-//       <h1 className="heading-1 mb-0">Explore Courses</h1>
-//       <div className="mt-10 mb-2">
-//         <div className="heading-3">Fellowships</div>
-//         <div className="subheading mt-1">Deep-dive AI programs to master advanced skills and real projects.</div>
-//       </div>
-//       {/* First Course Card */}
-//       <div
-//         className="card-border-enhanced bg-card text-card-foreground rounded-2xl flex items-end min-h-[420px] relative overflow-hidden mt-10"
-//       >
-//         <img
-//           src="/img/ai-fellowship-banner.png"
-//           alt="AI Generalist Fellowship"
-//           style={{
-//             position: "absolute",
-//             left: 0,
-//             top: 0,
-//             width: "100%",
-//             height: "100%",
-//             objectFit: "cover",
-//             zIndex: 1,
-//             borderRadius: "1.25rem",
-//             filter: "brightness(0.7) grayscale(0.1)",
-//           }}
-//         />
-//         <div className="relative z-10 flex flex-col justify-end items-start p-10 w-[60%]">
-//           <h2 className="card-title text-3xl md:text-4xl mb-0">AI Generalist Fellowship</h2>
-//           <div className="card-subtitle text-lg my-5">Master the Fundamentals and Advanced Concepts of AI Through a Hybrid Learning Experience</div>
-//           <div className="flex gap-10 mb-6">
-//             <div className="flex items-center gap-2 text-base text-muted-foreground"><span role="img" aria-label="duration">⏱️</span> 6 Months</div>
-//             <div className="flex items-center gap-2 text-base text-muted-foreground"><span role="img" aria-label="mode">💻</span> Hybrid Mode</div>
-//             <div className="flex items-center gap-2 text-base text-muted-foreground"><span role="img" aria-label="countries">🌎</span> 8+ Countries</div>
-//           </div>
-//         </div>
-//         <div className="relative z-10 flex flex-col items-end justify-end w-[40%] pr-10 pb-10">
-//           <div className="flex items-center gap-2 mb-3">
-//             <img src="/img/mentor1.png" alt="Mentor 1" className="w-9 h-9 rounded-full border-2 border-white object-cover" />
-//             <img src="/img/mentor2.png" alt="Mentor 2" className="w-9 h-9 rounded-full border-2 border-white object-cover -ml-3" />
-//             <img src="/img/mentor3.png" alt="Mentor 3" className="w-9 h-9 rounded-full border-2 border-white object-cover -ml-3" />
-//             <span className="bg-primary text-background font-bold rounded-full px-3 py-1 text-base -ml-2">+2</span>
-//             <span className="text-muted-foreground text-base ml-2">Multiple mentors from<br />Google, Adobe & more</span>
-//           </div>
-//           <a
-//             href="#"
-//             className="inline-block bg-primary text-primary-foreground font-bold rounded-xl px-8 py-3 text-lg shadow-md mt-2 transition-colors duration-200 hover:bg-primary/80 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-//           >
-//             Explore Courses
-//           </a>
-//         </div>
-//       </div>
+// Mock mentor avatars for: "Multiple mentors from Google, Adobe & more"
+const MENTOR_AVATARS = [
+  '/png/avatar/1.png',
+  '/png/avatar/2.png',
+  '/png/avatar/3.png',
+  '/png/avatar/4.png',
+];
 
-//       {/* Second Course Card */}
-//       <div
-//         className="card-border-enhanced bg-card text-card-foreground rounded-2xl flex items-end min-h-[420px] relative overflow-hidden mt-10"
-//       >
-//         <img
-//           src="/img/ai-product-banner.png"
-//           alt="AI Product Builder Fellowship"
-//           style={{
-//             position: "absolute",
-//             left: 0,
-//             top: 0,
-//             width: "100%",
-//             height: "100%",
-//             objectFit: "cover",
-//             zIndex: 1,
-//             borderRadius: "1.25rem",
-//             filter: "brightness(0.7) grayscale(0.1)",
-//           }}
-//         />
-//         <div className="relative z-10 flex flex-col justify-end items-start p-10 w-[60%]">
-//           <h2 className="card-title text-3xl md:text-4xl mb-0">AI Product Builder Fellowship</h2>
-//           <div className="card-subtitle text-lg my-5">Build and launch real-world AI products with hands-on mentorship and project-based learning.</div>
-//           <div className="flex gap-10 mb-6">
-//             <div className="flex items-center gap-2 text-base text-muted-foreground"><span role="img" aria-label="duration">⏱️</span> 4 Months</div>
-//             <div className="flex items-center gap-2 text-base text-muted-foreground"><span role="img" aria-label="mode">💻</span> Hybrid Mode</div>
-//             <div className="flex items-center gap-2 text-base text-muted-foreground"><span role="img" aria-label="countries">🌎</span> 5+ Countries</div>
-//           </div>
-//         </div>
-//         <div className="relative z-10 flex flex-col items-end justify-end w-[40%] pr-10 pb-10">
-//           <div className="flex items-center gap-2 mb-3">
-//             <img src="/img/mentor1.png" alt="Mentor 1" className="w-9 h-9 rounded-full border-2 border-white object-cover" />
-//             <img src="/img/mentor2.png" alt="Mentor 2" className="w-9 h-9 rounded-full border-2 border-white object-cover -ml-3" />
-//             <img src="/img/mentor3.png" alt="Mentor 3" className="w-9 h-9 rounded-full border-2 border-white object-cover -ml-3" />
-//             <span className="bg-primary text-background font-bold rounded-full px-3 py-1 text-base -ml-2">+2</span>
-//             <span className="text-muted-foreground text-base ml-2">Multiple mentors from<br />Google, Adobe & more</span>
-//           </div>
-//           <a
-//             href="#"
-//             className="inline-block bg-primary text-primary-foreground font-bold rounded-xl px-8 py-3 text-lg shadow-md mt-2 transition-colors duration-200 hover:bg-primary/80 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-//           >
-//             Explore Courses
-//           </a>
-//         </div>
-//       </div>
-//     </div>
-//   </section>
-// );
+const CourseSection = () => {
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [loading, setLoading] = useState(true);
 
-// export default CourseSection;
+  useEffect(() => {
+    fetchCourses();
+  }, []);
 
+  const fetchCourses = async () => {
+    try {
+      setLoading(true);
+      // New Next.js API endpoint; ask for featured first with fallback handled by API
+      const response = await fetch('/api/courses?featured=true&limit=2');
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('API Error (courses):', response.status, response.statusText, errorText);
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const result = await response.json();
+      // Prefer the new shape { success, courses: [...] }
+      let coursesData: any[] = [];
+      if (result && Array.isArray(result.courses)) coursesData = result.courses;
+      else if (result && Array.isArray(result.docs)) coursesData = result.docs;
+      else if (result && Array.isArray(result.data)) coursesData = result.data;
+      else if (Array.isArray(result)) coursesData = result;
+      else console.warn('Unexpected API response format:', result);
+      // Ensure only two cards
+      setCourses(coursesData.slice(0, 2));
+      
+    } catch (error) {
+      console.error("Error fetching courses:", error);
+      setCourses([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  // Helper function to get description text
+  const getDescriptionText = (description: string | any[] | undefined) => {
+    if (!description) return "";
+    
+    if (Array.isArray(description)) {
+      return description
+        .map(block => 
+          block.children?.map((child: any) => child.text).join('') || ''
+        )
+        .join(' ')
+        .slice(0, 200);
+    }
+    
+    if (typeof description === 'string') {
+      return description.slice(0, 200);
+    }
+    
+    return description;
+  };
 
+  // Helper function to format duration
+  const formatDuration = (time?: string) => {
+    if (!time) return 'Self-paced';
+    
+    // Basic formatting - you can enhance this based on your time format
+    const hours = parseInt(time) || 0;
+    if (hours === 0) return 'Self-paced';
+    if (hours === 1) return '1 hour';
+    return `${hours} hours`;
+  };
 
-import React from "react";
-import Link from "next/link";
+  // Helper: robust image resolver (supports string or object from API)
+  const getImageUrl = (course: Course) => {
+    const srv = process.env.NEXT_PUBLIC_SERVER_URL || '';
+    // helper to normalize url
+    const normalize = (u: string) => {
+      if (!u) return '';
+      if (u.startsWith('http://') || u.startsWith('https://')) return u; // absolute
+      if (u.startsWith('/')) return srv ? `${srv}${u}` : u; // relative path
+      return u;
+    };
 
-const courses = [
-  {
-    course: "ai-generalist-fellowship",
-    title: "AI Generalist Fellowship",
-    subtitle:
-      "Master the Fundamentals and Advanced Concepts of AI Through a Hybrid Learning Experience",
-    description:
-      "Transform your career with our comprehensive AI Generalist Program. This intensive 6-month journey combines theoretical foundations with hands-on practical experience, preparing you to tackle real-world AI challenges across industries.",
-    image: "/img/ai-fellowship-banner.png",
-    duration: "6 Months",
-    mode: "Hybrid Mode",
-    countries: "8+ Countries",
-    startDate: "23rd August, 2025",
-    startTime: "11 AM IST",
-    levels: "3 LEVELS • HYBRID MODE",
-    whatYouLearn: [
-      "Machine Learning fundamentals and advanced algorithms",
-      "Deep Learning with neural networks and transformers",
-      "Natural Language Processing and Computer Vision",
-      "AI Ethics and responsible AI development",
-      "MLOps and production deployment strategies",
-      "Industry-specific AI applications and case studies",
-    ],
-    curriculum: [
-      {
-        level: "Level 1: AI Foundations",
-        duration: "4 weeks",
-        topics: [
-          "Introduction to AI/ML",
-          "Python for AI",
-          "Statistics & Probability",
-          "Data Preprocessing",
-        ],
-      },
-      {
-        level: "Level 2: Machine Learning",
-        duration: "4 weeks",
-        topics: [
-          "Supervised Learning",
-          "Unsupervised Learning",
-          "Model Evaluation",
-          "Feature Engineering",
-        ],
-      },
-      {
-        level: "Level 3: Deep Learning",
-        duration: "4 weeks",
-        topics: ["Neural Networks", "CNNs", "RNNs", "Transfer Learning"],
-      },
-    ],
-    prerequisites: [
-      "Basic programming knowledge (Python preferred)",
-      "High school level mathematics",
-      "Curiosity and passion for AI technology",
-      "Commitment to dedicate 10-15 hours per week",
-    ],
-    instructor: {
-      name: "Dr. Sarah Chen",
-      title: "AI Research Director",
-      experience: "10+ years in AI/ML",
-      background: "Former Google AI, Stanford PhD",
-    },
-    testimonials: [
-      {
-        name: "Alex Kumar",
-        role: "ML Engineer at Microsoft",
-        content:
-          "This program completely transformed my career. The hands-on approach and industry connections were invaluable.",
-      },
-      {
-        name: "Maria Rodriguez",
-        role: "AI Product Manager",
-        content:
-          "The curriculum is perfectly balanced between theory and practice. I landed my dream job within 2 months of graduation.",
-      },
-    ],
-    mentors: ["/img/mentor1.png", "/img/mentor2.png", "/img/mentor3.png"],
-    extraMentors: 2,
-    mentorNote: "Multiple mentors from Google, Adobe & more",
-    button: "Explore Courses",
-  },
-  {
-    course: "ai-product-builder-fellowship",
-    title: "AI Product Builder Fellowship",
-    subtitle:
-      "Build and launch real-world AI products with hands-on mentorship and project-based learning.",
-    description:
-      "Launch your AI product career with our intensive fellowship program. Learn to build, deploy, and scale AI products from ideation to market launch with guidance from industry experts.",
-    image: "/img/ai-product-banner.png",
-    duration: "4 Months",
-    mode: "Hybrid Mode",
-    countries: "5+ Countries",
-    startDate: "10th September, 2025",
-    startTime: "5 PM IST",
-    levels: "3 LEVELS • HYBRID MODE",
-    whatYouLearn: [
-      "AI product strategy and market analysis",
-      "Rapid prototyping with AI/ML models",
-      "User experience design for AI products",
-      "Product management for AI teams",
-      "Go-to-market strategies for AI products",
-      "Scaling and monetizing AI solutions",
-    ],
-    curriculum: [
-      {
-        level: "Level 1: Product Foundations",
-        duration: "4 weeks",
-        topics: [
-          "AI Product Strategy",
-          "Market Research",
-          "User Research",
-          "MVP Planning",
-        ],
-      },
-      {
-        level: "Level 2: Building & Prototyping",
-        duration: "4 weeks",
-        topics: [
-          "Rapid Prototyping",
-          "AI Model Integration",
-          "UI/UX for AI",
-          "Testing Strategies",
-        ],
-      },
-      {
-        level: "Level 3: Launch & Scale",
-        duration: "4 weeks",
-        topics: [
-          "Go-to-Market",
-          "User Acquisition",
-          "Product Analytics",
-          "Scaling Strategies",
-        ],
-      },
-    ],
-    prerequisites: [
-      "Basic understanding of AI/ML concepts",
-      "Product management or development experience preferred",
-      "Strong analytical and problem-solving skills",
-      "Entrepreneurial mindset and drive",
-    ],
-    instructor: {
-      name: "Michael Zhang",
-      title: "VP of AI Products",
-      experience: "8+ years in product management",
-      background: "Former OpenAI, Y Combinator alum",
-    },
-    testimonials: [
-      {
-        name: "Jennifer Park",
-        role: "AI Product Lead at Stripe",
-        content:
-          "The fellowship gave me the confidence and skills to lead AI product initiatives at a major tech company.",
-      },
-      {
-        name: "David Thompson",
-        role: "Founder, AI Startup",
-        content:
-          "I launched my AI startup during the program and raised $2M in seed funding. The mentorship was incredible.",
-      },
-    ],
-    mentors: ["/img/mentor1.png", "/img/mentor2.png", "/img/mentor3.png"],
-    extraMentors: 2,
-    mentorNote: "Multiple mentors from Google, Adobe & more",
-    button: "Explore Courses",
-  },
-]
+    const img: any = (course as any).image;
+    if (typeof img === 'string' && img) {
+      const url = normalize(img);
+      if (url) return url;
+    }
+    if (img && typeof img === 'object') {
+      const url = normalize(img.url || '');
+      if (url) return url;
+    }
+    const att0: any = course.attachment?.[0];
+    if (att0) {
+      const candidate = att0.url || att0?.image?.url || att0?.value?.url || '';
+      const url = normalize(candidate);
+      if (url) return url;
+    }
+    return '/placeholder.svg';
+  };
 
-const CourseSection = () => (
-  <section id="courses">
-  <section className="w-full bg-transparent text-foreground pb-12">
-    <div className="max-w-[1400px] mx-auto px-8">
-      <div className="subheading-large mt-16 mb-2 tracking-wide uppercase">FIND YOUR NEXT BIG STEP</div>
-      <h1 className="heading-1 mb-0">Your Learning, Your Way</h1>
+  // Long hero-style course card (workshop-style overlay for readability)
+  const LongCourseCard = ({ course, priority = false }: { course: Course; priority?: boolean }) => {
+    const imageUrl = getImageUrl(course);
+    const courseSlug = course.slug || course.id;
+    const description = getDescriptionText(course.description);
+    const duration = formatDuration(course.time);
 
-      {courses.map((course, index) => (
-        <div
-          key={index}
-          className="card-border-enhanced bg-card text-card-foreground rounded-2xl flex items-end min-h-[420px] relative overflow-hidden mt-10"
-        >
+    return (
+      <div className="group relative bg-card rounded-2xl md:rounded-3xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 border border-border">
+        {/* Image Container with Dark Gradient Overlay */}
+        <div className="relative overflow-hidden h-[22rem] md:h-[28rem]">
           <img
-            src={course.image}
+            src={imageUrl}
             alt={course.title}
-            style={{
-              position: "absolute",
-              left: 0,
-              top: 0,
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              zIndex: 1,
-              borderRadius: "1.25rem",
-              filter: "brightness(0.7) grayscale(0.1)",
-            }}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'low'}
+            onError={(e) => { (e.target as HTMLImageElement).src = '/placeholder.svg'; }}
           />
-          <div className="relative z-10 flex flex-col justify-end items-start p-10 w-[60%]">
-            <h2 className="card-title text-3xl md:text-4xl mb-0">
-              {course.title}
-            </h2>
-            <div className="card-subtitle text-lg my-5">{course.description}</div>
-            <div className="flex gap-10 mb-6">
-              <div className="flex items-center gap-2 text-base text-muted-foreground">
-                <span role="img" aria-label="duration">⏱️</span> {course.duration}
-              </div>
-              <div className="flex items-center gap-2 text-base text-muted-foreground">
-                <span role="img" aria-label="mode">💻</span> {course.mode}
-              </div>
-              <div className="flex items-center gap-2 text-base text-muted-foreground">
-                <span role="img" aria-label="countries">🌎</span> {course.countries}
-              </div>
-            </div>
+
+          {/* Dark gradient for readability, lighter to reveal more of the image */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 from-10% via-black/50 via-55% to-transparent" />
+
+          {/* Top Left Badges */}
+          <div className="absolute top-4 left-4 flex items-center gap-2 z-10">
+            {course.isFeatured && (
+              <span className="px-2.5 py-1 bg-yellow-500/90 text-white text-xs font-semibold rounded-full backdrop-blur-sm">
+                Featured
+              </span>
+            )}
+            <span className="px-2.5 py-1 bg-white/15 text-white text-xs font-semibold rounded-full backdrop-blur-sm flex items-center gap-1">
+              <Clock className="w-4 h-4" /> {duration}
+            </span>
           </div>
-          <div className="relative z-10 flex flex-col items-end justify-end w-[40%] pr-10 pb-10">
-            <div className="flex items-center gap-2 mb-3">
-              {course.mentors.map((mentor, i) => (
-                <img
-                  key={i}
-                  src={mentor}
-                  alt={`Mentor ${i + 1}`}
-                  className={`w-9 h-9 rounded-full border-2 border-border object-cover ${
-                    i > 0 ? "-ml-3" : ""
-                  }`}
-                />
-              ))}
-              <span className="bg-primary text-background font-bold rounded-full px-3 py-1 text-base -ml-2">
-                +{course.extraMentors}
-              </span>
-              <span className="text-muted-foreground text-base ml-2">
-                {course.mentorNote}
-              </span>
+
+          {/* Bottom Content Overlay */}
+          <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
+            <h3 className="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight line-clamp-2">{course.title}</h3>
+            <p className="text-white/90 md:text-xl text-base mb-6 line-clamp-3">{description}</p>
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="flex -space-x-3">
+                  {MENTOR_AVATARS.slice(0,4).map((src, idx) => (
+                    <img key={idx} src={src} alt="mentor" className="w-9 h-9 rounded-full border-2 border-white object-cover" />
+                  ))}
+                </div>
+                <span className="text-sm md:text-base text-white/85">Multiple mentors from Google, Adobe & more</span>
+              </div>
+              <Link
+                href={`/academy/course/${courseSlug}`}
+                className="inline-flex items-center justify-center rounded-md bg-primary px-6 py-2.5 text-base font-semibold text-white hover:bg-primary/90"
+              >
+                Explore Courses
+              </Link>
             </div>
-            <Link
-              href={`/academy/${course.course}`}
-              className="inline-block bg-primary text-primary-foreground font-bold rounded-xl px-8 py-3 text-lg shadow-md mt-2 transition-colors duration-200 hover:bg-primary/80 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-            >
-              {course.button}
-            </Link>
           </div>
         </div>
-      ))}
       </div>
-  </section>
-  </section>
-);
+    );
+  };
+
+  if (loading) {
+    return (
+      <section className="w-full bg-transparent text-foreground pb-12">
+        <div className="max-w-[1400px] mx-auto px-8">
+          <div className="subheading-large mt-16 mb-2 tracking-wide uppercase">FIND YOUR NEXT BIG STEP</div>
+          <h1 className="heading-1 mb-0">Explore Courses</h1>
+          <div className="mt-8 space-y-6">
+            {[0,1].map((i) => (
+              <div key={i} className="rounded-2xl md:rounded-3xl border border-border bg-card overflow-hidden">
+                <div className="h-[22rem] md:h-[28rem] bg-muted animate-pulse" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="w-full bg-transparent text-foreground pb-12">
+      <div className="max-w-[1400px] mx-auto px-8">
+        <div className="subheading-large mt-16 mb-2 tracking-wide uppercase">FIND YOUR NEXT BIG STEP</div>
+        <h1 className="heading-1 mb-0">Explore Courses</h1>
+
+        {/* Render exactly two long cards (featured or recent handled by API) */}
+        {courses.length > 0 ? (
+          <div className="mt-8 space-y-6">
+            {courses.slice(0, 2).map((c, idx) => (
+              <LongCourseCard key={c.id} course={c} priority={idx === 0} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12">
+            <h3 className="text-2xl font-semibold mb-2">No courses available</h3>
+            <p className="text-muted-foreground">Check back later for new courses!</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
 
 export default CourseSection;

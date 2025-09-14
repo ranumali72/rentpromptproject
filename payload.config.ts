@@ -19,6 +19,18 @@ import { verifyRazorPay } from "./payload/endpoints/verify-razorpay";
 import Courses from "./payload/collections/Courses";
 import { handler } from "./payload/endpoints/runModel";
 import { phonepeStatus } from "./payload/endpoints/phonepe-status";
+import { initWorkshopRazorpay } from "./payload/endpoints/init-workshop-razorpay";
+import { verifyWorkshopRazorpay } from "./payload/endpoints/verify-workshop-razorpay";
+import { initWorkshopPhonepe } from "./payload/endpoints/init-workshop-phonepe";
+import { verifyWorkshopPhonepe } from "./payload/endpoints/verify-workshop-phonepe";
+import { createWorkshopOrder } from "./payload/endpoints/create-workshop-order";
+import { validateCoupon } from "./payload/endpoints/validate-coupon";
+import { downloadWorkshopBrochure } from "./payload/endpoints/download-workshop-brochure";
+import { createCourseOrder } from "./payload/endpoints/create-course-order";
+import { initCoursePhonePe } from "./payload/endpoints/init-course-phonepe";
+import { initCourseRazorpay } from "./payload/endpoints/init-course-razorpay";
+import { verifyCoursePhonePe } from "./payload/endpoints/verify-course-phonepe";
+import { verifyCourseRazorpay } from "./payload/endpoints/verify-course-razorpay";
 import { s3Adapter } from "@payloadcms/plugin-cloud-storage/s3";
 import { cloudStorage } from "@payloadcms/plugin-cloud-storage";
 import { ContactInfo } from "./payload/collections/ContactInfo";
@@ -37,7 +49,11 @@ import { Myassets } from "./payload/collections/Myassets";
 // import modelErrorEmailSent from "./payload/endpoints/modelErrorEmailSent";
 
 import { Notifications } from "./payload/collections/Notifications";
-
+import { Workshops } from "./payload/collections/Workshops";
+import { WorkshopEnrollments } from "./payload/collections/WorkshopEnrollments";
+import { WorkshopOrders } from "./payload/collections/WorkshopOrders";
+import { Coupons } from "./payload/collections/Coupons";
+import { CourseOrders } from "./payload/collections/CourseOrders";
 
 import { ChatRooms } from "./payload/collections/ChatRooms";
 import { Messages } from "./payload/collections/Message";
@@ -68,6 +84,11 @@ export default buildConfig({
     PaymentDetails,
     ContactInfo,
     Courses,
+    CourseOrders,
+    Workshops,
+    WorkshopEnrollments,
+    WorkshopOrders,
+    Coupons,
     Wallet,
     Payout,
     Myassets,
@@ -125,6 +146,68 @@ export default buildConfig({
       path: "/phonepe-status/:txnId",
       method: "post",
       handler: phonepeStatus,
+    },
+    {
+      path: "/init-workshop-razorpay",
+      method: "post",
+      handler: initWorkshopRazorpay,
+    },
+    {
+      path: "/verify-workshop-razorpay",
+      method: "post",
+      handler: verifyWorkshopRazorpay,
+    },
+    {
+      path: "/init-workshop-phonepe",
+      method: "post",
+      handler: initWorkshopPhonepe,
+    },
+    {
+      path: "/verify-workshop-phonepe/:txnId",
+      method: "post",
+      handler: verifyWorkshopPhonepe,
+    },
+
+    {
+      path: "/create-workshop-order/:workshopId",
+      method: "post",
+      handler: createWorkshopOrder,
+    },
+    {
+      path: "/validate-coupon",
+      method: "post",
+      handler: validateCoupon,
+    },
+    {
+      path: "/download-workshop-brochure/:workshopId",
+      method: "get",
+      handler: downloadWorkshopBrochure,
+    },
+    // Course endpoints
+    {
+      path: "/courses/create-order/:courseId",
+      method: "post",
+      handler: createCourseOrder,
+    },
+    {
+      path: "/courses/init-phonepe/:orderId",
+      method: "post",
+      handler: initCoursePhonePe,
+    },
+    {
+      path: "/courses/init-razorpay/:orderId",
+      method: "post",
+      handler: initCourseRazorpay,
+    },
+    {
+      path: "/courses/verify-phonepe",
+      method: "post",
+      handler: verifyCoursePhonePe,
+    },
+    {
+      path: "/courses/verify-razorpay",
+      method: "post",
+      handler: verifyCourseRazorpay,
     },
   ],
   express: {

@@ -9,23 +9,13 @@ const readAccess: any = async({ req }: { req: PayloadRequest}) => {
   const isAdmin = user?.role?.includes('admin');
   const isDashboard = url.includes('/admin/collections/courses');
 
-    //check to prevent api security 
-    if(req.originalUrl === '/api/courses')
-      {
-        return false
-      }
-      
-      if (!user) {
-        if (isDashboard) {
-          return false;
-        }
-        return false
-      }
-
+  // For non-authenticated users
   if (!user) {
+    // Block dashboard access for non-authenticated users
     if (isDashboard) {
       return false;
     }
+    // Allow public access to approved courses (like workshops do)
     return {
       status: {
         equals: 'approved',
@@ -34,54 +24,31 @@ const readAccess: any = async({ req }: { req: PayloadRequest}) => {
   }
 
 
-  // Means user is in dashboard
+  // For dashboard access
   if (isDashboard) {
+    // Admins can see all courses in dashboard
     if (isAdmin) {
-      return {
-        or: [
-          { needsApproval: { equals: true } }, // Items needing approval
-          {
-            or: [{status: {equals: "approved"}}]
-          },
-          { 
-            and: [
-              { user: { equals: user.id } }, // Admin's own items
-              { 
-                or: [
-                  { status: { equals: "pending" } },
-                  { status: { equals: "approved" } },
-                ]
-              }
-            ]
-          }
-        ],
-      };
+      return true;
     }
-    else {
-      const userCourse = await payload.find({
-        collection: 'courses',
-        where: {
-          user: {
-            equals: user.id,
-          },
-        },
-        limit: 0,
-      });
-
-      return {
-        id: {
-          in: userCourse.docs.map((course: any) => course.id),
-        },
-      };
-    }
-  }
-  else {
+    
+    // Non-admin users can only see approved courses in dashboard
     return {
-      status: {
-        equals: 'approved',
-      },
+      status: { equals: 'approved' }
     };
   }
+  
+  // For API/frontend access
+  // Admins can read all courses
+  if (isAdmin) {
+    return true;
+  }
+  
+  // Everyone else can only read approved courses
+  return {
+    status: {
+      equals: 'approved',
+    },
+  };
 };
 
 export default readAccess;

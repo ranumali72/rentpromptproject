@@ -10,6 +10,12 @@ import Image from "next/image";
 const Checkout = () => {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState<boolean>(true);
+  const [couponCode, setCouponCode] = useState<string>("");
+  const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
+  const [couponLoading, setCouponLoading] = useState<boolean>(false);
+  const [originalAmount, setOriginalAmount] = useState<number>(0);
+  const [discountAmount, setDiscountAmount] = useState<number>(0);
+  const [finalAmount, setFinalAmount] = useState<number>(0);
   const router = useRouter();
 
   const packageId = searchParams.get("packageId");
@@ -20,7 +26,68 @@ const Checkout = () => {
   const receivedCoins = searchParams.get("receivedCoins");
   const userName = searchParams.get("userName");
   const userEmail = searchParams.get("userEmail");
+  const userPhone = searchParams.get("userPhone");
+  const type = searchParams.get("type");
 
+  // Initialize amounts on component mount
+  React.useEffect(() => {
+    const amount = parseInt(packageAmount || "0");
+    setOriginalAmount(amount);
+    setFinalAmount(amount);
+  }, [packageAmount]);
+
+  // Validate coupon code
+  const validateCoupon = async () => {
+    if (!couponCode.trim()) {
+      toast.error("Please enter a coupon code");
+      return;
+    }
+
+    if (type !== 'workshop') {
+      toast.error("Coupons are only valid for workshops");
+      return;
+    }
+
+    setCouponLoading(true);
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/validate-coupon`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          code: couponCode.trim(),
+          workshopId: packageId,
+          originalPrice: originalAmount,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.valid) {
+        setAppliedCoupon(result.coupon);
+        setDiscountAmount(result.discountAmount || 0);
+        setFinalAmount(result.finalPrice || originalAmount);
+        toast.success(result.message || "Coupon applied successfully!");
+      } else {
+        toast.error(result.message || "Invalid coupon code");
+      }
+    } catch (error) {
+      console.error("Error validating coupon:", error);
+      toast.error("Failed to validate coupon. Please try again.");
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  // Remove applied coupon
+  const removeCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode("");
+    setDiscountAmount(0);
+    setFinalAmount(originalAmount);
+    toast.success("Coupon removed");
+  };
 
   const formatIndianNumber = (number) => {
     const numStr = number.toString();
@@ -46,7 +113,7 @@ const Checkout = () => {
   // -------------------------- Razorpay Handler ----------------------------------
 
   const loadRazorpayScript = () => {
-    console.log("script loaded")
+    // console.log("script loaded")
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = 'https://checkout.razorpay.com/v1/checkout.js';
@@ -68,6 +135,185 @@ const Checkout = () => {
   }) => {
     try {
       await loadRazorpayScript();
+      if (type === 'workshop') {
+        // Create order first (enrollment happens after payment)
+        const orderRes = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/create-workshop-order/${packageId}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              name: userName,
+              email: userEmail,
+              phone: userPhone,
+              couponCode: appliedCoupon?.code || null,
+            }),
+          }
+        );
+        
+        if (!orderRes.ok) {
+          console.error("Order creation failed:", orderRes.status, orderRes.statusText);
+          toast.error("Failed to create workshop order");
+          return;
+        }
+        
+        const orderBody = await orderRes.json();
+        
+        if (!orderBody.success || !orderBody.order) {
+          toast.error("Failed to create workshop order: " + (orderBody.message || 'Unknown error'));
+          return;
+        }
+        const orderId = orderBody.order.id;
+
+        // Init payment
+        const initRes = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/init-workshop-razorpay`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ orderId }),
+          }
+        );
+        const initBody = await initRes.json();
+        if (!initBody.success) {
+          toast.error("Failed to initialize payment");
+          return;
+        }
+        const { id, receipt, amount, currency } = initBody.data;
+
+        const options = {
+          key: process.env.NEXT_PUBLIC_RAZORPAY_KEY,
+          amount: new String(amount),
+          currency: currency || "INR",
+          name: "RentPrompts",
+          description: `Enrollment in ${packageName}`,
+          order_id: id,
+          handler: async function (response) {
+            const data = {
+              orderCreationId: receipt,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpayOrderId: response.razorpay_order_id,
+              razorpaySignature: response.razorpay_signature,
+            };
+            toast.loading("Verifying Your Payment...");
+            const verifyRes = await fetch(
+              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/verify-workshop-razorpay`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-razorpay-signature": data.razorpaySignature,
+                },
+                body: JSON.stringify(data),
+              }
+            );
+            const verifyBody = await verifyRes.json();
+            toast.dismiss(); // Dismiss the loading toast
+            
+            if (verifyRes.ok && verifyBody.success && verifyBody.data.status === "completed") {
+              toast.success("Enrollment successful!");
+              const redirectUrl = verifyBody.data.redirectUrl || `${process.env.NEXT_PUBLIC_SERVER_URL}/workshop-success?orderId=${verifyBody.data.OrderId}`;
+              router.push(redirectUrl);
+            } else {
+              toast.error("Payment verification failed");
+            }
+          },
+          prefill: {
+            name: userName,
+            email: userEmail,
+            contact: userPhone,
+          },
+          theme: {
+            color: "#3399cc",
+          },
+        } as any;
+        const paymentObject = new (window as any).Razorpay(options);
+        paymentObject.open();
+        return;
+      }
+      if (type === 'course') {
+        // Create course order first (handles free and paid)
+        const orderRes = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/create-order/${packageId}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: userName, email: userEmail, phone: userPhone }),
+          }
+        );
+        if (!orderRes.ok) {
+          toast.error("Failed to create course order");
+          return;
+        }
+        const orderBody = await orderRes.json();
+        if (!orderBody.success || !orderBody.order) {
+          toast.error(orderBody.message || 'Failed to create course order');
+          return;
+        }
+        // Free course: redirect immediately with optional pdfUrl
+        if (orderBody.paymentDetails?.requiresPayment === false) {
+          toast.success(orderBody.message || 'Enrollment successful!');
+          const qp = new URLSearchParams({ orderId: String(orderBody.order.id) });
+          if (orderBody.pdfUrl) qp.set('pdfUrl', String(orderBody.pdfUrl));
+          router.push(`/academy/course-success?${qp.toString()}`);
+          return;
+        }
+        const orderId = orderBody.order.id;
+
+        // Init Razorpay for course (paid)
+        const initRes = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/init-razorpay/${orderId}`,
+          { method: "POST", headers: { "Content-Type": "application/json" } }
+        );
+        const initBody = await initRes.json();
+        if (!initRes.ok || !initBody.success) {
+          toast.error("Failed to initialize payment");
+          return;
+        }
+        const { razorpayOrderId, amount, currency, keyId } = initBody;
+
+        const options = {
+          key: keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY,
+          amount: String(amount),
+          currency: currency || "INR",
+          name: "RentPrompts",
+          description: `Enrollment in ${packageName}`,
+          order_id: razorpayOrderId,
+          handler: async function (response: any) {
+            const data = {
+              orderId,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            };
+            toast.loading("Verifying Your Payment...");
+            const verifyRes = await fetch(
+              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/verify-razorpay`,
+              { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }
+            );
+            const verifyBody = await verifyRes.json();
+            toast.dismiss();
+            if (verifyRes.ok && verifyBody.success) {
+              toast.success("Enrollment successful!");
+              const qp = new URLSearchParams({ orderId: String(orderId) });
+              if (verifyBody.pdfUrl) qp.set('pdfUrl', String(verifyBody.pdfUrl));
+              router.push(`/academy/course-success?${qp.toString()}`);
+            } else {
+              toast.error("Payment verification failed");
+            }
+          },
+          prefill: { name: userName, email: userEmail, contact: userPhone },
+          theme: { color: "#3399cc" },
+        } as any;
+        const paymentObject = new (window as any).Razorpay(options);
+        paymentObject.open();
+        return;
+      }
+      // Coins / default flow
       const result = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`,
         {
@@ -81,10 +327,11 @@ const Checkout = () => {
             paymentMethod: "RAZORPAY",
             totalCoins: totalCoins,
             pricePackageId: pricePackageId,
+            type: type,
           }),
         }
       );
-
+      
       if (!result) {
         console.log("Server error. Are you online?");
         return;
@@ -94,7 +341,7 @@ const Checkout = () => {
       if (body.success) {
         const { id, receipt, amount, currency, status } = body.data;
         const options = {
-          key: process.env.RAZORPAY_KEY, // need to remove hardcoded keys
+          key: process.env.NEXT_PUBLIC_RAZORPAY_KEY, // need to remove hardcoded keys
           amount: new String(amount),
           currency: currency ? currency : "INR",
           name: "RentPrompts",
@@ -144,9 +391,8 @@ const Checkout = () => {
                 body.data.isPaid === true
               ) {
                 toast.dismiss();
-                return router.push(
-                  `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
-                );
+                const redirectUrl = body.data.redirectUrl || `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`;
+                return router.push(redirectUrl);
               }
 
               if (body.data.status === "pending") {
@@ -174,9 +420,9 @@ const Checkout = () => {
           theme: {
             color: "#3399cc",
           },
-        };
+        } as any;
         
-        const paymentObject = new window.Razorpay(options);
+        const paymentObject = new (window as any).Razorpay(options);
         paymentObject.open();
       } else {
         // console.log("some error loading razor pay");
@@ -207,7 +453,97 @@ const Checkout = () => {
     if (packageName === "Enterprice") {
       router.push("/aboutus#about-us");
     } else {
+             if (type === 'workshop') {
+         // Create order first (enrollment happens after payment)
+         const orderRes = await fetch(
+           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/create-workshop-order/${packageId}`,
+           {
+             method: "POST",
+             headers: {
+               "Content-Type": "application/json",
+             },
+             body: JSON.stringify({
+               name: userName,
+               email: userEmail,
+               phone: userPhone,
+               couponCode: appliedCoupon?.code || null,
+             }),
+           }
+         );
+         
+         if (!orderRes.ok) {
+           console.error("PhonePe Order creation failed:", orderRes.status, orderRes.statusText);
+           toast.error("Failed to create workshop order");
+           return;
+         }
+         
+         const orderBody = await orderRes.json();
+         // console.log("PhonePe Order response:", orderBody);
+         
+         if (!orderBody.success || !orderBody.order) {
+           toast.error("Failed to create workshop order: " + (orderBody.message || 'Unknown error'));
+           return;
+         }
+         const orderId = orderBody.order.id;
+
+        const initRes = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/init-workshop-phonepe`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ orderId }),
+          }
+        );
+        const initBody = await initRes.json();
+        if (!initBody.success) {
+          toast.error("Failed to initialize payment");
+          return;
+        }
+        const { Url } = initBody.data;
+        return router.push(Url);
+      }
       try {
+        if (type === 'course') {
+          // Create course order first (handles free and paid)
+          const orderRes = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/create-order/${packageId}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name: userName, email: userEmail, phone: userPhone }),
+            }
+          );
+          if (!orderRes.ok) {
+            toast.error("Failed to create course order");
+            return;
+          }
+          const orderBody = await orderRes.json();
+          if (!orderBody.success || !orderBody.order) {
+            toast.error(orderBody.message || 'Failed to create course order');
+            return;
+          }
+          if (orderBody.paymentDetails?.requiresPayment === false) {
+            toast.success(orderBody.message || 'Enrollment successful!');
+            const qp = new URLSearchParams({ orderId: String(orderBody.order.id) });
+            if (orderBody.pdfUrl) qp.set('pdfUrl', String(orderBody.pdfUrl));
+            return router.push(`/academy/course-success?${qp.toString()}`);
+          }
+          const orderId = orderBody.order.id;
+
+          const initRes = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/init-phonepe/${orderId}`,
+            { method: "POST", headers: { "Content-Type": "application/json" } }
+          );
+          const initBody = await initRes.json();
+          if (!initRes.ok || !initBody.success) {
+            toast.error("Failed to initialize payment");
+            return;
+          }
+          const paymentUrl = initBody.paymentUrl || initBody.data?.Url;
+          return router.push(paymentUrl);
+        }
         const result = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`,
           {
@@ -221,6 +557,7 @@ const Checkout = () => {
               paymentMethod: "PHONEPE",
               totalCoins: totalCoins,
               pricePackageId: pricePackageId,
+              type: type,
             }),
           }
         );
@@ -249,12 +586,12 @@ const Checkout = () => {
     }
   };
 
-  const paymentGatewayCharge = (parseInt(packageAmount) * 0.02).toFixed(2);
+  const paymentGatewayCharge = (finalAmount * 0.02).toFixed(2);
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="bg-white shadow-lg rounded-lg max-w-md w-full p-6 space-y-6">
-        <h1 className="text-2xl font-bold text-gray-800 text-center">
+      <div className="bg-card border border-border shadow-lg rounded-lg max-w-md w-full p-6 space-y-6">
+        <h1 className="text-2xl font-bold text-foreground text-center">
           Checkout
         </h1>
 
@@ -270,42 +607,100 @@ const Checkout = () => {
             <span>Package Amount:</span>
             <span className="font-semibold">₹{formatIndianNumber(packageAmount)}</span>
           </div>
-          <div className="flex justify-between text-muted-foreground">
-            <span>Number of Credits:</span>
-            <span className="font-semibold flex items-center">
-              {formatIndianNumber(receivedCoins)}
-              <Image
-                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                alt="Coin"
-                width={20}
-                height={20}
-              />
-            </span>
-          </div>
+          
+          {/* Coupon Section - Only for workshops */}
+          {type === 'workshop' && (
+            <div className="border-t border-b py-4 space-y-3">
+              <div className="text-sm font-semibold text-muted-foreground">Have a coupon code?</div>
+              
+              {!appliedCoupon ? (
+                <div className="flex space-x-2">
+                  <input
+                    type="text"
+                    placeholder="Enter coupon code"
+                    value={couponCode}
+                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                    className="flex-1 px-4 py-2 bg-background border border-input rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    disabled={couponLoading}
+                  />
+                  <button
+                    onClick={validateCoupon}
+                    disabled={couponLoading || !couponCode.trim()}
+                    className="px-5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-semibold hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed"
+                  >
+                    {couponLoading ? "Validating..." : "Apply"}
+                  </button>
+                </div>
+              ) : (
+                <div className="bg-green-50 border border-green-200 rounded-md p-3">
+                  <div className="flex justify-between items-center">
+                    <div className="text-sm">
+                      <div className="font-semibold text-green-700">
+                        Coupon "{appliedCoupon.code}" applied!
+                      </div>
+                      <div className="text-green-600">
+                        {appliedCoupon.discountType === 'percentage' 
+                          ? `${appliedCoupon.discountValue}% off` 
+                          : `₹${appliedCoupon.discountValue} off`}
+                      </div>
+                    </div>
+                    <button
+                      onClick={removeCoupon}
+                      className="text-red-600 hover:text-red-800 text-sm underline"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Show discount if coupon is applied */}
+          {appliedCoupon && discountAmount > 0 && (
+            <div className="flex justify-between text-green-600">
+              <span>Discount ({appliedCoupon.code}):</span>
+              <span className="font-semibold">-₹{formatIndianNumber(discountAmount)}</span>
+            </div>
+          )}
+          {type !== 'workshop' && type !== 'course' && (
+            <div className="flex justify-between text-muted-foreground">
+              <span>Number of Credits:</span>
+              <span className="font-semibold flex items-center">
+                {formatIndianNumber(receivedCoins)}
+                <Image
+                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                  alt="Coin"
+                  width={20}
+                  height={20}
+                />
+              </span>
+            </div>
+          )}
           <div className="flex justify-between text-gray-700">
             <span>GST:</span>
             <span className="font-semibold">₹{packageTax}</span>
           </div>
           <div className="flex justify-between text-gray-700">
             <span>Payment Gateway Charge:</span>
-            <span className="font-semibold">₹{(formatIndianNumber(packageAmount) * 0.02).toFixed(2)}</span>
+            <span className="font-semibold">₹{paymentGatewayCharge}</span>
           </div>
 
-          <div className="border-t pt-4 flex justify-between text-gray-700">
+          <div className="border-t border-border pt-4 flex justify-between text-foreground">
             <span className="font-bold text-lg">Total Paid:</span>
             <span className="font-bold text-lg">
-  ₹{formatIndianNumber(Number(totalPaidAmount) + Number(paymentGatewayCharge))}
-</span>
+              ₹{formatIndianNumber(finalAmount + Number(packageTax) + Number(paymentGatewayCharge))}
+            </span>
           </div>
         </div>
 
         <div className="space-y-4">
           <button
-            className="w-full bg-purple-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-purple-700 transition"
+            className="w-full bg-indigo-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-indigo-700 transition"
             onClick={() =>
               handlePhonePe({
                 pricePackageId: packageId,
-                totalCoins: packageAmount,
+                totalCoins: finalAmount.toString(),
               })
             }
           >
@@ -323,7 +718,7 @@ const Checkout = () => {
             onClick={() =>
               displayRazorpay({
                 pricePackageId: packageId,
-                totalCoins: packageAmount,
+                totalCoins: finalAmount.toString(),
               })
             }
           >

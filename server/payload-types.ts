@@ -26,6 +26,11 @@ export interface Config {
     paymentdetails: Paymentdetail;
     contactInfo: ContactInfo;
     courses: Course;
+    'course-orders': CourseOrder;
+    workshops: Workshop;
+    workshopEnrollments: WorkshopEnrollment;
+    'workshop-orders': WorkshopOrder;
+    coupons: Coupon;
     wallet: Wallet;
     payout: Payout;
     myassets: Myasset;
@@ -598,8 +603,26 @@ export interface UseCase {
 export interface Course {
   id: string;
   title: string;
-  description: string;
+  description: {
+    [k: string]: unknown;
+  }[];
+  shortDescription: string;
+  whatYouWillLearn: {
+    point: string;
+    id?: string | null;
+  }[];
+  prerequisites: {
+    point: string;
+    id?: string | null;
+  }[];
+  instructor: {
+    name: string;
+    bio: string;
+    image: string | Media;
+    credentials?: string | null;
+  };
   cost: number;
+  isFree?: boolean | null;
   level?: ('beginner' | 'intermediate' | 'advance') | null;
   status?: ('pending' | 'approved' | 'denied') | null;
   needsApproval?: boolean | null;
@@ -615,7 +638,7 @@ export interface Course {
     | 'RAG'
     | 'Basics of Prompt Eng'
   )[];
-  pdf: string | ProductFile;
+  coursePDF?: string | Media | null;
   user: string | User;
   createdBy?: string | null;
   updatedBy?: string | null;
@@ -828,6 +851,225 @@ export interface ContactInfo {
   organizationName?: string | null;
   query: string;
   courseName?: string | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "course-orders".
+ */
+export interface CourseOrder {
+  id: string;
+  course: string | Course;
+  user?: (string | null) | User;
+  customerDetails: {
+    name: string;
+    email: string;
+    phone: string;
+  };
+  total: number;
+  _isPaid: boolean;
+  paymentMethod?: ('FREE' | 'RAZORPAY' | 'PHONEPE' | 'STRIPE') | null;
+  paymentDetails?: {
+    transactionId?: string | null;
+    paymentId?: string | null;
+    orderId?: string | null;
+    paidAt?: string | null;
+  };
+  status: 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled' | 'init' | 'rejected';
+  pdfSent?: boolean | null;
+  pdfSentAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "workshops".
+ */
+export interface Workshop {
+  id: string;
+  title: string;
+  slug?: string | null;
+  description: {
+    [k: string]: unknown;
+  }[];
+  shortDescription: string;
+  instructor: {
+    name: string;
+    bio?: string | null;
+    image?: string | Media | null;
+    credentials?: string | null;
+  };
+  mode: 'online' | 'offline' | 'hybrid';
+  location?: {
+    venue?: string | null;
+    address?: string | null;
+    city?: string | null;
+    state?: string | null;
+    country?: string | null;
+    pincode?: string | null;
+    landmarks?: string | null;
+  };
+  onlineDetails?: {
+    platform?: string | null;
+    meetingLink?: string | null;
+    meetingId?: string | null;
+    passcode?: string | null;
+  };
+  schedule: {
+    startDate: string;
+    endDate: string;
+    duration: number;
+    timezone: string;
+  };
+  pricing: {
+    price: number;
+    currency: string;
+    earlyBirdPrice?: number | null;
+    earlyBirdDeadline?: string | null;
+  };
+  capacity: {
+    maxParticipants: number;
+    minParticipants?: number | null;
+    waitlistEnabled?: boolean | null;
+  };
+  status: 'draft' | 'published' | 'registration_closed' | 'in_progress' | 'completed' | 'cancelled';
+  category?: (string | null) | Category;
+  tags?: (string | Tag)[] | null;
+  prerequisites: string;
+  whatToExpect: {
+    point: string;
+    id?: string | null;
+  }[];
+  images: {
+    image: string | Media;
+    alt?: string | null;
+    id?: string | null;
+  }[];
+  brochure: string | Media;
+  isFeatured?: boolean | null;
+  registrationDeadline?: string | null;
+  certificateProvided?: boolean | null;
+  recordingAvailable?: boolean | null;
+  totalEnrollments?: number | null;
+  totalRevenue?: number | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "workshopEnrollments".
+ */
+export interface WorkshopEnrollment {
+  id: string;
+  enrollmentId: string;
+  workshop: string | Workshop;
+  user?: (string | null) | User;
+  applicationDetails?: {
+    name?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    organization?: string | null;
+    experience?: ('beginner' | 'intermediate' | 'advanced' | 'expert') | null;
+    motivation?: string | null;
+    expectations?: string | null;
+    dietaryRestrictions?: string | null;
+  };
+  status: 'pending' | 'confirmed' | 'waitlisted' | 'cancelled' | 'attended' | 'no_show' | 'refunded';
+  paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded' | 'partial_refund';
+  paymentDetails?: {
+    amount?: number | null;
+    currency?: string | null;
+    paymentMethod?: ('card' | 'upi' | 'netbanking' | 'wallet' | 'bank_transfer' | 'credits') | null;
+    transactionId?: string | null;
+    orderId?: (string | null) | Order;
+    paidAt?: string | null;
+  };
+  appliedAt: string;
+  confirmedAt?: string | null;
+  attendanceTracking?: {
+    checkInTime?: string | null;
+    checkOutTime?: string | null;
+    attendancePercentage?: number | null;
+    feedbackSubmitted?: boolean | null;
+  };
+  feedback?: {
+    rating?: number | null;
+    contentRating?: number | null;
+    instructorRating?: number | null;
+    comments?: string | null;
+    wouldRecommend?: boolean | null;
+    submittedAt?: string | null;
+  };
+  certificateDetails?: {
+    certificateIssued?: boolean | null;
+    certificateNumber?: string | null;
+    issuedAt?: string | null;
+    certificateFile?: string | Media | null;
+  };
+  communicationLog?:
+    | {
+        timestamp: string;
+        type: 'email_sent' | 'sms_sent' | 'phone_call' | 'manual_note';
+        subject?: string | null;
+        content?: string | null;
+        sentBy?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  notes?: string | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "workshop-orders".
+ */
+export interface WorkshopOrder {
+  id: string;
+  total: number;
+  originalAmount?: number | null;
+  discountAmount?: number | null;
+  couponCode?: string | null;
+  couponId?: (string | null) | Coupon;
+  paymentMethod?: ('RAZORPAY' | 'PHONEPE') | null;
+  paymentId?: (string | null) | Paymentdetail;
+  razorPayOrderId?: string | null;
+  status?: ('init' | 'pending' | 'completed' | 'rejected') | null;
+  _isPaid: boolean;
+  user?: (string | null) | User;
+  workshop: string | Workshop;
+  enrollment?: (string | null) | WorkshopEnrollment;
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coupons".
+ */
+export interface Coupon {
+  id: string;
+  code: string;
+  workshop: string | Workshop;
+  discountType: 'percentage' | 'fixed';
+  discountValue: number;
+  maxDiscount?: number | null;
+  minimumAmount?: number | null;
+  isActive?: boolean | null;
+  validFrom?: string | null;
+  validUntil?: string | null;
+  usageLimit?: number | null;
+  usageCount?: number | null;
+  userLimit?: number | null;
+  description?: string | null;
   createdBy?: string | null;
   updatedBy?: string | null;
   updatedAt: string;
