@@ -64,15 +64,15 @@ const LikeButton = ({
 
   return (
     <div
-      className="flex items-center gap-2 rounded-xl bg-white/30 px-2 py-1 w-fit cursor-pointer text-card-foreground"
+      className="flex items-center gap-1 sm:gap-2 rounded-xl bg-white/30 px-2 py-1 w-fit cursor-pointer text-card-foreground hover:bg-white/40 transition-colors"
       onClick={handleLikeClick}
     >
       <Heart
-        className={`h-6 w-6 ${
+        className={`h-4 w-4 sm:h-6 sm:w-6 ${
           isLike ? "fill-red-600 text-red-600" : ""
         } ${loading ? "animate-pulse" : ""}`}
       />
-      <p className="text-base md:text-xl font-bold">{likes}</p>
+      <p className="text-sm sm:text-base md:text-xl font-bold">{likes}</p>
     </div>
   );
 };
