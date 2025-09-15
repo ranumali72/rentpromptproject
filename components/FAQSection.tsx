@@ -1,0 +1,82 @@
+"use client";
+
+import { useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
+
+interface FAQItem {
+  question: string;
+  answer: string;
+}
+
+interface FAQSectionProps {
+  faqs?: FAQItem[];
+}
+
+const defaultFAQs: FAQItem[] = [
+  {
+    question: "How do I use this product?",
+    answer: "After purchase, you'll receive instant access to all features. Follow the included instructions and documentation to get started immediately."
+  },
+  {
+    question: "What's included in this purchase?",
+    answer: "You get full access to all features mentioned in the description, lifetime updates, and 24/7 support. No hidden fees or additional costs."
+  },
+  {
+    question: "Is there a money-back guarantee?",
+    answer: "Yes! We offer a 30-day money-back guarantee. If you're not completely satisfied, contact us for a full refund, no questions asked."
+  },
+  {
+    question: "How can I get help or support?",
+    answer: "Our support team is available 24/7. You can reach us through the contact form, email, or live chat. We typically respond within a few hours."
+  },
+  {
+    question: "Will I receive updates?",
+    answer: "Absolutely! All updates and new features are included at no extra cost. You'll be notified when new versions are available."
+  },
+  {
+    question: "Can I use this on multiple devices?",
+    answer: "Yes, you can use this product on multiple devices with your account. There are no device limitations."
+  }
+];
+
+const FAQSection = ({ faqs = defaultFAQs }: FAQSectionProps) => {
+  const [openItems, setOpenItems] = useState<number[]>([]);
+
+  const toggleItem = (index: number) => {
+    setOpenItems(prev => 
+      prev.includes(index) 
+        ? prev.filter(item => item !== index)
+        : [...prev, index]
+    );
+  };
+
+  return (
+    <div className="bg-card rounded-lg border border-border p-6">
+      <h2 className="text-2xl font-bold text-foreground mb-6">Frequently Asked Questions</h2>
+      <div className="space-y-4">
+        {faqs.map((faq, index) => (
+          <div key={index} className="border border-border rounded-lg">
+            <button
+              onClick={() => toggleItem(index)}
+              className="w-full flex items-center justify-between p-4 text-left hover:bg-accent transition-colors"
+            >
+              <span className="font-medium text-foreground">{faq.question}</span>
+              {openItems.includes(index) ? (
+                <ChevronUp className="h-5 w-5 text-muted-foreground" />
+              ) : (
+                <ChevronDown className="h-5 w-5 text-muted-foreground" />
+              )}
+            </button>
+            {openItems.includes(index) && (
+              <div className="px-4 pb-4">
+                <p className="text-muted-foreground leading-relaxed">{faq.answer}</p>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default FAQSection;
