@@ -53,12 +53,12 @@ const CheckoutButtons = () => {
       }
       const body = await result.json();
       // console.log(body);
-      // console.log(process.env.RAZORPAY_KEY);
+      // console.log(process.env.NEXT_PUBLIC_NEXT_PUBLIC_RAZORPAY_KEY);
 
       if (body.success) {
         const { id, receipt, amount, currency, status } = body.data;
         const options = {
-          key: process.env.RAZORPAY_KEY, // need to remove hardcoded keys
+          key: process.env.NEXT_PUBLIC_RAZORPAY_KEY, // need to remove hardcoded keys
           amount: new String(amount),
           currency: currency ? currency : "INR",
           name: "RentPrompts Pvt. Ltd.",

@@ -14,8 +14,8 @@ const Courses: CollectionConfig = {
   slug: "courses",
   admin: {
     useAsTitle: "title",
-    group: "Community",
-    defaultColumns: ["title", "status", "level"],
+    group: "Academy",
+    defaultColumns: ["title", "status", "level", "cost"],
     hidden: ({ user }) => user.role !== "admin",
   },
 
@@ -36,6 +36,36 @@ const Courses: CollectionConfig = {
 
   hooks: {
     beforeChange: [addAuditLogs],
+    // Remove sensitive nested fields from public reads
+    afterRead: [
+      ({ doc, req }: any) => {
+        const sanitizeMedia = (m: any) => {
+          if (m && typeof m === 'object') {
+            if ('user' in m) delete m.user;
+          }
+          return m;
+        };
+
+        try {
+          if (doc?.instructor?.image) {
+            doc.instructor.image = sanitizeMedia(doc.instructor.image);
+          }
+          if (Array.isArray(doc?.attachment)) {
+            doc.attachment = doc.attachment.map((item: any) =>
+              typeof item === 'object' ? sanitizeMedia(item) : item
+            );
+          }
+          if (doc?.coursePDF) {
+            doc.coursePDF = sanitizeMedia(doc.coursePDF);
+          }
+          // Extra safety: never expose creator relationship on public API
+          if (!req?.user || req.user.role !== 'admin') {
+            if ('user' in doc) delete doc.user;
+          }
+        } catch {}
+        return doc;
+      },
+    ],
     afterChange: [
       async ({ doc }:any) => {
         await purgeCloudflareCache([
@@ -68,21 +98,125 @@ const Courses: CollectionConfig = {
     {
       name: "description",
       label: "Course Description",
-      type: "textarea",
+      type: "richText",
       required: true,
       admin: {
         description:
-          "Short description about the course by which user will get clear understanding about the course, also can use markup for increase readability.",
+          "Detailed description about the course by which user will get clear understanding about the course.",
       },
       index: true,
+    },
+    {
+      name: "shortDescription",
+      label: "Short Description",
+      type: "textarea",
+      required: true,
+      maxLength: 300,
+      admin: {
+        description: "Brief description for preview cards (max 300 characters)",
+      },
+    },
+    {
+      name: "whatYouWillLearn",
+      label: "What You Will Learn",
+      type: "array",
+      required: true,
+      minRows: 3,
+      fields: [
+        {
+          name: "point",
+          label: "Learning Point",
+          type: "text",
+          required: true,
+        },
+      ],
+      admin: {
+        description: "List key learning outcomes (minimum 3 points)",
+      },
+    },
+    {
+      name: "prerequisites",
+      label: "Prerequisites",
+      type: "array",
+      required: true,
+      minRows: 3,
+      maxRows: 4,
+      fields: [
+        {
+          name: "point",
+          label: "Prerequisite",
+          type: "text",
+          required: true,
+        },
+      ],
+      admin: {
+        description: "List 3-4 prerequisites or skills required before taking this course",
+      },
+    },
+    {
+      name: "instructor",
+      label: "Lead Instructor Information",
+      type: "group",
+      fields: [
+        {
+          name: "name",
+          label: "Instructor Name",
+          type: "text",
+          required: true,
+        },
+        {
+          name: "bio",
+          label: "Short Bio",
+          type: "textarea",
+          required: true,
+          maxLength: 500,
+          admin: {
+            description: "Brief bio of the lead instructor (max 500 characters)",
+          },
+        },
+        {
+          name: "image",
+          label: "Instructor Photo",
+          type: "upload",
+          relationTo: "media",
+          required: true,
+        },
+        {
+          name: "credentials",
+          label: "Credentials/Qualifications",
+          type: "textarea",
+          required: false,
+        },
+      ],
     },
     {
       name: "cost",
       label: "Course Price",
       type: "number",
       required: true,
+      min: 0,
       admin: {
-        description: "Mention course price in Joule (1 rupee = 1 credit)",
+        description: "Course price in rupees (0 for free courses)",
+      },
+      index: true,
+    },
+    {
+      name: "isFree",
+      label: "Free Course",
+      type: "checkbox",
+      defaultValue: false,
+      admin: {
+        description: "Check if this is a free course",
+      },
+      hooks: {
+        beforeValidate: [
+          ({ data, value }) => {
+            // Auto-set isFree based on cost
+            if (data?.cost === 0) return true;
+            if (data?.cost > 0) return false;
+            return value;
+          },
+        ],
       },
     },
     {
@@ -243,13 +377,16 @@ const Courses: CollectionConfig = {
       },
     },
     {
-      name: "pdf",
-      label: "Upload Related Document (pdf format)",
-      type: "upload", // Use the 'upload' field type to handle file uploads
-      relationTo: "product_files", // You need a media collection to handle file uploads
-      required: true,
+      name: "coursePDF",
+      label: "Course Material (PDF)",
+      type: "upload",
+      relationTo: "media",
+      required: false,
       admin: {
-        description: "Upload Course file",
+        description: "Upload the course PDF that will be sent to enrolled students. Only PDF files are allowed. (Optional - can be added later)",
+      },
+      filterOptions: {
+        mimeType: { contains: 'pdf' }
       },
     },
     {
@@ -262,7 +399,8 @@ const Courses: CollectionConfig = {
         return "";
       },
       access: {
-        read: fieldReadAccess
+        // Do not expose creator publicly via API responses
+        read: ({ req: { user } }) => user?.role === "admin",
       },
       hasMany: false,
       admin: {

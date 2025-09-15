@@ -69,7 +69,15 @@ export const Media: CollectionConfig = {
         position: "centre",
       },
     ],
-     mimeTypes: ["image/*" , "video/mp4", "video/webm", "video/quicktime" , "audio/mpeg" , "audio/wav"],
+     mimeTypes: [
+      "image/*",
+      "video/mp4",
+      "video/webm",
+      "video/quicktime",
+      "audio/mpeg",
+      "audio/wav",
+      "application/pdf"
+    ],
   },
   fields: [
     {
@@ -78,6 +86,9 @@ export const Media: CollectionConfig = {
       relationTo: "users",
       required: true,
       hasMany: false,
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
       admin: {
         condition: () => false,
       },
