@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import CourseDetail from "@/components/ui/academy/CourseDetail";
+import CourseDetail from "@/components/ui/academy/courseDetail";
 import Loader from "@/components/Loader";
 import AcademyNavbar from "@/components/ui/academy/AcademyNavbar";
 import PopularCoursesSlider from "@/components/ui/academy/PopularCoursesSlider";
