@@ -1,29 +1,22 @@
 "use client";
 
 import * as z from "zod";
-//import { useState, useEffect } from 'react';
 import { Box,} from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from 'react'
-
 import { formSchema } from "./constants";
-import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
-import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import { SpacesHeading } from "@/components/SpacesHeading";
-import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 
 const Shape = () => {
-
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
           prompt: ""
         }
       })
-
     const isLoading = form.formState.isSubmitting;
     
     const onSubmit = async (values: z.infer<typeof formSchema>) => {

@@ -7,19 +7,13 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Download, Zap, Save, Share2 } from "lucide-react";
-import { Label } from "@radix-ui/react-dropdown-menu";
-import { Input } from "@/components/ui/input";
+import { ArrowLeft, Copy, Zap } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
+import ModelSettings from "@/components/ModelSettings";
 import ImageUploader from "@/components/ui/ImageUploader";
 import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
-import { render } from "@react-email/components";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
-import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
 
@@ -28,6 +22,7 @@ export interface Model {
   id: string;
   name: string;
   description: string;
+  modelType: string;
   type: "text" | "audio" | "image" | "video"; // Ensure all definitions match!
   organization: string;
   cost: number;
@@ -51,7 +46,6 @@ const ModelDetails = () => {
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
-  const [settingsValues, setSettingsValues] = useState({});
   const [user,setUser] = useState<any>(null);
   const [checkUser,setCheckUser] = useState<any>(null);
   const router = useRouter();

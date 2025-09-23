@@ -1,21 +1,10 @@
 "use client";
 
 import Loader from "@/components/Loader";
-import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 import Container from "@/components/ui/container";
-import * as z from "zod";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { formSchema } from "./constants";
-import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
-import { Button } from "@/components/ui/button";
-import { SpacesHeading } from "@/components/SpacesHeading";
-import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import Image from "next/image";
 import GlobalCard from "@/app/card";
 
 const Imgen = () => {

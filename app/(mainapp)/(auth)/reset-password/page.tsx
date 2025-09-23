@@ -22,7 +22,6 @@ const ResetPasswordPage = () => {
     const handleSubmit = async (event) => {
         event.preventDefault();
 
-          // Validate password length
         if (password.length < 8) {
             setError("Password must be at least 8 characters long.");
             return;

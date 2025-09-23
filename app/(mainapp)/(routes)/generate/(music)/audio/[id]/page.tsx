@@ -25,6 +25,7 @@ interface Model {
   id: string;
   name: string;
   description: string;
+  modelType: string;
   type: string;
   organization: string;
   cost: number;
