@@ -2,10 +2,9 @@
 import { useState, useEffect } from "react";
 import UserProfile from "@/components/ui/userprofile/userprofile";
 import GeneralInfo from "@/components/ui/userprofile/generalinfo";
-import AllProject from "@/components/ui/userprofile/allproject";
 import SocialMediaIcon from "@/components/ui/userprofile/socialmedia";
 import { User } from "@/server/payload-types";
-import { Icons } from "@/components/Icons";
+import {Icons} from "@/components/Icons"
 import Container from "@/components/ui/container";
 
 export default function ProfilePage() {
@@ -19,17 +18,15 @@ export default function ProfilePage() {
   const fetchUserData = async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, //calling custom me api endpoint to prevent data leak
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,               //calling custom me api endpoint to prevent data leak
         {
           method: "GET",
-          credentials: 'include'
         }
       );
       if (!response.ok) {
-        throw new Error("Network response was not ok");
+         throw new Error("Network response was not ok");
       }
-      const data = await response.json();
-      console.log("Data.data", data); //getting logged in  user details in the data
+      const data = await response.json();                                      //getting logged in  user details in the data 
       setUser(data.data);
     } catch (error) {
       console.error("Error fetching user data:", error);
@@ -44,12 +41,7 @@ export default function ProfilePage() {
         <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
       </div>
     );
-  if (!user)
-    return (
-      <div className="mt-28 text-2xl text-center font-semibold">
-        Can&apos;t Access Without Login
-      </div>
-    );
+  if (!user) return <div className='mt-28 text-2xl text-center font-semibold'>Can&apos;t Access Without Login</div>
 
   return (
     <>
@@ -71,6 +63,7 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
+      </div>
       </Container>
     </>
   );
