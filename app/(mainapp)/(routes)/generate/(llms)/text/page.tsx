@@ -12,6 +12,7 @@ import { getSelectedModel } from "@/lib/model-helper";
 import { v4 as uuidv4 } from "uuid";
 import Container from "@/components/ui/container";
 import { useSetCoinBalance } from "@/lib/userStore";
+import { ArrowLeft } from "lucide-react";
 
 const Chatgpt = () => {
   const router = useRouter();

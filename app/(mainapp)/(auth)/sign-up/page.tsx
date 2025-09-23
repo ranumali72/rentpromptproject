@@ -1,12 +1,12 @@
  "use client";
 
 import { Icons } from "@/components/Icons";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import {
@@ -14,12 +14,11 @@ import {
   TAuthCredentialsValidator,
 } from "@/lib/validators/account-credentials-validator.ts";
 import { toast } from "sonner";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import axios from "axios";
-import { useEffect, useRef, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { useEffect, useState } from "react";
 import Container from "@/components/ui/container";
-import { signIn, signOut, useSession } from 'next-auth/react';
+import { signIn } from 'next-auth/react';
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { motion } from "framer-motion";
@@ -50,7 +49,6 @@ const Page = () => {
   };
 
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
-  // Validate email format()
   setLoading(true)
   if (!email.includes("@")) {
     toast.error("Invalid email format");

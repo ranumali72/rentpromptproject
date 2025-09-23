@@ -1,22 +1,11 @@
 "use client";
 
-import * as z from "zod";
-//import { useState, useEffect } from 'react';
 import { Box,} from "lucide-react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useEffect, useRef, useState } from 'react'
-
-import { formSchema } from "./constants";
-import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
-import { Button } from "@/components/ui/button";
 import { SpacesHeading } from "@/components/SpacesHeading";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
-
 import { cn } from "@/lib/utils";
-
 
 const Shape = () => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
