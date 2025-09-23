@@ -2,13 +2,14 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { CardContainer } from "@/components/ui/3d-card";
-import placeholderImg from "@/public/png/blog-placeholder-img.png";
+//import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import Image from "next/image";
 import GlobalCard from "@/app/card";
 
 const CommunityBlog = () => {
   const [loading, setLoading] = useState(true);
   const [filteredBlogs, setFilteredBlogs] = useState<any[]>([]);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -61,7 +62,7 @@ const CommunityBlog = () => {
             images={
               blog.images?.[0]?.image?.sizes?.thumbnail?.url ||
               blog.images?.[0]?.image?.url ||
-              placeholderImg
+              //placeholderImg
             }
             isFeatured={blog.isFeatured}
             href={`/blog/${blog.slug}`}

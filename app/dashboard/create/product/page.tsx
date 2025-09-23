@@ -79,7 +79,7 @@ export default function MultiStepForm() {
     const fetchUserData = async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include'}
         );
         if (!response.ok) throw new Error("Network response was not ok");
         const data = await response.json();
@@ -97,11 +97,10 @@ export default function MultiStepForm() {
     if (id) {
       const fetchProduct = async () => {
         try {
-          const response = await fetch(`/api/products/product-detail/${id}`, {
+          const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/product-detail/${id}`, {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": "*",
             },
             credentials: "include",
           });
@@ -164,7 +163,6 @@ export default function MultiStepForm() {
   };
 
   if (!isClient) return null;
-
   return (
     <>
       <TopHeader user={user} title="Create Product" buttonName="Products" />

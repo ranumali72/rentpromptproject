@@ -8,8 +8,9 @@ import { useState } from "react";
 
 async function handleDelete(Id: string, collectionName: string) {
   try {
-    const response = await fetch(`/api/${collectionName}/${Id}`, {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${collectionName}/delete/${Id}`, {
       method: "DELETE",
+      credentials: 'include'
     });
 
     if (response.ok) {

@@ -163,6 +163,7 @@ export const SidebarLink = ({
   onLogoutClick?: () => void; // Event handler for logout link, optional
 }) => {
   const { open, setOpen, animate } = useSidebar();
+  const router = useRouter();
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
 

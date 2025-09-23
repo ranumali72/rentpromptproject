@@ -43,7 +43,7 @@ import Link from "next/link";
 import Image from "next/image";
 import ImageEditor from "@toast-ui/react-image-editor";
 import { Button } from "../ui/button";
-import downloadFile from "@/app/utils/downloadFile";
+import ApplicantList from "./appliCantlist";
 interface BountyProps {
   bounty: any;
   user: any | null;
@@ -208,7 +208,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         setError(null);
         setInitialLoadComplete(false);
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms?where[bounty][equals]=${bounty.id}&where[applicant][equals]=${selectedApplicant.userId}&depth=1`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatrooms?where[bounty][equals]=${bounty.id}&where[applicant][equals]=${selectedApplicant.userId}&depth=1`,
           { credentials: "include" }
         );
 
@@ -254,7 +254,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
       setError(null);
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms/${chatId}/messages?page=${page}&limit=${pagination.limit}&depth=2`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatrooms/${chatId}/messages?page=${page}&limit=${pagination.limit}&depth=2`,
         { method: "GET", credentials: "include" }
       );
 
@@ -313,6 +313,47 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     } finally {
       setLoading(false);
       setIsLoadingMore(false);
+    }
+  };
+
+  const downloadFile = async (fileName: string, displayFileName: string) => {
+    toast.loading("Downloading...");
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/downloadUploadedFile/${fileName}`
+      );
+
+      if (!response.ok) {
+        let errorMessage = `Download failed with status ${response.status}`;
+        try {
+          const errorText = await response.text();
+          if (errorText) {
+            errorMessage += `: ${errorText}`;
+          }
+        } catch (e) {}
+        throw new Error(errorMessage);
+      }
+
+      const blob = await response.blob();
+      if (!blob || blob.size === 0) {
+        throw new Error("Downloaded file is empty.");
+      }
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = displayFileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+
+      toast.dismiss();
+      toast.success("Download Successful");
+    } catch (error: any) {
+      console.error("Download error:", error);
+      toast.dismiss();
+      toast.error(error.message || "Download failed");
     }
   };
 
@@ -398,8 +439,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
       const uploadEndpoint =
         filePreview.type === "image"
-          ? `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`
-          : `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`;
+          ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media`
+          : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/product_files`;
 
       const uploadResponse = await fetch(uploadEndpoint, {
         method: "POST",
@@ -424,7 +465,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       }
 
       const messageResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms/${chatRoomId}/send`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatrooms/${chatRoomId}/send`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -498,7 +539,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       formData.append("file", finalSubmissionPreview.file);
 
       const uploadResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/product_files`,
         {
           method: "POST",
           credentials: "include",
@@ -544,7 +585,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         }
       );
       const updateResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -622,7 +663,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     setIsUploading(true);
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms/${chatRoomId}/send`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatrooms/${chatRoomId}/send`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -754,6 +795,15 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           >
             {message.file.filename}
           </span>
+          <button
+            onClick={() =>
+              downloadFile(message.file.filename, message.file.filename)
+            }
+            className="ml-1 p-1 rounded hover:bg-indigo-600 transition-colors"
+            title="Download file"
+          >
+            <Download size={16} className="text-indigo-300 hover:text-white" />
+          </button>
         </div>
       );
     }
@@ -930,7 +980,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     try {
       setLoadingType(status === "accepted" ? "accepted" : "rejected");
       const { data: existingBounty } = await axios.get(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
       );
 
       const updatedSubmissionStatus = existingBounty.applicants.map(
@@ -953,10 +1003,15 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           };
         }
       );
-
       await axios.patch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
-        { applicants: updatedSubmissionStatus }
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
+        { applicants: updatedSubmissionStatus },
+        {
+          withCredentials: true,
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
       );
 
       toast.success(`Final submission ${status} successfully!`);
@@ -969,6 +1024,18 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (maximized) {
+      document.body.classList.add("chat-fullscreen-active");
+    } else {
+      document.body.classList.remove("chat-fullscreen-active");
+    }
+    return () => {
+      document.body.classList.remove("chat-fullscreen-active");
+    };
+  }, [maximized]);
+
   return (
     <div
       className={`border border-border rounded-xl shadow-lg w-full bg-card ${
@@ -1028,7 +1095,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       >
         {activeTab === "description" && (
           <div
-            className={`relative overflow-y-auto whitespace-nowrap no-scrollbar ${maximized ? "h-[calc(100vh-100px)]" : "h-[490px]"}`}
+            className={`relative overflow-y-auto whitespace-nowrap no-scrollbar ${
+              maximized ? "h-[calc(100vh-100px)]" : "h-[490px]"
+            }`}
           >
             <div className="sticky top-0 bg-accent/80 py-2 px-4 text-secondary-foreground w-full flex justify-between items-center z-10">
               <h3 className="font-medium text-secondary-foreground">Requirements</h3>
@@ -1157,7 +1226,17 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             {!selectedApplicant ? (
               // Applicant List
               <div className="h-[460px] overflow-y-auto ">
-                {isOwner ? (
+                {(bounty.applicants || []).length === 0 ? (
+                  <div className="p-6 text-center flex flex-col items-center justify-center h-full">
+                    <UserIcon size={48} className="text-indigo-400 mb-4" />
+                    <p className="text-indigo-100 text-xl font-semibold mb-2">
+                      No applicants yet
+                    </p>
+                    <p className="text-indigo-300 text-sm">
+                      Be the first to apply for this bounty!
+                    </p>
+                  </div>
+                ) : isOwner ? (
                   <div>
                     <ul className="divide-y divide-muted-foreground">
                       {(bounty.applicants || []).map((applicant: Applicant) => (
@@ -1295,7 +1374,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     <UserIcon size={40} className="text-muted-foreground mb-4" />
                     <p className="text-secondary-foreground text-lg mb-2">
                       {(bounty.applicants || []).length > 0
-                        ? "Only approved applicants can discuss"
+                        ? "Only users with Approved proposals can discuss"
                         : "No applicants yet"}
                     </p>
                     <p className="text-muted-foreground text-sm">
@@ -1418,7 +1497,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                     <div className="text-xs text-muted-foreground">
                                       {selectedApplicant.finalSubmissions
                                         ?.length || 0}
-                                      /1 submissions
+                                      /1 submissions sket
                                     </div>
                                     <button
                                       onClick={handleSendFinalSubmission}
@@ -1479,7 +1558,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             <div className="flex-1 bg-card px-6 rounded h-full">
                               <div
                                 ref={chatContainerRef}
-                                className={`chat-container space-y-3 py-3 pb-16 ${maximized ? "h-[calc(100vh-160px)] pb-16" : "h-[405px]"} overflow-auto no-scrollbar`}
+                                className={`chat-container space-y-3 py-3 pb-16 ${
+                                  maximized
+                                    ? "h-[calc(100vh-160px)] pb-16"
+                                    : "h-[405px]"
+                                } overflow-auto no-scrollbar`}
                               >
                                 {isLoadingMore && (
                                   <div className="flex justify-center py-2">
@@ -1490,13 +1573,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                 <div className="mb-4 text-sm bg-accent/80 w-full px-4 py-3 rounded-lg shadow-md max-w-[70%]">
                                   <p className="font-medium mb-1 text-secondary-foreground">
                                     {isOwner
-                                      ? `${selectedApplicant?.userName}'s proposal:`
+                                      ? `${selectedApplicant?.userName}'s proposall:`
                                       : "Your proposal:"}
                                   </p>
                                   <p className="text-muted-foreground">
                                     &quot;{selectedApplicant?.approach}&quot;
                                   </p>
-                                </div>
+                                </div> */}
 
                                 {messages.map((message) => {
                                   const isOwnMessage =
@@ -1504,7 +1587,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                   return (
                                     <div
                                       key={message.id}
-                                      className={`flex ${isOwnMessage ? "justify-end" : "justify-start"} mb-3`}
+                                      className={`flex ${
+                                        isOwnMessage
+                                          ? "justify-end"
+                                          : "justify-start"
+                                      } mb-3`}
                                     >
                                       <div className="flex items-end gap-1 group">
                                         {/* Timestamp */}
@@ -1513,8 +1600,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                             {message.timestamp.toLocaleTimeString(
                                               [],
                                               {
-                                                hour: "2-digit",
+                                                hour: "numeric",
                                                 minute: "2-digit",
+                                                hour12: true,
                                               }
                                             )}
                                           </div>
@@ -1549,8 +1637,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                             {message.timestamp.toLocaleTimeString(
                                               [],
                                               {
-                                                hour: "2-digit",
+                                                hour: "numeric",
                                                 minute: "2-digit",
+                                                hour12: true,
                                               }
                                             )}
                                           </div>
@@ -1577,8 +1666,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                       src={filePreview?.url}
                                       alt="Preview"
                                       className="h-12 w-12 object-cover rounded"
-                                       width={48}
-                        height={48}
+                                      width={48}
+                                      height={48}
                                     />
                                   ) : (
                                     <div className="flex items-center gap-2">
@@ -1669,7 +1758,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 {!chatOpen &&
                   !(
                     selectedApplicant.applicantStatus === "approved" &&
-                    (selectedApplicant.userId === user?.id)
+                    selectedApplicant.userId === user?.id
                   ) && (
                     <ApplicantProposalCard
                       isOwner={isOwner}

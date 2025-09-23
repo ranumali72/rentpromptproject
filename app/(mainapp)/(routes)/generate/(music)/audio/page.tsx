@@ -32,7 +32,7 @@ const MusicGen = () => {
   useEffect(() => {
     const fetchModels = async () => {
       try {
-        const res = await fetch(`/api2/models?type=audio`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=audio`);
         const getdata = await res.json();
         setModel(getdata.data);
       } catch (err) {

@@ -1,102 +1,123 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import {
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalTrigger,
-} from "./ui/animated-modal";
-import { motion } from "framer-motion";
 import Image from "next/image";
-import { toast } from "sonner";
 import Link from "next/link";
-import { Plus } from "lucide-react";
-import { AnimatePresence } from "framer-motion";
-import { PlusIcon, SquareIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import { Edit2, Trash2 } from "lucide-react";
 
-export function AnimatedModelProduct({ user, productId, product }) {
+export function AnimatedModelProduct({ user, productId }) {
   const [comments, setComments] = useState("");
-  const [userComments, setUserComments] = useState([]);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isEditing, setIsEditing] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [userComments, setUserComments] = useState<any[]>([]);
   const [expandedComments, setExpandedComments] = useState(new Set());
-  const [isReviewOpen, setIsReviewOpen] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
-  const [subMenuSelected, setSubMenuSelected] = useState("dimensions");
 
-  const menuCategories = [
-    { label: "Comment", slug: "", menuWidth: 320, menuHeight: 240 },
-  ] as const;
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const [editText, setEditText] = useState("");
+  const [deleteCommentId, setDeleteCommentId] = useState<string | null>(null);
 
-  const handleOpenSettings = () => {
-    setIsOpen(!isOpen);
-  };
+  // 🔄 loading states
+  const [adding, setAdding] = useState(false);
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [loadingComments, setLoadingComments] = useState(true);
 
-  const toggleExpanded = (commentId) => {
-    setExpandedComments((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(commentId)) {
-        newSet.delete(commentId);
+  const fetchComments = async () => {
+    setLoadingComments(true);
+    try {
+      const result = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}`,
+        {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+        }
+      );
+      const data = await result.json();
+      if (data.success) {
+        setUserComments(data.comments);
       } else {
-        newSet.add(commentId);
+        toast.error(data.error || "Failed to load comments.");
       }
-      return newSet;
-    });
+    } catch {
+      toast.error("Something went wrong while fetching comments.");
+    } finally {
+      setLoadingComments(false);
+    }
   };
 
   const handleAddComment = async () => {
-    if (!user?.id || !productId) {
-      toast.error("You are not logged in.");
-      return;
-    }
-    setLoading(true);
+    if (!comments.trim()) return;
+    setAdding(true);
     try {
-      await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/comment/${productId}`,
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}`,
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({ comments }),
+          body: JSON.stringify({ comment: comments }),
         }
       );
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to add comment.");
+      }
       toast.success("Comment added successfully!");
-      fetchComments();
       setComments("");
-      setIsOpen(false);
-    } catch (error) {
-      toast.error("Failed to add comment. Please try again.");
+      fetchComments();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to add comment.");
     } finally {
-      setLoading(false);
+      setAdding(false);
     }
   };
 
-  const fetchComments = async () => {
+  const handleSaveEdit = async (id: string) => {
+    setSavingId(id);
     try {
-      const result = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/comment/${productId}`,
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}/${id}`,
         {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ comment: editText }),
+        }
+      );
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to update comment.");
+      }
+      toast.success("Comment updated!");
+      setEditingCommentId(null);
+      fetchComments();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update comment.");
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    setDeletingId(id);
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}/${id}`,
+        {
+          method: "DELETE",
           credentials: "include",
         }
       );
-
-      const data = await result.json();
-
-      if (data.success) {
-        setUserComments(data.comments);
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to delete comment.");
       }
-    } catch (error) {
-      console.error("Error submitting comment:", error);
-      toast.error("Something went wrong. Please try again.");
+      toast.success("Comment deleted!");
+      setDeleteCommentId(null);
+      fetchComments();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete comment.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -104,63 +125,14 @@ export function AnimatedModelProduct({ user, productId, product }) {
     fetchComments();
   }, []);
 
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      setActiveIndex((prevIndex) =>
-        prevIndex === userComments.length - 1 ? 0 : prevIndex + 1
-      );
-    }, 4000);
-
-    return () => clearInterval(intervalId);
-  }, [userComments.length]);
-
-  const handleEditClick = (commentData) => {
-    setComments(commentData.comment);
-    setIsEditing(true);
-  };
-  const handleReviewClick = () => {
-    setIsReviewOpen(true);
-    setIsEditing(false);
+  const toggleExpanded = (commentId: string) => {
+    setExpandedComments((prev) => {
+      const newSet = new Set(prev);
+      newSet.has(commentId) ? newSet.delete(commentId) : newSet.add(commentId);
+      return newSet;
+    });
   };
 
-  function NavigationMenu({
-    setSubMenuSelected,
-    subMenuSelected,
-  }: Readonly<{
-    setSubMenuSelected: (slug: string) => void;
-    subMenuSelected: string;
-  }>) {
-    return (
-      <nav className="flex flex-row">
-        {menuCategories.map((button, _index) => (
-          <button
-            className={cn(
-              "relative inline-flex w-fit transform-gpu whitespace-nowrap rounded-md px-2 py-1 font-medium text-indigo-200 text-sm transition-colors duration-300 hover:text-neutral-50",
-              subMenuSelected === button.slug && "text-neutral-200"
-            )}
-            key={button.label}
-            onClick={() => setSubMenuSelected(button.slug)}
-            type="button"
-          >
-            <p className="z-20">{button.label}</p>
-            <AnimatePresence>
-              {subMenuSelected === button.slug && (
-                <motion.div
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="absolute top-0 right-0 bottom-0 left-0 z-10 rounded-md bg-neutral-700 dark:bg-neutral-800"
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  layout={true}
-                  layoutId="focused-element"
-                  transition={{ duration: 0.3, ease: "easeInOut" }}
-                />
-              )}
-            </AnimatePresence>
-          </button>
-        ))}
-      </nav>
-    );
-  }
   return (
     <>
       <div className="flex flex-col mt-16 mb-4 px-4">
@@ -299,58 +271,145 @@ export function AnimatedModelProduct({ user, productId, product }) {
         </div>
       </div>
 
-      <div className="px-4">
-        {userComments.length > 0 ? (
-          <div className="w-full flex  mt-4">
-            <div className="relative w-full  rounded-lg p-0 overflow-hidden">
-              {userComments.map((commentData) => (
-                <div
-                  key={commentData.id}
-                  className="flex flex-col mb-4 p-4 bg-black/30 rounded-lg"
+      {/* Comments List */}
+      <div className="md:px-4 mt-3 md:mt-6">
+        {loadingComments ? (
+          // Skeletons
+          <div className="space-y-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="animate-pulse bg-indigo-900/30 h-16 rounded-lg" />
+            ))}
+          </div>
+        ) : userComments.length > 0 ? (
+          userComments.map((commentData) => (
+            <div
+              key={commentData.id}
+              className="flex flex-col mb-4 p-2 md:p-4 bg-black/30 rounded-lg"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <Image
+                  src={
+                    commentData?.user?.profileImage?.url ||
+                    "https://t4.ftcdn.net/jpg/02/29/75/83/360_F_229758328_7x8jwCwjtBMmC6rgFzLFhZoEpLobB6L8.jpg"
+                  }
+                  alt={`${commentData.user.user_name}'s profile`}
+                  className="w-10 h-10 rounded-full border-2 border-indigo-600"
+                  width="40"
+                  height="40"
+                />
+                <Link
+                  href={`/users/${commentData.user.user_name}`}
+                  className="text-white font-semibold"
                 >
-                  <div className="flex items-center gap-2 mb-2">
-                    <Image
-                      src={
-                        commentData.user.profileImage?.url ||
-                        "https://t4.ftcdn.net/jpg/02/29/75/83/360_F_229758328_7x8jwCwjtBMmC6rgFzLFhZoEpLobB6L8.jpg"
-                      }
-                      alt={`${commentData.user.user_name}'s profile`}
-                      className="w-10 h-10 rounded-full shadow-md border-2 border-indigo-600"
-                      width="500"
-                      height="500"
-                    />
-                    <Link prefetch={true}
-                      href={`/users/${commentData.user.user_name}`}
-                      className=" text-white font-semibold py-1 rounded first-letter:uppercase"
+                  {commentData.user.user_name}
+                </Link>
+
+                {/* Edit/Delete Icons for own comment */}
+                {commentData.user.id === user?.id && (
+                  <div className="ml-auto flex gap-2">
+                    <button
+                      onClick={() => {
+                        setEditingCommentId(commentData.id);
+                        setEditText(commentData.comment);
+                      }}
                     >
-                      {commentData.user.user_name}
-                    </Link>
+                      <Edit2 size={16} className="text-indigo-400" />
+                    </button>
+                    <button onClick={() => setDeleteCommentId(commentData.id)}>
+                      <Trash2 size={16} className="text-red-400" />
+                    </button>
                   </div>
+                )}
+              </div>
+
+              {/* If editing */}
+              {editingCommentId === commentData.id ? (
+                <div className="flex flex-col gap-2">
+                  <textarea
+                    value={editText}
+                    onChange={(e) => setEditText(e.target.value)}
+                    className="w-full rounded-md bg-indigo-800 text-white px-2 py-1"
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleSaveEdit(commentData.id)}
+                      disabled={savingId === commentData.id}
+                      className="px-2 py-1 rounded bg-green-600 text-white flex items-center gap-2 disabled:opacity-50"
+                    >
+                      Save
+                      {savingId === commentData.id && (
+                        <span className="animate-spin border-2 border-white border-t-transparent rounded-full w-4 h-4" />
+                      )}
+                    </button>
+                    <button
+                      onClick={() => setEditingCommentId(null)}
+                      className="px-2 py-1 rounded bg-gray-600 text-white"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
                   <p className="text-indigo-200 text-sm italic break-words">
-                    {expandedComments.has(commentData.id)
-                      ? commentData.comment
-                      : `${commentData.comment.slice(0, 500)}`}
+                    {expandedComments.has(commentData?.id)
+                      ? commentData?.comment
+                      : `${commentData?.comment?.slice(0, 500)}`}
                   </p>
-                  {commentData.comment.length > 500 && (
+                  {commentData?.comment?.length > 500 && (
                     <button
                       onClick={() => toggleExpanded(commentData.id)}
-                      className="text-blue-500 text-sm mt-2 focus:outline-none"
+                      className="text-blue-400 text-sm mt-1"
                     >
                       {expandedComments.has(commentData.id)
                         ? "Show Less"
                         : "Show More"}
                     </button>
                   )}
-                </div>
-              ))}
+                </>
+              )}
             </div>
-          </div>
+          ))
         ) : (
           <div className="text-center text-card-foreground font-semibold">
             No comments yet.
           </div>
         )}
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {deleteCommentId && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/60 z-50">
+          <div className="bg-indigo-800 p-6 rounded-lg shadow-lg">
+            <h3 className="text-white text-lg mb-4">
+              Are you sure you want to delete this comment?
+            </h3>
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => handleDelete(deleteCommentId)}
+                disabled={deletingId === deleteCommentId}
+                className="px-3 py-1 bg-red-600 text-white rounded flex items-center gap-2 disabled:opacity-50"
+              >
+                {deletingId === deleteCommentId ? (
+                  <>
+                    Deleting
+                    <span className="animate-spin border-2 border-white border-t-transparent rounded-full w-4 h-4" />
+                  </>
+                ) : (
+                  "Yes, Delete"
+                )}
+              </button>
+              <button
+                onClick={() => setDeleteCommentId(null)}
+                disabled={deletingId === deleteCommentId}
+                className="px-3 py-1 bg-gray-600 text-white rounded"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

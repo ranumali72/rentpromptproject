@@ -28,9 +28,9 @@ const ForgotPasswordPage = () => {
   const onSubmit = async ({ email }: TForgotPasswordValidator) => {
     setIsLoading(true);
     try {
-      const { data } = await axios.post("/api2/user/forgot-password", { email });
+      const { data } = await axios.post(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/forgot-password?depth=0`, { email });
       setIsLoading(false);
-      if (data?.success) {
+      if (data?.message === 'Success') {
         toast.success("Password reset email sent. Please check your inbox.");
         // router.push("/sign-in");
       } else {
@@ -78,7 +78,7 @@ const ForgotPasswordPage = () => {
                 disabled={isLoading}
               >
                 {isLoading ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="mr-2 h-4 w-4 spin-animation" />
                 ) : (
                   "Send Reset Link"
                 )}

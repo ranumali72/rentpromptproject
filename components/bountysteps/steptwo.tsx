@@ -10,7 +10,6 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
   const [updatePriceMessage, setUpdatePriceMessage] = useState(false);
   const [initialCompletionDate] = useState(formData.completionDate);
   const [initialApplyExpireDate] = useState(formData.applyExpireDate);
-  console.log("formData step 2", formData);
   const originalApprovedPriceRef = useRef(null);
 
   useEffect(() => {
@@ -300,7 +299,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               value={formData?.completionDate || ""}
               onChange={(e) => {
                 const newDate = e.target.value;
-
+``
                 if (
                   formData.status === "approved" ||
                   formData.status === "expired"
@@ -422,7 +421,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
             )}
             <p className="text-sm text-muted-foreground/80 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
               {/* Please specify the deadline by which the bounty must be expired.{" "} */}
-              Please specify the last date for applicants to submit their
+              Please specify the last date for applicants must submit their
               proposals. After this date, new applications will no longer be
               accepted.
             </p>
@@ -471,7 +470,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               className="mr-2"
               required
             />
-            <Link prefetch={true}
+            <Link
               href={"/bountytandc"}
               target="_blank"
               className="text-secondary-foreground hover:underline"

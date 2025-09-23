@@ -51,12 +51,12 @@ const RappReel = (props: RappReelProps) => {
         setIsLoading(false);
       }
     };
+
     fetchProducts();
-  }, []);
+  }, [query]);
 
   // Fix: The API returns { items: [...] } for rapps
   const rapps = data ? data?.items : [];
-
   let map: (Rapp | null)[] = [];
 
   if (rapps && rapps.length) {
@@ -64,6 +64,22 @@ const RappReel = (props: RappReelProps) => {
     map = rapps.slice(0, 8);
   } else if (isLoading) {
     map = new Array<null>(8).fill(null);
+  }
+
+  if (!isLoading && error) {
+    return (
+      <div className="text-center text-white py-6">
+        Error: {error}
+      </div>
+    );
+  }
+
+  if (!isLoading && rapps.length === 0) {
+    return (
+      <div className="text-center text-white py-6">
+        No apps available, try another filter.
+      </div>
+    );
   }
 
   return (

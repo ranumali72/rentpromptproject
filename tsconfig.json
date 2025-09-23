@@ -29,9 +29,6 @@
       "@/*": [
         "./*"
       ],
-      // "@/*" : [
-      //   "./src/*"
-      // ]
       "socket.io": ["./node_modules/socket.io"]
     },
     "strictNullChecks": false
@@ -43,6 +40,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "node_modules/webhooks.ts",
+    "declarations.d.ts",
 
     "",
     "payload/ForceThemeProvider.jsx",

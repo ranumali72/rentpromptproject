@@ -1,8 +1,6 @@
+"use client";
 
-
-"use client"
-
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 
 interface MenuItemProps {
   mainheader: boolean;
@@ -10,19 +8,19 @@ interface MenuItemProps {
   query?: string;
 }
 
-const SearchBar = ({ mainheader, onSearch, query=""}: MenuItemProps) => {
+const SearchBar = ({ mainheader, onSearch, query = "" }: MenuItemProps) => {
   const [inputValue, setInputValue] = useState(query);
-  const [debounceTimer, setDebounceTimer] = useState<NodeJS.Timeout | null>(null);
+  const [debounceTimer, setDebounceTimer] = useState<NodeJS.Timeout | null>(
+    null
+  );
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
     onSearch(event.target.value);
   };
 
-  
   useEffect(() => {
     setInputValue(query); // Sync if parent resets query
   }, [query]);
 
- 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setInputValue(value); // update input box instantly
@@ -33,7 +31,7 @@ const SearchBar = ({ mainheader, onSearch, query=""}: MenuItemProps) => {
     // Set new debounce timer
     const newTimer = setTimeout(() => {
       onSearch(value);
-    }, 10); // wait 500ms after typing stops
+    }, 400); // wait 500ms after typing stops
 
     setDebounceTimer(newTimer);
   };
@@ -43,7 +41,7 @@ const SearchBar = ({ mainheader, onSearch, query=""}: MenuItemProps) => {
         className={`flex  rounded-lg  ${
           mainheader
             ? "mt-0 hidden md:block md:w-80 lg:w-60 mx-6"
-            : "w-full justify-between md:mt-6"
+            : "w-full md:w-[50%] flex-shrink-0 min-w-[500px] justify-between md:mt-6"
         }`}
       >
         <div className="relative w-full">
@@ -55,6 +53,7 @@ const SearchBar = ({ mainheader, onSearch, query=""}: MenuItemProps) => {
             placeholder="Search..."
             value={inputValue}
             // onChange={handleSearch}
+             autoComplete="off"
             onChange={handleChange}
           />
 
@@ -82,4 +81,3 @@ const SearchBar = ({ mainheader, onSearch, query=""}: MenuItemProps) => {
 };
 
 export default SearchBar;
-

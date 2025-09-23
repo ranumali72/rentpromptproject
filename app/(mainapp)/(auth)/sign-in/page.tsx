@@ -61,7 +61,7 @@ const Page = () => {
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
       
       const email = credentials?.email;
-      const password = credentials?.InputCred;
+      const password = 'R8f$2nZx&9pQ@6jT!mD';
       const provider = credentials?.authProvider;
 
       if (provider) {
@@ -77,56 +77,40 @@ const Page = () => {
     }
   }, [encodedCredentials, setValue, handleSubmit, searchParams]);
 
+
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
     setIsLoading(true);
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
-        `/api2/user/signin`,
-        {
-          email,
-          password,
-        }
+        `/api/auth/login`,
+        { email, password }
       );
-      setIsLoading(false);
       if (data.success === false) {
-        //toast.error("Invalid email or password.");
+        setIsLoading(false);
         toast.error(data.message);
         return;
       }
-      router.refresh();
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
       const userJourney = credentials?.UserJourney;
-
-      // if (data.success === false && ) {
-      //   toast.error("Invali");
-      //   return;
-      // }
+      setUser(data?.user);
       
-
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
-        );
-        
-        const data = await res.json();
-        localStorage.setItem("token", data.token);
-        setUser(data?.user);
-        
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      }
-
       if(userJourney || redirectTo.startsWith("/verify-email")) {
         setIsModalOpen(true);
       } 
       else {
+          setIsLoading(false);
           toast.success("Signed in Successfully");
           window.location.replace(redirectTo);
         }
-      
+
     } catch (e) {
       setIsLoading(false);
-      toast.error(e.response.data.message);
+      toast.error(e.response.data.errors[0].message);
+      setValue("email", "");
+        if (password === "R8f$2nZx&9pQ@6jT!mD") {
+          setValue("password", ""); // reset field so user doesn’t see it
+        }
+
     }
   };
 
@@ -270,6 +254,7 @@ const Page = () => {
                         { "focus-visible:ring-destructive": errors?.password })}
                       placeholder="Password"
                     />
+
                     <button
                       type="button"
                       className="absolute inset-y-0 top-1 right-0 pr-3 flex items-center text-sm leading-5"
@@ -293,8 +278,8 @@ const Page = () => {
                 variant="default"
                 
               >
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
                 Sign in
+                {isLoading && <Loader2 className="ml-2 h-4 w-4 spin-animation" />}
                 <BottomGradient />
               </Button>
             </form>

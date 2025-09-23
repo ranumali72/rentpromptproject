@@ -4,7 +4,7 @@ import { Spotlight } from "@/components/ui/Spotlight";
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 import Image from "next/image";
 import Link from "next/link";
-import Graphic from "../public/svg/Graphic_Element.svg";
+//import Graphic from "../public/svg/Graphic_Element.svg";
 
 const CommunityHeroSec = () => {
   return (
@@ -44,7 +44,8 @@ const CommunityHeroSec = () => {
 
       </div>
 
-      <Image src={Graphic} alt="community" className="w-auto h-auto mt-6" />
+      {/* <Image src={Graphic} alt="community" className="w-auto h-auto mt-6" /> */}
+       <Image src='' alt="community" className="w-auto h-auto mt-6" />
     </div>
   );
 };

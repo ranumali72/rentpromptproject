@@ -25,7 +25,7 @@ const Modal = ({ isOpen, onClose, onAccept }: ModalProps) => {
         <h2 className="text-xl font-semibold mb-4">Terms and Conditions</h2>
         <p className="mb-4">
           Please read and accept our{' '}
-          <Link prefetch={true} href="/terms-and-conditions" target="_blank" className="text-muted-foreground underline">
+          <Link href="/terms-and-conditions" target="_blank" className="text-muted-foreground underline">
             Terms and Conditions
           </Link>{' '}
           to continue.

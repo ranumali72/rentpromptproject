@@ -62,10 +62,7 @@ export const CustomDialogWithDash = ({
                     title: "Description",
                     desc: "Content and requirements are locked",
                   },
-                  {
-                    title: "Bounty Type",
-                    desc: "Selected category cannot be changed",
-                  },
+
                   {
                     title: "Uploaded Files",
                     desc: "Cannot update or replace assets",
@@ -113,6 +110,10 @@ export const CustomDialogWithDash = ({
                   {
                     title: "Expiry Date",
                     desc: "You can extend the expiry date",
+                  },
+                  {
+                    title: "Bounty UseCases",
+                    desc: "You can change the usecases",
                   },
                 ].map((item, i) => (
                   <div

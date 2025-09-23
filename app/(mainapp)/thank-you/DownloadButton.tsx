@@ -1,18 +1,17 @@
 'use client'
 import React, { useState } from 'react';
 import { toast } from 'sonner';
-import { Download } from 'lucide-react';
+import { Download, Loader2 } from 'lucide-react';
 
 const DownloadButton = ({ productFiles, product, userId , type}:any) => {
   const [loading, setLoading] = useState<boolean>(false);
 
   const downloadFile = async (url: string, filename: string) => {
     if (loading) return; // Prevent multiple downloads at once
-    toast.loading("Downloading...")
     setLoading(true);
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${product.id}/${filename}/${userId}`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/downloadFile/${type}/${product.id}/${filename}/${userId}`);
 
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
@@ -24,14 +23,11 @@ const DownloadButton = ({ productFiles, product, userId , type}:any) => {
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
-      toast.dismiss();
       toast.success("Download Successfully")
       setLoading(false);
     } catch (error) {
-      toast.dismiss();
       toast.error('Failed to download file');
     } finally {
-      toast.dismiss();
       setLoading(false);
     }
   };
@@ -49,7 +45,7 @@ const DownloadButton = ({ productFiles, product, userId , type}:any) => {
 >
 
             <Download/>
-            {loading ? 'Downloading...' : 'Download File'}
+            {loading ? <span className='flex items-center'>Downloading <Loader2 className='w-5 h-5 ml-2 spin-animation' /></span> : 'Download File'}
           </button>
         )}
       </div>

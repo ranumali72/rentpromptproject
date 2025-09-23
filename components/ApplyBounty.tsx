@@ -43,7 +43,7 @@ const ApplyBounty: React.FC<PageProps> = ({
     setLoading(true);
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
         {
           method: "DELETE",
           credentials: "include",
@@ -190,7 +190,7 @@ const ApplyBounty: React.FC<PageProps> = ({
 
       try {
         const mediaRes = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files?depth=0`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/product_files?depth=0`,
           {
             method: "POST",
             credentials: "include",
@@ -223,41 +223,20 @@ const ApplyBounty: React.FC<PageProps> = ({
     };
 
     try {
-      // Fetch existing bounty applicants
-      const { data: existingBounty } = await axios.get(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
+      await axios.post(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.slug}/apply`,
+        updatedApplicant,
+        {
+          withCredentials: true, // 👈 sends cookies (important!)
+        }
       );
-
-      const updatedExistingApplicants = existingBounty.applicants?.map(
-        (applicant) => ({
-          ...applicant,
-          relatedFile: applicant.relatedFile
-            ? applicant.relatedFile.map((file) => file)
-            : "",
-        })
-      );
-
-      const newUpdatedApplicants = updatedExistingApplicants
-        ? [...updatedExistingApplicants, updatedApplicant]
-        : [updatedApplicant];
-
-      try {
-        await axios.patch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
-          { applicants: newUpdatedApplicants }
-        );
-        toast.success("Applied Successfully!");
-        setIsApplied(true);
-        window.location.reload();
-        // Optionally reload the data without reloading the page
-      } catch (patchError) {
-        console.error("Error updating bounty:", patchError);
-        toast.error("Failed to Apply.");
-      } finally {
-        setLoading(false); // Enable button when API call completes
-      }
-    } catch (error) {
-      toast.error("Failed to apply.");
+      toast.success("Applied Successfully!");
+      setIsApplied(true);
+      window.location.reload();
+      // Optionally reload the data without reloading the page
+    } catch (patchError) {
+      console.error("Error updating bounty:", patchError);
+      toast.error("Failed to Apply.");
     } finally {
       setLoading(false); // Enable button when API call completes
     }
@@ -356,129 +335,6 @@ const ApplyBounty: React.FC<PageProps> = ({
                 <Dialog open={dialogOpen}>
                   <DialogTrigger asChild>
                     <>
-                      {/* <div className="relative flex items-center gap-2 w-full">
-                    <Button
-                      onClick={message}
-                      variant="gradient"
-                      className="relative bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
-                      disabled={loading || isApplied}
-                    >
-                      {isApplied ? (
-                        <>
-                          {bounty?.applicants?.map((applicant: any) => {
-                            if (applicant.userId === user?.id) {
-                              if (applicant.applicantStatus === "approved")
-                                return (
-                                  <span
-                                    key={applicant.id}
-                                    className="text-white"
-                                  >
-                                    Accepted
-                                  </span>
-                                );
-                              if (applicant.applicantStatus === "rejected")
-                                return (
-                                  <span
-                                    key={applicant.id}
-                                    className="text-white"
-                                  >
-                                    Rejected
-                                  </span>
-                                );
-                              return (
-                                <span key={applicant.id} className="text-white">
-                                  Pending
-                                </span>
-                              );
-                            }
-                          })}
-                        </>
-                      ) : (
-                        "Apply"
-                      )}
-                    </Button>
-
-                    {isApplied && (
-                      <>
-                        {bounty?.applicants?.map((applicant: any) => {
-                          if (applicant.userId === user?.id) {
-                            let color = "text-yellow-400";
-                            let defaultMessage =
-                              "Your application is pending review.";
-
-                            if (applicant.applicantStatus === "approved") {
-                              color = "text-green-400";
-                              defaultMessage =
-                                "Your application has been accepted!";
-                            } else if (
-                              applicant.applicantStatus === "rejected"
-                            ) {
-                              color = "text-red-400";
-                              defaultMessage =
-                                "Your application has been rejected.";
-                            }
-
-                            return (
-                              <div
-                                key={applicant.id}
-                                className="relative inline-block group"
-                              >
-                                <span className={`${color} cursor-pointer`}>
-                                  <Info size={16} />
-                                </span>
-                                <div className="absolute left-1/2 transform -translate-x-1/2 -bottom-2 translate-y-full z-50 hidden group-hover:block w-64 bg-white border border-gray-200 text-black text-sm p-3 rounded-lg shadow-lg">
-                                  <div className="font-medium mb-1 flex items-center gap-2">
-                                    {applicant.applicantStatus ===
-                                      "approved" && (
-                                      <>
-                                        <CheckCircle
-                                          className="text-green-500"
-                                          size={16}
-                                        />
-                                        <span>Accepted</span>
-                                      </>
-                                    )}
-                                    {applicant.applicantStatus ===
-                                      "rejected" && (
-                                      <>
-                                        <XCircle
-                                          className="text-red-500"
-                                          size={16}
-                                        />
-                                        <span>Rejected</span>
-                                      </>
-                                    )}
-                                    {applicant.applicantStatus ===
-                                      "pending" && (
-                                      <>
-                                        <Clock
-                                          className="text-yellow-500"
-                                          size={16}
-                                        />
-                                        <span>Pending</span>
-                                      </>
-                                    )}
-                                  </div>
-                                  <p className="text-gray-700">
-                                    {applicant.message || defaultMessage}
-                                  </p>
-                                  {applicant.rejectionReason &&
-                                    applicant.applicantStatus ===
-                                      "rejected" && (
-                                      <div className="mt-2 p-2 bg-red-50 text-red-600 text-xs rounded">
-                                        <strong>Reason:</strong>{" "}
-                                        {applicant.rejectionReason}
-                                      </div>
-                                    )}
-                                </div>
-                              </div>
-                            );
-                          }
-                        })}
-                      </>
-                    )}
-                  </div> */}
-
                       {/* Tooltip message shown on button hover */}
                       <div className="relative flex items-center w-full group">
                         <Button
@@ -508,6 +364,17 @@ const ApplyBounty: React.FC<PageProps> = ({
                             "Apply"
                           )}
                         </Button>
+                     {isApplicantsLimitReached && !isApplied && user && (
+                        <div
+                          className="absolute top-full mt-2 z-50 hidden group-hover:flex justify-center w-auto max-w-[calc(100vw-2rem)] px-2"
+                          style={{ left: '50%', transform: 'translateX(-50%)' }}
+                        >
+                          <div className="bg-white border border-gray-300 text-red-500 text-xs px-3 py-2 rounded shadow-lg text-center break-words whitespace-normal">
+                            Applicant limit reached you can't apply
+                          </div>
+                        </div>
+                      )}
+
 
                         {/* Tooltip message shown on button hover */}
                         {isApplied &&
@@ -521,7 +388,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                             let label = "Pending";
                             let message =
                               applicant.message ||
-                              "Your application is currently under review.";
+                              "Your proposal is currently under review.";
 
                             if (applicant.applicantStatus === "approved") {
                               icon = (
@@ -531,7 +398,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                                 />
                               );
                               label = "Accepted";
-                              message = "Your application has been accepted!";
+                              message = "Your proposal has been accepted!";
                             } else if (
                               applicant.applicantStatus === "rejected"
                             ) {
@@ -539,7 +406,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                                 <XCircle className="text-destructive" size={16} />
                               );
                               label = "Rejected";
-                              message = "Your application has been rejected.";
+                              message = "Your proposal has been rejected.";
                             }
 
                             return (
@@ -597,7 +464,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                           <sup className="text-destructive font-bold">*</sup>
                         </label>
                         <input
-                          type="text"
+                          type="number"
                           id="number"
                           value={phone}
                           onChange={(e) => setNumber(e.target.value)}
@@ -662,6 +529,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                         <input
                           type="file"
                           id="relatedFile"
+                          accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                           onChange={(e) => setFile(e.target.files?.[0] || null)}
                           className="flex shadow ring-0 appearance-none border border-border text-muted-foreground rounded w-full py-2 px-3 bg-card font-thin leading-tight focus:ring-1 focus:ring-ring"
                         />
@@ -686,7 +554,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                             onChange={(e) => setTermsAccepted(e.target.checked)}
                             className="h-4 w-4"
                           />
-                          <Link prefetch={true}
+                          <Link
                             href={"/bountytandc"}
                             className="text-muted-foreground hover:text-secondary-foreground"
                             target="_blank"

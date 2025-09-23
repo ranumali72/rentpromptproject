@@ -1,10 +1,23 @@
 "use client";
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import React from "react";
+import React, { useMemo } from "react";
 import { usePathname } from "next/navigation";
+import dynamic from "next/dynamic";
+
 import UserBalance from "../UserBalance";
 import StaticUserBalance from "./header/staticpricing";
+
+// Lazy load balance components since they're not critical for initial render
+// const UserBalance = dynamic(() => import("../UserBalance"), {
+//   loading: () => <div className="w-20 h-8 bg-gray-200 animate-pulse rounded" />,
+//   ssr: false
+// });
+
+// const StaticUserBalance = dynamic(() => import("./header/staticpricing"), {
+//   loading: () => <div className="w-20 h-8 bg-gray-200 animate-pulse rounded" />,
+//   ssr: false
+// });
 
 interface TopHeaderProps {
   title?: string;
@@ -68,7 +81,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
         <div className="flex gap-2 items-center">
           <p className="shrink text-[33px] capitalize text-navy-700 text-secondary-foreground">
             <span className="font-bold capitalize">
-              {pathSegments.at(-1)?.replace(/-/g, " ") || "Home"}
+              {displayTitle}
             </span>
           </p>
           {buttonLink && (

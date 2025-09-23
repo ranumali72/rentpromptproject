@@ -3,10 +3,6 @@ import Image from "next/image";
 import { PencilIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import image1 from "../../../public/png/avatar/1.png";
-import image2 from "../../../public/png/avatar/2.png";
-import image3 from "../../../public/png/avatar/3.png";
-import image4 from "../../../public/png/avatar/4.png";
 import { toast } from "sonner";
 import axios from "axios";
 import { Button } from "../button";
@@ -39,7 +35,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const [productCount, setProductCount] = useState(0);
   const [isEditing, setIsEditing] = useState(false);
   const [usernameExists, setUsernameExists] = useState(false);
-  const images = [image1, image2, image3, image4];
+  const images = [`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/1.png`, `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/2.png`, `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/3.png`, `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/4.png`];
   const colors = ["#6EACDA", "#E3A5C7", "#E2E2B6", "#088395", "#824D74"];
 
   // Zustand hooks for coin balance
@@ -77,7 +73,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   useEffect(() => {
     const fetchRappCount = async () => {
       try {
-        const { data } = await axios.get(`/api/users/getRappCount/${userId}`);
+        const { data } = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/getRappCount/${userId}`);
         const count = data.count.totalDocs;
         setRappCount(count);
       } catch (err) {
@@ -94,7 +90,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     const fetchProductCount = async () => {
       try {
         const { data } = await axios.get(
-          `/api/users/getProductCount/${userId}`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/getProductCount/${userId}`
         );
         const count = data.count.totalDocs;
         setProductCount(count);
@@ -195,7 +191,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
 
       try {
         const mediaRes = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media?depth=0`,
           {
             method: "POST",
             credentials: "include",
@@ -211,7 +207,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
             const body = { coverImage: uploadedFilesIds };
 
             const req = await fetch(
-              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/update-cover-image`,
               {
                 method: "PATCH",
                 credentials: "include",
@@ -222,9 +218,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
               }
             );
             toast.success("Cover Image Updated Successfully");
-            setTimeout(() => {
-              window.location.reload();
-            }, 2000);
             setSpinLoading(false);
             setShowUpdateButton(false);
           } catch (error) {
@@ -233,10 +226,12 @@ const UserProfile = ({ user }: UserProfileProps) => {
             setSpinLoading(false);
           }
         } else {
+          setSpinLoading(false);
           console.error("Error uploading media:", mediaData);
           toast.error("Media upload failed. Please try again.");
         }
       } catch (mediaError) {
+        setSpinLoading(false);
         console.error("Media upload error:", mediaError);
         toast.error("Media upload failed. Please try again.");
       }
@@ -248,7 +243,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
 
       try {
         const mediaRes = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media?depth=0`,
           {
             method: "POST",
             credentials: "include",
@@ -264,7 +259,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
             const body = { profileImage: uploadedFilesIds };
 
             const req = await fetch(
-              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/update-profile-image`,
               {
                 method: "PATCH",
                 credentials: "include",
@@ -275,9 +270,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
               }
             );
             toast.success("Profile Image Updated Successfully");
-            setTimeout(() => {
-              window.location.reload();
-            }, 2000);
             setSpinLoading(false);
             setShowUpdateButton(false);
           } catch (error) {
@@ -286,10 +278,12 @@ const UserProfile = ({ user }: UserProfileProps) => {
             setSpinLoading(false);
           }
         } else {
+          setSpinLoading(false);
           console.error("Error uploading media:", mediaData);
           toast.error("Media upload failed. Please try again.");
         }
       } catch (mediaError) {
+        setSpinLoading(false);
         console.error("Media upload error:", mediaError);
         toast.error("Media upload failed. Please try again.");
       }
@@ -333,7 +327,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const checkUsernameExists = async (user_name: string) => {
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
-        `/api2/user/check-username`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/check-username`,
         {
           user_name,
         }
@@ -374,7 +368,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
 
     try {
       const req = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/update-username`,
         {
           method: "PATCH",
           credentials: "include",
@@ -407,14 +401,12 @@ const UserProfile = ({ user }: UserProfileProps) => {
           <form onSubmit={handleSubmit(handleOnSubmitImage)}>
             <div
               className="relative mt-1 flex h-40 w-full justify-center rounded-t-lg bg-cover pb-6"
-              style={{
-                backgroundImage: coverImagePreview
-                  ? `url(${coverImagePreview})`
-                  : `url(${coverImageUrl})`,
-                backgroundColor: color,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
+           style={{
+           backgroundImage: `url(${encodeURI(coverImagePreview ?? coverImageUrl)})`,
+           backgroundColor: color,
+           backgroundSize: "cover",
+           backgroundPosition: "center",
+           }}
             >
               <input
                 type="file"

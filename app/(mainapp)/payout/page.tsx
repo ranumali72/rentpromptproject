@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { Input } from "../../../components/services/servicesinput";
 import { useState , useEffect } from "react";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 
 interface FormData {
   userName?: string;
@@ -34,47 +35,20 @@ export default function UserBankForm() {
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
-//   //----------------- Fetching Logged in User -----------------
-//   const [user, setUser] = useState<User | null>(null);
-//   const [userId, setUserId] = useState<string | null>(null);
-//   const [loading, setLoading] = useState(true);
-
-//   useEffect(() => {
-//    const fetchData = async () => {
-//      try {
-//        const res = await fetch(
-//          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
-//        );
-//        const data = await res.json();
-
-//        if (!data) {
-//          setLoading(false);
-//          return;
-//        }
-//        setUser(data?.user);
-//        setUserId(data?.user?.id);
-//      } catch (error) {
-//        console.error("Error fetching user data:", error);
-//      } finally {
-//        setLoading(false);
-//      }
-//    };
-//    fetchData();
-//  }, []);
-
 
   //------------------------------------- Fetching Logged inUser with custom endpoint ------------------------------
   const [user, setUser] = useState<User | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,              
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,              
           {
             method: "GET",
+            credentials: 'include'
           }
         );
         if (!response.ok) {
@@ -97,15 +71,6 @@ export default function UserBankForm() {
     if (!updatedData.userName) newErrors.userName = "Account Holder Name is required";
 
     const coinBalance = user.coinBalance;
-    // console.log("userbalance:", coinBalance)
-    // console.log("balance:", updatedData.coinsToWithdrawBank)
-    //console.log("balance:", coinBalance)
-    // if (
-    //   !updatedData.coinsToWithdraw ||
-    //   isNaN(Number(updatedData.coinsToWithdraw))
-    // ) {
-    //   newErrors.coinsToWithdraw =
-    //     "Please enter a valid number of coins to withdraw";
     if (Number(coinBalance) <= 500) {
       newErrors.coinsToWithdraw = "Balance must be greater than 500 credits to withdraw";
     } else if (Number(updatedData.coinsToWithdrawBank) > coinBalance) {
@@ -218,15 +183,16 @@ export default function UserBankForm() {
     }
 
     if (validateForm(filteredData)) {
+      setLoading(true)
       try {
-        toast.loading("Submitting...")
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/Payout`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/payout?depth=0`,
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: 'include',
             body: JSON.stringify({
               bankDetails: {
                 accountNumber: formData.bankAccount,
@@ -250,12 +216,12 @@ export default function UserBankForm() {
             }),
           }
         );
-        toast.dismiss();
 
         // const data = await res.json();
         // console.log("Data sent", data);
         if (res.ok) {
           toast.success("Payout Request Submitted");
+          setLoading(false)
           setFormData({
             userName: "",
             coinsToWithdrawBank: "",
@@ -272,10 +238,13 @@ export default function UserBankForm() {
             country: "",
             internationalDetails: "",
           });
+        }else{
+          setLoading(false)
+          toast.error("Payout request failed, please contact support team")
         }
       } catch (error) {
-        toast.dismiss();
-        console.error("There was a problem with the fetch operation:", error);
+        setLoading(false)
+        toast.error("Payout request failed, please contact support team")
       }
     }
   };
@@ -589,27 +558,6 @@ bg-gradient-to-tr from-dash to-sidebar-primary
         </LabelInputContainer>
           </>
         )}
-
-        {/* <LabelInputContainer className="my-5">
-          <Label htmlFor="coinsToWithdraw">
-            Enter Credits to Withdraw <span className="text-red-500">*</span>
-          </Label>
-          <Input
-            type="number"
-            name="coinsToWithdraw"
-            min={0}
-            placeholder="Enter Credits Here"
-            value={formData.coinsToWithdraw || ""}
-            onChange={handleInputChange}
-            className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
-          />
-          <p className="text-sm animate-pulse text-yellow-200 font-medium">
-                *Minimum 500 Credits balance required for withdraw
-          </p>
-          {errors.coinsToWithdraw && (
-            <p className="text-yellow-300 text-sm">{errors.coinsToWithdraw}</p>
-          )}
-        </LabelInputContainer> */}
 
         {/* Terms and Conditions */}
         <div className="mb-4 ">

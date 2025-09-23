@@ -1,4 +1,5 @@
 "use client";
+
 import React, { useState } from "react";
 import { Button } from "./button";
 import { Heading, Subheading } from "./typography";
@@ -12,6 +13,7 @@ interface FilterOption {
 
 export interface FilterSection {
   title: string;
+  key: string;
   options: FilterOption[];
 }
 
@@ -19,7 +21,7 @@ interface FilterComponentProps {
   sections: FilterSection[];
   onClearFilters: () => void;
   onOptionChange: (
-    sectionTitle: string,
+    sectionKey: string,
     optionValue: string,
     checked: boolean
   ) => void;
@@ -39,13 +41,13 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
   onClose,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-// console.log("sections==>",sections)
+
   const handleCheckboxChange = (
-    sectionTitle: string,
+    sectionKey: string,
     optionValue: string,
     checked: boolean
   ) => {
-    onOptionChange(sectionTitle, optionValue, checked);
+    onOptionChange(sectionKey, optionValue, checked);
   };
 
   const toggleDropdown = () => {
@@ -108,7 +110,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                   className="h-1.5 sm:h-7 px-1.5 sm:px-2 text-xs sm:text-[11px] leading-tight rounded-md"
                   onClick={() =>
                     handleCheckboxChange(
-                      section.title,
+                      section.key,
                       option.value,
                       !option.checked
                     )
@@ -120,18 +122,6 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
             </div>
           </div>
         ))}
-
-        {/* <div className="mb-4">
-          <h3 className="font-bold mb-2">Assets Type</h3>
-          <div className="flex items-center mb-2">
-            <button
-              className={`py-2 px-4 rounded w-full ${displayProducts ? 'bg-gray-300 text-black' : 'bg-blue-500 text-white'}`}
-              onClick={onToggleDisplay}
-            >
-              {displayProducts ? 'Show Rapps' : 'Show Products'} 
-            </button>
-          </div>
-        </div> */}
       </div>
 
       {/* Popover for medium and small devices */}
@@ -208,13 +198,18 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
 
             <div>
               <style jsx>{`
-                #filterScroll::-webkit-scrollbar {
-                  display: none;
+                .filter-scroll::-webkit-scrollbar {
+                  width: 8px;
                 }
-
-                #filterScroll {
-                  -ms-overflow-style: none;
-                  scrollbar-width: none;
+                .filter-scroll::-webkit-scrollbar-track {
+                  background: #d1d5db;
+                }
+                .filter-scroll::-webkit-scrollbar-thumb {
+                  background: #6b7280;
+                  border-radius: 4px;
+                }
+                .filter-scroll::-webkit-scrollbar-thumb:hover {
+                  background: #4b5563;
                 }
               `}</style>
               {/* <div className="grid grid-cols-2 gap-4">
@@ -236,7 +231,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                             checked={option.checked}
                             onChange={(e) =>
                               handleCheckboxChange(
-                                section.title,
+                                section.key,
                                 option.value,
                                 e.target.checked
                               )
