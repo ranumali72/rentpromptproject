@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { Heart, Share2, Bookmark } from "lucide-react";
+
 import ProductLikeButton from "./ProductLikeButton";
 import ProductShareButton from "./ProductShareButton";
-import ProductWishlistButton from "./ProductWishlistButton";
 
 interface StickyHeaderProps {
   productName: string;
@@ -73,8 +73,19 @@ const StickyHeader = ({
                 {productName}
               </h1>
               <div className="flex items-center gap-2">
-                <span className="text-sm sm:text-xl font-bold text-primary">
-                  {productPrice === 0 ? "FREE" : `${productPrice} coins`}
+                <span className="text-sm sm:text-xl font-bold text-white">
+                  {productPrice === 0 ? "FREE" : (
+                    <div className="flex items-center">
+                      <span>{productPrice}</span>
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                        alt="Coin"
+                        width={20}
+                        height={20}
+                        className="ml-1"
+                      />
+                    </div>
+                  )}
                 </span>
               </div>
             </div>
@@ -92,10 +103,12 @@ const StickyHeader = ({
               productUrl={productUrl}
               productImage={productImage}
             />
-            <ProductWishlistButton
-              productId={productId}
-              userId={userId}
-            />
+            <button
+              onClick={() => window.location.href = `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseProduct?productId=${productId}`}
+              className="bg-gradient-to-r from-primary to-secondary text-white rounded-md px-3 py-1.5 text-sm font-semibold hover:scale-105 transition-all duration-300 shadow-lg"
+            >
+              Buy Now
+            </button>
           </div>
         </div>
       </div>
