@@ -20,9 +20,12 @@ interface RappReelProps {
 const FALLBACK_LIMIT = 8; // Show 8 AI apps for landing page
 
 const RappReel = (props: RappReelProps) => {
-  const { title, subtitle, href, query, user, description } = props;
+    const { title, subtitle, href, query, user, description } = props;
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  //const scrollRef = useRef(null);
+  const [selectedItem, setSelectedItem] = useState(null);
 
   const handleItemClick = (rapp) => {
     // Handle item click if needed
@@ -66,7 +69,7 @@ const RappReel = (props: RappReelProps) => {
     map = new Array<null>(8).fill(null);
   }
 
-  if (!isLoading && error) {
+ if (!isLoading && error) {
     return (
       <div className="text-center text-white py-6">
         Error: {error}
