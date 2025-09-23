@@ -103,7 +103,7 @@ const MusicGen = () => {
             //       <div className="relative z-10 flex flex-col p-4 bg-gradient-to-br from-[hsl(var(--background))] via-[hsl(var(--background))] to-[hsl(var(--background))] h-40">
             //         <CardItem
             //                                                   translateZ="40"
-            //                                                   className="text-lg font-bold text-[hsl(var(--card-foreground))] line-clamp-1 capitalize"
+            //                                                   className="text-lg font-bold text-foreground line-clamp-1 capitalize"
             //                                                 >
             //           {m.organization}/{m.name}
             //         </CardItem>

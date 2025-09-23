@@ -104,7 +104,7 @@ const Video = () => {
 
                     <CardItem
                                           translateZ="40"
-                                          className="text-lg font-bold text-[hsl(var(--card-foreground))] line-clamp-1 capitalize"
+                                          className="text-lg font-bold text-foreground line-clamp-1 capitalize"
                                         >
                       {model.organization}/{model.name}
                     </CardItem>

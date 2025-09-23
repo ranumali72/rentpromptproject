@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import WorkshopDetail from "@/components/ui/academy/workshop-detail";
-import WorkshopDetailsSection from "@/components/ui/academy/WorkshopDetailsSection";
-import WorkshopReviews from "@/components/ui/academy/WorkshopReviews";
-import UpcomingWorkshops from "@/components/ui/academy/UpcomingWorkshops";
-import TestimonialsSection from "@/components/ui/academy/testimonials";
-import AcademyNavbar from "@/components/ui/academy/AcademyNavbar";
+import WorkshopDetail from "@/components/academy/workshop-detail";
+import WorkshopDetailsSection from "@/components/academy/WorkshopDetailsSection";
+import WorkshopReviews from "@/components/academy/WorkshopReviews";
+import UpcomingWorkshops from "@/components/academy/UpcomingWorkshops";
+import TestimonialsSection from "@/components/academy/testimonials";
+import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import { Workshop } from "@/server/payload-types";
 
 interface WorkshopPageProps {

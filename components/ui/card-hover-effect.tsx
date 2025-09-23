@@ -127,7 +127,7 @@ export const Card = ({
   return (
     <div
       className={cn(
-        "rounded-2xl h-full w-full p-4 overflow-hidden bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] border border-[hsl(var(--border))] group-hover:border-[hsl(var(--primary))] relative z-10 shadow-lg transition-colors"
+        "rounded-2xl h-full w-full p-4 overflow-hidden bg-[hsl(var(--card))] text-foreground border border-[hsl(var(--border))] group-hover:border-[hsl(var(--primary))] relative z-10 shadow-lg transition-colors"
 ,
         className
       )}
@@ -147,7 +147,7 @@ export const CardTitle = ({
 }) => {
   return (
     <h4
-      className={cn("text-[hsl(var(--card-foreground))] font-semibold tracking-wide text-xl"
+      className={cn("text-foreground font-semibold tracking-wide text-xl"
 , className)}
     >
       {children}

@@ -178,14 +178,6 @@ const Pricing: React.FC = () => {
     };
     fetchUserData();
   }, []);
-
-  if (loading)
-    return (
-      <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
-        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
-      </div>
-    );
-
   const handlePayClick = (topUp) => {
     console.log("handlePayClick topUp", topUp);
     if (!user) {

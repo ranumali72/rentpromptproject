@@ -86,7 +86,7 @@ const Imgen = () => {
             //   className="h-full"
             // >
             //   <CardContainer className="p-2 w-full">
-            //     <CardBody className="relative card-border-enhanced rounded-xl overflow-hidden cursor-pointer flex flex-col h-auto w-full bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]">
+            //     <CardBody className="relative card-border-enhanced rounded-xl overflow-hidden cursor-pointer flex flex-col h-auto w-full bg-[hsl(var(--card))] text-foreground">
             //       <div className="relative">
             //         <Image
             //           src={
@@ -112,7 +112,7 @@ const Imgen = () => {
             //       <div className="relative z-10 flex flex-col p-4 bg-gradient-to-br from-[hsl(var(--card))] via-[hsl(var(--card)/0.8)] to-[hsl(var(--card))] h-40">
             //         <CardItem
             //           translateZ="40"
-            //           className="text-lg font-bold text-[hsl(var(--card-foreground))] line-clamp-1 capitalize"
+            //           className="text-lg font-bold text-foreground line-clamp-1 capitalize"
             //         >
             //           {m.organization}/{m.name}
             //         </CardItem>

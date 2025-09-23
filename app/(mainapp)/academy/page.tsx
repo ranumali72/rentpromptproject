@@ -4,14 +4,15 @@ import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../lib/payload-utils";
 import { Metadata } from "next";
-import HeroSection from "@/components/ui/academy/herosection";
-import StagesSection from "@/components/ui/academy/stages";
-import CourseSection from "@/components/ui/academy/course";
-import WorkshopSection from "@/components/ui/academy/workshop";
+import HeroSection from "@/components/academy/herosection";
+import StagesSection from "@/components/academy/stages";
+import CourseSection from "@/components/academy/course";
+import WorkshopSection from "@/components/academy/workshop";
 import QuoteSection from "@/components/ui/QuoteSection";
+import NetworkSection from "@/components/academy/networkppl";
 import NewsletterSection from "@/components/ui/newsletter";
-import TestimonialsSection from "@/components/ui/academy/testimonials";
-import AcademyNavbar from "@/components/ui/academy/AcademyNavbar";
+import TestimonialsSection from "@/components/academy/testimonials";
+import AcademyNavbar from "@/components/academy/AcademyNavbar";
 
 
 

@@ -15,7 +15,7 @@ export const DashboardCard = ({ items }) => {
       }`}
     >
       <div className="w-full">
-        <h3 className="font-medium md:text-lg text-[hsl(var(--card-foreground))] group-hover:text-[hsl(var(--card-foreground))] relative z-10 duration-300 break-normal whitespace-normal">
+        <h3 className="font-medium md:text-lg text-foreground group-hover:text-foreground relative z-10 duration-300 break-normal whitespace-normal">
           {title}
         </h3>
         <p className="text-[hsl(var(--muted-foreground))] pt-3 group-hover:text-[hsl(var(--primary-foreground)/0.8)] relative z-10 duration-300 break-normal whitespace-normal line-clamp-2 text-sm md:text-md">

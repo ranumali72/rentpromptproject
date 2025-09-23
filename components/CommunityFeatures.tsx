@@ -55,7 +55,7 @@ const CommunityHeroSec = () => {
       <div className="mx-auto z-10">
         <HoverEffect
           items={projects}
-          className="bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-md rounded-2xl"
+          className="bg-[hsl(var(--card))] text-foreground shadow-md rounded-2xl"
         />
       </div>
     </div>

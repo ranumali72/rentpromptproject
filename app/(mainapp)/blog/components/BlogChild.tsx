@@ -312,13 +312,6 @@ const BlogChild = () => {
     return () => observerRef.current?.disconnect();
   }, [hasMore, isFetching]);
 
-  if (loading) {
-    return (
-      <div className="fixed flex inset-0 items-center justify-center bg-background/80 p-2 backdrop-blur-md z-50">
-        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-primary animate-pulse" />
-      </div>
-    );
-  }
 
   if (error) {
     return <div className="text-destructive">Error: {error}</div>;

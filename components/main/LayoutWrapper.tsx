@@ -1,10 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-//import { SidebarComponent } from "@/components/main/sidebar";
-import HeaderItems from "@/components/main/header/headeritems";
-import FooterItems from "@/components/main/header/footeritems";
-import { SidebarComponent } from "../ui/sidebar";
+import { SidebarComponent } from "@/components/main/sidebar";
+import HeaderItems from "@/components/ui/header/headeritems";
+import FooterItems from "@/components/ui/header/footeritems";
 
 export default function LayoutWrapper({
   children,

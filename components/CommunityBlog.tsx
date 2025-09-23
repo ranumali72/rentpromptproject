@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { CardContainer } from "@/components/ui/3d-card";
-//import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import Image from "next/image";
 import GlobalCard from "@/app/card";
 import { useRouter } from "next/navigation";
@@ -63,8 +62,6 @@ const CommunityBlog = () => {
             images={
               blog.images?.[0]?.image?.sizes?.thumbnail?.url ||
               blog.images?.[0]?.image?.url 
-              //||
-              //placeholderImg
             }
             isFeatured={blog.isFeatured}
             href={`/blog/${blog.slug}`}
@@ -106,7 +103,7 @@ const CommunityBlog = () => {
           //                   </p>
           //                 </div>
           //                 <div className="px-4 py-3 pb-16 flex flex-col justify-between h-full">
-          //                   <h5 className="text-lg font-bold text-[hsl(var(--card-foreground))] line-clamp-2 capitalize mb-2">
+          //                   <h5 className="text-lg font-bold text-foreground line-clamp-2 capitalize mb-2">
           //                     {blog.title}
           //                   </h5>
           //                   <p className="text-sm text-[hsl(var(--muted-foreground))] line-clamp-3 mb-3">

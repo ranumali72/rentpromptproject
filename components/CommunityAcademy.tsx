@@ -75,9 +75,9 @@ const CommunityAcademy = () => {
               <span className="absolute top-6 z-0 h-20 w-20 rounded-full bg-[hsl(var(--muted))] transition-all duration-300 group-hover:scale-[10]"></span>
               <div className="flex flex-col items-center relative z-10 max-w-md">
                 <div className="grid h-20 w-20 place-items-center p-2 rounded-full bg-[hsl(var(--muted))] transition-all duration-300 group-hover:bg-[hsl(var(--primary))]">
-                  <div className="text-[hsl(var(--card-foreground))]">{card.icon}</div>
+                  <div className="text-foreground">{card.icon}</div>
                 </div>
-                <div className="mt-2 font-bold text-center text-[hsl(var(--card-foreground))] text-xl font-dmserif">
+                <div className="mt-2 font-bold text-center text-foreground text-xl font-dmserif">
                   {card.content}
                 </div>
                 <div className="space-y-6 pt-2 text-center leading-7 text-[hsl(var(--muted-foreground))] transition-all duration-300 group-hover:text-[hsl(var(--foreground))]">
@@ -87,7 +87,7 @@ const CommunityAcademy = () => {
                   <Link
                     prefetch
                     href="/academy"
-                    className="text-[hsl(var(--primary))] transition-all duration-300 group-hover:text-[hsl(var(--card-foreground))]"
+                    className="text-[hsl(var(--primary))] transition-all duration-300 group-hover:text-foreground"
                   >
                     See more →
                   </Link>

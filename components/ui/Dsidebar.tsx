@@ -5,7 +5,7 @@ import { Box, Kanban, LayoutDashboard, LogOut, Slack, Users } from "lucide-react
 import { Icons } from "../Icons";
 import { toast } from "sonner";
 
-import { Sidebar, SidebarBody, SidebarLink } from "../siderbar";
+import { Sidebar, SidebarBody, SidebarLink } from "./siderbar";
 import { useUser } from "@/provider/User";
 import { useAuth } from "@/app/hooks/use-auth";
 import { useRouter } from "next/navigation";
