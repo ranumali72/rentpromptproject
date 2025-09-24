@@ -1,4 +1,4 @@
-import AssistantBubble from "@/components/AssistantBubble";
+// import AssistantBubble from "@/components/AssistantBubble";
 import "./globals.css";
 // import Header from "@/components/Header";
 import type { Metadata } from "next";
@@ -94,7 +94,7 @@ export default async function RootLayout({
             <Providers>{children}</Providers>
           </NotificationProvider>
         </CoinBalanceProvider>
-        <AssistantBubble />
+        {/* <AssistantBubble /> */}
         <Toaster position="top-center" richColors />
       </body>
     </html>
