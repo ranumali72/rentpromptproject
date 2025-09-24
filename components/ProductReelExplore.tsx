@@ -24,10 +24,11 @@ const FALLBACK_LIMIT = 4;
 const ProductReel = (props: ProductReelProps) => {
   const { title, subtitle, href, query, filters = {}, user, component, handleClearFilters } = props;
   const [data, setData] = useState<any>();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // Start with true to prevent flash
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(false);
+  const [hasInitiallyLoaded, setHasInitiallyLoaded] = useState(false); // Track if first load attempted
   
   const reelRef = useRef<HTMLElement>(null);
 
@@ -48,6 +49,7 @@ const ProductReel = (props: ProductReelProps) => {
     setPage(1);
     setData(null);
     setHasNextPage(false);
+    setHasInitiallyLoaded(false); // Reset on filter/query change
   }, [JSON.stringify(query), JSON.stringify(filters)]);
 
   useEffect(() => {
@@ -109,6 +111,7 @@ const ProductReel = (props: ProductReelProps) => {
         setError(error.message || 'Failed to fetch products');
       } finally {
         setIsLoading(false);
+        setHasInitiallyLoaded(true); // Mark that we've attempted initial load
       }
     };
 
@@ -129,7 +132,8 @@ const ProductReel = (props: ProductReelProps) => {
     map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
   }
 
-  if (!isLoading && products.length === 0) {
+  // Only show "no items" message after initial load is complete
+  if (!isLoading && hasInitiallyLoaded && products.length === 0) {
     return (
       <div className="text-center text-white py-6">
         No items available, try another filter.

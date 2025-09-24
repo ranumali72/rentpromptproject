@@ -25,8 +25,9 @@ const ProductReel = (props: ProductReelProps) => {
   const { title, subtitle, href, query, filters, user } = props;
   // const [user, setUser] = useState();
   const [data, setData] = useState<any>();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // Start with true to prevent flash
   const [error, setError] = useState(null);
+  const [hasInitiallyLoaded, setHasInitiallyLoaded] = useState(false); // Track if first load attempted
   const scrollRef = useRef(null);
 
   // const handleItemClick = (data) => {
@@ -57,8 +58,8 @@ const ProductReel = (props: ProductReelProps) => {
 
         // Add query parameters
         if (query.sort) params.append('sort', query.sort);
-        params.append('limit', query.limit ?? FALLBACK_LIMIT);
-        params.append('cursor', query.cursor ?? 1);
+        params.append('limit', (query.limit ?? FALLBACK_LIMIT).toString());
+        params.append('page', '1'); // Use page instead of cursor
 
         // Add filters as flat key-value pairs, with fallback for undefined/null
         const validFilters = filters && typeof filters === 'object' ? filters : {};
@@ -74,8 +75,8 @@ const ProductReel = (props: ProductReelProps) => {
         // Add other query options (e.g., price, status, featured, name)
         const validQuery = query && typeof query === 'object' ? query : {};
         Object.entries(validQuery).forEach(([key, value]) => {
-          if (!['sort', 'limit', 'cursor', 'filters'].includes(key) && value !== undefined && value !== null) {
-            params.append(key, value);
+          if (!['sort', 'limit', 'page', 'filters'].includes(key) && value !== undefined && value !== null) {
+            params.append(key, value.toString());
           }
         });
 
@@ -93,6 +94,7 @@ const ProductReel = (props: ProductReelProps) => {
         setError(err.message || 'Failed to fetch products');
       } finally {
         setIsLoading(false);
+        setHasInitiallyLoaded(true); // Mark that we've attempted initial load
       }
     };
     fetchProducts();
@@ -112,7 +114,8 @@ const ProductReel = (props: ProductReelProps) => {
     map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
   }
 
-  if (!isLoading && products.length === 0) {
+  // Only show "no items" message after initial load is complete
+  if (!isLoading && hasInitiallyLoaded && products.length === 0) {
     return (
       <div className="text-center text-white py-6">
         No items available, try another filter.
