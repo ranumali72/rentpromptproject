@@ -3,16 +3,9 @@
 
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import ReactMarkdown from "react-markdown";
-import rehypeSanitize from "rehype-sanitize";
-import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
 import { ArrowLeft, Copy, Download, Zap, Save, Share2 } from "lucide-react";
-import { Label } from "@radix-ui/react-dropdown-menu";
-import { Input } from "@/components/ui/input";
 import { useParams, useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
 import ImageUploader from "@/components/ui/ImageUploader";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,7 +19,7 @@ interface Model {
   id: string;
   name: string;
   description: string;
-  modelType: string;
+  type: string;
   organization: string;
   cost: number;
   commission: number;
@@ -64,7 +57,7 @@ const ModelDetails = () => {
     const fetchModel = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api2/models/${id}?type=${type}`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getModelById/${id}`);
         if (!res.ok) {
           throw new Error("Model not found");
         }
@@ -98,17 +91,17 @@ const ModelDetails = () => {
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setOutput(null)
 
     try {
       setSpinLoading(true);
-      toast.loading("Running...");
 
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
       // console.log("modelSettings",modelSettings)
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
-        { obj: formObject, settings: modelSettings, url: base64Image }
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${id}`,
+        { obj: formObject, settings: modelSettings, url: base64Image }, { withCredentials: true}
       );
 
       if (runResponse.success === false) {
@@ -120,33 +113,28 @@ const ModelDetails = () => {
         toast.error(
           "Currently Model are not available, Please try after some time."
         );
-        const emailResponse = await fetch("/api/model-error-email-sent", {
+        const emailResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: 'include',
           body: JSON.stringify({ errorMessage: output.error }),
         });
         return;
       }
-
-      setOutput(
-        // runResponse?.output?.video?.url
-        //   ? runResponse.output.video.url
-        //   : runResponse.output
-        runResponse?.output?.videoUrl
-        ? runResponse.output.videoUrl
-        : runResponse.output
-      );
-      toast.dismiss();
+      
+      setOutput(  runResponse.output?.imageUrl || runResponse?.output?.videoUrl || runResponse.output);
+      setSpinLoading(false);
 
       const purchaseResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: 'include',
           body: JSON.stringify({
             modelId: id,
           }),
@@ -156,7 +144,7 @@ const ModelDetails = () => {
       const data = await purchaseResponse.json();
 
       try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
           credentials: "include",
         });
 
@@ -178,14 +166,13 @@ const ModelDetails = () => {
         toast.success("Successfully run");
       }
     } catch (error) {
-      toast.dismiss();
+      setSpinLoading(false);
       if (error.response) {
-        toast.error(error.response.data.message);
+       toast.error("Failed to communicate with  model. Please contact support.");
       } else {
         toast.error("An error occurred. Please try again.");
       }
     } finally {
-      toast.dismiss();
       setSpinLoading(false);
     }
   };
@@ -430,7 +417,7 @@ const handleDownloadVideo = async () => {
                       output={output}
                       mediaType="video"
                       sourceType="model"
-                      sourceName={model?.name}
+                      modelName={model?.name}
                       onDownload={handleDownloadVideo}
                       onShare={handleShareVideo}
                     />

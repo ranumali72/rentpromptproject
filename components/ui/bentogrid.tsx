@@ -5,13 +5,13 @@ import {
   ImageIcon,
   MessageSquare,
   Music,
-  Video,
   VideoIcon,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { memo } from "react";
 
+// Define types for Category
 interface Category {
   id: number;
   title: string;
@@ -20,16 +20,17 @@ interface Category {
   image: string;
   avatar: string;
   link: string;
-  icon: any;
+  icon: React.ReactNode;
 }
 
+// Memoize categorys array to prevent re-creation
 const categorys: Category[] = [
   {
     id: 1,
     title: "Generate Video",
     author: "Michael Jordan",
     date: "12.10.1999",
-    image: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/text-to-video.webp",
+    image:  `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/text-to-video.webp`,
     avatar: "https://i.pravatar.cc/150?img=1",
     link: "/generate/video",
     icon: <VideoIcon />,
@@ -39,7 +40,7 @@ const categorys: Category[] = [
     title: "Generate Text",
     author: "Jane Doe",
     date: "05.07.2023",
-    image: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/texttotexttttt.webp",
+    image: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/texttotexttttt.webp`,
     avatar: "https://i.pravatar.cc/150?img=2",
     link: "/generate/text",
     icon: <MessageSquare />,
@@ -49,7 +50,7 @@ const categorys: Category[] = [
     title: "Generate Image",
     author: "John Smith",
     date: "18.03.2021",
-    image: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/text-to-text.webp",
+    image: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/text-to-text.webp`,
     avatar: "https://i.pravatar.cc/150?img=3",
     link: "/generate/image",
     icon: <ImageIcon />,
@@ -59,7 +60,7 @@ const categorys: Category[] = [
     title: "Generate Audio",
     author: "Alice Johnson",
     date: "24.12.2022",
-    image: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/texttomusic-1.webp",
+    image: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/texttomusic-1.webp`,
     avatar: "https://i.pravatar.cc/150?img=4",
     link: "/generate/audio",
     icon: <Music />,
@@ -69,22 +70,15 @@ const categorys: Category[] = [
     title: "Generate 3D (Coming Soon)",
     author: "Robert Brown",
     date: "02.11.2024",
-    image: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/textto3D.webp",
+    image: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/textto3D.webp`,
     avatar: "https://i.pravatar.cc/150?img=5",
     link: "/generate/",
     icon: <Box />,
   },
 ];
 
-export default function SolidBento() {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
-
+// Memoize the component to prevent unnecessary re-renders
+const SolidBento = memo(function SolidBento() {
   return (
     <>
       
@@ -133,4 +127,6 @@ export default function SolidBento() {
       </div>
     </>
   );
-}
+});
+
+export default SolidBento;

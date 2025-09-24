@@ -117,7 +117,7 @@ const SerializeRapp = (
       let imageUrl = null;
       if (children.imageinput) {
         const res = await axios.post(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media?depth=0`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media?depth=0`,
           {
             file: imageFile,
           },
@@ -145,7 +145,7 @@ const SerializeRapp = (
       );
 
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/run/${id}`,
         {
           obj: formObject,
           url: imageUrl,
@@ -167,7 +167,7 @@ const SerializeRapp = (
 
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
         {
           method: "POST",
           headers: {
@@ -194,7 +194,7 @@ const SerializeRapp = (
       console.log("Error caught in catch block:", error); // Check if it enters here
 
       if (error.response) {
-        toast.error(error.response.data.message);
+         toast.error("Failed to communicate with  app. Please contact support.");
       } else {
         console.error("Error during request:", error);
         toast.error("An error occurred. Please try again.");

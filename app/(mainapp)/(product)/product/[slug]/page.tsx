@@ -1,7 +1,7 @@
 import { PRODUCT_CATEGORIES } from "@/constants";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
-import { Product, User } from "@/server/payload-types";
+import { User } from "@/server/payload-types";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
 import Loader from "@/components/Loader";

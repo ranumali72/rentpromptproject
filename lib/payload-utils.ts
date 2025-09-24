@@ -6,22 +6,21 @@ export const getServerSideUser = async (
   cookies: NextRequest['cookies'] | ReadonlyRequestCookies
 ) => {
   const token = cookies.get('payload-token')?.value;
-
   if (!token) {
     return {
       status: 401,
       message: 'Authentication token missing',
     };
   }
-  // // Simulate an expired session
-  // const meRes = new Response(null, { status: 401 });
   const meRes = await fetch(
-    `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`,
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/me`,
     {
-      headers: {
-        Authorization: `JWT ${token}`,
-      },
-    }
+        method: 'GET',
+        headers: {
+          Authorization: `JWT ${token}`,
+        },
+        credentials: 'include', // Ensure cookies are sent
+      }
   );
 
   if (meRes.status === 401) {
@@ -31,10 +30,7 @@ export const getServerSideUser = async (
     };
   }
 
-  const { user } = (await meRes.json()) as {
-    user: User | null
-  };
-
+  const {user} = await meRes.json();
   return {
     status: 200,
     user,

@@ -10,6 +10,7 @@ export function MediaActionsDropdown({
   mediaType,
   sourceType,
   sourceName,
+  modelName,
   user,
   onDownload,
   onShare,
@@ -17,6 +18,7 @@ export function MediaActionsDropdown({
   output: string
   mediaType: "image" | "video"| "audio";
   sourceType: "model" | "ai-apps"
+  modelName?: string
   sourceName?: string
   user?: any
  onDownload?: () => void
@@ -31,7 +33,7 @@ export function MediaActionsDropdown({
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <div className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md">
+        <div className="cursor-pointer p-2 bg-indigo-600 hover:bg-indigo-600/55 rounded-full shadow-md">
           <MoreVertical className="h-4 w-4" />
         </div>
       </DropdownMenuTrigger>
@@ -52,7 +54,7 @@ export function MediaActionsDropdown({
           output={output}
           mediaType={mediaType}
           sourceType={sourceType}
-          sourceName={sourceName}
+          modelName={modelName}
           user={user}
           asDropdownItem
           onSuccessfulSave={handleSuccessfulSave}

@@ -87,12 +87,11 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
     const releaseJoules = async () => {
       try {
         const response = await fetch(
-          `/api/bounties/bounty-reward/${bounty.id}`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/bounty-reward/${bounty.id}`,
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": "*",
             },
             credentials: "include",
             body: JSON.stringify({
@@ -106,7 +105,7 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
           setIsLoading(false);
           toast.success("Released rewards successfully.");
           setIsModalOpen(false);
-          window.location.reload();
+          // window.location.reload();
         } else {
           toast.error("Failed to release joules.");
         }
@@ -117,10 +116,19 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
 
     releaseJoules();
   };
+   const currentDate = new Date();
+  const getDateOnly = (date: Date) =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const today = getDateOnly(currentDate);
+  const completionDate = new Date(bounty.completionDate as string);
+
+  const completionDay = getDateOnly(completionDate);
+
+  const isCompleted = bounty.status === "completed" || today > completionDay;
   
   return (
     <div>
-      {!bounty.rewardReleased && bounty.status === 'completed' && (
+      {!bounty.rewardReleased && isCompleted && (
         <Button
           variant="gradient"
           onClick={() => {

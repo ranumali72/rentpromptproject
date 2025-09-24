@@ -119,4 +119,4 @@ style={{ width: `${percentage}%` }}
   );
 };
 
-export default DataCards;
+export default DataCardsWrapper;

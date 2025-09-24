@@ -20,9 +20,12 @@ interface RappReelProps {
 const FALLBACK_LIMIT = 8; // Show 8 AI apps for landing page
 
 const RappReel = (props: RappReelProps) => {
-  const { title, subtitle, href, query, user, description } = props;
+    const { title, subtitle, href, query, user, description } = props;
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  //const scrollRef = useRef(null);
+  const [selectedItem, setSelectedItem] = useState(null);
 
   const handleItemClick = (rapp) => {
     // Handle item click if needed
@@ -51,12 +54,12 @@ const RappReel = (props: RappReelProps) => {
         setIsLoading(false);
       }
     };
+
     fetchProducts();
-  }, []);
+  }, [query]);
 
   // Fix: The API returns { items: [...] } for rapps
   const rapps = data ? data?.items : [];
-
   let map: (Rapp | null)[] = [];
 
   if (rapps && rapps.length) {
@@ -64,6 +67,22 @@ const RappReel = (props: RappReelProps) => {
     map = rapps.slice(0, 8);
   } else if (isLoading) {
     map = new Array<null>(8).fill(null);
+  }
+
+ if (!isLoading && error) {
+    return (
+      <div className="text-center text-white py-6">
+        Error: {error}
+      </div>
+    );
+  }
+
+  if (!isLoading && rapps.length === 0) {
+    return (
+      <div className="text-center text-white py-6">
+        No apps available, try another filter.
+      </div>
+    );
   }
 
   return (

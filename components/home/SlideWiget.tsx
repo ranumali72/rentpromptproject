@@ -44,6 +44,7 @@ export default function Slider() {
                 width={1900}
                 height={1080}
                 alt={item.desc}
+                priority={true}
               />
             </SliderWrapper>
           ))}

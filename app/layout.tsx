@@ -3,13 +3,17 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
 import { Providers } from "@/components/Providers";
-const cabin = Cabin({ subsets: ["latin"] });
+const cabin = Cabin({ subsets: ["latin"], display: "swap" });
 import { Toaster } from "sonner";
 import Script from "next/script";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
-import LayoutWrapper from "@/components/LayoutWrapper";
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+
+
+
+
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -54,10 +58,7 @@ export default async function RootLayout({
     <html lang="en" className="no-scrollbar">
       <body className={cabin.className}>
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
-          <Providers>
-            {/* ✅ Only ONE layout wrapper */}
-            <LayoutWrapper user={user}>{children}</LayoutWrapper>
-          </Providers>
+        <Providers>{children}</Providers>
         </CoinBalanceProvider>
         <AssistantBubble />
         <Toaster position="top-center" richColors />

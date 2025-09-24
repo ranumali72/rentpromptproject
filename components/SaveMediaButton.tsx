@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { toast } from "sonner";
 
-import { Save, Bookmark } from "lucide-react";
+import { Save, Bookmark, Loader2 } from "lucide-react";
 import { StoragePurchaseModal } from "./StoragePurchaseModal";
 import { DropdownMenuItem } from "./ui/dropdown-menu";
 
@@ -12,7 +12,7 @@ interface SaveMediaButtonProps {
   output: string;
   mediaType: "image" | "video" | "audio";
   sourceType: "model" | "ai-apps";
-  sourceName?: string;
+  modelName?: string;
   user?: any;
   setUser?: (user: any) => void;
   className?: string;
@@ -25,7 +25,7 @@ export const SaveMediaButton = ({
   output,
   mediaType,
   sourceType,
-  sourceName = "Unknown Source",
+  modelName = "Unknown Source",
   user,
   setUser,
   className = "",
@@ -75,10 +75,8 @@ export const SaveMediaButton = ({
 
     if (isSaving) return;
 
-    let toastId: string | number;
     try {
       setIsSaving(true);
-      toastId = toast.loading(`Saving ${mediaType}...`);
 
       // Convert to blob
       const response = await fetch(output);
@@ -105,9 +103,10 @@ export const SaveMediaButton = ({
       formData.append("source", sourceType);
 
       // Upload media
-      const uploadResponse = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`, {
+      const uploadResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media?depth=0`, {
         method: "POST",
         body: formData,
+        credentials:'include'
       });
 
       if (!uploadResponse.ok) {
@@ -118,16 +117,17 @@ export const SaveMediaButton = ({
       const mediaData = await uploadResponse.json();
 
       // Save to myassets
-      const saveResponse = await fetch("/api/myassets", {
+      const saveResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myaiassets?depth=0`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: 'include',
         body: JSON.stringify({
           media: mediaData.doc.id,
           mediaType,
           source: sourceType,
-          sourceName,
+          modelName,
         }),
       });
 
@@ -138,26 +138,22 @@ export const SaveMediaButton = ({
             errorText.includes("Something went wrong")) {
           setStorageModalKey(prev => prev + 1);
           setShowStorageModal(true);
-          toast.dismiss(toastId);
           return;
         }
 
         throw new Error(errorText || `Failed to save ${mediaType}`);
       }
-
-      toast.dismiss(toastId);
       toast.success(`${mediaType.charAt(0).toUpperCase() + mediaType.slice(1)} saved successfully!`);
        if (onSuccessfulSave) {
         onSuccessfulSave();
       }
       // Update user data if provided
       if (user && setUser) {
-        const updatedUser = await fetch('/api/users/me').then(res => res.json());
+        const updatedUser = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/me`).then(res => res.json());
         setUser(updatedUser.user);
       }
 
     } catch (error) {
-      toast.dismiss(toastId);
       console.error(`Error saving ${mediaType}:`, error);
       
       if (!error.message.includes("maximum limit") && 
@@ -167,7 +163,7 @@ export const SaveMediaButton = ({
     } finally {
       setIsSaving(false);
     }
-  }, [output, mediaType, sourceType, sourceName, user, setUser, isSaving]);
+  }, [output, mediaType, sourceType, modelName, user, setUser, isSaving]);
 
 
    if (asDropdownItem) {
@@ -180,6 +176,7 @@ export const SaveMediaButton = ({
         >
           <Bookmark className="mr-2 h-4 w-4" />
           <span>Save</span>
+          {isSaving && <Loader2 className="ml-2 h-4 w-4 spin-animation" />}
         </DropdownMenuItem>
         
         <StoragePurchaseModal

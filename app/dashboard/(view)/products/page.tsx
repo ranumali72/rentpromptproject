@@ -1,7 +1,12 @@
-import ProductsList from "@/components/ui/dashboard/productslist";
+// const ProductsList = dynamic(() => import("@/components/ui/dashboard/productslist"), {
+//   ssr: false // If component doesn't need SSR
+// });
+
+import Productslist from "@/components/ui/dashboard/productslist";
 import TopHeader from "@/components/ui/topheader";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { getPayloadClient } from "@/server/get-payload";
+import dynamic from "next/dynamic";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import React from "react";
@@ -13,32 +18,37 @@ async function AllProducts() {
 
   if (response.status === 401) {
     // toast.error("Session expired. Please log in again.");
-    redirect('/sign-in');
+    redirect("/sign-in");
     return <div>Loading...</div>;
   }
-
   const { user } = response;
-  // console.log("user inside create product", user);
-
   if (!user) {
     redirect("/sign-in"); // Redirect to login page
-     // Ensure no further rendering
+    // Ensure no further rendering
   }
-
-  const payload = await getPayloadClient();
+  // const payload = await getPayloadClient();
   const userId = user?.id;
+  const createdByEmail = user?.email;
   const limit = 10; // Items per page
   const page = 1; // Initial page
+ 
+  const token = nextCookies.get("payload-token")?.value;
+  const res = await fetch(
+   // `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-products?limit=${limit}&page=${page}`,
+     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&?limit=${limit}&page=${page}&depth=1`,
+    {
+      method: "GET",
+      credentials: "include",
+    }
+  );
+  if (!res.ok) {
+    const errorText = await res.text();
+    throw new Error(`HTTP error! status: ${res.status}, details: ${errorText}`);
+  }
 
-  // Fetch products during SSR
-  const { docs: initialProducts, totalDocs }: any = await payload.find({
-    collection: "products",
-    where: {
-      user: { equals: userId },
-    },
-    limit,
-    page,
-  });
+  const data = await res.json();
+  const { docs: initialProducts, totalDocs } = data;
+
   return (
     <>
       <TopHeader
@@ -48,11 +58,10 @@ async function AllProducts() {
         buttonLink="/dashboard/create/product"
       />
       <div className="">
-        <ProductsList
+        <Productslist
           initialProducts={initialProducts}
           totalDocs={totalDocs}
           userId={userId}
-          //  title={title}
           limit={limit}
         />
       </div>

@@ -1,3 +1,4 @@
+import { Loader2 } from "lucide-react";
 import React, { useEffect, useRef } from "react";
 import { Button } from "../button";
 
@@ -8,6 +9,7 @@ interface ConfirmationModalProps {
   onCancel: () => void;
   title?: string;
   message?: string;
+  loading: boolean
 }
 
 const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
@@ -15,6 +17,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   isOpen,
   onConfirm,
   onCancel,
+  loading,
   title = "Confirm Action",
   message = "Are you sure you want to proceed?",
 }) => {

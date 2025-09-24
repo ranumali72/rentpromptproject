@@ -1,181 +1,48 @@
-// "use client"
 
-// import React from 'react'
-// import { Heading, Subheading } from '../ui/typography';
-// import { Button } from '../ui/button';
-// import Link from 'next/link';
-// import CoinBackground from './CoinBackground';
+'use client';
 
-// const CTASection = () => {
-//   return (
-//     <div className=''>
-//         <div className='flex flex-col justify-center items-center gap-y-5 border-2 relative'>
-//             {/* <CoinBackground/> */}
-//                             <Heading
-//                               level={1}
-//                               variant="default"
-//                               className="text-3xl md:text-4xl"
-//                             >
-//                               Ready to Start Your <span className='text-secondary-foreground'>AI Journey</span>? 
-//                             </Heading>
-//                             <Subheading variant="muted" size='large' className="max-w-3xl text-lg text-center">
-//                               Join our community of creators and innovators. Start building,
-//                               sharing, and monetizing your AI assets, Apps and Workflows
-//                               today.
-//                             </Subheading>
-//                             <Link href="https://discord.gg/kPkYbzMvN3" target="_blank">
-//                                               <Button variant="outline" size="lg" className="h-11 px-8 bg-muted text-muted-foreground border-2 border-border">
-//                                                 Get Started Now
-//                                               </Button>
-//                                             </Link>
-//         </div>
-//     </div>
-//   )
-// }
+import { Card, CardContent } from '../ui/card';
+import { Icons } from '../Icons';
+import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import React from 'react';
+import { Button } from '../ui/button';
 
-// export default CTASection;
+//const MagneticButton = dynamic(() => import('./MagnaticButton'), { ssr: false });
+import MagneticButton from './MagnaticButton';
 
-
-// "use client"
-
-// import React from "react";
-// import { Heading, Subheading } from "../ui/typography";
-// import { Button } from "../ui/button";
-// import Link from "next/link";
-// import CoinBackground from "./CoinBackground";
-
-// const CTASection = () => {
-//   return (
-//     <div className="relative">
-//       {/* Background Coins */}
-    //   <CoinBackground
-    //     coins={[
-    //       {
-    //         size: 200,
-    //         position: { top: "120px", left: "100px" },
-    //         rotation: "-rotate-45",
-    //         delay: 0,
-    //         duration: 8,
-    //         amplitude: 18,
-    //       },
-    //       {
-    //         size: 180,
-    //         position: { top: "-80px", right: "120px" },
-    //         rotation: "rotate-[230deg]",
-    //         delay: 2,
-    //         duration: 10,
-    //         amplitude: 22,
-    //       },
-    //     ]}
-    //     opacity={0.8}
-    //   />
-
-//       {/* Main Content */}
-//       <div className="flex flex-col justify-center items-center gap-y-5 relative px-4 py-16 text-center">
-//         <Heading
-//           level={1}
-//           variant="default"
-//           className="text-3xl md:text-4xl"
-//         >
-//           Ready to Start Your{" "}
-//           <span className="text-secondary-foreground">AI Journey</span>?
-//         </Heading>
-
-//         <Subheading
-//           variant="muted"
-//           size="large"
-//           className="max-w-3xl text-lg"
-//         >
-//           Join our community of creators and innovators. Start building,
-//           sharing, and monetizing your AI assets, Apps and Workflows
-//           today.
-//         </Subheading>
-
-//         <Link href="https://discord.gg/kPkYbzMvN3" target="_blank">
-//           <Button
-//             variant="outline"
-//             size="lg"
-//             className="h-11 px-8 bg-muted text-muted-foreground border-2 border-border"
-//           >
-//             Get Started Now
-//           </Button>
-//         </Link>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default CTASection;
-
-
-
-
-"use client"
-
-import React from "react";
-import { Heading, Subheading } from "../ui/typography";
-import { Button } from "../ui/button";
-import Link from "next/link";
-import CoinBackground from "./CoinBackground";
-
-const CTASection = () => {
+const CTASection = React.memo(() => {
   return (
-    <div className="relative">
-      {/* Background Coins */}
-      <CoinBackground
-        coins={[
-          {
-            size: 200,
-            position: { top: "120px", left: "100px" },
-            rotation: "-rotate-45",
-            delay: 0,
-            duration: 8,
-            amplitude: 18,
-          },
-          {
-            size: 180,
-            position: { top: "-40px", right: "120px" },
-            rotation: "rotate-[230deg]",
-            delay: 2,
-            duration: 10,
-            amplitude: 15,
-          },
-        ]}
-        opacity={0.8}
-      />
-
-      {/* Main Content */}
-      <div className="flex flex-col justify-center items-center gap-y-6 relative px-4 py-20 text-center">
-        <Heading
-          level={1}
-          variant="default"
-          className="text-4xl sm:text-5xl md:text-6xl font-semibold leading-tight"
-        >
-          Ready to Start Your{" "}
-          <span className="text-secondary-foreground">AI Journey</span>?
-        </Heading>
-
-        <Subheading
-          variant="muted"
-          size="large"
-          className="max-w-2xl text-base sm:text-lg md:text-xl text-muted-foreground"
-        >
-          Join our community of creators and innovators. Start building, sharing,
-          and monetizing your AI assets, apps, and workflows today.
-        </Subheading>
-
-        <Link href="https://discord.gg/kPkYbzMvN3" target="_blank">
-          <Button
-            variant="secondaryContrast"
-            size="lg"
-            className="h-12 px-10 text-base md:text-lg font-extralight"
-          >
-            Get Started Now
-          </Button>
-        </Link>
-      </div>
-    </div>
+    <section className="">
+        <div className="mx-auto">
+          <Card className="overflow-hidden bg-transparent backdrop-blur-xl transition-all">          
+            <CardContent className="flex flex-col items-center gap-6 py-20 text-center">
+            <Icons.communityLogo />
+            <div className="absolute inset-0 flex items-center justify-center">
+                <div className="relative h-64 w-64 md:h-96 md:w-96">
+                  <div className="absolute inset-0 animate-pulse rounded-full bg-amber-500/20 blur-3xl" />
+                  <div className="absolute inset-0 animate-pulse rounded-full bg-pink-500/20 blur-3xl animation-delay-1000" />
+                </div>
+          </div>
+              <h2 className="text-3xl font-bold md:text-4xl">
+                Ready to Start Your AI Journey?
+              </h2>
+              <p className="max-w-2xl text-lg text-gray-300">
+                Join our community of creators and innovators. Start building, sharing, and monetizing your
+                AI assets, Apps and Workflows today.
+              </p>
+              <Link href="https://discord.gg/kPkYbzMvN3" target="_blank">
+                <MagneticButton>
+                  <Button className="bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-lg transform transition duration-200 hover:scale-105 hover:shadow-xl text-white">
+                   Get Started Now
+                   </Button>
+                </MagneticButton>
+                </Link>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
   );
-};
+});
 
 export default CTASection;

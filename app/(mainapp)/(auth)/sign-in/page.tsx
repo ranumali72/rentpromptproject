@@ -1,12 +1,12 @@
 "use client";
 
 import { Icons } from "@/components/Icons";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import {
@@ -17,35 +17,26 @@ import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
 import React, { useEffect, useRef, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
 import Container from "@/components/ui/container";
 import UserJourney from "@/components/UserJourney";
 import { User } from "@/server/payload-types";
-import { verify } from "crypto";
-import { signIn, signOut, useSession } from 'next-auth/react';
-import { ZodString } from "zod";
+import { signIn } from 'next-auth/react';
 import { motion } from "framer-motion";
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 
 const Page = () => {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const isSeller = searchParams.get("as") === "seller";
-  const origin = searchParams.get("service");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const redirectTo = searchParams.get("from") || "/";
-  // const searchParams = new URLSearchParams(window.location.search);
   const encodedCredentials = searchParams.get('credentials');
-  // const userJourney = searchParams.get('UserJourney');
   const hasRun = useRef(false); 
   const [authProvider, setAuthProvider] = useState<string | null>(null);
-  const [passwordValue, setPasswordValue] = useState("");
   
-
   const {
     register,
     handleSubmit,
@@ -57,11 +48,10 @@ const Page = () => {
 
   useEffect(() => {
     if (encodedCredentials) {
-      // Decode the string and parse it back to an object
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
       
       const email = credentials?.email;
-      const password = credentials?.InputCred;
+      const password = 'R8f$2nZx&9pQ@6jT!mD';
       const provider = credentials?.authProvider;
 
       if (provider) {
@@ -81,55 +71,37 @@ const Page = () => {
     setIsLoading(true);
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
-        `/api2/user/signin`,
-        {
-          email,
-          password,
-        }
+        `/api/auth/login`,
+        { email, password }
       );
-      setIsLoading(false);
       if (data.success === false) {
-        //toast.error("Invalid email or password.");
+        setIsLoading(false);
         toast.error(data.message);
         return;
       }
-      router.refresh();
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
       const userJourney = credentials?.UserJourney;
-
-      // if (data.success === false && ) {
-      //   toast.error("Invali");
-      //   return;
-      // }
+      setUser(data?.user);
       
-
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
-        );
-        
-        const data = await res.json();
-        localStorage.setItem("token", data.token);
-        setUser(data?.user);
-        
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      }
-
       if(userJourney || redirectTo.startsWith("/verify-email")) {
         setIsModalOpen(true);
       } 
       else {
+          setIsLoading(false);
           toast.success("Signed in Successfully");
           window.location.replace(redirectTo);
         }
-      
+
     } catch (e) {
       setIsLoading(false);
-      toast.error(e.response.data.message);
+      toast.error(e.response.data.errors[0].message);
+      setValue("email", "");
+        if (password === "R8f$2nZx&9pQ@6jT!mD") {
+          setValue("password", ""); // reset field so user doesn’t see it
+        }
+
     }
   };
-
 
   const BottomGradient = () => {
     return (
@@ -270,6 +242,7 @@ const Page = () => {
                         { "focus-visible:ring-destructive": errors?.password })}
                       placeholder="Password"
                     />
+
                     <button
                       type="button"
                       className="absolute inset-y-0 top-1 right-0 pr-3 flex items-center text-sm leading-5"
@@ -293,8 +266,8 @@ const Page = () => {
                 variant="default"
                 
               >
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
                 Sign in
+                {isLoading && <Loader2 className="ml-2 h-4 w-4 spin-animation" />}
                 <BottomGradient />
               </Button>
             </form>

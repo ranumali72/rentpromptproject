@@ -13,7 +13,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
   const [isOpen, setIsOpen] = useState(false);
   const [editedImage, setEditedImage] = useState<string | null>(null);
   const editorRef = useRef<any>(null);
-  const [isLoading, setIsLoading] = useState(false); // Loading state
+  const [isLoading, setIsLoading] = useState(false);
 
   const [isMobile, setIsMobile] = useState(false);
 
@@ -121,7 +121,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
         <button
           onClick={openModal}
           type="button"
-          className="hidden md:block mt-4 bg-indigo-500 text-white px-4 py-2 rounded hover:bg-indigo-700"
+          className="hidden md:block mt-4 bg-indigo-500 text-white px-4 py-2 rounded hover:bg-indigo-600"
         >
           Open in Editor
         </button>

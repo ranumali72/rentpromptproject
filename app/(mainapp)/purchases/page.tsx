@@ -1,6 +1,5 @@
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
-import { getPayloadClient } from "@/server/get-payload";
 import Loader from "@/components/Loader";
 import PurchaseCourse from "@/components/PurchaseCourse";
 import PurchaseProduct from "@/components/PurchaseProduct";
@@ -17,53 +16,48 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
   const nextCookies = cookies();
   const response = await getServerSideUser(nextCookies);
 
-  // if (response.status === 401 || !response.user) {
-  //   toast.error("Session Expired, Please Login Again");
-  //   redirect("/sign-in")
-  //   return (
-  //     <div className="mt-28 text-2xl text-center font-semibold">
-  //       Can&apos;t Access Without Login
-  //     </div>
-  //   );
-  // }
 
   const { user } = response;
-  const payload = await getPayloadClient();
 
-  const { docs: purchasesProduct }: any = await payload.find({
-    collection: "purchases",
-    depth: 2,
-    where: {
-      user: {
-        equals: user.id,
+  // Fetch product purchases
+  const productResponse = await fetch(
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases?where[user][equals]=${user.id}&where[purchaseType][equals]=assets&depth=2`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
       },
-      purchaseType: {
-        equals: "assets",
-      },
-    },
-  });
+    }
+  );
 
-  const { docs: purchasesCourse }: any = await payload.find({
-    collection: "purchases",
-    where: {
-      user: {
-        equals: user.id,
+  const purchasesProduct = productResponse.ok
+  ? (await productResponse.json()).docs
+  : [];
+
+  // Fetch course purchases
+  const courseResponse = await fetch(
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases?where[user][equals]=${user.id}&where[purchaseType][equals]=course&depth=1`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
       },
-      purchaseType: {
-        equals: "course",
-      },
-    },
-  });
+    }
+  );
+
+  const purchasesCourse = courseResponse.ok
+    ? (await courseResponse.json()).docs
+    : [];
 
   return (
     <>
       <Loader />
-        <div className="md:container pt-12">
-          {/* product purchase component*/}
-          <PurchaseProduct user={user} purchases={purchasesProduct} />
-          {/* course purchase component*/}
-          <PurchaseCourse user={user} purchases={purchasesCourse} />
-        </div>
+      <div className="md:container pt-12">
+        {/* Product purchase component */}
+        <PurchaseProduct user={user} purchases={purchasesProduct} />
+        {/* Course purchase component */}
+        {/* <PurchaseCourse user={user} purchases={purchasesCourse} /> */}
+      </div>
     </>
   );
 };

@@ -2,50 +2,47 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Star } from "lucide-react";
 
-const ProductTotalRating = ({ productId, user, onRatingFetched }) => {
+const ProductTotalRating = ({ productId, user, onRatingFetched, totalRating}) => {
   const [totalProductRating, setTotalProductRating] = useState(0);
 
-  useEffect(() => {
-    const fetchTotalProductRating = async () => {
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/rating/${productId}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": "*",
-            },
-            credentials: "include", // Include cookies (optional)
-          }
-        );
+  // useEffect(() => {
+  //   const fetchTotalProductRating = async () => {
+  //     try {
+  //       const response = await fetch(
+  //         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/rating/${productId}`,
+  //         {
+  //           method: "GET",
+  //           headers: {
+  //             "Content-Type": "application/json",
+  //           },
+  //           credentials: "include", // Include cookies (optional)
+  //         }
+  //       );
 
-        const data = await response.json();
-        if (response.ok) {
-          setTotalProductRating(data.rating); // Set the total product rating
-          if (onRatingFetched) {
-            onRatingFetched(data.rating); // Pass the rating to the parent via callback
-          }
-        } else {
-          toast.error(data.error || "Failed to fetch product rating.");
-        }
-      } catch (error) {
-        console.error("Error fetching product rating:", error);
-        toast.error("An error occurred while fetching the product rating.");
-      }
-    };
+  //       const data = await response.json();
+  //       if (response.ok) {
+  //         setTotalProductRating(data.rating); // Set the total product rating
+  //         if (onRatingFetched) {
+  //           onRatingFetched(data.rating); // Pass the rating to the parent via callback
+  //         }
+  //       } else {
+  //         toast.error(data.error || "Failed to fetch product rating.");
+  //       }
+  //     } catch (error) {
+  //       console.error("Error fetching product rating:", error);
+  //       toast.error("An error occurred while fetching the product rating.");
+  //     }
+  //   };
 
-    fetchTotalProductRating();
-  }, [productId]);
+  //   fetchTotalProductRating();
+  // }, [productId]);
 
   // Calculate the width for the filled star based on the rating (1 star = 20%).
-  const filledWidth = (totalProductRating / 5) * 100;
-
-
-  if (totalProductRating === 0) {
-    return null; 
+  const filledWidth = (totalRating / 5) * 100;
+  
+if (totalRating === 0) {
+    return null;
   }
-
   
   return (
     <div className="flex items-center">
@@ -82,7 +79,7 @@ const ProductTotalRating = ({ productId, user, onRatingFetched }) => {
         </div>
         {/* <p className="text-white font-semibold ml-2">{totalProductRating.toFixed(1)}</p> */}
         <div className=" text-white text-sm font-semibold -ml-1">
-          {totalProductRating === 0 ? 0 : totalProductRating.toFixed(1)}
+          {totalRating === 0 ? 0 : totalRating.toFixed(1)}
         </div>
       </div>
     </div>

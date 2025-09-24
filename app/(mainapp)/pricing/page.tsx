@@ -9,7 +9,6 @@ import TiltCard from "@/components/TiltCard";
 import { User } from "@/server/payload-types";
 import Inception from "../../public/png/Inception.png";
 import AILetters from "../../public/png/AILetters.png";
-import Winner from "../../../public/png/Winner.png";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -66,7 +65,7 @@ const Pricing: React.FC = () => {
     const fetchPrices = async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/prices?limit=20`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/prices?limit=20`
         );
         const data = await response.json();
 
@@ -173,9 +172,10 @@ const Pricing: React.FC = () => {
     const fetchUserData = async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
           {
             method: "GET",
+            credentials: 'include'
           }
         );
         if (!response.ok) {

@@ -40,8 +40,8 @@ const ChatTestPage = () => {
       try {
         setLoading(true);
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,
-          { method: "GET" }
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+          { method: "GET", credentials: 'include' }
         );
 
         if (!response.ok) throw new Error("Network response was not ok");
@@ -70,7 +70,7 @@ const ChatTestPage = () => {
     try {
       setLoading(true);
       setError("");
-      const response = await axios.get(`/api/chatrooms/${user?.id}/chats`);
+      const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatrooms/${user?.id}/chats`);
       setChats(response.data.docs);
   
       if (response.data.docs.length > 0 && !selectedChatId) {
@@ -98,7 +98,7 @@ const ChatTestPage = () => {
       setLoading(true);
       setError("");
       const response = await axios.get(
-        `/api/chatrooms/${selectedChatId}/messages`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatrooms/${selectedChatId}/messages`,
         { params: { depth: 2 } }
       );
       setMessages(response.data.docs);
@@ -127,8 +127,8 @@ const ChatTestPage = () => {
       formData.append("file", file);
 
       const uploadEndpoint = isImage
-        ? `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`
-        : `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`;
+        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media`
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/product_files`;
 
       const uploadResponse = await fetch(uploadEndpoint, {
         method: "POST",
@@ -163,7 +163,7 @@ const ChatTestPage = () => {
     try {
       setLoading(true);
       setError("");
-      await axios.post(`/api/chatrooms/${selectedChatId}/send`, {
+      await axios.post(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatrooms/${selectedChatId}/send`, {
         text: text || undefined,
         senderId: user.id,
         ...(mediaId && { mediaId }),

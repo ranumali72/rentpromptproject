@@ -7,19 +7,13 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Download, Zap, Save, Share2 } from "lucide-react";
-import { Label } from "@radix-ui/react-dropdown-menu";
-import { Input } from "@/components/ui/input";
+import { ArrowLeft, Copy, Zap } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
+import ModelSettings from "@/components/ModelSettings";
 import ImageUploader from "@/components/ui/ImageUploader";
 import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
-import { render } from "@react-email/components";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
-import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
 
@@ -28,7 +22,8 @@ export interface Model {
   id: string;
   name: string;
   description: string;
-  modelType: "text" | "audio" | "image" | "video"; // Ensure all definitions match!
+  modelType: string;
+  type: "text" | "audio" | "image" | "video"; // Ensure all definitions match!
   organization: string;
   cost: number;
   commission: number;
@@ -51,7 +46,8 @@ const ModelDetails = () => {
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
-  const [settingsValues, setSettingsValues] = useState({});
+  const [user,setUser] = useState<any>(null);
+  const [checkUser,setCheckUser] = useState<any>(null);
   const router = useRouter();
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
 
@@ -62,7 +58,7 @@ const ModelDetails = () => {
     const fetchModel = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api2/models/${id}?type=${type}`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getModelById/${id}`);
         if (!res.ok) {
           throw new Error("Model not found");
         }
@@ -77,12 +73,39 @@ const ModelDetails = () => {
     fetchModel();
   }, [id, type]);
 
+
+useEffect(() => {
+  const fetchUser = async () => {
+    try {
+       const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include'}
+        );
+
+      if (!res.ok) throw new Error("Failed to fetch user data");
+
+      const data = await res.json();
+      setCheckUser(data.data);
+    } catch (err) {
+      console.error("Failed to fetch user:", err);
+      setUser(null); 
+    }
+  };
+
+  fetchUser(); 
+}, []);
+
+
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setOutput('');
+
+    if (!checkUser) {
+     toast.error("Please login to continue.");
+     return;
+    }
 
     try {
       setSpinLoading(true);
-      toast.loading("Running...");
 
       const formData = new FormData(e.currentTarget);
 
@@ -110,12 +133,12 @@ const ModelDetails = () => {
 
       // Run the model and get the response
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${id}`,
         {
           obj: selectedFields,
           settings: modelSettingsWithSeed,
           url: base64Image,
-        }
+        }, { withCredentials: true}
       );
 
       if (runResponse.success === false) {
@@ -128,7 +151,7 @@ const ModelDetails = () => {
 
       if(output.error || output === null) {
         toast.error("Currently Model are not available, Please try after some time.");
-        const emailResponse = await fetch("/api/model-error-email-sent", {
+        const emailResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -147,26 +170,34 @@ const ModelDetails = () => {
         const base64Image = reader.result as string;
         setOutput(base64Image);
       };
+      setSpinLoading(false);
 
       reader.readAsDataURL(blob);  
 
-      toast.dismiss();
-
       const purchaseResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: 'include',
           body: JSON.stringify({
             modelId: id,
           }),
         }
       );
+      const purchaseData = await purchaseResponse.json();
+
+      if (purchaseData.status === "success" && model.cost > 0) {
+        toast.success("Credits have been deducted for this run");
+      }
+      if (purchaseData.status === "success" && model.cost === 0) {
+        toast.success("Model run successfully");
+      }
 
       try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
           credentials: "include",
         });
 
@@ -175,6 +206,8 @@ const ModelDetails = () => {
         }
 
         const data = await userRes.json();
+        setUser(data.data);
+
         setCoinBalance(data.data.coinBalance);
       } catch (fetchError) {
         console.error("❌ Error fetching coin balance:", fetchError);
@@ -182,19 +215,12 @@ const ModelDetails = () => {
       }
 
 
-      const purchaseData = await purchaseResponse.json();
-
-      if (purchaseData.status === "success" && model.cost > 0) {
-        toast.success("Credits have been deducted for this run");
-      }
-      if (purchaseData.status === "success" && model.cost === 0) {
-        toast.success("Successfully run");
-      }
+      
 
     } catch (error) {
-      toast.dismiss();
+      setSpinLoading(false);
       if (error.response) {
-        toast.error(error.response.data.message);
+         toast.error("Failed to communicate with  model. Please contact support.");
       } else {
         toast.error("An error occurred. Please try again.");
       }
@@ -486,7 +512,7 @@ return (
           <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col justify-between h-full">
             {output ? (
               <div className="relative flex flex-col justify-between h-full">
-                {model?.modelType === "text" ? (
+                {model?.type === "text" ? (
                   <div className="relative flex-1">
                     <div
                       className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-secondary hover:bg-primary/80 rounded-full"
@@ -518,7 +544,7 @@ return (
                           output={output}
                           mediaType="image"
                           sourceType="model"
-                          sourceName={model?.name}
+                          modelName={model?.name}
                           onDownload={handleDownloadImage}
                           onShare={handleShareImage}
                         />

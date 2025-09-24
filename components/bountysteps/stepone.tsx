@@ -41,7 +41,9 @@ const StepOne = ({
     const fetchUseCases = async () => {
       try {
         setIsLoading(true);
-        const res = await fetch(`/api/useCases`);
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/useCases`
+        );
         const data = await res.json();
         if (data?.docs) {
           const formatted = data.docs.map((item) => ({
@@ -215,7 +217,7 @@ const StepOne = ({
             </div>
           ) : (
             <div className="overflow-y-auto max-h-80 pr-2 space-y-2 mt-2">
-              {tagOptions.map((useCase) => {
+              {tagOptions.map((useCase,index) => {
                 const isSelected = formData.bountyType === useCase.value;
                 const isDisabled =
                   id &&
