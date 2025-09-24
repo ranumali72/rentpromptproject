@@ -1,5 +1,4 @@
 "use client";
-import { GetServerSideProps } from "next";
 import { usePathname } from "next/navigation";
 import Footer from "@/components/Footer";
 

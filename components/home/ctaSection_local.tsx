@@ -4,7 +4,6 @@
 import { Card, CardContent } from '../ui/card';
 import { Icons } from '../Icons';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import React from 'react';
 import { Button } from '../ui/button';
 

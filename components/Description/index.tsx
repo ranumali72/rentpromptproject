@@ -1,5 +1,4 @@
 import React from 'react'
-import DescriptionToggle from '../DescriptionToggle';
 
 interface props {
   description: string

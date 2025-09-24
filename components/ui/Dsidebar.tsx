@@ -1,19 +1,14 @@
 "use client";
 import React, { useState } from "react";
-import { IconArrowLeft, IconUserBolt } from "@tabler/icons-react";
-import { Box, Kanban, LayoutDashboard, LogOut, Slack, Users } from "lucide-react";
+import { Kanban, LayoutDashboard, LogOut } from "lucide-react";
 import { Icons } from "../Icons";
-import { toast } from "sonner";
-
 import { Sidebar, SidebarBody, SidebarLink } from "../siderbar";
-import { useUser } from "@/provider/User";
 import { useAuth } from "@/app/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { FaHouseUser } from "react-icons/fa";
 
 export function SidebarComponent() {
   const [open, setOpen] = useState(false);
-  const user = useUser();
   const { signOut } = useAuth();
   const router = useRouter();
 
@@ -96,6 +91,7 @@ export function SidebarComponent() {
         <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
           <div className="flex flex-col gap-2">
             <SidebarLink
+            href= "/"
               link={{
                 label: (
                   <div className="italic font-semibold text-xl mb-2 ">
@@ -114,11 +110,12 @@ export function SidebarComponent() {
               }}
             />
             {links.map((link, idx) => (
-              <SidebarLink key={idx} link={link} />
+              <SidebarLink href= "/" key={idx} link={link} />
             ))}
           </div>
         </div>
         <SidebarLink
+        href= "/"
           onLogoutClick={handleLogout}
           link={{
             label: "Logout",

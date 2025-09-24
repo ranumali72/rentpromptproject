@@ -7,8 +7,6 @@ import { cn } from "@/lib/utils";
 import { LogOut } from "lucide-react";
 import { usePathname } from "next/navigation";
 
-
-
 // Define types for components with motion props
 type MotionDivProps = MotionProps & React.HTMLAttributes<HTMLDivElement>;
 type MotionSpanProps = MotionProps & React.HTMLAttributes<HTMLSpanElement>;

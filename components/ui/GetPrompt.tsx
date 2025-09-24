@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
 import axios from "axios";
 import { Copy } from "lucide-react";
 import { useSetCoinBalance } from "@/lib/userStore";

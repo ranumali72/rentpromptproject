@@ -1,10 +1,9 @@
 "use client";
 
-import { Pencil, Trash } from "lucide-react";
-import Link from "next/link";
 import { toast } from "sonner";
 import ConfirmationModal from "./confirmdelete";
 import { useState } from "react";
+import { Trash } from "lucide-react";
 
 async function handleDelete(Id: string, collectionName: string) {
   try {

@@ -4,7 +4,6 @@ import NavLoginButtonWrapper from "@/components/NavLoginButtonWrapper";
 import {
   CreditCard,
   LayoutDashboard,
-  Loader2,
   LogOut,
   ShoppingBag,
   User,
@@ -14,7 +13,6 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "../avatar";
-import Loader from "@/components/Loader";
 const AccountDropdown4 = ({ user }) => {
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
