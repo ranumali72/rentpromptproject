@@ -149,7 +149,7 @@ export const SaveMediaButton = ({
       }
       // Update user data if provided
       if (user && setUser) {
-        const updatedUser = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/me`).then(res => res.json());
+        const updatedUser = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`).then(res => res.json());
         setUser(updatedUser.user);
       }
 

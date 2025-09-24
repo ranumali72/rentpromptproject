@@ -21,6 +21,30 @@ interface PageProps {
   };
 }
 
+// Helper function to fetch data from API
+async function fetchData(url: string, options?: RequestInit) {
+  console.log("Fetching URL:", url);
+  try {
+    const response = await fetch(url, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers,
+      },
+      ...options,
+    });
+    console.log("Response Status:", response.status);
+     console.log("Response OK:", response.ok);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    return await response.json();
+  } catch (error) {
+    console.error('Fetch error:', error);
+    throw error;
+  }
+}
+
 const page = async ({ params }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
@@ -29,20 +53,12 @@ const page = async ({ params }: PageProps) => {
 
   const decodedSlug = decodeURIComponent(slug);
 
-  const payload = await getPayloadClient();
-  const { docs: portfolioUsers }: any = await payload.find({
-    collection: "users",
-    limit: 1,
-    where: {
-      user_name: {
-        equals: decodedSlug,
-      },
-    },
-  });
-  const [portfolioUser] = portfolioUsers;
-  
-
-  const userId = portfolioUser?.id;
+    const userDetails = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/find-by-name/${decodedSlug}`,
+    );
+  console.log("userDetails >>>>>>>>>>>>>>", userDetails);
+  const userId = userDetails.id;
+  const portfolioUser = userDetails;
 
   if (!portfolioUser) return notFound();
 

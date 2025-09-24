@@ -138,7 +138,7 @@ const Home = async () => {
   const nextCookies = cookies();
   const response = await getServerSideUser(nextCookies);
   const { user } = response;
-
+  console.log("user>>", user);
   return (
     <>
     {/* <Loader/> */}

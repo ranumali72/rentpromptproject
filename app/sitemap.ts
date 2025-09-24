@@ -72,7 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // console.log("bounties sitemap", bounties);
   const getBountiessDetailsUrl = bounties?.docs?.map((bountiesData: any) => {
     return {
-      url: `${url}/bounties/${bountiesData.slug}`,
+      url: `https://rentprompts.ai/bounties/${bountiesData.slug}`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.5,
@@ -126,7 +126,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     },
     {
-      url: `${url}/bounties`,
+      url: `https://rentprompts.ai/bounties`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.5,

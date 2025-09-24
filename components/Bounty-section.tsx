@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { Target } from "lucide-react";
 
 export const BountySection = () => {
   const [bounties, setBounties] = useState([]);
@@ -59,8 +60,7 @@ export const BountySection = () => {
               const isCompleted = bounty.status === "completed";
 
               return (
-                <Link key={bounty.slug} href={`/bounties/${bounty.slug}`}
-                onMouseEnter={() => router.prefetch(`/bounties/${bounty.slug}`)}>
+                <Link key={bounty.slug} href={`https://rentprompts.ai/bounties/${bounty.slug}`} target="_blank">
                   <div className="flex w-full">
                     <div className="bg-card w-full p-4 rounded-xl shadow-md border border-border hover:shadow-lg hover:border-primary transition-all transform hover:-translate-y-1">
                       <div className="flex justify-between items-center mb-4 relative">

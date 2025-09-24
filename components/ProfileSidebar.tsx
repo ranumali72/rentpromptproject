@@ -120,7 +120,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
         All Products
       </Button>
     </Link>
-    <Link 
+    {/* <Link 
      href="/bounties" target="_blank">
       <Button variant="ghost" className="w-full justify-start  hover:bg-popover">
         <svg
@@ -140,7 +140,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
         </svg>
         All Bounties
       </Button>
-    </Link>
+    </Link> */}
     <Link 
      href="/blogs" target="_blank">
       <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">

@@ -157,6 +157,28 @@ export function SidebarComponent() {
       icon: <BarChart3 className="h-4 w-4" />,
     },
     {
+      label: "Products",
+      href: "/dashboard/products",
+      icon: (
+        <Kanban className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+      ),
+    },
+    {
+      label: "Blogs",
+      href: "/dashboard/blogs",
+      icon: (
+        <Icons.blogicon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+      ),
+    },
+    {
+      label: "Marketplace",
+      href: "/marketplace",
+      icon: (
+        <Icons.exploreicon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+      ),
+    },
+
+    {
       label: "My Assets",
       href: "/dashboard/my-assets",
       icon: <FolderOpen className="h-4 w-4" />,

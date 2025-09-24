@@ -16,7 +16,7 @@ const DataCards: React.FC<ItemsListProps> = ({ userId }) => {
       .then((data) => {
         setData([
           { type: "Products", counts: data.products },
-          { type: "Bounties", counts: data.bounties },
+          // { type: "Bounties", counts: data.bounties },
           { type: "Blogs", counts: data.blogs },
         ]);
       })
@@ -31,7 +31,7 @@ const DataCards: React.FC<ItemsListProps> = ({ userId }) => {
         >
           <div className="h-6 bg-gray-300 rounded w-1/2 mb-6 mx-auto"></div>
           <div className="space-y-4">
-            {[...Array(3)].map((_, j) => (
+            {[...Array(2)].map((_, j) => (
               <div key={j}>
                 <div className="flex justify-between mb-1">
                   <div className="h-4 bg-gray-300 rounded w-1/4"></div>
@@ -85,7 +85,7 @@ const DataCards: React.FC<ItemsListProps> = ({ userId }) => {
 
   return (
     <div className="relative overflow-x-hidden">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">{cardsToRender}</div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{cardsToRender}</div>
     </div>
   );
 };

@@ -59,17 +59,17 @@ const COLLECTION_CONFIG: Record<string, CollectionConfig> = {
     type: 'product',                 // For URL path: /product/:slug
     uiTypeLabel: 'Product'           // For UI display
   },
-  bounties: {
-    searchFields: ['title', 'content'],
-    approvalField: 'status',
-    approvalValue: 'approved',
-    titleField: 'title',
-    imageField: null,                // Bounties.ts mein image field nahi mila
-    descriptionField: 'content',
-    requiresApproval: true,
-    type: 'bounties',                // For URL path: /bounties/:slug
-    uiTypeLabel: 'Bounty'            // For UI display
-  },
+  // bounties: {
+  //   searchFields: ['title', 'content'],
+  //   approvalField: 'status',
+  //   approvalValue: 'approved',
+  //   titleField: 'title',
+  //   imageField: null,                // Bounties.ts mein image field nahi mila
+  //   descriptionField: 'content',
+  //   requiresApproval: true,
+  //   type: 'bounties',                // For URL path: /bounties/:slug
+  //   uiTypeLabel: 'Bounty'            // For UI display
+  // },
   users: { // Key 'users' (lowercase)
     searchFields: ['user_name', 'email', 'genInfo.profession'],
     titleField: 'user_name',

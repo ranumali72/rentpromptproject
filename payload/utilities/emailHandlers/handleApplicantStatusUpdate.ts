@@ -48,7 +48,7 @@ export const handleApplicantStatusUpdate = async ({
                 ? `Reason: ${updatedApp.rejectionReason || "No specific reason provided."}`
                 : `Congratulations! You can now chat with the bounty owner.`
             }`,
-            link: `/bounties/${doc.slug || ""}`,
+            link: `https://rentprompts.ai/bounties/${doc.slug || ""}`,
           },
         });
       } catch (error) {
