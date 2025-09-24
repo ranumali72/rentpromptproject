@@ -102,7 +102,6 @@ const page = async ({ params }: PageProps) => {
       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/get-user-approved-courses/${userId}`
     );
     courses = coursesResponse.docs || [];
-    console.log("courses,",courses)
   } catch (error) {
     console.error("Error fetching courses:", error);
   }
