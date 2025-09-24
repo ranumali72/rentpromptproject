@@ -1,5 +1,4 @@
 import React from "react";
-import Image from "next/image";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../lib/payload-utils";
 import Container from "@/components/ui/container";
@@ -7,7 +6,6 @@ import dynamic from "next/dynamic";
 import { Metadata } from "next";
 import Loader from "@/components/Loader";
 
-// Dynamically import components to reduce initial bundle size
 const CreateBountyForm = dynamic(() => import("./components/CreateBountyForm"), { ssr: true });
 const BountyFiltersCards = dynamic(() => import("./components/BountyFiltersCards"), { ssr: true });
 

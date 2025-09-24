@@ -3,12 +3,9 @@
 import Link from "next/link";
 import React, { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { MessageSquarePlus, Rocket, Dot, Star, Newspaper } from "lucide-react";
-import { Media, Purchase } from "@/server/payload-types";
+import { Newspaper } from "lucide-react";
+import { Media } from "@/server/payload-types";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
-import Image from "next/image";
-import placeholderImg from "@/public/png/blog-placeholder-img.png"
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
 const bgColors = [

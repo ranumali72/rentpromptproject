@@ -2,7 +2,6 @@ import { Suspense, lazy } from "react";
 import { SplineSceneBasic } from "@/components/ui/aboutus/aboutbot/demo";
 import { HeroGeometric } from "@/components/ui/aboutus/aboutBg/shape-landing-hero";
 
-// Performance: Lazy load heavy components
 const DemoHeroGeometric = lazy(() => 
   import("@/components/ui/aboutus/aboutBg/demo").then(module => ({
     default: module.DemoHeroGeometric

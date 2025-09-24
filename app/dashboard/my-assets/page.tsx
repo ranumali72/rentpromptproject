@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { Loader2, Eye, Trash2, Share2, MoreVertical, Music } from "lucide-react";
+import { Loader2, MoreVertical, Music } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
 import TopHeader from "@/components/ui/topheader";

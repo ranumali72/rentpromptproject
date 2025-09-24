@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 import { Input } from "../../../components/services/servicesinput";
 import { useState , useEffect } from "react";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 
 interface FormData {
   userName?: string;
@@ -23,13 +22,11 @@ interface FormData {
   coinsToWithdrawInterNational: string;
 }
 
-const supportedCountries = ["USA", "UK", "Canada", "Australia", "Germany"]; // Example countries
-
 export default function UserBankForm() {
   const [formData, setFormData] = useState<FormData>({
     userType: "indian",
     acceptTerms: false,
-    payoutType: "bank", // Default to "bank" payout type
+    payoutType: "bank",
     coinsToWithdrawInterNational:"",
   });
 

@@ -1,19 +1,7 @@
 "use client";
 import React, { useState } from "react";
-import { BackgroundBeams } from "@/components/ui/background-beams";
-import { SpaceModal } from "@/components/SpaceModal";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
 import { User } from "@/server/payload-types";
 import DynamicSquareBackground from "@/components/landingWiget";
 
@@ -41,7 +29,6 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [rupees, setRupees] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
-  // const [currentBounty, setCurrentBounty] = useState<Bounty | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
 
   const handleTermsClick = () => {

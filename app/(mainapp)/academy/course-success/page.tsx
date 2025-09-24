@@ -8,7 +8,6 @@ import { SidebarComponent } from '@/components/ui/sidebar';
 
 export default function CourseSuccessPage() {
   const search = useSearchParams();
-  const router = useRouter();
   const orderId = search.get('orderId');
   const tx = search.get('tx');
   const prePdfUrl = search.get('pdfUrl');
