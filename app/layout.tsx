@@ -10,9 +10,6 @@ import { Toaster } from "sonner";
 import Script from "next/script";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
-
-import FooterItems from "@/components/ui/header/footeritems";
-import { redirect } from "next/navigation";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
 import { NotificationProvider } from "./context/NotificationContext";
 <link

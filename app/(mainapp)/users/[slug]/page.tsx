@@ -26,6 +26,7 @@ interface PageProps {
 
 // Helper function to fetch data from API
 async function fetchData(url: string, options?: RequestInit) {
+  console.log("Fetching URL:", url);
   try {
     const response = await fetch(url, {
       headers: {
@@ -34,7 +35,8 @@ async function fetchData(url: string, options?: RequestInit) {
       },
       ...options,
     });
-    
+    console.log("Response Status:", response.status);
+     console.log("Response OK:", response.ok);
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
@@ -54,11 +56,11 @@ const page = async ({ params }: PageProps) => {
   const decodedSlug = decodeURIComponent(slug);
 
     const userDetails = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users?where[user_name][equals]=${decodedSlug}&depth=1`
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/find-by-name/${decodedSlug}`,
     );
-
-  const userId = userDetails.docs[0].id;
-  const portfolioUser = userDetails.docs[0];
+  console.log("userDetails >>>>>>>>>>>>>>", userDetails);
+  const userId = userDetails.id;
+  const portfolioUser = userDetails;
 
   if (!userId) return notFound();
 
