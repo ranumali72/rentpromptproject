@@ -16,10 +16,10 @@ const Imgen = () => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  useEffect(() => {
+   useEffect(() => {
     const fetchModels = async () => {
       try {
-        const res = await fetch(`/api2/models?type=image`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=image`);
         const getdata = await res.json();
         setModel(getdata.data);
       } catch (err) {
@@ -29,7 +29,12 @@ const Imgen = () => {
     fetchModels();
   }, []);
 
-  // console.log(model);
+   // Ensure modelImage exists and is an array with at least one element
+  if (Array.isArray(model?.modelImage) && model?.modelImage.length > 0) {
+    const imageUrl = model?.modelImage[0]?.image?.url;
+  } else {
+    console.error("modelImage array is undefined or empty.");
+  }
 
   return (
     <>

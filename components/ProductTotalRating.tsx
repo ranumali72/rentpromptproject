@@ -79,7 +79,10 @@ if (totalRating === 0) {
         </div>
         {/* <p className="text-white font-semibold ml-2">{totalProductRating.toFixed(1)}</p> */}
         <div className=" text-white text-sm font-semibold -ml-1">
-          {totalRating === 0 ? 0 : totalRating.toFixed(1)}
+           {/* <p className="text-white font-semibold ml-2">{totalProductRating.toFixed(1)}</p> */}
+        <div className=" text-white text-sm font-semibold -ml-1">
+          {totalProductRating === 0 ? 0 : totalProductRating.toFixed(1)}
+        </div>
         </div>
       </div>
     </div>

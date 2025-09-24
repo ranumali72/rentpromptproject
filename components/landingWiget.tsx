@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "./ui/button";
 import { Heading, Subheading } from "./ui/typography";
 import { Badge } from "./ui/badge";
+import { useEffect, useState } from "react";
 
 export default function DynamicSquareBackground({
   title,

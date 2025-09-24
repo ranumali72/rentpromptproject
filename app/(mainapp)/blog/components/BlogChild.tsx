@@ -7,6 +7,7 @@ import GlobalCard from "@/app/card";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import FilterComponent from "@/components/ui/filterComponent";
+import axios from "axios";
 
 type Tags =
   | "Research"
@@ -65,25 +66,60 @@ const BlogChild = () => {
     },
   ]);
 
-  const fetchBlogs = async () => {
-    if (isFetching || !hasMore) return;
+  // const fetchBlogs = async () => {
+  //   if (isFetching || !hasMore) return;
+  //    setIsFetching(true);
 
-    setIsFetching(true);
+  //   try {
+  //     // const response = await fetch(
+  //     //   `/api/blogs/getAllBlogs?page=${page}&limit=10`
+  //     // );
+  //     // if (!response.ok) throw new Error("Failed to load blogs");
 
-    try {
-      const response = await fetch(
-        `/api/blogs/getAllBlogs?page=${page}&limit=10`
-      );
-      if (!response.ok) throw new Error("Failed to load blogs");
+  //     // const data = await response.json();
+  //     const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs`);
+  //     const data = response.data.docs;
 
-      const data = await response.json();
+  //     if (data.data.length === 0) {
+  //       setHasMore(false);
+  //     } else {
+  //       // Remove duplicates when adding new blogs
+  //       setBlogs((prev) => {
+  //         const combined = [...prev, ...data.data];
+  //         const unique = combined.filter((blog, index, self) => 
+  //           index === self.findIndex(b => b.id === blog.id)
+  //         );
+  //         return unique;
+  //       });
+  //       // Don't directly update filteredBlogs here - let the useEffect handle filtering
 
-      if (data.data.length === 0) {
+  //       if (data.data.length < 10) {
+  //         setHasMore(false);
+  //       }
+  //     }
+  //   } catch (err) {
+  //     setError("Failed to load blogs");
+  //   } finally {
+  //     setLoading(false);
+  //     setIsFetching(false);
+  //   }
+  // };
+
+
+   useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs`);
+        setBlogs(response.data.docs);
+        setFilteredBlogs(response.data.docs);
+        setLoading(false);
+
+      if (response.data.length === 0) {
         setHasMore(false);
       } else {
         // Remove duplicates when adding new blogs
         setBlogs((prev) => {
-          const combined = [...prev, ...data.data];
+          const combined = [...prev, ...response.data];
           const unique = combined.filter((blog, index, self) => 
             index === self.findIndex(b => b.id === blog.id)
           );
@@ -91,21 +127,20 @@ const BlogChild = () => {
         });
         // Don't directly update filteredBlogs here - let the useEffect handle filtering
 
-        if (data.data.length < 10) {
+        if (response.data.length < 10) {
           setHasMore(false);
         }
       }
-    } catch (err) {
-      setError("Failed to load blogs");
-    } finally {
-      setLoading(false);
-      setIsFetching(false);
-    }
-  };
-
-  useEffect(() => {
+      } catch (err) {
+        setLoading(false);
+      }
+    };
     fetchBlogs();
-  }, [page]);
+  }, []);
+
+  // useEffect(() => {
+  //   fetchBlogs();
+  // }, [page]);
 
   useEffect(() => {
     let filtered = blogs;
