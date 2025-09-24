@@ -77,7 +77,7 @@ export const WorkshopAnnouncementEmail = ({
           <Text style={greeting}>Hi {userName},</Text>
           
           <Text style={paragraph}>
-            We're excited to announce a new workshop that we think you'll love! 
+            We&apos;re excited to announce a new workshop that we think you&apos;ll love! 
             Join us for an incredible learning experience.
           </Text>
 
@@ -134,7 +134,7 @@ export const WorkshopAnnouncementEmail = ({
 
           {/* Footer */}
           <Text style={footer}>
-            You're receiving this because you're part of our amazing community.
+            You&apos;re receiving this because you&apos;re part of our amazing community.
           </Text>
         </Container>
       </Body>

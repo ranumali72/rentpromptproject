@@ -21,7 +21,7 @@ const CommunityHeroSec = () => {
   <p className="text-sm sm:text-base mt-4 max-w-lg text-[hsl(var(--muted-foreground))]">
     Immerse yourself in a dynamic environment of innovation and collaboration.
     Our community is focused on advancing generative AI through knowledge
-    sharing, skill building, and pioneering projects. Whether you're
+    sharing, skill building, and pioneering projects. Whether you&apos;re
     experienced or just starting, join us to shape the future of generative AI.
   </p>
 
