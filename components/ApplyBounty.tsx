@@ -370,7 +370,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                           style={{ left: '50%', transform: 'translateX(-50%)' }}
                         >
                           <div className="bg-white border border-gray-300 text-red-500 text-xs px-3 py-2 rounded shadow-lg text-center break-words whitespace-normal">
-                            Applicant limit reached you can't apply
+                            Applicant limit reached you can&apos;t apply
                           </div>
                         </div>
                       )}

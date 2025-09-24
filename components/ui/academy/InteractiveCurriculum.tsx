@@ -128,7 +128,7 @@ export default function InteractiveCurriculum({ curriculum }: InteractiveCurricu
                   </div>
 
                   <div className="mb-6">
-                    <h5 className="text-lg font-semibold mb-3 text-card-foreground">What you'll learn:</h5>
+                    <h5 className="text-lg font-semibold mb-3 text-card-foreground">What you&apos;ll learn:</h5>
                     <ul className="space-y-2">
                       {level.topics.map((topic, topicIndex) => (
                         <li key={topicIndex} className="flex items-start gap-3">

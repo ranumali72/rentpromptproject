@@ -2,11 +2,9 @@
 
 import Link, { LinkProps } from "next/link";
 import React, { useState, createContext, useContext } from "react";
-import { AnimatePresence, motion, type MotionProps } from "framer-motion";
-import { IconMenu2, IconX } from "@tabler/icons-react";
+import { motion, type MotionProps } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { Icons } from "../Icons";
-import { Home, BarChart3, FolderOpen, Sparkles, ShoppingCart, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 
@@ -100,7 +98,6 @@ export const DesktopSidebar = ({
   const isDashboard = pathname ? pathname.startsWith("/dashboard") : false;
   const expandedMax = isDashboard ? "380px" : "220px";
   const openRightPad = isDashboard ? "28px" : "12px";
-  const enableAnimate = isDashboard ? animate : false;
   return (
     <MotionDiv
       className={cn(
@@ -159,11 +156,9 @@ export const SidebarLink = ({
 }: {
   link: Links;
   className?: string;
-  props?: LinkProps;
   onLogoutClick?: () => void; // Event handler for logout link, optional
-}) => {
+} & LinkProps) => {
   const { open, setOpen, animate } = useSidebar();
-  const router = useRouter();
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
 

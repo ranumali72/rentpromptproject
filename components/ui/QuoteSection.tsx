@@ -33,7 +33,7 @@ const quotes = [
   {
     text: (
       <>
-        AI is the most powerful technology force of our time. It's enabling breakthroughs in<br />every industry, from healthcare to transportation to finance.
+        AI is the most powerful technology force of our time. It&apos;s enabling breakthroughs in<br />every industry, from healthcare to transportation to finance.
       </>
     ),
     author: "Jensen Huang",
