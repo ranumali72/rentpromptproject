@@ -1,3 +1,5 @@
+
+
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -27,7 +29,6 @@ import { useSetCoinBalance } from "@/lib/userStore";
 import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
-import { run } from "node:test";
 
 interface RentFormProps {
   rapp: any;
@@ -54,6 +55,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
   const setCoinBalance = useSetCoinBalance();
 
+  const rappsPurchasesCount = rapp?.purchases?.length;
+
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setImageFile(e.target.files?.[0] || null);
     const file = e.target.files?.[0];
@@ -68,193 +71,167 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   };
 
   const handleOnSubmit = async (e: any) => {
-  e.preventDefault();
-  setOutput('')
-  if (!user) {
-    toast.error("Please login to use this app");
-    return;
-  }
-  if (user?.coinBalance <= rapp?.totalCost) {
-    toast.error("Insufficient Credits to Run this app");
-    return;
-  }
-  try {
-    setSpinLoading(true);
-
-    const formData = new FormData(e.target);
-    // Add selected options to FormData
-    // Convert selected options to a comma-separated string
-    Object.entries(selectedOptions).forEach(([name, option]) => {
-      if (Array.isArray(option)) {
-        formData.append(name, option.join(", ")); // Convert array to comma-separated string
-      } else {
-        formData.append(name, option); // Single value remains the same
-      }
-    });
-
-    const formObject: Record<string, any> = Object.fromEntries(
-      formData.entries()
-    );
-
-    let runResponse;
-try {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/run/${rapp.id}`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Include credentials (e.g., cookies) with the request
-      body: JSON.stringify({
-        obj: formObject,
-        url: base64Image || undefined,
-      }),
-    }
-  );
-  runResponse = await response.json();
-
-  if (!response.ok) {
-    if (response.status === 400) {
-      throw new Error("Invalid input data. Please check your inputs and try again.");
-    }
-    if (response.status === 401) {
-      throw new Error("Session expired. Please login again.");
-    }
-    if (response.status === 403) {
-      throw new Error("You don't have permission to run this app.");
-    }
-    if (response.status === 404) {
-      throw new Error("The requested app was not found.");
-    }
-    if (runResponse?.message) {
-      throw new Error(runResponse.message);
-    }
-    throw new Error("Failed to run the app. Please try again later.");
-  }
-} catch (error) {
-  throw error; // Re-throw the error to be handled by the outer try-catch block
-}
-    if (runResponse.success === false) {
-      toast.error(
-        runResponse?.message || "App run failed. Please try again."
-      );
+    e.preventDefault();
+    if (!user) {
+      toast.error("Please login to use this app");
       return;
     }
-
-    //audio generation model
-    const output = runResponse?.data;
-    if (output?.error) {
-      await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ errorMessage: output.error }),
-      });
-      throw new Error(
-        "Currently Model are not available, Please try after some time."
-      );
+    if (user.coinBalance <= rapp.totalCost) {
+      toast.error("Insufficient Credits to Run this app");
+      return;
     }
-
-    setSpinLoading(false);
-    toast.dismiss();
-
-    if (runResponse.success) {
-      toast.success("App Run Successful and Credits have been deducted.");
-    } else {
-      toast.error(runResponse?.message || "App run failed. Please try again.");
-    }
-
-     if (rapp.modelType === "text" || rapp.modelType === "vision") {
-      if (['deepseek-r1', 'qwen-2.5-32b'].includes(rapp?.modelName?.toLowerCase())) {
-        let output = runResponse.data?.result || runResponse.data;
-
-        output = output.replace(/<\/?think>/g, '');
-        output = output.trim();
-        setOutput(output);
-      } else if (rapp?.modelName.toLowerCase() === "meta/llama-4-maverick-instruct") {
-        const textOutput = runResponse.data
-          ? runResponse.data.filter(Boolean).join(' ')
-          : 'No response from model';
-        setOutput(textOutput);
-      } else {
-        setOutput(runResponse.data?.imageUrl || runResponse.data);
-      }
-    } 
-    else if (rapp.modelType === "audio") {
-      const newAudioFile = runResponse.data?.audioUrl || runResponse.data?.rawResponse?.data?.audio?.url;
-      setAudioFile(newAudioFile);
-      setAudioKey((prevKey) => prevKey + 1);
-    } else if (rapp.modelType === "video") {
-      setVideoOutput(runResponse.data?.imageUrl || runResponse.data?.videoUrl || runResponse.data);
-    } else {
-      const imageUrl = runResponse.output?.imageUrl || runResponse.data?.imageUrl || runResponse.data;
-
-      const responseimage = await fetch(imageUrl);
-      const blob = await responseimage.blob();
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64Image = reader.result as string;
-        setOutput(base64Image);
-      };
-      reader.readAsDataURL(blob);
-      setOutput(imageUrl);
-
-    console.log("image url set to:203 ", imageUrl);
-    }
-
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchases/deduct-joules`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          RappsId: rapp.id,
-        }),
-      }
-    );
-
-    const result = await response.json();
-    
-
     try {
-      const userRes = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+      setSpinLoading(true);
+      toast.loading("Running...");
+
+      const formData = new FormData(e.target);
+      // Add selected options to FormData
+      // Convert selected options to a comma-separated string
+      Object.entries(selectedOptions).forEach(([name, option]) => {
+        if (Array.isArray(option)) {
+          formData.append(name, option.join(", ")); // Convert array to comma-separated string
+        } else {
+          formData.append(name, option); // Single value remains the same
+        }
+      });
+
+      const formObject: Record<string, any> = Object.fromEntries(
+        formData.entries()
+      );
+
+      const { data: runResponse } = await axios.post(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
         {
-          credentials: "include",
+          obj: formObject,
+          url: base64Image,
+        }
+      );
+      if (runResponse.success === false) {
+        toast.error(runResponse.message);
+        return;
+      }
+
+      //audio generation model    
+      const { output } = runResponse;
+      if (output.error) {
+        toast.error("Currently Model are not available, Please try after some time.");
+        const emailResponse = await fetch("/api/model-error-email-sent", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ errorMessage: output.error }),
+        });
+        return;
+      }
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchases/purchaseRapps`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            RappsId: rapp.id,
+          }),
         }
       );
 
-      if (!userRes.ok) {
-        throw new Error("Failed to fetch updated user data");
+      const result = await response.json();
+      toast.dismiss();
+
+      if (response.ok) {
+        toast.success("App Run Successful and Credits have been deducted.");
+      } else {
+        toast.error(result.message);
       }
 
-      const data = await userRes.json();
-      setCoinBalance(data?.data?.coinBalance);
-    } catch (fetchError) {
-      console.error("❌ Error fetching coin balance:", fetchError);
-      toast.error("Failed to update balance. Please try again.");
+      try {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          throw new Error("Failed to fetch updated user data");
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      } catch (fetchError) {
+        console.error("❌ Error fetching coin balance:", fetchError);
+        toast.error("Failed to update balance. Please try again.");
+      }
+
+
+      if (rapp.modelType === "text" || rapp.modelType === "vision") {
+        if (rapp?.modelName.toLowerCase() === 'deepseek-r1') {
+          let output = runResponse.output?.result || runResponse.output[0];
+
+          output = output.replace(/<\/?think>/g, '');
+          output = output.trim();
+          setOutput(output);
+        }
+        else if (rapp?.modelName.toLowerCase() === 'meta/llama-4-maverick-instruct') {
+          const textOutput = runResponse.output
+            ? runResponse.output.filter(Boolean).join(' ')
+            : 'No response from model';
+          setOutput(textOutput);
+        }
+        else {
+          setOutput(runResponse.output?.result || runResponse.output[0])
+        }
+        // setOutput(runResponse.output.result || runResponse.output[0]);
+        setData(runResponse.output);
+      } else if (rapp.modelType === "audio") {
+        const newAudioFile = output.audioUrl || output?.runResponse?.data?.audio?.url;
+        console.log("Audio URL from model:", newAudioFile); // Log the URL
+        console.log("Model details:", rapp.name);
+        setAudioFile(null);
+        setAudioFile(newAudioFile);
+        setAudioKey((prevKey) => prevKey + 1);
+        setOutput(runResponse.output)
+      } else if (rapp.modelType === "video") {
+        // setVideoOutput(runResponse?.output?.video?.url);
+        setVideoOutput(runResponse?.output?.videoUrl);
+        setOutput(runResponse.output)
+
+      }
+
+      else {
+        // const imageUrl = runResponse.output?.imageUrl || runResponse.output.result || runResponse.output[0] || runResponse.output;
+        const imageUrl = runResponse.output?.imageUrl || runResponse.output.result || runResponse.output;
+        const responseimage = await fetch(imageUrl);
+        const contentType = responseimage.headers.get("content-type");
+
+        const blob = await responseimage.blob();
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const base64Image = reader.result as string;
+          setOutput(base64Image);
+        };
+        reader.readAsDataURL(blob);
+        setOutput(runResponse.output || runResponse.output.result || runResponse.output[0]);
+        setData(runResponse.output);
+      }
+
+
+    } catch (error) {
+      toast.dismiss();
+      console.log("Error caught in catch block:", error); // Check if it enters here
+
+      if (error.response) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error("An error occurred. Please try again.");
+      }
+    } finally {
+      toast.dismiss();
+      setSpinLoading(false);
     }
+  };
 
-    // Updated output handling logic (from first handleSubmit)
-   
 
-  } catch (error) {
-    toast.dismiss();
-    console.log("Error caught in catch block:", error); // Check if it enters here
-
-    if (error.response) {
-      toast.error("Failed to communicate with app. Please contact support.");
-    } else {
-      toast.error("An error occurred. Please try again.");
-    }
-  } finally {
-    toast.dismiss();
-    setSpinLoading(false);
-  }
-};
 
   const handleCopy = () => {
     setSpinLoading(true);
@@ -281,51 +258,50 @@ try {
   const [text, setText] = useState("");
   const [showOptions, setShowOptions] = useState(false);
 
-  const handleDownloadPdf = async () => {
-    if (!output) return;
 
-    const [{ default: showdown }, { default: html2pdf }] = await Promise.all([
-      import("showdown"),
-      import("html2pdf.js"),
-    ]);
+
+  const handleDownloadPdf = () => {
+    if (!output) return;
 
     const converter = new showdown.Converter();
     const html = converter.makeHtml(output);
 
     const container = document.createElement("div");
 
+    // Create <style> tag for list numbering and append to HEAD of the temporary HTML
     const style = document.createElement("style");
     style.textContent = `
-    ol { list-style-type: decimal; margin-left: 20px; }
-    ul { list-style-type: disc; margin-left: 20px; }
-    li { margin-bottom: 5px; }
-  `;
+      ol {
+        list-style-type: decimal;
+        margin-left: 20px;
+      }
+      ul {
+        list-style-type: disc;
+        margin-left: 20px;
+      }
+      li {
+        margin-bottom: 5px;
+      }
+    `;
 
     const styledHtml = `
-    <div style="
-      color: black;
-      background-color: white;
-      padding: 10px 20px;
-      max-width: 800px;
-      min-height: 100px;
-      font-family: Arial, sans-serif;
-      line-height: 1.6;
-    ">
-      ${html}
-    </div>
-  `;
+      <div style="
+        color: black;
+        background-color: white;
+         padding: 10px 20px;
+        max-width: 800px;
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+      ">
+        ${html}
+      </div>
+    `;
 
     container.innerHTML = styledHtml;
-    container.style.position = "fixed";
-    container.style.top = "0";
-    container.style.left = "0";
-    container.style.visibility = "hidden";
-
+    container.style.position = "absolute";
+    container.style.top = "-9999px";
     document.body.appendChild(container);
-
-    // ✅ Append <style> inside the inner <div>, not the outer container
-    const contentDiv = container.querySelector("div");
-    if (contentDiv) contentDiv.appendChild(style);
+    container.appendChild(style); // append style after content is there
 
     setTimeout(() => {
       const contentToPrint = container.firstElementChild;
@@ -339,14 +315,14 @@ try {
       html2pdf()
         .set({
           margin: [15, 10, 15, 10],
-          filename: "output.pdf",
-          image: { type: "jpeg", quality: 1 },
+          filename: 'output.pdf',
+          image: { type: 'jpeg', quality: 1 },
           html2canvas: {
             scale: 2,
             useCORS: true,
-            backgroundColor: "#ffffff",
+            backgroundColor: "#ffffff"
           },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
         })
         .from(contentToPrint)
         .save()
@@ -357,7 +333,10 @@ try {
     }, 300);
   };
 
+
+
   const handleDownloadWord = () => {
+
     const converter = new showdown.Converter();
     const html = converter.makeHtml(output); // output is your Markdown string
 
@@ -465,6 +444,7 @@ try {
     }
   };
 
+
   const handleShareVideo = async () => {
     try {
       const response = await fetch(videoOutput); // videoOutput = base64 or blob URL
@@ -492,9 +472,9 @@ try {
 
       // Create a download link
       const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
+      const a = document.createElement('a');
       a.href = url;
-      a.download = "downloaded-video.mp4"; // You can customize the filename here
+      a.download = 'downloaded-video.mp4'; // You can customize the filename here
 
       // Append to the body, click and then remove
       document.body.appendChild(a);
@@ -503,6 +483,7 @@ try {
 
       // Revoke the object URL to free up memory
       window.URL.revokeObjectURL(url);
+
     } catch (error) {
       console.error("Error downloading video:", error);
       toast.error("Failed to download video");
@@ -520,32 +501,34 @@ try {
       let blob; // To hold the blob for cleanup if needed
 
       // Handle blob URLs (from MediaRecorder etc.)
-      if (audioFile.startsWith("blob:")) {
+      if (audioFile.startsWith('blob:')) {
         const response = await fetch(audioFile);
         blob = await response.blob();
         downloadUrl = window.URL.createObjectURL(blob);
       }
       // Handle external URLs - we need to fetch them first to force download
-      else if (audioFile.startsWith("http")) {
+      else if (audioFile.startsWith('http')) {
         const response = await fetch(audioFile);
         blob = await response.blob();
         downloadUrl = window.URL.createObjectURL(blob);
       }
 
-      const link = document.createElement("a");
+      const link = document.createElement('a');
       link.href = downloadUrl;
-      link.download = `audio-output-${Date.now()}.${blob?.type.includes("mp3") ? "mp3" : "wav"}`;
-      link.style.display = "none";
+      link.download = `audio-output-${Date.now()}.${blob?.type.includes('mp3') ? 'mp3' : 'wav'}`;
+      link.style.display = 'none';
       document.body.appendChild(link);
       link.click();
 
       // Cleanup
       setTimeout(() => {
         document.body.removeChild(link);
-        if (downloadUrl.startsWith("blob:")) {
+        if (downloadUrl.startsWith('blob:')) {
           window.URL.revokeObjectURL(downloadUrl);
         }
       }, 100);
+
+
     } catch (error) {
       toast.error("Failed to download audio");
       console.error("Download error:", error);
@@ -560,13 +543,11 @@ try {
           const blob = await response.blob();
 
           // Create a File object from the blob
-          const file = new File([blob], "audio-output.wav", {
-            type: "audio/wav",
-          });
+          const file = new File([blob], 'audio-output.wav', { type: 'audio/wav' });
 
           // Share the file
           await navigator.share({
-            title: "Audio Output",
+            title: 'Audio Output',
             text: `Check out this audio generated by ${rapp?.name}`,
             files: [file],
           });
@@ -576,7 +557,7 @@ try {
           toast.success("Audio link copied to clipboard");
         }
       } catch (error) {
-        if (error.name !== "AbortError") {
+        if (error.name !== 'AbortError') {
           console.error("Share error:", error);
           toast.error("Failed to share audio");
         }
@@ -585,6 +566,7 @@ try {
       toast.error("No audio file available to share");
     }
   };
+
 
   const handleImageClick = () => {
     setIsModalOpen(true);
@@ -658,9 +640,8 @@ try {
                             }
                             required={true}
                           />
-                          <p className="text-sm text-slate-300">
-                            {variable.description}
-                          </p>
+                          <p className="text-sm text-slate-300">{variable.description}</p>
+
                         </>
                       )}
                       {variable.type === "select" && (
@@ -677,25 +658,22 @@ try {
                                   )
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
-                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
-                                  Array.isArray(selectedOptions[variable.name])
-                                    ? selectedOptions[variable.name].includes(
-                                        option
-                                      ) // Check for multiple selections
-                                      ? "bg-indigo-900 border-muted-foreground text-white"
-                                      : "bg-indigo-700"
-                                    : selectedOptions[variable.name] === option // Single selection case
-                                      ? "bg-indigo-900 border-muted-foreground text-white"
-                                      : "bg-indigo-700"
-                                }`}
+                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${Array.isArray(selectedOptions[variable.name])
+                                  ? selectedOptions[variable.name].includes(
+                                    option
+                                  ) // Check for multiple selections
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
+                                  : selectedOptions[variable.name] === option // Single selection case
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
+                                  }`}
                               >
                                 {option}
                               </div>
                             ))}
                           </div>
-                          <p className="text-sm text-slate-300">
-                            {variable.description}
-                          </p>
+                          <p className="text-sm text-slate-300">{variable.description}</p>
                         </div>
                       )}
                     </div>
@@ -726,9 +704,7 @@ try {
                             required={true}
                             rows={1}
                           />
-                          <p className="text-sm text-slate-300">
-                            {variable.description}
-                          </p>
+                          <p className="text-sm text-slate-300">{variable.description}</p>
                         </>
                       )}
 
@@ -744,9 +720,7 @@ try {
                             }
                             required={true}
                           />
-                          <p className="text-sm text-slate-300">
-                            {variable.description}
-                          </p>
+                          <p className="text-sm text-slate-300">{variable.description}</p>
                         </>
                       )}
 
@@ -764,25 +738,22 @@ try {
                                   )
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
-                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
-                                  Array.isArray(selectedOptions[variable.name])
-                                    ? selectedOptions[variable.name].includes(
-                                        option
-                                      ) // Check for multiple selections
-                                      ? "bg-indigo-900 border-muted-foreground text-white"
-                                      : "bg-indigo-700"
-                                    : selectedOptions[variable.name] === option // Single selection case
-                                      ? "bg-indigo-900 border-muted-foreground text-white"
-                                      : "bg-indigo-700"
-                                }`}
+                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${Array.isArray(selectedOptions[variable.name])
+                                  ? selectedOptions[variable.name].includes(
+                                    option
+                                  ) // Check for multiple selections
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
+                                  : selectedOptions[variable.name] === option // Single selection case
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
+                                  }`}
                               >
                                 {option}
                               </div>
                             ))}
                           </div>
-                          <p className="text-sm text-slate-300">
-                            {variable.description}
-                          </p>
+                          <p className="text-sm text-slate-300">{variable.description}</p>
                         </div>
                       )}
                     </div>
@@ -813,9 +784,7 @@ try {
                             required={true}
                             rows={1}
                           />
-                          <p className="text-sm text-slate-300">
-                            {variable.description}
-                          </p>
+                          <p className="text-sm text-slate-300">{variable.description}</p>
                         </>
                       )}
 
@@ -831,9 +800,7 @@ try {
                             }
                             required={true}
                           />
-                          <p className="text-sm text-slate-300">
-                            {variable.description}
-                          </p>
+                          <p className="text-sm text-slate-300">{variable.description}</p>
                         </>
                       )}
 
@@ -851,25 +818,22 @@ try {
                                   )
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
-                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
-                                  Array.isArray(selectedOptions[variable.name])
-                                    ? selectedOptions[variable.name].includes(
-                                        option
-                                      ) // Check for multiple selections
-                                      ? "bg-indigo-900 border-muted-foreground text-white"
-                                      : "bg-indigo-700"
-                                    : selectedOptions[variable.name] === option // Single selection case
-                                      ? "bg-indigo-900 border-muted-foreground text-white"
-                                      : "bg-indigo-700"
-                                }`}
+                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${Array.isArray(selectedOptions[variable.name])
+                                  ? selectedOptions[variable.name].includes(
+                                    option
+                                  ) // Check for multiple selections
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
+                                  : selectedOptions[variable.name] === option // Single selection case
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
+                                  }`}
                               >
                                 {option}
                               </div>
                             ))}
                           </div>
-                          <p className="text-sm text-slate-300">
-                            {variable.description}
-                          </p>
+                          <p className="text-sm text-slate-300">{variable.description}</p>
                         </div>
                       )}
                     </div>
@@ -912,7 +876,6 @@ try {
                 <Zap className="w-5 h-5" />
               </div>
             )}
-            )}
           </button>
         </div>
 
@@ -920,7 +883,7 @@ try {
           <div>
             {output ? (
               <div>
-                {rapp?.modelType === "text" || rapp?.modelType === "vision" ? (
+                {rapp.modelType === "text" || rapp.modelType === "vision" ? (
                   <div className="text-sm rounded-lg h-fit relative">
                     <div className="bg-dash-foreground px-2 py-1 z-10 w-full absolute">
                       <h2 className="text-lg mt-1 absolute">Output Section:</h2>
@@ -964,8 +927,8 @@ try {
                       )}
                     </div>
                     <div className="pt-12">
-                      <div
-                        id="content-to-print"
+                      <div id="content-to-print"
+
                         className="overflow-x-auto thin-scrollbar "
                       >
                         {/* <ReactMarkdown
@@ -990,10 +953,7 @@ try {
                           components={{
                             // Custom component overrides
                             a: ({ node, ...props }) => (
-                              <a
-                                className="text-blue-400 hover:text-blue-300 underline"
-                                {...props}
-                              />
+                              <a className="text-blue-400 hover:text-blue-300 underline" {...props} />
                             ),
                             ul: ({ node, ...props }) => (
                               <ul className="list-disc pl-5" {...props} />
@@ -1003,24 +963,19 @@ try {
                             ),
                             // Handle custom bullet points (•)
                             li: ({ node, children, ...props }) => {
-                              if (
-                                typeof children === "string" &&
-                                children.startsWith("•")
-                              ) {
+                              if (typeof children === 'string' && children.startsWith('•')) {
                                 return (
                                   <li className="flex items-start">
                                     <span className="mr-2">•</span>
-                                    <span>
-                                      {children.replace("•", "").trim()}
-                                    </span>
+                                    <span>{children.replace('•', '').trim()}</span>
                                   </li>
                                 );
                               }
                               return <li {...props}>{children}</li>;
-                            },
+                            }
                           }}
                         >
-                          {output || ""}
+                          {output || ''}
                         </ReactMarkdown>
                       </div>
                     </div>
@@ -1030,15 +985,15 @@ try {
                 {rapp.modelType === "image" ? (
                   <>
                     <h2 className="text-lg font-semibold text-yellow-400 mb-4">
-                      Image Output:
-                    </h2>
+                        Image Output:
+                      </h2>
                     <div className="rounded-lg relative h-fit ">
                       <div className="absolute -top-12 right-2 z-10">
                         <MediaActionsDropdown
                           output={output}
                           mediaType="image"
                           sourceType="ai-apps"
-                          modelName={rapp?.name}
+                          sourceName={rapp?.name}
                           onDownload={handleDownloadImage}
                           onShare={handleShareImage}
                         />
@@ -1053,17 +1008,17 @@ try {
                 {rapp.modelType === "video" ? (
                   <div className="rounded-lg relative h-fit">
                     <h2 className="text-lg font-semibold text-yellow-400 mb-4">
-                      Video Output:
-                    </h2>
+                        Video Output:
+                      </h2>
                     <div className="absolute -top-14 right-0">
                       <MediaActionsDropdown
                         output={videoOutput}
                         mediaType="video"
                         sourceType="ai-apps"
-                        modelName={rapp?.name}
+                        sourceName={rapp?.name}
                         onDownload={handleDownloadVideo}
                         onShare={handleShareVideo}
-                        // No onDownload for videos
+                      // No onDownload for videos
                       />
                     </div>
                     <video
@@ -1089,17 +1044,12 @@ try {
                           output={audioFile}
                           mediaType="audio"
                           sourceType="ai-apps"
-                          modelName={rapp?.name}
+                          sourceName={rapp?.name}
                           onDownload={handleDownloadAudio}
                           onShare={handleShareAudio}
                         />
                       </div>
-                      <audio
-                        key={audioKey}
-                        controls
-                        className="w-full"
-                        onPlay={(e) => e.stopPropagation()}
-                      >
+                      <audio key={audioKey} controls className="w-full" onPlay={(e) => e.stopPropagation()}>
                         <source src={audioFile} type="audio/mpeg" />
                         Your browser does not support the audio tag.
                       </audio>
@@ -1108,36 +1058,23 @@ try {
                 ) : null}
               </div>
             ) : (
-              (spinLoading ? (
-                    <div className='min-h-80  h-full relative rounded-lg flex flex-col justify-center items-center'>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="w-10 h-10 text-indigo-300 animate-sparkle"
-                        fill="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z" />
-                      </svg>
-                      <p className="text-indigo-200 text-sm mt-2 animate-pulse">
-                        Generating output...
-                      </p>
-                    </div>
-                  ) : (
-                    <div className='min-h-80 h-full justify-center items-center relative rounded-lg flex flex-col'>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="w-10 h-10 text-indigo-300"
-                        fill="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z" />
-                        <path d="M5 19l.5 1.5L7 21l-1.5.5L5 23l-.5-1.5L3 21l1.5-.5L5 19zM19 17l.5 1.5L21 19l-1.5.5L19 21l-.5-1.5L17 19l1.5-.5L19 17z" />
-                      </svg>
-                      <p className="text-gray-400 text-sm mt-2">
-                        Output will be displayed here.
-                      </p>
-                    </div>
-                  ))
+              <p className="text-2xl font-bold text-center mt-28 animate-pulse">
+                Running this app will deduct {"  "}
+                {rapp.totalCost + rapp.price}
+                <Image
+                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                  alt="Coin"
+                  style={{
+                    width: "25px",
+                    height: "27px",
+                    display: "inline",
+                    margin: "0px 4px 4px 2px",
+                  }}
+                  width={25}
+                  height={27}
+                />
+                from your account.
+              </p>
             )}
           </div>
         </div>

@@ -1,21 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import NotificationList from "./notificationList";
 import { BellRing } from "lucide-react";
-import { useNotifications } from "@/app/hooks/useNotifications"; // ✅ import your hook
 import { useNotificationContext } from "@/app/context/NotificationContext";
 
 const NotificationBell = () => {
-  // const { notifications, unreadCount, markAsRead, loadNotifications } =
-  //   useNotifications(); // ✅ use the hook
  const { notifications, unreadCount, markAsRead, loadNotifications } = useNotificationContext();
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const handleOpen = () => {
     setDropdownOpen(true);
-    loadNotifications(); // 👈 fetch only when dropdown opens
+    loadNotifications();
   };
   return (
     <div

@@ -1,7 +1,6 @@
 "use client";
 
 import { ProjectBox } from "./projectbox";
-import Link from "next/link";
 
 interface MenuItemProps {
   user: any;

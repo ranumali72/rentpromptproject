@@ -1,14 +1,7 @@
 "use Client";
 import Link from "next/link";
-
-import { MapPin, MailOpenIcon, BookOpen } from "lucide-react";
-import MaxWidthWrapper from "@/components/MaxWidthWrapper";
-import { GetInTouch } from "@/components/services/getintouch";
+import { MailOpenIcon, BookOpen } from "lucide-react";
 import { QuerieForm } from "./querieform";
-import { Label } from "../label";
-import { Button } from "../button";
-import { Input } from "../input";
-import { Textarea } from "../textarea";
 
 const AboutUsQueries = ({ showFields }) => {
 

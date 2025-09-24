@@ -1,14 +1,11 @@
 
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '../ui/button';
-import dynamic from 'next/dynamic';
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import PortalSvg from './portalSvg';
-//const PortalSvg = dynamic(() => import('./portalSvg'), { ssr: false });
 const router = useRouter();
 
 const HeroSection = React.memo(() => {

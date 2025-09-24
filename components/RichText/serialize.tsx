@@ -3,7 +3,6 @@ import escapeHTML from 'escape-html'
 import { Text } from 'slate'
 import Link from 'next/link'
 
-// eslint-disable-next-line no-use-before-define
 type Children = Leaf[]
 
 type Leaf = {

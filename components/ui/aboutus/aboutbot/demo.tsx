@@ -1,15 +1,5 @@
 'use client'
 
-import { Card } from "@/components/ui/card"
-// import dynamic from 'next/dynamic'
-// import { Suspense } from 'react'
-
-// // Dynamically import Spline with no SSR
-// const Spline = dynamic(() => import('@splinetool/react-spline'), {
-//   ssr: false,
-//   loading: () => <div className="w-full h-full bg-gray-200" />,
-// })
-
 export function SplineSceneBasic() {
   return (
     <section className="w-full bg-background py-20 px-4 mt-20">

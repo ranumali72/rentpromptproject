@@ -4,7 +4,6 @@ import Link from "next/link";
 import ShinnyButton from "../ShinnyButton";
 import { ChevronRight } from "lucide-react";
 
-
 const StaticUserBalance = () => {
   return (
     <Link href="/pricing" className="cursor-pointer">

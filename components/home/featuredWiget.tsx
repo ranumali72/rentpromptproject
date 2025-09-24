@@ -1,6 +1,5 @@
 import React from 'react';
 import { cn } from "@/lib/utils"
-import Goo from 'gooey-react';
 
 interface ContainerProps {
   children?: React.ReactNode;

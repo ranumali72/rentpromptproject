@@ -7,9 +7,6 @@ import { EnrollWorkshopValidator, TEnrollWorkshopValidator } from '@/lib/validat
 import { Workshop } from '../../../server/payload-types';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import Image from 'next/image';
-import Phoenepelogo from '../../../public/phonepe logo.png';
-import razorpaylogo from '../../../public/razorpay logo.png';
 
 interface EnrollModalProps {
   workshop: Workshop & {
