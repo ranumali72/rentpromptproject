@@ -8,7 +8,6 @@ const Bounty = ({ bounties, user }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const bountyToShow = isExpanded ? bounties : bounties.slice(0, 4);
 
-  // 🔹 Helper to calculate derived status
   const getBountyStatus = (bounty) => {
     const now = new Date();
     const completionDate = bounty?.completionDate

@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import React, { useState } from "react";
-import { MessageSquarePlus, Rocket, Dot, Star } from "lucide-react";
+import { Rocket } from "lucide-react";
 
 import { Clock4, SignalMedium } from "lucide-react";
 import Image from "next/image";

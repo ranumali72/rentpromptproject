@@ -3,7 +3,6 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import React from "react";
 import { redirect } from "next/navigation";
-// import { toast } from "sonner";
 
 const CreateBounty = async () => {
   const nextCookies = cookies();

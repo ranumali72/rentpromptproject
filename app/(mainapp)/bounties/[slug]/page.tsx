@@ -1,10 +1,10 @@
 import React, { ReactNode } from "react";
 import Link from "next/link";
+import { getPayloadClient } from "@/server/get-payload";
 import { User } from "@/server/payload-types";
 import {
   ArrowLeft,
   Users,
-  UserCircleIcon,
   Calendar,
   Clock,
   UsersIcon,
@@ -28,52 +28,34 @@ interface PageProps {
   };
 }
 
-async function fetchBountyData(slug: string) {
-  const response = await fetch(
-    `${
-      process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
-    }/api/bounties?depth=2&where[slug][equals]=${encodeURIComponent(slug)}`,
-    {
-      method: "GET",
-    }
-  );
+export async function generateMetadata({ params }): Promise<Metadata> {
+  const payload = await getPayloadClient();
 
-  if (!response.ok) {
-    if (response.status === 404) {
-      throw new Error("Bounty not found");
-    }
-    throw new Error("API fetch failed");
-  }
+  const bountie: any = await payload.find({
+    collection: "bounties",
+    where: {
+      slug: {
+        equals: params.slug,
+      },
+    },
+  });
 
-  const data = await response.json();
-  const bounty = data?.docs?.[0];
+  const bountieData = bountie?.docs[0] as any;
 
-  if (!bounty) {
-    throw new Error("Bounty not found");
-  }
+  const bountieTitle = bountieData?.title ?? "Default Blog Title"; // Fallback title
+  const bountieContent =
+    bountieData?.content?.slice(0, 150) ?? "Default description";
+  const bountieUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/bounties/${bountie.slug}`;
+  const bountieimg =
+    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
-  return bounty;
-}
-
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
-  try {
-    const bountyData = await fetchBountyData(params.slug);
-
-    const bountieTitle = bountyData?.title ?? "Default Bounty Title";
-    const bountieContent =
-      bountyData?.content?.slice(0, 150) ?? "Default description";
-    const bountieUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/bounties/${params.slug}`;
-    const bountieimg =
-      "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
-
-    return process.env.SERVER_ENV === "prod"
+  const metadata: Metadata =
+    process.env.SERVER_ENV === "prod"
       ? {
           title: bountieTitle,
           description: bountieContent,
           alternates: {
-            canonical: `/bounties/${bountyData?.slug}`,
+            canonical: `/bounties/${bountieData?.slug}`,
           },
           openGraph: {
             title: bountieTitle,
@@ -87,27 +69,32 @@ export async function generateMetadata({
           },
         }
       : null;
-  } catch (error) {
-    return {
-      title: "Bounty Not Found",
-      description: "The requested bounty could not be found.",
-    };
-  }
+
+  return metadata;
 }
 
 const Page = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
-  let bounty;
-  try {
-    bounty = await fetchBountyData(slug);
-  } catch (error) {
-    if (error.message === "Bounty not found") {
-      notFound();
-    }
-    return <div>Error loading bounty. Please try again later.</div>;
+  const payload = await getPayloadClient();
+
+  const bountyData = await payload.find({
+    collection: "bounties",
+    where: {
+      slug: {
+        equals: slug,
+      },
+    },
+  });
+
+  const bounty = bountyData.docs[0];
+  if (!bounty) {
+    return <div>Bounty not found</div>;
   }
+  //opn/close bounty code
+  const createdAtDate = new Date(bounty.createdAt as string);
+  const currentDate = new Date();
 
   const calculateDaysLeft = () => {
     const completionDate = new Date(bounty.completionDate as string);
@@ -117,30 +104,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
     return daysLeft;
   };
 
-  // Helper to remove time from date
-  const getDateOnly = (date: Date) =>
-    new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  // const applyExpireDate = new Date(bounty.applyExpireDate as string);
+  // const isApplyExpired = currentDate > applyExpireDate;
 
-  // Parse bounty dates
-  const completionDate = new Date(bounty.completionDate as string);
-  const applyExpireDate = new Date(bounty.applyExpireDate as string);
-  const currentDate = new Date();
-
-  // Get date-only for accurate comparisons
-  const today = getDateOnly(currentDate);
-  const applyExpireDay = getDateOnly(applyExpireDate);
-  const completionDay = getDateOnly(completionDate);
-
-  // Condition: Can still apply?
-  const isApplyExpired = today > applyExpireDay;
-
-  // Condition: Show "Completed" only AFTER completion date
-  const isCompleted = bounty.status === "completed" && today > completionDay;
-
-  // Condition: Expired based on completionDate
-  const isExpired = today > completionDay;
-
+  // const { createdAt, completionDate } = bounty;
   const daysLeft = calculateDaysLeft();
+  // const isExpired = daysLeft < 0;
 
   const bountyUser = bounty.user as User;
   const userName =
@@ -149,6 +118,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
       : "Anonymous";
 
   const userImage = (bounty?.user as any)?.profileImage?.url;
+
+  // const isCompleted = bounty.status === "completed";
 
   const applicant = bounty.applicants as any[];
   const applicantsCount = applicant.length;

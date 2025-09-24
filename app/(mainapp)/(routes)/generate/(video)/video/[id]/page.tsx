@@ -4,13 +4,12 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Download, Zap, Save, Share2 } from "lucide-react";
+import { ArrowLeft, Zap } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
 import ImageUploader from "@/components/ui/ImageUploader";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
-import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
 
@@ -19,6 +18,7 @@ interface Model {
   id: string;
   name: string;
   description: string;
+  modelType: string;
   type: string;
   organization: string;
   cost: number;
@@ -41,7 +41,6 @@ const ModelDetails = () => {
   const { id } = useParams();
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [settingsValues, setSettingsValues] = useState({});
   const [prompt, setPrompt] = React.useState("");
 
   const toggleAdvancedSettings = () => setShowAdvanced((prev) => !prev);

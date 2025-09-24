@@ -1,16 +1,16 @@
 import Link from "next/link";
+import { getPayloadClient } from "@/server/get-payload";
 import RichText from "@/components/RichText";
 import { ArrowLeft } from "lucide-react";
 import { TracingBeam } from "@/components/ui/tracing-beam";
 import Loader from "@/components/Loader";
-import { Metadata } from "next"; // Note: Removed ResolvingMetadata if not needed
+import { Metadata } from "next";
 import Image from "next/image";
+import { User } from "@/server/payload-types";
 import { Badge } from "@/components/ui/badge";
+import { getServerSideUser } from "../../../../lib/payload-utils";
 import { cookies } from "next/headers";
-import { Button } from "@/components/ui/button";
 import BlogDetailButtons from "@/components/BlogDetailButtons";
-import { notFound } from "next/navigation"; // Import for 404 handling
-import { getServerSideUser } from "../../../../lib/payload-utils"; // Assuming this is still relevant; adjust if needed
 
 interface PageProps {
   params: {
@@ -30,28 +30,15 @@ export async function generateMetadata({ params }): Promise<Metadata> {
     },
     depth: 0,
   });
-  if (!response.ok) {
-    if (response.status === 404) {
-      throw new Error("Blog not found"); // We'll catch this for notFound()
-    }
-    throw new Error("API fetch failed");
-  }
+  const blogData = blog?.docs[0] as any;
+  const img = blog?.docs[0]?.images[0]?.image?.url;
+  const blogUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/blog/${blog.slug}`;
+  const blogimg = img
+    ? img
+    : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
-  const data = await response.json();
-  return data.docs[0]; // Assume this matches your blog data shape
-}
-
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  try {
-    const blogData = await fetchBlogData(params.slug);
-
-    const img = blogData?.images?.[0]?.image?.url;
-    const blogUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/blog/${params.slug}`;
-    const blogimg = img
-      ? img
-      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
-
-    return process.env.SERVER_ENV === "prod"
+  const metadata: Metadata =
+    process.env.SERVER_ENV === "prod"
       ? {
           title: blogData?.title,
           description: blogData?.content,
@@ -70,29 +57,34 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
           },
         }
       : null;
-  } catch (error) {
-    // Fallback metadata if fetch fails
-    return {
-      title: "Blog Not Found",
-      description: "The requested blog could not be found.",
-    };
-  }
+
+  return metadata;
 }
 
 const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies); // Assuming this is still needed
+  const { user } = await getServerSideUser(nextCookies);
+  const payload = await getPayloadClient();
+  const blog = await payload.find({
+    collection: "blogs",
+    where: {
+      slug: {
+        equals: slug,
+      },
+    },
+  });
 
   if (!blog) {
     return <p>Blog not found</p>;
   }
-
-  const userName = blogData?.user?.user_name;
-  const userEmailName = blogData?.user?.email?.split("@")[0];
-  const userId = blogData?.user?.id;
-  const userImage = blogData?.user?.profileImage?.url;
-  const imageUrls = blogData?.images?.map((item: any) => item.image.url);
-  const blogId = blogData?.id;
+  
+  const blogData = blog.docs[0] as any;
+  const userName = (blogData?.user as User)?.user_name;
+  const userEmailName = (blogData?.user as User)?.email?.split("@")[0];
+  const userId = (blogData?.user as User)?.id;
+  const userImage = (blogData?.user as any)?.profileImage?.url;
+  const imageUrls = blogData?.images.map((item) => item.image.url);
+  const blogId = blogData?.id;  
 
   return (
     <>
@@ -115,7 +107,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
               <div className="text-muted-foreground">
                 <img
                   alt={blogData?.title}
-                  src={imageUrls?.[0]} // Assuming first image; adjust if needed
+                  src={imageUrls}
                   className="w-full object-cover rounded-2xl aspect-video shadow-md"
                   loading="lazy"
                 />
@@ -129,7 +121,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 
               <div className="flex justify-between">
                 <div className="flex gap-3 items-center">
-                  <Link href={`/users/${userName}`}>
+                  <Link prefetch={true} href={`/users/${userName}`}>
                     <Image
                       alt={userImage}
                       src={userImage ?? "/png/avatar/2.png"}

@@ -1,13 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import SearchBar from "@/components/ui/searchbar";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Icons } from "@/components/Icons";
 import BountyCard from "@/components/BountyCard";
 import { User } from "@/server/payload-types";
@@ -23,23 +16,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import FilterComponent from "@/components/ui/filterComponent";
 
-interface Bounty {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  status?: string;
-  estimatedPrice?: string | number;
-  createdAt: string;
-  applicants?: any[];
-}
-
 interface BountyFiltersCardsProps {
   user: User | null;
-  myBounties: Bounty[];
+  myBounties: any;
 }
-
-const LIMIT = 10;
 
 const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -48,12 +28,13 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
   const [bountyStatus, setBountyStatus] = useState("");
   const [filteredBounties, setFilteredBounties] = useState<Bounty[]>([]);
   const [data, setData] = useState<Bounty[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(false);
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
   const [hasMore, setHasMore] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [isFetching, setIsFetching] = useState(false);
-
+  const [noMoreData, setNoMoreData] = useState(false);
+  const lastBountyRef = useRef<HTMLDivElement>(null);
   const observerRef = useRef<HTMLDivElement | null>(null);
 
   // Marketplace-style filter states
@@ -62,6 +43,7 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
   const [sortingString, setSortingString] = useState("");
   const [filters, setFilters] = useState([
     {
+      key: "sort",
       title: "Sort By",
       options: [
         { label: "All", value: "all", checked: true },
@@ -72,6 +54,7 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
       ],
     },
     {
+      key: "bountyCategory",
       title: "Bounty Categories",
       options: [
         { label: "All", value: "all", checked: true },
@@ -83,6 +66,7 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
       ],
     },
     {
+      key: "bountyStatus",
       title: "Bounty Status",
       options: [
         { label: "All Bounties", value: "all", checked: true },
@@ -95,85 +79,41 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
  const fetchBounties = async () => {
   if (!hasMore) return;
 
-  // Fetch bounties from API - optimized with abort controller
-  const fetchBounties = useCallback(async (reset: boolean = false) => {
-    // Abort any ongoing request
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-    
-    if (isFetching || (!hasMore && !reset)) return;
-    
-    setIsFetching(true);
+    // if (page === 1) setLoading(true);
+  setIsLoadingMore(true);
+  try {
+    const res = await fetch(`/api2/bounties?page=${page}&limit=${limit}`);
+    const getdata = await res.json();
+    const newData = getdata?.data || [];
 
-    try {
-      if (reset) {
-        setLoading(true);
-      } else if (page > 1) {
-        setIsLoadingMore(true);
-      }
-
-      const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/getAllBounty?page=${reset ? 1 : page}&limit=${LIMIT}`;
-      const res = await fetch(url, { signal: controller.signal });
-
-      if (controller.signal.aborted) return;
-
-      const getdata = await res.json();
-      const newData: Bounty[] = getdata?.data || [];
-
-      setData((prev) => {
-        if (reset) return newData;
-        const existingIds = new Set(prev.map((b) => b.id));
-        return [...prev, ...newData.filter((b) => !existingIds.has(b.id))];
+    if (newData.length > 0) {
+      setData((prevData) => {
+        const existingIds = new Set(prevData.map((bounty) => bounty.id));
+        const uniqueNewData = newData.filter((bounty) => !existingIds.has(bounty.id));
+        return [...prevData, ...uniqueNewData];
       });
-
-      setHasMore(getdata.hasMore ?? newData.length === LIMIT);
-      
-      if (reset) {
-        initialLoad.current = false;
-      }
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
-        console.log('Fetch aborted');
-      } else {
-        console.error("Error fetching bounties:", error);
-      }
-    } finally {
-      setLoading(false);
-      setIsLoadingMore(false);
-      setIsFetching(false);
+      setHasMore(getdata.hasMore);
+    } else {
+      setHasMore(false);
     }
-  }, [page, hasMore, isFetching]);
+  } catch (error) {
+    console.error("Error fetching bounties:", error);
+  } finally {
+    setIsLoadingMore(false);
+  }
+};
 
-  // Initial fetch only once
+
   useEffect(() => {
-    if (initialLoad.current) {
-      fetchBounties(true);
-    }
-
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    };
-  }, []);
-
-  // Pagination fetch
-  useEffect(() => {
-    if (page > 1 && !initialLoad.current) {
-      fetchBounties(false);
-    }
+    fetchBounties();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
-  // Update filtered bounties based on filters
-  useEffect(() => {
-    if (data.length === 0) return;
+  
+const updateFilteredBounties = useCallback(() => {
+  let filtered: Bounty[] = [];
 
-    let filtered: Bounty[] = [];
-    const query = searchQuery.trim().toLowerCase();
+  const query = searchQuery.trim().toLowerCase();
 
   // Get active filter values from filters state
   const activeSortBy = filters.find(section => section.title === "Sort By")?.options.find(opt => opt.checked)?.value || "all";
@@ -244,72 +184,58 @@ const observerCallback = useCallback(
     if (entries[0].isIntersecting && hasMore && !isLoadingMore) {
       setPage((prevPage) => prevPage + 1);
     }
+  },
+  [hasMore, isLoadingMore]
+);
 
-    // Sorting
-    if (sortBy === "reward") {
-      filtered.sort(
-        (a, b) =>
-          (parseFloat(String(b.estimatedPrice)) || 0) -
-          (parseFloat(String(a.estimatedPrice)) || 0)
-      );
-    } else if (sortBy === "posting_date") {
-      filtered.sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      );
-    }
+useEffect(() => {
+  const observer = new IntersectionObserver(observerCallback, { threshold: 1.0 });
+  const currentRef = observerRef.current;
+  if (currentRef) observer.observe(currentRef);
+  return () => {
+    if (currentRef) observer.unobserve(currentRef);
+  };
+}, [observerCallback]);
 
-    setFilteredBounties(filtered);
-  }, [data, selectedCategory, bountyStatus, searchQuery, sortBy, myBounties, user]);
 
-  // Infinite Scroll
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMore && !isLoadingMore && !loading && !initialLoad.current) {
-          setPage((prev) => prev + 1);
-        }
-      },
-      { threshold: 0.5 }
-    );
 
-    const currentRef = observerRef.current;
-    if (currentRef) observer.observe(currentRef);
-    
-    return () => {
-      if (currentRef) observer.unobserve(currentRef);
-    };
-  }, [hasMore, isLoadingMore, loading]);
 
-  // Debounced Search with cleanup
-  const handleSearch = useCallback((query: string) => {
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
-    
-    debounceTimer.current = setTimeout(() => {
-      setSearchQuery(query.toLowerCase());
-    }, 400);
-  }, []);
+  // useEffect(() => {
+  //   const observer = new IntersectionObserver(
+  //     (entries) => {
+  //       if (entries[0].isIntersecting && hasMore && !isLoadingMore) {
+  //         setIsLoadingMore(true);
+  //         setPage((prevPage) => prevPage + 1);
+  //       }
+  //     },
+  //     { threshold: 1 }
+  //   );
 
-  // Reset data when filters change
-  useEffect(() => {
-    if (!initialLoad.current) {
-      setPage(1);
-      setData([]);
-      fetchBounties(true);
-    }
-  }, [selectedCategory, sortBy, bountyStatus]);
+  //   if (lastBountyRef.current) {
+  //     observer.observe(lastBountyRef.current);
+  //   }
 
-  // Cleanup timers on unmount
-  useEffect(() => {
-    return () => {
-      if (debounceTimer.current) {
-        clearTimeout(debounceTimer.current);
-      }
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    };
-  }, []);
+  //   return () => {
+  //     if (lastBountyRef.current) {
+  //       observer.unobserve(lastBountyRef.current);
+  //     }
+  //   };
+  // }, [hasMore, isLoadingMore]);
+
+  // const handleValueChange = (value: string) => {
+  //   setBountyStatus(value);
+  //   if (value === "myBounty") {
+  //     setFilteredBounties(myBounties);
+  //   } else {
+  //     setFilteredBounties(data);
+  //   }
+  // };
+  const handleValueChange = (value: string) => {
+    setBountyStatus(value);
+  };
+  const handleSearch = (query: string) => {
+    setSearchQuery(query.toLowerCase());
+  };
 
   // Filter handlers
   const handleClearFilters = () => {
@@ -482,40 +408,50 @@ const observerCallback = useCallback(
           </DropdownMenu>
         </div>
       </div>
-
-      {/* Bounty List */}
       <div className="grid gap-5 mt-5">
+        {/* Loader Only on First Page Load */}
         {loading && page === 1 ? (
-          <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50">
+          <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
             <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
           </div>
         ) : filteredBounties.length > 0 ? (
           filteredBounties.map((bounty, index) => (
-            <BountyCard
-              key={bounty.id}
-              bounty={bounty}
-              index={index}
-              user={user}
-              bountyStatus={bountyStatus}
-            />
+            <div
+              key={index}
+              ref={index === filteredBounties.length - 1 ? lastBountyRef : null}
+            >
+              <BountyCard
+                key={index}
+                bounty={bounty}
+                index={index}
+                user={user}
+                bountyStatus={bountyStatus}
+              />
+            </div>
           ))
         ) : (
-          !loading && <p className="text-white text-center">No bounties found</p>
+          // Show "No bounties present" only if loading is false and no data available
+          !loading &&
+          !isLoadingMore && (
+            <p className="text-white text-center">No bounties present</p>
+          )
         )}
 
+        {/* Show Infinite Scroll Loader */}
         {isLoadingMore && (
           <div className="flex justify-center items-center py-4">
-            <Loader2 className="h-8 w-8 animate-spin text-white" />
+            <Loader2 className="h-8 w-8 spin-animation font-normal" />
           </div>
         )}
 
+        {/* No More Bounties Message */}
         {!hasMore && !isLoadingMore && filteredBounties.length > 0 && (
           <div className="flex justify-center items-center py-4">
-            <p className="text-white">No more bounties to load</p>
+            <p className="text-white">No more bounties to fetch.</p>
           </div>
         )}
 
-        <div ref={observerRef} className="h-2" />
+        <div ref={lastBountyRef} />
       </div>
     </div>
   );

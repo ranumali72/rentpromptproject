@@ -1,20 +1,10 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
-import TiltCard from "@/components/TiltCard";
-import { User } from "@/server/payload-types";
-import Inception from "../../public/png/Inception.png";
-import AILetters from "../../public/png/AILetters.png";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Description } from "@radix-ui/react-dialog";
-import TopUpSlider from "@/components/ui/Topupslider";
-import { Label } from "@/components/ui/label";
 
 interface Plan {
   id: string;
@@ -36,7 +26,7 @@ interface TopUp {
 }
 declare global {
   interface Window {
-    Razorpay: any; // Or a more specific type if available
+    Razorpay: any;
   }
 }
 
@@ -47,7 +37,6 @@ const Pricing: React.FC = () => {
   const [topUp, setTopUp] = useState<TopUp[]>([]);
   const router = useRouter();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState(null);
   const [customAmount, setCustomAmount] = useState("");
   const conversionRate = 0.012;
 

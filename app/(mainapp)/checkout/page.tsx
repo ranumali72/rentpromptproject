@@ -4,7 +4,6 @@ import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { useSetCoinBalance } from "@/lib/userStore";
 
 const Checkout = () => {
   const searchParams = useSearchParams();

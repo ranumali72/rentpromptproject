@@ -7,7 +7,7 @@ const DownloadButton = ({ productFiles, product, userId , type}:any) => {
   const [loading, setLoading] = useState<boolean>(false);
 
   const downloadFile = async (url: string, filename: string) => {
-    if (loading) return; // Prevent multiple downloads at once
+    if (loading) return;
     setLoading(true);
 
     try {
