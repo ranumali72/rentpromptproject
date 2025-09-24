@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { CardBody, CardContainer, CardItem } from "../3d-card";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Models } from "@/payload/collections/Models/Models";
 import GlobalCard from "@/app/card";
 
@@ -61,13 +61,10 @@ import GlobalCard from "@/app/card";
 //             >
 //               <span className="font-bold uppercase">{type}</span>
 //             </CardItem>
-//             {/* Overlay */}
-//             {/* <div className="absolute inset-0 bg-gradient-to-b from-gray-900/80 to-transparent" /> */}
 //           </div>
 
 //           {/* Card Content (Below Image) */}
 //           <div className="relative z-10 flex flex-col p-4 bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 h-40">
-//             {/* Card Title */}
 //             <CardItem
 //               translateZ="40"
 //               className="text-lg font-bold text-white line-clamp-1 break-words whitespace-normal capitalize"
@@ -75,7 +72,6 @@ import GlobalCard from "@/app/card";
 //              {organization}/{name}
 //             </CardItem>
 
-//             {/* Card Description */}
 //             <CardItem
 //               as="p"
 //               translateZ="40"
@@ -93,7 +89,6 @@ import GlobalCard from "@/app/card";
 //               <span className="font-bold first-letter:uppercase">{organization}</span>
 //             </CardItem>
 
-//             {/* Arrow Button */}
 //             <div className="mt-auto absolute bottom-0 right-0 p-2 flex justify-end">
 //               <CardItem
 //                 translateZ={40}
@@ -106,18 +101,20 @@ import GlobalCard from "@/app/card";
 //         </CardBody>
 //       </CardContainer>
 //      </Link>
-
-
 //   );
 // }
 
 function HeroBoxes() {
   const [model, setModel] = useState<any>([]);
+  const scrollRefFeatured = useRef<HTMLDivElement>(null);
+  const scrollRefNew = useRef<HTMLDivElement>(null);
+  const [pausedFeatured, setPausedFeatured] = useState(false);
+  const [pausedNew, setPausedNew] = useState(false);
 
   useEffect(() => {
     const fetchModels = async () => {
       try {
-        const res = await fetch(`/api2/models?limit=20`);
+        const res = await fetch(`/api2/models?limit=50`);
         const getdata = await res.json();
         setModel(getdata.data);
       } catch (err) {
@@ -127,53 +124,160 @@ function HeroBoxes() {
     fetchModels();
   }, []);
 
-  // console.log(model);
+  // ✅ Reusable auto-scroll hook
+  const useAutoScroll = (
+    scrollRef: React.RefObject<HTMLDivElement>,
+    paused: boolean,
+    deps: any[]
+  ) => {
+    useEffect(() => {
+      const scrollContainer = scrollRef.current;
+      if (!scrollContainer) return;
+
+      let scrollAmount = 0;
+      const speed = 3;
+      let frameId: number;
+
+      const scrollStep = () => {
+        if (!scrollContainer) return;
+        if (!paused) {
+          scrollAmount += speed;
+          if (scrollAmount >= scrollContainer.scrollWidth / 2) {
+            scrollAmount = 0;
+          }
+          scrollContainer.scrollLeft = scrollAmount;
+        }
+        frameId = requestAnimationFrame(scrollStep);
+      };
+
+      frameId = requestAnimationFrame(scrollStep);
+
+      return () => cancelAnimationFrame(frameId);
+    // Explicitly list dependencies instead of spreading
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [scrollRef, paused, ...deps]);
+  };
+
+  // ✅ Auto-scroll for Featured
+  useAutoScroll(scrollRefFeatured, pausedFeatured, [model, pausedFeatured]);
+
+  // ✅ Auto-scroll for New
+  useAutoScroll(scrollRefNew, pausedNew, [model, pausedNew]);
+
+  // Featured Models
+  const featuredModels = model.filter((m) => m.isFeatured).slice(0, 8);
+  const loopedFeatured = [...featuredModels, ...featuredModels];
+
+  // New Models (latest by created_at)
+  const newModels = [...model]
+    .sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    )
+    .slice(0, 8);
+  const loopedNew = [...newModels, ...newModels];
 
   return (
-    <div className="px-4 py-6 md:py-10 mx-auto">
+    <div className="px-4 py-6 md:py-10 mx-auto relative">
+      {/* --- Featured Models --- */}
       {model.length > 0 && (
         <div className="mb-2 flex flex-col max-w-lg">
-          <h2 className="text-2xl md:text-4xl font-semibold text-secondary-foreground">Featured Models</h2>
+          <h2 className="text-2xl md:text-4xl font-semibold text-secondary-foreground">
+            Featured Models
+          </h2>
           <p className="text-muted-foreground max-sm:text-sm">
             Explore top-tier AI models handpicked for exceptional performance
             and versatility across various creative and professional tasks.
           </p>
         </div>
       )}
-      <div className="border-t-2 border-indigo-600">
-        <div className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 md:grid-cols-3 lg:grid-cols-4 mt-8 px-6 sm:px-0">
-        {/* <div className="flex overflow-x-auto no-scrollbar whitespace-nowrap flex-nowrap gap-4 lg:grid lg:grid-cols-4 py-2"> */}
-          {model
-            .filter((model) => model.isFeatured)
-            .map((model, index) => (
 
+      <div className="border-t-2 border-indigo-600 mt-4 relative">
+        <div
+          ref={scrollRefFeatured}
+          className="flex gap-6 overflow-x-hidden py-6"
+          style={{ scrollBehavior: "auto" }}
+        >
+          {loopedFeatured.map((m, idx) => (
+            <div
+              key={`featured-${m.id}-${idx}`}
+              className="min-w-[280px] sm:min-w-[300px] lg:min-w-[320px]"
+              onMouseEnter={() => setPausedFeatured(true)}
+              onMouseLeave={() => setPausedFeatured(false)}
+              onMouseDown={() => setPausedFeatured(true)}
+              onMouseUp={() => setPausedFeatured(false)}
+            >
               <GlobalCard
-                  key={model.id}
-                  id={model.id}
-                  isModel={true}
-                  showCostInfo={false}
-                  isFeatured={model.isFeatured}
-                  name={model.name}
-                  description={model.description}
-                  images={model.modelImage}
-                  modelType={model.type}
-                  modelName={model.organization}
-                  href={model.type === "text" ? `/generate/${model.type}?id=${model.id}` : `/generate/${model.type}/${model.id}`}
-         
-
-              // <PlanCard
-              //   id={model.id}
-              //   key={index}
-              //   name={model.name}
-              //   organization={model.organization}
-              //   modelImage={model.modelImage[0]?.image?.url}
-              //   description={model.description}
-              //   type={model.type}
-              // />
-                   />
-            ))}
+                id={m.id}
+                isModel={true}
+                showCostInfo={false}
+                isFeatured={m.isFeatured}
+                name={m.name}
+                description={m.description}
+                images={m.modelImage}
+                modelType={m.type}
+                modelName={m.organization}
+                href={
+                  m.type === "text"
+                    ? `/generate/${m.type}?id=${m.id}`
+                    : `/generate/${m.type}/${m.id}`
+                }
+              />
+            </div>
+          ))}
         </div>
       </div>
+
+      {/* --- New Models --- */}
+      {newModels.length > 0 && (
+        <div className="mt-12">
+          <div className="mb-2 flex flex-col max-w-lg">
+            <h2 className="text-2xl md:text-4xl font-semibold text-secondary-foreground">
+              New Models
+            </h2>
+            <p className="text-muted-foreground max-sm:text-sm">
+              Discover the latest AI models recently added to our collection,
+              showcasing fresh innovation and cutting-edge capabilities.
+            </p>
+          </div>
+
+          <div className="border-t-2 border-pink-600 mt-4 relative">
+            <div
+              ref={scrollRefNew}
+              className="flex gap-6 overflow-x-hidden py-6"
+              style={{ scrollBehavior: "auto" }}
+            >
+              {loopedNew.map((m, idx) => (
+                <div
+                  key={`new-${m.id}-${idx}`}
+                  className="min-w-[280px] sm:min-w-[300px] lg:min-w-[320px]"
+                  onMouseEnter={() => setPausedNew(true)}
+                  onMouseLeave={() => setPausedNew(false)}
+                  onMouseDown={() => setPausedNew(true)}
+                  onMouseUp={() => setPausedNew(false)}
+                >
+                  <GlobalCard
+                    id={m.id}
+                    isModel={true}
+                    showCostInfo={false}
+                    isFeatured={m.isFeatured}
+                    name={m.name}
+                    description={m.description}
+                    images={m.modelImage}
+                    modelType={m.type}
+                    modelName={m.organization}
+                    href={
+                      m.type === "text"
+                        ? `/generate/${m.type}?id=${m.id}`
+                        : `/generate/${m.type}/${m.id}`
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
