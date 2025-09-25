@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import { getPayloadClient } from "./server/get-payload";
 import { nextApp, nextHandler } from "./server/next-utils";
@@ -8,8 +9,6 @@ import getRoutes from "./routes/getRoute";
 import userRouter from "./routes/userRoute";
 import { downloadFiles } from "./routes/downloadFiles";
 import {downloadUploadedFile} from "./routes/downloadUploadedFile";
-// dotenv.config({
-//   path: path.resolve(__dirname, "../.env.production"),
 // });
 // console.log("config in expressServer", dotenv.config());
 // console.log("Inside express server...next build ::", process.env.NEXT_BUILD);

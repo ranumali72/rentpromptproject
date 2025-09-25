@@ -15,6 +15,7 @@ import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 const RentForm = dynamic(() => import("../../../../components/rent/RentForm"));
 const LikeButton = dynamic(() => import("@/components/RappLikeButton"));
 const GetPrompt = dynamic(() => import("@/components/ui/GetPrompt"));
@@ -96,6 +97,19 @@ const Page = async ({ params: { slug } }: PageProps) => {
   );
   const Profile = (rapp.creatorProfile as any)?.url;
 
+  const purchasesCount: number = Array.isArray(rapp.purchases)
+    ? rapp.purchases.length
+    : 0;
+  const systemVariables: string[] = Array.isArray(rapp.systemVariables)
+    ? rapp.systemVariables
+    : [];
+  const userVariables: string[] = Array.isArray(rapp.userVariables)
+    ? rapp.userVariables
+    : [];
+  const negativeVariables: string[] = Array.isArray(rapp.negativeVariables)
+    ? rapp.negativeVariables
+    : [];
+
   const getRelativeTime = (dateString: string): string => {
     const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
     const now = new Date().getTime(); // Convert to timestamp (number)
@@ -123,21 +137,18 @@ const Page = async ({ params: { slug } }: PageProps) => {
   return (
     <Container>
       <Loader />
-      <div className="flex flex-col md:flex-row justify-around md:gap-5 lg:gap-10 text-card-foreground py-6 px-4 md:mx-8 md:mt-16">
-        <div className="w-full md:w-1/2 bg-card h-fit card-border-enhanced text-card-foreground md:px-6 md:py-4 pt-4 md:mx-0 rounded-lg shadow-lg">
-          <div className="flex flex-col mb-4 w-full">
-            {/* <Image
-              width="500"
-              height="500"
-              src={validUrls[0] ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"}
-              alt="App Icon"
-              className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full"
-            /> */}
-            <ImageGallery images={validUrls} />
-            <div>
+      <div className="px-4 md:px-8 lg:px-10 pt-6 md:pt-12 lg:pt-16">
+        {/* Hero: Single card with Info (left) and Image (right) */}
+        <div className="bg-card card-border-enhanced rounded-lg shadow-lg p-4 md:p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+            {/* Info (Left) */}
+            <div className="lg:col-span-7">
+              {/* Header with Title & Like */}
               {rapp?.status === "approved" && (
-                <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2 ">
-                  <h1 className="text-3xl font-bold capitalize text-card-foreground">{rapp.name}</h1>
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                  <h1 className="text-3xl font-bold capitalize text-card-foreground">
+                    {rapp.name}
+                  </h1>
                   <LikeButton
                     productId={rapp.id}
                     userId={user?.id ?? null}
@@ -147,115 +158,172 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 </div>
               )}
 
-              <div className="text-muted-foreground mb-4 flex items-start">
+              {/* Price / Free pill */}
+              <div
+                className={`mt-4 inline-flex items-center ${
+                  rapp.totalCost + rapp.price === 0
+                    ? "bg-primary pl-[7px] tracking-wider"
+                    : "bg-secondary/50"
+                } max-w-fit rounded-2xl pl-[10px] text-lg font-bold pr-2 card-border`}
+              >
+                <p className="text-xl font-bold">
+                  {rapp.totalCost + rapp.price === 0 ? "FREE" : rapp.totalCost + rapp.price}
+                </p>
+                {rapp.totalCost + rapp.price !== 0 && (
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                    alt="Coin"
+                    width={23}
+                    height={23}
+                    className="ml-1"
+                  />
+                )}
+              </div>
+
+              {/* Description */}
+              <div className="text-muted-foreground mt-4">
                 <DescriptionToggle description={rapp.description} />
               </div>
+
+              {/* Actions: Rating + Get Prompt */}
               {rapp?.status === "approved" && (
-                <div className="flex gap-3">
-                  <div>
-                    {/* Add Star Rating here */}
-                    <StarRating rappId={rapp.id} user={user} />
-                  </div>
-                </div>
-              )}
-              <div className="mt-4 text-muted-foreground">
-                <div>
-                  {rapp.affiliated_with && (
-                    <div>
-                      Affiliated With :{" "}
-                      <a
-                        href={rapp.affiliated_with}
-                        className=" text-muted-foreground underline"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {rapp.affiliated_with.substring(0, 30) + "..."}
-                      </a>
+                <div className="flex flex-wrap items-center gap-3 mt-3">
+                  <StarRating rappId={rapp.id} user={user} />
+                  {rapp.getprompt && user?.id !== rapp.creatorId && (
+                    <div className="bg-secondary hover:bg-secondary/80 transition-colors text-card-foreground rounded-2xl px-2 py-1 card-border">
+                      <GetPrompt user={user} rapp={rapp} id={rapp.id} />
                     </div>
                   )}
                 </div>
-              </div>
-            </div>
-          </div>
-          <div
-            className={`flex items-center mb-4 ${rapp.totalCost + rapp.price === 0 ? "bg-primary pl-[7px] tracking-wider" : "bg-secondary/50"} max-w-fit rounded-2xl pl-[10px] text-lg font-bold pr-[-3px] card-border`}
-          >
-            <p className="text-xl font-bold">
-              {" "}
-              {rapp.totalCost + rapp.price === 0
-                ? "FREE"
-                : rapp.totalCost + rapp.price}
-            </p>
-            {rapp.totalCost + rapp.price === 0 ? (
-              ""
-            ) : (
-              <Image
-                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                alt="Coin"
-                width={23}
-                height={23}
-              />
-            )}
-            &nbsp;
-          </div>
-
-          {rapp.getprompt && user?.id !== rapp.creatorId && (
-            <div
-              className="flex items-center mb-4 bg-secondary card-border
-             hover:bg-grey/30 text-card-foreground max-w-fit rounded-2xl p-1 px-1 text-lg font-bold transition-colors"
-            >
-              <GetPrompt user={user} rapp={rapp} id={rapp.id} />
-              &nbsp;
-            </div>
-          )}
-
-          <div className="flex justify-between">
-            <div className="flex flex-row gap-2">
-              <h2 className="bg-secondary w-fit text-card-foreground px-2 py-1 rounded-2xl uppercase card-border text-xl ">
-                {rapp.modelType}
-              </h2>
-              <h2 className="bg-secondary w-fit text-card-foreground px-2 py-1 rounded-2xl uppercase card-border text-xl">
-                {rapp.modelName}
-              </h2>
-            </div>
-            <div className="text-sm bg-secondary/50 text-muted-foreground px-2 py-1 rounded-2xl uppercase card-border ">
-              {" "}
-              {getRelativeTime(rapp.createdAt)}
-            </div>
-          </div>
-
-          <div className="flex items-center mt-4 mb-4">
-            <Image
-              width="500"
-              height="500"
-              // src={rapp?.creator?.profileImage?.url}
-              src={Profile ?? userIcon}
-              alt="User Avatar"
-              className="w-10 h-10 rounded-full mr-2 object-cover"
-            />
-            <Link prefetch={true}
-              href={`/users/${rapp.creatorName}`}
-              // target="_blank"
-              className="bg-secondary text-card-foreground px-2 py-1 rounded first-letter:uppercase hover:bg-secondary/80 transition-colors card-border"
-            >
-              @{" "}
-              {capitalizeFirstLetter(
-                rapp.creatorName == undefined ? "Anonymous" : rapp.creatorName
               )}
-            </Link>
-          </div>
-          {rapp?.status === "approved" && (
-            <div className="-mt-14 md:block hidden ">
-              <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
+
+              {/* Stats bar */}
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+                <span className="bg-secondary px-2 py-1 rounded-2xl uppercase card-border">{rapp.modelType}</span>
+                <span className="bg-secondary px-2 py-1 rounded-2xl uppercase card-border">{rapp.modelName}</span>
+                <span className="bg-secondary/50 px-2 py-1 rounded-2xl card-border text-muted-foreground">{getRelativeTime(rapp.createdAt)}</span>
+                <span className="bg-secondary/50 px-2 py-1 rounded-2xl card-border text-muted-foreground">{likes} Likes</span>
+                <span className="bg-secondary/50 px-2 py-1 rounded-2xl card-border text-muted-foreground">{purchasesCount} Runs</span>
+              </div>
+
+              {/* Creator */}
+              <div className="flex items-center mt-4">
+                <Image
+                  width={40}
+                  height={40}
+                  src={Profile ?? userIcon}
+                  alt="Creator Avatar"
+                  className="w-10 h-10 rounded-full mr-2 object-cover"
+                />
+                <Link
+                  prefetch={true}
+                  href={`/users/${rapp.creatorName}`}
+                  className="bg-secondary text-card-foreground px-2 py-1 rounded first-letter:uppercase hover:bg-secondary/80 transition-colors card-border"
+                >
+                  @{" "}
+                  {capitalizeFirstLetter(rapp.creatorName == undefined ? "Anonymous" : rapp.creatorName)}
+                </Link>
+              </div>
+
+              {/* Affiliated link */}
+              {!!rapp.affiliated_with && (
+                <div className="mt-3 text-muted-foreground">
+                  Affiliated With:{" "}
+                  <a href={rapp.affiliated_with} className="underline" target="_blank" rel="noopener noreferrer">
+                    {rapp.affiliated_with.substring(0, 30) + "..."}
+                  </a>
+                </div>
+              )}
             </div>
-          )}
-        </div>
-        <div className="w-full md:w-1/2 mx-auto">
-          <div className="bg-card card-border-enhanced text-card-foreground pt-4 rounded-lg shadow-lg w-full">
-            <RentForm rapp={rapp} user={user} />
-            <div className="flex justify-center items-center"></div>
+
+            {/* Image (Right) */}
+            <div className="lg:col-span-5">
+              <ImageGallery images={validUrls} />
+            </div>
           </div>
-          <p className="-mb-5 mt-3 text-center">
+        </div>
+
+        {/* Tabs Section (full width) */}
+        <div className="bg-card card-border-enhanced rounded-lg shadow-lg p-4 md:p-6 mt-6">
+          <Tabs defaultValue="overview" className="w-full">
+            <TabsList className="mb-2">
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="howto">How to Use</TabsTrigger>
+              <TabsTrigger value="reviews">Reviews</TabsTrigger>
+              <TabsTrigger value="faq">FAQ</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="overview" className="mt-4">
+              <DescriptionToggle description={rapp.description} />
+            </TabsContent>
+
+            <TabsContent value="howto" className="mt-4 space-y-4 text-muted-foreground">
+              <ol className="list-decimal ml-5 space-y-2">
+                <li>Open the app and provide the required inputs.</li>
+                <li>Click Run to generate the output.</li>
+                <li>Preview results and download/share as needed.</li>
+              </ol>
+              {(systemVariables.length > 0 || userVariables.length > 0 || negativeVariables.length > 0) && (
+                <div className="mt-2">
+                  <h4 className="font-semibold text-card-foreground">Variables</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-2 text-sm">
+                    <div>
+                      <p className="font-medium text-card-foreground">System</p>
+                      <ul className="list-disc ml-5">
+                        {systemVariables.map((v, i) => (
+                          <li key={`sys-${i}`}>{v}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <p className="font-medium text-card-foreground">Prompt</p>
+                      <ul className="list-disc ml-5">
+                        {userVariables.map((v, i) => (
+                          <li key={`usr-${i}`}>{v}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <p className="font-medium text-card-foreground">Negative</p>
+                      <ul className="list-disc ml-5">
+                        {negativeVariables.map((v, i) => (
+                          <li key={`neg-${i}`}>{v}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="reviews" className="mt-2">
+              <div className="space-y-3">
+                <StarRating rappId={rapp.id} user={user} />
+                <p className="text-sm text-muted-foreground">User reviews will appear here.</p>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="faq" className="mt-2 space-y-3 text-sm text-muted-foreground">
+              <div>
+                <p className="text-card-foreground font-medium">What is this app?</p>
+                <p>This AI app helps you generate high‑quality results based on your inputs.</p>
+              </div>
+              <div>
+                <p className="text-card-foreground font-medium">How do I run it?</p>
+                <p>Use the Run App panel below, provide inputs, and click Run.</p>
+              </div>
+              <div>
+                <p className="text-card-foreground font-medium">Do I need credits?</p>
+                <p>If not FREE, you’ll see the total cost near the title before running.</p>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </div>
+
+        {/* Generate Section at bottom */}
+        <div className="bg-card card-border-enhanced text-card-foreground rounded-lg shadow-lg p-4 md:p-5 mt-6">
+          <RentForm rapp={rapp} user={user} />
+          <p className="mt-3 text-center text-sm text-muted-foreground">
             Need help?{" "}
             <Link
               href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
@@ -266,12 +334,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
             </Link>
           </p>
         </div>
-      </div>
-      {/* <div className="-mt-20">
-        <AppleCardsCarouselDemo user={user} rappId={rapp.id} />
-      </div> */}
-      <div className=" md:hidden sm:block p-1">
-        <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
       </div>
     </Container>
   );
