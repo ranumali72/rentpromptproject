@@ -8,84 +8,50 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 
 interface ProductReelProps {
-  title: string;
-  subtitle?: string;
-  href?: string;
+  title: string
+  subtitle?: string
+  href?: string
   filters?: { [key: string]: string[] };
   query: TQueryValidator;
-  user: User;
+  user: User
   component?: string;
-  handleClearFilters?: () => void; // Updated type for clarity
+  handleClearFilters?:any
 }
 
 const FALLBACK_LIMIT = 4;
 
 const ProductReel = (props: ProductReelProps) => {
-  const { title, subtitle, href, query, filters = {}, user, component, handleClearFilters } = props;
+  const { title, subtitle, href, query, filters, user, component,handleClearFilters } = props;
+  // console.log("<==! filters !==>",filters)
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    // handleClearFilters()
     setIsLoading(true);
-    setError(null);
-
     const fetchProducts = async () => {
       try {
-         const params = new URLSearchParams();
-
-        // Add query parameters
-        const validQuery = query && typeof query === 'object' ? query : {};
-        params.append('offset', (validQuery.offset ?? 0).toString());
-
-        if (validQuery.sort && Array.isArray(validQuery.sort)) {
-          // Join array elements into a string (in case of multiple sorting options)
-          const sortValue = validQuery.sort.join(',');
-          params.append('sort', sortValue);
-        } else if (validQuery.sort) {
-          // If sort is already a single string, append it directly
-          params.append('sort', validQuery.sort);
-        }
-
-       // Add filters as flat key-value pairs, with fallback for undefined/null
-        const validFilters = filters && typeof filters === 'object' ? filters : {};
-        Object.entries(validFilters).forEach(([key, values]) => {
-          const filterValues = Array.isArray(values) ? values : [values];
-          filterValues.forEach((value) => {
-            if (value !== undefined && value !== null) {
-              params.append(`filters[${key}][]`, value);
+        const result = await axios.post(`/api2/products`, {
+          query: {
+            ...query,
+            filters: {
+              ...filters,
             }
-          });
+          }, 
+          limit: query.limit ?? FALLBACK_LIMIT,
         });
-
-        // Add other query options (e.g., price, status, featured, name)
-        Object.entries(validQuery).forEach(([key, value]) => {
-          if (!['sort',  'cursor', 'filters'].includes(key) && value !== undefined && value !== null) {
-            params.append(key, value.toString());
-          }
-        });
-
-        const queryString = params.toString();
-
-        const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-all-products?${queryString}`;
-        const result = await axios.get(url, {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        });
-
         setData(result?.data);
-      } catch (error: any) {
-        console.error('Error fetching products:', error);
-        setError(error.message || 'Failed to fetch products');
+        console.log("result products==>",result?.data)
+      } catch (error) {
+        console.error("Error fetching products:", error);
       } finally {
         setIsLoading(false);
       }
     };
     fetchProducts();
-  },  [JSON.stringify(query), JSON.stringify(filters)]);
+  }, [query, filters]);
 
-  const products = data?.items || [];
- 
+  const products = data ? data?.items : [];
   let map: (Product | null)[] = [];
   if (products && products.length) {
     map = products;
@@ -100,7 +66,6 @@ const ProductReel = (props: ProductReelProps) => {
       </div>
     );
   }
-
   return (
     <section className={`${component === "rentplacePro" || "marketplace" ? "md:py-0 py-0" : "md:py-14 py-10"} w-full max-w-full`}>
       <div className="mb-6">

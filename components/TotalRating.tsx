@@ -1,5 +1,3 @@
-import { useState, useEffect } from "react";
-import { toast } from "sonner";
 import { Star } from "lucide-react";
 
 const TotalRating = ({ rappId, user, onRatingFetched, totalRating }) => {
