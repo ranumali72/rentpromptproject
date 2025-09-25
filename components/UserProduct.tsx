@@ -1,6 +1,5 @@
 import Image from "next/image"
 import { PlusCircleIcon } from "lucide-react"
-
 import { cn } from "@/lib/utils"
 import {
   ContextMenu,
@@ -12,7 +11,6 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu"
-
 import { Space } from "@/app/(mainapp)/(profile)/data/spaces"
 import { spacelists } from "@/app/(mainapp)/(profile)/data/spacelists"
 

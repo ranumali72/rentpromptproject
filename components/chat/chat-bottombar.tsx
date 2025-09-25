@@ -2,16 +2,14 @@
 
 import React, { useEffect } from "react";
 import { ChatProps } from "./chat";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { Button, buttonVariants } from "../ui/button";
+import { Button } from "../ui/button";
 import TextareaAutosize from "react-textarea-autosize";
-import { motion, AnimatePresence } from "framer-motion";
-import { ImageIcon, PaperPlaneIcon, StopIcon } from "@radix-ui/react-icons";
+import { AnimatePresence } from "framer-motion";
+import { ImageIcon } from "@radix-ui/react-icons";
 import { StopCircleIcon } from "lucide-react";
-import { Mic, SendHorizonal } from "lucide-react";
+import { SendHorizonal } from "lucide-react";
 import Image from "next/image";
-// import useSpeechToText from "@/app/hooks/useSpeechRecognition";
 
 export default function ChatBottombar({
   selectedModel,

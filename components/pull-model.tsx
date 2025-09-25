@@ -1,21 +1,10 @@
-import React, { useEffect } from "react";
-import { Button } from "./ui/button";
+import React from "react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "./ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
 import { DownloadIcon } from "@radix-ui/react-icons";
 import PullModelForm from "./pull-model-form";
 
