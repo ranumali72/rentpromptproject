@@ -73,7 +73,7 @@ const PricingTabs: React.FC = () => {
     const fetchUserData = async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/me`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`
         );
         const data = await response.json();
 

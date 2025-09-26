@@ -43,9 +43,7 @@ const ChatTestPage = () => {
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
           { method: "GET", credentials: 'include' }
         );
-
         if (!response.ok) throw new Error("Network response was not ok");
-
         const data = await response.json();
         setUser(data.data || data.user);
       } catch (error) {

@@ -1,4 +1,4 @@
-import AssistantBubble from "@/components/AssistantBubble";
+// import AssistantBubble from "@/components/AssistantBubble";
 import "./globals.css";
 // import Header from "@/components/Header";
 import type { Metadata } from "next";
@@ -10,9 +10,6 @@ import { Toaster } from "sonner";
 import Script from "next/script";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
-
-import FooterItems from "@/components/ui/header/footeritems";
-import { redirect } from "next/navigation";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
 import { NotificationProvider } from "./context/NotificationContext";
 <link
@@ -97,7 +94,7 @@ export default async function RootLayout({
             <Providers>{children}</Providers>
           </NotificationProvider>
         </CoinBalanceProvider>
-        <AssistantBubble />
+        {/* <AssistantBubble /> */}
         <Toaster position="top-center" richColors />
       </body>
     </html>

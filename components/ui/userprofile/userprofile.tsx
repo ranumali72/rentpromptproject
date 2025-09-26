@@ -270,6 +270,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
               }
             );
             toast.success("Profile Image Updated Successfully");
+            window.location.reload();
             setSpinLoading(false);
             setShowUpdateButton(false);
           } catch (error) {

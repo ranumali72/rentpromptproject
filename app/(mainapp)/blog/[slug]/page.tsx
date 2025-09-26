@@ -20,9 +20,14 @@ interface PageProps {
 
 // Helper function to fetch blog data from API (reusable to avoid duplication)
 async function fetchBlogData(slug: string) {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?where[slug][equals]=${encodeURIComponent(slug)}&depth=2`, {
-    method: "GET",
-  });
+  const response = await fetch(
+    `${
+      process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+    }/api/blogs/getBlogSlug/${encodeURIComponent(slug)}`,
+    {
+      method: "GET",
+    }
+  );
   if (!response.ok) {
     if (response.status === 404) {
       throw new Error("Blog not found"); // We'll catch this for notFound()
@@ -34,7 +39,9 @@ async function fetchBlogData(slug: string) {
   return data.docs[0]; // Assume this matches your blog data shape
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   try {
     const blogData = await fetchBlogData(params.slug);
 
@@ -123,8 +130,10 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
               </div>
 
               <div className="mt-4 mb-8">
-                <h1 className="text-2xl md:text-4xl font-bold bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text 
-                text-transparent mb-2 capitalize">
+                <h1
+                  className="text-2xl md:text-4xl font-bold bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text 
+                text-transparent mb-2 capitalize"
+                >
                   {blogData?.title}
                 </h1>
               </div>
@@ -171,10 +180,17 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     </div>
                   </div>
                 </div>
-                <BlogDetailButtons user={user} userId={userId} blogId={blogId} />
+                <BlogDetailButtons
+                  user={user}
+                  userId={userId}
+                  blogId={blogId}
+                />
               </div>
 
-              <RichText content={blogData?.richText} className="mt-8 text-white/80" />
+              <RichText
+                content={blogData?.richText}
+                className="mt-8 text-white/80"
+              />
             </div>
 
             {/* Right Side */}

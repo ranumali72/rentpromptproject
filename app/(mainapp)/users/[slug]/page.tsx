@@ -29,19 +29,18 @@ async function fetchData(url: string, options?: RequestInit) {
   try {
     const response = await fetch(url, {
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         ...options?.headers,
       },
       ...options,
     });
-    
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
-    
+
     return await response.json();
   } catch (error) {
-    console.error('Fetch error:', error);
+    console.error("Fetch error:", error);
     throw error;
   }
 }
@@ -53,21 +52,24 @@ const page = async ({ params }: PageProps) => {
   const { slug } = params;
   const decodedSlug = decodeURIComponent(slug);
 
-    const userDetails = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users?where[user_name][equals]=${decodedSlug}&depth=1`
-    );
+  const userDetails = await fetchData(
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/find-by-name/${decodedSlug}`
+  );
 
-  const userId = userDetails.docs[0].id;
-  const portfolioUser = userDetails.docs[0];
-
+  const userId = userDetails.id;
+  const portfolioUser = userDetails;
   if (!userId) return notFound();
 
-  let rapps = [], products = [], blogs = [], courses = [], bounties = [];
+  let rapps = [],
+    products = [],
+    blogs = [],
+    courses = [],
+    bounties = [];
 
   // Fetch rapps
   try {
     const rappsResponse = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps?where[creator][equals]=${userId}&where[status][equals]=approved&depth=0`
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-user-approved-rapps/${userId}`
     );
     rapps = rappsResponse.docs || [];
   } catch (error) {
@@ -77,7 +79,7 @@ const page = async ({ params }: PageProps) => {
   // Fetch products
   try {
     const productsResponse = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&where[approvedForSale][equals]=approved`
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-user-approved-products/${userId}`
     );
     products = productsResponse.docs || [];
   } catch (error) {
@@ -87,7 +89,7 @@ const page = async ({ params }: PageProps) => {
   // Fetch blogs
   try {
     const blogsResponse = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?where[user][equals]=${userId}&where[status][equals]=approved`
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/get-user-approved-blogs/${userId}`
     );
     blogs = blogsResponse.docs || [];
   } catch (error) {
@@ -97,7 +99,7 @@ const page = async ({ params }: PageProps) => {
   // Fetch courses
   try {
     const coursesResponse = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses?where[user][equals]=${userId}&where[status][equals]=approved`
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/get-user-approved-courses/${userId}`
     );
     courses = coursesResponse.docs || [];
   } catch (error) {
@@ -107,7 +109,7 @@ const page = async ({ params }: PageProps) => {
   // Fetch bounties
   try {
     const bountiesResponse = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?where[user][equals]=${userId}&where[status][equals]=approved`
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/get-user-approved-bounties/${userId}`
     );
     bounties = bountiesResponse.docs || [];
   } catch (error) {
@@ -123,8 +125,8 @@ const page = async ({ params }: PageProps) => {
     typeof portfolioUser?.genInfo?.interests === "string"
       ? portfolioUser.genInfo.interests.split(",")
       : Array.isArray(portfolioUser?.genInfo?.interests)
-        ? portfolioUser.genInfo.interests
-        : [];
+      ? portfolioUser.genInfo.interests
+      : [];
   const skills = portfolioUser?.genInfo?.skills
     ? portfolioUser?.genInfo.skills.split(",")
     : [];

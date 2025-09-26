@@ -22,7 +22,7 @@ const AccountDropdown4 = ({ user }) => {
   const trigger = useRef<HTMLButtonElement | null>(null);
   const dropdown = useRef<HTMLDivElement | null>(null);
   const profileImage =
-    user?.profileImage?.url ??
+    user?.profileImage ??
     `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`;
 
   // close on click outside
