@@ -46,7 +46,10 @@ const ProductReel = (props: ProductReelProps) => {
     return () => clearTimeout(handler);
   }, [filters]);
 
-  const serializedFilterParams = useMemo(() => JSON.stringify(appliedFilters ?? {}), [appliedFilters]);
+  const serializedFilterParams = useMemo(
+    () => JSON.stringify({ ...appliedFilters, __sort: sort ?? "" }),
+    [appliedFilters, sort]
+  );
   const serializedQueryParams = useMemo(() => JSON.stringify(query ?? {}), [query]);
 
   useEffect(() => {
