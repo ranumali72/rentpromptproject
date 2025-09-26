@@ -16,7 +16,7 @@ interface ProductReelProps {
   sort?: string;
   user: User;
   component?: string;
-  handleClearFilters?: () => void; // Updated type for clarity
+  handleClearFilters?: () => void;
 }
 
 const FALLBACK_LIMIT = 24;
@@ -36,116 +36,118 @@ const ProductReel = (props: ProductReelProps) => {
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [appliedFilters, setAppliedFilters] = useState(filters);
+  const [page, setPage] = useState(1);
+  const [hasNextPage, setHasNextPage] = useState(false);
+  const [hasInitiallyLoaded, setHasInitiallyLoaded] = useState(false); // Track if first load attempted
+  
+  const reelRef = useRef<HTMLElement>(null);
+
+  const handleScroll = () => {
+    const scrollContainer = document.documentElement;
+    // Check if the user is near the bottom (more flexible threshold)
+    const threshold = 1.5; // Load new items when there's 1.5 times the viewport height left to scroll
+    if (
+      scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - scrollContainer.clientHeight / threshold &&
+      !isLoading &&
+      hasNextPage
+    ) {
+      setPage(prevPage => prevPage + 1);
+    }
+  };
 
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setAppliedFilters(filters);
-    }, 150);
-
-    return () => clearTimeout(handler);
-  }, [filters]);
-
-  const serializedFilterParams = useMemo(
-    () => JSON.stringify({ ...appliedFilters, __sort: sort ?? "" }),
-    [appliedFilters, sort]
-  );
-  const serializedQueryParams = useMemo(() => JSON.stringify(query ?? {}), [query]);
+    setPage(1);
+    setData(null);
+    setHasNextPage(false);
+    setHasInitiallyLoaded(false); // Reset on filter/query change
+  }, [JSON.stringify(query), JSON.stringify(filters)]);
 
   useEffect(() => {
+    if (page === 1 && data) return;
     setIsLoading(true);
     setError(null);
 
     const fetchProducts = async () => {
       try {
         const params = new URLSearchParams();
+        const validQuery = query && typeof query === 'object' ? query : {};
 
-        // Add query parameters
-        const validQuery = query && typeof query === "object" ? query : {};
+        params.append('page', page.toString());
+        params.append('limit', (validQuery.limit ?? FALLBACK_LIMIT).toString());
 
-        if (typeof validQuery.limit !== "undefined") {
-          params.append("limit", validQuery.limit.toString());
-        } else {
-          params.append("limit", FALLBACK_LIMIT.toString());
+        if (validQuery.sort) {
+          params.append('sort', validQuery.sort);
         }
 
-        if (typeof validQuery.offset !== "undefined") {
-          params.append("offset", validQuery.offset.toString());
-        }
-
-        if (sort && sort !== "all") {
-          params.append("sort", sort);
-        } else if (validQuery.sort) {
-          if (Array.isArray(validQuery.sort)) {
-            const sortValue = validQuery.sort.join(",");
-            params.append("sort", sortValue);
-          } else {
-            params.append("sort", validQuery.sort.toString());
-          }
-        }
-
-        const validFilters = filters && typeof filters === "object" ? filters : {};
+        const validFilters = filters && typeof filters === 'object' ? filters : {};
         Object.entries(validFilters).forEach(([key, values]) => {
           if (!values || (Array.isArray(values) && values.length === 0)) {
             return;
           }
 
           const filterValues = Array.isArray(values) ? values : [values];
-          filterValues
-            .filter((value) => value !== undefined && value !== null && value !== "" && value !== "all")
-            .forEach((value) => {
-              params.append(`filters[${key}]`, value);
-            });
+          filterValues.forEach((value) => {
+            if (value !== undefined && value !== null) {
+              params.append(`${key}`, value);
+            }
+          });
         });
 
         Object.entries(validQuery).forEach(([key, value]) => {
-          if (!["sort", "filters", "offset", "limit"].includes(key) && value !== undefined && value !== null) {
-            if (Array.isArray(value)) {
-              value.forEach((v) => params.append(key, v.toString()));
-            } else {
-              params.append(key, value.toString());
-            }
+          if (!['sort', 'limit', 'page', 'filters'].includes(key) && value !== undefined && value !== null) {
+            params.append(key, value.toString());
           }
         });
 
         const queryString = params.toString();
-
         const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-all-products?${queryString}`;
         const result = await axios.get(url, {
           headers: {
             'Content-Type': 'application/json',
           },
         });
+        
+        const newItems = result.data.items;
+        setHasNextPage(!!result.data.nextPage);
 
-        setData(result?.data);
+        setData((prevData: any) => {
+          if (!prevData) {
+            return { items: newItems };
+          }
+          const combinedItems = [...prevData.items, ...newItems];
+          const uniqueItems = Array.from(new Set(combinedItems.map((item: any) => item.id)))
+            .map(id => combinedItems.find((item: any) => item.id === id));
+          return { items: uniqueItems };
+        });
+
       } catch (error: any) {
         console.error('Error fetching products:', error);
         setError(error.message || 'Failed to fetch products');
       } finally {
         setIsLoading(false);
+        setHasInitiallyLoaded(true); // Mark that we've attempted initial load
       }
     };
+
     fetchProducts();
-  }, [serializedQueryParams, serializedFilterParams, sort]);
+  }, [page, JSON.stringify(query), JSON.stringify(filters)]);
+
+  useEffect(() => {
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isLoading, hasNextPage]);
 
   const products = data?.items || [];
- 
+  
   let map: (Product | null)[] = [];
   if (products && products.length) {
     map = products;
-  } else if (isLoading) {
+  } else if (isLoading && page === 1) { 
     map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
   }
 
-  if (!isLoading && error) {
-    return (
-      <div className="text-center text-white py-6">
-        {error}
-      </div>
-    );
-  }
-
-  if (!isLoading && products.length === 0) {
+  // Only show "no items" message after initial load is complete
+  if (!isLoading && hasInitiallyLoaded && products.length === 0) {
     return (
       <div className="text-center text-white py-6">
         No items available, try another filter.
@@ -204,7 +206,6 @@ const ProductReel = (props: ProductReelProps) => {
               )
             })}
           </div>
-
     </section>
   );
 };

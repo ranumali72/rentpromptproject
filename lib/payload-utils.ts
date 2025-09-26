@@ -6,7 +6,6 @@ export const getServerSideUser = async (
   cookies: NextRequest["cookies"] | ReadonlyRequestCookies
 ) => {
   const token = cookies.get("payload-token")?.value;
-  console.log("token from cookies", token);
   if (!token) {
     return {
       status: 401,
