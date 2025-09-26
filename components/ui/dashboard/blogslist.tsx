@@ -26,10 +26,16 @@ const InfiniteScrollList = dynamic(() => import("./InfiniteScrollList"), {
   ssr: false,
 });
 
-const SpaceModal = dynamic(() => import("@/components/SpaceModal").then(mod => ({ default: mod.SpaceModal })), {
-  loading: () => <div className="w-full h-20  animate-pulse rounded" />,
-  ssr: false,
-});
+const SpaceModal = dynamic(
+  () =>
+    import("@/components/SpaceModal").then((mod) => ({
+      default: mod.SpaceModal,
+    })),
+  {
+    loading: () => <div className="w-full h-20  animate-pulse rounded" />,
+    ssr: false,
+  }
+);
 
 interface Blog {
   id: string;
@@ -74,12 +80,16 @@ const BlogItem = React.memo<{
 
   const truncatedTitle = useMemo(() => {
     if (!data.title) return "No title Available";
-    return data.title.length > 45 ? `${data.title.substring(0, 45)}...` : data.title;
+    return data.title.length > 45
+      ? `${data.title.substring(0, 45)}...`
+      : data.title;
   }, [data.title]);
 
   const truncatedContent = useMemo(() => {
     if (!data.content) return "No Content Available";
-    return data.content.length > 250 ? `${data.content.substring(0, 250)}...` : data.content;
+    return data.content.length > 250
+      ? `${data.content.substring(0, 250)}...`
+      : data.content;
   }, [data.content]);
 
   const statusBadgeClass = useMemo(() => {
@@ -88,7 +98,10 @@ const BlogItem = React.memo<{
 
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
-      if (e.target instanceof HTMLElement && e.target.closest(".prevent-navigation")) {
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.closest(".prevent-navigation")
+      ) {
         return;
       }
       onNavigate(data.slug);
@@ -218,12 +231,15 @@ const BlogList: React.FC<BlogListProps> = ({
     }
   }, [initialBlogs.length]);
 
-  const handleBellClick = useCallback((e: React.MouseEvent, review: string | undefined) => {
-    e.stopPropagation();
-    if (review) {
-      setAdminReview(review);
-    }
-  }, []);
+  const handleBellClick = useCallback(
+    (e: React.MouseEvent, review: string | undefined) => {
+      e.stopPropagation();
+      if (review) {
+        setAdminReview(review);
+      }
+    },
+    []
+  );
 
   const closeModal = useCallback(() => {
     setAdminReview(null);
@@ -243,7 +259,7 @@ const BlogList: React.FC<BlogListProps> = ({
         const timeoutId = setTimeout(() => controller.abort(), 10000);
 
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs?userId=${userId}&page=${page}`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getuserBlog/${userId}?page=${page}&limit=${limit}`,
           {
             signal: controller.signal,
             headers: {
@@ -269,14 +285,17 @@ const BlogList: React.FC<BlogListProps> = ({
     [userId]
   );
 
-  const renderBlogs = useCallback((data: Blog) => (
+  const renderBlogs = useCallback(
+    (data: Blog) => (
       <BlogItem
         key={data.id}
         data={data}
         onBellClick={handleBellClick}
         onNavigate={handleNavigate}
       />
-    ), [handleBellClick, handleNavigate]);
+    ),
+    [handleBellClick, handleNavigate]
+  );
 
   return (
     <div className="relative overflow-x-hidden">

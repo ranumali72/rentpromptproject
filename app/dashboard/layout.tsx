@@ -16,7 +16,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         
         {/* Main content */}
         <Providers>
-          <div className="flex flex-col flex-1 h-full">
+          <div className="flex flex-col flex-1 h-full overflow-y-auto no-scrollbar">
             <div className="flex-1">{children}</div>
             <DashFooter />
           </div>

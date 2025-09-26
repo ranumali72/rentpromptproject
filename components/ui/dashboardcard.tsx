@@ -2,13 +2,13 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 
 export const DashboardCard = ({ items }) => {
-  const { title, description, Icon, href, disabled, Target } = items;
+  const { title, description, Icon, href, disabled, target } = items;
   return (
     <Link
       prefetch={true}
       href={href}
-      {...(Target ? { target: Target } : {})}
-      className={`flex flex-row gap-2 justify-between items-center w-full p-4 rounded-lg relative overflow-hidden group shadow-lg bg-[hsl(var(--card))] transform transition duration-500 hover:scale-105 hover:shadow-[var(--shadow-lg)] backdrop-blur-sm h-full ${
+      {...(target ? { target: target } : {})}
+      className={`flex flex-row gap-2 justify-between items-center w-full p-4 rounded-lg relative overflow-hidden group shadow-lg  bg-dash-foreground transform transition duration-500 hover:scale-105 hover:shadow-xl backdrop-blur-sm h-full ${
         disabled
           ? "opacity-50 cursor-not-allowed"
           : "hover:scale-105 hover:shadow-[var(--shadow-xl)]"

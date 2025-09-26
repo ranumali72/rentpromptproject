@@ -1,8 +1,6 @@
 'use client';
 import Image from 'next/image';
 import { ProgressSlider, SliderBtn, SliderBtnGroup, SliderContent, SliderWrapper } from '../ui/progress-slider';
-import { FeatureWidget } from './featuredWiget';
-import { Icons } from '../Icons';
 import { Heading } from '../ui/typography';
 
 const items = [

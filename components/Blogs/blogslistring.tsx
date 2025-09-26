@@ -1,21 +1,13 @@
 "use client";
 
-// import { Product } from "@/server/payload-types";
 import { useEffect, useState } from "react";
-
 import Link from "next/link";
 import { cn, formatPrice } from "@/lib/utils";
-// import { PRODUCT_CATEGORIES } from "@/constants";
-
 import { GlowingStarsBackgroundCard } from "../ui/glowing-stars";
-import ImageSlider from "../ImageSlider";
 import { Skeleton } from "../ui/skeleton";
 import Image from "next/image";
 import Blog from "./Blog.json";
 import { useRouter } from "next/navigation";
-// import { Data } from "payload/types";
-
-const Data = Blog.blogs;
 
 interface BlogsListingProps {
   Blogs: any;

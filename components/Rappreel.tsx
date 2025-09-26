@@ -2,11 +2,13 @@
 
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp, User } from "@/server/payload-types";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PageHeader, SectionDivider } from "./ui/typography";
 import GlobalCard from "@/app/card";
 import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
-import { PageHeader, SectionDivider } from "./ui/typography";
 
 interface RappReelProps {
   title: string;
@@ -17,39 +19,107 @@ interface RappReelProps {
   description?: string;
 }
 
-const FALLBACK_LIMIT = 8; // Show 8 AI apps for landing page
+const FALLBACK_LIMIT = 4;
 
 const RappReel = (props: RappReelProps) => {
-    const { title, subtitle, href, query, user, description } = props;
+  const { title, subtitle, href, query, user, description } = props;
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  //const scrollRef = useRef(null);
+  const scrollRef = useRef(null);
   const [selectedItem, setSelectedItem] = useState(null);
 
+  const handleScroll = (direction) => {
+    if (scrollRef.current) {
+      const scrollAmount = 300;
+      if (direction === "left") {
+        scrollRef.current.scrollBy({ left: -scrollAmount, behavior: "smooth" });
+      } else if (direction === "right") {
+        scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
+      }
+    }
+  };
+
   const handleItemClick = (rapp) => {
-    // Handle item click if needed
+    setSelectedItem(rapp);
   };
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         setIsLoading(true);
-        console.log("RappReel - Query limit:", query.limit);
-        console.log("RappReel - Full query:", query);
+        setError(null);
 
-        const result = await axios.post(`/api2/rapps`, {
-          query: {
-            ...query,
-            limit: query.limit,
-            sort: query.sort,
+        const params = new URLSearchParams();
+        const validQuery = query && typeof query === 'object' ? query : {};
+        if (validQuery.sort) params.append('sort', validQuery.sort);
+        params.append('limit', validQuery.limit?.toString() ?? FALLBACK_LIMIT.toString());
+        if (validQuery.page) params.append('page', validQuery.page.toString());
+
+        // Handle filters within query
+        const filters = {
+          category: validQuery.category,
+          price: validQuery.price,
+          product_type: validQuery.product_type,
+          name: validQuery.name,
+          model: validQuery.model,
+          tags: validQuery.tags,
+          generationType: validQuery.generationType,
+        };
+
+
+        // Validate and serialize filters
+        if (!filters || typeof filters !== 'object') {
+          console.error('Invalid filters object:', filters);
+          throw new Error('Filters must be a valid object');
+        }
+
+        Object.entries(filters).forEach(([key, values]) => {
+          if (values === undefined || values === null) {
+            console.warn(`Skipping undefined/null filter: ${key}`);
+            return;
+          }
+          const filterValues = Array.isArray(values)
+            ? values
+            : typeof values === 'string'
+            ? [values]
+            : [];
+          if (filterValues.length === 0) {
+            console.warn(`Skipping empty filter: ${key}`);
+            return;
+          }
+          filterValues.forEach((value) => {
+            if (value !== undefined && value !== null && value !== '') {
+              params.append(`filters[${key}][]`, value.toString());
+            }
+          });
+        });
+
+        // Add other query parameters
+        Object.entries(validQuery).forEach(([key, value]) => {
+          if (
+            !['sort', 'limit', 'page', 'category', 'price', 'product_type', 'name', 'model', 'tags', 'generationType'].includes(key) &&
+            value !== undefined &&
+            value !== null &&
+            value !== ''
+          ) {
+            params.append(key, value.toString());
+          }
+        });
+
+        const queryString = params.toString();
+        const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-all-apps?${queryString}`;
+
+        const result = await axios.get(url, {
+          headers: {
+            'Content-Type': 'application/json',
           },
         });
 
-        console.log("RappReel - API Response items count:", result.data?.items?.length);
-        setData(result.data);
-      } catch (error) {
-        console.error("Error fetching products:", error);
+        setData(result?.data);
+      } catch (error: any) {
+        console.error('Error fetching rapps:', error.response?.data || error.message);
+        setError(error.response?.data?.error || 'Failed to fetch rapps');
       } finally {
         setIsLoading(false);
       }
@@ -58,18 +128,16 @@ const RappReel = (props: RappReelProps) => {
     fetchProducts();
   }, [query]);
 
-  // Fix: The API returns { items: [...] } for rapps
   const rapps = data ? data?.items : [];
   let map: (Rapp | null)[] = [];
 
   if (rapps && rapps.length) {
-    // Force limit to 8 for landing page
-    map = rapps.slice(0, 8);
+    map = rapps;
   } else if (isLoading) {
-    map = new Array<null>(8).fill(null);
+    map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
   }
 
- if (!isLoading && error) {
+  if (!isLoading && error) {
     return (
       <div className="text-center text-white py-6">
         Error: {error}
@@ -86,7 +154,7 @@ const RappReel = (props: RappReelProps) => {
   }
 
   return (
-    <section className="py-8 sm:py-16 md:py-20">
+<section className="py-8 sm:py-16 md:py-20">
       <div className="mb-6 sm:mb-8">
         <PageHeader
           title={title}

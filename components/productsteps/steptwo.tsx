@@ -1,14 +1,9 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Textarea } from "../ui/textarea";
 import { Input } from "../ui/input";
 import { useRouter } from "next/navigation";
-import { SpaceModal } from "@/components/SpaceModal";
-import { Button } from "@/components/ui/button";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
-import CustomBountyDropdown from "../ui/dashboard/bountydropdown";
-import { Model } from "@/server/payload-types";
 import Select from "react-select";
 import Image from "next/image";
 

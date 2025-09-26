@@ -43,7 +43,7 @@ export const getBountyStatusEmailHTML = ({
             </div>
           <h2 style="color: #333;">Hello ${userName},</h2>
           <p style="font-size: 16px; color: #555;">
-            Your bounty titled  <a href="${process.env.NEXT_PUBLIC_SERVER_URL}/bounties/${slug}" style="color: #555;">
+            Your bounty titled  <a href="https://rentprompts.ai/bounties/${slug}" style="color: #555;">
     <strong>"${title}"</strong>
   </a>  has been <strong>${status.toUpperCase()}</strong>.
           </p>

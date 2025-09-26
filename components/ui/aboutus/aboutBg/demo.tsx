@@ -1,6 +1,5 @@
 import { HeroGeometric } from "./shape-landing-hero"
 
-
 function DemoHeroGeometric() {
     return <HeroGeometric 
             title1 = "Our Mission"

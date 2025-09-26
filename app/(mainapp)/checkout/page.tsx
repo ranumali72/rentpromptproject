@@ -4,7 +4,6 @@ import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { useSetCoinBalance } from "@/lib/userStore";
 
 const Checkout = () => {
   const searchParams = useSearchParams();
@@ -634,7 +633,7 @@ const Checkout = () => {
                   <div className="flex justify-between items-center">
                     <div className="text-sm">
                       <div className="font-semibold text-green-700">
-                        Coupon "{appliedCoupon.code}" applied!
+                        Coupon &quot;{appliedCoupon.code}&quot; applied!
                       </div>
                       <div className="text-green-600">
                         {appliedCoupon.discountType === 'percentage' 

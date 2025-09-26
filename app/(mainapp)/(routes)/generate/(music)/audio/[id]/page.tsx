@@ -2,21 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import ReactMarkdown from "react-markdown";
-import rehypeSanitize from "rehype-sanitize";
-import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Download, Zap, Save } from "lucide-react";
-import { Label } from "@radix-ui/react-dropdown-menu";
-import { Input } from "@/components/ui/input";
+import { ArrowLeft, Zap } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
 import ImageUploader from "@/components/ui/ImageUploader";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
-import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
 
@@ -35,7 +27,6 @@ interface Model {
   provider: string;
   examples: { example: string; id: string }[];
   replicatetextsettings: string[];
-  // Note: `replicateimagesettings` is now part of `settings`
 }
 
 const ModelDetails = () => {
@@ -48,7 +39,6 @@ const ModelDetails = () => {
   const { id } = useParams();
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [settingsValues, setSettingsValues] = useState({});
   const [prompt, setPrompt] = React.useState("");
 
   const [audioFile, setAudioFile] = useState<string | null>(null);

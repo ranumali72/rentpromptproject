@@ -4,8 +4,6 @@ import { Label } from "../ui/label";
 import { cn } from "@/lib/utils";
 import { Input } from "./servicesinput";
 import { toast } from "sonner";
-import { getintouchValidation } from "../../lib/validators/getintouch-validator";
-import { z } from "zod";
 
 interface FormData {
   username: string;

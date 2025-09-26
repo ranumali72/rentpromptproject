@@ -7,7 +7,7 @@ import remarkGfm from "remark-gfm";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { toast } from "sonner";
-import { Copy, Download, Volume2 } from "lucide-react";
+import { Copy, Download } from "lucide-react";
 
 interface Model {
   id: string;

@@ -97,14 +97,9 @@
 
 "use client"
 
-import { Button } from "@/components/ui/button"
-import Image from "next/image"
-import { useState } from "react"
 import GetStarted from "../GetStarted"
 import Link from 'next/link';
-
 import CoinBackground from "./CoinBackground"
-
 
 export default function Hero() {
   return <div className="relative max-w-3xl flex flex-col justify-center items-center mt-16 md:mt-32 lg:mt-32 mx-auto">

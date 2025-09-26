@@ -217,7 +217,7 @@ const ProductDetailsClient = ({
 
                   {/* Key Features */}
                   <div className="space-y-2">
-                    <h3 className="font-semibold text-foreground">What's included:</h3>
+                    <h3 className="font-semibold text-foreground">What&apos;s included:</h3>
                     <ul className="space-y-1 text-muted-foreground">
                       <li className="flex items-center gap-2">
                         <Check className="h-4 w-4 text-green-500 flex-shrink-0" />

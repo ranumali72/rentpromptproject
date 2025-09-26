@@ -1,25 +1,13 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
-import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import { Icons } from "@/components/Icons";
 import { debounce } from "lodash";
-import Image from "next/image";
-import dynamic from "next/dynamic";
-import { CardContainer } from "@/components/ui/3d-card";
 import { Loader2, SlidersHorizontal, Sparkles } from "lucide-react";
-import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import GlobalCard from "@/app/card";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import FilterComponent from "@/components/ui/filterComponent";
-
-const BlogSidebar = dynamic(() => import("@/components/BlogSidebar"), {
-  ssr: false,
-});
-const SearchBar = dynamic(() => import("@/components/ui/searchbar"), {
-  ssr: false,
-});
+import axios from "axios";
 
 type Tags =
   | "Research"
@@ -40,15 +28,13 @@ const BlogChild = () => {
   const [hasMore, setHasMore] = useState(true);
   const [isFetching, setIsFetching] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
-  const router = useRouter();
-
-  // Marketplace-style filter states
   const [showFilters, setShowFilters] = useState(false);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [sortingString, setSortingString] = useState("");
   const [readingTimeFilter, setReadingTimeFilter] = useState("");
   const [filters, setFilters] = useState([
     {
+      key: "sort",
       title: "Sort By",
       options: [
         { label: "All", value: "all", checked: true },
@@ -58,6 +44,7 @@ const BlogChild = () => {
       ],
     },
     {
+      key: "blog",
       title: "Blog Categories",
       options: [
         { label: "All", value: "all", checked: true },
@@ -68,6 +55,7 @@ const BlogChild = () => {
       ],
     },
     {
+      key: "reading",
       title: "Reading Time",
       options: [
         { label: "All", value: "all", checked: true },
@@ -78,24 +66,60 @@ const BlogChild = () => {
     },
   ]);
 
-  const fetchBlogs = async () => {
-    if (isFetching || !hasMore) return;
+  // const fetchBlogs = async () => {
+  //   if (isFetching || !hasMore) return;
+  //    setIsFetching(true);
 
-    setIsFetching(true);
+  //   try {
+  //     // const response = await fetch(
+  //     //   `/api/blogs/getAllBlogs?page=${page}&limit=10`
+  //     // );
+  //     // if (!response.ok) throw new Error("Failed to load blogs");
 
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getAllBlogs?page=${page}&limit=10&depth=2`
-      );
-      if (!response.ok) throw new Error("Failed to load blogs");
+  //     // const data = await response.json();
+  //     const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs`);
+  //     const data = response.data.docs;
 
-      const data = await response.json();
-      if (data.data.length === 0) {
+  //     if (data.data.length === 0) {
+  //       setHasMore(false);
+  //     } else {
+  //       // Remove duplicates when adding new blogs
+  //       setBlogs((prev) => {
+  //         const combined = [...prev, ...data.data];
+  //         const unique = combined.filter((blog, index, self) => 
+  //           index === self.findIndex(b => b.id === blog.id)
+  //         );
+  //         return unique;
+  //       });
+  //       // Don't directly update filteredBlogs here - let the useEffect handle filtering
+
+  //       if (data.data.length < 10) {
+  //         setHasMore(false);
+  //       }
+  //     }
+  //   } catch (err) {
+  //     setError("Failed to load blogs");
+  //   } finally {
+  //     setLoading(false);
+  //     setIsFetching(false);
+  //   }
+  // };
+
+
+   useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs`);
+        setBlogs(response.data.docs);
+        setFilteredBlogs(response.data.docs);
+        setLoading(false);
+
+      if (response.data.length === 0) {
         setHasMore(false);
       } else {
         // Remove duplicates when adding new blogs
         setBlogs((prev) => {
-          const combined = [...prev, ...data.data];
+          const combined = [...prev, ...response.data];
           const unique = combined.filter((blog, index, self) => 
             index === self.findIndex(b => b.id === blog.id)
           );
@@ -103,21 +127,20 @@ const BlogChild = () => {
         });
         // Don't directly update filteredBlogs here - let the useEffect handle filtering
 
-        if (data.data.length < 10) {
+        if (response.data.length < 10) {
           setHasMore(false);
         }
       }
-    } catch (err) {
-      setError("Failed to load blogs");
-    } finally {
-      setLoading(false);
-      setIsFetching(false);
-    }
-  };
-
-  useEffect(() => {
+      } catch (err) {
+        setLoading(false);
+      }
+    };
     fetchBlogs();
-  }, [page]);
+  }, []);
+
+  // useEffect(() => {
+  //   fetchBlogs();
+  // }, [page]);
 
   useEffect(() => {
     let filtered = blogs;
@@ -300,39 +323,7 @@ const BlogChild = () => {
   if (error) {
     return <div className="text-destructive">Error: {error}</div>;
   }
-  const getImageUrl = (blog: any) => {
-    if (!blog.images || blog.images.length === 0) {
-      return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`;
-    }
 
-    const imageData = blog.images[0];
-
-    // Case 1: Direct image relation with url
-    if (imageData?.image?.url) {
-      return imageData.image.url;
-    }
-
-    // Case 2: If only a URL exists at the root level
-    if (imageData?.url) {
-      return imageData.url;
-    }
-
-    // Case 3: If only an ID is provided (not yet populated)
-    if (typeof imageData.image === "string") {
-      return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`;
-    }
-
-    // Case 4: Sizes available
-    if (imageData?.image?.sizes) {
-      return (
-        imageData.image.sizes.card?.url ||
-        imageData.image.sizes.tablet?.url ||
-        imageData.image.sizes.thumbnail?.url
-      );
-    }
-
-    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`;
-  };
   return (
     <div className="w-full mx-auto flex min-h-screen px-8 sm:px-4 md:px-6 lg:px-8">
       {/* Filters Overlay for desktop */}
@@ -452,8 +443,6 @@ const BlogChild = () => {
                 />
             ))}
           </div>
-        ) : !hasMore ? (
-          <div className="text-center py-4 text-black-400">No more blogs</div>
         ) : (
           <div className="text-center py-24 text-muted-foreground">Blog not found</div>
         )}

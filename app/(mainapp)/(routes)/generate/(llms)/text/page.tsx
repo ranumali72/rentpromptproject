@@ -4,7 +4,7 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import { useChat } from '@ai-sdk/react'
 import React, { useEffect, useRef, useState } from "react";
-import { ChatOllama } from "@langchain/community/chat_models/ollama";
+import { ChatOllama } from "@langchain/ollama";
 import { ChatLayout } from "@/components/chat/chat-layout";
 import Loader from "@/components/Loader";
 import { toast } from "sonner";

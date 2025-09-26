@@ -33,7 +33,38 @@ const TopHeader: React.FC<TopHeaderProps> = ({
   user,
 }) => {
   const pathname = usePathname();
-  const pathSegments = pathname.split("/").filter((segment) => segment !== "");
+ // const pathSegments = pathname.split("/").filter((segment) => segment !== "");
+
+   // Memoize expensive computations
+  const { pathSegments, lastSegment, breadcrumbItems } = useMemo(() => {
+    const segments = pathname.split("/").filter((segment) => segment !== "");
+    const last = segments.at(-1);
+    
+    const items = segments.map((segment, index) => {
+      const isLastSegment = index === segments.length - 1;
+      const pathToSegment = "/" + segments.slice(0, index + 1).join("/");
+      const isExcludedSegment = segment === "create";
+      
+      return {
+        segment,
+        pathToSegment,
+        isLastSegment,
+        isExcludedSegment,
+        key: `${segment}-${index}`
+      };
+    });
+    
+    return {
+      pathSegments: segments,
+      lastSegment: last,
+      breadcrumbItems: items
+    };
+  }, [pathname]);
+
+    // Memoize the title display
+  const displayTitle = useMemo(() => {
+    return lastSegment?.replace(/-/g, " ") || "Home";
+  }, [lastSegment]);
 
   return (
     <nav className="sticky top-4 z-40 m-4 flex flex-row flex-wrap items-center justify-between rounded-xl p-2 backdrop-blur-xl bg-muted-foreground/20 px-4">

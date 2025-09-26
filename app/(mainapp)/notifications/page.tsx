@@ -3,7 +3,7 @@ import { useNotifications } from "@/app/hooks/useNotifications";
 import NotificationList from "@/components/notification/notificationList";
 import Container from "@/components/ui/container";
 import { BellRing, CheckCheck, ChevronLeft, ChevronRight } from "lucide-react";
-import React, { useState } from "react";
+import React from "react";
 
 export default function Notification() {
   const {

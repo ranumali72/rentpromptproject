@@ -85,7 +85,7 @@ export const StoragePurchaseModal = ({
           </div>
 
           <DialogDescription className="mb-4 text-gray-300">
-            You've reached storage limit. Buy more space to continue saving assets.
+            You&apos;ve reached storage limit. Buy more space to continue saving assets.
           </DialogDescription>
           
           <div className="space-y-3 mb-6">
