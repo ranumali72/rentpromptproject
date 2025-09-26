@@ -1,29 +1,53 @@
 "use client";
 
-import { QueryValidator, TQueryValidator } from "@/lib/validators/query-validator";
+import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Product , User} from "@/server/payload-types";
 // import ProductListing from "./ProductListing"; // Commented out old component
 import GlobalCard from "@/app/card"; // New global card component
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 
 interface ProductReelProps {
   title: string;
   subtitle?: string;
   href?: string;
-  filters?: { [key: string]: string[] };
+  filters?: { [key: string]: string[] | undefined };
   query: TQueryValidator;
+  sort?: string;
   user: User;
   component?: string;
   handleClearFilters?: () => void; // Updated type for clarity
 }
 
-const FALLBACK_LIMIT = 4;
+const FALLBACK_LIMIT = 24;
 
 const ProductReel = (props: ProductReelProps) => {
-  const { title, subtitle, href, query, filters = {}, user, component, handleClearFilters } = props;
+  const {
+    title,
+    subtitle,
+    href,
+    query,
+    filters = {},
+    sort,
+    user,
+    component,
+    handleClearFilters,
+  } = props;
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [appliedFilters, setAppliedFilters] = useState(filters);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setAppliedFilters(filters);
+    }, 150);
+
+    return () => clearTimeout(handler);
+  }, [filters]);
+
+  const serializedFilterParams = useMemo(() => JSON.stringify(appliedFilters ?? {}), [appliedFilters]);
+  const serializedQueryParams = useMemo(() => JSON.stringify(query ?? {}), [query]);
 
   useEffect(() => {
     setIsLoading(true);
@@ -31,36 +55,53 @@ const ProductReel = (props: ProductReelProps) => {
 
     const fetchProducts = async () => {
       try {
-         const params = new URLSearchParams();
+        const params = new URLSearchParams();
 
         // Add query parameters
-        const validQuery = query && typeof query === 'object' ? query : {};
-        params.append('offset', (validQuery.offset ?? 0).toString());
+        const validQuery = query && typeof query === "object" ? query : {};
 
-        if (validQuery.sort && Array.isArray(validQuery.sort)) {
-          // Join array elements into a string (in case of multiple sorting options)
-          const sortValue = validQuery.sort.join(',');
-          params.append('sort', sortValue);
-        } else if (validQuery.sort) {
-          // If sort is already a single string, append it directly
-          params.append('sort', validQuery.sort);
+        if (typeof validQuery.limit !== "undefined") {
+          params.append("limit", validQuery.limit.toString());
+        } else {
+          params.append("limit", FALLBACK_LIMIT.toString());
         }
 
-       // Add filters as flat key-value pairs, with fallback for undefined/null
-        const validFilters = filters && typeof filters === 'object' ? filters : {};
+        if (typeof validQuery.offset !== "undefined") {
+          params.append("offset", validQuery.offset.toString());
+        }
+
+        if (sort && sort !== "all") {
+          params.append("sort", sort);
+        } else if (validQuery.sort) {
+          if (Array.isArray(validQuery.sort)) {
+            const sortValue = validQuery.sort.join(",");
+            params.append("sort", sortValue);
+          } else {
+            params.append("sort", validQuery.sort.toString());
+          }
+        }
+
+        const validFilters = filters && typeof filters === "object" ? filters : {};
         Object.entries(validFilters).forEach(([key, values]) => {
+          if (!values || (Array.isArray(values) && values.length === 0)) {
+            return;
+          }
+
           const filterValues = Array.isArray(values) ? values : [values];
-          filterValues.forEach((value) => {
-            if (value !== undefined && value !== null) {
-              params.append(`filters[${key}][]`, value);
-            }
-          });
+          filterValues
+            .filter((value) => value !== undefined && value !== null && value !== "" && value !== "all")
+            .forEach((value) => {
+              params.append(`filters[${key}]`, value);
+            });
         });
 
-        // Add other query options (e.g., price, status, featured, name)
         Object.entries(validQuery).forEach(([key, value]) => {
-          if (!['sort',  'cursor', 'filters'].includes(key) && value !== undefined && value !== null) {
-            params.append(key, value.toString());
+          if (!["sort", "filters", "offset", "limit"].includes(key) && value !== undefined && value !== null) {
+            if (Array.isArray(value)) {
+              value.forEach((v) => params.append(key, v.toString()));
+            } else {
+              params.append(key, value.toString());
+            }
           }
         });
 
@@ -82,7 +123,7 @@ const ProductReel = (props: ProductReelProps) => {
       }
     };
     fetchProducts();
-  },  [JSON.stringify(query), JSON.stringify(filters)]);
+  }, [serializedQueryParams, serializedFilterParams, sort]);
 
   const products = data?.items || [];
  
@@ -91,6 +132,14 @@ const ProductReel = (props: ProductReelProps) => {
     map = products;
   } else if (isLoading) {
     map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
+  }
+
+  if (!isLoading && error) {
+    return (
+      <div className="text-center text-white py-6">
+        {error}
+      </div>
+    );
   }
 
   if (!isLoading && products.length === 0) {
