@@ -595,7 +595,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           </a>
         )}
       </div>
-      <form className="flex flex-col" onSubmit={handleOnSubmit}>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <form className="lg:col-span-5 flex flex-col" onSubmit={handleOnSubmit}>
         <div className="px-4">
           {rapp ? (
             <div>
@@ -878,7 +879,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             )}
           </button>
         </div>
-
+      </form>
+      <div className="lg:col-span-7">
         <div className="bg-dash px-4 py-4 min-h-80 h-fit rounded">
           <div>
             {output ? (
@@ -931,13 +933,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
                         className="overflow-x-auto thin-scrollbar "
                       >
-                        {/* <ReactMarkdown
-                          rehypePlugins={[rehypeSanitize]}
-                          remarkPlugins={[remarkGfm]}
-                          className="prose lg:prose-xl text-lg font-medium leading-relaxed break-words"
-                        >
-                          {output}
-                        </ReactMarkdown> */}
                         <ReactMarkdown
                           className="prose prose-invert max-w-none 
                 prose-p:text-white prose-p:my-2
@@ -951,7 +946,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 leading-relaxed text-sm md:text-base"
                           remarkPlugins={[remarkGfm]}
                           components={{
-                            // Custom component overrides
                             a: ({ node, ...props }) => (
                               <a className="text-blue-400 hover:text-blue-300 underline" {...props} />
                             ),
@@ -961,7 +955,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                             ol: ({ node, ...props }) => (
                               <ol className="list-decimal pl-5" {...props} />
                             ),
-                            // Handle custom bullet points (•)
                             li: ({ node, children, ...props }) => {
                               if (typeof children === 'string' && children.startsWith('•')) {
                                 return (
@@ -1018,7 +1011,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                         sourceName={rapp?.name}
                         onDownload={handleDownloadVideo}
                         onShare={handleShareVideo}
-                      // No onDownload for videos
                       />
                     </div>
                     <video
@@ -1078,7 +1070,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             )}
           </div>
         </div>
-      </form>
+      </div>
+      </div>
 
       <RentModal isOpen={isModalOpen} onClose={closeModal}>
         <img
