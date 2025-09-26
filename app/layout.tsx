@@ -1,4 +1,4 @@
-import AssistantBubble from "@/components/AssistantBubble";
+// import AssistantBubble from "@/components/AssistantBubble";
 import "./globals.css";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
@@ -60,7 +60,7 @@ export default async function RootLayout({
             </LayoutWrapper>
           </Providers>
         </CoinBalanceProvider>
-        <AssistantBubble />
+        {/* <AssistantBubble /> */}
         <Toaster position="top-center" richColors />
       </body>
     </html>
