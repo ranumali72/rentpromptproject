@@ -1,5 +1,4 @@
 // file name - route.ts
-import { getPayloadClient } from '@/server/get-payload';
 import { NextResponse } from 'next/server';
 import slugify from 'slugify'; // Slugify library import
 
@@ -60,17 +59,17 @@ const COLLECTION_CONFIG: Record<string, CollectionConfig> = {
     type: 'product',                 // For URL path: /product/:slug
     uiTypeLabel: 'Product'           // For UI display
   },
-  bounties: {
-    searchFields: ['title', 'content'],
-    approvalField: 'status',
-    approvalValue: 'approved',
-    titleField: 'title',
-    imageField: null,                // Bounties.ts mein image field nahi mila
-    descriptionField: 'content',
-    requiresApproval: true,
-    type: 'bounties',                // For URL path: /bounties/:slug
-    uiTypeLabel: 'Bounty'            // For UI display
-  },
+  // bounties: {
+  //   searchFields: ['title', 'content'],
+  //   approvalField: 'status',
+  //   approvalValue: 'approved',
+  //   titleField: 'title',
+  //   imageField: null,                // Bounties.ts mein image field nahi mila
+  //   descriptionField: 'content',
+  //   requiresApproval: true,
+  //   type: 'bounties',                // For URL path: /bounties/:slug
+  //   uiTypeLabel: 'Bounty'            // For UI display
+  // },
   users: { // Key 'users' (lowercase)
     searchFields: ['user_name', 'email', 'genInfo.profession'],
     titleField: 'user_name',
@@ -80,17 +79,6 @@ const COLLECTION_CONFIG: Record<string, CollectionConfig> = {
     type: 'users',                   // For URL path: /users/:slug
     uiTypeLabel: 'User'              // For UI display
   },
-  // courses: {
-  //   searchFields: ['title', 'description'],
-  //   approvalField: 'status',
-  //   approvalValue: 'approved',
-  //   titleField: 'title',
-  //   imageField: 'courseThumbnail',
-  //   descriptionField: 'shortSummary',
-  //   requiresApproval: true,
-  //   type: 'courses',
-  //   uiTypeLabel: 'Course'
-  // },
 };
 
 export async function GET(req: Request) {
@@ -102,7 +90,6 @@ export async function GET(req: Request) {
       return NextResponse.json({ results: [] });
     }
 
-    const payload = await getPayloadClient();
     const collectionsToSearch = Object.entries(COLLECTION_CONFIG);
 
     const searchPromises = collectionsToSearch.map(async ([collectionName, config]) => {
@@ -125,12 +112,27 @@ export async function GET(req: Request) {
       const whereClause = { and: whereConditions };
 
       try {
-        const { docs } = await payload.find({
-          collection: collectionName as any,
-          where: whereClause,
-          limit: 5,
-          depth: 1, // Depth 1 for populating direct relations like images
+        const queryParams = new URLSearchParams({
+          limit: "5",
+          depth: "1",
+          where: JSON.stringify(whereClause),
         });
+
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${collectionName}?${queryParams.toString()}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        if (!res.ok) {
+          throw new Error(`Failed to fetch ${collectionName}: ${res.statusText}`);
+        }
+
+        const { docs } = await res.json();
 
         return docs.map((doc: any) => {
           let imageUrl: string | undefined = undefined;

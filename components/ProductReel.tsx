@@ -4,7 +4,7 @@ import { QueryValidator, TQueryValidator } from "@/lib/validators/query-validato
 import { Product , User} from "@/server/payload-types";
 import GlobalCard from "@/app/card";
 import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
-import { useEffect, useState } from "react";
+import { useEffect, useRef ,  useState } from "react";
 import axios from "axios";
 
 import { PageHeader, SectionDivider } from "./ui/typography";
@@ -20,34 +20,81 @@ interface ProductReelProps {
 
 const FALLBACK_LIMIT = 8; // Show 8 products for landing page
 
+
 const ProductReel = (props: ProductReelProps) => {
   const { title, subtitle, href, query, filters, user } = props;
+  // const [user, setUser] = useState();
   const [data, setData] = useState<any>();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // Start with true to prevent flash
+  const [error, setError] = useState(null);
+  const [hasInitiallyLoaded, setHasInitiallyLoaded] = useState(false); // Track if first load attempted
+  const scrollRef = useRef(null);
+
+  // const handleItemClick = (data) => {
+  //   setSelectedItem(data); // Set the selected item
+  // };
+  const handleScroll = (direction) => {
+    if (scrollRef.current) {
+      const scrollAmount = 300; // Adjust scroll amount as needed
+      if (direction === "left") {
+        scrollRef.current.scrollBy({ left: -scrollAmount, behavior: "smooth" });
+      } else if (direction === "right") {
+        scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
+      }
+    }
+  };
+
+
 
   useEffect(() => {
     setIsLoading(true);
+    setError(null);
+
     const fetchProducts = async () => {
       try {
-        console.log("ProductReel - Query limit:", query.limit);
-        console.log("ProductReel - Full query:", query);
-        
-        const result = await axios.post(`/api2/products`, {
-          query: {
-            ...query,
-            filters: {
-              ...filters,
-            },
-            limit: query.limit ?? FALLBACK_LIMIT,
-          },
+
+        // Manual query string serialization
+        const params = new URLSearchParams();
+
+        // Add query parameters
+        if (query.sort) params.append('sort', query.sort);
+        params.append('limit', (query.limit ?? FALLBACK_LIMIT).toString());
+        params.append('page', '1'); // Use page instead of cursor
+
+        // Add filters as flat key-value pairs, with fallback for undefined/null
+        const validFilters = filters && typeof filters === 'object' ? filters : {};
+        Object.entries(validFilters).forEach(([key, values]) => {
+          const filterValues = Array.isArray(values) ? values : [values];
+          filterValues.forEach((value) => {
+            if (value !== undefined && value !== null) {
+              params.append(`filters[${key}][]`, value);
+            }
+          });
         });
-        
-        console.log("ProductReel - API Response items count:", result.data?.items?.length);
-        setData(result.data);
-      } catch (error) {
-        console.error("Error fetching products:", error);
+
+        // Add other query options (e.g., price, status, featured, name)
+        const validQuery = query && typeof query === 'object' ? query : {};
+        Object.entries(validQuery).forEach(([key, value]) => {
+          if (!['sort', 'limit', 'page', 'filters'].includes(key) && value !== undefined && value !== null) {
+            params.append(key, value.toString());
+          }
+        });
+
+        const response = await axios.get(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-all-products?${params.toString()}`,
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        setData(response.data);
+      } catch (err) {
+        console.error('Error fetching products:', err);
+        setError(err.message || 'Failed to fetch products');
       } finally {
         setIsLoading(false);
+        setHasInitiallyLoaded(true); // Mark that we've attempted initial load
       }
     };
     fetchProducts();
@@ -58,15 +105,15 @@ const ProductReel = (props: ProductReelProps) => {
   let map: (Product | null)[] = [];
 
   if (products && products.length) {
-    // Force limit to 8 for landing page
-    map = products.slice(0, 8);
+    map = products;
   } else if (isLoading) {
-    map = new Array<null>(8).fill(null);
+    map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
   }
 
-  if (!isLoading && products.length === 0) {
+  // Only show "no items" message after initial load is complete
+  if (!isLoading && hasInitiallyLoaded && products.length === 0) {
     return (
-      <div className="text-center text-muted-foreground py-6">
+      <div className="text-center text-white py-6">
         No items available, try another filter.
       </div>
     );

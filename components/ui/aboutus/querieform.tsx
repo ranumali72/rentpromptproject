@@ -76,7 +76,7 @@ export function QuerieForm() {
     setIsLoading(true);
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/contactInfo`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/contactInfo`,
         {
           method: "POST",
           headers: {

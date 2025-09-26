@@ -45,19 +45,18 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
     
     try {
       const result = await fetch(
-        `/api/users/likes-details/${userPortfolio?.id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/likes-details/${userPortfolio?.id}`,
         {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
           },
           credentials: "include",
         }
       );
 
       if (!result.ok) {
-        console.log("Server error. Are you online?");
+         toast.error("There have some technique issue, please try again later.")
         setLoading(false);
         return;
       }
@@ -67,7 +66,7 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
       setLikesCount(body.likes);
       setLoading(false);
     } catch (error) {
-      console.error("Error during like request:", error);
+      toast.error("There have some technique issue, please try again later.")
       setLoading(false);
     } finally {
       setLoading(false);

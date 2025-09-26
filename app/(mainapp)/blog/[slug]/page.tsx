@@ -4,15 +4,12 @@ import RichText from "@/components/RichText";
 import { ArrowLeft } from "lucide-react";
 import { TracingBeam } from "@/components/ui/tracing-beam";
 import Loader from "@/components/Loader";
-import { Metadata, ResolvingMetadata } from "next";
+import { Metadata } from "next";
 import Image from "next/image";
-import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import { User } from "@/server/payload-types";
-import { Blog, Media } from "@/server/payload-types";
 import { Badge } from "@/components/ui/badge";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import { cookies } from "next/headers";
-import { Button } from "@/components/ui/button";
 import BlogDetailButtons from "@/components/BlogDetailButtons";
 
 interface PageProps {
@@ -21,27 +18,40 @@ interface PageProps {
   };
 }
 
-export async function generateMetadata({ params }): Promise<Metadata> {
-  const payload = await getPayloadClient();
+// Helper function to fetch blog data from API (reusable to avoid duplication)
+async function fetchBlogData(slug: string) {
+  const response = await fetch(
+    `${
+      process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+    }/api/blogs/getBlogSlug/${encodeURIComponent(slug)}`,
+    {
+      method: "GET",
+    }
+  );
+  if (!response.ok) {
+    if (response.status === 404) {
+      throw new Error("Blog not found"); // We'll catch this for notFound()
+    }
+    throw new Error("API fetch failed");
+  }
 
-  const blog: any = await payload.find({
-    collection: "blogs",
-    where: {
-      slug: {
-        equals: params.slug,
-      },
-    },
-    depth: 0,
-  });
-  const blogData = blog?.docs[0] as any;
-  const img = blog?.docs[0]?.images[0]?.image?.url;
-  const blogUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/blog/${blog.slug}`;
-  const blogimg = img
-    ? img
-    : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
+  const data = await response.json();
+  return data.docs[0]; // Assume this matches your blog data shape
+}
 
-  const metadata: Metadata =
-    process.env.SERVER_ENV === "prod"
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  try {
+    const blogData = await fetchBlogData(params.slug);
+
+    const img = blogData?.images?.[0]?.image?.url;
+    const blogUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/blog/${params.slug}`;
+    const blogimg = img
+      ? img
+      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
+
+    return process.env.SERVER_ENV === "prod"
       ? {
           title: blogData?.title,
           description: blogData?.content,
@@ -164,7 +174,11 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     </div>
                   </div>
                 </div>
-                <BlogDetailButtons user={user} userId={userId} blogId={blogId} />
+                <BlogDetailButtons
+                  user={user}
+                  userId={userId}
+                  blogId={blogId}
+                />
               </div>
               <RichText content={blogData?.richText} className="mt-8 text-muted-foreground" />
             </div>

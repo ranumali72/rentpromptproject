@@ -4,8 +4,6 @@ import { Label } from "../ui/label";
 import { cn } from "@/lib/utils";
 import { Input } from "./servicesinput";
 import { toast } from "sonner";
-import { getintouchValidation } from "../../lib/validators/getintouch-validator";
-import { z } from "zod";
 
 interface FormData {
   username: string;
@@ -114,7 +112,7 @@ export function GetInTouch({ showFields }) {
     setIsLoading(true);
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/contactInfo`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/contactInfo`,
         {
           method: "POST",
           headers: {

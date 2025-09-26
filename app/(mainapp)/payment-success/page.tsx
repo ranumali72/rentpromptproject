@@ -1,6 +1,5 @@
 import { getServerSideUser } from '@/lib/payload-utils'
 import { cookies } from 'next/headers'
-import { getPayloadClient } from '@/server/get-payload'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import Loader from '@/components/Loader'
@@ -24,23 +23,19 @@ const Page = async ({ searchParams }: PageProps) => {
   }
 
   const { user } = response;
-  // if (!user) {
-  //   redirect("/sign-in"); // Redirect to login page
-  //   return null; // Ensure no further rendering
-  // }
-  const payload = await getPayloadClient()
 
-  const { docs: orders }: any = await payload.find({
-    collection: 'orders',
-    depth: 2,
-    where: {
-      id: {
-        equals: orderId,
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/orders?where[id][equals]=${orderId}&depth=2`,
+    {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
       },
-    },
-  })
+    }
+  )
 
-  const order = orders[0]
+  const data = await res.json()
+  const order = data.docs[0]
 
   if (!order) return notFound()
 
@@ -99,7 +94,7 @@ const Page = async ({ searchParams }: PageProps) => {
                     className="flex justify-between items-center border-b border-indigo-600 py-2"
                   >
                     <span className="text-md font-semibold text-gray-100">{item.label}</span>
-                    <span className="text-md text-gray-300">{item.value}</span>
+                    <span className="text-md text-gray-300 capitalize">{item.value}</span>
                   </div>
                 ))}
               </div>

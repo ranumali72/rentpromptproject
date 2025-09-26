@@ -1,7 +1,6 @@
 "use client";
 
 import { ReactNode, useRef, useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface HorizontalScrollContainerProps {
   children: ReactNode;

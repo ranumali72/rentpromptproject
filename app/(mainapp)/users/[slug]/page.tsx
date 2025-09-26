@@ -1,17 +1,13 @@
 import Image from "next/image";
-import dummyImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
-import { MessageSquarePlus, Rocket, Dot, Info } from "lucide-react";
+import { Rocket } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
 import LikeAndThumbButton from "@/components/LikeAndThumbButton";
 import Loader from "@/components/Loader";
-import RentListing from "@/components/ui/rentListing";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
-import ProductListing from "@/components/ProductListing";
 import { Heart, User, Wrench } from "lucide-react";
-import Link from "next/link";
 import React from "react";
 import Blog from "./Blog";
 import Course from "./Course";
@@ -25,6 +21,27 @@ interface PageProps {
   };
 }
 
+// Helper function to fetch data from API
+async function fetchData(url: string, options?: RequestInit) {
+  try {
+    const response = await fetch(url, {
+      headers: {
+        "Content-Type": "application/json",
+        ...options?.headers,
+      },
+      ...options,
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error("Fetch error:", error);
+    throw error;
+  }
+}
+
 const page = async ({ params }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
@@ -33,87 +50,69 @@ const page = async ({ params }: PageProps) => {
 
   const decodedSlug = decodeURIComponent(slug);
 
-  const payload = await getPayloadClient();
-  const { docs: portfolioUsers }: any = await payload.find({
-    collection: "users",
-    limit: 1,
-    where: {
-      user_name: {
-        equals: decodedSlug,
-      },
-    },
-  });
-  const [portfolioUser] = portfolioUsers;
-  
+  const userDetails = await fetchData(
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/find-by-name/${decodedSlug}`
+  );
 
-  const userId = portfolioUser?.id;
+  const userId = userDetails.id;
+  const portfolioUser = userDetails;
+  if (!userId) return notFound();
 
-  if (!portfolioUser) return notFound();
+  let rapps = [],
+    products = [],
+    blogs = [],
+    courses = [],
+    bounties = [];
 
-  //fetching rapps for rapp count
-  const { docs: rapps }: any = await payload.find({
-    collection: "rapps",
-    where: {
-      creator: {
-        equals: userId,
-      },
-      status: {
-        equals: "approved",
-      },
-      // private: {
-      //   equals: false,
-      // },
-    },
-  });
+  // Fetch rapps
+  try {
+    const rappsResponse = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-user-approved-rapps/${userId}`
+    );
+    rapps = rappsResponse.docs || [];
+  } catch (error) {
+    console.error("Error fetching rapps:", error);
+  }
 
-  //fetching products
-  const { docs: products }: any = await payload.find({
-    collection: "products",
-    where: {
-      user: {
-        equals: userId,
-      },
-      approvedForSale: {
-        equals: "approved",
-      },
-    },
-  });
+  // Fetch products
+  try {
+    const productsResponse = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-user-approved-products/${userId}`
+    );
+    products = productsResponse.docs || [];
+  } catch (error) {
+    console.error("Error fetching products:", error);
+  }
 
-  const { docs: blogs }: any = await payload.find({
-    collection: "blogs",
-    where: {
-      user: {
-        equals: userId,
-      },
-      status: {
-        equals: "approved",
-      },
-    },
-  });
+  // Fetch blogs
+  try {
+    const blogsResponse = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/get-user-approved-blogs/${userId}`
+    );
+    blogs = blogsResponse.docs || [];
+  } catch (error) {
+    console.error("Error fetching blogs:", error);
+  }
 
-  const { docs: courses }: any = await payload.find({
-    collection: "courses",
-    where: {
-      user: {
-        equals: userId,
-      },
-      status: {
-        equals: "approved",
-      },
-    },
-  });
+  // Fetch courses
+  try {
+    const coursesResponse = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/get-user-approved-courses/${userId}`
+    );
+    courses = coursesResponse.docs || [];
+  } catch (error) {
+    console.error("Error fetching courses:", error);
+  }
 
-  const { docs: bounties }: any = await payload.find({
-    collection: "bounties",
-    where: {
-      user: {
-        equals: userId,
-      },
-      status: {
-        equals: "approved",
-      },
-    },
-  });
+  // Fetch bounties
+  try {
+    const bountiesResponse = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/get-user-approved-bounties/${userId}`
+    );
+    bounties = bountiesResponse.docs || [];
+  } catch (error) {
+    console.error("Error fetching bounties:", error);
+  }
 
   const userImage = portfolioUser?.profileImage?.url;
   const userCoverImage = portfolioUser?.coverImage?.url;
@@ -124,8 +123,8 @@ const page = async ({ params }: PageProps) => {
     typeof portfolioUser?.genInfo?.interests === "string"
       ? portfolioUser.genInfo.interests.split(",")
       : Array.isArray(portfolioUser?.genInfo?.interests)
-        ? portfolioUser.genInfo.interests
-        : [];
+      ? portfolioUser.genInfo.interests
+      : [];
   const skills = portfolioUser?.genInfo?.skills
     ? portfolioUser?.genInfo.skills.split(",")
     : [];

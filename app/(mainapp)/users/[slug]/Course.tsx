@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import React, { useState } from "react";
-import { MessageSquarePlus, Rocket, Dot, Star } from "lucide-react";
+import { Rocket } from "lucide-react";
 
 import { Clock4, SignalMedium } from "lucide-react";
 import Image from "next/image";
@@ -23,7 +23,7 @@ const Course = ({ courses, user }) => {
         <div className="w-full grid grid-cols-1 sm:grid-cols-1  sm:gap-x-6 md:grid-cols-2 lg:grid-cols-2 md:gap-y-6 lg:gap-x-8">
           {coursesToShow.map((course: any, index: any) => (
             <div key={index}>
-              <Link prefetch={true} href="/academy">
+              <Link href="/academy">
                 <div
                   className="px-0 mx-auto min-w-full py-4 md:py-0 lg:py-0 rounded-lg pt-2 cursor-pointer"
                   key={index}

@@ -4,10 +4,9 @@ import Link from "next/link";
 import ShinnyButton from "../ShinnyButton";
 import { ChevronRight } from "lucide-react";
 
-
 const StaticUserBalance = () => {
   return (
-    <Link prefetch={true} href="/pricing" className="cursor-pointer">
+    <Link href="/pricing" className="cursor-pointer">
       <ShinnyButton
         className="flex items-center text-sm font-semibold text-white px-2 py-1 rounded-xl transition-all duration-300 ease-in-out transform hover:scale-105"
       >

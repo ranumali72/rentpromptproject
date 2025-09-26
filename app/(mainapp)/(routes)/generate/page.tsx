@@ -1,62 +1,44 @@
-import { ArrowRight } from "lucide-react";
-// import { useRouter } from "next/navigation";
-
-import { Card } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import {
-  CardBody,
-  CardContainer,
-  CardItem,
-} from "../../../../components/ui/3d-card";
-import Link from "next/link";
-import { tools } from "@/constants";
-import Image from "next/image";
-import MaxWidthWrapper from "@/components/MaxWidthWrapper";
+import { Metadata } from "next";
 import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
-import { Metadata } from "next";
+import DynamicSquareBackground from "@/components/landingWiget";
 import SolidBento from "@/components/ui/bentogrid";
 import HeroBoxes from "@/components/ui/userprofile/heroBox";
-import DynamicSquareBackground from "@/components/landingWiget";
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
-        title: {
-          absolute: "Generate Text, Images, Audio & Video with Top AI Models | AI Content Generator | Rentprompts",
-        },
+        title: "Generate Text, Images, Audio & Video | Rentprompts",
         description:
-          "Discover AI-powered generation AI labs at RentPrompts. Generate text, images, videos, music, and 3D models effortlessly with our advanced generation tools. We’re RARE.",
+          "Create text, images, videos, music, and 3D models with AI-powered tools at RentPrompts. No subscriptions, just creativity.",
         alternates: {
           canonical: "/generate",
         },
         keywords: [
           "AI content generation",
-          "Automated creative tools",
-          "AI-driven media creation",
-          "Generative AI labs",
-          "Text and image generation",
-          "AI video production",
-          "Music generation AI",
-          "3D model generation",
-          "AI-powered creation",
+          "generative AI",
+          "text generation",
+          "image generation",
+          "video production",
+          "music generation",
+          "3D model creation",
+          "creative AI tools",
           "Innovative content tools",
           "Next-gen AI tools",
           "Creative AI solutions",
           "AI lab for creators",
           "Effortless AI content",
-          "Advanced generative tools",
+          "Advanced generative tools"
         ],
         openGraph: {
-          title: "Generate Text, Images, Audio & Video with Top AI Models | AI Content Generator | Rentprompts",
+          title: "Generate Text, Images, Audio & Video | Rentprompts",
           description:
-            "Discover AI-powered generation AI labs at RentPrompts. Generate text, images, videos, music, and 3D models effortlessly with our advanced generation tools. We’re RARE.",
+            "Create text, images, videos, music, and 3D models with AI-powered tools at RentPrompts. No subscriptions, just creativity.",
           url: "/generate",
           siteName: "Rentprompt.com",
           images: [
             {
-              url:
-                "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
+              url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
             },
           ],
         },
@@ -64,7 +46,7 @@ export const metadata: Metadata =
           google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
         },
       }
-    : null;
+    : {};
 
 export default function GeneratePage() {
   return (

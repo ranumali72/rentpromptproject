@@ -11,3 +11,60 @@ body {
 *, *::before, *::after {
   box-sizing: border-box;
 }
+
+
+/* styles/quill-dark.css */
+
+.ql-toolbar.ql-snow {
+  display: flex;
+  flex-wrap: wrap; /* 🛠 allow wrapping */
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+
+.ql-toolbar.ql-snow .ql-picker,
+.ql-toolbar.ql-snow .ql-picker-label,
+.ql-toolbar.ql-snow .ql-picker-item {
+  color: white;
+}
+
+.ql-toolbar.ql-snow .ql-stroke {
+  stroke: white;
+}
+
+.ql-toolbar.ql-snow .ql-fill {
+  fill: white;
+}
+
+.ql-toolbar.ql-snow .ql-picker-options {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: white;
+}
+
+.ql-container.ql-snow {
+  border: 1px solid #334155;
+  color: white;
+  
+}
+
+.ql-editor {
+  color: white;
+  font-size: 1rem;
+}
+
+.ql-editor::before {
+  color: #94a3b8 !important; /* Tailwind's slate-400 */
+  font-style: italic;
+  min-height: 300px;
+}
+
+.ql-container {
+  min-height: 300px;
+  height: 300px;
+  border: 1px solid #84b7ff;
+}
+
+

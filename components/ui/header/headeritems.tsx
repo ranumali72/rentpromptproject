@@ -2,7 +2,6 @@
 import Header from '@/components/Header';
 import { usePathname} from 'next/navigation';
 
-
 const HeaderItems = ({user}) => {
   const pathname = usePathname();
 

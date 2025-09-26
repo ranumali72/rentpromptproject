@@ -2,7 +2,7 @@
 import { cn } from "@/lib/utils";
 import { Spacelist } from "@/app/(mainapp)/(profile)/data/spacelists";
 import { useState , useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Button } from "./ui/button";
 import Link from "next/link";
 import { useAuth } from "@/app/hooks/use-auth";
@@ -17,6 +17,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
   const pathname = usePathname();
   const [color, setColor] = useState("");
   const colors = ["#6EACDA", "#E3A5C7", "#E2E2B6", "#088395", "#824D74"];
+  const router = useRouter();
 
   const getRandomColor = () => {
     const randomIndex = Math.floor(Math.random() * colors.length);
@@ -54,7 +55,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
         >
           <div className="px-3 md:py-6"> 
             <div className="space-y-1">
-            <Link prefetch={true} href={"/profile"}>
+            <Link href={"/profile"}>
               <Button variant="ghost" className="w-full justify-start hover:bg-popover">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -97,7 +98,9 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
 
               {pathname === "/dashboard" && (
   <>
-    <Link prefetch={true} href="/marketplace">
+    <Link 
+    onMouseEnter={() => router.prefetch(`/marketplace`)}
+     href="/marketplace">
       <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -117,7 +120,8 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
         All Products
       </Button>
     </Link>
-    <Link prefetch={true} href="/bounties" target="_blank">
+    {/* <Link 
+     href="/bounties" target="_blank">
       <Button variant="ghost" className="w-full justify-start  hover:bg-popover">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -136,8 +140,9 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
         </svg>
         All Bounties
       </Button>
-    </Link>
-    <Link prefetch={true} href="/blogs" target="_blank">
+    </Link> */}
+    <Link 
+     href="/blogs" target="_blank">
       <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
         <svg
           xmlns="http://www.w3.org/2000/svg"

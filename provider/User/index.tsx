@@ -13,7 +13,7 @@ const UserContext = createContext<User | null>(null);
 
 const fetchCurrentUser = async () => {
   try {
-    const res = await axios.get('/api/users/getUser')
+    const res = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/getUser`)
     if (!res) throw new Error('Failed to fetch user')
     const user = res.data.data;
     return user;

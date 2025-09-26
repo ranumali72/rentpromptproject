@@ -1,8 +1,6 @@
 "use client";
 import React, { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Phoenepelogo from "../../../public/phonepe logo.png";
-import razorpaylogo from "../../../public/razorpay logo.png";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -315,12 +313,11 @@ const Checkout = () => {
       }
       // Coins / default flow
       const result = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/orders/buy-coins`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
           },
           credentials: "include",
           body: JSON.stringify({
@@ -362,13 +359,11 @@ const Checkout = () => {
 
             try {
               const result = await fetch(
-                `${process.env.NEXT_PUBLIC_SERVER_URL}/api/verify-razorpay`,
+                `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/verify-razorpay`,
                 {
                   method: "POST",
                   headers: {
                     "Content-Type": "application/json",
-                    "Access-Control-Allow-Origin": "*",
-                    "x-razorpay-signature": data.razorpaySignature,
                   },
                   credentials: "include",
                   body: JSON.stringify(data),
@@ -396,6 +391,7 @@ const Checkout = () => {
               }
 
               if (body.data.status === "pending") {
+                toast.dismiss();
                 toast.loading("Your Payment is Pending...");
                 return router.push(
                   `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
@@ -403,9 +399,11 @@ const Checkout = () => {
               }
 
               if (body.data.status === "rejected") {
+                toast.dismiss();
                 toast.error("Your Payment has been Failed, Please try again later");
               }
             } catch (error) {
+              toast.dismiss();
               console.error("Error verifying payment:", error);
             }
           },
@@ -425,7 +423,7 @@ const Checkout = () => {
         const paymentObject = new (window as any).Razorpay(options);
         paymentObject.open();
       } else {
-        // console.log("some error loading razor pay");
+        toast.dismiss();
         toast.error(
           "Something went wrong while processing your request, Please reach out to support team. "
         );
@@ -436,7 +434,7 @@ const Checkout = () => {
         "Something went wrong while processing your request, Please reach out to support team."
       );
     } finally {
-      //console.log("inside final");
+      toast.dismiss();
       setLoading(false);
     }
   };
@@ -545,12 +543,11 @@ const Checkout = () => {
           return router.push(paymentUrl);
         }
         const result = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/orders/buy-coins`,
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": "*",
             },
             credentials: "include",
             body: JSON.stringify({
@@ -636,7 +633,7 @@ const Checkout = () => {
                   <div className="flex justify-between items-center">
                     <div className="text-sm">
                       <div className="font-semibold text-green-700">
-                        Coupon "{appliedCoupon.code}" applied!
+                        Coupon &quot;{appliedCoupon.code}&quot; applied!
                       </div>
                       <div className="text-green-600">
                         {appliedCoupon.discountType === 'percentage' 
@@ -705,7 +702,7 @@ const Checkout = () => {
             }
           >
             <Image
-              src={Phoenepelogo.src}
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/phonepe logo.png`}
               alt="PhonePe"
               width={24}
               height={24}
@@ -723,7 +720,7 @@ const Checkout = () => {
             }
           >
             <Image
-              src={razorpaylogo.src}
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/razorpay logo.png`}
               alt="Razorpay"
               width={24}
               height={24}

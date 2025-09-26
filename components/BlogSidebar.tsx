@@ -27,7 +27,7 @@ const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: str
     { name: "casestudy", id: 3, icon: FileSearch },
     { name: "development", id: 2, icon: TrendingUp },
     { name: "learning", id: 4, icon: BookOpenIcon },
-    { name: "research", id: 2, icon: FolderSearch },
+    { name: "research", id: 5, icon: FolderSearch },
   ];
 
   // const handleSearch = (query: string) => {

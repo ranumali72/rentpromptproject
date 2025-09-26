@@ -1,9 +1,6 @@
 "use client";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { SpaceModal } from "@/components/SpaceModal";
-import { Button } from "@/components/ui/button";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
 import { TbPrompt, TbBoxModel, TbSettingsAutomation } from "react-icons/tb";
 import { LuCassetteTape } from "react-icons/lu";

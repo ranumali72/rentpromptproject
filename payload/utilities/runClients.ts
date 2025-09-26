@@ -3,9 +3,11 @@ import runGroq from "../collections/Models/providers/Groq/client";
 import runOpenAi from "../collections/Models/providers/Openai/client";
 import runReplicate from "../collections/Models/providers/Replicate/client";
 import runRunway from "../collections/Models/providers/Runway/client";
+import runAws from "../collections/Models/providers/Aws/client";
+import runOpenRouter from "../collections/Models/providers/OpenRouter/client";
 
 interface GetOutputPropts {
-  provider: "groq" | "openai" | "replicate" | "falai" | "runway";
+  provider: "groq" | "openai" | "replicate" | "falai" | "runway" | "aws" | "openrouter";
   apiKey: string;
   modelName: string;
   prompt: string;
@@ -17,6 +19,10 @@ interface GetOutputPropts {
   settings?: any;
   image?: any;
   audio?: any;
+  // AWS specific fields
+  awsAccessKeyId?: string
+  awsSecretAccessKey?: string
+  awsRegion?: string
 }
 
 const getOutput = async (props: GetOutputPropts) => {
@@ -33,10 +39,27 @@ const getOutput = async (props: GetOutputPropts) => {
     settings,
     provider,
     text,
+      awsAccessKeyId,
+    awsSecretAccessKey,
+    awsRegion
   } = props;
 
   let output;
   switch (provider) {
+    case 'aws': {
+      output = await runAws({
+        apiKey: apiKey,
+        model: modelName,
+        prompt: prompt,
+        systemPrompt: systemPrompt,
+        image: image,
+        settings: settings,
+        awsAccessKeyId: awsAccessKeyId,
+        awsSecretAccessKey: awsSecretAccessKey,
+        awsRegion: awsRegion,
+      })
+      break
+    }
     case "groq": {
       output = await runGroq({
         apiKey: apiKey,
@@ -53,6 +76,16 @@ const getOutput = async (props: GetOutputPropts) => {
     case "openai":
       // Handle OpenAI integration
       output = await runOpenAi({
+        apiKey: apiKey,
+        model: modelName,
+        prompt: prompt,
+        settings: settings,
+        image: image,
+      });
+      break;
+    case "openrouter":
+      // Handle OpenAI integration
+      output = await runOpenRouter({
         apiKey: apiKey,
         model: modelName,
         prompt: prompt,

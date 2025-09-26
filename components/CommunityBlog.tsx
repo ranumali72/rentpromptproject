@@ -2,18 +2,20 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { CardContainer } from "@/components/ui/3d-card";
-import placeholderImg from "@/public/png/blog-placeholder-img.png";
+//import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import Image from "next/image";
 import GlobalCard from "@/app/card";
+import { useRouter } from "next/navigation";
 
 const CommunityBlog = () => {
   const [loading, setLoading] = useState(true);
   const [filteredBlogs, setFilteredBlogs] = useState<any[]>([]);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const res = await fetch(`/api/blogs/getFeaturedBlogs`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getFeaturedBlogs`, {
           headers: { "Content-Type": "application/json" },
           credentials: "include",
         });
@@ -60,8 +62,9 @@ const CommunityBlog = () => {
             isBlog={true}
             images={
               blog.images?.[0]?.image?.sizes?.thumbnail?.url ||
-              blog.images?.[0]?.image?.url ||
-              placeholderImg
+              blog.images?.[0]?.image?.url 
+              //||
+              //placeholderImg
             }
             isFeatured={blog.isFeatured}
             href={`/blog/${blog.slug}`}

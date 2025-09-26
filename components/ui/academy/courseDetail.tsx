@@ -289,7 +289,7 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center space-y-4">
           <h1 className="text-3xl font-bold">Course Not Found</h1>
-          <p className="text-muted-foreground">The course you're looking for doesn't exist.</p>
+          <p className="text-muted-foreground">The course you&apos;re looking for doesn&apos;t exist.</p>
           <Button asChild>
             <a href="/academy">Back to Academy</a>
           </Button>
@@ -516,7 +516,7 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
                 <div className="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
                   <TrendingUp className="w-5 h-5 text-green-600" />
                 </div>
-                <h2 className="text-4xl font-bold text-secondary-foreground">What You'll Learn</h2>
+                <h2 className="text-4xl font-bold text-secondary-foreground">What You&apos;ll Learn</h2>
               </div>
               <div className="w-20 h-1 bg-green-500 rounded-full"></div>
             </div>

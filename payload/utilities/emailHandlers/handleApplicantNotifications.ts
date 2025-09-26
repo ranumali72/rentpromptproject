@@ -1,6 +1,6 @@
 import payload from "payload";
 import { rewardJoulesEmailTemplate } from "../emailTemplates/rewardJoulesEmailTemplate";
-import {sendEmail} from "../sendEmail";
+import { sendEmail } from "../sendEmail";
 import { sendNotificationToUser } from "../sendNotificationToUser";
 
 // Type definitions
@@ -74,7 +74,9 @@ export const handleApplicantNotifications = async ({
         await sendNotificationToUser({
           userId: typeof doc.user === "object" ? doc.user.id : doc.user,
           message: `You've received a submission for your bounty "${doc.title}" from ${applicantName}. Click to review their work.`,
-          link: `/bounties/${doc.slug}`,
+          link: `https://rentprompts.ai/bounties/${doc.slug}`,
+          sender: req.user?.id,
+
         });
       }
     }
@@ -104,7 +106,9 @@ export const handleApplicantNotifications = async ({
             await sendNotificationToUser({
               userId: applicantId,
               message: msg,
-              link: `/bounties/${doc.slug}`,
+              link: `https://rentprompts.ai/bounties/${doc.slug}`,
+          sender: req.user?.id,
+
             });
           }
         }
@@ -124,10 +128,12 @@ export const handleApplicantNotifications = async ({
         // Send notification
         await sendNotificationToUser({
           userId: applicantId,
-         message: `Great job! You've been rewarded ${currentJoules} Joules for your contribution to the bounty: "${doc.title}".`,
+          sender: req.user?.id,
+
+          message: `Great job! You've been rewarded ${currentJoules} Joules for your contribution to the bounty: "${doc.title}".`,
 
           // message: `You've received a reward of ${currentJoules} Joules for your work on the bounty: "${doc.title}"`,
-          link: `/bounties/${doc.slug}`,
+          link: `https://rentprompts.ai/bounties/${doc.slug}`,
         });
 
         // Send email
@@ -146,7 +152,7 @@ export const handleApplicantNotifications = async ({
               logoUrl,
             });
 
-             sendEmail({
+            sendEmail({
               to: user.email as string,
               subject: `🎉 You've earned ${currentJoules} Joules!`,
               html,

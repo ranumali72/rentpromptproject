@@ -28,7 +28,7 @@ const DescriptionToggle = ({ description }) => {
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw]}
       >
-        {isExpanded ? description : `${shortDescription}...`}
+        {isExpanded ? description : `${shortDescription}`}
       </ReactMarkdown>
       
       <button

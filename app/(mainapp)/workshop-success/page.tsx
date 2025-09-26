@@ -14,13 +14,11 @@
     const orderId = searchParams.orderId;
     const nextCookies = cookies()
 
-    // Get user if logged in (but don't require authentication)
     const response = await getServerSideUser(nextCookies);
     const { user } = response.status === 200 ? response : { user: null };
 
     const payload = await getPayloadClient()
 
-    // Try to find workshop order
     const { docs: workshopOrders }: any = await payload.find({
         collection: 'workshop-orders',
         depth: 2,
