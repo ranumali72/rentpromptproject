@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import UserProfile from "@/components/ui/userprofile/userprofile";
 import GeneralInfo from "@/components/ui/userprofile/generalinfo";
-import AllProject from "@/components/ui/userprofile/allproject";
 import SocialMediaIcon from "@/components/ui/userprofile/socialmedia";
 import { User } from "@/server/payload-types";
 import {Icons} from "@/components/Icons"

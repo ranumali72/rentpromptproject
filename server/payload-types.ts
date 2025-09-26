@@ -438,7 +438,7 @@ export interface Model {
   isFeatured?: boolean | null;
   imageinput: boolean;
   imageinputopt: boolean;
-  provider: 'groq' | 'openai' | 'replicate' | 'falai' | 'runway';
+  provider: 'groq' | 'openai' | 'replicate' | 'falai' | 'runway' | 'aws' | 'openrouter';
   settings?:
     | {
         name: string;
@@ -476,6 +476,17 @@ export interface Model {
       modelname: string;
       apikey: string;
     };
+    aws?: {
+      modelname: string;
+      apikey: string;
+      awsAccessKeyId?: string;
+      awsSecretAccessKey?: string;
+      awsRegion?: string;
+    };
+    openrouter?: {
+      modelname: string;
+      apikey: string;
+    };
   };
   testkeys?: {
     groq?: {
@@ -495,6 +506,17 @@ export interface Model {
       apikey: string;
     };
     runway?: {
+      modelname: string;
+      apikey: string;
+    };
+    aws?: {
+      modelname: string;
+      apikey: string;
+      awsAccessKeyId?: string;
+      awsSecretAccessKey?: string;
+      awsRegion?: string;
+    };
+    openrouter?: {
       modelname: string;
       apikey: string;
     };
@@ -1139,6 +1161,7 @@ export interface Myasset {
 export interface Notification {
   id: string;
   user?: (string | null) | User;
+  sender?: (string | null) | User;
   message: string;
   link?: string | null;
   read?: boolean | null;

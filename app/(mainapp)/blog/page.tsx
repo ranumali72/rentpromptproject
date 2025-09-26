@@ -1,9 +1,26 @@
-import React from "react";
+
+import React, { Suspense } from "react";
 import Container from "@/components/ui/container";
-import BlogChild from "./components/BlogChild";
-import HeroSec from "./components/HeroSec";
+import dynamic from "next/dynamic";
 import { Metadata } from "next";
-import DynamicSquareBackground from "@/components/landingWiget";
+import BlogChild from "./components/BlogChild";
+
+type DynamicSquareBackgroundProps = {
+  buttonHref: string;
+  buttonHref1: string;
+  buttonText: string;
+  buttonText1: string;
+  description: string;
+  tag: string;
+  title: string;
+  image: string;
+  image1: string;
+};
+
+const DynamicSquareBackground = dynamic<DynamicSquareBackgroundProps>(
+  () => import("@/components/landingWiget"),
+  { ssr: false }
+);
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -58,10 +75,9 @@ export const metadata: Metadata =
 
 const App = () => {
   return (
-    <>
-      {/* <HeroSec /> */}
-      <Container>
-        <div className="w-full mx-auto rounded-md overflow-hidden">
+    <Container>
+      <section className="w-full rounded-md overflow-hidden">
+        <Suspense fallback={<div className="h-96 w-full bg-gray-200 animate-pulse" />}>
           <DynamicSquareBackground
             buttonHref="https://discord.gg/kPkYbzMvN3"
             buttonHref1="/dashboard/create/blog"
@@ -73,10 +89,12 @@ const App = () => {
             image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/generate_banner.webp`}
             image1=""
           />
-        </div>
+        </Suspense>
+      </section>
+      <Suspense fallback={<div className="h-64 w-full bg-gray-200 animate-pulse" />}>
         <BlogChild />
-      </Container>
-    </>
+      </Suspense>
+    </Container>
   );
 };
 

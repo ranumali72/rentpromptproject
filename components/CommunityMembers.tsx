@@ -39,7 +39,7 @@ const Feature = ({user, index}) => {
   return (
       <div
       className={cn(
-        "flex flex-col border-r lg:border-r  py-10 relative group/feature dark:border-neutral-800 border-white/[0.2] flex justify-center items-center",
+        " flex-col border-r lg:border-r  py-10 relative group/feature dark:border-neutral-800 border-white/[0.2] flex justify-center items-center",
         "border-l",
         (index === 0) && "border-l lg:border-l dark:border-neutral-800",
         index < 7 && "border-b lg:border-b dark:border-neutral-800"
@@ -51,7 +51,7 @@ const Feature = ({user, index}) => {
       {/* {index >= 4 && (
         <div className="opacity-0 group-hover/feature:opacity-100 transition duration-200 absolute inset-0 h-full w-full bg-gradient-to-b from-neutral-100 dark:from-neutral-800 to-transparent pointer-events-none" />
       )} */}
-      <Link prefetch={true} href={`/users/${user.id}`} className="px-8">
+      <Link href={`/users/${user.id}`} className="px-8">
           <Image
             height={100}
             width={100}

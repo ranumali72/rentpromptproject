@@ -1,6 +1,4 @@
 import React from "react";
-import { BackgroundGradientAnimation } from "@/components/ui/background-gradient-animation";
-import { FlipWords } from "@/components/ui/flip-words";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
@@ -11,7 +9,6 @@ import StagesSection from "@/components/ui/academy/stages";
 import CourseSection from "@/components/ui/academy/course";
 import WorkshopSection from "@/components/ui/academy/workshop";
 import QuoteSection from "@/components/ui/QuoteSection";
-import NetworkSection from "@/components/ui/academy/networkppl";
 import NewsletterSection from "@/components/ui/newsletter";
 import TestimonialsSection from "@/components/ui/academy/testimonials";
 import AcademyNavbar from "@/components/ui/academy/AcademyNavbar";
@@ -96,8 +93,6 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
 const AcademyPage = async () => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
-
- 
 
   return (
     <>

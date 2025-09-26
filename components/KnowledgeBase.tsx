@@ -277,7 +277,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
  
   "Where can I view my Bounty?": {
     text: "Follow the below steps:\n• Go to **dashboard**.\n• Click on '**Bounty**' at sidebar.\n\n**🔔 Note**: Post Your Challenges and Needs, Set Bounties, and Crowdsource AI-Driven Solutions From Global Community of AI Experts!",
-    link: "https://rentprompts.com/dashboard/bounties",
+    link: "https://rentprompts.ai/dashboard/bounty",
     linkText: "Bounty",
     alternateQuestions: [
       "where can I see my bounty",
@@ -299,7 +299,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
 
   "Can I make private Bounties?": {
     text: "Follow the below steps:\n• Click on **create bounty**.\n• Select 'Private' when creating a bounty.\n\n**🔔 Note**: Private Bounties are only visible to the creator and selected participants.",
-    link: "https://rentprompts.com/bounties",
+    link: "https://rentprompts.ai/bounties",
     linkText: "Create Bounty",
     alternateQuestions: [
       "how make bounty private",

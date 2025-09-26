@@ -29,29 +29,16 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
   // get the login user
   useEffect(() => {
     fetchUser();
-  }, []);
-
-
-  // const fetchUser = async () => {
-  //   try {
-  //     const res = await fetch(
-  //       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
-  //     );
-  //     const data = await res.json();
-  //     setUser(data?.user);
-  //   } catch (e) {
-  //     console.log(e);
-  //     toast.error("Unexpected Error");
-  //   }
-  // };
+  }, [])
 
   //----------------- Fetching Logged inUser with custom endpoint -----------------
   const fetchUser = async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,             
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,             
         {
           method: "GET",
+          credentials: 'include'
         }
       );
       if (!response.ok) {
@@ -79,7 +66,7 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
   const handleConfirmPurchase = async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseRapps`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/purchaseRapps`,
         {
           method: "POST",
           headers: {

@@ -171,19 +171,18 @@ import React, {
     const { active } = useProgressSliderContext();
   
     return (
-      <AnimatePresence mode='popLayout'>
-        {active === value && (
-          <motion.div
-            key={value}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className={cn('', className)}
-          >
-            {children}
-          </motion.div>
-        )}
-      </AnimatePresence>
+  <AnimatePresence>
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: active === value ? 1 : 0 }}
+      transition={{ duration: 0.5 }}
+      style={{ display: active === value ? 'block' : 'none' }}
+      className={cn('', className)}
+    >
+      {children}
+    </motion.div>
+  </AnimatePresence>
+
     );
   };
   

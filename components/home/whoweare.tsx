@@ -1,28 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { Icons } from "../Icons";
 import MaxWidthWrapper from "../MaxWidthWrapper";
 import { Button } from "../ui/button";
-import { Card, CardContent } from "../ui/card";
-import {
-  AlignEndHorizontal,
-  Bot,
-  Code2,
-  Database,
-  Grid,
-  Library,
-  Sparkles,
-  Store,
-  Wand2,
-} from "lucide-react";
 import Link from "next/link";
 import PortalSvg from "./portalSvg";
-import { BounceCard, CardTitle } from "./BounceCard";
 import { Heading, Subheading } from "../ui/typography";
 import GlareHover from "../ui/GlareHover";
 import { InfoWidget } from "./InfoWidget";
-import CTASection from "./ctaSection";
+import CTASection from "./ctaSection_local";
 
 const WhoWeAre = () => {
   return (

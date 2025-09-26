@@ -1,14 +1,9 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Textarea } from "../ui/textarea";
 import { Input } from "../ui/input";
 import { useRouter } from "next/navigation";
-import { SpaceModal } from "@/components/SpaceModal";
-import { Button } from "@/components/ui/button";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
-import CustomBountyDropdown from "../ui/dashboard/bountydropdown";
-import { Model } from "@/server/payload-types";
 import Select from "react-select";
 import Image from "next/image";
 
@@ -80,11 +75,10 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
   useEffect(() => {
     const fetchModels = async () => {
       try {
-        const response = await fetch(`/api/models/get-model-name`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/get-model-name`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
           },
           credentials: "include",
         });

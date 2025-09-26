@@ -1,110 +1,121 @@
 import React from "react";
+import dynamic from "next/dynamic";
 import Container from "@/components/ui/container";
-import { GlowingEffectDemo } from "@/components/ConnectWithPeople";
-import { BountySection } from "@/components/Bounty-section";
-import CommunityHeroSec from "@/components/CommunityHeroSec";
-import CommunityFeatures from "@/components/CommunityFeatures";
-import CommunityBlog from "@/components/CommunityBlog";
-import CommunityAcademy from "@/components/CommunityAcademy";
-import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
-import CommunityEvents from "@/components/CommunityEvents";
-import CommunityDiscussion from "@/components/CommunityDiscussion";
-import Link from "next/link";
-import Image from "next/image";
 import Loader from "@/components/Loader";
 import { Metadata } from "next";
 import { Icons } from "@/components/Icons";
+import Link from "next/link";
 
-export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
-? {
-  title: {
-    absolute:
-      "Community - Top Builder Profiles, Bounties, Blogs, Academy, Events, and Discussions | Rentprompts",
-  },
-  alternates: {
-    canonical: "/community",
-  },
-  keywords: [
-    "AI Community Collaboration",
-    "Human in AI Collaboration",
-    "Join AI Builder Community",
-    "AI Community Network",
-    "Gen AI Community Network",
-    "AI Collaboration Projects",
-    "Connect with AI Engineers",
-    "AI Developer Networking",
-    "Expert AI Engineers",
-    "Expert Gen AI Engineers",
-    "AI Builder Profiles",
-    "AI Expert Profiles",
-    "Top AI Engineers",
-    "Prompt Engineers",
-    "Prompt Engineering",
-    "Learn Prompt Engineering",
-    "AI Professionals Network",
-    "AI Learning Platform",
-    "AI Skill Development",
-    "AI Academy for Engineers",
-    "Learn Generative AI",
-    "AI Online Courses",
-    "AI Workshops and Training",
-    "AI Community Events",
-    "AI Discussion Forums",
-    "AI Conferences and Events",
-    "Showcase AI Skills",
-    "AI Hackathons",
-    "AI Competitions",
-    "AI Bounty Programs",
-    "Solve Bounties and earn Rewards",
-    "Freelancing in AI",
-    "AI Jobs",
-    "Hire AI Engineers",
-    "Hire Prompt Engineer",
-    "Bounties for AI Projects",
-    "Rewarding AI Challenges",
-    "Earn with AI Skills",
-    "AI Solutions",
-    "Generative AI Solutions",
-    "AI Development Community",
-    "Advanced AI Techniques",
-    "Industrial AI Applications",
-    "Business AI Solutions",
-    "AI Innovation Hub"
-  ],
-  description:
-    "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
-  openGraph: {
-    title:
-      "Join the Rentprompts Community - Top Gen AI Engineers Profiles, Bounties, Blogs, Academy, Events, and Discussions | Rentprompts",
-    description:
-      "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
-      url: "/community",
-      images: [
-      {
-        url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
+// Dynamic imports for components to enable lazy loading
+const CommunityHeroSec = dynamic(() => import("@/components/CommunityHeroSec"), {
+  loading: () => <Loader />,
+});
+const CommunityFeatures = dynamic(() => import("@/components/CommunityFeatures"), {
+  loading: () => <Loader />,
+});
+import { GlowingEffectDemo } from "@/components/ConnectWithPeople";
+import { BountySection } from "@/components/Bounty-section";
+const CommunityBlog = dynamic(() => import("@/components/CommunityBlog"), {
+  loading: () => <Loader />,
+});
+const CommunityAcademy = dynamic(() => import("@/components/CommunityAcademy"), {
+  loading: () => <Loader />,
+});
+const CommunityDiscussion = dynamic(() => import("@/components/CommunityDiscussion"), {
+  loading: () => <Loader />,
+});
+import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
+
+// Metadata remains unchanged
+export const metadata: Metadata = process.env.SERVER_ENV === 'prod' 
+  ? {
+      title: {
+        absolute:
+          "Community - Top Builder Profiles, Bounties, Blogs, Academy, Events, and Discussions | Rentprompts",
       },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title:
-      "Join the Rentprompts Community - Gen AI Engineers Profiles, Bounties, Blogs, Academy, Events, and Discussions | Rentprompts",
-    description:
-      "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
-    images: [
-      {
-        url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
+      alternates: {
+        canonical: "/community",
       },
-    ], // Replace with your actual image path
-  },
-  verification: {
-    google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-  },
-}
-: null;
+      keywords: [
+        "AI Community Collaboration",
+        "Human in AI Collaboration",
+        "Join AI Builder Community",
+        "AI Community Network",
+        "Gen AI Community Network",
+        "AI Collaboration Projects",
+        "Connect with AI Engineers",
+        "AI Developer Networking",
+        "Expert AI Engineers",
+        "Expert Gen AI Engineers",
+        "AI Builder Profiles",
+        "AI Expert Profiles",
+        "Top AI Engineers",
+        "Prompt Engineers",
+        "Prompt Engineering",
+        "Learn Prompt Engineering",
+        "AI Professionals Network",
+        "AI Learning Platform",
+        "AI Skill Development",
+        "AI Academy for Engineers",
+        "Learn Generative AI",
+        "AI Online Courses",
+        "AI Workshops and Training",
+        "AI Community Events",
+        "AI Discussion Forums",
+        "AI Conferences and Events",
+        "Showcase AI Skills",
+        "AI Hackathons",
+        "AI Competitions",
+        "AI Bounty Programs",
+        "Solve Bounties and earn Rewards",
+        "Freelancing in AI",
+        "AI Jobs",
+        "Hire AI Engineers",
+        "Hire Prompt Engineer",
+        "Bounties for AI Projects",
+        "Rewarding AI Challenges",
+        "Earn with AI Skills",
+        "AI Solutions",
+        "Generative AI Solutions",
+        "AI Development Community",
+        "Advanced AI Techniques",
+        "Industrial AI Applications",
+        "Business AI Solutions",
+        "AI Innovation Hub"
+      ],
+      description:
+        "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+      openGraph: {
+        title:
+          "Join the Rentprompts Community - Top Gen AI Engineers Profiles, Bounties, Blogs, Academy, Events, and Discussions | Rentprompts",
+        description:
+          "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+        url: "/community",
+        images: [
+          {
+            url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
+          },
+        ],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title:
+          "Join the Rentprompts Community - Gen AI Engineers Profiles, Bounties, Blogs, Academy, Events, and Discussions | Rentprompts",
+        description:
+          "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+        images: [
+          {
+            url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
+          },
+        ],
+      },
+      verification: {
+        google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+      },
+    }
+  : null;
 
-
-const page = async () => {
+const Page = async () => {
   return (
     <Container>
       <Loader />
@@ -224,12 +235,9 @@ const page = async () => {
         </div>
         </div>
       </div>
-    </div>
+      </div>
     </Container>
   );
 };
 
-export default page;
-
-
-
+export default Page;

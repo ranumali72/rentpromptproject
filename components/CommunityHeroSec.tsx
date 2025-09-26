@@ -4,7 +4,7 @@ import { Spotlight } from "@/components/ui/Spotlight";
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 import Image from "next/image";
 import Link from "next/link";
-import Graphic from "../public/svg/Graphic_Element.svg";
+//import Graphic from "../public/svg/Graphic_Element.svg";
 
 const CommunityHeroSec = () => {
   return (
@@ -21,7 +21,7 @@ const CommunityHeroSec = () => {
   <p className="text-sm sm:text-base mt-4 max-w-lg text-[hsl(var(--muted-foreground))]">
     Immerse yourself in a dynamic environment of innovation and collaboration.
     Our community is focused on advancing generative AI through knowledge
-    sharing, skill building, and pioneering projects. Whether you're
+    sharing, skill building, and pioneering projects. Whether you&apos;re
     experienced or just starting, join us to shape the future of generative AI.
   </p>
 
@@ -44,7 +44,8 @@ const CommunityHeroSec = () => {
 
       </div>
 
-      <Image src={Graphic} alt="community" className="w-auto h-auto mt-6" />
+      {/* <Image src={Graphic} alt="community" className="w-auto h-auto mt-6" /> */}
+       <Image src='' alt="community" className="w-auto h-auto mt-6" />
     </div>
   );
 };

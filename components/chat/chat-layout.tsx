@@ -126,7 +126,7 @@ export function ChatLayout({
         if (generateType === "image" && selectedModelId) {
           //imagemodels
           res = await fetch(
-            `/api2/models/${selectedModelId}?type=${generateType}`
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getModelById/${selectedModelId}`
           );
         } else if (
           generateType === "text" ||
@@ -134,13 +134,14 @@ export function ChatLayout({
           generateType === "both"
         ) {
           //textmodels + vision
-          res = await fetch(`/api2/models?type=${generateType}`);
+          res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=${generateType}`);
         }
         if (!res.ok) {
           throw new Error("Network response was not ok");
         }
 
         const { data } = await res.json();
+
         sendData(data)
         if (generateType === "image") {
           setFetchedModel(data);

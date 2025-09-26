@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { CardBody, CardContainer, CardItem } from "../3d-card";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Models } from "@/payload/collections/Models/Models";
 import GlobalCard from "@/app/card";
 

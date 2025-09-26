@@ -9,7 +9,7 @@ const Footer = () => {
       <div className="max-w-screen-xl px-4 py-16  mx-auto sm:px-6 lg:px-8 bg-background border-t-2 border-t-border mt-16">
         <div className="flex flex-col gap-8 lg:grid lg:grid-cols-3">
           <div className="pl-0 lg:pl-12 items-center lg:items-start lg:justify-start justify-center">
-            <Link prefetch={true}
+            <Link
               href="/"
               className="flex lg:items-start items-center lg:justify-start justify-center lg:ml-0"
             >

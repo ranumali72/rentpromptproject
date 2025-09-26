@@ -79,7 +79,7 @@ const UpcomingWorkshops: React.FC<UpcomingWorkshopsProps> = ({
               Upcoming Workshops
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              Don't miss out on these exciting upcoming learning opportunities
+              Don&apos;t miss out on these exciting upcoming learning opportunities
             </p>
           </div>
           
@@ -132,7 +132,7 @@ const UpcomingWorkshops: React.FC<UpcomingWorkshopsProps> = ({
                 No Upcoming Workshops
               </h3>
               <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                We're working on scheduling new workshops. Check back soon or subscribe to our newsletter to get notified!
+                We&apos;re working on scheduling new workshops. Check back soon or subscribe to our newsletter to get notified!
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <a 
@@ -163,7 +163,7 @@ const UpcomingWorkshops: React.FC<UpcomingWorkshopsProps> = ({
             Upcoming Workshops
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Don't miss out on these exciting upcoming learning opportunities
+            Don&apos;t miss out on these exciting upcoming learning opportunities
           </p>
         </div>
         

@@ -1,15 +1,15 @@
 "use client";
 
-import { Pencil, Trash } from "lucide-react";
-import Link from "next/link";
 import { toast } from "sonner";
 import ConfirmationModal from "./confirmdelete";
 import { useState } from "react";
+import { Trash } from "lucide-react";
 
 async function handleDelete(Id: string, collectionName: string) {
   try {
-    const response = await fetch(`/api/${collectionName}/${Id}`, {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${collectionName}/delete/${Id}`, {
       method: "DELETE",
+      credentials: 'include'
     });
 
     if (response.ok) {

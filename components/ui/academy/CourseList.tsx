@@ -226,7 +226,7 @@ const CourseList = () => {
               {/* What You'll Learn Preview */}
               {course.whatYouWillLearn?.length > 0 && (
                 <div className="space-y-1">
-                  <p className="text-xs font-semibold text-muted-foreground">You'll learn:</p>
+                  <p className="text-xs font-semibold text-muted-foreground">You&apos;ll learn:</p>
                   <ul className="text-xs space-y-1">
                     {course.whatYouWillLearn.slice(0, 2).map((item, index) => (
                       <li key={index} className="flex items-start gap-1">

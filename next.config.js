@@ -37,13 +37,14 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  async rewrites() {
-    return [
-      {
-        source: "/socket.io/:path*",
-        destination: "http://localhost:3000/socket.io/:path*",
-      },
-    ];
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  swcMinify: true,
+  // Optimize on-demand entries
+  onDemandEntries: {
+    maxInactiveAge: 60 * 1000, // 60 seconds
+    pagesBufferLength: 4,
   },
   typescript: {
     ignoreBuildErrors: true,
@@ -54,6 +55,7 @@ const nextConfig = {
     maxInactiveAge: 60 * 1000, // 60 seconds
     pagesBufferLength: 4,
   },
+
 };
 
 module.exports = nextConfig;

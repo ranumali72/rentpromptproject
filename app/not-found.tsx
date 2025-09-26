@@ -1,6 +1,4 @@
-import Link from 'next/link'
 import React from 'react'
-import { Button } from '@/components/ui/button'
 
 export default function NotFound() {
   return (
@@ -9,14 +7,10 @@ export default function NotFound() {
         <h1 style={styles.heading}>404 - Page Not Found</h1>
         <p style={styles.message}>Oops! The page you&apos;re looking for doesn&apos;t exist.</p>
       </div>
-      {/* <Button asChild variant="default">
-        <Link href={`${process.env.PAYLOAD_PUBLIC_SERVER_URL}`}>Go home</Link>
-      </Button> */}
     </div>
   )
 }
 
-// Internal CSS Styles
 const styles: { [key: string]: React.CSSProperties } = {
   container: {
     display: 'flex',

@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 const UserJourney = () => {
   const [step, setStep] = useState(1);
   const [userType, setUserType] = useState("");
-  const [username, setUsername] = useState("");
   const [role, setRole] = useState("");
   const [hobbies, setHobbies] = useState([]);
   const [is18, setIs18] = useState(false);

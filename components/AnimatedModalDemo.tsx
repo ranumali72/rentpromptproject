@@ -11,7 +11,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { toast } from "sonner";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Edit2, Plus, Trash2 } from "lucide-react";
 
 import { AnimatePresence } from "framer-motion";
 import { PlusIcon, SquareIcon } from "lucide-react";
@@ -34,9 +34,12 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [expandedComments, setExpandedComments] = useState(new Set());
   const [isReviewOpen, setIsReviewOpen] = useState(false);
+  const [deleteCommentId, setDeleteCommentId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const [isOpen, setIsOpen] = useState(false);
   const [subMenuSelected, setSubMenuSelected] = useState("dimensions");
+  const [editLoadingId, setEditLoadingId] = useState<string | null>(null);
 
   const handleOpenSettings = () => {
     setIsOpen(!isOpen);
@@ -58,39 +61,11 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
     setIsReviewOpen(true);
     setIsEditing(false);
   };
-  const handleAddComment = async () => {
-    if (!user?.id || !rappId) {
-      toast.error("You are not logged in.");
-      return;
-    }
-    setLoading(true);
-    try {
-      await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/comment/${rappId}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({ comments }),
-        }
-      );
-      toast.success("Comment added successfully!");
-      fetchComments();
-      setComments("");
-      setIsOpen(false); 
-    } catch (error) {
-      toast.error("Failed to add comment. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  
   const fetchComments = async () => {
     try {
       const result = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/comment/${rappId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}`,
         {
           method: "GET",
           headers: {
@@ -110,10 +85,94 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
     }
   };
 
+const handleAddComment = async () => {
+  if (!user?.id || !rappId) {
+    toast.error("You are not logged in.");
+    return;
+  }
+  setLoading(true);
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ comments }),
+      }
+    );
+    const data = await res.json();
+    if (data.success) {
+      toast.success("Comment added successfully!");
+      await fetchComments();
+      setComments("");
+      setIsOpen(false); // 🔥 Ab sirf success ke baad modal band hoga
+    } else {
+      toast.error(data.error || "Failed to add comment.");
+    }
+  } catch (error) {
+    toast.error("Failed to add comment. Please try again.");
+  } finally {
+    setLoading(false);
+  }
+};
+
+const handleUpdateComment = async (id: string) => {
+  try {
+    setEditLoadingId(id); // 🔥 loader start
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}/${id}`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ comments }),
+      }
+    );
+    const data = await res.json();
+    if (data.success) {
+      setIsEditing(false);
+      toast.success("Comment updated");
+      setComments("");
+      await fetchComments();
+    } else {
+      toast.error(data.error || "Failed to update");
+    }
+  } catch {
+    toast.error("Something went wrong");
+  } finally {
+    setEditLoadingId(null); // 🔥 loader stop
+  }
+};
+
+
+const handleDelete = async (id: string) => {
+    try {
+      setDeletingId(id);
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}/${id}`,
+        { method: "DELETE", credentials: "include" }
+      );
+      const data = await res.json();
+      if (data.success) {
+        toast.success("Comment deleted");
+        fetchComments();
+        setDeleteCommentId(null); // close modal after delete
+      } else {
+        toast.error(data.error || "Failed to delete");
+      }
+    } catch (err) {
+      console.error("Delete failed:", err);
+      toast.error("Something went wrong while deleting.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const purchasedStatus = async () => {
     try {
       const result = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappPurchased/${rappId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappPurchased/${rappId}`,
         {
           method: "GET",
           headers: {
@@ -279,7 +338,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
 
                       <motion.div
                         animate={{ opacity: 1, filter: "blur(0px)" }}
-                        className="flex h-full flex-col justify-between gap-4"
+                        className="flex h-full flex-col justify-between"
                         initial={{ opacity: 0, filter: "blur(4px)" }}
                         transition={{ duration: 1.2, type: "spring" }}
                       >
@@ -364,12 +423,8 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                        className="bg-primary text-primary-foreground text-sm px-2 py-1 rounded-md w-28 hover:bg-primary/80 transition-colors disabled:opacity-50"
                      >
                       {loading
-                        ? isEditing
-                          ? "Editing..."
-                          : "Commenting..."
-                        : isEditing
-                          ? "Save"
-                          : "Comment"}
+                        ? "Commenting..."
+                        : "Comment"}
                     </button>
                   </>
                 </ModalContent>

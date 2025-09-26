@@ -2,21 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import ReactMarkdown from "react-markdown";
-import rehypeSanitize from "rehype-sanitize";
-import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Download, Zap, Save } from "lucide-react";
-import { Label } from "@radix-ui/react-dropdown-menu";
-import { Input } from "@/components/ui/input";
+import { ArrowLeft, Zap } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
 import ImageUploader from "@/components/ui/ImageUploader";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
-import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
 
@@ -26,6 +18,7 @@ interface Model {
   name: string;
   description: string;
   modelType: string;
+  type: string;
   organization: string;
   cost: number;
   commission: number;
@@ -34,7 +27,6 @@ interface Model {
   provider: string;
   examples: { example: string; id: string }[];
   replicatetextsettings: string[];
-  // Note: `replicateimagesettings` is now part of `settings`
 }
 
 const ModelDetails = () => {
@@ -47,7 +39,6 @@ const ModelDetails = () => {
   const { id } = useParams();
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [settingsValues, setSettingsValues] = useState({});
   const [prompt, setPrompt] = React.useState("");
 
   const [audioFile, setAudioFile] = useState<string | null>(null);
@@ -65,7 +56,7 @@ const ModelDetails = () => {
     const fetchModel = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api2/models/${id}?type=${type}`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getModelById/${id}`);
         if (!res.ok) {
           throw new Error("Model not found");
         }
@@ -99,16 +90,17 @@ const ModelDetails = () => {
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setAudioFile(null)
 
     try {
       setSpinLoading(true);
-      toast.loading("Running...");
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
       const finalModelSetting = modelSettings ? modelSettings : model.settings;
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
-        { obj: formObject, settings: finalModelSetting, url: base64Image }
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${id}`,
+        { obj: formObject, settings: finalModelSetting, url: base64Image }, 
+        { withCredentials: true}
       );
 
       if (runResponse.success === false || runResponse.audio_file === null) {
@@ -119,11 +111,12 @@ const ModelDetails = () => {
 
       if (output.error) {
         toast.error("Currently Model are not available, Please try after some time.");
-        const emailResponse = await fetch("/api/model-error-email-sent", {
+        const emailResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: 'include',
           body: JSON.stringify({ errorMessage: output.error }),
         });
         return;
@@ -134,17 +127,17 @@ const ModelDetails = () => {
         output.audioUrl || output?.rawResponse?.data?.audio?.url;
       setAudioFile(null);
       setAudioFile(newAudioFile);
-
       setAudioKey((prevKey) => prevKey + 1);
-      toast.dismiss();         // Increment the key to force a re-render
+      setSpinLoading(false);
 
       const purchaseResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: 'include',
           body: JSON.stringify({
             modelId: id,
           }),
@@ -154,7 +147,7 @@ const ModelDetails = () => {
       const data = await purchaseResponse.json();
 
       try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
           credentials: "include",
         });
 
@@ -173,20 +166,19 @@ const ModelDetails = () => {
         toast.success("Credits has been deducted for this run");
       }
       if (data.status === "success" && model.cost === 0) {
-        toast.success("Successfully run");
+        toast.success("Model run successfully");
       }
 
       setOutput(runResponse.output);
       toast.dismiss();
     } catch (error) {
-      toast.dismiss();
+      setSpinLoading(false);
       if (error.response) {
-        toast.error(error.response.data.message);
+        toast.error("Failed to communicate with model. Please contact support.");
       } else {
         toast.error("An error occurred. Please try again.");
       }
     } finally {
-      toast.dismiss();
       setSpinLoading(false);
     }
   };

@@ -1,22 +1,10 @@
 "use client";
 
-import * as z from "zod";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowLeft } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { formSchema } from "./constants";
 import { useRouter, usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
-import { SpacesHeading } from "@/components/SpacesHeading";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
-import { cn } from "@/lib/utils";
-import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
-import Link from "next/link";
-import Image from "next/image";
 import GlobalCard from "@/app/card";
 
 const Video = () => {
@@ -31,7 +19,7 @@ const Video = () => {
   useEffect(() => {
     const fetchModels = async () => {
       try {
-        const res = await fetch(`/api2/models?type=video`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=video`);
         const getdata = await res.json();
         setModel(getdata.data);
       } catch (err) {
@@ -40,8 +28,6 @@ const Video = () => {
     };
     fetchModels();
   }, []);
-
-  // console.log(model);
 
   return (
     <>

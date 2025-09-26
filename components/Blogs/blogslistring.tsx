@@ -1,20 +1,13 @@
 "use client";
 
-// import { Product } from "@/server/payload-types";
 import { useEffect, useState } from "react";
-
 import Link from "next/link";
 import { cn, formatPrice } from "@/lib/utils";
-// import { PRODUCT_CATEGORIES } from "@/constants";
-
 import { GlowingStarsBackgroundCard } from "../ui/glowing-stars";
-import ImageSlider from "../ImageSlider";
 import { Skeleton } from "../ui/skeleton";
 import Image from "next/image";
 import Blog from "./Blog.json";
-// import { Data } from "payload/types";
-
-const Data = Blog.blogs;
+import { useRouter } from "next/navigation";
 
 interface BlogsListingProps {
   Blogs: any;
@@ -23,6 +16,7 @@ interface BlogsListingProps {
 
 const BlogsListing = ({ Blogs, index }: BlogsListingProps) => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
+  const router = useRouter();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -45,7 +39,8 @@ const BlogsListing = ({ Blogs, index }: BlogsListingProps) => {
   if (isVisible && Blogs) {
     return (
       <GlowingStarsBackgroundCard>
-        <Link prefetch={true}
+        <Link 
+        onMouseEnter={() => router.prefetch(`/blog/${Blogs.slug}`)}
           className={cn(
             "invisible h-full w-full cursor-pointer rounded-t-lg group/main",
             {

@@ -1,18 +1,10 @@
-
 import NextAuth from 'next-auth';
 import GoogleProvider from 'next-auth/providers/google';
 import GitHubProvider from 'next-auth/providers/github';
-import { redirect, useRouter } from 'next/navigation';
-import payload from "payload";
-import crypto from 'crypto';
-import { getPayloadClient } from "../../../server/get-payload";
-import express, { Request, Response } from "express";
-import { serialize } from 'cookie';
-import { toast } from 'sonner';
-import UserJourney from '@/components/UserJourney';
+import axios from 'axios';
 
-
-export default NextAuth({ 
+// Authentication options
+const authOptions = {
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID,
@@ -25,63 +17,69 @@ export default NextAuth({
   ],
   secret: process.env.NEXTAUTH_SECRET,
   callbacks: {
-    async signIn({ user, account}:any) {
-      const payload = await getPayloadClient();
-      const {docs: users} = await payload.find({
-        collection: "users",
-        where: {
-          email: {
-            equals: user.email,
-          },
-        },
-      });
+    async signIn({ user, account }: any) {
+      const payloadApiUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
 
-      if (users.length > 0) {
-        const credentials = {
-          email: user.email,
-          InputCred: 'R8f$2nZx&9pQ@6jT!mD',
-          authProvider: users[0].AuthProvider
-        };
-        const encodedCredentials = encodeURIComponent(JSON.stringify(credentials));
-
-        // Add it to the URL
-        return `/sign-in?credentials=${encodedCredentials}`;
-       
+      if (!payloadApiUrl) {
+        console.error('NEXT_PUBLIC_PAYLOAD_SERVER_URL is not defined');
+        return false;
       }
-      else{
-        await payload.create({
-          collection: "users",
-          data: {
-            email:user.email,
-            password: 'R8f$2nZx&9pQ@6jT!mD',
-            role: "user",
-            followers: [],
-            following: [],
-            coinBalance: 25,
-            _verified: true,
-            user_name: user.name,
-            AuthProvider: account.provider,
-            tokens:0
+
+      try {
+        // Check if user exists in Payload CMS
+        const response = await axios.get(`${payloadApiUrl}/api/users?depth=0`, {
+          params: {
+            where: { email: { equals: user.email } },
           },
+          headers: { 'Content-Type': 'application/json' }, withCredentials: true,
         });
-        
-        const credentials = {
-          email: user.email,
-          InputCred: 'R8f$2nZx&9pQ@6jT!mD',
-          UserJourney:true,
-          authprovider: account.provider,
-        };
-        const encodedCredentials = encodeURIComponent(JSON.stringify(credentials));
 
-        // Add it to the URL
-        return `/sign-in?credentials=${encodedCredentials}`;
+        const users = response.data.docs;
+
+        if (users.length > 0) {
+          const credentials = {
+            email: user.email,
+            authProvider: users[0].AuthProvider,
+          };
+          const encodedCredentials = encodeURIComponent(JSON.stringify(credentials));
+          return `/sign-in?credentials=${encodedCredentials}`;
+        } else {
+          // Create new user in Payload CMS
+          await axios.post(
+            `${payloadApiUrl}/api/users?depth=0`,
+            {
+              email: user.email,
+              password: 'R8f$2nZx&9pQ@6jT!mD',
+              role: 'user',
+              followers: [],
+              following: [],
+              coinBalance: 25,
+              _verified: true,
+              _verificationToken: null,
+              user_name: user.name,
+              AuthProvider: account.provider,
+              tokens: 0,
+            },
+            { headers: { 'Content-Type': 'application/json' } }
+          );
+
+          const credentials = {
+            email: user.email,
+            UserJourney: true,
+            authprovider: account.provider,
+          };
+          const encodedCredentials = encodeURIComponent(JSON.stringify(credentials));
+          return `/sign-in?credentials=${encodedCredentials}`;
+        }
+      } catch (error) {
+        console.error('Error communicating with Payload CMS:', error);
+        return false;
       }
-      
     },
-    async session({ session, token, user, }) {
-    user.id = token.sub;
+    async session({ session, token }: any) {
+      session.user.id = token.sub;
       return session;
     },
-    },
   },
-);
+};
+export default NextAuth(authOptions);

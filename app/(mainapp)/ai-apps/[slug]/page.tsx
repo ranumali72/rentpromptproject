@@ -2,16 +2,14 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/container";
-import Price from "@/components/Price";
 import Loader from "@/components/Loader";
-import { Metadata, ResolvingMetadata } from "next";
+import { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Link from "next/link";
 import axios from "axios";
-import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+//import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import DescriptionToggle from "@/components/DescriptionToggle";
-import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
@@ -35,55 +33,119 @@ const BREADCRUMBS = [
 export async function generateMetadata({
   params: { slug },
 }: PageProps): Promise<Metadata> {
-  const { data: rapp } = await axios.get(
-    `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
-  );
+  let rapp = null;
 
-  if (!rapp) return notFound();
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/getRappSlug/${slug.toLowerCase()}?_m=1`,
+      {
+        method: "GET",
+        headers: { "Content-Type": "application/json"},
+        cache: "no-store",
+      }
+    );
 
-  const img = rapp.images[0]?.image?.url;
+    if (!res.ok) {
+      console.error(
+        `Failed to fetch metadata for slug: ${slug}, status: ${res.status}`
+      );
+      return {
+        title: "App Not Found",
+        description: "The requested app could not be found.",
+      };
+    }
+
+    rapp = await res.json();
+  } catch (error) {
+    console.error("Error fetching rapp data:", error);
+    return {
+      title: "App Not Found",
+      description: "The requested app could not be found.",
+    };
+  }
+
+  if (!rapp) {
+    return {
+      title: "App Not Found",
+      description: "The requested app could not be found.",
+    };
+  }
+
+  const img = rapp.images?.[0]?.image?.url;
   const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/ai-apps/${rapp.slug}`;
-  const rappsimg = img
-    ? img
-    : "https ://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
+  const rappsimg =
+    img ||
+    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
 
-  const metadata: Metadata =
-    process.env.SERVER_ENV === "prod"
-      ? {
-          title: rapp.name,
-          description: rapp?.description,
-          alternates: {
-            canonical: `/ai-apps/${rapp.slug}`,
-          },
-          openGraph: {
-            title: rapp.name,
-            description: rapp?.description,
-            url: rentUrl,
-            siteName: "Rentprompt.com",
-            images: [rappsimg],
-          },
-          twitter: {
-            card: "summary_large_image",
-            title: rapp.name,
-            description: rapp?.description,
-            images: [rappsimg],
-          },
-          verification: {
-            google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-          },
-        }
-      : null;
+  const metadata: Metadata = {
+    title: rapp.name || "AI App",
+    description: rapp?.description || "Discover AI-powered applications",
+    alternates: {
+      canonical: `/ai-apps/${rapp.slug}`,
+    },
+    openGraph: {
+      title: rapp.name || "AI App",
+      description: rapp?.description || "Discover AI-powered applications",
+      url: rentUrl,
+      siteName: "Rentprompt.com",
+      images: [
+        {
+          url: rappsimg,
+          width: 1200,
+          height: 630,
+          alt: rapp.name || "AI App",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: rapp.name || "AI App",
+      description: rapp?.description || "Discover AI-powered applications",
+      images: [rappsimg],
+    },
+    ...(process.env.SERVER_ENV === "prod" && {
+      verification: {
+        google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+      },
+    }),
+  };
 
   return metadata;
 }
 
+
 const Page = async ({ params: { slug } }: PageProps) => {
+
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
-  const { data: rapp } = await axios.get(
-    `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
-  );
+  let rapp = null;
+
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/getRappSlug/${slug.toLowerCase()}?_p=1`,
+      {
+        method: "GET",
+        headers: { "Content-Type": "application/json"},
+        cache: "no-store",
+      }
+    );
+
+    if (!res.ok) {
+      console.error(
+        `Failed to fetch rapp for page: ${slug}, status: ${res.status}`
+      );
+      return notFound();
+    }
+
+    rapp = await res.json();
+    // console.log("Rapp data fetched in Page component:", rapp);
+  } catch (error) {
+    console.error("Error fetching rapp in Page:", error);
+    return notFound();
+  }
+
   if (!rapp) return notFound();
+
 
   const validUrls = rapp.images
     .map(({ image }: any) => (typeof image === "string" ? image : image.url))
@@ -229,7 +291,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
               width="500"
               height="500"
               // src={rapp?.creator?.profileImage?.url}
-              src={Profile ?? userIcon}
+              // src={Profile ?? userIcon}
+              src={Profile ?? "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/6c4457344663501.647c92db82cef-1-1024x1024.jpg"}
               alt="User Avatar"
               className="w-10 h-10 rounded-full mr-2 object-cover"
             />

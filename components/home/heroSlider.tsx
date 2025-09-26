@@ -3,10 +3,9 @@
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Hero from "./hero";
-import Slider from "./SlideWiget";
 
 interface HeroSliderProps {
-    // Add your props here if needed
+    user:any
 }
 const HeroSlider: React.FC<HeroSliderProps> = () => {
     const containerRef = useRef<HTMLDivElement>(null);

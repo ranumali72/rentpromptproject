@@ -1,10 +1,9 @@
 
 "use client";
 
-import Image from "next/image";
-import { PageHeader, SectionDivider } from "../ui/typography";
-import { ArrowUpRight, SquareArrowOutUpRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { PageHeader } from "../ui/typography";
+import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 import Link from "next/link";
 
 const features = [

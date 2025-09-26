@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { Loader2, Eye, Trash2, Share2, MoreVertical } from "lucide-react";
+import { Loader2, MoreVertical, Music } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
 import TopHeader from "@/components/ui/topheader";
@@ -23,7 +23,7 @@ import ConfirmationModal from "@/components/ui/dashboard/confirmdelete";
 
 
 interface SavedItems {
-  sourceName: any;
+  modelName: any;
   id: string;
   source?: string; // "model" or "ai-apps"
   image: string | { url: string; };
@@ -44,6 +44,7 @@ interface SavedItems {
 export default function SavedImagesPage() {
   const [items, setItems] = useState<SavedItems[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [user, setUser] = useState(null);
   // mediaType: 'image' or 'video'
   const [mediaType, setMediaType] = useState<"image" | "video" | "audio">("image");
@@ -62,11 +63,11 @@ export default function SavedImagesPage() {
     const fetchSavedImages = async () => {
       try {
         setLoading(true);
-        const response = await fetch("/api/myassets/get-all-assets?limit=0");
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myaiassets?limit=0&depth=1`, { credentials: 'include'});
         if (!response.ok) throw new Error("Failed to fetch images");
         const responseData = await response.json();
 
-        setItems(responseData.data || [])
+        setItems(responseData.docs || [])
 
       } catch (error) {
 
@@ -83,7 +84,7 @@ export default function SavedImagesPage() {
     const fetchUserData = async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include'}
         );
         if (!response.ok) throw new Error("Network response was not ok");
         const data = await response.json();
@@ -104,10 +105,6 @@ export default function SavedImagesPage() {
     (item) => item.mediaType === mediaType
   );
 
-
-
-
-
   const handleDeleteClick = (itemID: string) => {
     setItemToDelete(itemID);
     setIsDeleteModalOpen(true);
@@ -115,18 +112,22 @@ export default function SavedImagesPage() {
 
   const handleConfirmDelete = async () => {
     if (!itemToDelete) return;
+    setIsDeleting(true)
 
     try {
-      const response = await fetch(`/api/myassets/${itemToDelete}`, {
-        method: "DELETE",
+      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myaiassets/${itemToDelete}`, {
+        method: "DELETE", credentials: 'include'
       });
       if (!response.ok) throw new Error("Failed to delete image");
       setItems((prev) => prev.filter((item) => item.id !== itemToDelete));
       toast.success(` ${mediaType} deleted successfully`);
+      setIsDeleting(false)
     } catch (error) {
+      setIsDeleting(false)
       console.error("Error deleting image:", error);
       toast.error(`Failed to delete ${mediaType} `);
     } finally {
+      setIsDeleting(false)
       setIsDeleteModalOpen(false);
       setItemToDelete(null);
     }
@@ -343,22 +344,47 @@ export default function SavedImagesPage() {
                   {/* Media Content */}
                   <div className={`relative ${isAudio ? "z-20" : "z-0"}`}>
                     {isAudio ? (
-                      <div className="p-4 pb-12 mt-8"> {/* Increased padding-bottom */}
-                        <audio controls
-                          className="w-full"
-                          onPlay={() => setCurrentlyPlaying(item.id)}
-                          onPause={() => {
-                            if (currentlyPlaying === item.id) setCurrentlyPlaying(null);
-                          }}
-                          ref={(audio) => {
-                            if (audio && currentlyPlaying !== item.id) {
-                              audio.pause();
-                            }
-                          }}>
-                          <source src={item.media.url} type="audio/mpeg" />
-                          Your browser does not support the audio element.
-                        </audio>
+                      <div className="p-3 md:p-5  rounded-xl border bg-gray-900/60 backdrop-blur-md shadow-md">
+                      {/* Header with icon and filename */}
+                      <div className="flex items-start gap-3 mb-4 md:mb-6">
+                        <div className="flex  w-12 items-center justify-center rounded-lg bg-indigo-600/20 border border-indigo-500/30">
+                          <Music className="w-8 h-8  text-indigo-400" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm sm:text-base text-white font-medium truncate whitespace-pre-wrap">
+                            {item.media.filename || "Audio file"}
+                          </p>
+                          <p className="text-[11px] text-gray-400">
+                            Added on{" "}
+                            {new Date(item.createdAt).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                            })}
+                          </p>
+                        </div>
                       </div>
+
+                      {/* Audio element with default controls */}
+                      {/* Audio element with default controls */}
+                  <audio
+                    controls
+                    className="w-full"
+                    onPlay={() => setCurrentlyPlaying(item.id)}
+                    onPause={() => {
+                      if (currentlyPlaying === item.id) setCurrentlyPlaying(null);
+                    }}
+                    ref={(audio) => {
+                      if (audio && currentlyPlaying !== item.id) {
+                        audio.pause();
+                      }
+                    }}
+                  >
+                    <source src={item.media.url} type="audio/mpeg" />
+                    Your browser does not support the audio element.
+                  </audio>
+
+                    </div>
                     ) : isVideo ? (
                       <video
                         src={item.media.url}
@@ -400,9 +426,9 @@ export default function SavedImagesPage() {
                       })}
                       {item.media.filesize && ` - ${formatBytes(item.media.filesize)}`}
                     </p>
-                    {item.sourceName && (
+                    {item.modelName && (
                       <p className="text-white text-[10px] truncate">
-                        {item.source === "ai-apps" ? "AI App" : "Model"}: {item.sourceName}
+                        {item.source === "ai-apps" ? "AI App" : "Model"}: {item.modelName}
                       </p>
                     )}
                   </div>
@@ -467,7 +493,7 @@ export default function SavedImagesPage() {
           <DialogPortal>
             <div className="fixed inset-0 z-50 flex items-center justify-center">
               <DialogOverlay className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
-              <DialogContent className="max-w-5xl w-full bg-black text-white relative fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+              <DialogContent className="max-w-5xl w-full bg-black text-white fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
                 {selectedIndex !== null && filteredItems[selectedIndex] && (
                   <div className="flex justify-center items-center">
                     {filteredItems[selectedIndex].mediaType === "video" ? (
@@ -539,6 +565,7 @@ export default function SavedImagesPage() {
       </div>
       <ConfirmationModal
         isOpen={isDeleteModalOpen}
+        loading={isDeleting}
         onConfirm={handleConfirmDelete}
         onCancel={() => setIsDeleteModalOpen(false)}
         title="Confirm Deletion"

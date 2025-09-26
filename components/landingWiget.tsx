@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import ButtonRotatingBackgroundGradient from "./home/moderngradiant";
 import { Button } from "./ui/button";
 import { Heading, Subheading } from "./ui/typography";
 import { Badge } from "./ui/badge";
+import { useEffect, useState } from "react";
 
 export default function DynamicSquareBackground({
   title,
@@ -27,6 +27,8 @@ export default function DynamicSquareBackground({
   image: string;
   image1: string;
 }>) {
+
+
   return (
     <>
       <style>
@@ -90,21 +92,25 @@ export default function DynamicSquareBackground({
                 )}
             </div>
           </div>
-          
         </div>
         <div className="absolute w-full h-full items-center z-0">
-            {/* First Image */}
-            {image && (
-                <img src={image} alt="widget image" className="object-cover w-full h-full object-center" loading="lazy" />
-            )}
+          {/* First Image */}
+          {image && (
+            <img
+              src={image}
+              alt="widget image"
+              className="object-cover w-full h-full object-center"
+              loading="lazy"
+            />
+          )}
 
-            {/* Second Image */}
-            {/* {image1 && (
+          {/* Second Image */}
+          {/* {image1 && (
               <div className="absolute top-16 right-10 lg:right-32 h-52 w-40 hidden md:block">
                 <img src={image1} alt="" className="object-fill" />
               </div>
             )} */}
-          </div>
+        </div>
       </div>
     </>
   );
@@ -115,6 +121,13 @@ const DecorativeTilesBackground = () => {
   const columns = 150;
   const animationDuration = 14; // seconds
 
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
   return (
     <div
       aria-hidden="true"
