@@ -8,7 +8,7 @@ import PortalSvg from "./portalSvg";
 import { Heading, Subheading } from "../ui/typography";
 import GlareHover from "../ui/GlareHover";
 import { InfoWidget } from "./InfoWidget";
-import CTASection from "./ctaSection_local";
+
 
 const WhoWeAre = () => {
   return (
@@ -484,7 +484,7 @@ const WhoWeAre = () => {
         </section> */}
 
 
-        <CTASection/>
+        
       </MaxWidthWrapper>
     </>
   );
