@@ -23,7 +23,7 @@ const FALLBACK_LIMIT = 4;
 const ProductReel = (props: ProductReelProps) => {
   const { title, subtitle, href, query, filters = {}, user, component, handleClearFilters } = props;
   const [data, setData] = useState<any>();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // Start with true to prevent flash
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(false);
@@ -141,6 +141,7 @@ const ProductReel = (props: ProductReelProps) => {
   }
 
   return (
+
     <section className={`${component === "rentplacePro" || "marketplace" ? "md:py-0 py-0" : "md:py-14 py-10"} w-full max-w-full`}>
       <div className="mb-6">
         {title ? (
@@ -148,6 +149,7 @@ const ProductReel = (props: ProductReelProps) => {
         ) : null}
         {subtitle ? (
           <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
+
         ) : null}
       </div>
 
@@ -191,6 +193,16 @@ const ProductReel = (props: ProductReelProps) => {
               )
             })}
           </div>
+
+        </div>
+      </div>
+      
+      {/* {isLoading && products.length > 0 && (
+        <div className="text-center text-white py-6">
+          Loading more products...
+        </div>
+      )} */}
+
     </section>
   );
 };
