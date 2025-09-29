@@ -34,7 +34,7 @@ const ProductReel = (props: ProductReelProps) => {
     handleClearFilters,
   } = props;
   const [data, setData] = useState<any>();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // Start with true to prevent flash
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(false);
@@ -166,6 +166,7 @@ const ProductReel = (props: ProductReelProps) => {
         ) : null}
         {subtitle ? (
           <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
+
         ) : null}
       </div>
 
@@ -209,6 +210,16 @@ const ProductReel = (props: ProductReelProps) => {
               )
             })}
           </div>
+
+        </div>
+      </div>
+      
+      {/* {isLoading && products.length > 0 && (
+        <div className="text-center text-white py-6">
+          Loading more products...
+        </div>
+      )} */}
+
     </section>
   );
 };

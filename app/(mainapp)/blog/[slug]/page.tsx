@@ -127,6 +127,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
               </div>
 
               <div className="mt-4 mb-8">
+
                 <h1 className="heading-1 capitalize mb-2 text-foreground">
                   {blogData?.title}
                 </h1>
@@ -180,7 +181,9 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                   blogId={blogId}
                 />
               </div>
+
               <RichText content={blogData?.richText} className="mt-8 text-muted-foreground" />
+
             </div>
             {/* Right Side */}
             <div className="lg:w-3/12 max-w-sm space-y-4">
