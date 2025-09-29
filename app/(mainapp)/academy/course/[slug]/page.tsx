@@ -6,10 +6,9 @@ import PopularCoursesSlider from "@/components/ui/academy/PopularCoursesSlider";
 
 export default async function CoursePage({ params }: { params: { slug: string } }) {
   try {
-    const base = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000';
     
     const res = await fetch(
-      `${base}/api/courses?where[slug][equals]=${encodeURIComponent(params.slug)}&depth=1`,
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses?where[slug][equals]=${encodeURIComponent(params.slug)}&depth=1`,
       { next: { revalidate: 60 } }
     );
     if (!res.ok) {

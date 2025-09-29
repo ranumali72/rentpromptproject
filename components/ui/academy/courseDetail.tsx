@@ -139,7 +139,6 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
   const fetchCourseDetails = async () => {
     try {
       setLoading(true);
-      console.log('Fetching course with slug/id:', params.slug);
       
       // First try to fetch by ID or slug
       const response = await fetch(`${api.baseUrl}${api.endpoints.courses}?slug=${params.slug}`);
@@ -151,7 +150,6 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
       }
       
       const result = await response.json();
-      console.log('API Response:', JSON.stringify(result, null, 2));
       
       // Handle the response structure - the API returns { docs: [...] } for queries
       let courseData;
@@ -165,7 +163,6 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
         // Fallback to data array if present
         courseData = result.data[0];
       } else {
-        console.warn('No course data found in response');
         console.warn('Response structure:', Object.keys(result));
       }
       

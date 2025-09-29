@@ -28,7 +28,11 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
           ...(showFeaturedOnly && { featured: 'true' }),
         });
         
-        const response = await fetch(`/api/workshops?${params}`);
+      //const response = await fetch(`/api/workshops?${params}`);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops?${params}`, {
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+        });
         
         if (!response.ok) {
           throw new Error('Failed to fetch workshops');
