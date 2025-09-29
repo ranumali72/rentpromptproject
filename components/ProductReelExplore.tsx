@@ -64,7 +64,7 @@ const ProductReel = (props: ProductReelProps) => {
   }, [JSON.stringify(query), JSON.stringify(filters)]);
 
   useEffect(() => {
-    if (page === 1 && data) return;
+    if (page === 1 && data && hasInitiallyLoaded) return;
     setIsLoading(true);
     setError(null);
 
