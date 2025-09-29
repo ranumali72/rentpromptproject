@@ -1,22 +1,13 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
-import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import { Icons } from "@/components/Icons";
 import { debounce } from "lodash";
-import Image from "next/image";
-import dynamic from "next/dynamic";
-import { CardContainer } from "@/components/ui/3d-card";
-import { Loader2 } from "lucide-react";
-import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
-import { useRouter } from "next/navigation";
-
-const BlogSidebar = dynamic(() => import("@/components/BlogSidebar"), {
-  ssr: false,
-});
-const SearchBar = dynamic(() => import("@/components/ui/searchbar"), {
-  ssr: false,
-});
+import { Loader2, SlidersHorizontal, Sparkles } from "lucide-react";
+import GlobalCard from "@/app/card";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import FilterComponent from "@/components/ui/filterComponent";
+import axios from "axios";
 
 type Tags =
   | "Research"
@@ -37,53 +28,134 @@ const BlogChild = () => {
   const [hasMore, setHasMore] = useState(true);
   const [isFetching, setIsFetching] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
-  const router = useRouter();
+  const [showFilters, setShowFilters] = useState(false);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [sortingString, setSortingString] = useState("");
+  const [readingTimeFilter, setReadingTimeFilter] = useState("");
+  const [filters, setFilters] = useState([
+    {
+      key: "sort",
+      title: "Sort By",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "Featured", value: "isFeatured", checked: false },
+        { label: "Most Popular", value: "likes", checked: false },
+        { label: "Latest", value: "createdAt", checked: false },
+      ],
+    },
+    {
+      key: "blog",
+      title: "Blog Categories",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "Research", value: "Research", checked: false },
+        { label: "Case Study", value: "Casestudy", checked: false },
+        { label: "Learning", value: "Learning", checked: false },
+        { label: "Development", value: "Development", checked: false },
+      ],
+    },
+    {
+      key: "reading",
+      title: "Reading Time",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "Quick Read (< 5 min)", value: "quick", checked: false },
+        { label: "Medium Read (5-10 min)", value: "medium", checked: false },
+        { label: "Long Read (> 10 min)", value: "long", checked: false },
+      ],
+    },
+  ]);
 
-  const fetchBlogs = async () => {
-    if (isFetching || !hasMore) return; // Prevent unnecessary calls
+  // const fetchBlogs = async () => {
+  //   if (isFetching || !hasMore) return;
+  //    setIsFetching(true);
 
-    setIsFetching(true);
+  //   try {
+  //     // const response = await fetch(
+  //     //   `/api/blogs/getAllBlogs?page=${page}&limit=10`
+  //     // );
+  //     // if (!response.ok) throw new Error("Failed to load blogs");
 
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getAllBlogs?page=${page}&limit=10&depth=2`
-      );
-      if (!response.ok) throw new Error("Failed to load blogs");
+  //     // const data = await response.json();
+  //     const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs`);
+  //     const data = response.data.docs;
 
-      const data = await response.json();
-      if (data.data.length === 0) {
-        setHasMore(false); // Stop fetching when no more blogs are returned
+  //     if (data.data.length === 0) {
+  //       setHasMore(false);
+  //     } else {
+  //       // Remove duplicates when adding new blogs
+  //       setBlogs((prev) => {
+  //         const combined = [...prev, ...data.data];
+  //         const unique = combined.filter((blog, index, self) => 
+  //           index === self.findIndex(b => b.id === blog.id)
+  //         );
+  //         return unique;
+  //       });
+  //       // Don't directly update filteredBlogs here - let the useEffect handle filtering
+
+  //       if (data.data.length < 10) {
+  //         setHasMore(false);
+  //       }
+  //     }
+  //   } catch (err) {
+  //     setError("Failed to load blogs");
+  //   } finally {
+  //     setLoading(false);
+  //     setIsFetching(false);
+  //   }
+  // };
+
+
+   useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs`);
+        setBlogs(response.data.docs);
+        setFilteredBlogs(response.data.docs);
+        setLoading(false);
+
+      if (response.data.length === 0) {
+        setHasMore(false);
       } else {
+        // Remove duplicates when adding new blogs
         setBlogs((prev) => {
-          const merged = [...prev, ...data.data];
-          const unique = Array.from(
-            new Map(merged.map((blog) => [blog.id, blog])).values()
+          const combined = [...prev, ...response.data];
+          const unique = combined.filter((blog, index, self) => 
+            index === self.findIndex(b => b.id === blog.id)
           );
           return unique;
         });
-        // setFilteredBlogs((prev) => [...prev, ...data.data]);
+        // Don't directly update filteredBlogs here - let the useEffect handle filtering
 
-        if (data.data.length < 10) {
-          setHasMore(false); // No more pages if less than 10 blogs are returned
+        if (response.data.length < 10) {
+          setHasMore(false);
         }
       }
-    } catch (err) {
-      setError("Failed to load blogs");
-    } finally {
-      setLoading(false);
-      setIsFetching(false);
-    }
-  };
-
-  useEffect(() => {
+      } catch (err) {
+        setLoading(false);
+      }
+    };
     fetchBlogs();
-  }, [page]);
+  }, []);
+
+  // useEffect(() => {
+  //   fetchBlogs();
+  // }, [page]);
 
   useEffect(() => {
     let filtered = blogs;
+    
+    // Apply tag/category filter
     if (selectedTags && selectedTags !== "All Blogs") {
-      filtered = blogs.filter((blog) => blog.tags.includes(selectedTags));
+      filtered = filtered.filter((blog) => {
+        if (typeof blog.tags === 'string') {
+          return blog.tags.toLowerCase().includes(selectedTags.toLowerCase());
+        }
+        return false;
+      });
     }
+    
+    // Apply search filter
     if (searchQuery) {
       const lowerCaseQuery = searchQuery.toLowerCase();
       filtered = filtered.filter(
@@ -92,8 +164,59 @@ const BlogChild = () => {
           blog.content.toLowerCase().includes(lowerCaseQuery)
       );
     }
-    setFilteredBlogs(filtered);
-  }, [selectedTags, searchQuery, blogs]);
+    
+    // Apply reading time filter
+    if (readingTimeFilter && readingTimeFilter !== "all") {
+      filtered = filtered.filter((blog) => {
+        const readingTime = parseInt(blog.time) || 0;
+        let matches = false;
+        switch (readingTimeFilter) {
+          case "quick":
+            matches = readingTime < 5;
+            break;
+          case "medium":
+            matches = readingTime >= 5 && readingTime <= 10;
+            break;
+          case "long":
+            matches = readingTime > 10;
+            break;
+          default:
+            matches = true;
+        }
+        return matches;
+      });
+    }
+    
+    // Apply featured filter (this should be a filter, not just sorting)
+    if (sortingString === "isFeatured") {
+      filtered = filtered.filter((blog) => {
+        return blog.isFeatured === true;
+      });
+    }
+    
+    // Apply sorting (likes, createdAt) - these are actual sorting, not filtering
+    if (sortingString && sortingString !== "isFeatured") {
+      filtered = [...filtered].sort((a, b) => {
+        switch (sortingString) {
+          case "likes":
+            return (b.likes || 0) - (a.likes || 0);
+          case "createdAt":
+            const dateA = new Date(a.createdAt).getTime();
+            const dateB = new Date(b.createdAt).getTime();
+            return dateB - dateA; // Latest first (descending order)
+          default:
+            return 0;
+        }
+      });
+    }
+    
+    // Remove duplicates based on blog ID
+    const uniqueFiltered = filtered.filter((blog, index, self) => 
+      index === self.findIndex(b => b.id === blog.id)
+    );
+    
+    setFilteredBlogs(uniqueFiltered);
+  }, [selectedTags, searchQuery, blogs, sortingString, readingTimeFilter]);
 
   const handleFilter = (tag: Tags) => {
     setSelectedTags(tag);
@@ -103,8 +226,74 @@ const BlogChild = () => {
     setSearchQuery(query);
   }, 300);
 
+  // Marketplace-style filter handlers
+  const handleClearFilters = () => {
+    setFilters(prevFilters => prevFilters.map(section => ({
+      ...section,
+      options: section.options.map(option => ({
+        ...option,
+        checked: option.value === "all"
+      }))
+    })));
+    setSelectedTags("");
+    setSortingString("");
+    setReadingTimeFilter("");
+  };
+
+  const handleOptionChange = (sectionTitle: string, optionValue: string, checked: boolean) => {
+    console.log("Filter clicked:", sectionTitle, optionValue, checked);
+    
+    setFilters(prevFilters => prevFilters.map(section => {
+      if (section.title === sectionTitle) {
+        return {
+          ...section,
+          options: section.options.map(option => ({
+            ...option,
+            checked: option.value === optionValue
+          }))
+        };
+      }
+      return section;
+    }));
+
+    // Handle specific filter logic
+    if (sectionTitle === "Blog Categories") {
+      if (optionValue !== "all") {
+        console.log("Setting selectedTags to:", optionValue);
+        setSelectedTags(optionValue as Tags);
+      } else {
+        console.log("Clearing selectedTags");
+        setSelectedTags("");
+      }
+    } else if (sectionTitle === "Sort By") {
+      setSortingString(optionValue === "all" ? "" : optionValue);
+    } else if (sectionTitle === "Reading Time") {
+      if (optionValue !== "all") {
+        console.log("Setting reading time filter to:", optionValue);
+        setReadingTimeFilter(optionValue);
+      } else {
+        console.log("Clearing reading time filter");
+        setReadingTimeFilter("");
+      }
+    }
+  };
+
+  // Sort dropdown label
+  const sortLabel = () => {
+    switch (sortingString) {
+      case "likes":
+        return "Most liked";
+      case "isFeatured":
+        return "Featured";
+      case "createdAt":
+        return "Latest";
+      default:
+        return "Most relevant";
+    }
+  };
+
   useEffect(() => {
-    if (!hasMore || isFetching) return; // Stop observing if no more blogs
+    if (!hasMore || isFetching) return;
 
     if (observerRef.current) observerRef.current.disconnect();
 
@@ -125,155 +314,150 @@ const BlogChild = () => {
 
   if (loading) {
     return (
-      <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50">
-        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+      <div className="fixed flex inset-0 items-center justify-center bg-background/80 p-2 backdrop-blur-md z-50">
+        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-primary animate-pulse" />
       </div>
     );
   }
 
   if (error) {
-    return <div>Error: {error}</div>;
+    return <div className="text-destructive">Error: {error}</div>;
   }
-  const getImageUrl = (blog: any) => {
-    if (!blog.images || blog.images.length === 0) {
-      return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`;
-    }
 
-    const imageData = blog.images[0];
-
-    // Case 1: Direct image relation with url
-    if (imageData?.image?.url) {
-      return imageData.image.url;
-    }
-
-    // Case 2: If only a URL exists at the root level
-    if (imageData?.url) {
-      return imageData.url;
-    }
-
-    // Case 3: If only an ID is provided (not yet populated)
-    if (typeof imageData.image === "string") {
-      return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`;
-    }
-
-    // Case 4: Sizes available
-    if (imageData?.image?.sizes) {
-      return (
-        imageData.image.sizes.card?.url ||
-        imageData.image.sizes.tablet?.url ||
-        imageData.image.sizes.thumbnail?.url
-      );
-    }
-
-    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/blog-placeholder-img.png`;
-  };
   return (
-    <div className="px-4 md:flex lg:space-x-12 sm:space-x-2 mt-3 md:mt-0">
-      <div className="mt-3 hidden md:block">
-        <BlogSidebar onFilterChange={handleFilter} />
-      </div>
-      <div className="">
-        <div className="flex flex-row gap-2">
-          <div className="w-full md:w-[50%]">
-            <SearchBar mainheader={false} onSearch={handleSearch} />
-          </div>
-          <div className="">
-            <BlogSidebar onFilterChange={handleFilter} className="md:hidden" />
+    <div className="w-full mx-auto flex min-h-screen px-8 sm:px-4 md:px-6 lg:px-8">
+      {/* Filters Overlay for desktop */}
+      {showFilters && (
+        <div className="fixed left-0 z-[60] hidden lg:block top-28">
+          <div className="bg-sidebar shadow-xl rounded-md h-[calc(100vh-7rem)] overflow-y-auto p-3 no-scrollbar w-56">
+            <FilterComponent
+              sections={filters}
+              onClearFilters={handleClearFilters}
+              onOptionChange={handleOptionChange}
+              displayProducts={false}
+              onToggleDisplay={() => {}}
+              showDirectly={true}
+              onClose={() => setShowFilters(false)}
+            />
           </div>
         </div>
+      )}
 
-        <hr className="max-md:hidden block my-4" />
+      {/* Mobile Filters Overlay */}
+      {showMobileFilters && (
+        <div className="fixed inset-0 z-[60] block lg:hidden bg-black bg-opacity-50">
+          <div className="absolute top-4 left-4 right-4 bottom-4 bg-sidebar shadow-xl rounded-md overflow-y-auto p-3">
+            <FilterComponent
+              sections={filters}
+              onClearFilters={handleClearFilters}
+              onOptionChange={handleOptionChange}
+              displayProducts={false}
+              onToggleDisplay={() => {}}
+              showDirectly={true}
+              onClose={() => setShowMobileFilters(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      <main className="flex-1">
+        {/* Toolbar: All Filters and Sort dropdown */}
+        <div className="w-full flex items-center justify-between py-2">
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondaryContrast"
+              className="flex items-center gap-2"
+              onClick={() => {
+                setShowMobileFilters((s) => !s);
+                setShowFilters((s) => !s);
+              }}
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              All Filters
+            </Button>
+          </div>
+
+          {/* Sort dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="secondaryContrast" className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4" /> {sortLabel()}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => {
+                setSortingString("");
+                setFilters(prev => prev.map(section =>
+                  section.title === "Sort By"
+                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "all" })) }
+                    : section
+                ));
+              }}>Most relevant</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                setSortingString("isFeatured");
+                setFilters(prev => prev.map(section =>
+                  section.title === "Sort By"
+                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "isFeatured" })) }
+                    : section
+                ));
+              }}>Featured</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                setSortingString("likes");
+                setFilters(prev => prev.map(section =>
+                  section.title === "Sort By"
+                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "likes" })) }
+                    : section
+                ));
+              }}>Most liked</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                setSortingString("createdAt");
+                setFilters(prev => prev.map(section =>
+                  section.title === "Sort By"
+                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "createdAt" })) }
+                    : section
+                ));
+              }}>Latest</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
 
         {filteredBlogs.length > 0 ? (
-          <div className="grid grid-cols-1 gap-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 h-fit w-full">
+          <div className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full px-6 sm:px-0">
             {filteredBlogs.map((blog, index) => (
-              <CardContainer key={index} className="inter-var h-full w-full">
-                <Link
-                  onMouseEnter={() =>
-                    router.prefetch(`/blog/${(blog as any)?.slug}`)
-                  }
-                  href={`/blog/${(blog as any)?.slug}`}
-                  className="h-full w-full"
-                >
-                  <div className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-lg rounded-lg h-full w-full">
-                    <div className="relative w-full">
-                      <Image
-                        className="rounded-t-lg object-cover w-full aspect-video md:aspect-3/2"
-                        src={getImageUrl(blog)}
-                        alt={blog.title}
-                        width={400}
-                        height={200}
-                        objectFit="cover"
-                        loading="lazy"
-                      />
-                      {blog?.isFeatured === true && (
-                        <div className="absolute top-0 -left-2 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-                          <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-                            FEATURED
-                            <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-                          </div>
-                        </div>
-                      )}
-                      <p className="text-xs text-white absolute top-2 bg-indigo-600 w-fit px-2 py-1 right-2 rounded-lg">
-                        {new Date(blog.createdAt).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}{" "}
-                        · {blog.time} mins
-                      </p>
-                    </div>
-                    <div className="p-3 mb-6 flex flex-col justify-between">
-                      <div>
-                        <h5 className="text-gray-100 font-bold text-lg tracking-tight mb-2 break-words whitespace-normal line-clamp-2 capitalize">
-                          {blog.title}
-                        </h5>
-                        <p className="font-normal text-xs text-gray-200 mb-3 line-clamp-3 first-letter:uppercase">
-                          {blog.content.substring(0, 155)}...
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap gap-2 absolute bottom-3">
-                        {Array.isArray(blog.tags)
-                          ? blog.tags.map((tag, index) => (
-                              <Badge
-                                key={index}
-                                className="mr-2 first-letter:uppercase"
-                              >
-                                {capitalizeFirstLetter(tag)}
-                              </Badge>
-                            ))
-                          : blog.tags?.split(",").map((tag, index) => (
-                              <Badge
-                                key={index}
-                                className="mr-2 first-letter:uppercase"
-                              >
-                                {capitalizeFirstLetter(tag.trim())}
-                              </Badge>
-                            ))}
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              </CardContainer>
+               <GlobalCard
+                  key={blog.id}
+                  id={blog.id}
+                  showCostInfo={false}
+                  name={blog.title}
+                  description={blog.content.substring(0, 250) + "..."}
+                  isBlog={true}
+                  images={blog.images}
+                  isFeatured={blog.isFeatured}
+                  href={`/blog/${blog.slug}`}
+                  createdAt={blog.createdAt}
+                  time={blog.time}
+                  tags={blog.tags?.split(",").map((tag) => tag.trim())}
+                  category={blog.tags?.split(",")[0]}
+                />
             ))}
           </div>
-        ) : !hasMore ? (
-          <div className="text-center py-4 text-black-400">No more blogs</div>
         ) : (
-          <div className="text-center py-24">Blog not found</div>
+          <div className="text-center py-24 text-muted-foreground">Blog not found</div>
         )}
 
-        {isFetching && filteredBlogs.length > 0 && (
-          <div className="flex justify-center items-center mt-6">
-            <Loader2 className="h-8 w-8 spin-animation font-normal" />
+        {isFetching && (
+          <div className="flex justify-center items-center mt-5">
+            <Loader2 className="h-8 w-8 spin-animation font-normal text-primary" />
           </div>
         )}
 
-        {!hasMore && filteredBlogs.length > 0 && (
-          <div className="text-center py-4 text-black-400">No more blogs</div>
+        {!hasMore && !isFetching && (
+          <div className="text-center py-4 text-muted-foreground">No more blogs</div>
         )}
         <div id="load-more-trigger" className="h-10"></div>
-      </div>
+      </main>
     </div>
   );
 };

@@ -2,13 +2,12 @@
 
 import { QueryValidator, TQueryValidator } from "@/lib/validators/query-validator";
 import { Product , User} from "@/server/payload-types";
-import Link from "next/link";
-import ProductListing from "./ProductListing";
-import { useEffect, useRef, useState } from "react";
+import GlobalCard from "@/app/card";
+import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
+import { useEffect, useRef ,  useState } from "react";
 import axios from "axios";
 
-import { z } from 'zod';
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PageHeader, SectionDivider } from "./ui/typography";
 
 interface ProductReelProps {
   title: string
@@ -19,7 +18,8 @@ interface ProductReelProps {
   user: User
 }
 
-const FALLBACK_LIMIT = 4;
+const FALLBACK_LIMIT = 8; // Show 8 products for landing page
+
 
 const ProductReel = (props: ProductReelProps) => {
   const { title, subtitle, href, query, filters, user } = props;
@@ -103,10 +103,6 @@ const ProductReel = (props: ProductReelProps) => {
   const products = data ? data?.items : [];
 
   let map: (Product | null)[] = [];
-// console.log("map=map",map);
-// console.log("productsmap",products);
-
-
 
   if (products && products.length) {
     map = products;
@@ -122,101 +118,89 @@ const ProductReel = (props: ProductReelProps) => {
       </div>
     );
   }
+
   return (
-    <section className="md:py-14 py-10">
-      <div className="flex mb-4 justify-between items-center">
-        <div className="max-w-2xl lg:max-w-4xl lg:px-0">
-          {title ? (
-            <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h3>
-          ) : null}
-          {subtitle ? (
-            <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
-          ) : null}
-        </div>
-
-        {href ? (
-          <Link
-          href="/marketplace?displayProducts=true"
-            className="bg-white/20  hover:bg-white/40 text-white font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1 min-w-fit text-sm md:text-md"
-          >
-            View All
-            <span className="mb-[2px]">&rarr;</span>
-          </Link>
-        ) : null}
+    <section className="py-8 sm:py-16 md:py-20">
+      <div className="mb-6 sm:mb-8">
+        <PageHeader
+          title={title}
+          subtitle={subtitle}
+          titleLevel={3}
+          titleVariant="default"
+          className="space-y-1"
+        />
       </div>
 
-      {/* <div className="relative">
-        <div className="mt-6 flex items-center w-full">
-          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
-            {map.map((product, i) => (
-              <ProductListing
-                key={`product-${i}`}
-                product={product}
-                index={i}
-                user={user}
-              />
-            ))}
-          </div>
-        </div>
-      </div> */}
+      <SectionDivider variant="default" spacing="compact" />
 
-
-
-<div className="relative border-t border-muted-foreground">
-        <div className="mt-2 flex items-center w-full">
-          {/* Scrollable Area */}
-          <div
-            className="grid grid-flow-col mt-2 px-1 gap-x-3 md:gap-x-4 w-full overflow-x-auto py-2"
-            id="xscroll"
-            ref={scrollRef}
+      {/* Redesigned Horizontal Scroller */}
+      <div className="mt-4">
+        <div className="relative bg-background">
+          <HorizontalScrollContainer
+            cardWidth={300}
+            gap={16}
+            showGradients={true}
+            autoScroll={true}
+            autoScrollSpeed={0.8}
+            pauseOnHover={true}
+            className="relative"
           >
-            {map.map((product, i) => (
-               <div
-               key={`rapp-${i}`}
-               className=" rounded-lg shadow-lg w-[300px] cursor-pointer"
-              //  onClick={() => handleItemClick(rapp)}
-             >
-              <ProductListing
-                key={`product-${i}`}
-                product={product}
-                index={i}
-                user={user}
-              />
+          {map.map((product, i) => {
+            if (!product) {
+              return (
+                <div
+                  key={`product-placeholder-${i}`}
+                  className="flex-none w-[200px] min-w-[200px] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
+                />
+              )
+            }
+
+            // Process product images
+            const validUrls = product?.images
+              ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
+              .filter(Boolean) as string[]
+
+            // Process creator data for products (if available)
+            const creatorData = (product as any).creator && typeof (product as any).creator === 'object'
+              ? {
+                  user_name: (product as any).creator.user_name,
+                  id: (product as any).creator.id
+                }
+              : undefined
+
+            // Process tags data for products (if available)
+            const tagsData = (product as any).tags?.map((tag: any) =>
+              typeof tag === 'string' ? tag : tag?.name || tag?.value
+            ).filter(Boolean) as string[] || []
+
+            return (
+              <div key={`product-${i}`} className="flex-none w-[200px] min-w-[200px] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item">
+                <GlobalCard
+                  id={product.id}
+                  isProd={true}
+                  name={product.name}
+                  description={product.description}
+                  price={product.price}
+                  images={validUrls}
+                  listingCategory={product.listingCategory}
+                  productCategory={product.productCategory}
+                  isFeatured={product.isFeatured}
+                  likes={product.likes?.length || 0}
+                  likes_user_id={product.likes?.map((like: any) => like.user) || []}
+                  rating={product.rating}
+                  href={`/product/${product.slug}`}
+                  user={user}
+                  creator={creatorData}
+                  createdAt={product.createdAt}
+                  tags={tagsData}
+                  className="h-full"
+                />
               </div>
-
-            ))}
-          </div>
-
-          {/* Left and Right Buttons */}
-          <div className="absolute -bottom-12 right-2 flex gap-2 z-10">
-            {/* Left Button */}
-            <button
-              onClick={() => handleScroll("left")}
-              className="p-2 rounded-full shadow-md bg-white text-indigo-600 hover:opacity-90"
-            >
-              <ChevronLeft size={24} />
-            </button>
-
-            {/* Right Button */}
-            <button
-              onClick={() => handleScroll("right")}
-              className="p-2 rounded-full shadow-md bg-white text-indigo-600 hover:opacity-90"
-            >
-              <ChevronRight size={24} />
-            </button>
-          </div>
+            )
+          })}
+          </HorizontalScrollContainer>
         </div>
-
-        {/* Selected Item Display */}
-        {/* {selectedItem && (
-          <div className="mt-4 p-4 bg-gray-100 rounded-lg shadow-md">
-            <h3 className="text-lg font-semibold">Selected Item</h3>
-            <p>{JSON.stringify(selectedItem)}</p>
-          </div>
-        )} */}
       </div>
-
-
     </section>
   );
 };

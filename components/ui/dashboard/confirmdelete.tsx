@@ -1,5 +1,5 @@
-import { Loader2 } from "lucide-react";
 import React, { useEffect, useRef } from "react";
+import { Button } from "../button";
 
 interface ConfirmationModalProps {
   component?: string;
@@ -8,7 +8,7 @@ interface ConfirmationModalProps {
   onCancel: () => void;
   title?: string;
   message?: string;
-  loading: boolean
+  loading?: boolean
 }
 
 const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
@@ -42,33 +42,30 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className={`fixed inset-0 bg-black ${component === "pro1st" || "pro2nd" || "pro3rd" || "bountyForm" || "blogForm" ? "bg-opacity-85" : "bg-opacity-50"} flex items-center justify-center z-50`}>
+    <div className={`fixed inset-0 bg-muted/80 ${component === "pro1st" || "pro2nd" || "pro3rd" || "bountyForm" || "blogForm" ? "bg-opacity-85" : "bg-opacity-50"} flex items-center justify-center z-50`}>
       <div
-        className="bg-[#111C44] p-6 rounded shadow-lg max-w-sm w-full "
+        className="bg-card p-6 rounded-md shadow-lg max-w-sm w-full border-2 border-border/80"
         ref={modalRef}
       >
-        <h2 className="text-lg font-semibold mb-4">{title}</h2>
-        <p className="text-sm text-white mb-6">{message}</p>
+        <h2 className="text-lg font-semibold mb-4 text-secondary-foreground">{title}</h2>
+        <p className="text-sm text-muted-foreground mb-6">{message}</p>
         <div className="flex justify-end space-x-3"> 
-          <button
-            // onClick={onCancel}
+          <Button
+            variant="secondary"
             onClick={(e) => {
               e.stopPropagation();
               onCancel();
             }}
-            disabled={loading}
-            className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+          variant="default"
             onClick={onConfirm}
-            disabled={loading}
-            className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 flex"
+            className=" bg-red-500 hover:bg-red-600"
           >
             Confirm
-            { loading && <Loader2 className="w-5 h-5 spin-animation ml-2"/>}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

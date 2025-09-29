@@ -1,0 +1,272 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
+import { MessageCircle, Send, Edit, Trash2, User, Star, Plus, X } from "lucide-react";
+import { User as UserType } from "@/server/payload-types";
+
+interface Comment {
+  user: {
+    id: string;
+    user_name?: string;
+    email?: string;
+    profileImage?: {
+      url?: string;
+    };
+  };
+  comment: string;
+}
+
+interface ProductCommentsSectionProps {
+  productId: string;
+  user: UserType | null;
+  onAddReview?: () => void;
+}
+
+const ProductCommentsSection = ({ productId, user, onAddReview }: ProductCommentsSectionProps) => {
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [newComment, setNewComment] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingComment, setEditingComment] = useState<string | null>(null);
+  const [showCommentForm, setShowCommentForm] = useState(false);
+
+  const fetchComments = async () => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/comment/${productId}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        }
+      );
+
+      const data = await response.json();
+      if (data.success) {
+        setComments(data.comments || []);
+      }
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchComments();
+  }, [productId]);
+
+  const handleAddComment = async () => {
+    if (!user?.id) {
+      toast.error("Please log in to add a comment");
+      return;
+    }
+
+    if (!newComment.trim()) {
+      toast.error("Please enter a comment");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/comment/${productId}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({ comments: newComment }),
+        }
+      );
+
+      if (response.ok) {
+        toast.success("Review added successfully!");
+        setNewComment("");
+        setShowCommentForm(false);
+        fetchComments();
+      } else {
+        toast.error("Failed to add review");
+      }
+    } catch (error) {
+      console.error("Error adding comment:", error);
+      toast.error("Failed to add review");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddReviewClick = () => {
+    if (!user) {
+      toast.error("Please log in to add a review");
+      return;
+    }
+    setShowCommentForm(!showCommentForm);
+  };
+
+  const handleEditComment = (commentText: string) => {
+    setNewComment(commentText);
+    setIsEditing(true);
+    setEditingComment(commentText);
+  };
+
+  const handleUpdateComment = async () => {
+    if (!editingComment) return;
+
+    setLoading(true);
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/comment/${productId}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({ comments: newComment }),
+        }
+      );
+
+      if (response.ok) {
+        toast.success("Comment updated successfully!");
+        setNewComment("");
+        setIsEditing(false);
+        setEditingComment(null);
+        fetchComments();
+      } else {
+        toast.error("Failed to update comment");
+      }
+    } catch (error) {
+      console.error("Error updating comment:", error);
+      toast.error("Failed to update comment");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setNewComment("");
+    setIsEditing(false);
+    setEditingComment(null);
+    setShowCommentForm(false);
+  };
+
+  return (
+    <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-2">
+          <MessageCircle className="h-6 w-6 text-primary" />
+          <h2 className="text-2xl font-bold text-foreground">Comments & Reviews</h2>
+        </div>
+        <button
+          onClick={handleAddReviewClick}
+          className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+        >
+          {showCommentForm ? (
+            <>
+              <X className="h-4 w-4" />
+              Close Form
+            </>
+          ) : (
+            <>
+              <Plus className="h-4 w-4" />
+              Add Review
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Add Comment Form */}
+      {user && showCommentForm && (
+        <div className="mb-6 p-4 bg-accent/50 rounded-lg">
+          <div className="flex gap-3">
+            <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+              <User className="h-4 w-4 text-primary-foreground" />
+            </div>
+            <div className="flex-1">
+              <textarea
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+                placeholder="Share your thoughts about this product..."
+                className="w-full p-3 bg-background border border-border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                rows={3}
+              />
+              <div className="flex gap-2 mt-3">
+                <button
+                  onClick={isEditing ? handleUpdateComment : handleAddComment}
+                  disabled={loading || !newComment.trim()}
+                  className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold"
+                >
+                  <Send className="h-4 w-4" />
+                  {loading ? "Posting..." : isEditing ? "Update Review" : "Add Review"}
+                </button>
+                {isEditing && (
+                  <button
+                    onClick={handleCancelEdit}
+                    className="px-4 py-3 bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Comments List */}
+      <div className="space-y-4">
+        {comments.length === 0 ? (
+          <div className="text-center py-8 text-muted-foreground">
+            <MessageCircle className="h-12 w-12 mx-auto mb-4 opacity-50" />
+            <p>No comments yet. Be the first to share your thoughts!</p>
+          </div>
+        ) : (
+          comments.map((comment, index) => (
+            <div key={index} className="flex gap-3 p-4 bg-accent/30 rounded-lg">
+              <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                {comment.user.profileImage?.url ? (
+                  <img
+                    src={comment.user.profileImage.url}
+                    alt={comment.user.user_name || "User"}
+                    className="w-full h-full rounded-full object-cover"
+                  />
+                ) : (
+                  <User className="h-4 w-4 text-primary-foreground" />
+                )}
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-2">
+                  <h4 className="font-semibold text-foreground">
+                    {comment.user.user_name || comment.user.email?.split("@")[0] || "Anonymous"}
+                  </h4>
+                  {user?.id === comment.user.id && (
+                    <div className="flex gap-1">
+                      <button
+                        onClick={() => handleEditComment(comment.comment)}
+                        className="p-1 text-muted-foreground hover:text-primary transition-colors"
+                      >
+                        <Edit className="h-3 w-3" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <p className="text-foreground">{comment.comment}</p>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {!user && (
+        <div className="text-center py-4 text-muted-foreground">
+          <p>Please log in to add comments and reviews</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ProductCommentsSection;

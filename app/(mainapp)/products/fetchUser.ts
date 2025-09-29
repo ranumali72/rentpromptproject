@@ -1,8 +1,6 @@
 
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
-import { toast } from "sonner";
-import { redirect } from "next/navigation";
 
 export default async function fetchUser() {
   const nextCookies = cookies();

@@ -3,12 +3,9 @@
 import Link from "next/link";
 import React, { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { MessageSquarePlus, Rocket, Dot, Star, Newspaper } from "lucide-react";
-import { Media, Purchase } from "@/server/payload-types";
+import { Newspaper } from "lucide-react";
+import { Media } from "@/server/payload-types";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
-import Image from "next/image";
-import placeholderImg from "@/public/png/blog-placeholder-img.png"
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
 const bgColors = [
@@ -44,7 +41,7 @@ const Blog = ({ blogs, user }) => {
         <div className="sm:text-3xl text-lg font-medium">Blogs</div>
       </div>
       {blogs?.length !== 0 ? (
-        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-3 md:gap-y-10 lg:gap-x-8">
+        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-3 md:gap-y-10 lg:gap-x-8 px-6 sm:px-0">
           {blogsToShow.map((blog, index) => (
             <CardContainer key={blog.id} className="inter-var">
               <CardBody>
@@ -68,8 +65,8 @@ const Blog = ({ blogs, user }) => {
                             }
                           )}{" "}
                         </h1>
-                        <Badge className="bg-indigo-300 rounded-lg ">
-                          <span className="first-letter:uppercase">{blog.tags}{" "}</span>
+                        <Badge variant="category" className="rounded-lg">
+                          <span className="first-letter:uppercase">{blog.tags}</span>
                         </Badge>
                         {blog.isFeatured === true && (
                           <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">

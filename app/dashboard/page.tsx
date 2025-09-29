@@ -1,3 +1,4 @@
+
 import dynamic from "next/dynamic";
 import { Each } from "@/components/each";
 import { cookies } from "next/headers";
@@ -8,6 +9,7 @@ import { Suspense } from "react";
 
 const TopHeader = dynamic(() => import("@/components/ui/topheader"), {
   ssr: false,
+  loading: () => <div className="text-white">Loading Header...</div>,
 });
 
 const EarningCard = dynamic(() => import("@/components/ui/earingcard"), {
@@ -18,13 +20,13 @@ const EarningCard = dynamic(() => import("@/components/ui/earingcard"), {
 const DashboardCard = dynamic(() =>
   import("@/components/ui/dashboardcard").then((mod) => mod.DashboardCard), {
   ssr: false,
-  loading: () => <div className="bg-gray-400 p-8 py-16 rounded animate-pulse"></div>,
+  loading: () => <div className="bg-indigo-800 p-4 rounded">Loading Card...</div>,
 });
 
 
 const DataCardsWrapper = dynamic(() => import("@/components/ui/dashboard/datatable"), {
   ssr: false,
-  loading: () => <div className="bg-gray-400 p-8 py-16 rounded animate-pulse"></div>,
+  loading: () => <div className="text-white">Loading Data Table...</div>,
 });
 
 const CardData = [
@@ -95,21 +97,25 @@ function DashboardContent({ user }: { user: any }) {
   ];
 
   return (
-    <div className="items-center">
-      <TopHeader user={user} title="Dashboard" />
-      <div className="h-full px-4 py-2 md:px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Each
-            of={earningsData}
-            render={(item, index) => (
-              <EarningCard
-                key={index}
-                title={item.title}
-                value={item.value}
-                tooltipMessage={item.tooltipMessage}
+    <div className="w-full max-w-full overflow-x-hidden">
+      <TopHeader user={user} title={"Dashboard"} />
+      <div>
+        <div>
+          <div className="h-full px-4 py-2 md:px-6">
+            <div className="grid grid-cols-1 w-full md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <Each
+                of={earningsData}
+                render={(item, index) => (
+                  <EarningCard
+                    key={index}
+                    title={item.title}
+                    value={item.value}
+                    tooltipMessage={item.tooltipMessage}
+                  />
+                )}
               />
-            )}
-          />
+            </div>
+          </div>
         </div>
 
         <div className="mt-10">

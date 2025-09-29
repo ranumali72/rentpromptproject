@@ -1,18 +1,14 @@
 "use client";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Input } from "../ui/input";
-import { Textarea } from "../ui/textarea";
 import CustomDropdown from "../ui/dashboard/customdropdown";
-import axios from "axios";
 import Link from "next/link";
 import Image from "next/image";
 
 export const Step4 = ({ prevStep, formData, setFormData }) => {
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const router = useRouter();
   const searchParams = useSearchParams(); // Use this to get query parameters
   const id = searchParams.get("Id");
 

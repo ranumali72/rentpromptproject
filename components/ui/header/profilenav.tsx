@@ -4,7 +4,6 @@ import NavLoginButtonWrapper from "@/components/NavLoginButtonWrapper";
 import {
   CreditCard,
   LayoutDashboard,
-  Loader2,
   LogOut,
   ShoppingBag,
   User,
@@ -14,7 +13,6 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "../avatar";
-import Loader from "@/components/Loader";
 const AccountDropdown4 = ({ user }) => {
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
@@ -67,19 +65,20 @@ const AccountDropdown4 = ({ user }) => {
   };
 
   return (
-    <section className="bg-gray-2 dark:bg-dark">
-      {loading && <Loader />}
+    <>
       {!user && <NavLoginButtonWrapper />}
       <div className="flex justify-center items-center relative">
         {user && (
-          <button
-            ref={trigger}
-            onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="inline-flex  items-center justify-center gap-2 rounded-lg border border-stroke text-base font-medium text-dark"
-          >
+<button
+  ref={trigger}
+  onClick={() => setDropdownOpen(!dropdownOpen)}
+  className="p-0 m-0 bg-transparent border-none outline-none shadow-none"
+>
+
             {/* <span className="sr-only">Open user menu</span> */}
             <div className="pr-2">
-              <Avatar className="cursor-hand shadow-md shadow-[#1e1b4b] ">
+              <Avatar className="h-8 w-8 md:h-10 md:w-10 shadow-md shadow-[#1e1b4b]">
+
                 <AvatarImage
                   className="rounded-full hover:ring-1 hover:ring-offset-2 hover:ring-offset-blue-300"
                   src={profileImage}
@@ -211,7 +210,7 @@ const AccountDropdown4 = ({ user }) => {
           </div>
         </div>
       </div>
-    </section>
+    </>
   );
 };
 

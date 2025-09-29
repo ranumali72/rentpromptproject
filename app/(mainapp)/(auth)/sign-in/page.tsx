@@ -1,12 +1,12 @@
 "use client";
 
 import { Icons } from "@/components/Icons";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import {
@@ -17,7 +17,6 @@ import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
 import React, { useEffect, useRef, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
 import Container from "@/components/ui/container";
 import UserJourney from "@/components/UserJourney";
 import { User } from "@/server/payload-types";
@@ -30,9 +29,7 @@ import { FaGithub } from "react-icons/fa";
 
 const Page = () => {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const isSeller = searchParams.get("as") === "seller";
-  const origin = searchParams.get("service");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -56,7 +53,6 @@ const Page = () => {
 
   useEffect(() => {
     if (encodedCredentials) {
-      // Decode the string and parse it back to an object
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
 
       const email = credentials?.email;

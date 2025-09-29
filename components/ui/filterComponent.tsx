@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import { Button } from "./button";
+import { Heading, Subheading } from "./typography";
+import { Check } from "lucide-react";
 
 interface FilterOption {
   label: string;
@@ -25,6 +27,8 @@ interface FilterComponentProps {
   ) => void;
   displayProducts: boolean;
   onToggleDisplay: () => void;
+  showDirectly?: boolean; // New prop to control direct display
+  onClose?: () => void; // New prop for close callback
 }
 
 const FilterComponent: React.FC<FilterComponentProps> = ({
@@ -33,6 +37,8 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
   onOptionChange,
   displayProducts,
   onToggleDisplay,
+  showDirectly = false,
+  onClose,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -49,39 +55,59 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
   };
 
   return (
-    <div className="text-white justify-between">
-      {/* Dropdown button for medium and small devices */}
-      <div className="block lg:hidden mb-4">
-        <button
-          className="bg-transparent border border-white text-white py-2 px-4 rounded w-full text-sm"
-          onClick={toggleDropdown}
-        >
-          {isOpen ? "Filters ▲" : "Filters ▼"}
-        </button>
-      </div>
+    <div className=" justify-between">
+      {/* Dropdown button for medium and small devices - only show if not direct display */}
+      {!showDirectly && (
+        <div className="block lg:hidden mb-4">
+          <Button
+            variant="default"
+            className="py-2 px-4 rounded w-full text-sm"
+            onClick={toggleDropdown}
+          >
+            {isOpen ? "Filters ▲" : "Filters ▼"}
+          </Button>
+        </div>
+      )}
 
       {/* Filters container for large devices */}
       <div
-        className={`hidden lg:block ${isOpen ? "block" : "hidden"} lg:mt-0 mt-4`}
+        className={`${showDirectly || isOpen ? "block" : "hidden lg:block"} lg:mt-0 mt-4`}
       >
-        <button
-          className="bg-transparent border border-white text-white py-2 px-2 rounded mb-4 w-full"
-          onClick={onClearFilters}
-        >
-          Reset Filters ✖
-        </button>
+        {/* Desktop Close Button */}
+        <div className="flex justify-between items-center mb-3">
+          <Button
+            variant="default"
+            size="sm"
+            className="py-1.5 px-2 rounded text-xs flex-1 mr-2"
+            onClick={onClearFilters}
+          >
+            Reset Filters
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="py-1.5 px-2 rounded text-xs w-8 h-8 p-0"
+            onClick={() => {
+              setIsOpen(false);
+              if (onClose) {
+                onClose();
+              }
+            }}
+            title="Close Filters"
+          >
+            ✕
+          </Button>
+        </div>
         {sections.map((section) => (
-          <div className="mb-4" key={section.key}>
-            <h3 className="font-bold mb-2">{section.title}</h3>
-            <div className="flex flex-wrap gap-2">
-              {section.options.map((option, index) => (
-                <div
-                  key={`${section.key}-${option.value}-${index}`}
-                  className={`cursor-pointer flex items-center justify-center px-3 py-1 border rounded-lg text-xs font-semibold ${
-                    option.checked
-                      ? "bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 text-white border-indigo-600"
-                      : "bg-white text-dash border-indigo-400"
-                  }`}
+          <div className="mb-4" key={section.title}>
+            <Subheading className="font-bold mb-2">{section.title}</Subheading>
+            <div className="flex flex-wrap gap-1.5">
+              {section.options.map((option) => (
+                <Button
+                  key={option.value}
+                  variant={`${option.checked ? "default" : "secondary"}`}
+                  size="sm"
+                  className="h-1.5 sm:h-7 px-1.5 sm:px-2 text-xs sm:text-[11px] leading-tight rounded-md"
                   onClick={() =>
                     handleCheckboxChange(
                       section.key,
@@ -90,8 +116,8 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                     )
                   }
                 >
-                  <span className="first-letter:uppercase">{option.label}</span>
-                </div>
+                 <span className="first-letter:uppercase"> {option.label} </span>
+                </Button>
               ))}
             </div>
           </div>
@@ -101,24 +127,76 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
       {/* Popover for medium and small devices */}
       {isOpen && (
         <div className="lg:hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-indigo-800 text-white p-4 rounded-md w-11/12 max-w-lg flex flex-col max-h-[80vh]">
-            {/* Fixed Reset Filters button */}
-            <button
-              className="bg-transparent border border-white text-white py-2 px-4 rounded mb-4 w-full sticky top-0 bg-indigo-800 z-10"
+          <div className="bg-background text-muted-foreground p-4 rounded-md w-11/12 max-w-lg">
+            <div className="flex justify-between gap-4">
+              <Button
+              variant="default"
+              className="py-2 px-4 rounded mb-4 w-full"
               onClick={onClearFilters}
             >
-              Reset Filters ✖
-            </button>
-
-            {/* Scrollable filters container */}
-            <div
-              className="flex-1 overflow-y-auto"
-              style={{
-                overscrollBehavior: 'contain', // Prevent page scroll when filter scroll ends
-                scrollbarWidth: 'auto', // Ensure scrollbar is visible
-                scrollbarColor: '#6b7280 #d1d5db', // Thumb and track colors
+              Reset Filters
+            </Button>
+            <Button
+            variant="secondary"
+              className="py-2 px-4 rounded w-full"
+              onClick={() => {
+                toggleDropdown();
+                if (onClose) {
+                  onClose();
+                }
               }}
             >
+              Close
+            </Button>
+            </div>
+            
+            {/* {sections.map((section) => (
+              <div className="mb-4" key={section.title}>
+                <h3 className="font-bold mb-2">{section.title}</h3>
+                {section.options.map((option) => (
+                  <label className="flex items-center mb-2" key={option.value}>
+                    <input
+                      type="checkbox"
+                      className="form-checkbox text-white bg-white border-gray-600"
+                      checked={option.checked}
+                      onChange={(e) => handleCheckboxChange(section.title, option.value, e.target.checked)}
+                    />
+                    <span className="ml-2">{option.label}</span>
+                  </label>
+                ))}
+              </div>
+            ))} */}
+            {/* <div className="grid grid-cols-2 gap-4">
+              {sections.map((section) => (
+                <div className="mb-4" key={section.title}>
+                  <h3 className="font-bold mb-2">{section.title}</h3>
+                  <div>
+                    {section.options.map((option) => (
+                      <label
+                        className="flex items-center mb-2"
+                        key={option.value}
+                      >
+                        <input
+                          type="checkbox"
+                          className="form-checkbox text-white bg-white border-gray-600"
+                          checked={option.checked}
+                          onChange={(e) =>
+                            handleCheckboxChange(
+                              section.title,
+                              option.value,
+                              e.target.checked
+                            )
+                          }
+                        />
+                        <span className="ml-2">{option.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div> */}
+
+            <div>
               <style jsx>{`
                 .filter-scroll::-webkit-scrollbar {
                   width: 8px;
@@ -134,11 +212,14 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                   background: #4b5563;
                 }
               `}</style>
-              <div className="grid grid-cols-2 gap-4 filter-scroll">
+              {/* <div className="grid grid-cols-2 gap-4">
                 {sections.map((section) => (
-                  <div className="mb-4" key={section.key}>
-                    <h3 className="font-bold mb-2">{section.title}</h3>
-                    <div>
+                  <div className="mb-4" key={section.title}>
+                    <Heading level={4} className="font-bold mb-2">{section.title}</Heading>
+                    <div
+                      id="filterScroll"
+                      className="h-36 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300"
+                    >
                       {section.options.map((option) => (
                         <label
                           className="flex items-center mb-2"
@@ -146,7 +227,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                         >
                           <input
                             type="checkbox"
-                            className="form-checkbox text-white bg-white border-gray-600"
+                           className="w-4 h-4 appearance-none bg-background  border border-border rounded-full checked:bg-primary checked:border-primary focus:outline-none"
                             checked={option.checked}
                             onChange={(e) =>
                               handleCheckboxChange(
@@ -162,35 +243,70 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                     </div>
                   </div>
                 ))}
-              </div>
+              </div> */}
+              <div className="grid grid-cols-2 gap-4">
+  {sections.map((section) => (
+    <div className="mb-4" key={section.title}>
+      <Heading level={4} className="font-bold mb-2">
+        {section.title}
+      </Heading>
+      <div
+        id="filterScroll"
+        className="h-36 overflow-y-auto no-scrollbar hide-scrollbar"
+      >
+        {section.options.map((option) => (
+          <label className="flex items-center gap-2 mb-2" key={option.value}>
+            <span className="relative inline-flex items-center justify-center w-5 h-5">
+              <input
+                type="checkbox"
+                checked={option.checked}
+                onChange={(e) =>
+                  handleCheckboxChange(
+                    section.title,
+                    option.value,
+                    e.target.checked
+                  )
+                }
+                className="peer appearance-none w-full h-full bg-background border border-border rounded-full checked:bg-primary checked:border-primary focus:outline-none"
+              />
+              <Check
+                className="absolute w-3 h-3 text-white opacity-0 peer-checked:opacity-100 transition-opacity duration-200"
+                strokeWidth={3}
+              />
+            </span>
+            <span className="first-letter:uppercase">{option.label}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>
             </div>
 
-            {/* Assets Type and Close buttons */}
-            <div className="mt-4 sticky bottom-0 bg-indigo-800 z-10">
-              <h3 className="font-bold mb-2">Assets Type</h3>
+            <div className="mb-4">
+              <Heading level={4} className="font-bold mb-2">
+        Assets Type
+      </Heading>
               <div className="flex items-center gap-3 mb-2">
                 <Button
                   variant={`${displayProducts ? "gradient" : "white"}`}
-                  className="w-full p-2 text-center rounded-lg"
+                  size="sm"
+                  className="w-full py-1.5 px-2 text-center rounded-lg text-xs"
                   onClick={onToggleDisplay}
                 >
                   AI Apps
                 </Button>
                 <Button
                   variant={`${displayProducts ? "white" : "gradient"}`}
-                  className="w-full p-2 text-center rounded-lg"
+                  size="sm"
+                  className="w-full py-1.5 px-2 text-center rounded-lg text-xs"
                   onClick={onToggleDisplay}
                 >
                   Products
                 </Button>
               </div>
-              <button
-                className="bg-transparent border border-white text-white py-2 px-4 rounded w-full"
-                onClick={toggleDropdown}
-              >
-                Close
-              </button>
             </div>
+            
           </div>
         </div>
       )}

@@ -3,12 +3,10 @@
 import { getServerSideUser } from '@/lib/payload-utils'
 import Image from 'next/image'
 import { cookies } from 'next/headers'
-import { getPayloadClient } from '@/server/get-payload'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import DownloadButton from './DownloadButton' // Adjust the import path
 import Loader from '@/components/Loader'
-import { toast } from 'sonner'
 
 interface PageProps {
   searchParams: {

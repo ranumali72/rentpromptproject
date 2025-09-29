@@ -2,7 +2,6 @@ import { Suspense, lazy } from "react";
 import { SplineSceneBasic } from "@/components/ui/aboutus/aboutbot/demo";
 import { HeroGeometric } from "@/components/ui/aboutus/aboutBg/shape-landing-hero";
 
-// Performance: Lazy load heavy components
 const DemoHeroGeometric = lazy(() => 
   import("@/components/ui/aboutus/aboutBg/demo").then(module => ({
     default: module.DemoHeroGeometric
@@ -114,18 +113,20 @@ const About = () => {
     <>
       {/* Performance: Critical above-the-fold content loads immediately */}
       <SplineSceneBasic />
-      <HeroSection />
-      
-      {/* Performance: Lazy load non-critical components with Suspense */}
-      <Suspense fallback={<HeroGeometricSkeleton />}>
-        <DemoHeroGeometric />
-      </Suspense>
+      <HeroGeometric 
+            title1 = "Our Vision"
+            content= "Our vision Is to enable human in AI collaboration in order to democratize generative AI, making it responsive, affordable, relevant, and easy for all. We aim to revolutionize content creation and automation for individuals and businesses."
+            />
+      <DemoHeroGeometric />
+      {/* <section className="px-40 justify-center align-middle ">
 
-      {/* Performance: Timeline section with skeleton loader */}
-      <section className="mt-[80px] mb-[50px]">
-        <Suspense fallback={<TimelineSkeleton />}>
-          <TimelineDemo />
-        </Suspense>
+      </section> */}
+
+      {/* <section className="container my-[50px]">
+        <OurProgress />
+      </section> */}
+      <section className="mt-[80px] mb-[50px] ">
+        <TimelineDemo />
       </section>
 
       {/* Performance: Clients and queries sections with skeleton loaders */}

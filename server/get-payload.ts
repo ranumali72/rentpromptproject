@@ -10,9 +10,7 @@ if (!cached) {
   };
 }
 
-export const getPayloadClient = async ({
-  initOptions,
-} )=> {
+export const getPayloadClient = async ()=> {
   if (!process.env.PAYLOAD_SECRET) {
     throw new Error("PAYLOAD_SECRET is missing");
   }

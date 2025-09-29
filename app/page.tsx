@@ -1,25 +1,29 @@
-
-import dynamic from 'next/dynamic';
-import { cookies } from 'next/headers';
-import { getServerSideUser } from '@/lib/payload-utils';
-import Container from '@/components/ui/container';
-import HeaderItems from '@/components/ui/header/headeritems';
-import Footer from '@/components/Footer';
-import Loader from '@/components/Loader';
-import { Metadata } from 'next';
+import dynamic from "next/dynamic";
+import { cookies } from "next/headers";
+import { getServerSideUser } from "@/lib/payload-utils";
+import Container from "@/components/ui/container";
+import Loader from "@/components/Loader";
+import { Metadata } from "next";
+import Hero from "@/components/home/hero";
+import { FeaturesSection } from "@/components/home/FeaturesSection";
 
 // Dynamically import heavy components
-const HeroSlider = dynamic(() => import('@/components/home/heroSlider'), { ssr: false });
-const RappReel = dynamic(() => import('@/components/Rappreel'), { ssr: false });
-const ProductReel = dynamic(() => import('@/components/ProductReel'), { ssr: false });
-const WhoWeAre = dynamic(() => import('@/components/home/whoweare'), { ssr: false });
+const HeroSlider = dynamic(() => import("@/components/home/heroSlider"), {
+  ssr: false,
+});
+const RappReel = dynamic(() => import("@/components/Rappreel"), { ssr: false });
+const ProductReel = dynamic(() => import("@/components/ProductReel"), {
+  ssr: false,
+});
+const WhoWeAre = dynamic(() => import("@/components/home/whoweare"), {
+  ssr: false,
+});
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
         title: {
-          absolute:
-            "One Stop Generative AI Marketplace | Rentprompts",
+          absolute: "One Stop Generative AI Marketplace | Rentprompts",
         },
         keywords: [
           "Rentprompts",
@@ -59,7 +63,8 @@ export const metadata: Metadata =
           "llama vision model",
           "pay as you go",
           "relavent AI",
-          "responsible AI",,
+          "responsible AI",
+          ,
           "gpt-4o",
           "gemini",
           "groq models",
@@ -105,8 +110,7 @@ export const metadata: Metadata =
         description:
           "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties ",
         openGraph: {
-          title:
-            "One Stop Generative AI Marketplace | Rentprompts",
+          title: "One Stop Generative AI Marketplace | Rentprompts",
           description:
             "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
           url: "/",
@@ -137,23 +141,33 @@ const Home = async () => {
   console.log("user>>", user);
   return (
     <>
-      <HeaderItems user={user} />
-      <div className="relative isolate bg-dash md:pt-[calc(60px+40px)]">
-        <HeroSlider user={user}/>
+    {/* <Loader/> */}
+      <div className="md:min-h-screen flex justify-center">
+        <Hero />
       </div>
+      {/* <div className="relative  bg-background mb-2 md:mb-4">
+        <HeroSlider />
+      </div> */}
+      
+      <Container>
+        <div className="px-0 md:px-4">
+          <FeaturesSection />
+        </div>
+      </Container>
+
       <Container>
         <Loader />
-        <div className="space-y-10 px-4">
-          <div className="relative gap-y-20 md:gap-y-0 sm:px-4 lg:px-8">
+        <div className="space-y-8 sm:space-y-12">
+          <div className="relative space-y-8 sm:space-y-12">
             <RappReel
-              query={{ limit: 8, sort: 'likes' }}
+              query={{ limit: 8, sort: "likes" }}
               href="/marketplace"
               title="Trending AI Apps"
               subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
               user={user}
             />
             <ProductReel
-              query={{ sort: '-likes', limit: 8 }}
+              query={{ sort: "-likes", limit: 8 }}
               href="/marketplace"
               title="Trending Products"
               subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
@@ -162,7 +176,6 @@ const Home = async () => {
           </div>
           <WhoWeAre />
         </div>
-        <Footer />
       </Container>
     </>
   );

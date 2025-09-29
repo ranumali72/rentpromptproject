@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, Suspense } from "react";
+import { useCallback, useEffect, useRef,useMemo, useState, Suspense } from "react";
 import axios from "axios";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { debounce } from "lodash";
@@ -13,6 +13,11 @@ import FilterComponent from "@/components/ui/filterComponent";
 import DynamicSquareBackground from "@/components/landingWiget";
 import ProductReelExplore from "@/components/ProductReelExplore";
 import RentReel from "@/components/RentReel";
+import BackgroundGradient from "./BackgroundGradient";
+import { ArrowRight, Badge, Star, TrendingUp, User, Zap, SlidersHorizontal, Filter, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./dropdown-menu";
+
 
 interface FilterOption {
   label: string;
@@ -124,6 +129,30 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const [tagOptions, setTagOptions] = useState<FilterOption[]>([]);
   const [modelOptions, setModelOptions] = useState<FilterOption[]>([]);
   const [isFilterOptionsLoaded, setIsFilterOptionsLoaded] = useState(false);
+  const [displayProducts, setDisplayProducts] = useState(false);
+  const [sortingString, setSortingString] = useState("");
+    const [modelString, setModelString] = useState("");
+  const [tagsString, setTagsString] = useState("");
+  const [categoryString, setCategoryString] = useState("");
+  const [productTypeString, setProductTypeString] = useState("");
+   const [rentReelFilterCriteria, setRentReelFilterCriteria] = useState<{
+    [key: string]: string[];
+  }>({});
+  const [productReelFilterCriteria, setProductReelFilterCriteria] = useState<{
+    [key: string]: string[];
+  }>({});
+
+    // Toggleable filters sidebar (PromptBase-like)
+  const [showFilters, setShowFilters] = useState(false);
+  const overlayWrapperRef = useRef<HTMLDivElement | null>(null);
+  const overlayInnerRef = useRef<HTMLDivElement | null>(null);
+  const [overlayTop, setOverlayTop] = useState<number>(64);
+
+  // Toggleable mobile filters overlay
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const mobileOverlayWrapperRef = useRef<HTMLDivElement | null>(null);
+  const mobileOverlayInnerRef = useRef<HTMLDivElement | null>(null);
+  const [mobileOverlayTop, setMobileOverlayTop] = useState<number>(64);
 
   // Fetch categories, tags, and models
   const fetchFilterOptions = useCallback(async () => {
@@ -163,6 +192,21 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   useEffect(() => {
     fetchFilterOptions();
   }, [fetchFilterOptions]);
+
+   // Sort dropdown label (PromptBase-like)
+  const sortLabel = useMemo(() => {
+    switch (sortingString) {
+      case "likes":
+        return "Most liked";
+      case "purchases":
+        return "Most popular";
+      case "isFeatured":
+        return "Featured";
+      case "":
+      default:
+        return "Most relevant";
+    }
+  }, [sortingString]);
 
   // Initialize filters from URL parameters
   useEffect(() => {
@@ -374,27 +418,87 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   // const memoizedQuery = useMemo(() => ({ limit: 10, ...queryParams }), [queryParams]);
     const memoizedQuery = useMemo(() => ({  ...queryParams }), [queryParams]);
 
+   const handleToggleDisplay = () => {
+    setDisplayProducts((prevDisplayProducts) => {
+      const newDisplayProducts = !prevDisplayProducts;
+
+      if (typeof window !== "undefined") {
+        const url = new URL(window.location.href);
+        if (newDisplayProducts) {
+          url.searchParams.set("displayProducts", "true");
+          setFilters(initialFilters.productsOnly);
+        } else {
+          url.searchParams.delete("displayProducts");
+          setFilters(initialFilters.all);
+        }
+        window.history.replaceState({}, "", url.toString());
+      }
+      return newDisplayProducts;
+    });
+  };
+
   return (
     <Container>
-      <Suspense fallback={<Loader />}>
-        <div className="w-full mx-auto">
-          <DynamicSquareBackground
-            buttonHref="#"
-            buttonHref1="/dashboard"
-            buttonText=""
-            buttonText1="LIST NOW"
-            description="The ultimate platform for AI engineers, and creative minds to buy, sell, and monetize AI assets, prompts and applications effortlessly."
-            tag="Explore"
-            title="Marketplace"
-            image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/marketplace.webp`}
-            image1=""
-          />
-        </div>
-        <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full" />
-      </Suspense>
+      <div className="mt-16">
+        {/* <DynamicSquareBackground
+          buttonHref=""
+          buttonHref1="/dashboard"
+          buttonText=""
+          buttonText1="LIST NOW"
+          description="The ultimate platform for AI engineers, and creative minds to buy, sell, and monetize AI assests, prompts and applications effortlessly."
+          tag="Explore"
+          title="Marketplace"
+          image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/marketplace.webp`}
+          image1=""
+        /> */}
 
-      <div className="w-full mx-auto flex min-h-screen px-4">
-        <aside
+          {/* Background Gradient */}
+          <BackgroundGradient>
+        <div className="max-w-4xl space-y-6">
+
+
+          {/* Main Heading */}
+          <div className="space-y-4">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary-foreground leading-tight">
+              5000+ Premium
+              <span className="block bg-gradient-to-r from-secondary-foreground via-primary to-secondary-foreground bg-clip-text text-transparent">
+                Digital Products
+              </span>
+            </h1>
+
+            <p className="text-base sm:text-xl lg:text-lg text-muted-foreground max-w-3xl leading-relaxed font-light">
+              Discover our exclusive collection of premium digital assets, templates, and creative resources. Designed
+              for professionals who demand excellence.
+            </p>
+          </div>
+
+          {/* CTA Section */}
+          <div className="flex flex-row gap-4 justify-start items-center">
+             <Link prefetch={true}
+                    className="z-20"
+                    href={"/dashboard"}
+                  >
+                   <Button
+              size="sm"
+              variant="animateButton"
+              className=""
+            >
+              List Now
+              <ArrowRight className="ml-2 w-5 h-5" />
+            </Button>
+                  </Link>
+
+          </div>
+        </div>
+      </BackgroundGradient>
+      </div>
+
+
+      <Loader />
+      <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
+
+      <div className="w-full mx-auto flex min-h-screen px-8 sm:px-4 md:px-6 lg:px-8">
+        {/* <aside
           className="sticky top-16 hidden lg:flex flex-col px-8 w-60 mt-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
           style={{
             scrollbarWidth: "none",
@@ -402,79 +506,209 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             WebkitOverflowScrolling: "touch",
           }}
         >
-          <Suspense fallback={<Loader />}>
-            <div style={{ direction: "ltr" }}>
+          <div style={{ direction: "ltr" }}>
+            <FilterComponent
+              sections={filters}
+              onClearFilters={handleClearFilters}
+              onOptionChange={handleOptionChange}
+              displayProducts={displayProducts}
+              onToggleDisplay={handleToggleDisplay}
+            />
+          </div>
+        </aside> */}
+
+
+        {/* Filters Overlay above main sidebar (PromptBase-like) */}
+        {showFilters && (
+          <div className="fixed left-0 z-[60] hidden lg:block top-28">
+            <div className="bg-sidebar shadow-xl rounded-md h-[calc(100vh-7rem)] overflow-y-auto p-3 no-scrollbar w-56">
               <FilterComponent
                 sections={filters}
                 onClearFilters={handleClearFilters}
                 onOptionChange={handleOptionChange}
-                displayProducts={selectedView === "products"}
-                onToggleDisplay={() => handleViewChange(selectedView === "rapps" ? "products" : "rapps")}
+                displayProducts={displayProducts}
+                onToggleDisplay={handleToggleDisplay}
+                showDirectly={true}
+                onClose={() => setShowFilters(false)}
               />
             </div>
-          </Suspense>
-        </aside>
+          </div>
+        )}
+
+        {/* Mobile Filters Overlay */}
+        {showMobileFilters && (
+          <div className="fixed inset-0 z-[60] block lg:hidden bg-black bg-opacity-50">
+            <div className="absolute top-4 left-4 right-4 bottom-4 bg-sidebar shadow-xl rounded-md overflow-y-auto p-3">
+              <FilterComponent
+                sections={filters}
+                onClearFilters={handleClearFilters}
+                onOptionChange={handleOptionChange}
+                displayProducts={displayProducts}
+                onToggleDisplay={handleToggleDisplay}
+                showDirectly={true}
+                onClose={() => setShowMobileFilters(false)}
+              />
+            </div>
+          </div>
+        )}
 
         <main className="flex-1">
-          <div className="flex flex-row gap-2 lg:items-center lg:justify-end mt-4">
-            {/* <div className="w-full md:w-[50%] md:-mt-6 py-4">
-              <Suspense fallback={<Loader />}>
-                <SearchBar mainheader={false} onSearch={handleSearch} query={queryParams.name?.[0] || ""} />
-              </Suspense>
-            </div> */}
-            <div className="hidden md:hidden lg:block">
-              <div className="flex gap-2 mb-2">
+          {/* Toolbar: All Filters and Sort dropdown */}
+          <div className="w-full flex items-center justify-between py-2">
+            <div className="flex items-center gap-2">
+              <Button
+                variant="secondaryContrast"
+                className="flex items-center gap-2"
+                onClick={() => {
+                  setShowMobileFilters((s) => !s);
+                  setShowFilters((s) => !s);
+                }}
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                All Filters
+              </Button>
+              <div className="hidden lg:flex items-center gap-2">
                 <Button
-                  variant={selectedView === "rapps" ? "gradient" : "white"}
-                  className={`w-full p-2 text-center rounded-lg ${selectedView === "rapps" ? "bg-white" : "bg-gray-200"}`}
+                  variant={`${selectedView === "rapps" ? "secondary" : "secondaryContrast"}`}
+                  className="rounded-lg py-2 px-4 text-center"
                   onClick={() => handleViewChange("rapps")}
                 >
                   AI Apps
                 </Button>
                 <Button
-                  variant={selectedView === "products" ? "gradient" : "white"}
-                  className={`w-full p-2 text-center rounded-lg ${selectedView === "products" ? "bg-white" : "bg-gray-200"}`}
+                  variant={`${selectedView === "products" ? "secondary" : "secondaryContrast"}`}
+                  className="rounded-lg py-2 px-4 text-center"
                   onClick={() => handleViewChange("products")}
                 >
                   Products
                 </Button>
               </div>
             </div>
-            <div className="block md:block lg:hidden md:w-36 w-36 py-4">
-              <Suspense fallback={<Loader />}>
-                <FilterComponent
-                  sections={filters}
-                  onClearFilters={handleClearFilters}
-                  onOptionChange={handleOptionChange}
-                  displayProducts={selectedView === "products"}
-                  onToggleDisplay={() => handleViewChange(selectedView === "rapps" ? "products" : "rapps")}
-                />
-              </Suspense>
+
+            {/* Sort dropdown */}
+            <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="secondaryContrast" className="flex items-center gap-2">
+                      <Sparkles className="h-4 w-4" /> {sortLabel}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-44">
+                    <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => {
+                      setSortingString("");
+                      setFilters(prev => prev.map(section =>
+                        section.title === "Sort By"
+                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "all" })) }
+                          : section
+                      ));
+                    }}>Most relevant</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => {
+                      setSortingString("isFeatured");
+                      setFilters(prev => prev.map(section =>
+                        section.title === "Sort By"
+                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "isFeatured" })) }
+                          : section
+                      ));
+                    }}>Featured</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => {
+                      setSortingString("likes");
+                      setFilters(prev => prev.map(section =>
+                        section.title === "Sort By"
+                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "likes" })) }
+                          : section
+                      ));
+                    }}>Most liked</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => {
+                      setSortingString("purchases");
+                      setFilters(prev => prev.map(section =>
+                        section.title === "Sort By"
+                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "purchases" })) }
+                          : section
+                      ));
+                    }}>Most popular</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+          </div>
+
+          <div className="flex flex-row gap-2 lg:items-center">
+
+            {/* Search bar */}
+            {/* <div className="w-full md:w-[50%] md:-mt-6 py-4">
+              <SearchBar
+                mainheader={false}
+                onSearch={handleSearch}
+                query={searchQuery}
+              />
+            </div> */}
+
+            <div className="hidden md:hidden lg:block">
+              <div className="flex gap-2">
+                {/* moved AI Apps / Products inline next to All Filters in the toolbar above for lg+; keeping this block minimal */}
+              </div>
+            </div>
+
+            {/* Mobile AI Apps / Products Toggle Buttons */}
+            <div className="block lg:hidden mb-4">
+              <div className="flex items-center gap-2">
+                <Button
+                  variant={`${selectedView === "rapps" ? "secondary" : "secondaryContrast"}`}
+                  className="rounded-lg py-2 px-4 text-center text-sm"
+                  onClick={() => handleViewChange("rapps")}
+                >
+                  AI Apps
+                </Button>
+                <Button
+                  variant={`${selectedView === "products" ? "secondary" : "secondaryContrast"}`}
+                  className="rounded-lg py-2 px-4 text-center text-sm"
+                  onClick={() => handleViewChange("products")}
+                >
+                  Products
+                </Button>
+              </div>
             </div>
           </div>
-          <Suspense fallback={<Loader />}>
-            {selectedView === "products" ? (
-              <ProductReelExplore
-                query={memoizedQuery}
-                title=""
-                user={user}
-                component="marketplace"
-              />
-            ) : (
-              <div className="flex flex-col">
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-6 border-t-2 border-indigo-600 py-4 items-center justify-between">
+          {displayProducts ? (
+            <ProductReelExplore
+              query={{}}
+              filters={{
+                ...productReelFilterCriteria,
+              }}
+              title=""
+              user={user}
+              component="marketplace"
+            />
+          ) : (
+            <div className="flex flex-col">
+              {/* Grid Layout - Compact cards with better spacing */}
+              {/* <div className="mt-6 border-t-2 border-primary mb-5"></div> */}
+
+                {/* Responsive grid layout for RentReel */}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full px-6 sm:px-0">
                   <RentReel
-                    query={memoizedQuery}
-                    className="h-60 sm:h-48 md:h-48 lg:h-44 xl:h-40 max-w-full transform transition duration-200 hover:scale-105 hover:shadow-xl"
+                    href=""
+                    query={{
+                      filters: {
+                        ...rentReelFilterCriteria,
+                        generationType:
+                          rentReelFilterCriteria.generationType?.length > 0
+                            ? rentReelFilterCriteria.generationType
+                            : undefined, // Exclude if empty
+                      },
+                    }}
+                    sort={sortingString}
+                    model={modelString}
+                    category={categoryString}
+                    tags={tagsString}
+                    className="h-full w-full"
                     user={user}
-                    rentReelFilterCriteria={memoizedQuery}
+                    rentReelFilterCriteria={rentReelFilterCriteria}
                     paginate={true}
-                    itemsPerPage={10}
                   />
                 </div>
               </div>
-            )}
-          </Suspense>
+          )}
         </main>
       </div>
     </Container>

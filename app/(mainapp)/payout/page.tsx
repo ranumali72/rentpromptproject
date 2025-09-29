@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 import { Input } from "../../../components/services/servicesinput";
 import { useState , useEffect } from "react";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 
 interface FormData {
   userName?: string;
@@ -23,13 +22,11 @@ interface FormData {
   coinsToWithdrawInterNational: string;
 }
 
-const supportedCountries = ["USA", "UK", "Canada", "Australia", "Germany"]; // Example countries
-
 export default function UserBankForm() {
   const [formData, setFormData] = useState<FormData>({
     userType: "indian",
     acceptTerms: false,
-    payoutType: "bank", // Default to "bank" payout type
+    payoutType: "bank",
     coinsToWithdrawInterNational:"",
   });
 
@@ -289,14 +286,31 @@ export default function UserBankForm() {
   };
 
   return (
-    <div className="p-4 md:p-6 w-11/12 md:w-7/12 mx-auto bg-gradient-to-br from-indigo-600 to-indigo-700 border dark:border-b-white/50 border-b-white/20 sm:border-t-white/20  shadow-slate-500/10 dark:shadow-white/20 rounded-lg border-white/20 border-l-white/20 border-r-white/20 sm:shadow-sm lg:rounded-xl lg:shadow-none shadow-md mt-16 md:mt-28">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-3xl text-center">
+<div
+  className="
+    p-4 md:p-6 
+    w-11/12 md:w-7/12 mx-auto 
+    text-secondary-foreground
+bg-gradient-to-tr from-dash to-sidebar-primary
+
+    border 
+    border-[hsl(var(--border)/0.2)] 
+    dark:border-[hsl(var(--border)/0.5)] 
+    sm:border-t-[hsl(var(--border)/0.2)] 
+    rounded-lg lg:rounded-xl 
+    shadow-md sm:shadow-sm lg:shadow-none 
+    shadow-[hsl(var(--foreground)/0.1)] 
+    dark:shadow-[hsl(var(--foreground)/0.2)] 
+    mt-16 md:mt-28
+  "
+>
+      <h1 className="text-3xl font-bold tracking-tight sm:text-3xl text-left text-primary-foreground">
         Payout Request
       </h1>
       <form onSubmit={handleSubmit}>
         {/* Payout Type Radio Buttons */}
         <div className="my-4">
-          <label className="block text-white font-semibold my-3 ">
+          <label className="block text-secondary-foreground font-semibold my-3 ">
             Payout Type:
           </label>
           <div className="flex flex-col md:flex-row gap-2 md:gap-4">
@@ -340,8 +354,8 @@ export default function UserBankForm() {
         </div>
 
         {/* Common Fields */}
-        <LabelInputContainer className="my-5">
-          <Label htmlFor="userName">
+        <LabelInputContainer className="my-5 text-secondary-foreground">
+          <Label htmlFor="userName ">
             Account Holder Name <span className="text-red-500">*</span>
           </Label>
           <Input
@@ -359,7 +373,7 @@ export default function UserBankForm() {
 
         {formData.payoutType === "bank" && (
           <>
-            <LabelInputContainer className="my-5">
+            <LabelInputContainer className="my-5 text-secondary-foreground">
               <Label htmlFor="bankAccount">
                 Bank Account Number <span className="text-red-500">*</span>
               </Label>
@@ -376,7 +390,7 @@ export default function UserBankForm() {
               )}
             </LabelInputContainer>
 
-            <LabelInputContainer className="my-5">
+            <LabelInputContainer className="my-5 text-secondary-foreground">
               <Label htmlFor="confirmBankAccount">
                 Confirm Bank Account Number <span className="text-red-500">*</span>
               </Label>
@@ -395,7 +409,7 @@ export default function UserBankForm() {
               )}
             </LabelInputContainer>
 
-            <LabelInputContainer className="my-5">
+            <LabelInputContainer className="my-5 text-secondary-foreground">
               <Label htmlFor="ifscCode">
                 IFSC Code <span className="text-red-500">*</span>
               </Label>
@@ -412,7 +426,7 @@ export default function UserBankForm() {
               )}
             </LabelInputContainer>
 
-            <LabelInputContainer className="my-5">
+            <LabelInputContainer className="my-5 text-secondary-foreground">
           <Label htmlFor="coinsToWithdrawBank">
             Enter Credits to Withdraw <span className="text-red-500">*</span>
           </Label>
@@ -437,7 +451,7 @@ export default function UserBankForm() {
 
         {formData.payoutType === "upi" && (
           <>
-            <LabelInputContainer className="my-5">
+            <LabelInputContainer className="my-5 text-secondary-foreground">
               <Label htmlFor="upiId">
                 UPI ID <span className="text-red-500">*</span>
               </Label>
@@ -454,7 +468,7 @@ export default function UserBankForm() {
               )}
             </LabelInputContainer>
 
-            <LabelInputContainer className="my-5">
+            <LabelInputContainer className="my-5 text-secondary-foreground">
               <Label htmlFor="confirmUpiId">
                 Confirm UPI ID <span className="text-red-500">*</span>
               </Label>
@@ -471,7 +485,7 @@ export default function UserBankForm() {
               )}
             </LabelInputContainer>
 
-            <LabelInputContainer className="my-5">
+            <LabelInputContainer className="my-5 text-secondary-foreground">
           <Label htmlFor="coinsToWithdrawUPI">
             Enter Credits to Withdraw <span className="text-red-500">*</span>
           </Label>
@@ -496,7 +510,7 @@ export default function UserBankForm() {
 
         {formData.payoutType === "international" && (
           <>
-            <LabelInputContainer className="my-5">
+            <LabelInputContainer className="my-5 text-secondary-foreground">
               <Label htmlFor="internationalDetails">
                 Payment Details for Payout <span className="text-red-500">*</span>
               </Label>
@@ -519,7 +533,7 @@ export default function UserBankForm() {
               )}
             </LabelInputContainer>
 
-            <LabelInputContainer className="my-5">
+            <LabelInputContainer className="my-5 text-secondary-foreground">
           <Label htmlFor="coinsToWithdrawInterNational">
             Enter Credits to Withdraw <span className="text-red-500">*</span>
           </Label>
@@ -543,7 +557,7 @@ export default function UserBankForm() {
         )}
 
         {/* Terms and Conditions */}
-        <div className="mb-4">
+        <div className="mb-4 ">
           <label className="flex items-center text-white">
             <input
               type="checkbox"
@@ -555,18 +569,29 @@ export default function UserBankForm() {
             I accept the terms and conditions
           </label>
           {errors.acceptTerms && (
-            <p className="text-yellow-300 text-sm">{errors.acceptTerms}</p>
+            <p className="text-destructive text-sm mt-1">
+  {errors.acceptTerms}
+</p>
+
           )}
         </div>
 
         <button
-          type="submit"
-          className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600 flex items-center justify-center"
-          disabled={loading}
-        >
-          Submit Request
-          {loading && <Loader2 className="ml-2 h-4 w-4 spin-animation" />}
-        </button>
+  type="submit"
+  className="
+    w-full
+    bg-primary text-primary-foreground
+    py-2 px-4
+    rounded-md
+    hover:bg-primary/90
+    focus:outline-none
+    focus:ring-2 focus:ring-ring focus:ring-offset-2
+    transition-colors duration-200
+  "
+>
+  Submit Request
+</button>
+
       </form>
     </div>
   );

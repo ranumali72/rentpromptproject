@@ -4,13 +4,9 @@ import { Metadata } from "next";
 import fetchUser from "./fetchUser";
 import Loader from "@/components/Loader";
 
-// Dynamic import for RentPlace
 const RentPlace = dynamic(() => import("@/components/ui/rentplace"), {
-  // loading: () => <Loader />,
 });
-// import RentPlace from "@/components/ui/rentplace";
 
-// Static metadata definition
 export const metadata: Metadata = {
   title: {
     absolute: "Gen AI Marketplace - Discover AI Apps and Assets | Rentprompts",

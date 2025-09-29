@@ -15,7 +15,7 @@ const DescriptionToggle = ({ description }) => {
   const shortDescription = description.slice(0, 200);
 
   return (
-    <div className="space-y-1 text-base text-white">
+    <div className="space-y-4 text-base text-muted-foreground">
       <ReactMarkdown
         components={{
           a: ({ href, children }) => (

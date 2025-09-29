@@ -3,7 +3,8 @@
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Product } from "@/server/payload-types";
 import Link from "next/link";
-import ProductListing from "./ProductListing";
+// import ProductListing from "./ProductListing"; // Commented out old component
+import GlobalCard from "@/app/card"; // New global card component
 import { BackgroundGradient } from "./ui/background-gradient";
 import { useEffect, useState } from "react";
 import axios from "axios";
@@ -63,13 +64,34 @@ const RentProduct = (props: ProductReelProps) => {
       <div className="relative flex items-center justify-center">
         <div className="mt-6 flex items-center justify-center w-full">
           <div className="w-full grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4 md:gap-y-10 ">
-            {map.map((product, i) => (
-              <ProductListing
-                key={`product-${i}`}
-                product={product}
-                index={i}
-              />
-            ))}
+            {map.map((product, i) => {
+              if (!product) return null
+
+              // Process product images
+              const validUrls = product?.images
+                ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
+                .filter(Boolean) as string[]
+
+              return (
+                <GlobalCard
+                  key={`product-${i}`}
+                  id={product.id}
+                  name={product.name}
+                  description={product.description}
+                  price={product.price}
+                  images={validUrls}
+                  category={product.category}
+                  listingCategory={product.listingCategory}
+                  productCategory={product.productCategory}
+                  isFeatured={product.isFeatured}
+                  likes={product.likes?.length || 0}
+                  likes_user_id={product.likes?.map((like: any) => like.user) || []}
+                  rating={product.rating}
+                  href={`/product/${product.slug}`}
+                  user={undefined}
+                />
+              )
+            })}
           </div>
         </div>
       </div>

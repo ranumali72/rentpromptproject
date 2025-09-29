@@ -98,7 +98,7 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
     <>
       <button
         onClick={handleBuyNow}
-        className="bg-white w-full text-indigo-600 rounded-md h-10 font-semibold"
+        className="bg-primary text-primary-foreground w-full rounded-md h-10 font-semibold hover:bg-primary/90"
       >
         Buy Now
       </button>

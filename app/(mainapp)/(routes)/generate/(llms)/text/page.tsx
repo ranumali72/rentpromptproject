@@ -4,7 +4,7 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import { useChat } from '@ai-sdk/react'
 import React, { useEffect, useRef, useState } from "react";
-import { ChatOllama } from "@langchain/community/chat_models/ollama";
+import { ChatOllama } from "@langchain/ollama";
 import { ChatLayout } from "@/components/chat/chat-layout";
 import Loader from "@/components/Loader";
 import { toast } from "sonner";
@@ -12,6 +12,7 @@ import { getSelectedModel } from "@/lib/model-helper";
 import { v4 as uuidv4 } from "uuid";
 import Container from "@/components/ui/container";
 import { useSetCoinBalance } from "@/lib/userStore";
+import { ArrowLeft } from "lucide-react";
 
 const Chatgpt = () => {
   const router = useRouter();
@@ -258,24 +259,35 @@ const Chatgpt = () => {
   };
 
 
-  return (
-    <>
-      <Loader /> {/* Assuming Loader visibility is handled internally or via a global state */}
-      <Container>
-        <main className="flex h-[calc(90vh)] mx-4 flex-col items-center relative">
+return (
+  <>
+    <Loader />
+    <Container>
+      <div className="pt-24 px-4">
+        <div className="flex items-center gap-4 m-0">
+          <button
+            onClick={() => router.push('/generate')}
+            className="card-border-enhanced bg-card text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
+            style={{ boxShadow: '0 2px 8px 0 rgba(0,0,0,0.10)' }}
+            aria-label="Back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+        </div>
+        <main className="flex h-[calc(90vh-5rem)] flex-col items-center relative bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
           <ChatLayout
-            chatId={chatId} // Pass chatId
+            chatId={chatId}
             setSelectedModel={setSelectedModel}
             onImageUrlChange={handleImageUrlChange}
             messages={messages}
             generateType="both"
             input={input}
             handleInputChange={handleInputChange}
-            handleSubmit={onSubmit} // Use your custom onSubmit
-            isLoading={isLoading} // This is from useChat context, may not represent your custom loadingSubmit
-            loadingSubmit={loadingSubmit} // Pass your custom loading state
+            handleSubmit={onSubmit}
+            isLoading={isLoading}
+            loadingSubmit={loadingSubmit}
             selectedModel={selectedModel}
-            error={error} // This is from useChat context
+            error={error}
             sendData={handleChildData}
             stop={handleStop}
             navCollapsedSize={10}
@@ -285,9 +297,11 @@ const Chatgpt = () => {
             setInput={setInput}
           />
         </main>
-      </Container>
-    </>
-  );
+      </div>
+    </Container>
+  </>
+);
+
 };
 
 export default Chatgpt;

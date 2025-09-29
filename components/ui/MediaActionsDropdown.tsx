@@ -9,6 +9,7 @@ export function MediaActionsDropdown({
   output,
   mediaType,
   sourceType,
+  sourceName,
   modelName,
   user,
   onDownload,
@@ -18,6 +19,7 @@ export function MediaActionsDropdown({
   mediaType: "image" | "video"| "audio";
   sourceType: "model" | "ai-apps"
   modelName?: string
+  sourceName?: string
   user?: any
  onDownload?: () => void
   onShare: () => void

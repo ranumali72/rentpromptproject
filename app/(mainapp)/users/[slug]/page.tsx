@@ -1,16 +1,13 @@
 import Image from "next/image";
-import dummyImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
-import { MessageSquarePlus, Rocket, Dot, Info } from "lucide-react";
+import { Rocket } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
 import LikeAndThumbButton from "@/components/LikeAndThumbButton";
 import Loader from "@/components/Loader";
-import RentListing from "@/components/ui/rentListing";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
-import ProductListing from "@/components/ProductListing";
 import { Heart, User, Wrench } from "lucide-react";
-import Link from "next/link";
 import React from "react";
 import Blog from "./Blog";
 import Course from "./Course";
@@ -50,6 +47,7 @@ const page = async ({ params }: PageProps) => {
   const { user } = await getServerSideUser(nextCookies);
 
   const { slug } = params;
+
   const decodedSlug = decodeURIComponent(slug);
 
   const userDetails = await fetchData(

@@ -65,7 +65,6 @@ function Chatbot() {
   const [typing, setTyping] = useState(false);
   const chatRef = useRef(null);
   const { t } = useTranslation();
-  const [hideAssistant, setHideAssistant] = useState(false);
 
   const QUESTIONS_PER_PAGE = 4;
 
@@ -131,21 +130,6 @@ function Chatbot() {
     localStorage.setItem('chat-history', JSON.stringify(messages));
     if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
   }, [messages]);
-
-  useEffect(() => {
-    // Hide assistant if chat fullscreen class is present on body
-    const checkFullscreen = () => {
-      setHideAssistant(document.body.classList.contains('chat-fullscreen-active'));
-    };
-    checkFullscreen();
-    window.addEventListener('fullscreenchange', checkFullscreen);
-    const observer = new MutationObserver(checkFullscreen);
-    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    return () => {
-      window.removeEventListener('fullscreenchange', checkFullscreen);
-      observer.disconnect();
-    };
-  }, []);
 
   const handleToggle = () => {
     setIsOpen(!isOpen);
@@ -258,7 +242,7 @@ function Chatbot() {
     >
       {msg.type === 'bot' && (
         <Image
-          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/RentpromptsIcon-1.png`}
+          src="/logo1.png" 
           alt="Bot Logo"
           className="h-8 w-8 object-contain rounded-full flex-shrink-0"
           width={32}
@@ -266,64 +250,63 @@ function Chatbot() {
         />
       )}
 
-        <div
-          className={`rounded-xl  px-3 py-2 max-w-[80%] text-sm shadow-md whitespace-pre-wrap ${
-            msg.type === 'bot' ? 'bg-white text-gray-800' : 'bg-indigo-600 text-white'
-          }`}
+      <div
+        className={`rounded-xl px-3 py-2 max-w-[80%] text-sm shadow-md whitespace-pre-wrap ${
+          msg.type === 'bot' ? 'bg-card text-card-foreground border border-border' : 'bg-primary text-primary-foreground border border-primary/20'
+        }`}
+      >
+        <ReactMarkdown
+          components={{
+            a: ({ node, ...props }) => (
+              <a
+                {...props}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline hover:text-primary/80"
+              />
+            ),
+            strong: ({ node, ...props }) => (
+              <strong className="font-bold text-foreground" {...props} />
+            ),
+            
+            p: ({ node, ...props }) => (
+              <p className="leading-snug mb-0" {...props} />
+            ),
+
+            ul: ({ node, className, children }) => {
+
+              return <ul className={`my-3 -mt-9 -mb-5 list-disc list-outside pl-3 ${className || ''}`.trim()}>{children}</ul>;
+            },
+            li: ({ node, className, children }) => (
+              <li className={`text-xs leading-tight mt-1 -mb-4 ${className || ''}`}>
+                {children}
+              </li>
+            ),
+          }}
         >
-          <ReactMarkdown
-            components={{
-              a: ({ node, ...props }) => (
-                <a
-                  {...props}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-indigo-500 underline"
-                />
-              ),
-              strong: ({ node, ...props }) => (
-                <strong className="font-bold text-gray-900" {...props} />
-              ),
-              
-              p: ({ node, ...props }) => (
-                <p className="text-medium leading-snug mb-0 " {...props} /> 
-              ),
-             
-              ul: ({ node, className, children }) => {
-                
-                return <ul className={`my-3  -mt-9 -mb-5 list-disc list-outside pl-3 ${className || ''}`.trim()}>{children}</ul>;
-              },
-              li: ({ node, className, children }) => (
-                <li className={`text-xs leading-tight mt-1 -mb-4 ${className || ''}`}>
-                  {children}
-                </li>
-              ),
-            }}
+          {emboldenBulletCharacter(msg.text || '')}
+        </ReactMarkdown>
+
+        {msg.type === 'bot' && msg.link && msg.linkText && (
+          <a
+            href={msg.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block mt-3 mb-0 text-xs text-primary-foreground bg-primary hover:bg-primary/80 px-2 py-1 rounded transition"
           >
-            {emboldenBulletCharacter(msg.text || '')}
-          </ReactMarkdown>
-
-          {msg.type === 'bot' && msg.link && msg.linkText && (
-            <a
-              href={msg.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block mt-3 mb-0  text-xs text-white bg-indigo-500 hover:bg-indigo-600 px-2 py-1 rounded transition"
-            >
-              🔗 {msg.linkText}
-            </a>
-          )}
-        </div>
-
-        {msg.type === 'user' && <div className="text-xl self-end flex-shrink-0">🙋‍♂️</div>}
+            🔗 {msg.linkText}
+          </a>
+        )}
       </div>
-    );
-  };
 
-  return !hideAssistant ? (
-    <div className="fixed bottom-5 right-5 z-50 text-white">
+      {msg.type === 'user' && <div className="text-xl self-end flex-shrink-0 text-foreground">🙋‍♂️</div>}
+    </div>
+  );
+};
+  return (
+    <div className="fixed bottom-5 right-5 z-50">
       {!isOpen && (
-        <div className="relative group w-12 h-12">
+        <div className="relative group w-14 h-14 md:w-12 md:h-12">
           <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-500 via-indigo-500 to-blue-500 shadow-[inset_0_3px_6px_rgba(255,255,255,0.2),_0_8px_20px_rgba(80,0,200,0.5)] group-hover:scale-110 transition-transform duration-300 ease-out"></div>
           <button
             onClick={handleToggle}
@@ -331,9 +314,9 @@ function Chatbot() {
             aria-label={t('Open Chat')}
           >
             <Image
-              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/output-onlinepngtools.png`} 
+              src="/logo12.png"
               alt="Chat Assistant Logo"
-              className="w-10 h-10 mx-auto my-auto object-contain drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]"
+              className="w-full h-full object-cover rounded-full drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]"
               width={40}
               height={40}
             />
@@ -342,16 +325,16 @@ function Chatbot() {
       )}
 
       {isOpen && (
-       <div className="rounded-2xl mt-4 bg-gradient-to-br from-indigo-800 to-purple-800 shadow-[0_0_25px_rgba(139,92,246,0.6)] w-[90vw] max-w-[340px] h-[80vh] max-h-[490px] overflow-hidden flex flex-col">
-          <div className="px-2 pr-3 py-1 border-b border-indigo-600 flex items-center justify-between h-10 flex-shrink-0">
+       <div className="rounded-2xl mt-4 bg-card border border-border shadow-2xl w-[90vw] max-w-[340px] h-[80vh] max-h-[490px] overflow-hidden flex flex-col">
+          <div className="px-2 pr-3 py-1 border-b border-border flex items-center justify-between h-10 flex-shrink-0">
             <div className="flex items-center gap-0">
-              <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/RentpromptsIcon-1.png`} alt="RentPrompts Assistant" className="h-10 object-contain"
-  width={40} height={40}/>
-              <span className="text-white font-bold text-sm">RentPrompts Assistant</span>
+              <Image src="/logo1.png" alt="RentPrompts Assistant" className="h-10 object-contain"
+              width={40} height={40}/>
+              <span className="text-card-foreground font-bold text-sm">RentPrompts Assistant</span>
             </div>
             <button
               onClick={() => setMessages([])}
-              className="text-xs text-white hover:text-red-500 transition"
+              className="text-xs text-muted-foreground hover:text-destructive transition"
               title={t('Clear chat')}
             >
               🧹 {t('Clear')}
@@ -361,15 +344,13 @@ function Chatbot() {
           <div
             ref={chatRef}
             aria-live="polite"
-            className="flex-1 px-2 py-2 overflow-y-auto no-scrollbar text-sm space-y-2"
+            className="flex-1 px-2 py-2 overflow-y-auto no-scrollbar text-sm space-y-2 text-foreground"
           >
             {messages.length === 0 && !typing && (
-              <div className="text-center text-indigo-100 mt-10 px-5">
+              <div className="text-center text-muted-foreground mt-10 px-5">
                 <p className="animate-wave text-4xl">👋</p>
-                <span className='text-lg font-semibold'>
-                  <p className='text-xl'>{t('Welcome to RentPrompts.')}</p>
-                  <span className='text-sm font-normal'>{t("I'm here to help you with any questions or information you need. Feel free to ask anything!")}</span>
-                </span>
+                <span className='text-lg font-semibold'><p className='text-xl text-card-foreground'>{t('Welcome to RentPrompts.')}</p>
+                 <span className='text-sm font-normal text-muted-foreground'>{t('I’m here to help you with any questions or information you need. Feel free to ask anything!')}</span> </span>
               </div>
             )}
 
@@ -378,20 +359,20 @@ function Chatbot() {
             {typing && (
               <div className="flex items-start gap-2 my-2 justify-start">
                 <Image
-                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/RentpromptsIcon-1.png`}
+                  src="/logo1.png"
                   alt="Bot Logo"
                   className="h-8 w-8 object-contain rounded-full flex-shrink-0"
                   width={32}
-  height={32}
+                  height={32}
                 />
-                <div className="rounded-xl px-3 py-1 max-w-xs text-sm shadow-md bg-white text-gray-800">
+                <div className="rounded-xl px-3 py-1 max-w-xs text-sm shadow-md bg-card text-card-foreground border border-border">
                   {t('Typing')}…
                 </div>
               </div>
             )}
           </div>
 
-          <div className="p-2 border-t border-indigo-600 flex-shrink-0">
+          <div className="p-2 border-t border-border flex-shrink-0">
             <div className="flex flex-wrap gap-1 mb-2">
               {displayedQuestions.map((q, i) => (
                 <button
@@ -399,7 +380,7 @@ function Chatbot() {
                   onClick={() => {
                     handleQuestionClick(q, q);
                   }}
-                  className="bg-white/90 text-indigo-900 rounded-md px-2 py-0.5 text-[11px] hover:bg-indigo-100 transition-colors shadow-sm"
+                  className="bg-secondary text-secondary-foreground rounded-md px-2 py-0.5 text-xs hover:bg-secondary/80 transition-colors shadow-sm border border-border"
                 >
                   {q}
                 </button>
@@ -409,27 +390,27 @@ function Chatbot() {
               <input
                 type="text"
                 placeholder={t('Ask a question…')}
-                className="flex-1 p-2 rounded bg-indigo-600 text-white placeholder-indigo-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#e2e1e1]"
+                className="flex-1 p-2 rounded bg-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring border border-border"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={handleKeyDown}
               />
               <button
                 onClick={handleSearchSubmit}
-                className="px-4 py-2 bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] text-white text-xs font-semibold rounded-lg shadow-md hover:from-[#AE48FF] hover:to-[#5C27FE] transition duration-300 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                className="px-4 py-2 bg-primary text-primary-foreground text-xs font-semibold rounded-lg shadow-md hover:bg-primary/80 transition duration-300 focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 {t('Send')}
               </button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between px-3 py-1 border-t border-indigo-600 text-xs flex-shrink-0">
-            <button onClick={exportChat} className="text-white hover:underline">
+          <div className="flex items-center justify-between px-3 py-1 border-t border-border text-xs flex-shrink-0 text-muted-foreground">
+            <button onClick={exportChat} className="text-muted-foreground hover:text-foreground hover:underline transition">
               📤 {t('Export Chat')}
             </button>
             <button
               onClick={handleToggle}
-              className="text-red-400 text-lg hover:text-red-600 focus:outline-none"
+              className="text-destructive text-lg hover:text-destructive/80 focus:outline-none transition"
               aria-label={t('Close Chat')}
             >
               ❌
@@ -438,7 +419,7 @@ function Chatbot() {
         </div>
       )}
     </div>
-  ) : null;
+  );
 }
 
 export default Chatbot;

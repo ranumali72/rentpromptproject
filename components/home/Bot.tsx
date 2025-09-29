@@ -1,6 +1,6 @@
 import React from 'react';
 import Goo from 'gooey-react'
-import { Radar, Search } from 'lucide-react';
+import { Radar } from 'lucide-react';
 
 interface LoaderProps {
   size?: string; // Dynamically control size

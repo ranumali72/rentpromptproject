@@ -1,12 +1,11 @@
 "use client";
 
 import { QueryValidator, TQueryValidator } from "@/lib/validators/query-validator";
-import { Product, User } from "@/server/payload-types";
-import Link from "next/link";
-import ProductListing from "./ProductListing";
-import { useEffect, useRef, useState } from "react";
+import { Product , User} from "@/server/payload-types";
+// import ProductListing from "./ProductListing"; // Commented out old component
+import GlobalCard from "@/app/card"; // New global card component
+import { useEffect, useState } from "react";
 import axios from "axios";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface ProductReelProps {
   title: string;
@@ -142,40 +141,59 @@ const ProductReel = (props: ProductReelProps) => {
   }
 
   return (
-    <section className={`${component === "rentplacePro" || component === "marketplace" ? "md:py-0 py-0" : "md:py-14 py-10"}`} ref={reelRef}>
-      <div className="flex mb-4 justify-between items-center">
-        <div className="max-w-2xl lg:max-w-4xl lg:px-0">
-          {title ? (
-            <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h3>
-          ) : null}
-          {subtitle ? (
-            <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
-          ) : null}
-        </div>
 
-        {href ? (
-          <Link
-            href="/marketplace?displayProducts=true"
-            className="bg-white/20 hover:bg-white/40 text-white font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1 min-w-fit text-sm md:text-md"
-          >
-            View All
-            <span className="mb-[2px]">&rarr;</span>
-          </Link>
+    <section className={`${component === "rentplacePro" || "marketplace" ? "md:py-0 py-0" : "md:py-14 py-10"} w-full max-w-full`}>
+      <div className="mb-6">
+        {title ? (
+          <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h3>
+        ) : null}
+        {subtitle ? (
+          <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
+
         ) : null}
       </div>
 
-      <div className="relative">
-        <div className="flex items-center w-full">
-          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
-            {map.map((product, i) => (
-              <ProductListing
-                key={`product-${i}`}
-                product={product}
-                index={i}
-                user={user}
-              />
-            ))}
+      {/* Simple Grid Layout - PromptBase style */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full overflow-hidden sm:overflow-visible min-w-0 px-6 sm:px-0">
+            {map.map((product, i) => {
+              if (!product) {
+                return (
+                  <div
+                    key={`product-placeholder-${i}`}
+                    className="h-[350px] w-full bg-secondary/20 animate-pulse rounded-lg"
+                  />
+                )
+              }
+
+              // Process product images
+              const validUrls = product?.images
+                ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
+                .filter(Boolean) as string[]
+
+              return (
+                <div key={`product-${i}`} className="w-full min-w-0 overflow-hidden sm:overflow-visible flex-shrink-0 max-w-[calc(100vw-2rem)] sm:max-w-none">
+                  <GlobalCard
+                    id={product.id}
+                    isProd={true}
+                    name={product.name}
+                    description={product.description}
+                    price={product.price}
+                    images={validUrls}
+                    // category={product.category}
+                    listingCategory={product.listingCategory}
+                    productCategory={product.productCategory}
+                    isFeatured={product.isFeatured}
+                    likes={product.likes?.length || 0}
+                    likes_user_id={product.likes?.map((like: any) => like.user) || []}
+                    rating={product.rating}
+                    href={`/product/${product.slug}`}
+                    user={user}
+                  />
+                </div>
+              )
+            })}
           </div>
+
         </div>
       </div>
       
@@ -184,6 +202,7 @@ const ProductReel = (props: ProductReelProps) => {
           Loading more products...
         </div>
       )} */}
+
     </section>
   );
 };

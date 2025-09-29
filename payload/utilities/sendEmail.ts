@@ -31,7 +31,6 @@
 //   }
 // };
 // export default sendEmail
-import { ReactNode } from "react";
 import { Resend } from "resend";
 
 // const resend = new Resend(process.env.RESEND_API_KEY);
@@ -40,10 +39,16 @@ export async function sendEmail({
   to,
   subject,
   html,
+  fromAddress,
+  fromName,
+  category,
 }: {
   to: string;
   subject: string;
   html: string;
+  fromAddress?: string;
+  fromName?: string;
+  category?: 'academy' | 'default' | string;
 }) {
   try {
     if (!process.env.RESEND_API_KEY) {
@@ -52,8 +57,17 @@ export async function sendEmail({
 
     const resend = new Resend(process.env.RESEND_API_KEY);
 
+    // Resolve sender based on explicit overrides or category
+    const resolvedFromName =
+      fromName ||
+      ((category === 'academy' && process.env.ACADEMY_EMAIL_FROM_NAME) || process.env.EMAIL_FROM_NAME || 'Rent Prompts');
+
+    const resolvedFromAddress =
+      fromAddress ||
+      ((category === 'academy' && process.env.ACADEMY_EMAIL_FROM_ADDRESS) || process.env.EMAIL_FROM_ADDRESS || 'business@rentprompts.com');
+
     const response = await resend.emails.send({
-      from: `"${process.env.EMAIL_FROM_NAME}" <${process.env.EMAIL_FROM_ADDRESS}>`,
+      from: `"${resolvedFromName}" <${resolvedFromAddress}>`,
       to,
       subject,
       html,

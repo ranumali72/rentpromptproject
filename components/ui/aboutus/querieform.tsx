@@ -108,19 +108,19 @@ export function QuerieForm() {
   };
 
   return (
-    <div className="w-full md:w-1/2 mx-auto rounded-xl pt-10 px-4 md:p-8 bg-gradient-to-bl from-indigo-950 via-indigo-900 to-indigo-950">
-      <h2 className="mb-4 !text-3xl lg:!text-4xl font-bold tracking-tight">
+    <div className="w-full md:w-1/2 mx-auto rounded-sm pt-10 px-4 md:p-8 bg-card border-2 border-border/80 hover:border-border">
+      <h2 className="mb-4 text-secondary-foreground text-3xl lg:text-4xl font-bold tracking-tight">
         Write to us
       </h2>
 
      
       <form
-        className="rounded-lg text-white w-full mx-auto "
+        className="rounded-lg text-secondary-foreground w-full mx-auto "
         onSubmit={handleSubmit}
       >
         <div className="flex flex-col md:flex-row md:space-x-4 mt-5">
           <div className="w-full md:w-1/2">
-            <label htmlFor="username" className="text-white flex text-left">
+            <label htmlFor="username" className="text-secondary-foreground flex text-left">
               User Name
             </label>
             <Input
@@ -130,15 +130,15 @@ export function QuerieForm() {
               placeholder="Enter your name"
               value={formData.username}
               onChange={handleChange}
-              className="focus:border-t-gray-900"
+              className="focus:border-input text-muted-foreground"
             />
             {errors.username && (
-              <p className="text-yellow-300 text-sm text-left">{errors.username}</p>
+              <p className="text-muted-foreground text-sm text-left">{errors.username}</p>
             )}
           </div>
 
           <div className="w-full md:w-1/2 mt-4 md:mt-0">
-            <label htmlFor="email" className="text-white flex text-left">
+            <label htmlFor="email" className="text-secondary-foreground flex text-left">
               Email
             </label>
             <Input
@@ -148,16 +148,16 @@ export function QuerieForm() {
               placeholder="Enter your email"
               value={formData.email}
               onChange={handleChange}
-              className="focus:border-t-gray-900"
+              className="focus:border-input text-muted-foreground"
             />
             {errors.email && (
-              <p className="text-yellow-300 text-sm text-left">{errors.email}</p>
+              <p className="text-muted-foreground text-sm text-left">{errors.email}</p>
             )}
           </div>
         </div>
 
         <div className="mt-4">
-          <label htmlFor="query" className="text-white flex text-left">
+          <label htmlFor="query" className="text-secondary-foreground flex text-left">
             Your Query
           </label>
           <Textarea
@@ -166,11 +166,11 @@ export function QuerieForm() {
             placeholder="Enter your message here"
             value={formData.query}
             onChange={handleChange}
-            className="focus:border-t-gray-900"
+            className="focus:border-input text-muted-foreground"
             rows={6}
           ></Textarea>
           {errors.query && (
-            <p className="text-yellow-300 text-sm text-left">{errors.query}</p>
+            <p className="text-muted-foreground text-sm text-left">{errors.query}</p>
           )}
         </div>
 
@@ -201,7 +201,7 @@ export function QuerieForm() {
 
           {/* Button with equal width */}
           <Button
-            className=" w-full"
+            className=" w-full "
             type="submit"
           >
             {isLoading ? "Submitting..." : "Send →"}

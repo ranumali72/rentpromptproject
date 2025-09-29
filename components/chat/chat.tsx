@@ -8,7 +8,7 @@ export interface ChatProps {
   chatId?: string;
   setSelectedModel: React.Dispatch<React.SetStateAction<string>>;
   messages: any;
-  models?:any;
+  models?: any;
   input: string;
   onImageUrlChange?: (url: string) => void;
   handleInputChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
@@ -25,8 +25,8 @@ export interface ChatProps {
   setInput?: React.Dispatch<React.SetStateAction<string>>;
   model?: any;
   generateType?: string;
-  selectedModel?:string;
-  fetchedModel?:string;
+  selectedModel?: string;
+  fetchedModel?: string;
 }
 
 export default function Chat({
@@ -51,14 +51,19 @@ export default function Chat({
   fetchedModel,
 }: ChatProps) {
   return (
-    <div className="flex flex-col justify-between w-full max-w-3xl h-full ">
+    <div
+      className="flex flex-col justify-between w-full max-w-3xl h-full 
+                 bg-[hsl(var(--background))] text-[hsl(var(--foreground))] 
+                 scrollbar-thin scrollbar-thumb-[hsl(var(--muted-foreground))] 
+                 scrollbar-track-[hsl(var(--background))]"
+    >
       <ChatTopbar
         setSelectedModel={setSelectedModel}
         isLoading={isLoading}
         chatId={chatId}
         models={models}
         messages={messages}
-        model = {model}
+        model={model}
         fetchedModel={fetchedModel}
         generateType={generateType}
         selectedModel={selectedModel}

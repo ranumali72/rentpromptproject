@@ -1,6 +1,6 @@
 import {sendEmail} from "../../utilities/sendEmail";
 import { newApplicantTemplate } from "../emailTemplates/newApplicantTemplate";
-import { Logo } from "../../components/graphics/Logo";
+//import { Logo } from "../../components/graphics/Logo";
 export const handleNewApplicant = async ({
   newlyAdded,
   userEmail,

@@ -3,6 +3,7 @@ interface Bounty {
   estimatedPrice: string;
   rupees_price: string;
   due_date: string;
+  isFeatured: boolean;
   status: string;
   title: string;
   content: string;
@@ -15,6 +16,7 @@ interface Bounty {
   applicantsLimit: number;
   bountyType: string;
   tags: string[];
+  likes?: any[]; 
 }
 interface FormData {
   title: string;

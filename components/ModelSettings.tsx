@@ -155,15 +155,15 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
         return (
           <div className="mb-4 flex items-center gap-2" key={name}>
             <Checkbox
-              className="h-6 w-6"
+              className="h-6 w-6 text-primary border-border"
               checked={model.settings[name] || false}
 
               onCheckedChange={() => handleFieldChange()}
             />
             <div className="flex flex-col items-start">
-              <Label className="text-lg">{name}</Label>
+              <Label className="card-title mb-1">{name}</Label>
               {description && (
-                <p className="italic text-sm text-yellow-400/[0.6] break-words whitespace-normal">
+                <p className="card-subtitle italic break-words whitespace-normal">
                   {description || "Click on an option to select it."}
                 </p>
               )}
@@ -174,9 +174,9 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
         return (
           <div className="mb-4 w-full" key={name}>
             <div className="flex flex-col items-start">
-              <Label className="text-lg">{name}</Label>
+              <Label className="card-title mb-1">{name}</Label>
               {description && (
-                <p className="italic text-sm text-yellow-400/[0.6] break-words whitespace-normal">
+                <p className="card-subtitle italic break-words whitespace-normal">
                   {description || "Click on an option to select it."}
                 </p>
               )}
@@ -187,10 +187,10 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
                 <div
                   key={opt.id || index}
                   onClick={() => handleFieldChange(name, opt, "select")}
-                  className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] break-normal whitespace-normal break-all ${
+                  className={`cursor-pointer rounded-lg px-3 py-2 break-normal whitespace-normal break-all card-border-enhanced transition-colors duration-200 ${
                     selectedOptions[name] === opt
-                      ? "bg-indigo-900 border-muted-foreground border-opacity-40 text-white"
-                      : "bg-indigo-700"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary text-secondary-foreground hover:bg-secondary/90"
                   }`}
                 >
                   {opt}
@@ -205,10 +205,9 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
         return (
           <div className="mb-4 w-full" key={name}>
             <div className="flex flex-col items-start">
-              <Label className="text-lg">{name}</Label>
-
+              <Label className="card-title mb-1">{name}</Label>
               {description && (
-                <p className="italic text-sm text-yellow-400/[0.6] break-words whitespace-normal">
+                <p className="card-subtitle italic break-words whitespace-normal">
                   {description || "Click on an option to select it."}
                 </p>
               )}
@@ -217,7 +216,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
               type="text"
               name={name}
               value={localSettings[name] || ""}
-              // onChange={handleFieldChange}
+              className="bg-secondary text-secondary-foreground border-border"
               onChange={(e) => handleFieldChange(name, e.target.value)}
             />
           </div>
@@ -258,12 +257,12 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="border border-indigo-500 rounded-xl p-8 shadow-xl bg-gradient-to-br from-indigo-900 to-indigo-700 mt-8 mb-4"
+      className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-md bg-card mt-8 mb-4"
     >
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-4">
-          <Settings className="text-yellow-300 w-8 h-8" />
-          <h3 className="text-3xl font-bold text-yellow-300">
+          <Settings className="text-card-foreground w-8 h-8" />
+          <h3 className="text-3xl font-semibold card-title text-card-foreground">
             Advanced Settings
           </h3>
         </div>
@@ -282,9 +281,17 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
             return (
               <motion.div
                 key={i}
-                className="p-4 bg-indigo-800 rounded-xl shadow-lg"
+                className="p-4 bg-secondary rounded-lg shadow-md card-border-enhanced"
               >
-                <div key={setting.name}>{renderSettingInput(setting)}</div>
+                <div key={setting.name} className="text-secondary-foreground">
+                  {renderSettingInput(setting)}
+                </div>
+                {/* <DynamicFormField
+                  setting={setting.name}
+                  value={localSettings[setting.name] || ""}
+                  config={matchingConfig} // Pass the correct config dynamically
+                  onChange={handleFieldChange}
+                /> */}
               </motion.div>
             );
           })}

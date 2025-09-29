@@ -1,125 +1,276 @@
-import Loader from "@/components/Loader"
+import Loader from "@/components/Loader";
 
 const page = () => {
   return (
     <>
-    <Loader />
-    <div className="px-4 py-8 md:mt-10">
-      <div className="max-w-4xl mx-auto py-6">
-      <h1 className="text-4xl font-bold mb-4">Terms and Conditions of Use</h1>
-        <p className="mb-4 pl-4">
-        Welcome to CREX RentPrompts Website, operated by CREX RentPrompts. By accessing or using our website, you agree to comply with and be bound by the following terms and conditions of use, which together with our privacy policy govern CREX RentPrompts Website relationship with you in relation to this website. If you disagree with any part of these terms and conditions, please do not use our website.
-        </p>
-        <h2 className="text-2xl font-semibold mb-2">1. The Use of this Website is Subject to the Following Terms:</h2>
-        <p className="pl-4 mb-4">
-          1.1. The content of the pages of this website is for your general information and use only. It is subject to change without notice.
-        </p>
-        <p className="pl-4 mb-4">
-          1.2. Neither we nor any third parties provide any warranty or guarantee as to the accuracy, timeliness, performance, completeness, or suitability of the information and materials found or offered on this website for any particular purpose. You acknowledge that such information and materials may contain inaccuracies or errors and we expressly exclude liability for any such inaccuracies or errors to the fullest extent permitted by law.
-        </p>
-        <p className="pl-4 mb-4">
-          1.3. Your use of any information or materials on this website is entirely at your own risk, for which we shall not be liable. It shall be your own responsibility to ensure that any products, services, or information available through this website meet your specific requirements.
-        </p>
-        <h2 className="text-2xl font-semibold mb-2">2. Intellectual Property Rights:</h2>
-        <p className="pl-4 mb-4">
-          2.1. This website contains material which is owned by or licensed to us. This material includes, but is not limited to, the design, layout, look, appearance, and graphics. Reproduction is prohibited other than in accordance with the copyright notice, which forms part of these terms and conditions.
-        </p>
-        <p className="pl-4 mb-4">
-          2.2. All trademarks reproduced in this website, which are not the property of, or licensed to the operator, are acknowledged on the website.
-        </p>
-        <h2 className="text-2xl font-semibold mb-2">3. Unauthorized Use:</h2>
-        <p className="pl-4 mb-4">
-          3.1. Unauthorised use of this website may give rise to a claim for damages and/or be a criminal offence.
-        </p>
-        <p className="pl-4 mb-4">
-          3.2. From time to time, this website may also include links to other websites. These links are provided for your convenience to provide further information. They do not signify that we endorse the website(s). We have no responsibility for the content of the linked website(s).
-        </p>
-        <h2 className="text-2xl font-semibold mb-2">4. Privacy Policy:</h2>
-        <p className="pl-4 mb-4">
-          4.1. Your use of this website is subject to our Privacy Policy. By using this website, you consent to the processing described therein and warrant that all data provided by you is accurate.
-        </p>
-        <h2 className="text-2xl font-semibold mb-2">5. Governing Law:</h2>
-        <p className="pl-4 mb-4">
-          5.1. Your use of this website and any dispute arising out of such use of the website is subject to the laws of India.
-        </p>
-        <h2 className="text-2xl font-semibold mb-2">6. Changes to Terms:</h2>
-        <p className="pl-4 mb-4">
-          6.1. We reserve the right to amend these terms and conditions at any time. All amendments to these terms and conditions will be posted online. Continued use of this website following such changes shall constitute acceptance of such changes.
-        </p>
-        <h2 className="text-2xl font-semibold mb-2">7. Contact Information:</h2>
-        <p className="pl-4 mb-4">
-          7.1. For any queries regarding these terms and conditions, please contact us at support@rentprompts.com
-        </p>
-          <ul className="list-disc pl-14 mb-4">
-          <li>CREX RentPrompts Pvt. Ltd.</li>
-            <li>Email : support@rentprompts.com</li>
-            <li>Contact No : +918269807129</li>
-            <li>Address : VF-29, Treasure Town, IDA State, Indore, MP, India - 452012</li>
-          </ul>
-        <h2 className="text-2xl font-semibold mb-2">8. Digital Asset Generation</h2>
-        <p className="pl-4 mb-4">
-          8.1. Digital Asset Generation Policy: This Digital Asset Generation Policy outlines the acceptable use and guidelines for users of our AI product, which generates text and image outputs. Our goal is to ensure that the generated content is ethical, respectful, and free from harmful or offensive material.
-        </p>
-        <p className="pl-4 mb-4">
-          8.2. Acceptable Use:
-        </p>
-        <ul className="list-disc pl-14 mb-4">
-          <li>Users are permitted to use the AI product to generate text and image content for personal, educational, and business purposes.</li>
-          <li>Content generated should be respectful and adhere to community standards and legal requirements.</li>
-        </ul>
-        <p className=" pl-4 mb-4">
-          8.3. Prohibited Content:
-        </p>
-        <ul className="list-disc pl-14 mb-4">
-          <li>The AI product must not be used to generate any content that is offensive, discriminatory, or harmful. This includes, but is not limited to, content that:</li>
-          <li>Promotes or depicts sexual activities, nudity, or adult content.</li>
-          <li>Discriminates against, harasses, or incites violence against individuals or groups based on race, religion, ethnicity, gender, sexual orientation, disability, or any other characteristic.</li>
-          <li>Contains hate speech, threats, or abusive language.</li>
-          <li>Violates any local, national, or international laws or regulations.</li>
-        </ul>
-        <p className="pl-4 mb-4">
-          8.4. Monitoring and Enforcement:
-        </p>
-        <ul className="list-disc pl-14 mb-4">
-          <li>All generated content is subject to monitoring to ensure compliance with this policy.</li>
-          <li>Users found generating prohibited content will face immediate suspension of their account.</li>
-          <li>Any digital assets generated in violation of this policy will be frozen, and users will lose access to these assets.</li>
-        </ul>
-        <p className="pl-4 mb-4">
-          8.5. Reporting Violations:
-        </p>
-        <ul className="list-disc pl-14 mb-4">
-          <li>Users are encouraged to report any violations of this policy to our support team at support@rentprompts.com immediately.</li>
-          <li>Reports will be investigated promptly, and appropriate action will be taken against violators.</li>
-        </ul>
-        <p className="pl-4 mb-4">
-          8.6. Consequences of Violations:
-        </p>
-        <ul className="list-disc pl-14 mb-4">
-          <li>Suspension of User Account: Users found violating this policy will have their accounts suspended without prior notice.</li>
-          <li>Freezing of Digital Assets: Any digital assets generated in violation of this policy will be frozen and inaccessible to the user.</li>
-          <li>Legal Action: In severe cases, legal action may be taken against users who generate prohibited content.</li>
-        </ul>
-        <p className="pl-4 -4">
-          8.7. Policy Updates:
-        </p>
-        <ul className="list-disc pl-14 mb-4">
-          <li>This policy may be updated periodically to reflect changes in legal requirements, community standards, or business practices.</li>
-          <li>Users will be notified of any significant changes to this policy.</li>
-        </ul>
-        <p className="pl-4 mb-4">
-          8.8. Respect for the LGBT Community:
-        </p>
-        <ul className="list-disc pl-14 mb-4">
-          <li>Content generated must be inclusive and respectful of the LGBT community.</li>
-          <li>Any content that discriminates against, harasses, or incites violence against individuals based on their sexual orientation or gender identity is strictly prohibited.</li>
-        </ul>
-        <p className="pl-4 mb-4">
-          By using our AI product, users agree to abide by this Digital Asset Generation Policy and understand the consequences of violating it.
-        </p>
+      <Loader />
+      <div className="min-h-screen flex items-center justify-center bg-background py-8 px-2">
+        <div className="bg-card border border-border rounded-2xl shadow-lg max-w-3xl w-full mx-auto p-6 md:p-10">
+          {/* Header with decorative elements */}
+          <div className="relative mb-8">
+            <div className="absolute top-0 left-0 w-32 h-1.5 rounded-full overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 rounded-full"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-white/30 to-transparent w-full h-full"></div>
+            </div>
+            
+            <h1 className="text-3xl md:text-4xl text-white font-bold mb-6 pb-4 relative pt-7">
+              Terms and Conditions of Use
+              <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-purple-900/50 via-indigo-700/50 to-transparent rounded-full"></div>
+            </h1>
+          </div>
+          
+          <div className="space-y-8 text-muted-foreground text-left">
+            <div className="bg-muted/10 rounded-xl p-5 border border-muted/30">
+              <p className="leading-relaxed">
+                Welcome to CREX RentPrompts Website, operated by CREX RentPrompts. By accessing or using our website, you agree to comply with and be bound by the following terms and conditions of use, which together with our privacy policy govern CREX RentPrompts Website&apos;s relationship with you in relation to this website. If you disagree with any part of these terms and conditions, please do not use our website.
+              </p>
+            </div>
+
+            {/* Section 1 */}
+            <div className="bg-muted/5 border border-muted/20 rounded-xl p-5 shadow-[0_0_15px_rgba(79,70,229,0.05)]">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="bg-primary/10 text-card-foreground rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1">
+                  1
+                </div>
+                <h2 className="text-2xl md:text-3xl font-semibold text-card-foreground">
+                  The Use of this Website is Subject to the Following Terms:
+                </h2>
+              </div>
+              <ul className="list-disc pl-8 space-y-3 text-left">
+                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">The content of the pages of this website is for your general information and use only. It is subject to change without notice.</li>
+                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">Neither we nor any third parties provide any warranty or guarantee as to the accuracy, timeliness, performance, completeness or suitability of the information and materials found or offered on this website for any particular purpose.</li>
+                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">Your use of any information or materials on this website is entirely at your own risk, for which we shall not be liable.</li>
+              </ul>
+            </div>
+
+            {/* Section 2 */}
+            <div className="bg-muted/5 border border-muted/20 rounded-xl p-5 shadow-[0_0_15px_rgba(79,70,229,0.05)]">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="bg-primary/10 text-card-foreground rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1">
+                  2
+                </div>
+                <h2 className="text-2xl md:text-3xl font-semibold text-card-foreground">
+                  Intellectual Property Rights:
+                </h2>
+              </div>
+              <ul className="list-disc pl-8 space-y-3 text-left">
+                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">This website contains material which is owned by or licensed to us. This material includes, but is not limited to, the design, layout, look, appearance and graphics.</li>
+                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">All trademarks reproduced in this website which are not the property of, or licensed to, the operator are acknowledged on the website.</li>
+              </ul>
+            </div>
+
+            {/* Section 3 */}
+            <div className="bg-muted/5 border border-muted/20 rounded-xl p-5 shadow-[0_0_15px_rgba(79,70,229,0.05)]">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="bg-primary/10 text-card-foreground rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1">
+                  3
+                </div>
+                <h2 className="text-2xl md:text-3xl font-semibold text-card-foreground">
+                  Unauthorized Use:
+                </h2>
+              </div>
+              <ul className="list-disc pl-8 space-y-3 text-left">
+                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">Unauthorised use of this website may give rise to a claim for damages and/or be a criminal offence.</li>
+                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">From time to time, this website may also include links to other websites. These links are provided for your convenience to provide further information. They do not signify that we endorse the website(s). We have no responsibility for the content of the linked website(s).</li>
+              </ul>
+            </div>
+
+            {/* Section 4 */}
+            <div className="bg-muted/5 border border-muted/20 rounded-xl p-5 shadow-[0_0_15px_rgba(79,70,229,0.05)]">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="bg-primary/10 text-card-foreground rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1">
+                  4
+                </div>
+                <h2 className="text-2xl md:text-3xl font-semibold text-card-foreground">
+                  Privacy Policy:
+                </h2>
+              </div>
+              <p className="leading-relaxed bg-muted/5 p-4 rounded-lg border border-muted/10 text-left">
+                Your use of this website is subject to our Privacy Policy. By using this website, you consent to the processing described therein and warrant that all data provided by you is accurate.
+              </p>
+            </div>
+
+            {/* Section 5 */}
+            <div className="bg-muted/5 border border-muted/20 rounded-xl p-5 shadow-[0_0_15px_rgba(79,70,229,0.05)]">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="bg-primary/10 text-card-foreground rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1">
+                  5
+                </div>
+                <h2 className="text-2xl md:text-3xl font-semibold text-card-foreground">
+                  Governing Law:
+                </h2>
+              </div>
+              <p className="leading-relaxed bg-muted/5 p-4 rounded-lg border border-muted/10 text-left">
+                Your use of this website and any dispute arising out of such use of the website is subject to the laws of India.
+              </p>
+            </div>
+
+            {/* Section 6 */}
+            <div className="bg-muted/5 border border-muted/20 rounded-xl p-5 shadow-[0_0_15px_rgba(79,70,229,0.05)]">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="bg-primary/10 text-card-foreground rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1">
+                  6
+                </div>
+                <h2 className="text-2xl md:text-3xl font-semibold text-card-foreground">
+                  Changes to Terms:
+                </h2>
+              </div>
+              <p className="leading-relaxed bg-muted/5 p-4 rounded-lg border border-muted/10 text-left">
+                We reserve the right to amend these terms and conditions at any time. All amendments will be posted online. Continued use of this website following such changes shall constitute your acceptance of the revised terms and conditions.
+              </p>
+            </div>
+
+            {/* Section 7 */}
+            <div className="bg-muted/5 border border-muted/20 rounded-xl p-5 shadow-[0_0_15px_rgba(79,70,229,0.05)]">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="bg-primary/10 text-card-foreground rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1">
+                  7
+                </div>
+                <h2 className="text-2xl md:text-3xl font-semibold text-card-foreground">
+                  Contact Information:
+                </h2>
+              </div>
+              <ul className="list-disc pl-8 space-y-3 text-left">
+                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">
+                  For any queries contact:{" "}
+                  <a
+                    href="mailto:support@rentprompts.com"
+                    className="text-card-foreground hover:underline font-medium"
+                  >
+                    support@rentprompts.com
+                  </a>
+                </li>
+                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">CREX RentPrompts Pvt. Ltd.</li>
+                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">Email: support@rentprompts.com</li>
+                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">Contact No: +918269807129</li>
+                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">
+                  Address: VF-29, Treasure Town, IDA State, Indore, MP, India - 452012
+                </li>
+              </ul>
+            </div>
+
+            {/* Section 8 */}
+            <div className="bg-muted/5 border border-muted/20 rounded-xl p-5 shadow-[0_0_15px_rgba(79,70,229,0.05)]">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="bg-primary/10 text-card-foreground rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1">
+                  8
+                </div>
+                <h2 className="text-2xl md:text-3xl font-semibold text-card-foreground">
+                  Digital Asset Generation
+                </h2>
+              </div>
+              
+              <div className="space-y-5 text-left">
+                <div className="bg-muted/5 p-4 rounded-lg border border-muted/10">
+                  <h3 className="font-semibold text-lg mb-2 text-foreground">
+                    8.1. Digital Asset Generation Policy
+                  </h3>
+                  <p>
+                    This policy outlines acceptable use and guidelines for users of our AI product, ensuring that the generated content adheres to our ethical standards and legal obligations.
+                  </p>
+                </div>
+
+                <div className="bg-muted/5 p-4 rounded-lg border border-muted/10">
+                  <h3 className="font-semibold text-lg mb-2 text-foreground">
+                    8.2. Acceptable Use:
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-left">
+                    <li>Users are permitted to use the AI product for personal, educational, and commercial purposes, provided such use complies with these terms and applicable laws.</li>
+                    <li>Content generated should be respectful, inclusive, and not infringe upon the rights of others or violate community standards.</li>
+                  </ul>
+                </div>
+
+                <div className="bg-muted/5 p-4 rounded-lg border border-muted/10">
+                  <h3 className="font-semibold text-lg mb-2 text-foreground">
+                    8.3. Prohibited Content:
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-left">
+                    <li>The AI product must not be used to generate content that is offensive, harmful, or inappropriate.</li>
+                    <li>Promotes or depicts sexual activities, nudity, pornography, or sexually explicit material.</li>
+                    <li>Discriminates against, harasses, or incites violence towards individuals or groups based on race, religion, gender, sexual orientation, disability, or nationality.</li>
+                    <li>Contains hate speech, threats, or content intended to bully or intimidate.</li>
+                    <li>Violates any local, national, or international laws or regulations.</li>
+                  </ul>
+                </div>
+
+                <div className="bg-muted/5 p-4 rounded-lg border border-muted/10">
+                  <h3 className="font-semibold text-lg mb-2 text-foreground">
+                    8.4. Monitoring and Enforcement:
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-left">
+                    <li>All generated content is subject to monitoring and review to ensure compliance with this policy.</li>
+                    <li>Users found generating prohibited content may face suspension or termination of their accounts without prior notice.</li>
+                    <li>Any digital assets generated in violation of this policy will be frozen and may be permanently removed.</li>
+                  </ul>
+                </div>
+
+                <div className="bg-muted/5 p-4 rounded-lg border border-muted/10">
+                  <h3 className="font-semibold text-lg mb-2 text-foreground">
+                    8.5. Reporting Violations:
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-left">
+                    <li>
+                      Users are encouraged to report any violations of this policy to{" "}
+                      <a
+                        href="mailto:support@rentprompts.com"
+                        className="text-card-foreground hover:underline font-medium"
+                      >
+                        support@rentprompts.com
+                      </a>
+                    </li>
+                    <li>Reports will be investigated promptly, and appropriate action will be taken in accordance with the severity of the violation.</li>
+                  </ul>
+                </div>
+
+                <div className="bg-muted/5 p-4 rounded-lg border border-muted/10">
+                  <h3 className="font-semibold text-lg mb-2 text-foreground">
+                    8.6. Consequences of Violations:
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-left">
+                    <li>Suspension of User Account: Offending users may have their access to the platform temporarily or permanently suspended.</li>
+                    <li>Freezing of Digital Assets: Any digital assets created in violation of this policy may be rendered inaccessible or deleted.</li>
+                    <li>Legal Action: In severe cases, legal action may be pursued in accordance with applicable laws.</li>
+                  </ul>
+                </div>
+
+                <div className="bg-muted/5 p-4 rounded-lg border border-muted/10">
+                  <h3 className="font-semibold text-lg mb-2 text-foreground">
+                    8.7. Policy Updates:
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-left">
+                    <li>This policy may be updated periodically to reflect changes in legal requirements or company operations.</li>
+                    <li>Users will be notified of any significant changes to the policy via email or platform notifications.</li>
+                  </ul>
+                </div>
+
+                <div className="bg-muted/5 p-4 rounded-lg border border-muted/10">
+                  <h3 className="font-semibold text-lg mb-2 text-foreground">
+                    8.8. Respect for the LGBT Community:
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-left">
+                    <li>All content generated must be inclusive and respectful of the LGBT community and all individuals regardless of identity.</li>
+                    <li>No harassment, marginalization, or discriminatory content based on gender identity, sexual orientation, or expression is permitted.</li>
+                  </ul>
+                </div>
+
+                <div className="mt-4 p-5 bg-muted/20 rounded-lg border border-primary/20">
+                  <p className="text-base text-muted-foreground font-medium text-left">
+                    By using our AI product, you agree to abide by this Digital Asset Generation Policy and understand the consequences of violating it.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="mt-10 pt-6 border-t border-border/30 text-left text-sm text-muted-foreground">
+            <p>© {new Date().getFullYear()} CREX RentPrompts Pvt. Ltd. All rights reserved.</p>
+            <p className="mt-1">Last updated: August 12, 2025</p>
+          </div>
+        </div>
       </div>
-    </div>
     </>
-  )
-}
-export default page
+  );
+};
+
+export default page;

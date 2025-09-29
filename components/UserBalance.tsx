@@ -44,36 +44,45 @@ const UserBalance = () => {
   return (
     <Link prefetch={true} href="/pricing?openModal=true" className="cursor-pointer">
 
-      <ShinnyButton
-        className={cn(
-          "flex items-center text-sm font-semibold text-white pl-2 pr-0 py-1 rounded-xl transition-all duration-300 ease-in-out transform hover:scale-105"
-        )}
-      >
-        <div className="flex flex-row items-center px-1 gap-1">
-          {/* Coin Image with animation */}
-          <div className="flex -rotate-45">
-            <div className={cn("motion-preset-stretch")}>
-              <Image
-                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                width={28}
-                height={28}
-                alt="Coin"
-              />
-            </div>
-          </div>
+<ShinnyButton
+  className={cn(
+    "flex items-center text-sm font-semibold text-white pl-1 pr-1 py-0.5 rounded-xl max-w-[100px] overflow-hidden"
+  )}
+>
 
-          {/* Coin balance text with glow animation */}
-          <span
-            className={cn(
-              "text-sm md:text-xl font-bold flex items-center transition-transform duration-500 ease-in-out",
-              "bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent",
-              animate && "animate-glow"
-            )}
-          >
-            {formatBalance(coinBalance)}
-            <ChevronRight className="text-white px-0" />
-          </span>
-        </div>
+
+
+
+        <div className="flex items-center gap-1">
+
+          {/* Coin Image with animation */}
+          <div className="flex flex-row items-center px-0 gap-[4px]">
+
+  <div>
+<Image
+  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+  width={20}
+  height={20}
+  alt="Coin"
+/>
+
+
+
+  </div>
+<span
+  className={cn(
+  "text-sm md:text-base font-bold flex items-center truncate max-w-[50px] transition-transform duration-500 ease-in-out",
+  "bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--primary))] bg-clip-text text-transparent",
+  animate && "animate-glow"
+)}
+>
+  {formatBalance(coinBalance)}
+  <ChevronRight className="text-white ml-[2px] h-4 w-4" />
+</span>
+
+</div>
+</div>
+
       </ShinnyButton>
     </Link>
   );

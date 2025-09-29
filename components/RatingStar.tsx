@@ -10,7 +10,7 @@ interface StarRatingProps {
   user?: User; // The logged-in user
 }
 
-const StarRating = ({ rappId, productId, user, }: StarRatingProps) => {
+const StarRating = ({ rappId, productId, user }: StarRatingProps) => {
   const [rating, setRating] = useState(0); // Current rating for the entity (rapp/product)
   const [hover, setHover] = useState(0); // Hover state for stars
 
@@ -82,16 +82,16 @@ const StarRating = ({ rappId, productId, user, }: StarRatingProps) => {
   };
 
   return (
-    <div className="flex items-center">
+    <div className="flex items-center gap-1">
       {[...Array(5)].map((_, index) => {
         const starRating = index + 1;
         return (
           <Star
             key={index}
-            className={`cursor-pointer  ${
+            className={`cursor-pointer transition-colors duration-200 ${
               starRating <= (hover || rating)
-                ? "fill-yellow-500 "
-                : "fill-white-300"
+                ? "fill-yellow-500 text-yellow-500"
+                : "fill-gray-300 text-gray-300"
             }`}
             onClick={() => handleRatingClick(starRating)}
             onMouseEnter={() => setHover(starRating)}

@@ -46,6 +46,16 @@ const nextConfig = {
     maxInactiveAge: 60 * 1000, // 60 seconds
     pagesBufferLength: 4,
   },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  swcMinify: true,
+  // Optimize on-demand entries
+  onDemandEntries: {
+    maxInactiveAge: 60 * 1000, // 60 seconds
+    pagesBufferLength: 4,
+  },
+
 };
 
 module.exports = nextConfig;

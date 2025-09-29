@@ -1,8 +1,5 @@
-// (explore)/explore/page.tsx
-
 import fetchUser from "./fetchUser";
 import { Metadata } from "next";
-import DynamicSquareBackground from "@/components/landingWiget";
 import RentPlaceProduct from "@/components/ui/rentplace-product";
 
 export const metadata: Metadata =

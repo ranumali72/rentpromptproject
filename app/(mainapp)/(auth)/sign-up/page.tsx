@@ -1,12 +1,12 @@
  "use client";
 
 import { Icons } from "@/components/Icons";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import {
@@ -14,12 +14,11 @@ import {
   TAuthCredentialsValidator,
 } from "@/lib/validators/account-credentials-validator.ts";
 import { toast } from "sonner";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import axios from "axios";
-import { useEffect, useRef, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { useEffect, useState } from "react";
 import Container from "@/components/ui/container";
-import { signIn, signOut, useSession } from 'next-auth/react';
+import { signIn } from 'next-auth/react';
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { motion } from "framer-motion";
@@ -50,7 +49,6 @@ const Page = () => {
   };
 
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
-  // Validate email format()
   setLoading(true)
   if (!email.includes("@")) {
     toast.error("Invalid email format");
@@ -120,14 +118,19 @@ const Page = () => {
             >
               <Icons.logo className="fill-muted-foreground" />
             </motion.div>
-            <motion.h1 className="text-2xl md:text-5xl font-semibold tracking-tight pt-8 pb-5" variants={itemVariants}>
+            <motion.h1 className="text-2xl md:text-5xl font-semibold tracking-tight pt-8 pb-5 text-secondary-foreground" variants={itemVariants}>
             Create an account
             </motion.h1>
-            <motion.div variants={itemVariants}>
+            <motion.div variants={itemVariants} className="text-muted-foreground">
             Already have an account?
             <ArrowRight className="h-4 w-4 inline" />
-              <Link prefetch={true} href="/sign-in" className="border border-gray-300 px-2 md:px-3 py-[6px] md:py-2 rounded-lg ml-2 hover:bg-indigo-700 transition-all duration-200">
-                Sign In
+              <Link prefetch={true} href="/sign-in"
+              >
+                <Button
+                variant="default">
+                  Sign In
+                </Button>
+                
               </Link>
             </motion.div>
           </motion.div>
@@ -149,7 +152,8 @@ const Page = () => {
                       e.preventDefault(); // Prevent default action if needed
                       signIn('google'); // Call sign-in function
                     }}
-                    className="bg-white text-indigo-700 border mb-4 border-indigo-700 w-full rounded-md font-semibold flex items-center justify-center space-x-2"
+                    variant="secondary"
+                    className=" mb-4  w-full rounded-md font-semibold flex items-center justify-center space-x-2"
                   >
                      <FcGoogle className="w-6 h-6 " />
                     <span>Continue with Google</span>
@@ -161,7 +165,8 @@ const Page = () => {
                       e.preventDefault(); // Prevent default action if needed
                       signIn('github'); // Call sign-in function
                     }}
-                    className="bg-white text-indigo-700 mb-4 border border-indigo-700 w-full rounded-md font-semibold flex items-center justify-center space-x-2"
+                    variant="secondary"
+                    className=" mb-4 w-full rounded-md font-semibold flex items-center justify-center space-x-2"
                   >
                     <FaGithub className="w-6 h-6 text-black" />
                     <span>Continue with Github</span>
@@ -172,20 +177,22 @@ const Page = () => {
                      or SignUp with
                    </span>
                  </div>
-          <div className="grid gap-6">
+          <div className="grid gap-6 text-secondary-foreground">
             <form onSubmit={handleSubmit(onSubmit)}>
               <div className="grid gap-2">
                 <div className="grid gap-1 py-2">
                   <Label htmlFor="email">Email</Label>
                   <Input
                     {...register("email")}
-                    className={cn({
-                      "focus-visible:ring-red-500": errors?.email,
+                    className={cn(
+                      "placeholder:text-muted-foreground text-foreground", // default
+                       {
+                      "focus-visible:ring-destructive": errors?.email,
                     })}
                     placeholder="you@example.com"
                   />
                   {errors?.email && (
-                    <p className="text-sm text-red-500">{errors.email.message}</p>
+                    <p className="text-sm text-destructive">{errors.email.message}</p>
                   )}
                 </div>
 
@@ -195,8 +202,10 @@ const Page = () => {
                     <Input
                       {...register("password")}
                       type={showPassword ? "text" : "password"}
-                      className={cn({
-                        "focus-visible:ring-red-500": errors?.password,
+                      className={cn(
+                        "placeholder:text-muted-foreground text-foreground", // default
+                        {
+                        "focus-visible:ring-destructive": errors?.password,
                       })}
                       placeholder="Password"
                     />
@@ -206,14 +215,14 @@ const Page = () => {
                       onClick={() => setShowPassword(!showPassword)}
                     >
                       {showPassword ? (
-                        <EyeOff className="h-5 w-5 text-indigo-500" />
+                        <EyeOff className="h-5 w-5 text-secondary-foreground" />
                       ) : (
-                        <Eye className="h-5 w-5 text-indigo-500" />
+                        <Eye className="h-5 w-5 text-secondary-foreground" />
                       )}
                     </button>
                   </div>
                   {errors?.password && (
-                    <p className="text-sm text-red-500">{errors.password.message}</p>
+                    <p className="text-sm text-destructive">{errors.password.message}</p>
                   )}
                 </div>
 
@@ -227,7 +236,7 @@ const Page = () => {
                   <Link href={`/privacypolicy`}>
                     <Label
                       htmlFor="terms"
-                      className="text-sm font-medium  leading-none cursor-pointer hover:text-blue-500"
+                      className="text-sm font-medium  leading-none cursor-pointer text-muted-foreground underline"
                     >
                       Accept Terms and Conditions
                     </Label>
@@ -235,8 +244,9 @@ const Page = () => {
                 </div>
 
                 <Button
-                  className={cn("flex bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium")}
-                  disabled={!isTermsAccepted || loading}
+                  className="bg-gradient-to-br relative group/btn block w-full rounded-md h-10 font-medium"
+                  disabled={!isTermsAccepted}
+                  variant="default"
                 >
                   Sign up
                   {loading && <Loader2 className="ml-2 h-4 w-4 spin-animation" />}

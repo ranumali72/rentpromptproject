@@ -1,5 +1,4 @@
 "use client";
-import { GetServerSideProps } from "next";
 import { usePathname } from "next/navigation";
 import Footer from "@/components/Footer";
 
@@ -8,14 +7,11 @@ const FooterItems = () => {
 
   return (
     <div>
-      {pathname.startsWith("/dashboard") ? (
-        ""
+      {/* Only show footer on landing page (/) - other pages have their own footers */}
+      {pathname === "/" ? (
+        <Footer />
       ) : (
-        <>
-          {/* <Header user ={user}/>
-          <SecondaryNav /> */}
-          <Footer />
-        </>
+        ""
       )}
     </div>
   );

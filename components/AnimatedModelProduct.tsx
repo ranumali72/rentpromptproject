@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Edit2, Trash2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { Modal, ModalBody, ModalContent } from "@/components/ui/animated-modal";
 
 export function AnimatedModelProduct({ user, productId }) {
   const [comments, setComments] = useState("");
@@ -135,24 +137,140 @@ export function AnimatedModelProduct({ user, productId }) {
 
   return (
     <>
-      {/* Add Comment Box */}
-      <div className="md:px-4 mt-3 md:mt-6">
-        <textarea
-          value={comments}
-          onChange={(e) => setComments(e.target.value)}
-          placeholder="Add a new comment"
-          className="rounded-md w-full bg-indigo-900 px-2 py-2 text-sm text-white placeholder:text-white/30"
-        />
-        <button
-          onClick={handleAddComment}
-          disabled={adding || !comments.trim()}
-          className="mt-2 rounded-lg bg-indigo-700 px-3 py-1 text-white flex items-center gap-2 disabled:opacity-50"
-        >
-          Comment
-          {adding && (
-            <span className="animate-spin border-2 border-white border-t-transparent rounded-full w-4 h-4" />
-          )}
-        </button>
+      <div className="flex flex-col mt-16 mb-4 px-4">
+        <div className="flex items-center justify-between text-lg px-2">
+          <h2 className="text-lg text-card-foreground">Reviews</h2>
+          <span className="text-lg text-card-foreground"> Comments </span>
+        </div>
+        <div className="border-t-2 border-border my-2"></div>
+        <div className="flex items-center justify-between">
+
+          <Modal>
+            <span
+              onClick={handleReviewClick}
+              className="text-center transition duration-500 w-full"
+            >
+              <span className="flex gap-1">
+                <motion.div
+                  animate={{
+                    height: isOpen ? 220 : 52,
+                  }}
+                  className={cn(
+                    "items-center justify-between overflow-hidden rounded-lg bg-card text-card-foreground p-2 card-border-enhanced shadow-lg",
+                    "w-full"
+                  )}
+                  transition={{
+                    type: "spring",
+                    duration: 0.6,
+                  }}
+                  onClick={handleOpenSettings}
+                >
+                  <div className="h-full">
+                    <div className="flex h-full flex-col justify-between gap-2 transition-all duration-300">
+                      <div className="group flex items-center justify-between gap-2 transition-all duration-300 cursor-pointer">
+                        {isOpen ? (
+                          <div className="flex gap-2 items-center">
+                            <button
+                              className="flex gap-2 p-2 font-medium text-card-foreground text-sm transition-all group-hover:text-card-foreground"
+                              onClick={() => setIsOpen(false)}
+                            >
+                              Add Review
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex gap-2 items-center">
+                            <button
+                              className="flex gap-2 p-2 font-medium text-card-foreground text-sm transition-all group-hover:text-card-foreground"
+                              onClick={() => setIsOpen(true)}
+                            >
+                              Add Review
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                      <motion.div
+                        animate={{ opacity: 1, filter: "blur(0px)" }}
+                        className="flex h-full flex-col justify-between gap-4"
+                        initial={{ opacity: 0, filter: "blur(4px)" }}
+                        transition={{ duration: 1.2, type: "spring" }}
+                      >
+                        <textarea
+                          value={comments}
+                          onChange={(e) => setComments(e.target.value)}
+                          onClick={(e) => e.stopPropagation()}
+                          className="rounded-[6px] h-28 bg-secondary px-2 mx-2 py-[6px] text-sm text-muted-foreground placeholder:text-card-foreground card-border"
+                          placeholder="Add a new comment"
+                        />
+                        <div className="flex justify-end">
+                          <button
+                            className="rounded-lg bg-primary px-2 py-1 font-medium text-primary-foreground hover:bg-secondary transition-colors"
+                            onClick={() => handleAddComment()}
+                            type="submit"
+                          >
+                            Comment
+                          </button>
+                        </div>
+                      </motion.div>
+                    </div>
+                  </div>
+                </motion.div>
+              </span>
+            </span>
+
+            {isReviewOpen && (
+              <ModalBody className="bg-indigo-800">
+                <ModalContent>
+                  <div className="flex flex-col mt-4">
+                    {userComments.map((commentData) =>
+                      commentData.user.id === user?.id ? (
+                        <button
+                          key={commentData.id}
+                          onClick={() => handleEditClick(commentData)}
+                          className="text-white underline text-end mb-2"
+                        >
+                          Edit Comment
+                        </button>
+                      ) : null
+                    )}
+                  </div>
+                  <>
+                    <div className="w-full mt-2">
+                      <h2 className="text-xl font-semibold mb-4">
+                        {isEditing
+                          ? "Edit Your Comment Here..."
+                          : "Comment Here..."}
+                      </h2>
+                      <textarea
+                        value={comments}
+                        onChange={(e) => setComments(e.target.value)}
+                        onInput={(e) => {
+                          const target = e.target as HTMLTextAreaElement;
+                          target.style.height = "auto";
+                          target.style.height = `${target.scrollHeight}px`;
+                        }}
+                        placeholder="Write your comment here..."
+                        className="w-full max-h-40 h-32 p-2 border bg-indigo-700 rounded mb-4 outline-none text-white resize-none overflow-y-auto"
+                      />
+                    </div>
+                    <button
+                      onClick={handleAddComment}
+                      disabled={loading}
+                      className="bg-black/30 text-white dark:bg-white dark:text-black text-sm px-2 py-1 rounded-md border border-black/30 w-28"
+                    >
+                      {loading
+                        ? isEditing
+                          ? "Editing..."
+                          : "Commenting..."
+                        : isEditing
+                          ? "Save"
+                          : "Comment"}
+                    </button>
+                  </>
+                </ModalContent>
+              </ModalBody>
+            )}
+          </Modal>
+        </div>
       </div>
 
       {/* Comments List */}
@@ -255,7 +373,9 @@ export function AnimatedModelProduct({ user, productId }) {
             </div>
           ))
         ) : (
-          <div className="text-center text-white">No comments yet.</div>
+          <div className="text-center text-card-foreground font-semibold">
+            No comments yet.
+          </div>
         )}
       </div>
 

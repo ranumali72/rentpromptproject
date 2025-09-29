@@ -14,7 +14,7 @@ const page = () => {
             (&quot;Site&quot;). This privacy policy applies to the Site and all
             products and services offered by RentPrompts.
           </p>
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             1. Personal Identification Information:
           </h2>
           <p className="pl-4 mb-4">
@@ -33,7 +33,7 @@ const page = () => {
             information, except that it may prevent them from engaging in
             certain Site-related activities.
           </p>
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             2. Non-personal Identification Information:
           </h2>
           <p className="pl-4 mb-4">
@@ -44,7 +44,7 @@ const page = () => {
             to our Site, such as the operating system and the Internet service
             providers utilized and other similar information.
           </p>
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             3. Web Browser Cookies:
           </h2>
           <p className="pl-4 mb-4">
@@ -55,7 +55,7 @@ const page = () => {
             cookies or to alert you when cookies are being sent. If they do so,
             note that some parts of the Site may not function properly.
           </p>
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             4. How We Use Collected Information:
           </h2>
           <p className="pl-4 mb-4">
@@ -67,7 +67,7 @@ const page = () => {
             4.2. We may use the email address to respond to their inquiries,
             questions, and/or other requests.
           </p>
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             5. How We Protect Your Information:
           </h2>
           <p className="pl-4 mb-4">
@@ -77,7 +77,7 @@ const page = () => {
             information, username, password, transaction information, and data
             stored on our Site.
           </p>
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             6. Sharing Your Personal Information:
           </h2>
           <p className="pl-4 mb-4">
@@ -91,7 +91,7 @@ const page = () => {
             6.2 User has the ability to make personal information Public and
             Private.
           </p>
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             7. Changes to This Privacy Policy:
           </h2>
           <p className="pl-4 mb-4">
@@ -103,7 +103,7 @@ const page = () => {
             is your responsibility to review this privacy policy periodically
             and become aware of modifications.
           </p>
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             8. Your Acceptance of These Terms:
           </h2>
           <p className="pl-4 mb-4">
@@ -112,7 +112,7 @@ const page = () => {
             continued use of the Site following the posting of changes to this
             policy will be deemed your acceptance of those changes.
           </p>
-          <h2 className="text-2xl font-semibold mb-2">9. Contacting Us:</h2>
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">9. Contacting Us:</h2>
           <p className="pl-4 mb-4">
             9.1. If you have any questions about this Privacy Policy, the
             practices of this site, or your dealings with this site, please
@@ -127,8 +127,8 @@ const page = () => {
           <p className="pl-4 mb-6">
             This Privacy Policy was last updated on 16/08/2024.
           </p>
-          <h2 className="text-3xl font-semibold mb-2">Cyber Security Policy</h2>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">1. Purpose:</h2>
+          <h2 className="text-3xl font-semibold mb-2 ">Cyber Security Policy</h2>
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">1. Purpose:</h2>
           <p className="pl-8 mb-4">
             1.1. The purpose of this Cyber Security Policy is to outline the
             principles and guidelines for safeguarding CREX RentPrompts Pvt.
@@ -136,14 +136,14 @@ const page = () => {
             ensuring the confidentiality, integrity, and availability of
             information.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">2. Scope:</h2>
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">2. Scope:</h2>
           <p className="pl-8 mb-4">
             2.1. This policy applies to all employees, contractors, consultants,
             temporary workers, and other personnel affiliated with RentPrompts
             who have access to CREX RentPrompts Pvt. Ltd. information systems
             and data.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             3. Information Security Responsibilities:
           </h2>
           <p className="pl-8 mb-4">3.1. Management Responsibilities:</p>
@@ -183,7 +183,7 @@ const page = () => {
               required.
             </li>
           </ul>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             4. Information Security Controls:
           </h2>
           <p className="pl-8 mb-4">4.1. Access Control:</p>
@@ -243,7 +243,7 @@ const page = () => {
               incident response and management.
             </li>
           </ul>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             5. Compliance and Monitoring:
           </h2>
           <p className="pl-8 mb-4">
@@ -256,7 +256,7 @@ const page = () => {
             procedures as necessary to address emerging threats and
             vulnerabilities.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             6. Training and Awareness:
           </h2>
           <p className="pl-8 mb-4">
@@ -264,7 +264,7 @@ const page = () => {
             programs to educate employees about cyber threats, best practices,
             and their responsibilities in safeguarding company information.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             7. Legal and Regulatory Compliance:
           </h2>
           <p className="pl-8 mb-4">
@@ -274,7 +274,7 @@ const page = () => {
             Information Technology (Reasonable Security Practices and Procedures
             and Sensitive Personal Data or Information) Rules, 2011.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             8. Reporting and Communication:
           </h2>
           <p className="pl-8 mb-4">
@@ -282,7 +282,7 @@ const page = () => {
             this policy to designated personnel promptly for investigation and
             remediation.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             9. Review and Revision:
           </h2>
           <p className="pl-8 mb-4">
@@ -290,7 +290,7 @@ const page = () => {
             related procedures to address changes in technology, business
             operations, and cyber threats.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             10. Contact Information:
           </h2>
           <p className="pl-8 mb-4">
@@ -312,7 +312,7 @@ const page = () => {
             legal compliance, protect user rights, and manage operational risks
             effectively. Here are some key policies that should be considered:
           </p>
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             1. Terms of Service (TOS):{" "}
           </h2>
           <ul className="list-disc pl-14 mb-4">
@@ -331,7 +331,7 @@ const page = () => {
               website&apos;s legal interests.
             </li>
           </ul>
-          <h2 className="text-2xl font-semibold mb-2">2. Cookie Policy: </h2>
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">2. Cookie Policy: </h2>
 
           <ul className="list-disc pl-14 mb-4">
             <li>
@@ -348,7 +348,7 @@ const page = () => {
               Personal Data or Information) Rules, 2011.
             </li>
           </ul>
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             3. Data Retention Policy:{" "}
           </h2>
 
@@ -368,7 +368,7 @@ const page = () => {
           </ul>
 
       
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             4. Accessibility Policy:{" "}
           </h2>
 
@@ -385,7 +385,7 @@ const page = () => {
             </li>
           </ul>
 
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             5. Acceptable Use Policy (AUP):{" "}
           </h2>
 
@@ -405,7 +405,7 @@ const page = () => {
             </li>
           </ul>
 
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             6. Third-Party Links Policy:{" "}
           </h2>
 
@@ -421,7 +421,7 @@ const page = () => {
             </li>
           </ul>
 
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             7. Compliance Policy:{" "}
           </h2>
 
@@ -438,7 +438,7 @@ const page = () => {
           </ul>
 
          
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             8. Emergency Response and Business Continuity Plan:{" "}
           </h2>
 
@@ -455,7 +455,7 @@ const page = () => {
             </li>
           </ul>
 
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             9. Intellectual Property Policy:
           </h2>
 
@@ -471,7 +471,7 @@ const page = () => {
             </li>
           </ul>
 
-          <h2 className="text-2xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             10. Employee Policies (e.g., IT Acceptable Use Policy,
             Confidentiality Policy):
           </h2>
@@ -491,19 +491,19 @@ const page = () => {
           </ul>
 
           <h1 className="text-3xl font-bold mb-4">AI world Asset Policies:</h1>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">1. Purpose</h2>
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">1. Purpose</h2>
           <p className="pl-8 mb-4">
             1.1. The purpose of this AI World Asset Policy is to establish
             guidelines for the management, use, and protection of assets related
             to artificial intelligence (AI) within RentPrompts.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4"> 2. Scope </h2>
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground"> 2. Scope </h2>
           <p className="pl-8 mb-4">
             2.1. This policy applies to all AI-related assets owned, developed,
             used, or accessed by employees, contractors, consultants, and third
             parties working on behalf of RentPrompts.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4"> 3. Definitions </h2>
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground"> 3. Definitions </h2>
           <p className="pl-8 mb-4">
             3.1. AI Assets: Include but are not limited to data sets,
             algorithms, machine learning models, software applications, hardware
@@ -519,7 +519,7 @@ const page = () => {
             used for making predictions, classifications, or decisions based on
             input data.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             {" "}
             4. Asset Management{" "}
           </h2>
@@ -541,7 +541,7 @@ const page = () => {
             management of AI assets, including development, testing, deployment,
             maintenance, and retirement.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             {" "}
             5. Data Management
           </h2>
@@ -560,7 +560,7 @@ const page = () => {
             lifecycle, including encryption, access controls, and secure data
             storage.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             {" "}
             6. Intellectual Property{" "}
           </h2>
@@ -579,7 +579,7 @@ const page = () => {
             6.3. Use of Open Source: Manage the use of open-source software and
             ensure compliance with relevant licenses and restrictions.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             {" "}
             7. Security and Compliance{" "}
           </h2>
@@ -597,7 +597,7 @@ const page = () => {
             AI assets to detect and mitigate security risks and compliance
             violations.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             {" "}
             8. Ethical Considerations{" "}
           </h2>
@@ -616,7 +616,7 @@ const page = () => {
             ethical use of AI assets, including addressing any unintended
             consequences or ethical dilemmas that arise.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             {" "}
             9. Training and Awareness{" "}
           </h2>
@@ -626,7 +626,7 @@ const page = () => {
             ethical considerations, data privacy, security best practices, and
             compliance requirements.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             {" "}
             10. Roles and Responsibilities{" "}
           </h2>
@@ -641,7 +641,7 @@ const page = () => {
             stewards, AI developers, data scientists, and legal and compliance
             personnel.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             {" "}
             11. Policy Review and Updates{" "}
           </h2>
@@ -650,7 +650,7 @@ const page = () => {
             to reflect changes in technology, business operations, legal and
             regulatory requirements, and emerging best practices.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 pl-4">
+          <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
             {" "}
             12. Contact Information{" "}
           </h2>
@@ -667,7 +667,7 @@ const page = () => {
           <p className="pl-4 mb-6">
             This AI World Asset Policy was last updated on 16/08/2024.
           </p>
-          <h2 className="text-3xl font-semibold mb-2"> Disclaimer </h2>
+          <h2 className="text-3xl font-semibold mb-2 text-card-foreground "> Disclaimer </h2>
           <p className="pl-4 mb-4">
             The information provided by CREX RentPrompts Pvt. Ltd. (&quot;the
             Company&quot;) on this website is for general informational purposes

@@ -2,12 +2,10 @@
 
 import Link, { LinkProps } from "next/link";
 import React, { useState, createContext, useContext } from "react";
-import { AnimatePresence, motion, type MotionProps } from "framer-motion";
-import { IconMenu2, IconX } from "@tabler/icons-react";
+import { motion, type MotionProps } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { Icons } from "../Icons";
-import { useRouter } from "next/navigation";
-
+import { LogOut } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 // Define types for components with motion props
 type MotionDivProps = MotionProps & React.HTMLAttributes<HTMLDivElement>;
@@ -94,76 +92,56 @@ export const DesktopSidebar = ({
   ...props
 }: MotionDivProps) => {
   const { open, setOpen, animate } = useSidebar();
+  const pathname = usePathname?.() as string | undefined;
+  const isDashboard = pathname ? pathname.startsWith("/dashboard") : false;
+  const expandedMax = isDashboard ? "380px" : "220px";
+  const openRightPad = isDashboard ? "28px" : "12px";
   return (
     <MotionDiv
       className={cn(
-        "px-4 py-4 hidden lg:flex md:flex-col shadow-2xl dark:bg-neutral-800 w-[250px] flex-shrink-0 h-screen",
+        "hidden lg:flex py-6 flex-col bg-sidebar flex-shrink-0 h-screen sticky top-0 left-0 z-40 shadow-lg overflow-hidden sidebar-scroll-container w-fit",
         className
       )}
+      style={{ top: isDashboard ? '0px' : '80px', height: isDashboard ? '100vh' : 'calc(100vh - 80px)' }}
       animate={{
-        width: animate ? (open ? "250px" : "60px") : "250px",
+        width: (isDashboard && animate) ? (open ? "fit-content" : "60px") : "fit-content",
+        minWidth: (isDashboard && animate) ? (open ? "180px" : "60px") : "180px",
+        maxWidth: (isDashboard && animate) ? (open ? expandedMax : "60px") : expandedMax,
+        paddingLeft: (isDashboard && animate) ? (open ? "12px" : "8px") : "12px",
+        paddingRight: (isDashboard && animate) ? (open ? openRightPad : "8px") : openRightPad,
       }}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      transition={{
+        duration: 0.3,
+        ease: "easeInOut",
+      }}
       {...props}
+      onMouseEnter={isDashboard ? () => setOpen(true) : undefined}
+      onMouseLeave={isDashboard ? () => setOpen(false) : undefined}
     >
       {children}
     </MotionDiv>
   );
 };
 
-export const MobileSidebar = ({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => {
-  const { open, setOpen } = useSidebar();
+export const MobileSidebar = () => {
+  // Render a slim, icon-only vertical stack on mobile with no background/box
   return (
-    <div
-      className={cn(
-        "h-16 px-8 py-4 flex flex-row lg:hidden items-center justify-between bg-black/[0.4] backdrop-blur-md w-full z-50",
-        className
-      )}
-      {...props}
-    >
-      <div className="flex justify-between items-center z-20 w-full">
-      <Link prefetch={true} href="/" className="flex">
-                      <Icons.betalogo className="h-8 w-auto fill-primary" />
-                      {/* <h1 className="text-xl ml-2 italic font-semibold">
-                        RENTPROMPTS
-                      </h1> */}
-                    </Link>
-        <IconMenu2
-          className="text-white dark:text-neutral-200"
-          onClick={() => setOpen(!open)}
-        />
-      </div>
-      <AnimatePresence>
-        {open && (
-          <MotionDiv
-            initial={{ x: "-100%", opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: "-100%", opacity: 0 }}
-            transition={{
-              duration: 0.3,
-              ease: "easeInOut",
-            }}
-            className={cn(
-              "fixed h-screen w-full inset-0 bg-indigo-950 dark:bg-neutral-900 p-10 z-[100] flex flex-col justify-between",
-              className
-            )}
-          >
-            <div
-              className="absolute right-10 top-10 z-50 text-white dark:text-neutral-200"
-              onClick={() => setOpen(!open)}
-            >
-              <IconX />
-            </div>
-            {children}
-          </MotionDiv>
-        )}
-      </AnimatePresence>
-    </div>
+    <>
+
+
+      <button
+        className="lg:hidden fixed left-2 bottom-6 z-40 hover:opacity-80 transition-opacity"
+        onClick={() => {
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('sidebar-mobile-logout'));
+          }
+        }}
+        title="Logout"
+        aria-label="Logout"
+      >
+        <LogOut className="h-6 w-6 text-destructive" />
+      </button>
+    </>
   );
 };
 
@@ -176,11 +154,9 @@ export const SidebarLink = ({
 }: {
   link: Links;
   className?: string;
-  props?: LinkProps;
   onLogoutClick?: () => void; // Event handler for logout link, optional
-}) => {
+} & LinkProps) => {
   const { open, setOpen, animate } = useSidebar();
-  const router = useRouter();
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
 
@@ -193,29 +169,57 @@ export const SidebarLink = ({
       setOpen(false);
     }
   };
+  const pathname = usePathname?.() as string | undefined;
+  const isDashboard = pathname ? pathname.startsWith("/dashboard") : false;
 
   return (
-    <Link
-      href={link.href}
-      className={cn(
-        "flex items-center justify-start gap-2 group/sidebar py-2",
-        className
-      )}
-      onClick={handleClick}
-      onMouseEnter={() => router.prefetch(`${link.href}`)}
-      {...props}
+    <motion.div
+      whileHover={{ x: 4 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="w-full"
     >
-      {link.icon}
-      <MotionSpan
-        animate={{
-          display: animate ? (open ? "inline-block" : "none") : "inline-block",
-          opacity: animate ? (open ? 1 : 0) : 1,
-        }}
-        className="text-white dark:text-neutral-200 text-sm font-bold group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0"
+      <Link prefetch={true}
+        href={link.href}
+        className={cn(
+          "flex items-center justify-start gap-3 group/sidebar py-2.5 px-3 rounded-lg relative",
+          className
+        )}
+        onClick={handleClick}
+        {...props}
       >
-        {link.label}
-      </MotionSpan>
-    </Link>
+        <motion.div
+          className="flex-shrink-0"
+          whileHover={{ scale: 1.1 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+        >
+          {link.icon}
+        </motion.div>
+        <MotionSpan
+          animate={{
+            opacity: animate ? (open ? 1 : 0) : 1,
+            width: animate ? (open ? "auto" : "0px") : "auto",
+          }}
+          transition={{
+            duration: 0.2,
+            ease: "easeInOut",
+          }}
+          className="text-sidebar-foreground text-sm font-medium whitespace-nowrap overflow-hidden"
+          style={{
+            display: animate ? (open ? "inline-block" : "none") : "inline-block",
+          }}
+        >
+          <motion.span
+            whileHover={{
+              scale: 1.02,
+              transition: { duration: 0.2, ease: "easeOut" }
+            }}
+            className="inline-block"
+          >
+            {link.label}
+          </motion.span>
+        </MotionSpan>
+      </Link>
+    </motion.div>
   );
 };
 

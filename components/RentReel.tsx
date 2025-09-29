@@ -8,20 +8,21 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp, User } from "@/server/payload-types";
 import { Loader2 } from "lucide-react";
 
-const RentListing = dynamic(
-  () => import("./ui/rentListing"),
-  {
-    suspense: true,
-  }
-);
+// const RentListing = dynamic(() => import("./ui/rentListing"), { ssr: false }); // Commented out old component
+import GlobalCard from "@/app/card"; // New global card component
 
 interface RentReelProps {
-  query: TQueryValidator;
-  className?: string;
-  user: User | null;
-  rentReelFilterCriteria: any;
-  paginate?: boolean;
-  itemsPerPage?: number;
+    href?: string;
+    query: TQueryValidator;
+    sort?: string;
+    model?: string;
+    category?: string;
+    tags?: string;
+    className?: string;
+    user: User | null;
+    rentReelFilterCriteria: any;
+    paginate?: boolean;
+    itemsPerPage?: number;
 }
 
 const RentReel: React.FC<RentReelProps> = ({
@@ -159,43 +160,84 @@ const RentReel: React.FC<RentReelProps> = ({
     );
   }
 
-  return (
-    <>
-      {rentProducts.map((rentProduct: Rapp, i: number) => (
-        <React.Suspense
-          key={`product-placeholder-${rentProduct?.id}`}
-          fallback={
-            <div className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2" />
-          }
-        >
-          <RentListing
-            rentproduct={rentProduct}
-            index={i}
-            className={className}
-            user={user}
-          />
-        </React.Suspense>
-      ))}
+    return (
+        <>
+            {rentProducts.map((rentProduct, i) => {
+                if (!rentProduct) {
+                    return (
+                        <div
+                            key={`product-placeholder-${i}`}
+                            className="w-full h-[350px] bg-gray-200 animate-pulse rounded-lg"
+                        />
+                    )
+                }
 
-      {paginate && !noMoreData && (
-        <div className="col-span-full">
-          <div className="flex justify-center items-center py-4">
-            <Loader2 className="h-8 w-8 spin-animation font-normal" />
-          </div>
-        </div>
-      )}
-      {paginate && hasMore && !isLoading && !noMoreData && (
-        <div ref={lastItemRef} className="h-1" />
-      )}
-      {paginate && noMoreData && (
-        <div className="col-span-full">
-          <div className="flex justify-center items-center py-4">
-            <p>No more apps to fetch.</p>
-          </div>
-        </div>
-      )}
-    </>
-  );
+                // Process rentProduct images
+                const validUrls = rentProduct?.images
+                    ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
+                    .filter(Boolean) as string[]
+
+                // Process creator data
+                const creatorData = typeof rentProduct.creator === 'object' && rentProduct.creator
+                    ? {
+                        user_name: rentProduct.creator.user_name,
+                        id: rentProduct.creator.id
+                    }
+                    : undefined
+
+                // Process tags data
+                const tagsData = rentProduct.tags?.map((tag: any) =>
+                    typeof tag === 'string' ? tag : tag?.name || tag?.value
+                ).filter(Boolean) as string[]
+
+                return (
+                    <div key={`rapp-${i}`} className={className}>
+                    <GlobalCard
+                        // key={`rapp-${i}`}
+                        id={rentProduct.id}
+                        isProd={true}
+                        name={rentProduct.name}
+                        description={rentProduct.description}
+                        totalCost={rentProduct.totalCost}
+                        price={rentProduct.price}
+                        images={validUrls}
+                        modelType={rentProduct.modelType}
+                        // modelName={typeof rentProduct.model === 'object' ? rentProduct.model?.name : rentProduct.model || ""}
+                        modelName={typeof rentProduct.model === 'object' ? rentProduct.model?.name : rentProduct.modelName}
+                        isFeatured={rentProduct.isFeatured}
+                        likes={rentProduct.likes?.length || 0}
+                        likes_user_id={rentProduct.likes?.map((like: any) => like.user) || []}
+                        rating={rentProduct.rating}
+                        href={`/ai-apps/${rentProduct.slug}`}
+                        user={user}
+                        creator={creatorData}
+                        createdAt={rentProduct.createdAt}
+                        tags={tagsData}
+                        className=""
+                    />
+                    </div>
+                )
+            })}
+            
+            {paginate && hasMore && (
+               <div className="col-span-full"> 
+               <div className="flex justify-center items-center py-4">
+                 <Loader2 className="h-8 w-8 spin-animation font-normal" />
+               </div>
+             </div>
+            )}
+            {paginate && hasMore && !isLoading && !noMoreData && (
+                <div ref={lastItemRef} className="h-1" />
+            )}
+            {paginate && noMoreData &&(
+                <div className="col-span-full">
+                <div className="flex justify-center items-center py-4">
+                    <p>No more app to fetch.</p>
+                </div>
+                </div>
+            )}
+        </>
+    );
 };
 
 export default React.memo(RentReel);

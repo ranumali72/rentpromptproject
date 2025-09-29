@@ -1,8 +1,7 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import axios from "axios";
 import { extractVariablesInBrackets } from "../../app/utils/extractVariables";
-import Description from "../Description";
 import Images from "../Images";
 import ReactMarkdown from "react-markdown";
 import Model from "../Model";
@@ -13,7 +12,7 @@ import Name from "../Name";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { toast } from "sonner";
-import { Copy, Download, Play } from "lucide-react";
+import { Copy, Download } from "lucide-react";
 import Skeleton from "../Skeleton/index";
 import DescriptionToggle from "../DescriptionToggle";
 import Image from "next/image";

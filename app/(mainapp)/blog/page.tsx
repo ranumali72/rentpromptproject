@@ -5,8 +5,6 @@ import dynamic from "next/dynamic";
 import { Metadata } from "next";
 import BlogChild from "./components/BlogChild";
 
-// Define component types to avoid TypeScript errors
-type BlogChildProps = Record<string, never>;
 type DynamicSquareBackgroundProps = {
   buttonHref: string;
   buttonHref1: string;
@@ -19,17 +17,9 @@ type DynamicSquareBackgroundProps = {
   image1: string;
 };
 
-// Dynamically import components to reduce initial bundle size
-// const BlogChild = dynamic<BlogChildProps>(() => import("./components/BlogChild"), {
-//   ssr: true,
-//   // loading: () => <div className="h-64 w-full bg-gray-200 animate-pulse" />,
-// });
 const DynamicSquareBackground = dynamic<DynamicSquareBackgroundProps>(
   () => import("@/components/landingWiget"),
-  {
-    ssr: false,
-    // loading: () => <div className="h-96 w-full bg-gray-200 animate-pulse" />,
-  }
+  { ssr: false }
 );
 
 export const metadata: Metadata =

@@ -123,7 +123,7 @@ const BlogChild = () => {
           <hr className=" my-4" />
 
           {filteredBlogs.length > 0 ? (
-            <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 ">
+            <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 px-6 sm:px-0">
               {filteredBlogs.map((blog, index) => (
                 <CardContainer key={blog.id} className="inter-var">
                   <Link href={`/blog/slug?id=${blog.id}`}
@@ -146,8 +146,8 @@ const BlogChild = () => {
                                 }
                               )}
                             </h1>
-                            <Badge className=" bg-indigo-300 rounded-lg">
-                              {blog.tags}{" "}
+                            <Badge variant="category" className="rounded-lg">
+                              {blog.tags}
                             </Badge>
 
                             {blog.isFeatured == true ? (

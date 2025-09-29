@@ -81,44 +81,49 @@ const categorys: Category[] = [
 const SolidBento = memo(function SolidBento() {
   return (
     <>
-      <div className="mx-4 mb-2 flex flex-col max-w-lg">
-        <h2 className="text-2xl md:text-4xl font-semibold text-white">Generation</h2>
-        <p className="text-gray-400 max-sm:text-sm">
-          Harness AI to generate text, images, videos, music, and more—bringing your ideas to life effortlessly.
-        </p>
-      </div>
+      
 
       <div className="border-t-2 border-indigo-600 mx-4">
-        <div className="grid h-auto lg:h-[40rem] px-2 py-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3 gap-4">
-          {categorys.map((category, index) => (
-            <Link
-              prefetch // Prefetch only the first two links
-              key={category.id}
-              href={category.link}
-              className={`group relative flex overflow-hidden rounded-2xl transition-all duration-300 hover:scale-[1.02] h-72 lg:h-auto ${
-                index === 0
-                  ? "sm:col-span-2 sm:row-span-2"
-                  : index === 1
-                  ? "sm:col-span-1 sm:row-span-1"
-                  : "sm:col-span-1 sm:row-span-1 lg:row-span-2"
-              }`}
-            >
+      <div className="grid h-auto lg:h-[40rem] px-2 py-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3 gap-4">
+        {categorys.map((category, index) => (
+          <Link prefetch={true}
+            key={category.id}
+            href={category.link}
+            className={`group relative flex overflow-hidden rounded-2xl  transition-all duration-300 hover:scale-[1.02] h-48 sm:h-72 lg:h-auto ${
+              index === 0
+                ? "sm:col-span-2 sm:row-span-2"
+                : index === 1
+                ? "sm:col-span-1 sm:row-span-1"
+                : "sm:col-span-1 sm:row-span-1 lg:row-span-2"
+            }`}
+          >
+            <Image
+              src={category.image}
+              alt={category.title}
+              fill
+              className="transition-all duration-300 group-hover:scale-110 group-hover:opacity-50 object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/70 to-transparent" />
+            <div className="relative flex h-fit items-center w-full flex-row justify-end p-6 gap-2 text-white">
+              {category.icon}
+              <h2 className="text-2xl font-bold leading-tight">
+                {category.title}
+              </h2>
+              {/* <div className="flex items-center space-x-2">
               <Image
-                src={category.image}
-                alt={category.title}
-                fill
-                className="transition-all duration-300 group-hover:scale-110 group-hover:opacity-50 object-cover"
-                loading={index < 2 ? "eager" : "lazy"}
-                priority={index < 2}
+                src={category.avatar}
+                alt={category.author}
+                width={32}
+                height={32}
+                className="rounded-full"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/70 to-transparent" />
-              <div className="relative flex h-fit items-center w-full flex-row justify-end p-6 gap-2 text-white">
-                {category.icon}
-                <h2 className="text-2xl font-bold leading-tight">{category.title}</h2>
-              </div>
-            </Link>
-          ))}
-        </div>
+              <span className="text-sm font-medium">{category.author}</span>
+              <span className="text-xs text-gray-300">{category.date}</span>
+            </div> */}
+            </div>
+          </Link>
+        ))}
+      </div>
       </div>
     </>
   );
