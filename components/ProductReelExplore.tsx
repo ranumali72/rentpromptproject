@@ -4,7 +4,7 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Product , User} from "@/server/payload-types";
 // import ProductListing from "./ProductListing"; // Commented out old component
 import GlobalCard from "@/app/card"; // New global card component
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 
 interface ProductReelProps {
@@ -58,6 +58,7 @@ const ProductReel = (props: ProductReelProps) => {
   useEffect(() => {
     setPage(1);
     setData(null);
+    setError(null);
     setHasNextPage(false);
     setHasInitiallyLoaded(false); // Reset on filter/query change
   }, [JSON.stringify(query), JSON.stringify(filters)]);
@@ -88,7 +89,7 @@ const ProductReel = (props: ProductReelProps) => {
           const filterValues = Array.isArray(values) ? values : [values];
           filterValues.forEach((value) => {
             if (value !== undefined && value !== null) {
-              params.append(`${key}`, value);
+              params.append(`filters[${key}][]`, value);
             }
           });
         });
@@ -122,7 +123,8 @@ const ProductReel = (props: ProductReelProps) => {
 
       } catch (error: any) {
         console.error('Error fetching products:', error);
-        setError(error.message || 'Failed to fetch products');
+        const message = typeof error?.message === "string" ? error.message : 'Failed to fetch products';
+        setError(message);
       } finally {
         setIsLoading(false);
         setHasInitiallyLoaded(true); // Mark that we've attempted initial load
@@ -138,6 +140,7 @@ const ProductReel = (props: ProductReelProps) => {
   }, [isLoading, hasNextPage]);
 
   const products = data?.items || [];
+  const isCompactLayout = component === "rentplacePro" || component === "marketplace";
   
   let map: (Product | null)[] = [];
   if (products && products.length) {
@@ -156,7 +159,7 @@ const ProductReel = (props: ProductReelProps) => {
   }
 
   return (
-    <section className={`${component === "rentplacePro" || "marketplace" ? "md:py-0 py-0" : "md:py-14 py-10"} w-full max-w-full`}>
+    <section className={`${isCompactLayout ? "md:py-0 py-0" : "md:py-14 py-10"} w-full max-w-full`}>
       <div className="mb-6">
         {title ? (
           <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h3>
