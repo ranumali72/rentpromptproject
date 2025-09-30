@@ -8,7 +8,6 @@ import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Link from "next/link";
 import axios from "axios";
-//import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import DescriptionToggle from "@/components/DescriptionToggle";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
@@ -18,7 +17,6 @@ const LikeButton = dynamic(() => import("@/components/RappLikeButton"));
 const GetPrompt = dynamic(() => import("@/components/ui/GetPrompt"));
 const AnimatedModalDemo = dynamic(() => import("@/components/AnimatedModalDemo"));
 
-// import { AppleCardsCarouselDemo } from "@/components/AppleCardCarousel";
 
 interface PageProps {
   params: {
@@ -291,8 +289,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               width="500"
               height="500"
               // src={rapp?.creator?.profileImage?.url}
-              // src={Profile ?? userIcon}
-              src={Profile ?? "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/6c4457344663501.647c92db82cef-1-1024x1024.jpg"}
+              src={Profile ?? "https://github.com/leerob.png"}
               alt="User Avatar"
               className="w-10 h-10 rounded-full mr-2 object-cover"
             />

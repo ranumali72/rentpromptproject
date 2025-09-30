@@ -1,13 +1,14 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import ShinnyButton from "../ShinnyButton";
 import { ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
 
 const StaticUserBalance = () => {
   return (
-    <Link href="/pricing" className="cursor-pointer">
-      <ShinnyButton
+    <Link prefetch={true} href="/pricing" className="cursor-pointer">
+      <Button
         className="flex items-center text-sm font-semibold text-white px-2 py-1 rounded-xl transition-all duration-300 ease-in-out transform hover:scale-105"
       >
         <div className="flex flex-row items-center px-1 gap-1">
@@ -23,9 +24,9 @@ const StaticUserBalance = () => {
           </div>
 
           {/* Chevron right icon */}
-          <ChevronRight className="text-white" />
+          <ChevronRight className="text-primary-foreground" />
         </div>
-      </ShinnyButton>
+      </Button>
     </Link>
   );
 };

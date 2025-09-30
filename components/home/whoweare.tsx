@@ -14,7 +14,7 @@ const WhoWeAre = () => {
   return (
     <>
       <MaxWidthWrapper className="px-0 md:px-4 rounded md:rounded-lg">
-        <div className="relative pt-12">
+        <div className="relative">
           <div
             className="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80"
             aria-hidden="true"
@@ -27,7 +27,7 @@ const WhoWeAre = () => {
               }}
             />
           </div>
-          <section className="relative md:px-4 py-20 md:py-24">
+          <section className="relative md:px-4 py-8 md:py-12">
             <div className="mx-auto max-w-6xl">
               <div className="grid gap-12 md:grid-cols-2 md:gap-16">
                 <div className="flex flex-col justify-center">
@@ -92,154 +92,6 @@ const WhoWeAre = () => {
             />
           </div>
         </div>
-
-        {/* Feature section */}
-
-        {/* Testimonial section */}
-        {/* <div className="my-12 sm:max-w-7xl">
-          <div className="relative overflow-hidden px-4 shadow-xl sm:rounded-3xl md:px-10  lg:px-20">
-            <div className="absolute -z-10 inset-0 bg-card/20 mix-blend-multiply" />
-            <div
-              className="absolute -left-80 -top-56 transform-gpu blur-3xl -z-10"
-              aria-hidden="true"
-            >
-              <div
-                className="aspect-[1097/845] w-[68.5625rem] bg-gradient-to-r from-[#3be749] to-[#776fff] opacity-[0.45]"
-                style={{
-                  clipPath:
-                    "polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)",
-                }}
-              />
-            </div>
-            <section className="px-4">
-        <div className="mx-auto max-w-7xl">
-          <div className="w-full flex flex-col justify-center items-center text-center gap-2 my-8">
-          <Heading level={2} variant="default" className="text-center md:max-w-3xl">
-          Two Platforms, One Unified AI Ecosystem.
-          </Heading>
-          <Subheading variant="muted" className="hidden md:block text-center text-xl">
-          Revolutionize how you innovate and collaborate with AI.
-          </Subheading>
-          </div>
-          <div className="grid gap-8 md:grid-cols-2">
-            {/* rentprompts.com */}
-        {/* <Card className="bg-card/50 backdrop-blur-lg card-border-enhanced">
-              <CardContent className="p-6">
-                <Heading level={3} variant="default" className="mb-4 text-center">rentprompts.com</Heading>
-                <Subheading variant="muted" className="mb-6 text-center">The Ultimate AI Marketplace Transform your AI experience with</Subheading>
-                <div className="space-y-4">
-                  <div className="flex items-start gap-4">
-                    <Store className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-semibold mb-2 text-card-foreground">AI Marketplace</h4>
-                      <p className="text-sm text-muted-foreground">Buy, sell, and trade prompts, models, and apps to power your projects.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4">
-                    <Grid className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-semibold mb-2 text-card-foreground">AI App Store</h4>
-                      <p className="text-sm text-muted-foreground">Discover pre-built apps to generate impactful content and save iterations.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4">
-                    <Database className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-semibold mb-2 text-card-foreground">Generate Hub</h4>
-                      <p className="text-sm text-muted-foreground">Access free and premium text, image, audio, video models without subscriptions.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4">
-                    <Sparkles className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-semibold mb-2 text-card-foreground">Community</h4>
-                      <p className="text-sm text-muted-foreground">Join an expert network, gain rewards, and grow your skills with curated resources.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            <Subheading variant="muted" className="md:hidden text-center text-xl">
-            Revolutionize how you innovate and collaborate with AI.
-            </Subheading>
-            {/* rentprompts.ai */}
-        {/* <Card className="bg-card/50 backdrop-blur-lg card-border-enhanced">
-              <CardContent className="p-6">
-                <Heading level={3} variant="default" className="mb-4 text-center">rentprompts.ai</Heading>
-                <Subheading variant="muted" className="mb-6 text-center">Your AI App Studio Build smarter solutions without coding</Subheading>
-                <div className="space-y-4">
-                  <div className="flex items-start gap-4">
-                    <Code2 className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-semibold mb-2 text-card-foreground">AI App Studio</h4>
-                      <p className="text-sm text-muted-foreground">Design public or private apps with real-time previews and no-code.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4">
-                    <Bot className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-semibold mb-2 text-card-foreground">AI Agents</h4>
-                      <p className="text-sm text-muted-foreground">Create intelligent, data-driven agents tailored to your needs.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4">
-                    <Wand2 className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-semibold mb-2 text-card-foreground">Collaborate</h4>
-                      <p className="text-sm text-muted-foreground">Work with top AI engineers and share projects seamlessly.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4">
-                    <Library className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-semibold mb-2 text-card-foreground">API Integration</h4>
-                      <p className="text-sm text-muted-foreground">Effortlessly integrate AI apps into your workflows.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4">
-                    <AlignEndHorizontal className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-semibold mb-2 text-card-foreground">Easy Onboarding</h4>
-                      <p className="text-sm text-muted-foreground">Easily onboard and manage your enterprise members.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-          <div className="mt-6 text-center">
-            <Subheading variant="muted" className="mb-8 text-lg">
-            Unleash the power of AI with RentPrompts—innovate, create, and grow. Start your journey today!
-            </Subheading>
-          </div>
-        </div>
-      </section>
-
-            <div
-              className="hidden md:absolute md:bottom-16 md:left-[50rem] md:block md:transform-gpu md:blur-3xl -z-10"
-              aria-hidden="true"
-            >
-              <div
-                className="aspect-[1097/845] w-[68.5625rem] bg-gradient-to-r from-[#ff4694] to-[#776fff] opacity-25"
-                style={{
-                  clipPath:
-                    "polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)",
-                }}
-              />
-            </div>
-          </div>
-        </div> */}
-
-
         {/*New section for showing platform */}
         <section className="py-16 px-6 sm:max-w-7xl  text-center ">
           <div className="max-w-3xl mx-auto mb-10">

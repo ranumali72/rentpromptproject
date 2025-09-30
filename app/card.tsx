@@ -13,6 +13,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 // import { TooltipArrow } from "@radix-ui/react-tooltip";
 
 // Global Card Component for Products and AI Apps
@@ -208,16 +210,14 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     setIsHovered(false);
   };
 
-
-
   // Dynamic border color for featured cards
   const getFeaturedBorderClass = () => {
     if (!isFeatured) return "";
     // For products and AI apps, use amber-pink gradient border to match featured tag
-    return "border-2 border-amber-500 hover:border-pink-500 shadow-lg shadow-amber-500/20 hover:shadow-pink-500/20";
+    return "border-1 border-violet-500/60 hover:border-pink-500 shadow-lg";
   };
 
-  // // Handle tooltip open change
+  // Handle tooltip open change
   //   const handleOpenChange = (open: boolean) => {
   //   if (open) {
   //     setTooltipContentLoader(true);
@@ -306,7 +306,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           "max-w-[calc(100vw-2rem)] sm:max-w-none",
           // Default border for non-featured cards
           !isFeatured &&
-            "border-2 border-border/50 hover:border-border hover:shadow-md",
+            "border-1 ",
           // Featured border styling that matches the featured tag colors
           getFeaturedBorderClass(),
           // Hover expansion effect - reduced scale to prevent overflow
@@ -321,80 +321,28 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       >
         <Link href={href} className="block">
           {/* Image Container - 75% of card height */}
-          <div className="relative h-48 sm:h-60 overflow-hidden">
-            <Image
-              src={currentImage || "/placeholder.svg"}
-              alt={name}
-              fill
-              className="object-cover "
-              // transition-transform duration-200 group-hover:scale-105
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            />
-
-            {/* Rating - Top right like PromptBase */}
-            {rating && rating > 0 && (
-              <div className="absolute top-2 left-2 z-10 flex items-center gap-1 bg-black/50 backdrop-blur-sm rounded px-2 py-1">
-                <span className="font-medium text-white text-xs">
-                  {rating.toFixed(1)}
-                </span>
-                <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-              </div>
-            )}
-
-            {/* Like Button - Bottom left corner */}
-            {isProd && (
-              <button
-                onClick={handleLike}
-                disabled={loading}
-                className={cn(
-                  "absolute bottom-3 left-3 z-10 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
-                  "bg-black/70 backdrop-blur-sm hover:bg-black/80",
-                  isLiked ? "text-red-400" : "text-white",
-                  loading && "opacity-50 cursor-not-allowed"
-                )}
-              >
-                <Heart className={cn("w-3 h-3", isLiked && "fill-red-400")} />
-                <span className="font-medium">{likeCount}</span>
-              </button>
-            )}
-            {isBlog && createdAt && (
-              <span
-                className={cn(
-                  "absolute bottom-2 left-2 z-10 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200 bg-accent/70 backdrop-blur-sm hover:bg-accent/80"
-                )}
-              >
-                <span className="font-medium">
-                  {new Date(createdAt).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "2-digit",
-                    year: "numeric",
-                  })}{" "}{time &&  ` - ${time} mins`}
-                </span>
-              </span>
-            )}
-
-            {/* Info Icon - Top right corner (appears on hover) - HIDDEN */}
-            <div
-              className={cn(
-                "absolute top-2 right-2 sm:top-3 sm:right-3 z-50 transition-all duration-200 !hidden"
-              )}
+          <Card
+              key={id}
+              className="grid 
+              Styles
+              border-1 grid-rows-[auto_auto_1fr_auto]"
             >
-              {/* onOpenChange={handleOpenChange}, for future use */}
-              <Tooltip>
+              <div className="relative h-48 sm:h-60 overflow-hidden">
+                  <Tooltip>
                 <TooltipTrigger asChild>
                   <button
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
                     }}
-                    className="flex items-center justify-center w-5 h-5 sm:w-7 sm:h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 flex-shrink-0 z-50 relative"
+                    className="absolute top-2 right-2 z-10 w-7 h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 z-50 "
                   >
-                    <span className="material-icons font-bold text-xs sm:text-sm leading-none flex items-center justify-center">i</span>
+                    <span className="font-bold text-xs sm:text-sm ">i</span>
                   </button>
                 </TooltipTrigger>
                 <TooltipContent
                   side="top"
-                  align="center"
+                  align="start"
                   className="max-w-[280px] sm:max-w-xs min-w-[250px] sm:min-w-60 px-3 sm:px-5 pt-3 sm:pt-5 pb-2 text-muted-foreground bg-background border-2 border-border"
                   sideOffset={10}
                 >
@@ -417,13 +365,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     {/* <TooltipArrow className="bg-red-500" /> */}
                     <div className="space-y-1 mb-4">
                       {name && (
-                        <h3 className="text-lg text-secondary-foreground font-bold leading-tight capitalize">
+                        <h3 className="text-lg text-secondary-foreground font-bold capitalize">
                           {name}
                         </h3>
                       )}
                       {creator?.user_name && (
                         <p className="text-sm opacity-90">
-                          Creator: {creator.user_name}
+                         @{creator.user_name}
                         </p>
                       )}
                     </div>
@@ -442,7 +390,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     {modelName && (
                       <div className="text-sm mb-1">
                         <span className="text-secondary-foreground">
-                          Model Name:{" "}
+                          Model:{" "}
                         </span>
                         <span className="text-muted-foreground">
                           {modelName}
@@ -453,7 +401,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     {modelType && (
                       <div className="text-sm">
                         <span className="text-secondary-foreground">
-                          Model Type:{" "}
+                          Output Type:{" "}
                         </span>
                         <span className="text-muted-foreground">
                           {modelType}
@@ -473,7 +421,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       {createdAt && (
                         <div>
                           <span className="text-secondary-foreground">
-                            Date Added:{" "}
+                            {" "}
                           </span>
                           <span className="text-muted-foreground">
                             {new Date(createdAt).toLocaleDateString("en-US", {
@@ -484,7 +432,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                           </span>
                         </div>
                       )}
-
+                      
                       {tags && tags.length > 0 && (
                         <div>
                           <span className="text-secondary-foreground">
@@ -497,100 +445,115 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       )}
                     </div>
                   </div>
-                  {/* )} */}
                 </TooltipContent>
               </Tooltip>
-            </div>
-
-            {/* Featured Badge - Move to bottom right when like button is present */}
-            {isFeatured && (
-              <div className="absolute bottom-2 right-2 z-10">
-                <span className="text-xs font-bold bg-gradient-to-r from-amber-500 to-pink-500 text-white px-2 py-1 rounded-full shadow-lg">
-                  FEATURED
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* Content Section - 25% of card height */}
-          <div className="px-4 pt-3 pb-3 sm:p-4 space-y-2 sm:space-y-3 w-full max-w-full overflow-hidden min-w-0">
-            {/* Model/Category Label */}
-            <div className="w-full flex items-start justify-between gap-1 px-0 min-w-0 overflow-hidden">
-              {/* Also used if we have to display organization */}
-              {modelName && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="border-none capitalize text-xs px-1 py-1 flex-shrink-0"
-                >
-                  {modelName}
-                </Button>
-              )}
-
-              {organization && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="border-none capitalize text-xs px-1 py-1 flex-shrink-0"
-                >
-                  {organization}
-                </Button>
-              )}
-
-              <Button
-                variant="secondary"
-                size="sm"
-                className="border-none capitalize text-xs px-1 py-1 flex-shrink-0"
-              >
-                {modelType || categoryLabel || "General"}
-              </Button>
-            </div>
-
-            {/* Product Name */}
-            <h3
-              className={`font-bold text-sm sm:text-base text-secondary-foreground ${isBlog ? "line-clamp-2" : "line-clamp-1"} leading-tight pt-1 sm:pt-2 capitalize`}
-            >
-              {name}
-            </h3>
-
-            {/* Price Badge */}
-            <div
-              className={`flex items-center justify-between gap-1 mt-auto pt-0 sm:pt-0 w-full max-w-full overflow-hidden px-0 min-w-0`}
-            >
-              {showCostInfo && (
-                <div className="flex items-center flex-shrink-0 max-w-[50%] overflow-hidden min-w-0">
-                  {finalPrice === 0 ? (
-                    <span className="inline-flex items-center px-1 py-1 rounded text-xs font-bold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                      FREE
+                  <Image
+                    src={currentImage || "./placeholder.svg"}
+                    alt={name}
+                    fill
+                    className="object-cover rounded-3xl"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  />
+                  {rating && rating > 0 && (
+                    <Badge
+                     className="absolute bottom-1 right-2 flex items-center gap-1 px-2 text-sm font-medium "
+                      variant="secondary">
+                    <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                    <span className="font-medium text-white text-xs">
+                        {rating.toFixed(1)}
                     </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-1 py-1 rounded text-xs font-bold border-[1px] border-border/80 text-muted-foreground">
+                    {isProd && (
+                    <button
+                      onClick={handleLike}
+                      disabled={loading}
+                      className={cn(
+                        " z-10 flex items-center bg-transparent gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
+                        " backdrop-blur-sm hover:bg-black/80",
+                        isLiked ? "text-red-400" : "text-white",
+                        loading && "opacity-50 cursor-not-allowed"
+                      )}
+                    >
+                      <Heart className={cn("w-3 h-3", isLiked && "fill-red-400")} />
+                      <span className="font-medium">{likeCount}</span>
+                    </button>
+                  )}
+                  </Badge>
+                  )}
+                  
+                  {isBlog && createdAt && (
+                    <Badge
+                  className="absolute bottom-1 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
+                  variant="secondary"
+                  >
+                  <span className="font-medium">
+                        {new Date(createdAt).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "2-digit",
+                          year: "numeric",
+                        })}{" "}{time &&  ` - ${time} mins`}
+                      </span>
+                  </Badge>
+                  )}
+              </div>
+              <Badge
+                  className="absolute top-2 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
+                  variant="secondary"
+                  >
+                  {modelType || categoryLabel || "General"}
+              </Badge>              
+              <CardContent className="mt-4">
+                {modelName && (
+                <Badge
+                  className="px-4 mb-4 text-sm font-medium shadow-sm"
+                  variant="outline"
+                  >
+                  {modelName}
+                  </Badge>
+                )}
+                {organization && (
+                <Badge
+                  className="px-4 mb-2 text-sm font-medium shadow-sm"
+                  variant="outline"
+                  >
+                  {organization}
+                  </Badge>
+              )}
+                <h3 className={`font-bold text-sm sm:text-base text-foreground ${isBlog ? "line-clamp-2" : "line-clamp-1"} capitalize`}>
+                    {name}
+                </h3>
+              </CardContent>
+              <CardFooter className="flex justify-between">
+                 {showCostInfo && (
+                  <Badge
+                  className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
+                  variant="secondary"
+                  >
+                  {finalPrice === 0 ? (
+                    <span className="text-green-200 mr-1">Free</span>
+                  ) : (  
+                  <span className="inline-flex items-center gap-2 rounded text-sm font-bold ">
                       <Image
                         // src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
                         alt="Coin"
-                        width={10}
-                        height={10}
+                        width={14}
+                        height={14}
                       />
                       {finalPrice % 1 !== 0 &&
                       finalPrice.toString().split(".")[1].length > 5
                         ? finalPrice.toFixed(5)
                         : finalPrice}
-                    </span>
-                  )}
-                </div>
-              )}
-              {(isProd || isModel) && (
-                <Button
-                  variant="secondaryContrast"
-                  size="sm"
-                  className="text-muted-foreground px-1 font-medium text-xs h-6 flex-shrink-0 max-w-[50%] overflow-hidden min-w-0"
-                >
-                  Try now
-                </Button>
-              )}
-            </div>
-          </div>
+                    </span>)}
+                  </Badge>
+                )}
+                <Badge
+                  className="px-4 py-1.5 text-sm font-medium shadow-sm"
+                  variant="default"
+                  >
+                  <span className="text-ring mr-1">✦</span> Try
+                </Badge> 
+              </CardFooter>                           
+            </Card>
         </Link>
       </div>
     </TooltipProvider>
@@ -599,4 +562,6 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
 // Export the GlobalCard component
 export { GlobalCard };
-export default GlobalCard;
+export default GlobalCard
+
+

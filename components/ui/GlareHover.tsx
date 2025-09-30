@@ -15,6 +15,7 @@ interface GlareHoverProps {
   playOnce?: boolean;
   className?: string;
   style?: React.CSSProperties;
+  onClick?: () => void;
 }
 
 const GlareHover: React.FC<GlareHoverProps> = ({
@@ -32,6 +33,7 @@ const GlareHover: React.FC<GlareHoverProps> = ({
   playOnce = false,
   className = "",
   style = {},
+  onClick
 }) => {
   const hex = glareColor.replace("#", "");
   let rgba = glareColor;
@@ -86,7 +88,12 @@ const GlareHover: React.FC<GlareHoverProps> = ({
     pointerEvents: "none",
     zIndex: 10, // Ensure the overlay is above the children
   };
-
+  
+  const handleClick = () => {
+    if (onClick) {
+      onClick();
+    }
+  };
   return (
     <div
       className={`relative grid place-items-center overflow-hidden border cursor-pointer ${className}`}
@@ -100,6 +107,7 @@ const GlareHover: React.FC<GlareHoverProps> = ({
       }}
       onMouseEnter={animateIn}
       onMouseLeave={animateOut}
+      onClick={handleClick}
     >
       <div ref={overlayRef} style={overlayStyle} />
       {children}

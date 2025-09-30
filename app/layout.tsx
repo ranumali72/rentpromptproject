@@ -8,7 +8,8 @@ import { Toaster } from "sonner";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
-import LayoutWrapper from "@/components/LayoutWrapper";
+import LayoutWrapper from "@/components/main/LayoutWrapper";
+//import LayoutWrapper from "@/components/LayoutWrapper";
 <link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
 
 export const metadata: Metadata =

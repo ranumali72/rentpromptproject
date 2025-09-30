@@ -1,9 +1,10 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { SidebarComponent } from "@/components/ui/sidebar";
-import HeaderItems from "@/components/ui/header/headeritems";
-import FooterItems from "@/components/ui/header/footeritems";
+//import { SidebarComponent } from "@/components/main/sidebar";
+import HeaderItems from "@/components/main/header/headeritems";
+import FooterItems from "@/components/main/header/footeritems";
+import { SidebarComponent } from "../ui/sidebar";
 
 export default function LayoutWrapper({
   children,
@@ -15,7 +16,7 @@ export default function LayoutWrapper({
   const pathname = usePathname();
   const isAcademy = pathname.startsWith("/academy");
   const isDashboard = pathname.startsWith("/dashboard");
-
+  
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Header */}
@@ -31,8 +32,8 @@ export default function LayoutWrapper({
         {!isAcademy && !isDashboard && <SidebarComponent />}
 
         {/* Main Content */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <main className="flex-1 pt-4 md:pt-6 lg:pt-8">{children}</main>
+        <div className="flex-1 flex-col text-foreground flex min-h-[100dvh] overflow-hidden">
+          <main className="flex-1 w-full ">{children}</main>
 
           {/* Footer */}
           {!isAcademy && !isDashboard && <FooterItems />}

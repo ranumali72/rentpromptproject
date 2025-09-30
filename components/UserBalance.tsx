@@ -2,10 +2,10 @@
 import Image from "next/image";
 import { useEffect, useState, useRef } from "react";
 import { cn } from "@/lib/utils";
-import ShinnyButton from "./ui/ShinnyButton";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useCoinBalance } from "@/lib/userStore";
+import { Button } from "./ui/button";
 
 // Utility function to format the coin balance
 const formatBalance = (balance: number): string => {
@@ -44,15 +44,11 @@ const UserBalance = () => {
   return (
     <Link prefetch={true} href="/pricing?openModal=true" className="cursor-pointer">
 
-<ShinnyButton
+<Button
   className={cn(
     "flex items-center text-sm font-semibold text-white pl-1 pr-1 py-0.5 rounded-xl max-w-[100px] overflow-hidden"
   )}
 >
-
-
-
-
         <div className="flex items-center gap-1">
 
           {/* Coin Image with animation */}
@@ -83,7 +79,7 @@ const UserBalance = () => {
 </div>
 </div>
 
-      </ShinnyButton>
+      </Button>
     </Link>
   );
 };

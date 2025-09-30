@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import HeaderItems from '@/components/ui/header/headeritems';
-import { SidebarComponent } from '@/components/ui/sidebar';
+import HeaderItems from '@/components/main/header/headeritems';
+import { SidebarComponent } from '@/components/main/sidebar';
 
 export default function CourseSuccessPage() {
   const search = useSearchParams();

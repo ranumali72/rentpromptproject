@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 
 import UserBalance from "../UserBalance";
-import StaticUserBalance from "./header/staticpricing";
+import StaticUserBalance from "../main/header/staticpricing";
 
 // Lazy load balance components since they're not critical for initial render
 // const UserBalance = dynamic(() => import("../UserBalance"), {

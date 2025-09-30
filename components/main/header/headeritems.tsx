@@ -1,5 +1,5 @@
 "use client"
-import Header from '@/components/Header';
+import Header from '@/components/main/Header';
 import { usePathname} from 'next/navigation';
 
 const HeaderItems = ({user}) => {

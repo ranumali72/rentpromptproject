@@ -104,7 +104,7 @@ export const StoragePurchaseModal = ({
                   <span className="flex items-center">
                     {option.cost} 
                     <img 
-                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.png`}
+                      src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
                       alt="Coins" 
                       className="w-4 h-4 ml-1"
                     />

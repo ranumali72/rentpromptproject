@@ -2,15 +2,13 @@ import dynamic from "next/dynamic";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
 import Container from "@/components/ui/container";
-import Loader from "@/components/Loader";
 import { Metadata } from "next";
 import Hero from "@/components/home/hero";
-import { FeaturesSection } from "@/components/home/FeaturesSection";
+import { BentoGridSecond }from "@/components/home/FeaturesSection";
+import CurvedLoop from "@/components/home/CurvedLoop";
+
 
 // Dynamically import heavy components
-const HeroSlider = dynamic(() => import("@/components/home/heroSlider"), {
-  ssr: false,
-});
 const RappReel = dynamic(() => import("@/components/Rappreel"), { ssr: false });
 const ProductReel = dynamic(() => import("@/components/ProductReel"), {
   ssr: false,
@@ -141,24 +139,37 @@ const Home = async () => {
   console.log("user>>", user);
   return (
     <>
-    {/* <Loader/> */}
-      <div className="md:min-h-screen flex justify-center">
+    {/* <Header
+        isScrolled={isScrolled}
+        mobileMenuOpen={mobileMenuOpen}
+        setMobileMenuOpen={setMobileMenuOpen}
+      />
+      <main className="w-full flex-1">
         <Hero />
+        <ThemePresetSelector />
+        <Testimonials />
+        <Features />
+        <AIGenerationCTA />
+        <HowItWorks />
+        <Roadmap />
+        <FAQ />
+        <CTA />
+      </main> */}
+      <div className="relative isolate container mx-auto w-full py-32 md:py-32 lg:py-40">
+        <Hero />
+        <CurvedLoop 
+            marqueeText="Be ✦ Creative ✦ With ✦ Rent ✦ Prompts ✦"
+            speed={3}
+            curveAmount={300}
+            direction="right"
+            interactive={true}
+            className="custom-text-style"
+        />
       </div>
-      {/* <div className="relative  bg-background mb-2 md:mb-4">
-        <HeroSlider />
-      </div> */}
-      
+      <BentoGridSecond />
       <Container>
-        <div className="px-0 md:px-4">
-          <FeaturesSection />
-        </div>
-      </Container>
-
-      <Container>
-        <Loader />
-        <div className="space-y-8 sm:space-y-12">
-          <div className="relative space-y-8 sm:space-y-12">
+        <div className="w-full py-20 md:py-32 space-y-4 md:mx-4">
+          <div className="relative space-y-4 sm:space-y-">
             <RappReel
               query={{ limit: 8, sort: "likes" }}
               href="/marketplace"
@@ -174,8 +185,8 @@ const Home = async () => {
               user={user}
             />
           </div>
-          <WhoWeAre />
         </div>
+        <WhoWeAre />
       </Container>
     </>
   );

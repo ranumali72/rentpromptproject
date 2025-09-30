@@ -154,7 +154,7 @@ const RappReel = (props: RappReelProps) => {
   }
 
   return (
-<section className="py-8 sm:py-16 md:py-20">
+    <section className="sm:py-8 md:py-12">
       <div className="mb-6 sm:mb-8">
         <PageHeader
           title={title}
@@ -164,9 +164,7 @@ const RappReel = (props: RappReelProps) => {
           className="space-y-1"
         />
       </div>
-
       <SectionDivider variant="default" spacing="compact" />
-
       {/* Redesigned Horizontal Scroller */}
       <div className="mt-4">
         <div className="relative bg-background">
