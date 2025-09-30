@@ -33,7 +33,7 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
     const fetchPopular = async () => {
       try {
         // Fetch ALL approved courses (featured, free, paid)
-        const url = `/api/courses?where[status][equals]=approved&limit=100&depth=1`;
+        const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses?where[status][equals]=approved&limit=100&depth=1`;
         const res = await fetch(url as any);
         if (!res.ok) throw new Error(await res.text());
         const data = await res.json();

@@ -73,6 +73,8 @@ export async function generateMetadata({
 
   return metadata;
 }
+  } 
+} 
 
 const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();

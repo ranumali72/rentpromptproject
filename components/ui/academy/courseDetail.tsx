@@ -92,7 +92,7 @@ const COURSE_CONFIG = {
     }
   },
   api: {
-    baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || "/api",
+    baseUrl: process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL,
     endpoints: {
       courses: "/courses"
     }
