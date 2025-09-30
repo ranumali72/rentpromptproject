@@ -109,9 +109,9 @@ const BlogChild = () => {
    useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs`);
-        setBlogs(response.data.docs);
-        setFilteredBlogs(response.data.docs);
+        const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getallblogs`);
+        setBlogs(response.data.data);
+        setFilteredBlogs(response.data.data);
         setLoading(false);
 
       if (response.data.length === 0) {
@@ -119,7 +119,7 @@ const BlogChild = () => {
       } else {
         // Remove duplicates when adding new blogs
         setBlogs((prev) => {
-          const combined = [...prev, ...response.data];
+          const combined = [...prev, ...response.data.data];
           const unique = combined.filter((blog, index, self) => 
             index === self.findIndex(b => b.id === blog.id)
           );
