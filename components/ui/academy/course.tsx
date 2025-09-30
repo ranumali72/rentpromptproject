@@ -46,7 +46,10 @@ const CourseSection = () => {
     try {
       setLoading(true);
       // New Next.js API endpoint; ask for featured first with fallback handled by API
-      const response = await fetch('/api/courses?featured=true&limit=2');
+       const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses?featured=true&limit=2`, {
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+        });
       
       if (!response.ok) {
         const errorText = await response.text();

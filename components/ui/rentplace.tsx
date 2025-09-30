@@ -394,7 +394,15 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const handleViewChange = useCallback(
     (view: "rapps" | "products") => {
       setSelectedView(view);
-      setQueryParams({ displayProducts: view === "products" ? ["true"] : [] });
+      setQueryParams((prev) => {
+        const next = { ...prev };
+        if (view === "products") {
+          next.displayProducts = ["true"];
+        } else {
+          delete next.displayProducts;
+        }
+        return next;
+      });
       setFilters(view === "products" ? initialFilters.productsOnly : initialFilters.all);
     },
     []
@@ -433,9 +441,103 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         }
         window.history.replaceState({}, "", url.toString());
       }
+
+      setSelectedView(newDisplayProducts ? "products" : "rapps");
+      setQueryParams((prev) => {
+        const next = { ...prev };
+        if (newDisplayProducts) {
+          next.displayProducts = ["true"];
+        } else {
+          delete next.displayProducts;
+        }
+        return next;
+      });
+
       return newDisplayProducts;
     });
   };
+
+  useEffect(() => {
+    const {
+      sort,
+      model,
+      tags,
+      category,
+      generationType,
+      product_type,
+      price,
+      name,
+      displayProducts: displayProductsParam,
+    } = queryParams;
+
+    const nextRentFilters: FilterState = {};
+    if (generationType?.length) {
+      nextRentFilters.generationType = generationType;
+    }
+    if (category?.length) {
+      nextRentFilters.category = category;
+    }
+    if (tags?.length) {
+      nextRentFilters.tags = tags;
+    }
+    if (model?.length) {
+      nextRentFilters.model = model;
+    }
+    if (name?.length) {
+      nextRentFilters.name = name;
+    }
+
+    const nextProductFilters: FilterState = {};
+    if (product_type?.length) {
+      nextProductFilters.product_type = product_type;
+    }
+    if (price?.length) {
+      nextProductFilters.price = price;
+    }
+    if (category?.length) {
+      nextProductFilters.category = category;
+    }
+    if (name?.length) {
+      nextProductFilters.name = name;
+    }
+
+    setRentReelFilterCriteria(nextRentFilters);
+    setProductReelFilterCriteria(nextProductFilters);
+
+    const sortValue = sort?.[0] ?? "";
+    if (sortValue !== sortingString) {
+      setSortingString(sortValue);
+    }
+
+    const modelValue = model?.[0] ?? "";
+    if (modelValue !== modelString) {
+      setModelString(modelValue);
+    }
+
+    const tagsValue = tags?.[0] ?? "";
+    if (tagsValue !== tagsString) {
+      setTagsString(tagsValue);
+    }
+
+    const categoryValue = category?.[0] ?? "";
+    if (categoryValue !== categoryString) {
+      setCategoryString(categoryValue);
+    }
+
+    const productTypeValue = product_type?.[0] ?? "";
+    if (productTypeValue !== productTypeString) {
+      setProductTypeString(productTypeValue);
+    }
+
+    const shouldDisplayProducts = displayProductsParam?.[0] === "true";
+    if (shouldDisplayProducts !== displayProducts) {
+      setDisplayProducts(shouldDisplayProducts);
+    }
+    const nextView: "rapps" | "products" = shouldDisplayProducts ? "products" : "rapps";
+    if (nextView !== selectedView) {
+      setSelectedView(nextView);
+    }
+  }, [queryParams, sortingString, modelString, tagsString, categoryString, productTypeString, displayProducts, selectedView]);
 
   return (
     <Container>
@@ -674,6 +776,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
               filters={{
                 ...productReelFilterCriteria,
               }}
+              sort={sortingString}
               title=""
               user={user}
               component="marketplace"

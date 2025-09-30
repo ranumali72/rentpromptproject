@@ -1,5 +1,9 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { CardBody, CardContainer, CardItem } from "../3d-card";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState, useRef } from "react";
 import GlobalCard from "@/app/card";
 
 // interface PlanCardProps {
@@ -109,7 +113,7 @@ function HeroBoxes() {
   useEffect(() => {
     const fetchModels = async () => {
       try {
-        const res = await fetch(`/api2/models?limit=50`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?limit=20`);
         const getdata = await res.json();
         setModel(getdata.data);
       } catch (err) {

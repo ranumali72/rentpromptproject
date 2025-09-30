@@ -20,7 +20,9 @@ import React, { useEffect, useRef, useState } from "react";
 import Container from "@/components/ui/container";
 import UserJourney from "@/components/UserJourney";
 import { User } from "@/server/payload-types";
-import { signIn } from 'next-auth/react';
+import { verify } from "crypto";
+import { signIn, signOut, useSession } from "next-auth/react";
+import { ZodString } from "zod";
 import { motion } from "framer-motion";
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
@@ -33,15 +35,18 @@ const Page = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const redirectTo = searchParams.get("from") || "/";
-  const encodedCredentials = searchParams.get('credentials');
-  const hasRun = useRef(false); 
+  // const searchParams = new URLSearchParams(window.location.search);
+  const encodedCredentials = searchParams.get("credentials");
+  // const userJourney = searchParams.get('UserJourney');
+  const hasRun = useRef(false);
   const [authProvider, setAuthProvider] = useState<string | null>(null);
-  
+  const [passwordValue, setPasswordValue] = useState("");
+
   const {
     register,
     handleSubmit,
-    formState: { errors , touchedFields  },
-    setValue
+    formState: { errors, touchedFields },
+    setValue,
   } = useForm<TAuthCredentialsValidator>({
     resolver: zodResolver(AuthCredentialsValidator),
   });
@@ -49,9 +54,9 @@ const Page = () => {
   useEffect(() => {
     if (encodedCredentials) {
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
-      
+
       const email = credentials?.email;
-      const password = 'R8f$2nZx&9pQ@6jT!mD';
+      const password = "R8f$2nZx&9pQ@6jT!mD";
       const provider = credentials?.authProvider;
 
       if (provider) {
@@ -59,15 +64,17 @@ const Page = () => {
       }
 
       if (!hasRun.current && email && password) {
-        setValue("email", email);  // Set form values
+        setValue("email", email); // Set form values
         setValue("password", password);
-        handleSubmit(onSubmit)();  // Trigger form submission
-        hasRun.current = true;  // Mark that the effect has run
+
+        handleSubmit(onSubmit)(); // Trigger form submission
+        hasRun.current = true; // Mark that the effect has run
       }
     }
   }, [encodedCredentials, setValue, handleSubmit, searchParams]);
 
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
+
     setIsLoading(true);
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
@@ -82,24 +89,21 @@ const Page = () => {
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
       const userJourney = credentials?.UserJourney;
       setUser(data?.user);
-      
-      if(userJourney || redirectTo.startsWith("/verify-email")) {
-        setIsModalOpen(true);
-      } 
-      else {
-          setIsLoading(false);
-          toast.success("Signed in Successfully");
-          window.location.replace(redirectTo);
-        }
 
+      if (userJourney || redirectTo.startsWith("/verify-email")) {
+        setIsModalOpen(true);
+      } else {
+        setIsLoading(false);
+        toast.success("Signed in Successfully");
+        window.location.replace(redirectTo);
+      }
     } catch (e) {
       setIsLoading(false);
       toast.error(e.response.data.errors[0].message);
       setValue("email", "");
-        if (password === "R8f$2nZx&9pQ@6jT!mD") {
-          setValue("password", ""); // reset field so user doesn’t see it
-        }
-
+      if (password === "R8f$2nZx&9pQ@6jT!mD") {
+        setValue("password", ""); // reset field so user doesn’t see it
+      }
     }
   };
 
@@ -121,19 +125,22 @@ const Page = () => {
       },
     },
   };
-  
+
   const itemVariants = {
     hidden: { opacity: 0, y: 50 },
-    visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100 } },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { type: "spring", stiffness: 100 },
+    },
   };
-  
+
   const buttonVariants = {
     hover: {
       scale: 1.05,
       transition: { type: "spring", stiffness: 200 },
     },
   };
-  
 
   return (
     <React.Fragment>
@@ -242,7 +249,6 @@ const Page = () => {
                         { "focus-visible:ring-destructive": errors?.password })}
                       placeholder="Password"
                     />
-
                     <button
                       type="button"
                       className="absolute inset-y-0 top-1 right-0 pr-3 flex items-center text-sm leading-5"
@@ -266,8 +272,8 @@ const Page = () => {
                 variant="default"
                 
               >
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
                 Sign in
-                {isLoading && <Loader2 className="ml-2 h-4 w-4 spin-animation" />}
                 <BottomGradient />
               </Button>
             </form>
@@ -281,5 +287,6 @@ const Page = () => {
   </React.Fragment>
   );
 };
+
 
 export default Page;

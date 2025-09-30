@@ -1,6 +1,6 @@
 # Stage 1: Base image
 FROM node:20-alpine AS base
-RUN apk add --no-cache libc6-compat
+RUN apk add --no-cache libc6-compat git
 
 # Enable corepack (comes with Node 20)
 RUN corepack enable

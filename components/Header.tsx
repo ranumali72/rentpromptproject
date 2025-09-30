@@ -35,7 +35,7 @@ const Navbar = ({ user }) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await fetch("/api/category?limit=0");
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0`);
         const data = await response.json();
         setCategories(data.docs);
       } catch (error) {
