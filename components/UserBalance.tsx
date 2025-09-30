@@ -46,10 +46,14 @@ const UserBalance = () => {
 
 <Button
   className={cn(
-    "flex items-center text-sm font-semibold text-white pl-1 pr-1 py-0.5 rounded-xl max-w-[100px] overflow-hidden"
+    "flex items-center text-lg font-semibold text-white pl-2.5 pr-2.5 py-1.5 rounded-xl max-w-[190px] overflow-hidden"
   )}
 >
-        <div className="flex items-center gap-1">
+
+
+
+
+        <div className="flex items-center gap-2">
 
           {/* Coin Image with animation */}
           <div className="flex flex-row items-center px-0 gap-[4px]">
@@ -57,8 +61,8 @@ const UserBalance = () => {
   <div>
 <Image
   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-  width={20}
-  height={20}
+  width={28}
+  height={28}
   alt="Coin"
 />
 
@@ -67,13 +71,13 @@ const UserBalance = () => {
   </div>
 <span
   className={cn(
-  "text-sm md:text-base font-bold flex items-center truncate max-w-[50px] transition-transform duration-500 ease-in-out",
+  "text-lg md:text-xl font-bold flex items-center truncate max-w-[110px] transition-transform duration-500 ease-in-out",
   "bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--primary))] bg-clip-text text-transparent",
   animate && "animate-glow"
 )}
 >
   {formatBalance(coinBalance)}
-  <ChevronRight className="text-white ml-[2px] h-4 w-4" />
+  <ChevronRight className="text-white ml-[2px] h-6 w-6" />
 </span>
 
 </div>

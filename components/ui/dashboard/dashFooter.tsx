@@ -5,8 +5,8 @@ import { Icons } from "../../Icons";
 const DashFooter = () => {
   return (
     <footer className="border-t-2 border-t-dash-foreground">
-      <div className="container flex gap-2 flex-col items-center justify-between px-4 md:px-8 py-2 mx-auto space-y-4 sm:space-y-0 md:flex-row">
-          <div className="pl-0 md:pt-1 items-center lg:items-start lg:justify-start justify-center">
+      <div className="container flex flex-col md:flex-row items-center justify-between gap-2 px-4 md:px-8 py-2 mx-auto">
+          <div className="pl-0 md:pt-0 items-center lg:items-start lg:justify-start justify-center">
             <Link
               href="/"
               className="flex lg:items-start items-center lg:justify-start justify-center lg:ml-0"
@@ -17,7 +17,7 @@ const DashFooter = () => {
           <p className=" text-xs md:flex hidden  min-h-[1rem]">
               © 2025 CREX RentPrompts Pvt Ltd. All rights reserved.
             </p>
-        <div className="flex mt-8 lg:mt-4 items-center lg:items-center lg:justify-start justify-center space-x-6 text-primary">
+        <div className="flex mt-2 lg:mt-0 items-center lg:items-center lg:justify-start justify-center space-x-6 text-primary">
               <Link
                 className="hover:text-indigo-500"
                 href="https://www.facebook.com/share/TxVFGpBgLVKkNLgS/?mibextid=qi2Omg"

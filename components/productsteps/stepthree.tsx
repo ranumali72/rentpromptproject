@@ -7,6 +7,7 @@ import ConfirmationModal from "../ui/dashboard/confirmdelete";
 import Select from "react-select";
 
 import Image from "next/image";
+import { Button } from "../ui/button";
 
 import axios from "axios";
 import {
@@ -252,6 +253,14 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   return (
     <>
       <div className="p-8 mx-auto text-white">
+        <div className="mb-6">
+          <h2 className="text-2xl md:text-3xl font-bold text-[hsl(var(--card-foreground))]">
+            Media & Files
+          </h2>
+          <p className="text-sm md:text-base text-[hsl(var(--muted-foreground))] mt-1">
+            Upload engaging visuals and attach your product file. Great media improves conversion.
+          </p>
+        </div>
         <div className="mb-5">
           <label
             htmlFor="productCategory"
@@ -269,34 +278,44 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             onChange={handleProductChange}
             isLoading={productCategories.length === 0}
             styles={{
-              control: (base) => ({
+              control: (base, state) => ({
                 ...base,
-                backgroundColor: "#0B1437", // Indigo-800
-                color: "#e2e8f0", // Gray-600
+                backgroundColor: "hsl(var(--card))",
+                color: "hsl(var(--card-foreground))",
+                borderColor: "hsl(var(--border))",
+                boxShadow: state.isFocused ? "0 0 0 1px hsl(var(--ring))" : base.boxShadow,
               }),
               singleValue: (base) => ({
                 ...base,
-                color: "#e2e8f0", // Gray-600
+                color: "hsl(var(--card-foreground))",
               }),
               multiValueLabel: (base) => ({
                 ...base,
-                color: "#e2e8f0", // Gray-600
+                color: "hsl(var(--card-foreground))",
               }),
               placeholder: (base) => ({
                 ...base,
-                color: "#757575", // Gray-400
+                color: "hsl(var(--muted-foreground))",
+              }),
+              input: (base) => ({
+                ...base,
+                color: "hsl(var(--card-foreground))",
               }),
               menu: (base) => ({
                 ...base,
-                backgroundColor: "#0B1437", // Indigo-800
+                backgroundColor: "hsl(var(--card))",
+                border: "1px solid hsl(var(--border))",
               }),
               option: (base, state) => ({
                 ...base,
-                backgroundColor: state.isFocused ? "#4b5563" : "#0B1437",
-                color: "#ffffff", // White
+                backgroundColor: state.isFocused ? "hsl(var(--accent))" : "hsl(var(--card))",
+                color: state.isFocused ? "hsl(var(--accent-foreground))" : "hsl(var(--card-foreground))",
               }),
             }}
           />
+          <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+            Choose the most relevant category to help users discover your product.
+          </p>
         </div>
 
         <div className="mb-5">
@@ -305,7 +324,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           </label>
           <Input
             type="text"
-            className="cursor-pointer w-full mx-auto border p-2 text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
             // className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
             value={
               formData.images.length === 1
@@ -365,7 +383,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             {loading && (
               <span className="loader border-2 mr-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
             )}
-            <p className="text-sm text-gray-400  ">
+            <p className="text-sm text-[hsl(var(--muted-foreground))]  ">
               You can upload up to 4 images max. Your first image will be your
               thumbnail image and else your output image.
             </p>
@@ -423,7 +441,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
                 ✅ File uploaded!
               </span>
             ) : (
-              <p className="text-sm text-gray-400 mt-1 ms-1">
+              <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 ms-1">
                 Please upload your{" "}
                 {formData.listingCategory === "prompt"
                   ? "Prompt"
@@ -442,7 +460,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
                 <button
                   className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"
-                  // onClick={() => handleRemovePdf()} // Replace with your function
                   onClick={() =>
                     handleRemoveFile({
                       updateFileState: setProductFile,
@@ -466,26 +483,11 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
           <div className="flex justify-between mt-6 items-start sm:items-center flex-col sm:flex-row gap-3">
             <div className="flex gap-3">
-              <button
-                onClick={prevStep}
-                className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
-              >
-                Previous
-              </button>
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-              >
-                Cancel
-              </button>
+              <Button variant="secondary" onClick={prevStep}>Previous</Button>
+              <Button variant="secondary" onClick={() => setIsModalOpen(true)}>Cancel</Button>
             </div>
 
-            <button
-              onClick={handleNext}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center"
-            >
-              Save & Next
-            </button>
+            <Button onClick={handleNext}>Save & Next</Button>
           </div>
         </div>
       </div>

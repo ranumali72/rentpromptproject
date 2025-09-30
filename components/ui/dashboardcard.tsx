@@ -8,12 +8,13 @@ export const DashboardCard = ({ items }) => {
       prefetch={true}
       href={href}
       {...(target ? { target: target } : {})}
-      className={`flex flex-row gap-2 justify-between items-center w-full p-4 rounded-lg relative overflow-hidden group shadow-lg  bg-dash-foreground transform transition duration-500 hover:scale-105 hover:shadow-xl backdrop-blur-sm h-full ${
+      className={`flex flex-row gap-2 justify-between items-center w-full p-4 rounded-lg border border-[hsl(var(--border))] relative overflow-hidden group shadow-lg  bg-dash-foreground transform transition duration-500 hover:scale-105 hover:shadow-xl backdrop-blur-sm h-full ${
         disabled
           ? "opacity-50 cursor-not-allowed"
           : "hover:scale-105 hover:shadow-[var(--shadow-xl)]"
       }`}
     >
+
       <div className="w-full">
         <h3 className="font-medium md:text-lg text-foreground group-hover:text-foreground relative z-10 duration-300 break-normal whitespace-normal">
           {title}
