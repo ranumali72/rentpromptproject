@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
-import { Copy, Download, Pencil, Zap, Save, Share2 } from "lucide-react";
+import { Copy, Download, Pencil, Zap, Save, Share2, Sparkles } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { User } from "@/server/payload-types";
@@ -582,428 +582,422 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   }
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-2 px-4">
-        <h2 className="text-xl text-card-foreground font-bold">Try this App </h2>
-        {user && rapp.creatorId === user?.id && (
-          <a
-            href={`https://rentprompts.ai/dashboard/projects`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Pencil size={23} />
-          </a>
-        )}
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <form className="lg:col-span-5 flex flex-col" onSubmit={handleOnSubmit}>
-        <div className="px-4">
-          {rapp ? (
+    <div className="space-y-6 p-4 sm:p-6 min-h-[530px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] min-h-[510px] items-stretch">
+        <form
+          className="flex h-full flex-col gap-6 rounded-2xl border border-border/60 bg-card/50 p-6 shadow-sm backdrop-blur"
+          onSubmit={handleOnSubmit}
+        >
+          <div className="flex items-start justify-between gap-4">
             <div>
-              {/* System Variables */}
-              <h2 className="text-xl text-card-foreground font-semibold mb-3">Input Variables</h2>
-
-              {rapp.systemVariables?.length > 0 && (
-                <>
-                  {rapp.systemVariables.map((variable, index) => (
-                    <div key={index} className="mb-4">
-                      <div className="flex gap-1 items-center">
-                        <Label className="block font-semibold text-lg mb-1 break-words whitespace-normal truncate">
-                          {variable.displayName}
-                        </Label>
-                      </div>
-
-                      {variable.type === "string" && (
-                        <>
-                          <UpdatedTextArea
-                            name={variable.name}
-                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                            placeholder={
-                              variable.placeholder ||
-                              `Enter ${variable.displayName}`
-                            }
-                            required={true}
-                            rows={1}
-                          />
-                          <p className="text-sm text-slate-300">{variable.description}</p>
-                        </>
-                      )}
-
-                      {variable.type === "number" && (
-                        <>
-                          <Input
-                            type="number"
-                            name={variable.name}
-                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                            placeholder={
-                              variable.placeholder ||
-                              `Enter ${variable.displayName}`
-                            }
-                            required={true}
-                          />
-                          <p className="text-sm text-slate-300">{variable.description}</p>
-
-                        </>
-                      )}
-                      {variable.type === "select" && (
-                        <div className="flex flex-col w-full">
-                          <div className="flex flex-wrap gap-2">
-                            {variable.options?.map((option, index) => (
-                              <div
-                                key={index}
-                                onClick={() =>
-                                  handleSelectOption(
-                                    variable.allowMultiple,
-                                    variable.name,
-                                    option
-                                  )
-                                }
-                                // onClick={() => handleSelectOption("system", variable, option)}
-                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${Array.isArray(selectedOptions[variable.name])
-                                  ? selectedOptions[variable.name].includes(
-                                    option
-                                  ) // Check for multiple selections
-                                    ? "bg-indigo-900 border-muted-foreground text-white"
-                                    : "bg-indigo-700"
-                                  : selectedOptions[variable.name] === option // Single selection case
-                                    ? "bg-indigo-900 border-muted-foreground text-white"
-                                    : "bg-indigo-700"
-                                  }`}
-                              >
-                                {option}
-                              </div>
-                            ))}
-                          </div>
-                          <p className="text-sm text-slate-300">{variable.description}</p>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </>
-              )}
-
-              {/* User Variables */}
-              {rapp.userVariables?.length > 0 && (
-                <>
-                  {rapp.userVariables.map((variable, index) => (
-                    <div key={index} className="mb-4">
-                      <div className="flex gap-1 items-center">
-                        <Label className="block font-semibold text-lg mb-1 break-words whitespace-normal truncate">
-                          {variable.displayName}
-                        </Label>
-                      </div>
-
-                      {variable.type === "string" && (
-                        <>
-                          <UpdatedTextArea
-                            name={variable.name}
-                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                            placeholder={
-                              variable.placeholder ||
-                              `Enter ${variable.displayName}`
-                            }
-                            required={true}
-                            rows={1}
-                          />
-                          <p className="text-sm text-slate-300">{variable.description}</p>
-                        </>
-                      )}
-
-                      {variable.type === "number" && (
-                        <>
-                          <Input
-                            type="number"
-                            name={variable.name}
-                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                            placeholder={
-                              variable.placeholder ||
-                              `Enter ${variable.displayName}`
-                            }
-                            required={true}
-                          />
-                          <p className="text-sm text-slate-300">{variable.description}</p>
-                        </>
-                      )}
-
-                      {variable.type === "select" && (
-                        <div className="flex flex-col w-full">
-                          <div className="flex flex-wrap gap-2">
-                            {variable.options?.map((option, index) => (
-                              <div
-                                key={index}
-                                onClick={() =>
-                                  handleSelectOption(
-                                    variable.allowMultiple,
-                                    variable.name,
-                                    option
-                                  )
-                                }
-                                // onClick={() => handleSelectOption("system", variable, option)}
-                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${Array.isArray(selectedOptions[variable.name])
-                                  ? selectedOptions[variable.name].includes(
-                                    option
-                                  ) // Check for multiple selections
-                                    ? "bg-indigo-900 border-muted-foreground text-white"
-                                    : "bg-indigo-700"
-                                  : selectedOptions[variable.name] === option // Single selection case
-                                    ? "bg-indigo-900 border-muted-foreground text-white"
-                                    : "bg-indigo-700"
-                                  }`}
-                              >
-                                {option}
-                              </div>
-                            ))}
-                          </div>
-                          <p className="text-sm text-slate-300">{variable.description}</p>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </>
-              )}
-
-              {/* Negative Variables */}
-              {rapp.negativeVariables?.length > 0 && (
-                <>
-                  {rapp.negativeVariables.map((variable, index) => (
-                    <div key={index} className="mb-4">
-                      <div className="flex gap-1 items-center">
-                        <Label className="block font-semibold text-lg mb-1 break-words whitespace-normal truncate">
-                          {variable.displayName}
-                        </Label>
-                      </div>
-
-                      {variable.type === "string" && (
-                        <>
-                          <UpdatedTextArea
-                            name={variable.name}
-                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                            placeholder={
-                              variable.placeholder ||
-                              `Enter ${variable.displayName}`
-                            }
-                            required={true}
-                            rows={1}
-                          />
-                          <p className="text-sm text-slate-300">{variable.description}</p>
-                        </>
-                      )}
-
-                      {variable.type === "number" && (
-                        <>
-                          <Input
-                            type="number"
-                            name={variable.name}
-                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                            placeholder={
-                              variable.placeholder ||
-                              `Enter ${variable.displayName}`
-                            }
-                            required={true}
-                          />
-                          <p className="text-sm text-slate-300">{variable.description}</p>
-                        </>
-                      )}
-
-                      {variable.type === "select" && (
-                        <div className="flex flex-col w-full">
-                          <div className="flex flex-wrap gap-2">
-                            {variable.options?.map((option, index) => (
-                              <div
-                                key={index}
-                                onClick={() =>
-                                  handleSelectOption(
-                                    variable.allowMultiple,
-                                    variable.name,
-                                    option
-                                  )
-                                }
-                                // onClick={() => handleSelectOption("system", variable, option)}
-                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${Array.isArray(selectedOptions[variable.name])
-                                  ? selectedOptions[variable.name].includes(
-                                    option
-                                  ) // Check for multiple selections
-                                    ? "bg-indigo-900 border-muted-foreground text-white"
-                                    : "bg-indigo-700"
-                                  : selectedOptions[variable.name] === option // Single selection case
-                                    ? "bg-indigo-900 border-muted-foreground text-white"
-                                    : "bg-indigo-700"
-                                  }`}
-                              >
-                                {option}
-                              </div>
-                            ))}
-                          </div>
-                          <p className="text-sm text-slate-300">{variable.description}</p>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </>
-              )}
+              <h2 className="text-xl font-semibold text-foreground">Input Variables</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Configure the fields below and run the app to generate results.
+              </p>
             </div>
-          ) : (
-            <p className="text-gray-300">Loading...</p>
-          )}
-        </div>
-
-        {rapp.imageinput ? (
-          <div className="mb-4 px-4">
-            <Label className="block text-lg font-medium ml-1 mb-1">
-              {"Image"}:
-            </Label>
-
-            <Input
-              type="file"
-              required={true}
-              name={"image"}
-              accept="image/*"
-              onChange={handleImageFileChange}
-              className="w-full p-2 bg-dash rounded-lg text-lg"
-              placeholder="Add image"
-            />
-          </div>
-        ) : null}
-        <div className="w-full text-center px-4">
-          <button
-            type="submit"
-            className="w-full inline-flex items-center justify-center rounded-md bg-primary px-10 py-4 mt-4 mb-2 text-base font-semibold text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-          >
-            {spinLoading ? (
-              <div>Generating...</div>
-            ) : (
-              <div className="flex items-center justify-center space-x-2">
-                <span>Generate</span>
-                <Zap className="w-5 h-5" />
-              </div>
+            {user && rapp.creatorId === user?.id && (
+              <a
+                href={`https://rentprompts.ai/dashboard/projects`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 text-muted-foreground transition hover:text-foreground"
+              >
+                <Pencil size={18} />
+              </a>
             )}
-          </button>
-        </div>
-      </form>
-      <div className="lg:col-span-7">
-        <div className="bg-dash px-4 py-4 min-h-80 h-fit rounded">
-          <div>
-            {output ? (
-              <div>
-                {rapp.modelType === "text" || rapp.modelType === "vision" ? (
-                  <div className="text-sm rounded-lg h-fit relative">
-                    <div className="bg-dash-foreground px-2 py-1 z-10 w-full absolute">
-                      <h2 className="text-lg mt-1 absolute">Output Section:</h2>
+          </div>
 
-                      <div className="flex items-center justify-end space-x-2">
-                        <div
-                          className="flex items-center mx-2 p-1 right-0 shadow-lg rounded cursor-pointer"
+          <div className="space-y-6">
+            {rapp ? (
+              <>
+                {rapp.systemVariables?.length > 0 && (
+                  <div className="space-y-4">
+                    {rapp.systemVariables.map((variable, index) => (
+                      <div key={index} className="space-y-2">
+                        <Label className="block text-sm font-semibold text-foreground">
+                          {variable.displayName}
+                        </Label>
+                        {variable.type === "string" && (
+                          <>
+                            <UpdatedTextArea
+                              name={variable.name}
+                              className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground placeholder:text-muted-foreground"
+                              placeholder={
+                                variable.placeholder ||
+                                `Enter ${variable.displayName}`
+                              }
+                              required={true}
+                              rows={1}
+                            />
+                            {variable.description && (
+                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                            )}
+                          </>
+                        )}
+                        {variable.type === "number" && (
+                          <>
+                            <Input
+                              type="number"
+                              name={variable.name}
+                              className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground placeholder:text-muted-foreground"
+                              placeholder={
+                                variable.placeholder ||
+                                `Enter ${variable.displayName}`
+                              }
+                              required={true}
+                            />
+                            {variable.description && (
+                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                            )}
+                          </>
+                        )}
+                        {variable.type === "select" && (
+                          <div className="space-y-2">
+                            <div className="flex flex-wrap gap-2">
+                              {variable.options?.map((option, optionIndex) => {
+                                const isSelected = Array.isArray(selectedOptions[variable.name])
+                                  ? selectedOptions[variable.name].includes(option)
+                                  : selectedOptions[variable.name] === option;
+                                return (
+                                  <button
+                                    key={optionIndex}
+                                    type="button"
+                                    onClick={() =>
+                                      handleSelectOption(
+                                        variable.allowMultiple,
+                                        variable.name,
+                                        option
+                                      )
+                                    }
+                                    className={cn(
+                                      "rounded-lg border px-3 py-2 text-sm transition",
+                                      isSelected
+                                        ? "border-primary bg-primary/20 text-primary"
+                                        : "border-border/60 bg-background/40 text-muted-foreground hover:border-primary/60"
+                                    )}
+                                  >
+                                    {option}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {variable.description && (
+                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {rapp.userVariables?.length > 0 && (
+                  <div className="space-y-4">
+                    {rapp.userVariables.map((variable, index) => (
+                      <div key={index} className="space-y-2">
+                        <Label className="block text-sm font-semibold text-foreground">
+                          {variable.displayName}
+                        </Label>
+                        {variable.type === "string" && (
+                          <>
+                            <UpdatedTextArea
+                              name={variable.name}
+                              className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground placeholder:text-muted-foreground"
+                              placeholder={
+                                variable.placeholder ||
+                                `Enter ${variable.displayName}`
+                              }
+                              required={true}
+                              rows={1}
+                            />
+                            {variable.description && (
+                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                            )}
+                          </>
+                        )}
+                        {variable.type === "number" && (
+                          <>
+                            <Input
+                              type="number"
+                              name={variable.name}
+                              className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground placeholder:text-muted-foreground"
+                              placeholder={
+                                variable.placeholder ||
+                                `Enter ${variable.displayName}`
+                              }
+                              required={true}
+                            />
+                            {variable.description && (
+                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                            )}
+                          </>
+                        )}
+                        {variable.type === "select" && (
+                          <div className="space-y-2">
+                            <div className="flex flex-wrap gap-2">
+                              {variable.options?.map((option, optionIndex) => {
+                                const isSelected = Array.isArray(selectedOptions[variable.name])
+                                  ? selectedOptions[variable.name].includes(option)
+                                  : selectedOptions[variable.name] === option;
+                                return (
+                                  <button
+                                    key={optionIndex}
+                                    type="button"
+                                    onClick={() =>
+                                      handleSelectOption(
+                                        variable.allowMultiple,
+                                        variable.name,
+                                        option
+                                      )
+                                    }
+                                    className={cn(
+                                      "rounded-lg border px-3 py-2 text-sm transition",
+                                      isSelected
+                                        ? "border-primary bg-primary/20 text-primary"
+                                        : "border-border/60 bg-background/40 text-muted-foreground hover:border-primary/60"
+                                    )}
+                                  >
+                                    {option}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {variable.description && (
+                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {rapp.negativeVariables?.length > 0 && (
+                  <div className="space-y-4">
+                    {rapp.negativeVariables.map((variable, index) => (
+                      <div key={index} className="space-y-2">
+                        <Label className="block text-sm font-semibold text-foreground">
+                          {variable.displayName}
+                        </Label>
+                        {variable.type === "string" && (
+                          <>
+                            <UpdatedTextArea
+                              name={variable.name}
+                              className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground placeholder:text-muted-foreground"
+                              placeholder={
+                                variable.placeholder ||
+                                `Enter ${variable.displayName}`
+                              }
+                              required={true}
+                              rows={1}
+                            />
+                            {variable.description && (
+                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                            )}
+                          </>
+                        )}
+                        {variable.type === "number" && (
+                          <>
+                            <Input
+                              type="number"
+                              name={variable.name}
+                              className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground placeholder:text-muted-foreground"
+                              placeholder={
+                                variable.placeholder ||
+                                `Enter ${variable.displayName}`
+                              }
+                              required={true}
+                            />
+                            {variable.description && (
+                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                            )}
+                          </>
+                        )}
+                        {variable.type === "select" && (
+                          <div className="space-y-2">
+                            <div className="flex flex-wrap gap-2">
+                              {variable.options?.map((option, optionIndex) => {
+                                const isSelected = Array.isArray(selectedOptions[variable.name])
+                                  ? selectedOptions[variable.name].includes(option)
+                                  : selectedOptions[variable.name] === option;
+                                return (
+                                  <button
+                                    key={optionIndex}
+                                    type="button"
+                                    onClick={() =>
+                                      handleSelectOption(
+                                        variable.allowMultiple,
+                                        variable.name,
+                                        option
+                                      )
+                                    }
+                                    className={cn(
+                                      "rounded-lg border px-3 py-2 text-sm transition",
+                                      isSelected
+                                        ? "border-primary bg-primary/20 text-primary"
+                                        : "border-border/60 bg-background/40 text-muted-foreground hover:border-primary/60"
+                                    )}
+                                  >
+                                    {option}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {variable.description && (
+                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground">Loading input fields…</p>
+            )}
+          </div>
+
+          {rapp.imageinput ? (
+            <div className="space-y-2">
+              <Label className="block text-sm font-semibold text-foreground">Image</Label>
+              <Input
+                type="file"
+                required={true}
+                name={"image"}
+                accept="image/*"
+                onChange={handleImageFileChange}
+                className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground"
+                placeholder="Add image"
+              />
+            </div>
+          ) : null}
+
+          <div className="pt-2">
+            <button
+              type="submit"
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-gradient-to-r from-primary to-secondary px-6 py-3 text-base font-semibold text-primary-foreground shadow-lg transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-60"
+            >
+              {spinLoading ? (
+                <span>Generating…</span>
+              ) : (
+                <>
+                  <span className="relative z-10 flex items-center gap-2">
+                    <span>Generate</span>
+                    <Zap className="h-5 w-5" />
+                  </span>
+                  <span className="absolute inset-0 rounded-xl bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+
+        <div className="flex h-full flex-col rounded-2xl border border-border/60 bg-card/40 p-6 shadow-sm">
+          <div className="flex items-start justify-between">
+            <div>
+              <h3 className="text-xl font-semibold text-foreground">Output Preview</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Generated results will appear here after you run the app.</p>
+            </div>
+          </div>
+
+          <div className="mt-6 flex-1">
+            {output ? (
+              <div className="flex h-full flex-col space-y-6">
+                {rapp.modelType === "text" || rapp.modelType === "vision" ? (
+                  <div className="relative rounded-xl border border-border/60 bg-background/50 p-5">
+                    <div className="mb-4 flex items-center justify-between">
+                      <h4 className="text-base font-semibold text-foreground">Output</h4>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 text-muted-foreground transition hover:text-foreground"
                           onClick={handleCopy}
                         >
-                          <Copy className="" />
-                        </div>
-
-                        <div
-                          className="flex items-center p-1 bp-1 shadow-lg rounded cursor-pointer "
+                          <Copy className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 text-muted-foreground transition hover:text-foreground"
                           onClick={() => setShowOptions(!showOptions)}
                         >
-                          <Download className="text-white" />
-                        </div>
+                          <Download className="h-4 w-4" />
+                        </button>
+                        {showOptions && (
+                          <div
+                            ref={optionsRef}
+                            className="absolute right-5 top-14 w-48 rounded-lg border border-border/60 bg-background/95 p-3 shadow-xl"
+                          >
+                            <button
+                              type="button"
+                              className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-foreground transition hover:bg-background/70"
+                              onClick={handleDownloadPdf}
+                            >
+                              <GrDocumentPdf className="h-4 w-4" />
+                              Download PDF
+                            </button>
+                            <button
+                              type="button"
+                              className="mt-1 flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-foreground transition hover:bg-background/70"
+                              onClick={handleDownloadWord}
+                            >
+                              <FaRegFileWord className="h-4 w-4" />
+                              Download Word
+                            </button>
+                          </div>
+                        )}
                       </div>
-
-                      {showOptions && (
-                        <div
-                          ref={optionsRef}
-                          className="absolute right-0 bg-indigo-700 shadow-lg rounded border p-3"
-                        >
-                          <div
-                            className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
-                            onClick={handleDownloadPdf}
-                          >
-                            <GrDocumentPdf className="text-white" />
-                            <span>Download as PDF</span>
-                          </div>
-                          <div
-                            className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
-                            onClick={handleDownloadWord}
-                          >
-                            <FaRegFileWord className="text-white" />
-                            <span>Download as Word</span>
-                          </div>
-                        </div>
-                      )}
                     </div>
-                    <div className="pt-12">
-                      <div id="content-to-print"
-
-                        className="overflow-x-auto thin-scrollbar "
-                      >
-                        <ReactMarkdown
-                          className="prose prose-invert max-w-none 
-                prose-p:text-white prose-p:my-2
-                prose-headings:text-white prose-headings:font-semibold prose-headings:my-4
-                prose-strong:text-white prose-strong:font-semibold
-                prose-em:text-white prose-em:italic
-                prose-code:text-slate-300 prose-code:bg-slate-800 prose-code:px-1 prose-code:rounded
-                prose-ul:my-2 prose-li:my-1 prose-li:marker:text-slate-400
-                prose-blockquote:border-l-4 prose-blockquote:border-slate-400 prose-blockquote:pl-4
-                prose-table:border-collapse prose-td:border prose-td:border-slate-600 prose-td:px-3 prose-td:py-2
-                leading-relaxed text-sm md:text-base"
-                          remarkPlugins={[remarkGfm]}
-                          components={{
-                            a: ({ node, ...props }) => (
-                              <a className="text-blue-400 hover:text-blue-300 underline" {...props} />
-                            ),
-                            ul: ({ node, ...props }) => (
-                              <ul className="list-disc pl-5" {...props} />
-                            ),
-                            ol: ({ node, ...props }) => (
-                              <ol className="list-decimal pl-5" {...props} />
-                            ),
-                            li: ({ node, children, ...props }) => {
-                              if (typeof children === 'string' && children.startsWith('•')) {
-                                return (
-                                  <li className="flex items-start">
-                                    <span className="mr-2">•</span>
-                                    <span>{children.replace('•', '').trim()}</span>
-                                  </li>
-                                );
-                              }
-                              return <li {...props}>{children}</li>;
+                    <div id="content-to-print" className="max-h-[420px] overflow-auto pr-2 text-sm leading-relaxed">
+                      <ReactMarkdown
+                        className="prose prose-invert max-w-none"
+                        remarkPlugins={[remarkGfm]}
+                        components={{
+                          a: ({ node, ...props }) => (
+                            <a className="text-primary underline" {...props} />
+                          ),
+                          ul: ({ node, ...props }) => <ul className="list-disc pl-5" {...props} />, 
+                          ol: ({ node, ...props }) => <ol className="list-decimal pl-5" {...props} />, 
+                          li: ({ node, children, ...props }) => {
+                            if (typeof children === "string" && children.startsWith("•")) {
+                              return (
+                                <li className="flex items-start">
+                                  <span className="mr-2">•</span>
+                                  <span>{children.replace("•", "").trim()}</span>
+                                </li>
+                              );
                             }
-                          }}
-                        >
-                          {output || ''}
-                        </ReactMarkdown>
-                      </div>
+                            return <li {...props}>{children}</li>;
+                          }
+                        }}
+                      >
+                        {output || ""}
+                      </ReactMarkdown>
                     </div>
                   </div>
                 ) : null}
 
                 {rapp.modelType === "image" ? (
-                  <>
-                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
-                        Image Output:
-                      </h2>
-                    <div className="rounded-lg relative h-fit ">
-                      <div className="absolute -top-12 right-2 z-10">
-                        <MediaActionsDropdown
-                          output={output}
-                          mediaType="image"
-                          sourceType="ai-apps"
-                          sourceName={rapp?.name}
-                          onDownload={handleDownloadImage}
-                          onShare={handleShareImage}
-                        />
-                      </div>
-
-                      {/* Image Component */}
-                      <ImageWithAspectRatio imageSrc={output} />
+                  <div className="rounded-xl border border-border/60 bg-background/50 p-5">
+                    <div className="mb-4 flex items-center justify-between">
+                      <h4 className="text-base font-semibold text-foreground">Image Output</h4>
+                      <MediaActionsDropdown
+                        output={output}
+                        mediaType="image"
+                        sourceType="ai-apps"
+                        sourceName={rapp?.name}
+                        onDownload={handleDownloadImage}
+                        onShare={handleShareImage}
+                      />
                     </div>
-                  </>
+                    <ImageWithAspectRatio imageSrc={output} />
+                  </div>
                 ) : null}
 
                 {rapp.modelType === "video" ? (
-                  <div className="rounded-lg relative h-fit">
-                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
-                        Video Output:
-                      </h2>
-                    <div className="absolute -top-14 right-0">
+                  <div className="rounded-xl border border-border/60 bg-background/50 p-5">
+                    <div className="mb-4 flex items-center justify-between">
+                      <h4 className="text-base font-semibold text-foreground">Video Output</h4>
                       <MediaActionsDropdown
                         output={videoOutput}
                         mediaType="video"
@@ -1013,12 +1007,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                         onShare={handleShareVideo}
                       />
                     </div>
-                    <video
-                      className="rounded-lg shadow-lg mt-10"
-                      controls
-                      width="640"
-                      height="360"
-                    >
+                    <video className="w-full rounded-lg" controls>
                       <source src={videoOutput || output} type="video/mp4" />
                       Your browser does not support the video tag.
                     </video>
@@ -1026,58 +1015,43 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 ) : null}
 
                 {rapp.modelType === "audio" ? (
-                  <div className="relative flex flex-col justify-between h-full">
-                    <div className="relative flex-1">
-                      <h2 className="text-lg font-semibold text-yellow-400 mb-4">
-                        Audio Output:
-                      </h2>
-                      <div className="absolute top-0 right-0 flex space-x-2 p-2">
-                        <MediaActionsDropdown
-                          output={audioFile}
-                          mediaType="audio"
-                          sourceType="ai-apps"
-                          sourceName={rapp?.name}
-                          onDownload={handleDownloadAudio}
-                          onShare={handleShareAudio}
-                        />
-                      </div>
-                      <audio key={audioKey} controls className="w-full" onPlay={(e) => e.stopPropagation()}>
-                        <source src={audioFile} type="audio/mpeg" />
-                        Your browser does not support the audio tag.
-                      </audio>
+                  <div className="rounded-xl border border-border/60 bg-background/50 p-5">
+                    <div className="mb-4 flex items-center justify-between">
+                      <h4 className="text-base font-semibold text-foreground">Audio Output</h4>
+                      <MediaActionsDropdown
+                        output={audioFile}
+                        mediaType="audio"
+                        sourceType="ai-apps"
+                        sourceName={rapp?.name}
+                        onDownload={handleDownloadAudio}
+                        onShare={handleShareAudio}
+                      />
                     </div>
+                    <audio key={audioKey} controls className="w-full" onPlay={(e) => e.stopPropagation()}>
+                      <source src={audioFile ?? undefined} type="audio/mpeg" />
+                      Your browser does not support the audio tag.
+                    </audio>
                   </div>
                 ) : null}
               </div>
             ) : (
-              <p className="text-2xl font-bold text-center mt-28 animate-pulse">
-                Running this app will deduct {"  "}
-                {rapp.totalCost + rapp.price}
-                <Image
-                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                  alt="Coin"
-                  style={{
-                    width: "25px",
-                    height: "27px",
-                    display: "inline",
-                    margin: "0px 4px 4px 2px",
-                  }}
-                  width={25}
-                  height={27}
-                />
-                from your account.
-              </p>
+              <div className="flex h-full min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-border/60 bg-background/40 px-6 py-12 text-center">
+                <Sparkles className="h-10 w-10 text-primary" />
+                <p className="mt-3 text-base font-semibold text-foreground">Output will be displayed here</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Fill in the inputs on the left and hit Generate to preview the results.
+                </p>
+              </div>
             )}
           </div>
         </div>
-      </div>
       </div>
 
       <RentModal isOpen={isModalOpen} onClose={closeModal}>
         <img
           src={output}
           alt="Output in modal"
-          className="w-full h-auto object-contain"
+          className="h-auto w-full object-contain"
           loading="lazy"
         />
       </RentModal>
