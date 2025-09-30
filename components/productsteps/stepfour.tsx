@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import CustomDropdown from "../ui/dashboard/customdropdown";
 import Link from "next/link";
 import Image from "next/image";
+import { Button } from "../ui/button";
 
 export const Step4 = ({ prevStep, formData, setFormData }) => {
   const [loading, setLoading] = useState(false);
@@ -205,6 +206,14 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
   return (
     <div className="p-8 mx-auto text-white">
+      <div className="mb-6">
+        <h2 className="text-2xl md:text-3xl font-bold text-[hsl(var(--card-foreground))]">
+          Review & Publish
+        </h2>
+        <p className="text-sm md:text-base text-[hsl(var(--muted-foreground))] mt-1">
+          Double-check your product details and media. Save as draft or publish for review.
+        </p>
+      </div>
       {/* Existing fields */}
       <div className="mb-6">
         <CustomDropdown
@@ -219,9 +228,12 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           }
           disabled
         />
+        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+          This is the product category you selected in Step 1. It cannot be changed here.
+        </p>
       </div>
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-1">
+        <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">
           {formData.listingCategory === "prompt"
             ? "Generation Type"
             : "Asset Type"}
@@ -235,12 +247,15 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           readOnly
           aria-disabled="true"
           placeholder="Enter your name"
-          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
+          className="w-full p-3 border rounded-lg text-[hsl(var(--card-foreground))] focus:outline-none cursor-not-allowed opacity-50 bg-[hsl(var(--card))] border-[hsl(var(--border))]"
         />
+        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+          Indicates what kind of output your product relates to (e.g., Text, Image, Video, Music, 3D).
+        </p>
       </div>
 
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-1">Product Title</label>
+        <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">Product Title</label>
 
         <input
           type="text"
@@ -250,12 +265,15 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           readOnly
           aria-disabled="true"
           placeholder="Enter your name"
-          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
+          className="w-full p-3 border rounded-lg text-[hsl(var(--card-foreground))] focus:outline-none cursor-not-allowed opacity-50 bg-[hsl(var(--card))] border-[hsl(var(--border))]"
         />
+        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+          Keep it clear and descriptive so buyers quickly understand your product.
+        </p>
       </div>
 
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-1">
+        <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">
           Product Description
         </label>
         <textarea
@@ -263,13 +281,16 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           value={formData.description}
           onChange={handleChange}
           readOnly
-          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
+          className="w-full p-3 border rounded-lg text-[hsl(var(--card-foreground))] focus:outline-none cursor-not-allowed opacity-50 bg-[hsl(var(--card))] border-[hsl(var(--border))]"
         />
+        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+          Summarize what’s included and why it’s valuable. Mention use cases and key highlights.
+        </p>
       </div>
 
       {formData.listingCategory === "prompt" && (
         <div className="mb-6">
-          <label className="block text-sm font-medium mb-1">
+          <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">
             Generation Model Type
           </label>
           <input
@@ -280,24 +301,30 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             readOnly
             aria-disabled="true"
             placeholder="Enter model type"
-            className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
+            className="w-full p-3 border rounded-lg text-[hsl(var(--card-foreground))] focus:outline-none cursor-not-allowed opacity-50 bg-[hsl(var(--card))] border-[hsl(var(--border))]"
           />
+          <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+            The model your prompt is designed for (e.g., GPT-4o, Claude, SDXL).
+          </p>
         </div>
       )}
 
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-1">Product Price</label>
+        <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">Product Price</label>
         <input
           type="text"
           name="price"
           value={formData.price}
           onChange={handleChange}
           readOnly
-          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
+          className="w-full p-3 border rounded-lg text-[hsl(var(--card-foreground))] focus:outline-none cursor-not-allowed opacity-50 bg-[hsl(var(--card))] border-[hsl(var(--border))]"
         />
+        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+          Price is shown in credits. 1 credit ≈ 1 INR (~$0.012).
+        </p>
       </div>
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-1">
+        <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">
           Product Category
         </label>
         <input
@@ -306,12 +333,15 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             formData.productCategory?.label || formData.productCategoryLabel
           }
           readOnly
-          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
+          className="w-full p-3 border rounded-lg text-[hsl(var(--card-foreground))] focus:outline-none cursor-not-allowed opacity-50 bg-[hsl(var(--card))] border-[hsl(var(--border))]"
         />
+        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+          Helps buyers discover your product in relevant categories.
+        </p>
       </div>
 
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-1">
+        <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">
           Uploaded Images
         </label>
         {formData.images && formData.images.length > 0 ? (
@@ -328,12 +358,15 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             ))}
           </div>
         ) : (
-          <p className="text-gray-500">No images uploaded.</p>
+          <p className="text-[hsl(var(--muted-foreground))]">No images uploaded.</p>
         )}
+        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+          Preview of your uploaded media. The first image is used as the thumbnail.
+        </p>
       </div>
 
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-1">
+        <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">
           Product File
         </label>
         {formData?.product_files && (
@@ -349,7 +382,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
               </Link>
             </div>
             <Link href={formData?.product_files?.url} target="_blank">
-              <p className="text-gray-500">
+              <p className="text-[hsl(var(--muted-foreground))]">
                 {formData.product_files?.filename
                   ? formData.product_files?.filename
                   : formData.product_files?.name}
@@ -358,22 +391,16 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             </Link>
           </div>
         )}
+        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+          This is the file buyers will receive after purchase.
+        </p>
       </div>
 
       {/* Submit Section */}
       <div className="flex justify-between gap-4">
-        <button
-          onClick={prevStep}
-          className="bg-white text-indigo-800 font-semibold py-2 px-3 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-        >
-          Previous
-        </button>
+        <Button variant="secondary" onClick={prevStep}>Previous</Button>
         <div className="flex gap-3">
-          <button
-            onClick={save}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
-            disabled={loading || isSubmitting}
-          >
+          <Button onClick={save} disabled={loading || isSubmitting}>
             {loading
               ? id
                 ? "Updating..."
@@ -381,15 +408,11 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
               : id
               ? "Update"
               : "Save"}
-          </button>
+          </Button>
           {!formData.needsApproval && (
-          <button
-              onClick={SubmitData}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
-              disabled={isSubmitting || loading}
-            >
+            <Button onClick={SubmitData} disabled={isSubmitting || loading}>
               {isSubmitting ? "Publishing..." : "Publish"}
-            </button>
+            </Button>
           )}
         </div>
       </div>

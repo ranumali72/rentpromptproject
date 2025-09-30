@@ -27,7 +27,7 @@ const DataCards: React.FC<ItemsListProps> = ({ userId }) => {
     ? [...Array(3)].map((_, i) => (
         <div
           key={i}
-          className="p-4 bg-dash-foreground rounded-lg shadow-md text-white animate-pulse"
+          className="p-4 bg-dash-foreground rounded-lg border border-[hsl(var(--border))] shadow-md text-white animate-pulse"
         >
           <div className="h-6 bg-gray-300 rounded w-1/2 mb-6 mx-auto"></div>
           <div className="space-y-4">
@@ -48,9 +48,9 @@ const DataCards: React.FC<ItemsListProps> = ({ userId }) => {
     : data.map((item: any, index: number) => (
         <div
           key={index}
-          className="p-4 bg-dash-foreground rounded-lg shadow-md text-white"
+          className="p-4 bg-dash-foreground rounded-lg border border-[hsl(var(--border))] shadow-md text-white"
         >
-          <h4 className="text-lg font-bold mb-4 text-center">{item.type}</h4>
+          <h4 className="text-lg font-bold mb-4 text-center text-[hsl(var(--card-foreground))]">{item.type}</h4>
           <div className="space-y-4">
             {["approved", "pending", "denied"].map((status) => {
               const percentage =
@@ -59,8 +59,8 @@ const DataCards: React.FC<ItemsListProps> = ({ userId }) => {
               return (
                 <div key={status}>
                   <div className="flex justify-between mb-1">
-                    <span className="text-sm capitalize">{status}</span>
-                    <span className="text-sm font-semibold">
+                    <span className="text-sm capitalize text-[hsl(var(--card-foreground))]">{status}</span>
+                    <span className="text-sm font-semibold text-[hsl(var(--card-foreground))]">
                       {item.counts[status]}
                     </span>
                   </div>

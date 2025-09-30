@@ -38,20 +38,18 @@ const CustomDropdown = ({ options, selectedValue, onSelect, label, error,disable
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
   return (
     <div className="relative" ref={dropdownRef}>
-      <Label className="block text-sm font-medium mb-2">
+      <Label className="block text-sm font-medium mb-2 text-[hsl(var(--card-foreground))]">
         {label}{" "}
       </Label>
       <div
-        // className="w-full px-3 py-2 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none cursor-pointer flex justify-between"
-        className={`w-full px-3 py-2 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none cursor-pointer flex justify-between ${
-          disabled ? "cursor-not-allowed opacity-50 " : ""
-        }`}
+        className={`w-full px-3 py-2 border rounded-lg cursor-pointer flex justify-between transition-colors ${
+          "bg-[hsl(var(--card))] border-[hsl(var(--border))] text-[hsl(var(--card-foreground))] hover:border-[hsl(var(--primary))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--accent))] focus:ring-offset-2 focus:ring-offset-[hsl(var(--card))] focus:ring-opacity-50"
+        } ${disabled ? "cursor-not-allowed opacity-50 " : ""}`}
         onClick={toggleDropdown}
       >
         <span>{selectedValue || "Select an option"}</span>
@@ -60,11 +58,11 @@ const CustomDropdown = ({ options, selectedValue, onSelect, label, error,disable
         </span>
       </div>
       {isOpen && !disabled && (
-        <div className="absolute z-10 w-full mt-2 bg-dash border border-gray-300 rounded-lg shadow-lg">
+        <div className="absolute z-10 w-full mt-2 rounded-lg shadow-lg border bg-[hsl(var(--card))] border-[hsl(var(--border))]">
           {options.map((option, index) => (
             <div
               key={index}
-              className="p-3 hover:bg-gray-700 cursor-pointer"
+              className="p-3 cursor-pointer text-[hsl(var(--card-foreground))] hover:bg-[hsl(var(--accent))] hover:text-[hsl(var(--accent-foreground))] focus:bg-[hsl(var(--accent))] focus:text-[hsl(var(--accent-foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--accent))] focus:ring-offset-2 focus:ring-offset-[hsl(var(--card))] focus:ring-opacity-50"
               onClick={() => handleOptionSelect(option)}
             >
               {option}

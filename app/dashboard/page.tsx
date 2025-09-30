@@ -119,35 +119,37 @@ function DashboardContent({ user }: { user: any }) {
         </div>
 
         <div className="mt-10">
-          <h3 className="text-base md:text-3xl font-bold text-white">Getting started</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-5">
-            <Each
-              of={CardData}
-              render={(item, index) => {
-                const CardContent = <DashboardCard key={index} items={item} />;
+          <div className="h-full px-4 py-2 md:px-6">
+            <h3 className="text-base md:text-3xl font-bold text-[hsl(var(--card-foreground))]">Getting Started</h3>
+            <div className="grid grid-cols-1 w-full md:grid-cols-2 lg:grid-cols-4 gap-6 mt-5">
+              <Each
+                of={CardData}
+                render={(item, index) => {
+                  const CardContent = <DashboardCard key={index} items={item} />;
 
-                if (item.disabled) return CardContent;
+                  if (item.disabled) return CardContent;
 
-                if (item.href.startsWith("http")) {
+                  if (item.href.startsWith("http")) {
+                    return (
+                      <a
+                        key={index}
+                        href={item.href}
+                        target={item.target || "_blank"}
+                        rel="noopener noreferrer"
+                      >
+                        {CardContent}
+                      </a>
+                    );
+                  }
+
                   return (
-                    <a
-                      key={index}
-                      href={item.href}
-                      target={item.target || "_blank"}
-                      rel="noopener noreferrer"
-                    >
+                    <Link key={index} href={item.href} prefetch>
                       {CardContent}
-                    </a>
+                    </Link>
                   );
-                }
-
-                return (
-                  <Link key={index} href={item.href} prefetch>
-                    {CardContent}
-                  </Link>
-                );
-              }}
-            />
+                }}
+              />
+            </div>
           </div>
         </div>
 

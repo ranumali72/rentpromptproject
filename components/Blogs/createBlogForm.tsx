@@ -836,18 +836,18 @@ const htmlToPayloadRichText = (htmlString: string): any => {
         <StepNavigation step={step} totalSteps={totalSteps} />
 
         {/* Sticky navigation buttons for all steps */}
-        <div className="sticky top-0 z-10 bg-dash-foreground border-b border-indigo-400/30 py-2 px-4 flex justify-between items-center">
+        <div className="sticky top-0 z-10 bg-dash-foreground border-b border-[hsl(var(--border))] py-2 px-4 flex justify-between items-center">
           <div className="flex items-center space-x-2">
             <button
               onClick={() => setIsModalOpen(true)}
-              className="py-2 px-3 rounded text-dash text-sm font-medium focus:outline-none bg-white hover:bg-slate-200"
+              className="py-2 px-3 rounded-md text-sm font-medium focus:outline-none border border-[hsl(var(--border))] bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--secondary-foreground))] transition-colors"
             >
               Cancel
             </button>
             {step > 1 && (
               <button
                 onClick={prevStep}
-                className="py-2 px-3 rounded text-dash text-sm font-medium focus:outline-none bg-white hover:bg-slate-200"
+                className="py-2 px-3 rounded-md text-sm font-medium focus:outline-none border border-[hsl(var(--border))] bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--secondary-foreground))] transition-colors"
               >
                 Previous
               </button>
@@ -863,7 +863,7 @@ const htmlToPayloadRichText = (htmlString: string): any => {
                     nextStep();
                   }
                 }}
-                className="py-2 px-3 rounded text-white text-sm font-medium focus:outline-none bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]  hover:bg-secondary card-border-enhanced"
+                className="py-2 px-3 rounded-md text-sm font-medium focus:outline-none border border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--secondary-foreground))] transition-colors"
               >
                 Save & Next
               </button>
@@ -871,7 +871,7 @@ const htmlToPayloadRichText = (htmlString: string): any => {
               <div className="flex gap-2">
                 <button
                   onClick={handleSave}
-                  className="py-2 px-3 rounded text-white text-sm font-medium focus:outline-none bg-card-foreground hover:bg-secondary"
+                  className="py-2 px-3 rounded-md text-sm font-medium focus:outline-none border border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--secondary-foreground))] transition-colors"
                   disabled={isLoading || isPublishLoading}
                 >
                   {isLoading
@@ -885,7 +885,7 @@ const htmlToPayloadRichText = (htmlString: string): any => {
                 {!formData.needsApproval && (
                   <button
                     onClick={handlePublish}
-                    className="py-2 px-3 rounded text-white text-sm font-medium focus:outline-none bg-green-600 hover:bg-green-700"
+                    className="py-2 px-3 rounded-md text-white text-sm font-medium focus:outline-none bg-green-600 hover:bg-green-700 border border-green-600 transition-colors"
                     disabled={isPublishLoading || isLoading}
                   >
                     {isPublishLoading ? "Publishing..." : "Publish"}
@@ -1076,10 +1076,10 @@ const htmlToPayloadRichText = (htmlString: string): any => {
                   {tagOptions.map((option, index) => (
                     <div
                       key={index}
-                      className={`cursor-pointer px-4 py-2 rounded-full ${
+                      className={`cursor-pointer px-4 py-2 rounded-full border transition-colors ${
                         formData.tags === option.value
-                          ? "bg-indigo-900 text-white"
-                          : "bg-indigo-700 text-white"
+                          ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] border-[hsl(var(--primary))]"
+                          : "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] border-[hsl(var(--border))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--secondary-foreground))]"
                       }`}
                       onClick={() => handleTagClick(option.value)}
                     >
@@ -1087,7 +1087,7 @@ const htmlToPayloadRichText = (htmlString: string): any => {
                     </div>
                   ))}
                 </div>
-                <p className="text-sm text-gray-400 mt-1 ms-1 whitespace-pre-wrap">
+                <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 ms-1 whitespace-pre-wrap">
                   Please select a tag that is best suitable for the blog for
                   better user understanding.
                 </p>

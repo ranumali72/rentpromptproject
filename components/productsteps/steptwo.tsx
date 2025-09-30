@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
 import Select from "react-select";
 import Image from "next/image";
+import { Button } from "../ui/button";
 
 const generationTypeOptions = [
   { value: "text", label: "Text" },
@@ -31,7 +32,6 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
   const [generationModel, setGenerationModel] = useState<any>(null);
   const [generationModels, setGenerationModels] = useState([]);
 
-  // Adjust the height of the textarea based on its content
   const adjustTextareaHeight = () => {
     const textarea = textareaRef.current;
     if (textarea) {
@@ -41,7 +41,6 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
     }
   };
 
-  // Adjust height on initial render (for pre-filled content)
   useEffect(() => {
     adjustTextareaHeight();
   }, [formData.description]);
@@ -54,7 +53,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
 
     setErrors((prevErrors) => ({
       ...prevErrors,
-      generationType: "", // Clear error message for bountyType
+      generationType: "",
     }));
   };
 
@@ -68,7 +67,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
 
     setErrors((prevErrors) => ({
       ...prevErrors,
-      generationModel: "", // Clear error message for bountyType
+      generationModel: "",
     }));
   };
 
@@ -77,18 +76,14 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/get-model-name`, {
           method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
           credentials: "include",
         });
         if (response.ok) {
           const models = await response.json();
           const modelsArr = models.modelsArr;
-  
           setGenerationModels(modelsArr);
-  
-         
+
           const selected = modelsArr.find(model => model === formData.generationModel);
           if (selected) {
             setGenerationModel({ name: selected, id: modelsArr.indexOf(selected) });
@@ -108,51 +103,23 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
     const { name, value } = e.target;
 
     if (name === "price") {
-      // Ensure the input doesn't allow negative values or more than one decimal point
-      if (!/^\d*\.?\d{0,1}$/.test(value)) {
-        return;
-      }
-
-      // Prevent negative values programmatically
-      if (parseFloat(value) < 0) {
-        return;
-      }
+      if (!/^\d*\.?\d{0,1}$/.test(value)) return;
+      if (parseFloat(value) < 0) return;
     }
 
     setFormData((prev) => ({ ...prev, [name]: value }));
-
-    if (value.trim() !== "") {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
-    }
+    if (value.trim() !== "") setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
   const handleNextStep = (productType) => {
     const newErrors: Partial<FormDataType> = {};
-
-    // Validation logic for required fields
-    if (!formData.generationType || formData.generationType.trim() === "") {
-      newErrors.generationType = "Generation Type is required.";
+    if (!formData.generationType || formData.generationType.trim() === "") newErrors.generationType = "Generation Type is required.";
+    if (!formData.name || formData.name.trim() === "") newErrors.name = "Product Title is required.";
+    if (!formData.description || formData.description.trim() === "") newErrors.description = "Product Description is required.";
+    if (productType === "prompt") {
+      if (!formData.generationModel || formData.generationModel.trim() === "") newErrors.generationModel = "Generation Model is required.";
     }
-
-    if (!formData.name || formData.name.trim() === "") {
-      newErrors.name = "Product Title is required.";
-    }
-
-    if (!formData.description || formData.description.trim() === "") {
-      newErrors.description = "Product Description is required.";
-    }
-
-    if(productType === "prompt") {
-      if (!formData.generationModel || formData.generationModel.trim() === "") {
-        newErrors.generationModel = "Generation Model is required.";
-      }
-    }
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-    } else {
-      nextStep(); // Proceed to the next step if no errors
-    }
+    if (Object.keys(newErrors).length > 0) setErrors(newErrors); else nextStep();
   };
 
   const confirmDelete = () => {
@@ -166,6 +133,14 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
   return (
     <>
       <div className="p-8 rounded-lg mx-auto text-gray-100">
+        <div className="mb-6">
+          <h2 className="text-2xl md:text-3xl font-bold text-[hsl(var(--card-foreground))]">
+            Product Details
+          </h2>
+          <p className="text-sm md:text-base text-[hsl(var(--muted-foreground))] mt-1">
+            Add the core information for your product. Choose a type, write a clear title and description, and select a generation model if required.
+          </p>
+        </div>
         <div className="mb-5">
           <label htmlFor="" className="block text-sm font-medium mb-1">
             {formData.listingCategory === "prompt" ? 'Choose Generation Type' : 'Choose Asset Type'}
@@ -175,10 +150,10 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
             {generationTypeOptions.map((option, index) => (
               <div
                 key={index}
-                className={`cursor-pointer px-4 py-2 rounded-full ${
+                className={`cursor-pointer px-4 py-2 rounded-full border transition-colors ${
                   formData.generationType === option.value
-                    ? "bg-indigo-900 text-white"
-                    : "bg-indigo-700 text-white"
+                    ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] border-[hsl(var(--primary))]"
+                    : "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] border-[hsl(var(--border))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--secondary-foreground))]"
                 }`}
                 onClick={() => handleTypeClick(option.value)}
               >
@@ -186,164 +161,95 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
               </div>
             ))}
           </div>
-          {errors.generationType && (
-            <p className="text-sm text-red-500 mt-1">{errors.generationType}</p>
-          )}
-          <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-normal max-w-full">
-          {formData.listingCategory === "prompt" ? 'Please select a tag which type of response your product will generate.' : 'Please select a tag which type of Asset you want to sell.'}
-          </p>
-        </div>
-        <div className="mb-5">
-          <label htmlFor="" className="mt-4 block text-sm font-medium mb-1">
-            Product Title <span className="text-red-500">*</span>{" "}
-          </label>
-          <Input
-            type="text"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            placeholder="Product Name"
-            className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
-          />
-          {errors.name && (
-            <p className="text-sm text-red-500 mt-1">{errors.name}</p>
-          )}
-          <p className="text-sm text-gray-400 mt-1 ms-1">
-            Please enter the product title.
-          </p>
-        </div>
-        <div className="mb-5">
-          <label htmlFor="" className="mt-4 block text-sm font-medium mb-1">
-            Please add product description{" "}
-            <span className="text-red-500">*</span>{" "}
-          </label>
-          <Textarea
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-            onInput={(e) => {
-              const textarea = e.target as HTMLTextAreaElement;
-              textarea.style.height = "auto";
-              textarea.style.height = `${textarea.scrollHeight}px`;
-            }}
-            style={{ height }}
-            ref={textareaRef}
-            placeholder="Product Description"
-            className={`w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400  no-scrollbar`}
-          ></Textarea>
-          {errors.description && (
-            <p className="text-sm text-red-500 mt-1">{errors.description}</p>
-          )}
-          <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-normal max-w-full">
-            Please highlight what makes your product unique and valuable to
-            potential buyers. A thorough and engaging description can help boost
-            your sales.
+          {errors.generationType && <p className="text-sm text-red-500 mt-1">{errors.generationType}</p>}
+          <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 ms-1 break-words whitespace-normal max-w-full">
+            {formData.listingCategory === "prompt" ? 'Please select a tag which type of response your product will generate.' : 'Please select a tag which type of Asset you want to sell.'}
           </p>
         </div>
 
-        {formData.listingCategory === "prompt" && 
         <div className="mb-5">
-          <label htmlFor="" className="mt-4 block text-sm font-medium mb-1">
-            Generation Model <span className="text-red-500">*</span>{" "}
-          </label>
-          <Select
-            options={generationModels.map((model, index) => ({ id: index, name: model }))}
-            className="w-full"
-            getOptionLabel={(e) => e.name}
-            getOptionValue={(e) => String(e.id)}
-            value={generationModel}
-            onChange={handleModelChange}
-            isLoading={generationModels?.length === 0}
-            styles={{
-              control: (base) => ({
-                ...base,
-                backgroundColor: "#0B1437", // Indigo-800
-                color: "#e2e8f0", // Gray-600
-              }),
-              singleValue: (base) => ({
-                ...base,
-                color: "#e2e8f0", // Gray-600
-              }),
-              multiValueLabel: (base) => ({
-                ...base,
-                color: "#e2e8f0", // Gray-600
-              }),
-              placeholder: (base) => ({
-                ...base,
-                color: "#757575", // Gray-500
-              }),
-              menu: (base) => ({
-                ...base,
-                backgroundColor: "#0B1437", // Indigo-800
-              }),
-              option: (base, state) => ({
-                ...base,
-                backgroundColor: state.isFocused ? "#4b5563" : "#0B1437",
-                color: "#ffffff", // White
-              }),
-            }}
-          />
-          {errors.generationModel && (
-            <p className="text-sm text-red-500 mt-1">{errors.generationModel}</p>
-          )}
-          <p className="text-sm text-gray-400 mt-1 ms-1">
-            Please choose a model, on which model you want to generate your product.
-          </p>
-        </div>}
+          <label htmlFor="" className="mt-4 block text-sm font-medium mb-1">Product Title <span className="text-red-500">*</span></label>
+          <Input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="Product Name" className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400" />
+          {errors.name && <p className="text-sm text-red-500 mt-1">{errors.name}</p>}
+          <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 ms-1">Please enter the product title.</p>
+        </div>
 
         <div className="mb-5">
-          <label htmlFor="" className="mt-4 mb-1 text-sm block  font-medium ">
-            Please provide product price{" "}
-          </label>
-          <Input
-            type="number"
-            name="price"
-            value={formData.price}
-            onChange={handleChange}
-            placeholder="Price (in joules)"
-            className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
-            autoComplete="off"
-          />
-          {errors.price && (
-            <p className="text-sm text-red-500 mt-1">{errors.price}</p>
-          )}
-          <p className="text-sm text-gray-400 mt-1 ms-1  items-center break-words whitespace-pre-wrap">
-            Please enter the product price in credits. (1
-            <span>
-              <Image
-                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                alt="coin"
-                className="h-5 w-5 inline mx-1"
-                width={20}
-                height={20}
-              />
-            </span>
-            = 1 INR ~ 0.012 USD)
-          </p>
+          <label htmlFor="" className="mt-4 block text-sm font-medium mb-1">Please add product description <span className="text-red-500">*</span></label>
+          <Textarea name="description" value={formData.description} onChange={handleChange} onInput={(e) => { const textarea = e.target as HTMLTextAreaElement; textarea.style.height = "auto"; textarea.style.height = `${textarea.scrollHeight}px`; }} style={{ height }} ref={textareaRef} placeholder="Product Description" className={`w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400  no-scrollbar`}></Textarea>
+          {errors.description && <p className="text-sm text-red-500 mt-1">{errors.description}</p>}
+          <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 ms-1 break-words whitespace-normal max-w-full">Please highlight what makes your product unique and valuable to potential buyers. A thorough and engaging description can help boost your sales.</p>
+        </div>
+
+        {formData.listingCategory === "prompt" && (
+          <div className="mb-5">
+            <label htmlFor="" className="mt-4 block text-sm font-medium mb-1">Generation Model <span className="text-red-500">*</span></label>
+            <Select
+              options={generationModels.map((model, index) => ({ id: index, name: model }))}
+              className="w-full"
+              getOptionLabel={(e) => e.name}
+              getOptionValue={(e) => String(e.id)}
+              value={generationModel}
+              onChange={handleModelChange}
+              isLoading={generationModels?.length === 0}
+              styles={{
+                control: (base, state) => ({
+                  ...base,
+                  backgroundColor: "hsl(var(--card))",
+                  color: "hsl(var(--card-foreground))",
+                  borderColor: "hsl(var(--border))",
+                  boxShadow: state.isFocused ? "0 0 0 1px hsl(var(--ring))" : base.boxShadow,
+                }),
+                singleValue: (base) => ({
+                  ...base,
+                  color: "hsl(var(--card-foreground))",
+                }),
+                multiValueLabel: (base) => ({
+                  ...base,
+                  color: "hsl(var(--card-foreground))",
+                }),
+                placeholder: (base) => ({
+                  ...base,
+                  color: "hsl(var(--muted-foreground))",
+                }),
+                input: (base) => ({
+                  ...base,
+                  color: "hsl(var(--card-foreground))",
+                }),
+                menu: (base) => ({
+                  ...base,
+                  backgroundColor: "hsl(var(--card))",
+                  border: "1px solid hsl(var(--border))",
+                }),
+                option: (base, state) => ({
+                  ...base,
+                  backgroundColor: state.isFocused
+                    ? "hsl(var(--accent))"
+                    : "hsl(var(--card))",
+                  color: state.isFocused
+                    ? "hsl(var(--accent-foreground))"
+                    : "hsl(var(--card-foreground))",
+                }),
+              }}
+            />
+            {errors.generationModel && <p className="text-sm text-red-500 mt-1">{errors.generationModel}</p>}
+            <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 ms-1">Please choose a model, on which model you want to generate your product.</p>
+          </div>
+        )}
+
+        <div className="mb-5">
+          <label htmlFor="" className="mt-4 mb-1 text-sm block  font-medium ">Please provide product price </label>
+          <Input type="number" name="price" value={formData.price} onChange={handleChange} placeholder="Price (in joules)" className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400" autoComplete="off" />
+          {errors.price && <p className="text-sm text-red-500 mt-1">{errors.price}</p>}
+          <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 ms-1  items-center break-words whitespace-pre-wrap">Please enter the product price in credits. (1 <span><Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" className="h-5 w-5 inline mx-1" width={20} height={20} /></span> = 1 INR ~ 0.012 USD)</p>
         </div>
 
         <div className="flex flex-col sm:flex-row justify-between mt-8 gap-3">
           <div className="flex gap-3">
-            <button
-              onClick={prevStep}
-              className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
-            >
-              Previous
-            </button>
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-            >
-              Cancel
-            </button>
+            <Button variant="secondary" onClick={prevStep}>Previous</Button>
+            <Button variant="secondary" onClick={() => setIsModalOpen(true)}>Cancel</Button>
           </div>
-
-          <button
-            onClick={() => handleNextStep(formData.listingCategory)}
-            className="bg-indigo-600 w-fit text-white py-2 px-6 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
-          >
-            Save & Next
-          </button>
+          <Button onClick={() => handleNextStep(formData.listingCategory)} className="w-fit">Save & Next</Button>
         </div>
       </div>
       <ConfirmationModal
