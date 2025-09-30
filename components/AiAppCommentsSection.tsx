@@ -1,0 +1,301 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import {
+  MessageCircle,
+  Plus,
+  X,
+  Send,
+  User as UserIcon,
+  Edit,
+} from "lucide-react";
+
+import type { User as PayloadUser } from "@/server/payload-types";
+
+interface Comment {
+  id?: string;
+  user?: {
+    id?: string;
+    user_name?: string;
+    email?: string;
+    profileImage?: {
+      url?: string;
+    } | null;
+  } | null;
+  comments?: string;
+  comment?: string;
+  createdAt?: string;
+}
+
+interface AiAppCommentsSectionProps {
+  rappId: string;
+  user: PayloadUser | null;
+  reviewsContent: string;
+  reviewsArray: any[];
+}
+
+const AiAppCommentsSection = ({
+  rappId,
+  user,
+  reviewsContent,
+  reviewsArray,
+}: AiAppCommentsSectionProps) => {
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [newComment, setNewComment] = useState("");
+  const [showCommentForm, setShowCommentForm] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+
+  const mappedReviews = Array.isArray(reviewsArray)
+    ? reviewsArray.map((review) => ({
+        id: review.id,
+        user: review.user ?? null,
+        comment: review.comment ?? review.review ?? "",
+        rating: review.rating ?? null,
+        createdAt: review.createdAt ?? review.updatedAt ?? null,
+      }))
+    : [];
+
+  const fetchComments = async () => {
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        }
+      );
+
+      if (!res.ok) {
+        console.error("Failed to fetch comments", await res.text());
+        return;
+      }
+
+      const data = await res.json();
+      if (data?.success) {
+        setComments(Array.isArray(data.comments) ? data.comments : []);
+      }
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchComments();
+  }, [rappId]);
+
+  const handleToggleForm = () => {
+    if (!user?.id) {
+      toast.error("Please log in to add a review");
+      return;
+    }
+    if (showCommentForm) {
+      setShowCommentForm(false);
+      setNewComment("");
+      setIsEditing(false);
+      setEditingCommentId(null);
+      return;
+    }
+    setShowCommentForm(true);
+  };
+
+  const handleSubmit = async () => {
+    if (!newComment.trim()) {
+      toast.error("Please enter a comment");
+      return;
+    }
+
+    setLoading(true);
+    const payload = { comments: newComment };
+    const url = editingCommentId
+      ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}/${editingCommentId}`
+      : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}`;
+    const method = editingCommentId ? "PATCH" : "POST";
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        toast.error(data?.error || "Failed to save review");
+        return;
+      }
+
+      toast.success(editingCommentId ? "Review updated" : "Review added");
+      setNewComment("");
+      setShowCommentForm(false);
+      setIsEditing(false);
+      setEditingCommentId(null);
+      fetchComments();
+    } catch (error) {
+      console.error("Error submitting comment:", error);
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEdit = (comment: Comment) => {
+    if (!comment?.id) return;
+    setNewComment(comment.comment ?? comment.comments ?? "");
+    setIsEditing(true);
+    setEditingCommentId(comment.id);
+    setShowCommentForm(true);
+  };
+
+  const handleCancel = () => {
+    setNewComment("");
+    setIsEditing(false);
+    setEditingCommentId(null);
+    setShowCommentForm(false);
+  };
+
+  const combinedComments = [
+    ...mappedReviews.filter((review) => review.comment),
+    ...comments,
+  ];
+
+  const hasComments = combinedComments.length > 0;
+
+  return (
+    <div className="rounded-xl border border-border/60 bg-card/80 p-6 shadow-lg">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <MessageCircle className="h-6 w-6 text-primary" />
+          <h2 className="text-2xl font-semibold text-foreground">Reviews & Comments</h2>
+        </div>
+        <button
+          onClick={handleToggleForm}
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+        >
+          {showCommentForm ? (
+            <>
+              <X className="h-4 w-4" />
+              Close
+            </>
+          ) : (
+            <>
+              <Plus className="h-4 w-4" />
+              Add Review
+            </>
+          )}
+        </button>
+      </div>
+
+      {showCommentForm && (
+        <div className="mt-6 rounded-xl border border-border/50 bg-background/60 p-4">
+          <div className="flex gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/90">
+              <UserIcon className="h-5 w-5 text-primary-foreground" />
+            </div>
+            <div className="flex-1">
+              <textarea
+                value={newComment}
+                onChange={(event) => setNewComment(event.target.value)}
+                rows={4}
+                placeholder="Share your feedback about this app..."
+                className="w-full resize-none rounded-lg border border-border/60 bg-background/80 p-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+              />
+              <div className="mt-3 flex gap-2">
+                <button
+                  onClick={handleSubmit}
+                  disabled={loading}
+                  className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <Send className="h-4 w-4" />
+                  {loading ? "Saving..." : isEditing ? "Update Review" : "Post Review"}
+                </button>
+                {isEditing && (
+                  <button
+                    onClick={handleCancel}
+                    className="rounded-lg border border-border/60 px-4 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-border/20"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-8 space-y-4">
+        {hasComments ? (
+          combinedComments.map((item, index) => {
+            const author = item.user ?? {};
+            const displayName =
+              author?.user_name ||
+              author?.email?.split("@")[0] ||
+              "Anonymous";
+            const avatar = author?.profileImage?.url;
+            const commentText = item.comment ?? item.comments ?? "";
+
+            return (
+              <div
+                key={item.id ?? `comment-${index}`}
+                className="flex gap-3 rounded-xl border border-border/50 bg-background/60 p-4"
+              >
+                <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-primary/90">
+                  {avatar ? (
+                    <img
+                      src={avatar}
+                      alt={displayName}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <UserIcon className="h-5 w-5 text-primary-foreground" />
+                  )}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between text-sm">
+                    <div className="font-semibold text-foreground first-letter:uppercase">
+                      {displayName}
+                    </div>
+                    {author?.id && author.id === user?.id && item.id && (
+                      <button
+                        onClick={() => handleEdit(item)}
+                        className="inline-flex items-center gap-1 rounded-full border border-border/50 px-3 py-1 text-xs text-muted-foreground transition hover:border-primary hover:text-primary"
+                      >
+                        <Edit className="h-3 w-3" />
+                        Edit
+                      </button>
+                    )}
+                  </div>
+                  <p className="mt-2 text-sm text-muted-foreground whitespace-pre-wrap">
+                    {commentText || "No details provided."}
+                  </p>
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className="rounded-xl border border-dashed border-border/60 bg-background/40 py-10 text-center text-sm text-muted-foreground">
+            <MessageCircle className="mx-auto mb-4 h-10 w-10 text-muted-foreground/60" />
+            <p>{reviewsContent || "No reviews yet."}</p>
+            <p>Be the first to share your experience.</p>
+          </div>
+        )}
+      </div>
+
+      {!user && (
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          Please log in to add your review and join the discussion.
+        </p>
+      )}
+    </div>
+  );
+};
+
+export default AiAppCommentsSection;

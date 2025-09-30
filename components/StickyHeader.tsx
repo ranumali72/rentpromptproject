@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Heart, Share2, Bookmark } from "lucide-react";
+import Image from "next/image";
 
 import ProductLikeButton from "./ProductLikeButton";
 import ProductShareButton from "./ProductShareButton";
@@ -59,12 +59,14 @@ const StickyHeader = ({
         {/* Right side - Desktop & Mobile combined */}
         <div className="flex items-center justify-between w-full min-h-[56px] sm:min-h-[64px]">
           <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
-            <div className="flex-shrink-0 w-8 h-8 sm:w-12 sm:h-12 bg-accent rounded-lg overflow-hidden">
+            <div className="relative flex-shrink-0 w-8 h-8 sm:w-12 sm:h-12 bg-accent rounded-lg overflow-hidden">
               {productImage && (
-                <img 
-                  src={productImage} 
+                <Image
+                  src={productImage}
                   alt={productName}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 640px) 32px, 48px"
+                  className="object-cover"
                 />
               )}
             </div>
