@@ -8,7 +8,7 @@ import Loader from "@/components/Loader";
 import GlobalCard from "@/app/card";
 
 const Video = () => {
-  const [model, setModel] = useState<any>([]);
+  // const [model, setModel] = useState<any>([]);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -29,6 +29,20 @@ const Video = () => {
     fetchModels();
   }, []);
 
+  const {
+    items: model,
+    loading,
+    hasMore,
+    observerRef,
+  } = useInfiniteScroll({
+    fetchFn: async (page: number) => {
+      const data = await fetchModelsByType("video", page); // pass page + limit
+      return {
+        data: data.data, // API returns { data, pagination }
+        pagination: data.pagination,
+      };
+    },
+  });
   return (
     <>
       <Loader />
@@ -156,6 +170,14 @@ const Video = () => {
   ))} */}
 
         </div>
+        {hasMore && (
+          <div
+            ref={observerRef}
+            className="h-10 flex justify-center items-center"
+          >
+            {loading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
+          </div>
+        )}
       </Container>
     </>
   );
