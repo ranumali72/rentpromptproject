@@ -10,9 +10,9 @@ function EarningCard({ title, value, tooltipMessage }) {
       </div>
       <div className="flex items-center mt-2 text-2xl font-bold text-[hsl(var(--foreground))] gap-1">
         {title !== "Balance" ? (
-          <button className="bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--primary))] bg-clip-text text-transparent text-xs">
+          <span className="z-20 inline-flex items-center rounded-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-xs md:text-sm font-semibold px-2.5 py-0.5 shadow-md shadow-black/20 ring-1 ring-white/20">
             Coming Soon
-          </button>
+          </span>
         ) : (
           <>
             <div className="flex -rotate-45">
