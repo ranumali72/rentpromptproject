@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { getPayloadClient } from "@/server/get-payload";
 import RichText from "@/components/RichText";
 import { ArrowLeft } from "lucide-react";
 import { TracingBeam } from "@/components/ui/tracing-beam";
@@ -11,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import { cookies } from "next/headers";
 import BlogDetailButtons from "@/components/BlogDetailButtons";
+import { notFound } from "next/navigation";
 
 interface PageProps {
   params: {
@@ -18,38 +18,50 @@ interface PageProps {
   };
 }
 
-// Helper function to fetch blog data from API (reusable to avoid duplication)
-async function fetchBlogData(slug: string) {
+type BlogResponse = {
+  title?: string;
+  content?: string;
+  slug?: string;
+  images?: { image: { url: string } }[];
+  richText?: any;
+  tags?: string;
+  createdAt?: string;
+  time?: number;
+  user?: User;
+  id?: string;
+};
+
+async function fetchBlogData(slug: string): Promise<BlogResponse> {
   const response = await fetch(
-    `${
-      process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
-    }/api/blogs/getBlogSlug/${encodeURIComponent(slug)}`,
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getBlogSlug/${encodeURIComponent(
+      slug
+    )}`,
     {
       method: "GET",
+      next: { revalidate: 60 },
     }
   );
+
   if (!response.ok) {
     if (response.status === 404) {
-      throw new Error("Blog not found"); // We'll catch this for notFound()
+      throw new Error("Blog not found");
     }
+
     throw new Error("API fetch failed");
   }
 
   const data = await response.json();
-  return data.docs[0]; // Assume this matches your blog data shape
+  return data.docs?.[0];
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   try {
     const blogData = await fetchBlogData(params.slug);
 
     const img = blogData?.images?.[0]?.image?.url;
     const blogUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/blog/${params.slug}`;
-    const blogimg = img
-      ? img
-      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
+    const blogimg =
+      img ?? "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
     return process.env.SERVER_ENV === "prod"
       ? {
@@ -59,7 +71,7 @@ export async function generateMetadata({
             canonical: `/blog/${blogData?.slug}`,
           },
           openGraph: {
-            title: blogData.title,
+            title: blogData?.title ?? "Rentprompt.com Blog",
             description: blogData?.content,
             url: blogUrl,
             siteName: "Rentprompt.com",
@@ -69,37 +81,39 @@ export async function generateMetadata({
             google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
           },
         }
-      : null;
-
-  return metadata;
+      : {};
+  } catch (error) {
+    return {
+      title: "Blog Not Found",
+      description: "The requested blog could not be found.",
+    };
+  }
 }
-  } 
-} 
 
 const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
-  const payload = await getPayloadClient();
-  const blog = await payload.find({
-    collection: "blogs",
-    where: {
-      slug: {
-        equals: slug,
-      },
-    },
-  });
 
-  if (!blog) {
-    return <p>Blog not found</p>;
+  let blogData: BlogResponse | undefined;
+  try {
+    blogData = await fetchBlogData(slug);
+    if (!blogData) {
+      notFound();
+    }
+  } catch (error: any) {
+    if (error?.message === "Blog not found") {
+      notFound();
+    }
+
+    return <p>An error occurred while fetching the blog.</p>;
   }
-  
-  const blogData = blog.docs[0] as any;
-  const userName = (blogData?.user as User)?.user_name;
-  const userEmailName = (blogData?.user as User)?.email?.split("@")[0];
-  const userId = (blogData?.user as User)?.id;
+
+  const userName = blogData?.user?.user_name;
+  const userEmailName = blogData?.user?.email?.split("@")[0];
+  const userId = blogData?.user?.id;
   const userImage = (blogData?.user as any)?.profileImage?.url;
-  const imageUrls = blogData?.images.map((item) => item.image.url);
-  const blogId = blogData?.id;  
+  const imageUrls = blogData?.images?.map((item) => item.image.url);
+  const blogId = blogData?.id;
 
   return (
     <>
@@ -122,14 +136,13 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
               <div className="text-muted-foreground">
                 <img
                   alt={blogData?.title}
-                  src={imageUrls}
+                  src={imageUrls?.[0]}
                   className="w-full object-cover rounded-2xl aspect-video shadow-md"
                   loading="lazy"
                 />
               </div>
 
               <div className="mt-4 mb-8">
-
                 <h1 className="heading-1 capitalize mb-2 text-foreground">
                   {blogData?.title}
                 </h1>
@@ -139,7 +152,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                 <div className="flex gap-3 items-center">
                   <Link prefetch={true} href={`/users/${userName}`}>
                     <Image
-                      alt={userImage}
+                      alt={userImage ?? "User avatar"}
                       src={userImage ?? "/png/avatar/2.png"}
                       height={40}
                       width={40}
@@ -150,7 +163,8 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                   <div className="flex flex-col md:flex-row md:space-x-2">
                     <div className="flex flex-row gap-2">
                       <div>
-                        <Link prefetch={true}
+                        <Link
+                          prefetch={true}
                           className="text-md font-medium capitalize text-foreground"
                           href={`/users/${userName}`}
                         >
@@ -161,14 +175,13 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     <span className="hidden md:flex text-muted-foreground">•</span>
                     <div className="flex flex-row gap-2">
                       <h4 className="text-md font-medium text-muted-foreground">
-                        {new Date(blogData?.createdAt).toLocaleDateString(
-                          "en-US",
-                          {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                          }
-                        )}
+                        {blogData?.createdAt
+                          ? new Date(blogData.createdAt).toLocaleDateString("en-US", {
+                              year: "numeric",
+                              month: "long",
+                              day: "numeric",
+                            })
+                          : ""}
                       </h4>
                       <span className="text-muted-foreground">•</span>
                       <h4 className="text-md font-medium text-muted-foreground">
@@ -177,15 +190,9 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     </div>
                   </div>
                 </div>
-                <BlogDetailButtons
-                  user={user}
-                  userId={userId}
-                  blogId={blogId}
-                />
+                <BlogDetailButtons user={user} userId={userId} blogId={blogId} />
               </div>
-
               <RichText content={blogData?.richText} className="mt-8 text-muted-foreground" />
-
             </div>
             {/* Right Side */}
             <div className="lg:w-3/12 max-w-sm space-y-4">
