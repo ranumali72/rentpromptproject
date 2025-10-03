@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Check } from "lucide-react";
@@ -48,15 +48,22 @@ const AiAppDetailsClient = ({
   createdTimeLabel,
 }: AiAppDetailsClientProps) => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [likeCount, setLikeCount] = useState(likes);
+  const [liked, setLiked] = useState(isInitiallyLiked);
+
+  const handleLikeChange = useCallback((nextLikes: number, isLike: boolean) => {
+    setLikeCount(nextLikes);
+    setLiked(isLike);
+  }, []);
 
   const heroMeta = useMemo(
     () => [
       { label: "Model type", value: rapp.modelType },
       { label: "Model name", value: rapp.modelName },
       { label: "Created", value: createdTimeLabel },
-      { label: "Likes", value: `${likes}` },
+      { label: "Likes", value: `${likeCount}` },
     ],
-    [createdTimeLabel, likes, rapp.modelName, rapp.modelType]
+    [createdTimeLabel, likeCount, rapp.modelName, rapp.modelType]
   );
 
   return (
@@ -67,9 +74,10 @@ const AiAppDetailsClient = ({
         appSlug={rapp.slug}
         totalPrice={totalPrice}
         previewImage={validUrls?.[0]}
-        likes={likes}
-        isInitiallyLiked={isInitiallyLiked}
+        likes={likeCount}
+        isInitiallyLiked={liked}
         userId={user?.id ?? null}
+        onLikeChange={handleLikeChange}
       />
       <div className="bg-card border-b border-border">
         <div className="mx-auto max-w-7xl px-4 py-8 md:py-10 lg:px-8">
@@ -171,8 +179,9 @@ const AiAppDetailsClient = ({
                       <LikeButton
                         productId={rapp.id}
                         userId={user?.id ?? null}
-                        initialLikes={likes}
-                        isInitiallyLiked={isInitiallyLiked}
+                        initialLikes={likeCount}
+                        isInitiallyLiked={liked}
+                        onLikeChange={handleLikeChange}
                       />
                       <AiAppShareButton
                         appName={rapp.name}

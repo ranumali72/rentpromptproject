@@ -99,7 +99,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
           </Button>
         </div>
         {sections.map((section) => (
-          <div className="mb-4" key={section.title}>
+          <div className="mb-4" key={section.key}>
             <Subheading className="font-bold mb-2">{section.title}</Subheading>
             <div className="flex flex-wrap gap-1.5">
               {section.options.map((option) => (
@@ -109,11 +109,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                   size="sm"
                   className="h-1.5 sm:h-7 px-1.5 sm:px-2 text-xs sm:text-[11px] leading-tight rounded-md"
                   onClick={() =>
-                    handleCheckboxChange(
-                      section.key,
-                      option.value,
-                      !option.checked
-                    )
+                    handleCheckboxChange(section.key, option.value, !option.checked)
                   }
                 >
                  <span className="first-letter:uppercase"> {option.label} </span>
@@ -246,7 +242,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
               </div> */}
               <div className="grid grid-cols-2 gap-4">
   {sections.map((section) => (
-    <div className="mb-4" key={section.title}>
+    <div className="mb-4" key={section.key}>
       <Heading level={4} className="font-bold mb-2">
         {section.title}
       </Heading>
@@ -260,13 +256,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
               <input
                 type="checkbox"
                 checked={option.checked}
-                onChange={(e) =>
-                  handleCheckboxChange(
-                    section.title,
-                    option.value,
-                    e.target.checked
-                  )
-                }
+                onChange={(e) => handleCheckboxChange(section.key, option.value, e.target.checked)}
                 className="peer appearance-none w-full h-full bg-background border border-border rounded-full checked:bg-primary checked:border-primary focus:outline-none"
               />
               <Check

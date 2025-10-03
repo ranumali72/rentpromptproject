@@ -9,6 +9,7 @@ interface LikeButtonProps {
   initialLikes: number;
   isInitiallyLiked: boolean;
   userId: string | null;
+  onLikeChange?: (likeCount: number, isLiked: boolean) => void;
 }
 
 const LikeButton = ({
@@ -16,6 +17,7 @@ const LikeButton = ({
   initialLikes,
   isInitiallyLiked,
   userId,
+  onLikeChange,
 }: LikeButtonProps) => {
   const [likes, setLikes] = useState(initialLikes);
   const [isLike, setIsLike] = useState(isInitiallyLiked);
@@ -55,6 +57,7 @@ const LikeButton = ({
       const body = await result.json();
       setLikes(body.likeCount);
       setIsLike(body.isLikeUpdated);
+      onLikeChange?.(body.likeCount, body.isLikeUpdated);
     } catch (error) {
       console.error("Error during the like request:", error);
     } finally {

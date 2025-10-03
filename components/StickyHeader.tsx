@@ -5,6 +5,8 @@ import Image from "next/image";
 
 import ProductLikeButton from "./ProductLikeButton";
 import ProductShareButton from "./ProductShareButton";
+import BuyNowProductWrapper from "./BuyNowProductWrapper";
+import { Product, User } from "@/server/payload-types";
 
 interface StickyHeaderProps {
   productName: string;
@@ -15,6 +17,9 @@ interface StickyHeaderProps {
   initialLikes: number;
   isInitiallyLiked: boolean;
   productImage?: string;
+  onLikeChange?: (likeCount: number, isLiked: boolean) => void;
+  product?: Product;
+  user?: User | null;
 }
 
 const StickyHeader = ({
@@ -25,11 +30,29 @@ const StickyHeader = ({
   userId,
   initialLikes,
   isInitiallyLiked,
-  productImage
+  productImage,
+  onLikeChange,
+  product,
+  user,
 }: StickyHeaderProps) => {
   const [isSticky, setIsSticky] = useState(false);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [likes, setLikes] = useState(initialLikes);
+  const [liked, setLiked] = useState(isInitiallyLiked);
+
+  const buyer = user ?? null;
+  const ownerId = typeof product?.user === "object" && product?.user ? product.user.id : null;
+  const isOwner = ownerId && buyer?.id ? ownerId === buyer.id : false;
+  const displayPrice = typeof product?.price === "number" ? product.price : productPrice;
+
+  useEffect(() => {
+    setLikes(initialLikes);
+  }, [initialLikes]);
+
+  useEffect(() => {
+    setLiked(isInitiallyLiked);
+  }, [isInitiallyLiked]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -76,9 +99,11 @@ const StickyHeader = ({
               </h1>
               <div className="flex items-center gap-2">
                 <span className="text-sm sm:text-xl font-bold text-white">
-                  {productPrice === 0 ? "FREE" : (
-                    <div className="flex items-center">
-                      <span>{productPrice}</span>
+                  {Number(displayPrice ?? 0) === 0 ? (
+                    <span>FREE</span>
+                  ) : (
+                    <span className="flex items-center">
+                      <span>{Number(displayPrice).toLocaleString()}</span>
                       <Image
                         src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
@@ -86,31 +111,34 @@ const StickyHeader = ({
                         height={20}
                         className="ml-1"
                       />
-                    </div>
+                    </span>
                   )}
                 </span>
               </div>
             </div>
           </div>
-          
           <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
             <ProductLikeButton
               productId={productId}
-              initialLikes={initialLikes}
-              isInitiallyLiked={isInitiallyLiked}
+              initialLikes={likes}
+              isInitiallyLiked={liked}
               userId={userId}
+              onLikeChange={(nextLikes, isLike) => {
+                setLikes(nextLikes);
+                setLiked(isLike);
+                onLikeChange?.(nextLikes, isLike);
+              }}
             />
             <ProductShareButton
               productName={productName}
               productUrl={productUrl}
               productImage={productImage}
             />
-            <button
-              onClick={() => window.location.href = `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseProduct?productId=${productId}`}
-              className="bg-gradient-to-r from-primary to-secondary text-white rounded-md px-3 py-1.5 text-sm font-semibold hover:scale-105 transition-all duration-300 shadow-lg"
-            >
-              Buy Now
-            </button>
+            {product && !isOwner ? (
+              <div className="min-w-[120px]">
+                <BuyNowProductWrapper product={product} user={buyer ?? null} size="md" />
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

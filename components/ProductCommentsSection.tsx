@@ -34,7 +34,7 @@ const ProductCommentsSection = ({ productId, user, onAddReview }: ProductComment
   const fetchComments = async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/comment/${productId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}`,
         {
           method: "GET",
           headers: {
@@ -71,14 +71,14 @@ const ProductCommentsSection = ({ productId, user, onAddReview }: ProductComment
     setLoading(true);
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/comment/${productId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           credentials: "include",
-          body: JSON.stringify({ comments: newComment }),
+          body: JSON.stringify({ comment: newComment.trim() }),
         }
       );
 
@@ -87,6 +87,7 @@ const ProductCommentsSection = ({ productId, user, onAddReview }: ProductComment
         setNewComment("");
         setShowCommentForm(false);
         fetchComments();
+        onAddReview?.();
       } else {
         toast.error("Failed to add review");
       }
@@ -118,14 +119,14 @@ const ProductCommentsSection = ({ productId, user, onAddReview }: ProductComment
     setLoading(true);
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/comment/${productId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           credentials: "include",
-          body: JSON.stringify({ comments: newComment }),
+          body: JSON.stringify({ comment: newComment.trim() }),
         }
       );
 
@@ -135,6 +136,7 @@ const ProductCommentsSection = ({ productId, user, onAddReview }: ProductComment
         setIsEditing(false);
         setEditingComment(null);
         fetchComments();
+        onAddReview?.();
       } else {
         toast.error("Failed to update comment");
       }
