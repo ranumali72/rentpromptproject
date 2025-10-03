@@ -38,18 +38,16 @@ const ProductWishlistButton = ({ productId, userId, initialWishlisted = false }:
     <button
       onClick={handleWishlistToggle}
       disabled={loading}
-      className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 rounded-lg transition-colors ${
-        isWishlisted 
-          ? "bg-primary text-primary-foreground" 
+      className={`flex items-center justify-center rounded-lg transition-colors h-10 w-10 sm:h-11 sm:w-11 ${
+        isWishlisted
+          ? "bg-primary text-primary-foreground"
           : "bg-card border border-border hover:bg-accent"
       } ${loading ? "opacity-50 cursor-not-allowed" : ""}`}
+      aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
     >
-      <Bookmark 
-        className={`h-4 w-4 ${isWishlisted ? "fill-current" : ""}`} 
+      <Bookmark
+        className={`h-4 w-4 sm:h-5 sm:w-5 ${isWishlisted ? "fill-current" : ""}`}
       />
-      <span className="hidden sm:inline text-sm">
-        {isWishlisted ? "Wishlisted" : "Add to wishlist"}
-      </span>
     </button>
   );
 };

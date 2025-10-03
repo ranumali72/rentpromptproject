@@ -22,7 +22,7 @@ type BlogResponse = {
   title?: string;
   content?: string;
   slug?: string;
-  images?: { image: { url: string } }[];
+  images?: { image?: { url?: string } }[];
   richText?: any;
   tags?: string;
   createdAt?: string;
@@ -30,6 +30,9 @@ type BlogResponse = {
   user?: User;
   id?: string;
 };
+
+const FALLBACK_BLOG_IMAGE =
+  "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
 async function fetchBlogData(slug: string): Promise<BlogResponse> {
   const response = await fetch(
@@ -60,28 +63,33 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
     const img = blogData?.images?.[0]?.image?.url;
     const blogUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/blog/${params.slug}`;
-    const blogimg =
-      img ?? "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
+    const blogimg = img ?? FALLBACK_BLOG_IMAGE;
 
-    return process.env.SERVER_ENV === "prod"
-      ? {
-          title: blogData?.title,
-          description: blogData?.content,
-          alternates: {
-            canonical: `/blog/${blogData?.slug}`,
-          },
-          openGraph: {
-            title: blogData?.title ?? "Rentprompt.com Blog",
-            description: blogData?.content,
-            url: blogUrl,
-            siteName: "Rentprompt.com",
-            images: [blogimg],
-          },
-          verification: {
-            google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-          },
-        }
-      : {};
+    const baseMetadata: Metadata = {
+      title: blogData?.title ?? "RentPrompts Blog",
+      description: blogData?.content ?? "Explore insights from RentPrompts.",
+      alternates: {
+        canonical: `/blog/${blogData?.slug ?? params.slug}`,
+      },
+      openGraph: {
+        title: blogData?.title ?? "RentPrompts Blog",
+        description: blogData?.content ?? "Explore insights from RentPrompts.",
+        url: blogUrl,
+        siteName: "Rentprompt.com",
+        images: [blogimg],
+      },
+    };
+
+    if (process.env.SERVER_ENV === "prod") {
+      return {
+        ...baseMetadata,
+        verification: {
+          google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+        },
+      };
+    }
+
+    return baseMetadata;
   } catch (error) {
     return {
       title: "Blog Not Found",
@@ -100,20 +108,42 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
     if (!blogData) {
       notFound();
     }
-  } catch (error: any) {
-    if (error?.message === "Blog not found") {
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === "Blog not found") {
       notFound();
     }
 
     return <p>An error occurred while fetching the blog.</p>;
   }
 
-  const userName = blogData?.user?.user_name;
-  const userEmailName = blogData?.user?.email?.split("@")[0];
-  const userId = blogData?.user?.id;
-  const userImage = (blogData?.user as any)?.profileImage?.url;
-  const imageUrls = blogData?.images?.map((item) => item.image.url);
+  const userName = blogData?.user?.user_name ?? null;
+  const userEmailName = blogData?.user?.email?.split("@")[0] ?? null;
+  const userId = blogData?.user?.id ?? null;
+  const userImage = (blogData?.user as any)?.profileImage?.url ?? null;
+  const imageUrls =
+    blogData?.images
+      ?.map((item) => item?.image?.url)
+      .filter((url): url is string => Boolean(url && url.trim())) ?? [];
+  const heroImage = imageUrls[0] ?? FALLBACK_BLOG_IMAGE;
   const blogId = blogData?.id;
+  const authorDisplayName = userName ?? userEmailName ?? "Anonymous Author";
+  const authorSlug = userName ?? userId ?? "";
+  const authorLink = authorSlug ? `/users/${authorSlug}` : "/blog";
+  const canPrefetchAuthor = Boolean(authorSlug);
+  const summarySource = blogData?.content?.trim() ?? "";
+  const blogSummary = summarySource
+    ? summarySource.length > 220
+      ? `${summarySource.slice(0, 220)}…`
+      : summarySource
+    : "Stay tuned for fresh insights and strategies from the RentPrompts team.";
+  const publishedDate = blogData?.createdAt
+    ? new Date(blogData.createdAt).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    : "";
+  const readingTime = blogData?.time ? `${blogData.time} min read` : "";
 
   return (
     <>
@@ -122,9 +152,9 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
         <TracingBeam className="w-full">
           <div className="w-full flex flex-col lg:flex-row gap-6">
             {/* Left Side */}
-            <div className="lg:w-9/12">
+            <div className="lg:w-9/12 space-y-10">
               <div className="md:flex md:flex-wrap justify-between items-center">
-                <Link prefetch={true} href="/blog" className="absolute -left-32 top-0">
+                <Link prefetch href="/blog" className="absolute -left-32 top-0">
                   <button className="text-primary-foreground px-2 bg-primary py-2 my-2 rounded-lg shadow shadow-md">
                     <div className="flex items-center text-md font-bold">
                       <ArrowLeft />
@@ -135,76 +165,94 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 
               <div className="text-muted-foreground">
                 <img
-                  alt={blogData?.title}
-                  src={imageUrls?.[0]}
+                  alt={blogData?.title ?? "Blog cover image"}
+                  src={heroImage}
                   className="w-full object-cover rounded-2xl aspect-video shadow-md"
                   loading="lazy"
                 />
               </div>
 
-              <div className="mt-4 mb-8">
-                <h1 className="heading-1 capitalize mb-2 text-foreground">
-                  {blogData?.title}
-                </h1>
-              </div>
+              <div className="space-y-6 rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
+                <div className="space-y-4">
+                  <span className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
+                    Featured insight
+                  </span>
+                  <h1 className="heading-1 text-foreground capitalize">
+                    {blogData?.title}
+                  </h1>
+                  <p className="text-base leading-relaxed text-muted-foreground">
+                    {blogSummary}
+                  </p>
+                </div>
 
-              <div className="flex justify-between">
-                <div className="flex gap-3 items-center">
-                  <Link prefetch={true} href={`/users/${userName}`}>
-                    <Image
-                      alt={userImage ?? "User avatar"}
-                      src={userImage ?? "/png/avatar/2.png"}
-                      height={40}
-                      width={40}
-                      className="object-cover rounded-full aspect-square shadow-md"
-                      loading="lazy"
-                    />
-                  </Link>
-                  <div className="flex flex-col md:flex-row md:space-x-2">
-                    <div className="flex flex-row gap-2">
-                      <div>
-                        <Link
-                          prefetch={true}
-                          className="text-md font-medium capitalize text-foreground"
-                          href={`/users/${userName}`}
-                        >
-                          {userName ?? userEmailName}
-                        </Link>
+                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                  <div className="flex items-center gap-3">
+                    <Link
+                      prefetch={canPrefetchAuthor}
+                      href={authorLink}
+                      className={!canPrefetchAuthor ? "pointer-events-none opacity-70" : ""}
+                    >
+                      <Image
+                        alt={userImage ?? "User avatar"}
+                        src={userImage ?? "/png/avatar/2.png"}
+                        height={40}
+                        width={40}
+                        className="object-cover rounded-full aspect-square shadow-md"
+                        loading="lazy"
+                      />
+                    </Link>
+                    <div className="flex flex-col md:flex-row md:items-center md:space-x-4">
+                      <Link
+                        prefetch={canPrefetchAuthor}
+                        className="text-md font-medium capitalize text-foreground"
+                        href={authorLink}
+                      >
+                        {authorDisplayName}
+                      </Link>
+                      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                        {publishedDate && <span>{publishedDate}</span>}
+                        {publishedDate && readingTime ? <span>•</span> : null}
+                        {readingTime && <span>{readingTime}</span>}
                       </div>
                     </div>
-                    <span className="hidden md:flex text-muted-foreground">•</span>
-                    <div className="flex flex-row gap-2">
-                      <h4 className="text-md font-medium text-muted-foreground">
-                        {blogData?.createdAt
-                          ? new Date(blogData.createdAt).toLocaleDateString("en-US", {
-                              year: "numeric",
-                              month: "long",
-                              day: "numeric",
-                            })
-                          : ""}
-                      </h4>
-                      <span className="text-muted-foreground">•</span>
-                      <h4 className="text-md font-medium text-muted-foreground">
-                        {blogData?.time} min read
-                      </h4>
+                  </div>
+                  {blogId && (
+                    <BlogDetailButtons user={user} userId={userId ?? undefined} blogId={blogId} />
+                  )}
+                </div>
+              </div>
+
+              <RichText content={blogData?.richText} className="text-muted-foreground" />
+            </div>
+
+            {/* Right Side */}
+            <aside className="lg:w-3/12 max-w-sm space-y-4">
+              <div className="rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
+                <h2 className="heading-2 mb-4 text-foreground">Quick facts</h2>
+                <div className="space-y-3 text-sm text-muted-foreground">
+                  {publishedDate && (
+                    <div className="flex items-center justify-between">
+                      <span>Published</span>
+                      <span className="font-medium text-foreground">{publishedDate}</span>
+                    </div>
+                  )}
+                  {readingTime && (
+                    <div className="flex items-center justify-between">
+                      <span>Reading time</span>
+                      <span className="font-medium text-foreground">{readingTime}</span>
+                    </div>
+                  )}
+                  <div className="pt-2">
+                    <h3 className="text-sm font-semibold text-foreground">Tags</h3>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <Badge className="capitalize bg-accent text-accent-foreground">
+                        #{blogData?.tags ?? "general"}
+                      </Badge>
                     </div>
                   </div>
                 </div>
-                <BlogDetailButtons user={user} userId={userId} blogId={blogId} />
               </div>
-              <RichText content={blogData?.richText} className="mt-8 text-muted-foreground" />
-            </div>
-            {/* Right Side */}
-            <div className="lg:w-3/12 max-w-sm space-y-4">
-              <div className="">
-                <h2 className="heading-2 mb-2 text-foreground">Tags:</h2>
-                <div className="flex flex-wrap">
-                  <Badge className="capitalize bg-accent text-accent-foreground">
-                    #{blogData?.tags}
-                  </Badge>
-                </div>
-              </div>
-            </div>
+            </aside>
           </div>
         </TracingBeam>
       </div>

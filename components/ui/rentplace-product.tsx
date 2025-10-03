@@ -1,12 +1,11 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import Container from "@/components/ui/container";
 import { BackgroundBeams } from "@/components/ui/background-beams";
 import SearchBar from "@/components/ui/searchbar";
-import ProductReel from "@/components/ProductReel";
 import RentReel from "@/components/RentReel";
-import FilterComponent from "@/components/ui/filterComponent";
+import FilterComponent, { type FilterSection } from "@/components/ui/filterComponent";
 import Loader from "@/components/Loader";
 import {
   Select,
@@ -15,15 +14,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "./button";
 import DynamicSquareBackground from "../landingWiget";
 import ProductReelExplore from "../ProductReelExplore";
 
-const initialFilters = {
+const initialFilters: Record<"all" | "productsOnly", FilterSection[]> = {
   all: [
     {
       title: "Sort By",
+      key: "sort",
       options: [
         { label: "All", value: "all", checked: true },
         { label: "Featured", value: "isFeatured", checked: false },
@@ -32,39 +32,35 @@ const initialFilters = {
       ],
     },
     {
-      title: "Model",
-      options: [
-        { label: "All", value: "all", checked: true },
-        { label: "FLUX", value: "FLUX-SCHNELL", checked: false },
-        { label: "GPT 4o Mini", value: "GPT-4o-Mini", checked: false },
-        { label: "GPT 4o", value: "GPT-4o", checked: false },
-        { label: "LLAMA3", value: "LLAMA3-70B", checked: false },
-        { label: "Llama-3.2-90b-vision", value: "Llama-3.2-90b-vision", checked: false },
-        { label: "llava v1.5", value: "llavav1.5", checked: false },
-        { label: "PuLID-Image Editing", value: "PuLID-Image", checked: false },
-        { label: "Stable Audio Open", value: "Stable Audio Open", checked: false },
-        { label: "SDXL", value: "SDXL", checked: false },
-      ],
+      title: "Category",
+      key: "category",
+      options: [],
     },
     {
-      title: "Category",
+      title: "Model",
+      key: "model",
       options: [],
     },
     {
       title: "Tags",
+      key: "tags",
       options: [],
     },
   ],
   productsOnly: [
     {
-      title: "Products",
+      title: "Sort By",
+      key: "sort",
       options: [
         { label: "All", value: "all", checked: true },
         { label: "Featured", value: "isFeatured", checked: false },
+        { label: "Most Popular", value: "purchases", checked: false },
+        { label: "Trending", value: "likes", checked: false },
       ],
     },
     {
       title: "Product Type",
+      key: "productType",
       options: [
         { label: "All", value: "all", checked: true },
         { label: "GPT", value: "gpt", checked: false },
@@ -76,6 +72,7 @@ const initialFilters = {
     },
     {
       title: "Price",
+      key: "price",
       options: [
         { label: "All", value: "all", checked: true },
         { label: "Free", value: "free", checked: false },
@@ -84,456 +81,414 @@ const initialFilters = {
     },
     {
       title: "Category",
+      key: "category",
       options: [],
     },
   ],
 };
 
-interface RentPlaceProps {
+interface FilterState {
+  [key: string]: string[];
+}
+
+interface RentPlaceProductProps {
   user: any;
 }
 
-const RentPlaceProduct: React.FC<RentPlaceProps> = ({ user }) => {
+const RentPlaceProduct: React.FC<RentPlaceProductProps> = ({ user }) => {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [filters, setFilters] = useState(initialFilters.all);
-  const [displayProducts, setDisplayProducts] = useState(false);
+
+  const [filters, setFilters] = useState<FilterSection[]>(initialFilters.all);
+  const [queryParams, setQueryParams] = useState<FilterState>({});
+  const [selectedView, setSelectedView] = useState<"rapps" | "products">("products");
+  const [categoryOptions, setCategoryOptions] = useState<{ label: string; value: string; checked: boolean }[]>([]);
+  const [tagOptions, setTagOptions] = useState<{ label: string; value: string; checked: boolean }[]>([]);
+  const [modelOptions, setModelOptions] = useState<{ label: string; value: string; checked: boolean }[]>([]);
+  const [isFilterOptionsLoaded, setIsFilterOptionsLoaded] = useState(false);
+
+  const [rentReelFilterCriteria, setRentReelFilterCriteria] = useState<FilterState>({});
+  const [productReelFilterCriteria, setProductReelFilterCriteria] = useState<FilterState>({});
   const [sortingString, setSortingString] = useState("");
   const [modelString, setModelString] = useState("");
   const [tagsString, setTagsString] = useState("");
   const [categoryString, setCategoryString] = useState("");
   const [productTypeString, setProductTypeString] = useState("");
-  const [rentReelFilterCriteria, setRentReelFilterCriteria] = useState<{
-    [key: string]: string[];
-  }>({});
-  const [productReelFilterCriteria, setProductReelFilterCriteria] = useState<{
-    [key: string]: string[];
-  }>({});
-  const [selectedView, setSelectedView] = useState("products");
-  const [categoryOptions, setCategoryOptions] = useState([]);
-  const [tagOptions, setTagOptions] = useState([]);
+  const [displayProducts, setDisplayProducts] = useState(false);
 
-  const fetchCategoriesAndTags = useCallback(async () => {
+  const fetchFilterOptions = useCallback(async () => {
     try {
-      const [categoryResponse, tagResponse] = await Promise.all([
+      const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
         axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0`),
         axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/tags?limit=0`),
+        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/get-model-name`),
       ]);
 
-      const categories = categoryResponse.data.docs.map((category) => ({
+      const categories = categoryResponse.data.docs.map((category: any) => ({
         label: category.label,
         value: category.value,
         checked: false,
       }));
-
-      const tags = tagResponse.data.docs.map((tag) => ({
+      const tags = tagResponse.data.docs.map((tag: any) => ({
         label: tag.label,
         value: tag.value,
+        checked: false,
+      }));
+      const models = modelResponse.data.modelsArr.map((model: string) => ({
+        label: model,
+        value: model,
         checked: false,
       }));
 
       setCategoryOptions(categories);
       setTagOptions(tags);
+      setModelOptions(models);
+      setIsFilterOptionsLoaded(true);
     } catch (error) {
-      console.error("Error fetching categories or tags:", error);
+      console.error("Error fetching filter options:", error);
+      setIsFilterOptionsLoaded(true);
     }
   }, []);
 
   useEffect(() => {
-    if (categoryOptions.length === 0 || tagOptions.length === 0) {
-      fetchCategoriesAndTags();
-    }
-  }, [categoryOptions, tagOptions, fetchCategoriesAndTags]);
+    fetchFilterOptions();
+  }, [fetchFilterOptions]);
 
   useEffect(() => {
-    const categoryFromURL = searchParams?.get("category") || "";
-    const tagFromURL = searchParams?.get("tag") || "";
-    const productTypeFromURL = searchParams?.get("productType") || "";
-    const valueFromURL = searchParams?.get("value") || "";
-    const labelFromURL = searchParams?.get("label") || "";
+    if (!isFilterOptionsLoaded) return;
 
-    const updatedFilters = filters.map((section) => {
-      if (section.title === "Category") {
+    const params: FilterState = {};
+    searchParams.forEach((value, key) => {
+      params[key] = value.split(",").filter((v) => v && v !== "all");
+    });
+
+    const displayProductsParam = params.displayProducts?.[0] === "true";
+    setSelectedView(displayProductsParam ? "products" : "rapps");
+
+    const targetFilters = displayProductsParam ? initialFilters.productsOnly : initialFilters.all;
+    const updatedFilters = targetFilters.map((section) => {
+      const activeValues = params[section.key] || [];
+      if (section.key === "category") {
         return {
           ...section,
           options: [
-            { label: "All", value: "all", checked: !categoryFromURL && !valueFromURL },
-            ...categoryOptions.map((option) => ({
-              ...option,
-              checked: categoryFromURL === option.value || valueFromURL === option.value,
+            { label: "All", value: "all", checked: activeValues.length === 0 },
+            ...categoryOptions.map((opt) => ({
+              ...opt,
+              checked: activeValues.includes(opt.value),
             })),
           ],
         };
       }
-      if (section.title === "Tags" && !displayProducts) {
+      if (section.key === "tags") {
         return {
           ...section,
           options: [
-            { label: "All", value: "all", checked: !tagFromURL },
-            ...tagOptions.map((option) => ({
-              ...option,
-              checked: tagFromURL === option.value,
+            { label: "All", value: "all", checked: activeValues.length === 0 },
+            ...tagOptions.map((opt) => ({
+              ...opt,
+              checked: activeValues.includes(opt.value),
             })),
           ],
         };
       }
-      if (section.title === "Product Type" && displayProducts) {
+      if (section.key === "model") {
         return {
           ...section,
-          options: section.options.map((option) => ({
-            ...option,
-            checked: productTypeFromURL ? productTypeFromURL === option.value : option.value === "all",
-          })),
+          options: [
+            { label: "All", value: "all", checked: activeValues.length === 0 },
+            ...modelOptions.map((opt) => ({
+              ...opt,
+              checked: activeValues.includes(opt.value),
+            })),
+          ],
         };
       }
-      return section;
+      return {
+        ...section,
+        options: section.options.map((opt) => ({
+          ...opt,
+          checked:
+            activeValues.includes(opt.value) || (opt.value === "all" && activeValues.length === 0),
+        })),
+      };
     });
 
     setFilters(updatedFilters);
+    setQueryParams(params);
+  }, [searchParams, categoryOptions, tagOptions, modelOptions, isFilterOptionsLoaded]);
 
-    if (categoryFromURL || valueFromURL) {
-      setCategoryString(categoryFromURL || valueFromURL);
-      setProductReelFilterCriteria((prev) => ({
-        ...prev,
-        category: [categoryFromURL || valueFromURL],
-      }));
-      setRentReelFilterCriteria((prev) => ({
-        ...prev,
-        category: [categoryFromURL || valueFromURL],
-      }));
-    }
-
-    if (tagFromURL && !displayProducts) {
-      setTagsString(tagFromURL);
-      setRentReelFilterCriteria((prev) => ({
-        ...prev,
-        tags: [tagFromURL],
-      }));
-    }
-
-    if (productTypeFromURL && displayProducts) {
-      setProductTypeString(productTypeFromURL);
-      setProductReelFilterCriteria((prev) => ({
-        ...prev,
-        productType: [productTypeFromURL],
-      }));
-    }
-  }, [searchParams, displayProducts, categoryOptions, tagOptions]);
-  
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const displayProductsParam = params.get("displayProducts");
-      if (displayProductsParam === "true") {
-        setDisplayProducts(true);
-        setFilters(initialFilters.productsOnly);
-      } else {
-        setDisplayProducts(false);
-        setFilters(initialFilters.all);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    if (selectedView === "products") {
-      setDisplayProducts(true);
-      setFilters(initialFilters.productsOnly);
-    } else if (selectedView === "rapps") {
-      setDisplayProducts(false);
-      setFilters(initialFilters.all);
-    }
-  }, [selectedView]);
-
-  const handleClearFilters = () => {
-    // Reset all filters to their initial state
-    const resetFilters = filters.map((section) => ({
-      ...section,
-      options: section.options.map((option) => ({
-        ...option,
-        checked: option.value === "all",
-      })),
-    }));
-    
-    setFilters(resetFilters);
-    setSortingString("");
-    setModelString("");
-    setCategoryString("");
-    setTagsString("");
-    setProductTypeString("");
-    setProductReelFilterCriteria({});
-    setRentReelFilterCriteria({});
-    
-    // Update URL to remove query parameters
-    if (typeof window !== "undefined") {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("category");
-      url.searchParams.delete("tag");
-      url.searchParams.delete("productType");
-      window.history.replaceState({}, "", url.toString());
-    }
-  };
-
-  const handleOptionChange = (
-    sectionTitle: string,
-    optionValue: string,
-    checked: boolean
-  ) => {
-    const updatedFilters = filters.map((section) => {
-      if (section.title === sectionTitle) {
-        // For sections that allow multiple selections
-        if (
-          section.title === "Tags" ||
-          section.title === "Category" ||
-          section.title === "Product Type"
-        ) {
-          if (optionValue === "all") {
-            // When "all" is selected, uncheck all other options
-            return {
-              ...section,
-              options: section.options.map((option) => ({
-                ...option,
-                checked: option.value === "all" ? !option.checked : false,
-              })),
-            };
-          } else {
-            // For other options, allow multiple selections and uncheck "all"
-            return {
-              ...section,
-              options: section.options.map((option) => {
-                if (option.value === optionValue) {
-                  return { ...option, checked: checked };
-                }
-                if (option.value === "all") {
-                  return { ...option, checked: false };
-                }
-                return option;
-              }),
-            };
-          }
-        } 
-        // For Price section, handle as a special case for multiple selection
-        else if (section.title === "Price") {
-          if (optionValue === "all") {
-            return {
-              ...section,
-              options: section.options.map((option) => ({
-                ...option,
-                checked: option.value === "all" ? !option.checked : false,
-              })),
-            };
-          } else {
-            return {
-              ...section,
-              options: section.options.map((option) => {
-                if (option.value === optionValue) {
-                  return { ...option, checked: checked };
-                }
-                if (option.value === "all") {
-                  return { ...option, checked: false };
-                }
-                return option;
-              }),
-            };
-          }
+  const updateURL = useCallback(
+    (params: FilterState) => {
+      const newSearchParams = new URLSearchParams();
+      Object.entries(params).forEach(([key, values]) => {
+        if (values.length > 0) {
+          newSearchParams.set(key, values.join(","));
         }
-        // For other sections (like "Sort By"), maintain single selection
-        else {
+      });
+      router.replace(`${pathname}?${newSearchParams.toString()}`, { scroll: false });
+    },
+    [router, pathname]
+  );
+
+  useEffect(() => {
+    if (Object.keys(queryParams).length > 0) {
+      updateURL(queryParams);
+    }
+  }, [queryParams, updateURL]);
+
+  useEffect(() => {
+    if (!isFilterOptionsLoaded) return;
+
+    setFilters((prevFilters) =>
+      prevFilters.map((section) => {
+        const activeValues = queryParams[section.key] || [];
+        if (section.key === "category") {
           return {
             ...section,
-            options: section.options.map((option) => ({
-              ...option,
-              checked: option.value === optionValue,
-            })),
+            options: [
+              { label: "All", value: "all", checked: activeValues.length === 0 },
+              ...categoryOptions.map((opt) => ({
+                ...opt,
+                checked: activeValues.includes(opt.value),
+              })),
+            ],
           };
         }
-      }
-      return section;
-    });
-  
-    setFilters(updatedFilters);
-  
-    // Update filter states based on the new selections
-    let newSortingString = "";
-    let newModelString = "";
-    let newCategoryString = "";
-    let newTagsString = "";
-    let newProductTypeString = "";
-    let newRentReelFilterCriteria: { [key: string]: any } = { ...rentReelFilterCriteria };
-    let newProductReelFilterCriteria: { [key: string]: any } = { ...productReelFilterCriteria };
-  
-    updatedFilters.forEach((section) => {
-      const activeOptions = section.options
-        .filter((option) => option.checked)
-        .map((option) => option.value);
-  
-      if (section.title === "Sort By") {
-        const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
-        newSortingString = isAllSelected ? "" : activeOptions[0];
-        setSortingString(newSortingString);
-      } 
-      else if (section.title === "Model") {
-        const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
-        newModelString = isAllSelected ? "" : activeOptions.join(",");
-        setModelString(newModelString);
-      } 
-      else if (section.title === "Category") {
-        // Handle multiple category selections - apply to both products and rapps
-        const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
-        newCategoryString = isAllSelected ? "" : activeOptions.join(",");
-        setCategoryString(newCategoryString);
-        
-        if (!isAllSelected) {
-          newProductReelFilterCriteria["category"] = activeOptions;
-          newRentReelFilterCriteria["category"] = activeOptions;
-          
-          // Update URL with category parameter
-          if (typeof window !== "undefined") {
-            const url = new URL(window.location.href);
-            url.searchParams.set("category", activeOptions.join(","));
-            window.history.replaceState({}, "", url.toString());
-          }
-        } else {
-          delete newProductReelFilterCriteria["category"];
-          delete newRentReelFilterCriteria["category"];
-          
-          // Remove category from URL
-          if (typeof window !== "undefined") {
-            const url = new URL(window.location.href);
-            url.searchParams.delete("category");
-            window.history.replaceState({}, "", url.toString());
-          }
+        if (section.key === "tags" && selectedView === "rapps") {
+          return {
+            ...section,
+            options: [
+              { label: "All", value: "all", checked: activeValues.length === 0 },
+              ...tagOptions.map((opt) => ({
+                ...opt,
+                checked: activeValues.includes(opt.value),
+              })),
+            ],
+          };
         }
-      } 
-      else if (section.title === "Tags" && !displayProducts) {
-        // Handle multiple tag selections - only apply to rapps
-        const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
-        newTagsString = isAllSelected ? "" : activeOptions.join(",");
-        setTagsString(newTagsString);
-        
-        if (!isAllSelected) {
-          newRentReelFilterCriteria["tags"] = activeOptions;
-          
-          // Update URL with tag parameter
-          if (typeof window !== "undefined") {
-            const url = new URL(window.location.href);
-            url.searchParams.set("tag", activeOptions.join(","));
-            window.history.replaceState({}, "", url.toString());
-          }
-        } else {
-          delete newRentReelFilterCriteria["tags"];
-          
-          // Remove tag from URL
-          if (typeof window !== "undefined") {
-            const url = new URL(window.location.href);
-            url.searchParams.delete("tag");
-            window.history.replaceState({}, "", url.toString());
-          }
+        if (section.key === "model" && selectedView === "rapps") {
+          return {
+            ...section,
+            options: [
+              { label: "All", value: "all", checked: activeValues.length === 0 },
+              ...modelOptions.map((opt) => ({
+                ...opt,
+                checked: activeValues.includes(opt.value),
+              })),
+            ],
+          };
         }
-      } 
-      else if (section.title === "Product Type" && displayProducts) {
-        // Handle multiple product type selections - only apply to products
-        const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
-        newProductTypeString = isAllSelected ? "" : activeOptions.join(",");
-        setProductTypeString(newProductTypeString);
-        
-        if (!isAllSelected) {
-          newProductReelFilterCriteria["productType"] = activeOptions;
-          
-          // Update URL with productType parameter
-          if (typeof window !== "undefined") {
-            const url = new URL(window.location.href);
-            url.searchParams.set("productType", activeOptions.join(","));
-            window.history.replaceState({}, "", url.toString());
-          }
-        } else {
-          delete newProductReelFilterCriteria["productType"];
-          
-          // Remove productType from URL
-          if (typeof window !== "undefined") {
-            const url = new URL(window.location.href);
-            url.searchParams.delete("productType");
-            window.history.replaceState({}, "", url.toString());
-          }
+        if (section.key === "tags" && selectedView === "products") {
+          return {
+            ...section,
+            options: [{ label: "All", value: "all", checked: true }],
+          };
         }
-      } 
-      else if (section.title === "Products") {
-        if (activeOptions.length > 0) {
-          if (activeOptions.includes("all")) {
-            // Reset product filters when "all" is selected
-            delete newProductReelFilterCriteria["isFeatured"];
-          } else {
-            // Handle feature flag
-            if (activeOptions.includes("isFeatured")) {
-              newProductReelFilterCriteria["isFeatured"] = true;
-            } else {
-              delete newProductReelFilterCriteria["isFeatured"];
+        if (section.key === "model" && selectedView === "products") {
+          return {
+            ...section,
+            options: [{ label: "All", value: "all", checked: true }],
+          };
+        }
+        return section;
+      })
+    );
+  }, [categoryOptions, tagOptions, modelOptions, queryParams, selectedView, isFilterOptionsLoaded]);
+
+  const handleOptionChange = useCallback(
+    (sectionKey: string, optionValue: string, isChecked: boolean) => {
+      setQueryParams((prevParams) => {
+        const newParams = { ...prevParams };
+        let currentValues = newParams[sectionKey] || [];
+
+        if (optionValue === "all") {
+          delete newParams[sectionKey];
+          return newParams;
+        }
+
+        const singleSelectKeys = ["sort"];
+        if (singleSelectKeys.includes(sectionKey)) {
+          newParams[sectionKey] = [optionValue];
+          return newParams;
+        }
+
+        if (sectionKey === "price") {
+          if (isChecked) {
+            if (optionValue === "free" && currentValues.includes("paid")) {
+              currentValues = currentValues.filter((v) => v !== "paid");
+            } else if (optionValue === "paid" && currentValues.includes("free")) {
+              currentValues = currentValues.filter((v) => v !== "free");
             }
+            currentValues = [...currentValues, optionValue];
+          } else {
+            currentValues = currentValues.filter((v) => v !== optionValue);
           }
-        }
-      }
-      else if (section.title === "Price") {
-        const isFreeSelected = activeOptions.includes("free");
-        const isPaidSelected = activeOptions.includes("paid");
-        
-        if (activeOptions.includes("all") || activeOptions.length === 0) {
-          delete newProductReelFilterCriteria["price"];
         } else {
-          if (isFreeSelected && isPaidSelected) {
-            // Both free and paid are selected - no price filter needed
-            delete newProductReelFilterCriteria["price"];
-          } else if (isFreeSelected) {
-            newProductReelFilterCriteria["price"] = ["0"];
-          } else if (isPaidSelected) {
-            newProductReelFilterCriteria["price"] = ["gt_0"];
+          if (isChecked) {
+            if (!currentValues.includes(optionValue)) {
+              currentValues = [...currentValues, optionValue];
+            }
+          } else {
+            currentValues = currentValues.filter((v) => v !== optionValue);
           }
         }
-      }
-    });
-  
-    setRentReelFilterCriteria(newRentReelFilterCriteria);
-    setProductReelFilterCriteria(newProductReelFilterCriteria);
-  };
-  const handleSearch = (query: string) => {
-    if (query) {
-      const newRentReelFilters = {
-        ...rentReelFilterCriteria,
-        name: [query.toLowerCase()]
-      };
-      const newProductReelFilters = {
-        ...productReelFilterCriteria,
-        name: [query.toLowerCase()]
-      };
-      setRentReelFilterCriteria(newRentReelFilters);
 
-    setProductReelFilterCriteria(newProductReelFilters);
-    } else {
-      // Remove name filter if query is empty
-      const { name: _, ...restRentFilters } = rentReelFilterCriteria;
-      const { name: __, ...restProductFilters } = productReelFilterCriteria;
-      
-      setRentReelFilterCriteria(restRentFilters);
-      setProductReelFilterCriteria(restProductFilters);
+        if (currentValues.length === 0) {
+          delete newParams[sectionKey];
+        } else {
+          newParams[sectionKey] = currentValues;
+        }
+
+        return newParams;
+      });
+    },
+    []
+  );
+
+  const handleClearFilters = useCallback(() => {
+    const preservedParams: FilterState = {};
+    if (queryParams.displayProducts) {
+      preservedParams.displayProducts = queryParams.displayProducts;
     }
-  };
+    setQueryParams(preservedParams);
+    setFilters((prevFilters) =>
+      prevFilters.map((section) => ({
+        ...section,
+        options: section.options.map((opt) => ({
+          ...opt,
+          checked: opt.value === "all",
+        })),
+      }))
+    );
+  }, [queryParams]);
 
-  const handleToggleDisplay = () => {
-    setDisplayProducts((prevDisplayProducts) => {
-      const newDisplayProducts = !prevDisplayProducts;
-
-      if (typeof window !== "undefined") {
-        const url = new URL(window.location.href);
-        if (newDisplayProducts) {
-          url.searchParams.set("displayProducts", "true");
+  const handleViewChange = useCallback(
+    (view: "rapps" | "products") => {
+      setSelectedView(view);
+      setQueryParams((prev) => {
+        const next = { ...prev };
+        if (view === "products") {
+          next.displayProducts = ["true"];
           setFilters(initialFilters.productsOnly);
         } else {
-          url.searchParams.delete("displayProducts");
+          delete next.displayProducts;
           setFilters(initialFilters.all);
         }
-        window.history.replaceState({}, "", url.toString());
-      }
-      return newDisplayProducts;
+        return next;
+      });
+    },
+    []
+  );
+
+  const handleToggleDisplay = useCallback(() => {
+    setSelectedView((prev) => {
+      const nextView = prev === "products" ? "rapps" : "products";
+      setQueryParams((prevParams) => {
+        const next = { ...prevParams };
+        if (nextView === "products") {
+          next.displayProducts = ["true"];
+        } else {
+          delete next.displayProducts;
+        }
+        return next;
+      });
+      setFilters(nextView === "products" ? initialFilters.productsOnly : initialFilters.all);
+      return nextView;
     });
-  };
+  }, []);
+
+  const handleSearch = useCallback(
+    (query: string) => {
+      setQueryParams((prev) => {
+        const next = { ...prev };
+        if (query) {
+          next.name = [query.toLowerCase()];
+        } else {
+          delete next.name;
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  const memoizedQuery = useMemo(() => ({ ...queryParams }), [queryParams]);
+
+  useEffect(() => {
+    const {
+      sort,
+      model,
+      tags,
+      category,
+      productType,
+      price,
+      name,
+      displayProducts: displayProductsParam,
+    } = queryParams;
+
+    const nextRentFilters: FilterState = {};
+    if (category?.length) {
+      nextRentFilters.category = category;
+    }
+    if (tags?.length) {
+      nextRentFilters.tags = tags;
+    }
+    if (model?.length) {
+      nextRentFilters.model = model;
+    }
+    if (name?.length) {
+      nextRentFilters.name = name;
+    }
+
+    const nextProductFilters: FilterState = {};
+    if (productType?.length) {
+      nextProductFilters.productType = productType;
+    }
+    if (price?.length) {
+      nextProductFilters.price = price;
+    }
+    if (category?.length) {
+      nextProductFilters.category = category;
+    }
+    if (name?.length) {
+      nextProductFilters.name = name;
+    }
+
+    setRentReelFilterCriteria(nextRentFilters);
+    setProductReelFilterCriteria(nextProductFilters);
+
+    const sortValue = sort?.[0] ?? "";
+    if (sortValue !== sortingString) {
+      setSortingString(sortValue);
+    }
+
+    const modelValue = model?.[0] ?? "";
+    if (modelValue !== modelString) {
+      setModelString(modelValue);
+    }
+
+    const tagsValue = tags?.[0] ?? "";
+    if (tagsValue !== tagsString) {
+      setTagsString(tagsValue);
+    }
+
+    const categoryValue = category?.[0] ?? "";
+    if (categoryValue !== categoryString) {
+      setCategoryString(categoryValue);
+    }
+
+    const productTypeValue = productType?.[0] ?? "";
+    if (productTypeValue !== productTypeString) {
+      setProductTypeString(productTypeValue);
+    }
+
+    const shouldDisplayProducts = displayProductsParam?.[0] === "true";
+    if (shouldDisplayProducts !== displayProducts) {
+      setDisplayProducts(shouldDisplayProducts);
+    }
+  }, [queryParams, sortingString, modelString, tagsString, categoryString, productTypeString, displayProducts]);
   return (
     <Container>
       <div className="w-full mx-auto">
@@ -549,18 +504,22 @@ const RentPlaceProduct: React.FC<RentPlaceProps> = ({ user }) => {
           image1=""
         />
       </div>
-      <Loader />
+      {!isFilterOptionsLoaded && <Loader />}
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
 
       <div className="w-full mx-auto flex min-h-screen px-4">
         <aside className="sticky top-16 hidden lg:flex flex-col px-8 w-60 overflow-y-auto mt-4">
-          <FilterComponent
-            sections={filters}
-            onClearFilters={handleClearFilters}
-            onOptionChange={handleOptionChange}
-            displayProducts={displayProducts}
-            onToggleDisplay={handleToggleDisplay}
-          />
+          {!isFilterOptionsLoaded ? (
+            <Loader />
+          ) : (
+            <FilterComponent
+              sections={filters}
+              onClearFilters={handleClearFilters}
+              onOptionChange={handleOptionChange}
+              displayProducts={displayProducts}
+              onToggleDisplay={handleToggleDisplay}
+            />
+          )}
         </aside>
 
         <main className="flex-1">
@@ -598,13 +557,17 @@ const RentPlaceProduct: React.FC<RentPlaceProps> = ({ user }) => {
             </div>
 
             <div className="block md:block lg:hidden md:w-36 w-36 py-4">
-              <FilterComponent
-                sections={filters}
-                onClearFilters={handleClearFilters}
-                onOptionChange={handleOptionChange}
-                displayProducts={displayProducts}
-                onToggleDisplay={handleToggleDisplay}
-              />
+              {!isFilterOptionsLoaded ? (
+                <Loader />
+              ) : (
+                <FilterComponent
+                  sections={filters}
+                  onClearFilters={handleClearFilters}
+                  onOptionChange={handleOptionChange}
+                  displayProducts={displayProducts}
+                  onToggleDisplay={handleToggleDisplay}
+                />
+              )}
             </div>
           </div>
           {displayProducts ? (

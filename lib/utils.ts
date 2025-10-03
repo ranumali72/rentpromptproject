@@ -34,7 +34,7 @@ export const getStatusColorClass = (
 
   switch (formattedValue) {
     case 'pending':
-      return 'bg-yellow-600 text-white hover:bg-yellow-400 active:scale-95 shadow-md transition-all';
+      return 'bg-amber-500/20 text-amber-300 border border-amber-400/40 ring-1 ring-amber-400/20 hover:bg-amber-500/30 active:scale-95 shadow-sm transition-colors';
 
     case 'completed':
       return 'bg-green-600 text-white hover:bg-green-700 active:scale-95 shadow-md transition-all';

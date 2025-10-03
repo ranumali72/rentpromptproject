@@ -1,15 +1,19 @@
-'use client'
+'use client';
 
-import { Product} from '@/server/payload-types';
+import { Product, User } from '@/server/payload-types';
 import BuyNowProducts from './BuyNowProducts';
+
+export type BuyNowButtonSize = "lg" | "md" | "sm";
 
 interface BuyNowProductWrapperProps {
   product: Product;
-  user: any;
+  user: User | null;
+  size?: BuyNowButtonSize;
+  className?: string;
 }
 
-const BuyNowProductWrapper = ({ product , user}:BuyNowProductWrapperProps) => {
-  return <BuyNowProducts product={product}  user={user}/>;
+const BuyNowProductWrapper = ({ product, user, size = "lg", className }: BuyNowProductWrapperProps) => {
+  return <BuyNowProducts product={product} user={user} size={size} className={className} />;
 };
 
 export default BuyNowProductWrapper;
