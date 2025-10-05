@@ -34,8 +34,7 @@ async function AllProducts() {
  
   const token = nextCookies.get("payload-token")?.value;
   const res = await fetch(
-   // `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-products?limit=${limit}&page=${page}`,
-     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&?limit=${limit}&page=${page}&depth=1`,
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=1`,
     {
       method: "GET",
       credentials: "include",

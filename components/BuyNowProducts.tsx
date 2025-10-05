@@ -5,11 +5,15 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useSetCoinBalance } from "@/lib/userStore";
 import Image from "next/image";
-import { Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
+
+type BuyNowButtonSize = "lg" | "md" | "sm";
 
 interface BuyNowProductsProps {
   product: Product;
-  user: User;
+  user: User | null;
+  size?: BuyNowButtonSize;
+  className?: string;
 }
 interface Product {
   price?: number;
@@ -17,11 +21,17 @@ interface Product {
 }
 
 interface User {
-  coinBalance: number;
+  coinBalance?: number;
   // Add other properties if needed
 }
 
-const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
+const SIZE_CLASS_MAP: Record<BuyNowButtonSize, string> = {
+  lg: "min-w-[270px] px-4.5 py-2.5 text-xs sm:text-sm",
+  md: "min-w-[125px] px-4 py-2 text-[11px] sm:text-xs",
+  sm: "min-w-[110px] px-3.5 py-1.5 text-[10px]",
+};
+
+const BuyNowProducts = ({ product, user, size = "lg", className }: BuyNowProductsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -31,7 +41,8 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
 
   const handleBuyNow = () => {
     if (user) {
-      if (user.coinBalance >= product.price) {
+      const availableCredits = user.coinBalance ?? 0;
+      if (availableCredits >= (product.price ?? 0)) {
         setIsModalOpen(true);
       } else {
         toast.error("Insufficient Credits to buy the product");
@@ -98,9 +109,13 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
     <>
       <button
         onClick={handleBuyNow}
-        className="bg-primary text-primary-foreground w-full rounded-md h-10 font-semibold hover:bg-primary/90"
+        className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-[var(--radius)] border border-border bg-gradient-to-r from-primary via-primary to-secondary text-primary-foreground font-semibold uppercase tracking-wide shadow-lg transition duration-300 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${SIZE_CLASS_MAP[size]} ${className ?? ""}`}
       >
-        Buy Now
+        <span className="relative z-10 flex items-center gap-2">
+          Buy Now
+          
+        </span>
+        <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
       </button>
       {isModalOpen && (
         <SpaceModal
