@@ -115,11 +115,11 @@ const BlogItem = React.memo<{
 
   return (
     <article
-      className="md:flex items-center bg-[#111D45] rounded-lg shadow-lg overflow-hidden md:min-h-56 md:mx-6 cursor-pointer box-border"
+      className="group md:flex items-stretch bg-card border border-border rounded-xl shadow-sm overflow-hidden md:min-h-56 md:mx-6 cursor-pointer transition-colors hover:border-primary/50"
       onClick={handleClick}
     >
       {/* Left Image Section */}
-      <div className="md:w-1/4">
+      <div className="md:w-1/4 bg-muted">
         <Image
           src={imgSrc}
           alt={data.title || "Unnamed Blog"}
@@ -129,7 +129,7 @@ const BlogItem = React.memo<{
           placeholder="blur"
           blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzUwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDM1MCA0MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzNTAiIGhlaWdodD0iNDAwIiBmaWxsPSIjZjlmYWZiIi8+Cjwvc3ZnPgo="
           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 350px"
-          className="object-cover w-full md:h-56 h-full"
+          className="object-cover w-full h-full md:h-56"
           onError={() =>
             setImgSrc(
               "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
@@ -139,32 +139,32 @@ const BlogItem = React.memo<{
       </div>
 
       {/* Right Content Section */}
-      <div className="md:w-3/4 p-5 text-white">
-        <div className="flex justify-between text-xs text-gray-400 mb-1">
+      <div className="md:w-3/4 p-6 flex flex-col gap-3 text-card-foreground">
+        <div className="flex justify-between items-center text-xs text-muted-foreground">
           <div>{formattedDate}</div>
           <div className="flex gap-2 items-center">
             <div className="relative group prevent-navigation">
               <button
-                className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none"
+                className="p-2 text-muted-foreground hover:bg-accent/40 rounded-full focus:outline-none"
                 onClick={(e) => e.stopPropagation()}
               >
-                <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
+                <DotsHorizontalIcon className="h-5 w-5" />
               </button>
-              <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-10">
+              <div className="hidden group-focus-within:block absolute right-0 mt-2 w-40 bg-popover text-popover-foreground rounded-lg shadow-lg z-20 border border-border">
                 <Link
                   href={`/dashboard/create/blog?Id=${data.id}`}
                   prefetch={true}
-                  className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
+                  className="flex items-center p-2 hover:bg-accent/30 rounded-t-lg"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <Pencil className="text-gray-400 h-4 w-4 mr-2" />
+                  <Pencil className="h-4 w-4 mr-2" />
                   Edit
                 </Link>
-                <div className="flex items-center text-white space-x-2 hover:bg-indigo-700 rounded-b-lg">
+                <div className="flex items-center space-x-2 hover:bg-accent/30 rounded-b-lg">
                   <ActionBtn
                     slug={data.id}
                     collectionName="blogs"
-                    className="flex items-center space-x-2 p-2 gap-2 prevent-navigation w-full"
+                    className="flex items-center gap-2 p-2 prevent-navigation w-full"
                     onClick={(e) => e.stopPropagation()}
                   />
                 </div>
@@ -172,7 +172,7 @@ const BlogItem = React.memo<{
             </div>
             {data.adminReview && (
               <div
-                className="cursor-pointer hover:bg-indigo-800 rounded-full p-2 prevent-navigation"
+                className="cursor-pointer hover:bg-accent/40 rounded-full p-2 prevent-navigation"
                 onClick={(e) => onBellClick(e, data.adminReview)}
               >
                 <BellRing size={18} />
@@ -181,23 +181,23 @@ const BlogItem = React.memo<{
           </div>
         </div>
 
-        <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal capitalize">
+        <h2 className="text-lg font-semibold break-words capitalize">
           <Link onMouseEnter={handlePrefetch} href={`/blog/${data.slug}`}>
             {truncatedTitle}
           </Link>
         </h2>
 
-        <p className="text-sm text-gray-300 mb-2 break-all whitespace-normal first-letter:uppercase">
+        <p className="text-sm text-muted-foreground break-words whitespace-pre-line first-letter:uppercase">
           {truncatedContent}
         </p>
 
-        <div className="text-sm font-medium text-gray-400 mb-2">
+        <div className="text-sm text-muted-foreground">
           Reading time: {data.time || "Unknown"} mins
         </div>
 
-        <div className="flex items-center justify-between gap-2 text-gray-400">
-          <div className="text-sm font-medium">
-            <Badge className="bg-purple-500 hover:bg-purple-600 text-white rounded-lg cursor-default">
+        <div className="flex items-center justify-between gap-3 text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
+            <Badge className="bg-secondary text-secondary-foreground rounded-lg cursor-default">
               {capitalizeFirstLetter(data.tags || "Unknown Tags")}
             </Badge>
           </div>
@@ -298,11 +298,11 @@ const BlogList: React.FC<BlogListProps> = ({
   );
 
   return (
-    <div className="relative overflow-x-hidden">
+    <div className="relative overflow-x-hidden px-4 md:px-0">
       {blogsData.length === 0 ? (
         <CreateNew
           messg="No blogs available. Create your first blog!"
-          link="/create/blog"
+          link="create/blog"
           moduleName="Blog"
         />
       ) : (

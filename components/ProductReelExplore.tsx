@@ -61,7 +61,7 @@ const ProductReel = (props: ProductReelProps) => {
     setError(null);
     setHasNextPage(false);
     setHasInitiallyLoaded(false); // Reset on filter/query change
-  }, [JSON.stringify(query), JSON.stringify(filters)]);
+  }, [JSON.stringify(query), JSON.stringify(filters), sort]);
 
   useEffect(() => {
     if (page === 1 && data && hasInitiallyLoaded) return;
@@ -71,31 +71,35 @@ const ProductReel = (props: ProductReelProps) => {
     const fetchProducts = async () => {
       try {
         const params = new URLSearchParams();
-        const validQuery = query && typeof query === 'object' ? query : {};
+        const validQuery = query && typeof query === "object" ? query : {};
 
-        params.append('page', page.toString());
-        params.append('limit', (validQuery.limit ?? FALLBACK_LIMIT).toString());
+        params.append("page", page.toString());
+        params.append("limit", (validQuery.limit ?? FALLBACK_LIMIT).toString());
 
-        if (validQuery.sort) {
-          params.append('sort', validQuery.sort);
+        const resolvedSort =
+          typeof sort === "string" && sort.trim().length > 0
+            ? sort.trim()
+            : typeof validQuery.sort === "string" && validQuery.sort.trim().length > 0
+            ? validQuery.sort.trim()
+            : undefined;
+
+        if (resolvedSort) {
+          params.append("sort", resolvedSort);
         }
 
-        const validFilters = filters && typeof filters === 'object' ? filters : {};
+        const validFilters = filters && typeof filters === "object" ? filters : {};
         Object.entries(validFilters).forEach(([key, values]) => {
-          if (!values || (Array.isArray(values) && values.length === 0)) {
-            return;
-          }
-
+          if (!values) return;
           const filterValues = Array.isArray(values) ? values : [values];
           filterValues.forEach((value) => {
             if (value !== undefined && value !== null) {
-              params.append(`filters[${key}][]`, value);
+              params.append(key, value);
             }
           });
         });
 
         Object.entries(validQuery).forEach(([key, value]) => {
-          if (!['sort', 'limit', 'page', 'filters'].includes(key) && value !== undefined && value !== null) {
+          if (!["sort", "limit", "page", "filters"].includes(key) && value !== undefined && value !== null) {
             params.append(key, value.toString());
           }
         });
@@ -104,35 +108,36 @@ const ProductReel = (props: ProductReelProps) => {
         const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-all-products?${queryString}`;
         const result = await axios.get(url, {
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
         });
-        
-        const newItems = result.data.items;
-        setHasNextPage(!!result.data.nextPage);
+
+        const newItems = result.data?.items ?? [];
+        const nextPage = result.data?.nextPage ?? null;
+        setHasNextPage(Boolean(nextPage));
 
         setData((prevData: any) => {
-          if (!prevData) {
+          if (!prevData || page === 1) {
             return { items: newItems };
           }
           const combinedItems = [...prevData.items, ...newItems];
-          const uniqueItems = Array.from(new Set(combinedItems.map((item: any) => item.id)))
-            .map(id => combinedItems.find((item: any) => item.id === id));
+          const uniqueItems = Array.from(new Set(combinedItems.map((item: any) => item.id))).map((id) =>
+            combinedItems.find((item: any) => item.id === id)
+          );
           return { items: uniqueItems };
         });
-
       } catch (error: any) {
-        console.error('Error fetching products:', error);
-        const message = typeof error?.message === "string" ? error.message : 'Failed to fetch products';
+        console.error("Error fetching products:", error);
+        const message = typeof error?.message === "string" ? error.message : "Failed to fetch products";
         setError(message);
       } finally {
         setIsLoading(false);
-        setHasInitiallyLoaded(true); // Mark that we've attempted initial load
+        setHasInitiallyLoaded(true);
       }
     };
 
     fetchProducts();
-  }, [page, JSON.stringify(query), JSON.stringify(filters)]);
+  }, [page, JSON.stringify(query), JSON.stringify(filters), sort]);
 
   useEffect(() => {
     window.addEventListener('scroll', handleScroll);

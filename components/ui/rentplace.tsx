@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef,useMemo, useState, Suspense } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from "react";
 import axios from "axios";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { debounce } from "lodash";
@@ -8,15 +8,32 @@ import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { Button } from "./button";
 import { BackgroundBeams } from "@/components/ui/background-beams";
-import SearchBar from "@/components/ui/searchbar";
 import FilterComponent from "@/components/ui/filterComponent";
 import DynamicSquareBackground from "@/components/landingWiget";
 import ProductReelExplore from "@/components/ProductReelExplore";
 import RentReel from "@/components/RentReel";
 import BackgroundGradient from "./BackgroundGradient";
-import { ArrowRight, Badge, Star, TrendingUp, User, Zap, SlidersHorizontal, Filter, Sparkles } from "lucide-react";
+import SearchBar from "@/components/ui/searchbar";
 import Link from "next/link";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./dropdown-menu";
+import {
+  ArrowRight,
+  Badge,
+  Star,
+  TrendingUp,
+  User,
+  Zap,
+  SlidersHorizontal,
+  Filter,
+  Sparkles,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./dropdown-menu";
 
 
 interface FilterOption {
@@ -374,6 +391,40 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     []
   );
 
+  const handleSortSelection = useCallback(
+    (value?: string) => {
+      const trimmedValue = value?.trim();
+      setSortingString(trimmedValue ?? "");
+
+      setQueryParams((prev) => {
+        const next = { ...prev };
+        if (trimmedValue) {
+          next.sort = [trimmedValue];
+        } else {
+          delete next.sort;
+        }
+        return next;
+      });
+
+      setFilters((prev) =>
+        prev.map((section) =>
+          section.key === "sort"
+            ? {
+                ...section,
+                options: section.options.map((opt) => ({
+                  ...opt,
+                  checked: trimmedValue
+                    ? opt.value === trimmedValue
+                    : opt.value === "all",
+                })),
+              }
+            : section
+        )
+      );
+    },
+    []
+  );
+
   const handleClearFilters = useCallback(() => {
     const preservedParams: FilterState = {};
     if (queryParams.displayProducts) {
@@ -697,38 +748,16 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                   <DropdownMenuContent align="end" className="w-44">
                     <DropdownMenuLabel>Sort by</DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => {
-                      setSortingString("");
-                      setFilters(prev => prev.map(section =>
-                        section.title === "Sort By"
-                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "all" })) }
-                          : section
-                      ));
-                    }}>Most relevant</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => {
-                      setSortingString("isFeatured");
-                      setFilters(prev => prev.map(section =>
-                        section.title === "Sort By"
-                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "isFeatured" })) }
-                          : section
-                      ));
-                    }}>Featured</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => {
-                      setSortingString("likes");
-                      setFilters(prev => prev.map(section =>
-                        section.title === "Sort By"
-                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "likes" })) }
-                          : section
-                      ));
-                    }}>Most liked</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => {
-                      setSortingString("purchases");
-                      setFilters(prev => prev.map(section =>
-                        section.title === "Sort By"
-                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "purchases" })) }
-                          : section
-                      ));
-                    }}>Most popular</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleSortSelection(undefined)}>Most relevant</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleSortSelection("isFeatured")}>
+                      Featured
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleSortSelection("likes")}>
+                      Most liked
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleSortSelection("purchases")}>
+                      Most popular
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
           </div>
