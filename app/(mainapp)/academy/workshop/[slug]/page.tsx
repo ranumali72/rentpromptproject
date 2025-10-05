@@ -24,7 +24,9 @@ export default function WorkshopPage({ params }: WorkshopPageProps) {
         setLoading(true);
         
         // Fetch the specific workshop by slug
-        const workshopResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshop-detail?slug=${params.slug}`);
+        //const workshopResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshop-detail?slug=${params.slug}`);
+        const workshopResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshop-details/${params.slug}`);
+        console.log('workshopResponse', workshopResponse);
   
         if (!workshopResponse.ok) {
           throw new Error('Workshop not found');
