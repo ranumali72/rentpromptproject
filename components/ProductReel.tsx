@@ -4,7 +4,7 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Product , User} from "@/server/payload-types";
 import GlobalCard from "@/app/card";
 import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 
 import { PageHeader, SectionDivider } from "./ui/typography";
