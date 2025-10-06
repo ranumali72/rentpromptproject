@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useCoinBalance } from "@/lib/userStore";
 import { Button } from "./ui/button";
 
-// Utility function to format the coin balance
 const formatBalance = (balance: number): string => {
   return balance?.toFixed(1) || "0.0";
 };

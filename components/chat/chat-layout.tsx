@@ -1,30 +1,18 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-
 import {
-  ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { cn } from "@/lib/utils";
-import { Sidebar } from "../sidebar";
 import Chat, { ChatProps } from "./chat";
-import ChatList from "./chat-list";
-import { HamburgerMenuIcon } from "@radix-ui/react-icons";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { ChevronsUpDown, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ChevronsUpDown, Pencil } from "lucide-react";
 import { Icons } from "../Icons";
 import { Check } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-import { Message } from "ai";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 
 interface ChatLayoutProps {
@@ -126,7 +114,7 @@ export function ChatLayout({
         if (generateType === "image" && selectedModelId) {
           //imagemodels
           res = await fetch(
-            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getModelById/${selectedModelId}`
+            `/api2/models/${selectedModelId}?type=${generateType}`
           );
         } else if (
           generateType === "text" ||
@@ -134,14 +122,13 @@ export function ChatLayout({
           generateType === "both"
         ) {
           //textmodels + vision
-          res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=${generateType}`);
+          res = await fetch(`/api2/models?type=${generateType}`);
         }
         if (!res.ok) {
           throw new Error("Network response was not ok");
         }
 
         const { data } = await res.json();
-
         sendData(data)
         if (generateType === "image") {
           setFetchedModel(data);

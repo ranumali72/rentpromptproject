@@ -66,8 +66,6 @@ const ProductReel = (props: ProductReelProps) => {
   useEffect(() => {
     if (page === 1 && data && hasInitiallyLoaded) return;
     setIsLoading(true);
-    setError(null);
-
     const fetchProducts = async () => {
       try {
         const params = new URLSearchParams();
@@ -162,7 +160,6 @@ const ProductReel = (props: ProductReelProps) => {
       </div>
     );
   }
-
   return (
     <section className={`${isCompactLayout ? "md:py-0 py-0" : "md:py-14 py-10"} w-full max-w-full`}>
       <div className="mb-6">

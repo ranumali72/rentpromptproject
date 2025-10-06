@@ -147,42 +147,52 @@ const RentReel: React.FC<RentReelProps> = ({
     itemsPerPage,
   ]);
 
-  useEffect(() => {
-    if (!paginate) return;
-    if (isLoading) return;
-    if (!hasMore) return;
+    useEffect(() => {
+        if (!paginate) return;
 
-    const debouncedSetPage = debounce((newPage: number) => {
-      setPage(newPage);
-    }, 200);
+        if (isLoading) return;
+        if (!hasMore) return;
 
-    observer.current = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting) {
-        debouncedSetPage(page + 1);
-      }
-    });
+        const debouncedSetPage = debounce((newPage) => {
+            setPage(newPage);
+            fetchRapps({ ...query, sort, model, category, tags, ...rentReelFilterCriteria }, newPage, itemsPerPage);
+        }, 200);
 
-    if (lastItemRef.current) {
-      observer.current.observe(lastItemRef.current);
+        observer.current = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                debouncedSetPage(page + 1);
+            }
+        });
+
+        if (lastItemRef.current) {
+            observer.current.observe(lastItemRef.current);
+        }
+
+        return () => {
+            if (observer.current) {
+                observer.current.disconnect();
+            }
+            debouncedSetPage.cancel();
+        };
+    }, [isLoading, hasMore, paginate, query, sort, model, category, tags, rentReelFilterCriteria, itemsPerPage, page]);
+
+    const rentProducts = data?.items || [];
+
+    // if (isLoading && page === 1) {
+    //     return (
+    //         <div className="flex justify-center items-center min-h-[200px] ">
+    //             <p>Loading...</p>
+    //         </div>
+    //     );
+    // }
+
+    if (!rentProducts.length && !isLoading) {
+        return (
+            <div className="text-center text-white py-6">
+                No items available, try another filter.
+            </div>
+        );
     }
-
-    return () => {
-      if (observer.current) {
-        observer.current.disconnect();
-      }
-      debouncedSetPage.cancel();
-    };
-  }, [isLoading, hasMore, paginate, page]);
-
-  const rentProducts = data?.items || [];
-
-  if (!data?.items && !isLoading) {
-    return (
-      <div className="text-center text-white py-6">
-        No items available, try another filter.
-      </div>
-    );
-  }
 
     return (
         <>

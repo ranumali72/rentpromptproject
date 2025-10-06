@@ -1,6 +1,5 @@
 "use client";
 
-import { Spotlight } from "@/components/ui/Spotlight";
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 import Image from "next/image";
 import Link from "next/link";

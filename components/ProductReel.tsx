@@ -1,10 +1,10 @@
 "use client";
 
-import { QueryValidator, TQueryValidator } from "@/lib/validators/query-validator";
+import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Product , User} from "@/server/payload-types";
 import GlobalCard from "@/app/card";
 import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
-import { useEffect, useRef ,  useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 
 import { PageHeader, SectionDivider } from "./ui/typography";
@@ -20,10 +20,8 @@ interface ProductReelProps {
 
 const FALLBACK_LIMIT = 8; // Show 8 products for landing page
 
-
 const ProductReel = (props: ProductReelProps) => {
   const { title, subtitle, href, query, filters, user } = props;
-  // const [user, setUser] = useState();
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(true); // Start with true to prevent flash
   const [error, setError] = useState(null);
@@ -48,8 +46,6 @@ const ProductReel = (props: ProductReelProps) => {
 
   useEffect(() => {
     setIsLoading(true);
-    setError(null);
-
     const fetchProducts = async () => {
       try {
 
@@ -105,15 +101,16 @@ const ProductReel = (props: ProductReelProps) => {
   let map: (Product | null)[] = [];
 
   if (products && products.length) {
-    map = products;
+    // Force limit to 8 for landing page
+    map = products.slice(0, 8);
   } else if (isLoading) {
-    map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
+    map = new Array<null>(8).fill(null);
   }
 
   // Only show "no items" message after initial load is complete
   if (!isLoading && hasInitiallyLoaded && products.length === 0) {
     return (
-      <div className="text-center text-white py-6">
+      <div className="text-center text-muted-foreground py-6">
         No items available, try another filter.
       </div>
     );

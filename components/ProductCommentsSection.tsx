@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { MessageCircle, Send, Edit, Trash2, User, Star, Plus, X } from "lucide-react";
+import { MessageCircle, Send, Edit, User, Plus, X } from "lucide-react";
 import { User as UserType } from "@/server/payload-types";
 
 interface Comment {
