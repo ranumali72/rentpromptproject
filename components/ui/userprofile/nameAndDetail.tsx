@@ -131,7 +131,7 @@ const NameAndDetail = ({user}:NameAndDetailProps) => {
     return (
         <div className="mt-14 flex flex-col items-center">
           <form onSubmit={handleSubmit(handleSubmitUserName)}>
-            <div className="flex">
+            <div className="flex justify-center items-center">
               {isEditing ? (
                 <div>
                   <div className="flex">
