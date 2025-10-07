@@ -180,62 +180,44 @@ const Page = async () => {
                  text-xl md:text-2xl text-white flex items-center space-x-2 hover:bg-blue-500"
               >
                 <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank" className="bg-gradient-to-br from-amber-500 to-pink-500 transform hover:scale-105 duration-200  px-6 md:px-10 py-1 md:py-3 rounded-xl font-black">
-                  JOIN US
                 </Link>
               </HoverBorderGradient>
         </div>
       </div> */}
 
-      <div className="my-16">
-      <div className="bg-[hsl(var(--card))] text-lg md:text-xl font-semibold tracking-tight rounded-xl p-6 md:p-12 text-center relative overflow-hidden space-y-3 mx-4 md:mx-8">
+      <section className="my-16">
+        <div className="bg-[hsl(var(--card))] rounded-2xl px-4 sm:px-6 md:px-12 py-8 sm:py-10 md:py-12 text-center relative overflow-hidden space-y-5 mx-4 sm:mx-6 md:mx-8">
+          <Icons.discord
+            size={40}
+            className="absolute -bottom-6 right-2 h-72 w-auto -rotate-45 text-[hsl(var(--muted-foreground))] opacity-10"
+            fill="hsl(var(--foreground))"
+          />
 
-      {/* Discord Background Logo */}
-      <div className="absolute -bottom-2 right-0 opacity-10">
-      <Icons.discord
-  size={40}
-  className="mb-2 h-96 w-auto -rotate-45 text-[hsl(var(--muted-foreground))]"
-  fill="hsl(var(--foreground))"
-/>
+          <div className="relative z-10 flex flex-col items-center gap-4">
+            <h2 className="text-[clamp(1.75rem,5vw,2.75rem)] font-bold text-balance">
+              Join Rentprompts Engineer&apos;s Community
+            </h2>
 
-      </div>
+            <p className="text-sm sm:text-base leading-relaxed max-w-3xl text-pretty">
+              Welcome to the premier community for generative AI engineers and enthusiasts! Explore a dynamic hub where innovation, collaboration, and cutting-edge AI technology converge. Our community is dedicated to pushing the boundaries of generative AI, offering a space for knowledge sharing, skill development, and groundbreaking AI projects. Whether you&apos;re an experienced engineer or new to the field, join us to learn, grow, and contribute to the future of generative AI.
+            </p>
 
-      {/* Content */}
-      <div className="relative z-10 flex flex-col items-center">
-        {/* Discord Icon + Text */}
-
-        <h2 className="text-3xl md:text-4xl font-bold">Join Rentprompts Engineer&apos;s Community</h2>
-
-        {/* Description */}
-        <p className="mt-4 text-lg max-w-2xl mx-auto">
-        Welcome to the premier community for generative AI engineers and
-          enthusiasts! Explore a dynamic hub where innovation, collaboration,
-          and cutting-edge AI technology converge. Our community is dedicated to
-          pushing the boundaries of generative AI, offering a space for
-          knowledge sharing, skill development, and groundbreaking AI projects.
-          Whether you&apos;re an experienced engineer or new to the field, join us to
-          learn, grow, and contribute to the future of generative AI.
-        </p>
-
-        <div className="m-4 flex justify-center text-center">
-<HoverBorderGradient
-  containerClassName="rounded-xl"
-  as="button"
-  className="text-xl md:text-2xl flex items-center space-x-2 hover:brightness-110"
->
-  <Link
-    href="https://discord.gg/kPkYbzMvN3"
-    target="_blank"
-    className="bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] transform hover:scale-105 duration-200 px-6 md:px-10 py-1 md:py-3 rounded-xl font-black text-[hsl(var(--primary-foreground))] shadow-lg"
-  >
-    JOIN US
-  </Link>
-</HoverBorderGradient>
-
-
+            <HoverBorderGradient
+              containerClassName="rounded-xl"
+              as="button"
+              className="text-base sm:text-lg md:text-2xl flex items-center space-x-2 hover:brightness-110"
+            >
+              <Link
+                href="https://discord.gg/kPkYbzMvN3"
+                target="_blank"
+                className="bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] transform hover:scale-105 duration-200 px-6 sm:px-8 md:px-10 py-2 md:py-3 rounded-xl font-black text-[hsl(var(--primary-foreground))] shadow-lg"
+              >
+                JOIN US
+              </Link>
+            </HoverBorderGradient>
+          </div>
         </div>
-        </div>
-      </div>
-      </div>
+      </section>
     </Container>
   );
 };

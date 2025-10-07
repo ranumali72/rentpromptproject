@@ -213,7 +213,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const getFeaturedBorderClass = () => {
     if (!isFeatured) return "";
     // For products and AI apps, use amber-pink gradient border to match featured tag
-    return "border-1 border-violet-500/60 hover:border-pink-500 shadow-lg";
+    return "border border-violet-500/60 hover:border-pink-500 shadow-lg";
   };
 
   // Handle tooltip open change
@@ -300,18 +300,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       <div
         ref={cardRef}
         className={cn(
-          "group relative overflow-hidden rounded-md bg-card transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0 sm:max-w-none",
+          "group relative overflow-hidden rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0 sm:max-w-none",
           // Force mobile constraints
           "max-w-[calc(100vw-2rem)] sm:max-w-none",
-          // Default border for non-featured cards
-          !isFeatured &&
-            "border-1 ",
           // Featured border styling that matches the featured tag colors
           getFeaturedBorderClass(),
-          // Hover expansion effect - reduced scale to prevent overflow
-          isHovered
-            ? "transform:translate -translate-y-[5px] z-10 shadow-2xl"
-            : "",
+          // Hover elevation without breaking layout
+          isHovered ? "-translate-y-1 shadow-2xl" : "shadow-sm",
           className
         )}
         onClick={handleCardClick}
@@ -321,11 +316,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         <Link href={href} className="block">
           {/* Image Container - 75% of card height */}
           <Card
-              key={id}
-              className="grid 
-              Styles
-              border-1 grid-rows-[auto_auto_1fr_auto]"
-            >
+            key={id}
+            className="grid grid-rows-[auto_auto_1fr_auto] !border-none !bg-transparent !shadow-none !rounded-none"
+          >
               <div className="relative h-48 sm:h-60 overflow-hidden">
                   <Tooltip>
                 <TooltipTrigger asChild>

@@ -7,112 +7,121 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { X } from "lucide-react";
+
+type HoverItem = {
+  title: string;
+  description: string;
+  content: string;
+};
 
 export const HoverEffect = ({
   items,
   className,
 }: {
-  items: {
-    title: string;
-    description: string;
-    // link: string;
-    content: string;
-  }[];
+  items: HoverItem[];
   className?: string;
 }) => {
-  let [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const openDialog = () => {
+  const handleOpenDialog = (index: number) => {
+    setActiveIndex(index);
     setIsDialogOpen(true);
   };
 
-  const closeDialog = () => {
-    setIsDialogOpen(false);
+  const handleDialogChange = (open: boolean) => {
+    setIsDialogOpen(open);
+    if (!open) {
+      setActiveIndex(null);
+    }
   };
 
+  const activeItem = activeIndex !== null ? items[activeIndex] : null;
+
+  return (
+    <Dialog open={isDialogOpen} onOpenChange={handleDialogChange}>
+      <div
+        className={cn(
+          "grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5 lg:gap-6",
+          className
+        )}
+      >
+        {items.map((item, idx) => (
+          <HoverCard
+            key={item.title + idx}
+            item={item}
+            isActive={hoveredIndex === idx}
+            onHover={(state) => setHoveredIndex(state ? idx : null)}
+            onOpen={() => handleOpenDialog(idx)}
+          />
+        ))}
+      </div>
+
+      {activeItem && (
+        <DialogContent className="space-y-4">
+          <DialogTitle className="text-xl font-semibold text-foreground">
+            {activeItem.title}
+          </DialogTitle>
+          <button
+            type="button"
+            onClick={() => handleDialogChange(false)}
+            className="absolute right-4 top-4 rounded-sm p-1 opacity-70 ring-offset-background transition-opacity hover:opacity-100"
+          >
+            <X size={16} />
+          </button>
+          <DialogDescription className="text-base leading-relaxed text-muted-foreground">
+            {activeItem.content}
+          </DialogDescription>
+        </DialogContent>
+      )}
+    </Dialog>
+  );
+};
+
+const HoverCard = ({
+  item,
+  isActive,
+  onHover,
+  onOpen,
+}: {
+  item: HoverItem;
+  isActive: boolean;
+  onHover: (state: boolean) => void;
+  onOpen: () => void;
+}) => {
   return (
     <div
-      className={cn(
-        "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
-        className
-      )}
+      className="relative block h-full w-full p-2 sm:p-3"
+      onMouseEnter={() => onHover(true)}
+      onMouseLeave={() => onHover(false)}
+      onFocus={() => onHover(true)}
+      onBlur={() => onHover(false)}
     >
-      {items.map((item, idx) => (
-        
-        // <Link
-        //   href={item?.link}
-        //   key={item?.link}
-        //   className="relative group  block p-2 h-full w-full"
-        //   onMouseEnter={() => setHoveredIndex(idx)}
-        //   onMouseLeave={() => setHoveredIndex(null)}
-        // >
-        <div
-          key={idx}
-          className="relative group  block p-2 h-full w-full"
-          onMouseEnter={() => setHoveredIndex(idx)}
-          onMouseLeave={() => setHoveredIndex(null)}
-        >
-          <AnimatePresence>
-            {hoveredIndex === idx && (
-<motion.span
-  className="absolute -inset-1 right-0 mx-1 h-full w-full bg-[hsl(var(--card))] border border-[hsl(var(--border))] block rounded-3xl z-0"
-  layoutId="hoverBackground"
-  initial={{ opacity: 0 }}
-  animate={{
-    opacity: 1,
-    transition: { duration: 0.15 },
-  }}
-  exit={{
-    opacity: 0,
-    transition: { duration: 0.15, delay: 0.2 },
-  }}
-/>
+      <AnimatePresence>
+        {isActive && (
+          <motion.span
+            className="absolute inset-0 block h-full w-full rounded-3xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]"
+            layoutId="hoverBackground"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: 0.15 } }}
+            exit={{ opacity: 0, transition: { duration: 0.15, delay: 0.2 } }}
+          />
+        )}
+      </AnimatePresence>
 
-
-            )}
-          </AnimatePresence>
-          {/* <Card>
-            <CardTitle>{item.title}</CardTitle>
-            <CardDescription>{item.description}</CardDescription>
-          </Card> */}
-
-          <Dialog>
-            <DialogTrigger asChild>
-              <button
-                onClick={openDialog}
-                className="w-full md:min-h-48 min-h-40 "
-              >
-                <Card className="md:min-h-48 min-h-40">
-                  <CardTitle>{item.title}</CardTitle>
-                  <CardDescription>{item.description}</CardDescription>
-                </Card>
-              </button>
-            </DialogTrigger>
-            {isDialogOpen && (
-              <DialogContent>
-                <DialogTitle></DialogTitle>
-                <button
-                  // onClick={() => setDialogOpen(false)}
-                  onClick={closeDialog}
-                  className="absolute right-4 top-10 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
-                >
-                  <X size={15} />
-                </button>
-                <CardDescription className="text-white">
-                  {item.content}
-                </CardDescription>
-                <DialogDescription></DialogDescription>
-              </DialogContent>
-            )}
-          </Dialog>
-        </div>
-        // </Link>
-      ))}
+      <button
+        type="button"
+        onClick={onOpen}
+        className="relative z-10 w-full rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--primary))] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        <Card className="min-h-[9.5rem] sm:min-h-[11rem]">
+          <CardTitle>{item.title}</CardTitle>
+          <CardDescription>{item.description}</CardDescription>
+        </Card>
+      </button>
     </div>
   );
 };
@@ -127,17 +136,15 @@ export const Card = ({
   return (
     <div
       className={cn(
-        "rounded-2xl h-full w-full p-4 overflow-hidden bg-[hsl(var(--card))] text-foreground border border-[hsl(var(--border))] group-hover:border-[hsl(var(--primary))] relative z-10 shadow-lg transition-colors"
-,
+        "relative z-10 h-full w-full rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 sm:p-5 text-foreground shadow-lg transition-colors group-hover:border-[hsl(var(--primary))]",
         className
       )}
     >
-      <div className="relative z-10">
-        <div className="p-4">{children}</div>
-      </div>
+      <div className="space-y-3 text-left">{children}</div>
     </div>
   );
 };
+
 export const CardTitle = ({
   className,
   children,
@@ -147,13 +154,16 @@ export const CardTitle = ({
 }) => {
   return (
     <h4
-      className={cn("text-foreground font-semibold tracking-wide text-xl"
-, className)}
+      className={cn(
+        "text-left text-lg font-semibold tracking-wide text-foreground sm:text-xl",
+        className
+      )}
     >
       {children}
     </h4>
   );
 };
+
 export const CardDescription = ({
   className,
   children,
@@ -164,8 +174,7 @@ export const CardDescription = ({
   return (
     <p
       className={cn(
-        "mt-4 text-[hsl(var(--muted-foreground))] tracking-wide leading-relaxed text-base"
-,
+        "text-left text-sm leading-relaxed tracking-wide text-[hsl(var(--muted-foreground))] sm:text-base",
         className
       )}
     >
