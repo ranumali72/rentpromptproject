@@ -340,9 +340,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           {/* Image Container - 75% of card height */}
           <Card
               key={id}
-              className="grid 
-              Styles
-              border-1 grid-rows-[auto_auto_1fr_auto]"
+              className="grid overflow-hidden rounded-[26px] border border-border/40 bg-card/90 grid-rows-[auto_auto_1fr_auto]"
             >
               <div className="relative h-48 sm:h-60 overflow-hidden">
                   <Tooltip>
@@ -352,9 +350,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       e.preventDefault();
                       e.stopPropagation();
                     }}
-                    className="absolute top-2 right-2 z-10 w-7 h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 z-50 "
+                    className="absolute top-2 right-2 z-20 w-7 h-7 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-white/20 bg-secondary-foreground/90 text-secondary shadow-md transition-all duration-200 hover:scale-105"
                   >
-                    <span className="font-bold text-xs sm:text-sm ">i</span>
+                    <span className="font-bold text-[10px] sm:text-sm leading-none">i</span>
                   </button>
                 </TooltipTrigger>
                 <TooltipContent
@@ -511,13 +509,14 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       </span>
                   </Badge>
                   )}
-              </div>
-              <Badge
-                  className="absolute top-2 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
-                  variant="secondary"
+
+                  <Badge
+                    className="absolute top-2 left-2 z-10 flex items-center gap-1 px-3 sm:px-4 text-xs sm:text-sm font-medium shadow-sm"
+                    variant="secondary"
                   >
-                  {sanitizedModelType || sanitizedCategoryLabel || "General"}
-              </Badge>              
+                    {sanitizedModelType || sanitizedCategoryLabel || "General"}
+                  </Badge>
+              </div>
               <CardContent className="mt-4">
                 {sanitizedModelName && (
                 <Badge

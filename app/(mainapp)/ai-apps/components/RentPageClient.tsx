@@ -31,7 +31,7 @@ const RentPageClient = ({ user }: RentPageClientProps) => {
   }, []);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 overflow-x-hidden">
       {/* Top Featured Section */}
       <Section
         title="Featured AI Apps"
@@ -58,7 +58,7 @@ const RentPageClient = ({ user }: RentPageClientProps) => {
   //   <>
   //     <div className="">
   //       <h2 className="text-3xl font-bold px-4 md:px-8 py-4">Top Featured</h2>
-  //       <div className="relative px-4 md:px-8">
+  //       <div className="relative px-3 sm:px-8">
   //         <ScrollButton
   //           direction="left"
   //           onClick={() => scrollLeft(scrollContainerRefTopFeatured)}
@@ -83,7 +83,7 @@ const RentPageClient = ({ user }: RentPageClientProps) => {
   //     </div>
   //     <div className="">
   //       <h2 className="text-3xl font-bold px-4 md:px-8 py-4">Newest App</h2>
-  //       <div className="relative px-4 md:px-8">
+  //       <div className="relative px-3 sm:px-8">
   //         <ScrollButton
   //           direction="left"
   //           onClick={() => scrollLeft(scrollContainerRefNewestApp)}
@@ -127,8 +127,8 @@ interface SectionProps {
 }
 
 const Section = ({ title, description, scrollContainerRef, sortingString, user, onScroll }: SectionProps) => (
-  <div className="">
-    <div className="flex flex-col px-4 md:px-8 py-4">
+  <div className="overflow-x-hidden">
+    <div className="flex flex-col px-3 sm:px-8 py-4">
     <h2 className="text-3xl font-bold text-secondary-foreground">{title}</h2>
     <p className="text-muted-foreground">{description}</p>
     </div>
@@ -146,13 +146,13 @@ const Section = ({ title, description, scrollContainerRef, sortingString, user, 
       {/* Scrollable Content */}
       <div
         ref={scrollContainerRef}
-        className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-border/80 py-6 px-2 space-x-4 flex "
+        className="flex flex-col gap-6 border-t-2 border-border/80 px-1 py-6 sm:flex-row sm:gap-0 sm:space-x-4 sm:overflow-x-auto sm:no-scrollbar"
         aria-label={`${title} AI apps`}
       >
         <RentReel
           query={{ limit: 10 }}
           sort={sortingString || undefined}
-          className="flex-none w-[280px] min-w-[280px] horizontal-scroll-item"
+          className="w-full min-w-0 sm:flex-none sm:w-[280px] sm:min-w-[280px]"
           user={user}
           rentReelFilterCriteria={{}}
         />
@@ -171,9 +171,9 @@ const ScrollButton = React.memo(
   }) => (
     <button
       onClick={onClick}
-      className={`absolute ${
-        direction === "left" ? "left-7 sm:left-9" : "right-7 sm:right-9"
-      } top-1/2 -translate-y-1/2 bg-gray-300 p-2 sm:p-3 rounded-full z-20 hover:bg-gray-400 active:scale-90`}
+      className={`hidden sm:flex absolute ${
+        direction === "left" ? "left-7" : "right-7"
+      } lg:${direction === "left" ? "left-9" : "right-9"} top-1/2 -translate-y-1/2 items-center justify-center bg-gray-300 p-3 rounded-full z-20 hover:bg-gray-400 active:scale-90`}
       aria-label={`Scroll ${direction}`}
     >
       {direction === "left" ? (

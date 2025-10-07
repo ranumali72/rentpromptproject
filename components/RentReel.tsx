@@ -7,6 +7,7 @@ import { debounce } from "lodash";
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp, User } from "@/server/payload-types";
 import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // const RentListing = dynamic(() => import("./ui/rentListing"), { ssr: false }); // Commented out old component
 import GlobalCard from "@/app/card"; // New global card component
@@ -245,7 +246,18 @@ const RentReel: React.FC<RentReelProps> = ({
                     : rentProduct.model;
 
                 return (
-                    <div key={`rapp-${i}`} className={className}>
+                    <div
+                        key={`rapp-${i}`}
+                        className={cn(
+                            "flex w-full flex-col",
+                            className
+                        )}
+                        style={{
+                            maxWidth: "100%",
+                            minWidth: 0,
+                            flex: "1 1 auto"
+                        }}
+                    >
                     <GlobalCard
                         // key={`rapp-${i}`}
                         id={rentProduct.id}

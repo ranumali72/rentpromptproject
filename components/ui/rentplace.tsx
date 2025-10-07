@@ -729,7 +729,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       <Loader />
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
 
-      <div className="w-full mx-auto flex min-h-screen px-8 sm:px-4 md:px-6 lg:px-8">
+      <div className="w-full mx-auto flex min-h-screen px-4 sm:px-4 md:px-6 lg:px-8">
         {/* <aside
           className="sticky top-16 hidden lg:flex flex-col px-8 w-60 mt-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
           style={{
@@ -865,8 +865,8 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             </div>
 
             {/* Mobile AI Apps / Products Toggle Buttons */}
-            <div className="block lg:hidden mb-4">
-              <div className="flex items-center gap-2">
+            <div className="block lg:hidden mt-3">
+              <div className="flex items-center gap-3">
                 <Button
                   variant={`${selectedView === "rapps" ? "secondary" : "secondaryContrast"}`}
                   className="rounded-lg py-2 px-4 text-center text-sm"
