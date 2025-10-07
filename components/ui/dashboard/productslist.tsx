@@ -162,13 +162,13 @@ const ProductCard = memo(
             </div>
           </div>
 
-        {/* Name & Description */}
-        <h2 className="text-lg font-semibold mb-2 break-words capitalize">
-          {truncatedName}
-        </h2>
-        <p className="text-sm text-muted-foreground mb-4 break-words whitespace-pre-wrap">
-          {truncatedDescription}
-        </p>
+          {/* Name & Description */}
+          <h2 className="text-lg font-semibold mb-2 break-words capitalize">
+            {truncatedName}
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 break-words whitespace-pre-wrap">
+            {truncatedDescription}
+          </p>
 
           {/* Category, Price & Status */}
           <div className="flex justify-between items-center gap-4 text-base font-medium text-muted-foreground">
@@ -196,9 +196,7 @@ const ProductCard = memo(
               )}
             </div>
 
-            <Badge
-              className={`${statusColorClass} px-3 py-1 rounded-md`}
-            >
+            <Badge className={`${statusColorClass} px-3 py-1 rounded-md`}>
               {product.approvedForSale
                 ? capitalizeFirstLetter(product.approvedForSale)
                 : "Unknown Status"}
@@ -226,13 +224,12 @@ const ProductsList = ({
     async (page: number) => {
       try {
         const res = await fetch(
-  `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=1`,
-  {
-    method: "GET",
-    credentials: "include",
-  }
-);
-
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=1`,
+          {
+            method: "GET",
+            credentials: "include",
+          }
+        );
 
         if (!res.ok) {
           throw new Error("Failed to fetch products");

@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import { Workshop, Media } from '../../../server/payload-types';
-import { Card, CardContent } from '../card';
 import { CheckCircle, BookOpen, Target } from 'lucide-react';
+import { Card, CardContent } from '../ui/card';
+import { Media, Workshop } from '@/server/payload-types';
 
 interface WorkshopDetailsSectionProps {
   workshop: Workshop;

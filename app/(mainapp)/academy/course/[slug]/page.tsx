@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation';
-import CourseDetail from "@/components/ui/academy/courseDetail";
 import Loader from "@/components/Loader";
-import AcademyNavbar from "@/components/ui/academy/AcademyNavbar";
-import PopularCoursesSlider from "@/components/ui/academy/PopularCoursesSlider";
+import AcademyNavbar from '@/components/academy/AcademyNavbar';
+import CourseDetail from '@/components/academy/courseDetail';
+import PopularCoursesSlider from '@/components/academy/PopularCoursesSlider';
 
 export default async function CoursePage({ params }: { params: { slug: string } }) {
   try {

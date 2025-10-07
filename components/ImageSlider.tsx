@@ -123,7 +123,7 @@ const ImageSlider = ({
                   fill
                   loading="eager"
                   draggable={false}
-                  className="-z-10 h-full w-full object-contain object-center"
+                  className="-z-10 h-full w-full object-cover object-center"
                   src={url}
                   alt="Product image"
                 />
@@ -136,7 +136,7 @@ const ImageSlider = ({
             fill
             loading="eager"
             draggable={false}
-            className="-z-10 h-full w-full object-contain object-center"
+            className="-z-10 h-full w-full object-cover object-center"
             src={
               "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
             }

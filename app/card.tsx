@@ -14,15 +14,19 @@ import {
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
-
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/card";
 
 interface GlobalCardProps {
   // Common fields
   id: string;
   name: string;
   description: string;
-  images: string[];
+  images?: any;
   href: string;
   user?: any;
   className?: string;
@@ -59,7 +63,7 @@ interface GlobalCardProps {
     id?: string;
   };
   createdAt?: string;
-  time?:string;
+  time?: string;
   tags?: string[];
 
   // Callbacks
@@ -88,7 +92,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   modelName,
   totalCost = 0,
   isFeatured = false,
-  likes = 0,
+  likes,
   likes_length = 0,
   likes_user_id = [],
   rating,
@@ -108,7 +112,6 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   //  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [isHovered, setIsHovered] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
-
   // Determine if this is a product or AI app
   const isProduct =
     price !== undefined || category || listingCategory || productCategory;
@@ -128,15 +131,31 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
   const imageArray = Array.isArray(images) ? images : [images];
   // Process images
-  const validImages =
-    imageArray
-      ?.map((img: any) =>
-        typeof img === "string" ? img : img?.image?.url || img?.url || img
-      )
-      .filter(Boolean) || [];
+  const validImages: string[] = imageArray
+    .map((img: any) => {
+      if (!img) return null;
 
+      // Priority: url > image.url > sizes.card > sizes.thumbnail > sizes.tablet
+      if (typeof img.url === "string" && img.url !== "null") return img.url;
+      if (typeof img.image?.url === "string") return img.image.url;
+
+      if (img.sizes) {
+        if (typeof img.sizes.card === "string" && img.sizes.card !== "null")
+          return img.sizes.card;
+        if (
+          typeof img.sizes.thumbnail === "string" &&
+          img.sizes.thumbnail !== "null"
+        )
+          return img.sizes.thumbnail;
+        if (typeof img.sizes.tablet === "string" && img.sizes.tablet !== "null")
+          return img.sizes.tablet;
+      }
+
+      return null; // invalid image
+    })
+    .filter(Boolean);
   const currentImage =
-    validImages[currentImageIndex] ||
+    validImages[0] ||
     `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
 
   // Check if user has liked this item
@@ -160,14 +179,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     try {
       // Determine the correct API endpoint
       const endpoint = isProduct
-        ? `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes/${id}`
-        : `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/likes/${id}`;
+        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/likes/${id}`;
 
       const result = await fetch(endpoint, {
-        method: "GET",
+        method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
         },
         credentials: "include",
       });
@@ -253,7 +271,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     month: "short",
                     day: "2-digit",
                     year: "numeric",
-                  })}{time &&  ` - ${time} mins`}
+                  })}
+                  {time && ` - ${time} mins`}
                 </time>
               </section>
             )}
@@ -304,8 +323,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           // Force mobile constraints
           "max-w-[calc(100vw-2rem)] sm:max-w-none",
           // Default border for non-featured cards
-          !isFeatured &&
-            "border-1 ",
+          !isFeatured && "border-1 ",
           // Featured border styling that matches the featured tag colors
           getFeaturedBorderClass(),
           // Hover expansion effect - reduced scale to prevent overflow
@@ -321,13 +339,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         <Link href={href} className="block">
           {/* Image Container - 75% of card height */}
           <Card
-              key={id}
-              className="grid 
+            key={id}
+            className="grid 
               Styles
               border-1 grid-rows-[auto_auto_1fr_auto]"
-            >
-              <div className="relative h-48 sm:h-60 overflow-hidden">
-                  <Tooltip>
+          >
+            <div className="relative h-48 sm:h-60 overflow-hidden">
+              <Tooltip>
                 <TooltipTrigger asChild>
                   <button
                     onClick={(e) => {
@@ -370,7 +388,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       )}
                       {creator?.user_name && (
                         <p className="text-sm opacity-90">
-                         @{creator.user_name}
+                          @{creator.user_name}
                         </p>
                       )}
                     </div>
@@ -419,19 +437,18 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     <div className="space-y-2 mb-4 text-sm">
                       {createdAt && (
                         <div>
-                          <span className="text-secondary-foreground">
-                            {" "}
-                          </span>
+                          <span className="text-secondary-foreground"> </span>
                           <span className="text-muted-foreground">
                             {new Date(createdAt).toLocaleDateString("en-US", {
                               month: "short",
                               day: "2-digit",
                               year: "numeric",
-                            })}{time &&  ` - ${time} mins`}
+                            })}
+                            {time && ` - ${time} mins`}
                           </span>
                         </div>
                       )}
-                      
+
                       {tags && tags.length > 0 && (
                         <div>
                           <span className="text-secondary-foreground">
@@ -446,22 +463,23 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   </div>
                 </TooltipContent>
               </Tooltip>
-                  <Image
-                    src={currentImage || "./placeholder.svg"}
-                    alt={name}
-                    fill
-                    className="object-cover rounded-3xl"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  />
-                  {rating && rating > 0 && (
-                    <Badge
-                     className="absolute bottom-1 right-2 flex items-center gap-1 px-2 text-sm font-medium "
-                      variant="secondary">
-                    <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                    <span className="font-medium text-white text-xs">
-                        {rating.toFixed(1)}
-                    </span>
-                    {isProd && (
+              <Image
+                src={currentImage}
+                alt={name}
+                fill
+                className="object-cover rounded-3xl"
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              />
+              {rating && rating > 0 ?(
+                <Badge
+                  className="absolute bottom-1 right-2 flex items-center gap-1 px-2 text-sm font-medium "
+                  variant="secondary"
+                >
+                  <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                  <span className="font-medium text-white text-xs">
+                    {rating.toFixed(1)}
+                  </span>
+                  {isProd && (
                     <button
                       onClick={handleLike}
                       disabled={loading}
@@ -472,65 +490,75 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         loading && "opacity-50 cursor-not-allowed"
                       )}
                     >
-                      <Heart className={cn("w-3 h-3", isLiked && "fill-red-400")} />
+                      <Heart
+                        className={cn("w-3 h-3", isLiked && "fill-red-400")}
+                      />
                       <span className="font-medium">{likeCount}</span>
                     </button>
                   )}
-                  </Badge>
-                  )}
-                  
-                  {isBlog && createdAt && (
-                    <Badge
+                </Badge>
+              ):""}
+
+              {isBlog && createdAt ? (
+                <Badge
                   className="absolute bottom-1 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
                   variant="secondary"
-                  >
+                >
                   <span className="font-medium">
-                        {new Date(createdAt).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "2-digit",
-                          year: "numeric",
-                        })}{" "}{time &&  ` - ${time} mins`}
-                      </span>
-                  </Badge>
-                  )}
-              </div>
-              <Badge
-                  className="absolute top-2 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
-                  variant="secondary"
-                  >
-                  {modelType || categoryLabel || "General"}
-              </Badge>              
-              <CardContent className="mt-4">
-                {modelName && (
+                    {new Date(createdAt).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "2-digit",
+                      year: "numeric",
+                    })}{" "}
+                    {time && ` - ${time} mins`}
+                  </span>
+                </Badge>
+              ):""}
+            </div>
+
+            <Badge
+              className="absolute top-2 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
+              variant="secondary"
+            >
+              {/* {modelType ?? categoryLabel ?? "General"} */}
+              {modelType || (categoryLabel ? categoryLabel : "General")}
+            </Badge>
+
+            <CardContent className="mt-4">
+              {modelName && (
                 <Badge
                   className="px-4 mb-4 text-sm font-medium shadow-sm"
                   variant="outline"
-                  >
+                >
                   {modelName}
-                  </Badge>
-                )}
-                {organization && (
+                </Badge>
+              )}
+              {organization && (
                 <Badge
                   className="px-4 mb-2 text-sm font-medium shadow-sm"
                   variant="outline"
-                  >
+                >
                   {organization}
-                  </Badge>
+                </Badge>
               )}
-                <h3 className={`font-bold text-sm sm:text-base text-foreground ${isBlog ? "line-clamp-2" : "line-clamp-1"} capitalize`}>
-                    {name}
-                </h3>
-              </CardContent>
-              <CardFooter className="flex justify-between">
-                 {showCostInfo && (
-                  <Badge
+              <h3
+                className={`font-bold text-sm sm:text-base text-foreground ${
+                  isBlog ? "line-clamp-2" : "line-clamp-1"
+                } capitalize`}
+              >
+                {name}
+              </h3>
+            </CardContent>
+            <CardFooter className="flex justify-between">
+              {showCostInfo && (
+                <Badge
                   className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
                   variant="secondary"
-                  >
+                >
                   {finalPrice === 0 ? (
                     <span className="text-green-200 mr-1">Free</span>
-                  ) : (  
-                  <span className="inline-flex items-center gap-2 rounded text-sm font-bold ">
+                  ) : (
+                    <span className="inline-flex items-center gap-2 rounded text-sm font-bold ">
                       <Image
                         // src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
@@ -542,17 +570,18 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       finalPrice.toString().split(".")[1].length > 5
                         ? finalPrice.toFixed(5)
                         : finalPrice}
-                    </span>)}
-                  </Badge>
-                )}
-                <Badge
-                  className="px-4 py-1.5 text-sm font-medium shadow-sm"
-                  variant="default"
-                  >
-                  <span className="text-ring mr-1">✦</span> Try
-                </Badge> 
-              </CardFooter>                           
-            </Card>
+                    </span>
+                  )}
+                </Badge>
+              )}
+              <Badge
+                className="px-4 py-1.5 text-sm font-medium shadow-sm"
+                variant="default"
+              >
+                <span className="text-ring mr-1">✦</span> Try
+              </Badge>
+            </CardFooter>
+          </Card>
         </Link>
       </div>
     </TooltipProvider>
@@ -561,6 +590,4 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
 // Export the GlobalCard component
 export { GlobalCard };
-export default GlobalCard
-
-
+export default GlobalCard;
