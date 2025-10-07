@@ -61,13 +61,13 @@ export default function SavedImagesPage() {
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
   useEffect(() => {
     const fetchSavedImages = async () => {
+      const type = 'marketplace'
       try {
         setLoading(true);
-        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myaiassets?limit=0&depth=1`, { credentials: 'include'});
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myaiassets/getMyAssets/${type}?limit=0&depth=1`, {method: 'GET', credentials: 'include'});
         if (!response.ok) throw new Error("Failed to fetch images");
         const responseData = await response.json();
-
-        setItems(responseData.docs || [])
+        setItems(responseData.data.docs || [])
 
       } catch (error) {
 
