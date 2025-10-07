@@ -1,14 +1,13 @@
 "use client";
 import React, { useState } from "react";
-import RentListing from "./rentListing";
+// import RentListing from "./rentListing";
 
 const ExpandableList = ({ items, user }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const itemsToShow = isExpanded ? items : items.slice(0, 6);
-
   return (
     <div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {itemsToShow.map((rentproduct, i) => (
           <RentListing
             key={`product-${i}`}
@@ -19,7 +18,7 @@ const ExpandableList = ({ items, user }) => {
             component="userPortfolio"
           />
         ))}
-      </div>
+      </div> */}
       {items.length > 6 && (
         <div className="text-center mt-6 flex items-center justify-center">
           <div className="flex-grow border-t border-gray-300"></div>

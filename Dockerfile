@@ -1,31 +1,44 @@
-FROM node:20-alpine as base
-RUN apk add --no-cache git
-FROM base as builder
+# Stage 1: Base image
+FROM node:20-alpine AS base
+RUN apk add --no-cache libc6-compat git
 
-ENV NEXT_BUILD="true"
+# Enable corepack (comes with Node 20)
+RUN corepack enable
 
-WORKDIR /home/node/app
-COPY package*.json ./
+# Stage 2: Build stage
+FROM base AS builder
+WORKDIR /app
 
+# Copy package files first (for caching)
+COPY package.json pnpm-lock.yaml* ./
+
+# Install dependencies (including dev)
+RUN pnpm install --frozen-lockfile
+
+# Copy rest of the code
 COPY . .
-RUN yarn install && yarn cache clean
-RUN yarn build
 
-FROM base as runtime
+# Build Next.js app
+RUN pnpm build
 
-# Set environment variables
-ENV NEXT_BUILD=""
-ENV PAYLOAD_CONFIG_PATH=dist/payload.config.js
+# Stage 3: Runtime image
+FROM base AS runtime
+WORKDIR /app
 
-WORKDIR /home/node/app
-COPY package*.json ./
+ENV NODE_ENV=production
 
-RUN yarn install --production && yarn cache clean
-COPY --from=builder /home/node/app/dist ./dist
-COPY --from=builder /home/node/app/build ./build
-COPY --from=builder /home/node/app/.next ./.next
-COPY --from=builder /home/node/app/public ./public
+# Copy only package files
+COPY package.json pnpm-lock.yaml* ./
+
+# Install only production dependencies
+RUN pnpm install --prod --frozen-lockfile
+
+# Copy built app from builder
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/next.config.js ./next.config.js
+COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 3000
 
-CMD ["node", "dist/expressServer.js"]
+CMD ["pnpm", "start"]

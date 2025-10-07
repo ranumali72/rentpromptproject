@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { User } from "@/server/payload-types";
 import { toast } from "sonner";
 import Link from "next/link";
+import { Loader2 } from "lucide-react";
 
 interface FollowButtonProps {
   userPortfolio: User;
@@ -81,36 +82,41 @@ const FollowButton: React.FC<FollowButtonProps> = ({
     }
 
     setLoading(true);
-    // console.log("isFollowing true or false when function called>>>>>>>>>>>>>", isFollowing);
     
-    const result = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/follow-details/${userId}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
-        credentials: "include",
+    try{
+
+      const result = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/follow-details/${userId}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        }
+      );
+  
+      if (!result.ok) {
+        toast.error("There have some technical issue, please try again later.")
+        setLoading(false);
+        return;
       }
-    );
-
-    if (!result.ok) {
-      console.log("Server error. Are you online?");
+  
+      const body = await result.json();
+      setIsFollowing(body.isFollowingUpdated);
+      setFollowersCount(body.Followers);
       setLoading(false);
-      return;
     }
-
-    const body = await result.json();
-    setIsFollowing(body.isFollowingUpdated);
-    setFollowersCount(body.Followers);
-    setLoading(false);
+    catch(error){
+      setLoading(false);
+      toast.error("There have some technique issue, please try again later.")
+    }
   };
 
   return (
     <div className="flex flex-col gap-3 sm:gap-4 justify-center sm:justify-start items-center sm:items-start ">
       <div className="flex gap-6 sm:gap-8 justify-center items-center">
-        <div className="text-white text-3xl font-medium">
+        <div className="text-white text-3xl font-medium first-letter:uppercase">
           {userName ?? userEmail}
         </div>
         <button
@@ -118,7 +124,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
           className="w-max h-max bg-muted-foreground cursor-pointer hover:bg-indigo-500 px-2 py-[1px] rounded-lg text-muted text-lg font-medium"
         >
           {loading ? (
-            <div>{isFollowing ? "Unfollowing..." : "Following..."}</div>
+            <div>{isFollowing ? <span className="flex items-center">Unfollow <Loader2 className="ml-2 h-4 w-4 spin-animation"/></span> : <span className="flex items-center">Follow <Loader2 className="ml-2 h-4 w-4 spin-animation"/></span>}</div>
           ) : (
             <div>{isFollowing ? "Unfollow" : "Follow"}</div>
           )}

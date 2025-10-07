@@ -1,0 +1,43 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { SidebarComponent } from "@/components/main/sidebar";
+import HeaderItems from "@/components/main/header/headeritems";
+import FooterItems from "@/components/main/header/footeritems";
+
+export default function LayoutWrapper({
+  children,
+  user,
+}: {
+  children: React.ReactNode;
+  user: any;
+}) {
+  const pathname = usePathname();
+  const isAcademy = pathname.startsWith("/academy");
+  const isDashboard = pathname.startsWith("/dashboard");
+  
+  return (
+    <div className="flex flex-col min-h-screen bg-background">
+      {/* Header */}
+      {!isAcademy && !isDashboard && (
+        <div className="sticky top-0 z-50">
+          <HeaderItems user={user} />
+        </div>
+      )}
+
+      {/* Main Layout with Sidebar */}
+      <div className="flex flex-1">
+        {/* Sidebar */}
+        {!isAcademy && !isDashboard && <SidebarComponent />}
+
+        {/* Main Content */}
+        <div className="flex-1 flex-col text-foreground flex min-h-[100dvh] overflow-hidden">
+          <main className="flex-1 w-full ">{children}</main>
+
+          {/* Footer */}
+          {!isAcademy && !isDashboard && <FooterItems />}
+        </div>
+      </div>
+    </div>
+  );
+}

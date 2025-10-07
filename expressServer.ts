@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import { getPayloadClient } from "./server/get-payload";
 import { nextApp, nextHandler } from "./server/next-utils";
@@ -7,8 +8,7 @@ import path from "path";
 import getRoutes from "./routes/getRoute";
 import userRouter from "./routes/userRoute";
 import { downloadFiles } from "./routes/downloadFiles";
-// dotenv.config({
-//   path: path.resolve(__dirname, "../.env.production"),
+import {downloadUploadedFile} from "./routes/downloadUploadedFile";
 // });
 // console.log("config in expressServer", dotenv.config());
 // console.log("Inside express server...next build ::", process.env.NEXT_BUILD);
@@ -31,6 +31,14 @@ const start = async () => {
     },
   });
 
+  // if (process.env.NEXT_BUILD) {
+  //   app.listen(PORT, async () => {
+  //     payload.logger.info("Next.js is building for production");
+  //     await nextBuild(path.join(__dirname, "../"));
+  //     process.exit();
+  //   });
+  //   return;
+  // }
   if (process.env.NEXT_BUILD) {
     app.listen(PORT, async () => {
       payload.logger.info("Next.js is building for production");
@@ -48,6 +56,7 @@ const start = async () => {
   app.use("/api2", getRoutes);
   app.use("/api2/user", userRouter);
   app.use("/api2/downloadFile/:type/:id/:fileName/:userId", downloadFiles);
+  app.use("/api2/downloadUploadedFile/:fileName", downloadUploadedFile);
 
   payload.logger.info("Next.js is going to start...");
   app.use((req, res) => nextHandler(req, res));

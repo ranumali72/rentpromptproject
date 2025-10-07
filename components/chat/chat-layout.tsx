@@ -9,15 +9,23 @@ import {
 } from "@/components/ui/resizable";
 import { cn } from "@/lib/utils";
 import { Sidebar } from "../sidebar";
-import { Message, useChat } from "ai/react";
 import Chat, { ChatProps } from "./chat";
 import ChatList from "./chat-list";
 import { HamburgerMenuIcon } from "@radix-ui/react-icons";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { ChevronsUpDown, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Icons } from "../Icons";
 import { Check } from "lucide-react";
-import coinImage from "../../public/img/coin-png.png";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import { Message } from "ai";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { useParams, useSearchParams } from "next/navigation";
+import Image from "next/image";
 
 interface ChatLayoutProps {
   defaultLayout: number[] | undefined;
@@ -26,14 +34,20 @@ interface ChatLayoutProps {
   chatId: string;
   selectedModel: any;
   generateType: string;
-  setMessages: (messages: Message[]) => void;
+  setMessages: any;
+  sendData: any;
 }
 
 interface Model {
-  map(arg0: (m: any) => React.JSX.Element): import("react-i18next").ReactI18NextChild | Iterable<import("react-i18next").ReactI18NextChild>;
+  map(
+    arg0: (m: any) => React.JSX.Element
+  ):
+    | import("react-i18next").ReactI18NextChild
+    | Iterable<import("react-i18next").ReactI18NextChild>;
   id: string;
   name: string;
   description: string;
+  imageinputopt: boolean;
   modelType: string;
   cost: number;
   commission: number;
@@ -47,6 +61,7 @@ export function ChatLayout({
   defaultCollapsed = false,
   navCollapsedSize,
   messages,
+  sendData,
   input,
   handleInputChange,
   onImageUrlChange,
@@ -63,21 +78,28 @@ export function ChatLayout({
   setMessages,
   setInput,
 }: MergedProps): React.JSX.Element {
+  const searchParams = useSearchParams();
+  const id = searchParams.get("id");
   const [isCollapsed, setIsCollapsed] = React.useState(defaultCollapsed);
   const [isMobile, setIsMobile] = useState(false);
-  const [model, setModel] = useState<Model>();
+  const [model, setModel] = useState<Model[]>([]);
   const [selectedModelId, setSelectedModelId] = useState<any>();
   const [fetchedModel, setFetchedModel] = useState<any>(null);
+  const [open, setOpen] = useState(false);
+
+  // useEffect(() => {
+
+  //     setSelectedModel('66bf9e21a186c6e3a02b1825');
+
+  // }, [generateType]);
 
   useEffect(() => {
-    if (generateType === "text" || generateType === "vision"|| generateType === "both") { 
-      setSelectedModelId("66b3ca89c94560d255a7f14d");
+    if (id) {
+      setSelectedModel(Array.isArray(id) ? id[0] : id);
     } else {
-      setSelectedModelId(selectedModel);
-      setSelectedModel(selectedModel);
-      // console.log("selectedModel", selectedModel);
+      setSelectedModel("66bf9e21a186c6e3a02b1825");
     }
-  }, [generateType, selectedModel]);
+  }, [id, generateType]);
 
   useEffect(() => {
     const checkScreenWidth = () => {
@@ -96,25 +118,6 @@ export function ChatLayout({
     };
   }, []);
 
-  // useEffect(() => {
-  //   const fetchModels = async () => {
-  //     try {
-  //       const res = await fetch(`/api2/models?type=${generateType}`);
-  //       if (!res.ok) {
-  //         throw new Error("Network response was not ok");
-  //       }
-  //       const getdata = await res.json();
-  //       setModel(getdata.data);
-  //     } catch (err) {
-  //       console.error(err);
-  //     }
-  //   };
-
-  //   if (generateType) {
-  //     fetchModels();
-  //   }
-  // }, [generateType]);
-
   // for fetching models based on generateType
   useEffect(() => {
     const fetchModels = async () => {
@@ -123,11 +126,15 @@ export function ChatLayout({
         if (generateType === "image" && selectedModelId) {
           //imagemodels
           res = await fetch(
-            `/api2/models/${selectedModelId}?type=${generateType}`
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getModelById/${selectedModelId}`
           );
-        } else if (generateType === "text" || generateType === "vision"|| generateType === "both") {
+        } else if (
+          generateType === "text" ||
+          generateType === "vision" ||
+          generateType === "both"
+        ) {
           //textmodels + vision
-          res = await fetch(`/api2/models?type=${generateType}`);
+          res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=${generateType}`);
         }
         if (!res.ok) {
           throw new Error("Network response was not ok");
@@ -135,9 +142,9 @@ export function ChatLayout({
 
         const { data } = await res.json();
 
+        sendData(data)
         if (generateType === "image") {
           setFetchedModel(data);
-          // console.log("fetchedModel", data);
         } else {
           setModel(data); // Store the list of models for text
         }
@@ -151,197 +158,150 @@ export function ChatLayout({
     }
   }, [generateType, selectedModelId]);
 
+  const handleSelect = (id) => {
+    setSelectedModel(id);
+    setOpen(false); // Close the popover when selecting a model
+  };
+
   return (
-    <ResizablePanelGroup
-      direction="horizontal"
-      onLayout={(sizes: number[]) => {
-        document.cookie = `react-resizable-panels:layout=${JSON.stringify(
-          sizes
-        )}`;
-      }}
-      className="h-full max-h-[660px] mt-[60px]  border bg-indigo-900 rounded-xl border-primary items-stretch md:mt-20"
-    >
-      <ResizablePanel
-        defaultSize={defaultLayout[0]}
-        collapsedSize={navCollapsedSize}
-        collapsible={true}
-        minSize={isMobile ? 0 : 12}
-        maxSize={isMobile ? 0 : 16}
-        onCollapse={() => {
-          setIsCollapsed(true);
-          document.cookie = `react-resizable-panels:collapsed=${JSON.stringify(
-            true
-          )}`;
-        }}
-        onExpand={() => {
-          setIsCollapsed(false);
-          document.cookie = `react-resizable-panels:collapsed=${JSON.stringify(
-            false
-          )}`;
-        }}
-        className={cn(
-          isCollapsed
-            ? "min-w-[50px] md:min-w-[70px] transition-all duration-300 ease-in-out"
-            : "hidden md:block min-w-[25%]"
-        )}
-      >
-        {/* <Sidebar
-          isCollapsed={isCollapsed || isMobile}
-          messages={messages}
-          isMobile={isMobile}
-          chatId={chatId}
-          setMessages={setMessages}
-        /> */}
+<ResizablePanelGroup
+  direction="horizontal"
+  onLayout={(sizes: number[]) => {
+    document.cookie = `react-resizable-panels:layout=${JSON.stringify(sizes)}`;
+  }}
+  className="h-full max-h-[660px] rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] items-stretch mt-36 md:mt-16"
+>
+  <ResizablePanel
+    defaultSize={defaultLayout[0]}
+    collapsedSize={navCollapsedSize}
+    collapsible={true}
+    minSize={isMobile ? 0 : 12}
+    maxSize={isMobile ? 0 : 16}
+    onCollapse={() => {
+      setIsCollapsed(true);
+      document.cookie = `react-resizable-panels:collapsed=${JSON.stringify(true)}`;
+    }}
+    onExpand={() => {
+      setIsCollapsed(false);
+      document.cookie = `react-resizable-panels:collapsed=${JSON.stringify(false)}`;
+    }}
+    className={cn(
+      isCollapsed
+        ? "min-w-[50px] md:min-w-[70px] transition-all duration-300 ease-in-out"
+        : "hidden lg:block min-w-[25%]"
+    )}
+  >
+    <div className="relative justify-between group bg-[hsl(var(--card))] dark:bg-card/40 flex flex-col h-full gap-4 p-2 w-full">
+      <div className="flex flex-col justify-between p-2 max-h-fit">
+        <Button
+          onClick={() => setMessages([])}
+          variant="ghost"
+          className="flex justify-between w-full h-14 text-sm xl:text-lg font-normal items-center"
+        >
+          <div className="flex gap-3 items-center">
+            {!isCollapsed && !isMobile && (
+              <Icons.logo className="h-5 fill-[hsl(var(--foreground))] stroke-[hsl(var(--foreground))]" />
+            )}
+            <span className="flex gap-1 items-center text-[hsl(var(--foreground))]">
+              New chat <Pencil size={18} className="shrink-0 w-4 h-4" />
+            </span>
+          </div>
+        </Button>
 
-        <div className="relative justify-between group lg:bg-indigo-700/70 lg:dark:bg-card/35 flex flex-col h-full gap-4 p-2 w-full">
-          <div className=" flex flex-col justify-between p-2 max-h-fit">
-            <Button
-              onClick={() => {
-                // router.push("/");
-                // Clear messages
-                setMessages([]);
-              }}
-              variant="ghost"
-              className="flex justify-between w-full h-14 text-sm xl:text-lg font-normal items-center "
+        <div className="flex flex-col gap-2">
+          <p className="pl-4 text-3xl font-medium text-[hsl(var(--foreground))]">
+            Choose a Model
+          </p>
+
+          <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger className="w-full px-4 py-3 bg-[hsl(var(--muted))] rounded-xl text-left flex flex-row justify-between items-center border border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
+              {selectedModel
+                ? model.find((m) => m.id === selectedModel)?.name || "Select a Model"
+                : "Select a Model"}
+              <ChevronsUpDown size={18} />
+            </PopoverTrigger>
+
+            <PopoverContent
+              forceMount
+              side="bottom"
+              align="start"
+              avoidCollisions={true}
+              sideOffset={5}
+              className="w-full max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300 xl:min-w-[300px] rounded-xl bg-[hsl(var(--card))] border border-[hsl(var(--border))]"
             >
-              <div className="flex gap-3 items-center ">
-                {!isCollapsed && !isMobile && (
-                  <Icons.logo className="h-5 fill-white stroke-white" />
-                )}
-                <span className="flex gap-1 items-center ">
-                  New chat
-                  <Pencil size={18} className="shrink-0 w-4 h-4" />
-                </span>
-              </div>
-            </Button>
-
-            <div className="flex flex-col gap-2">
-              <p className="pl-4 text-3xl font-medium">Choose a Model</p>
-            </div>
-
-            <div className="mt-4">
-              <div className="flex flex-col gap-3 h-74 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300">
-                {/* Conditionally render based on generateType */}
-                {generateType === "image" && fetchedModel ? (
+              {generateType === "image" && fetchedModel ? (
+                <div
+                  onClick={() => handleSelect(fetchedModel.id)}
+                  className="cursor-pointer flex items-center justify-between px-4 py-2 transition-colors duration-300 hover:bg-[hsl(var(--accent)/0.3)] text-[hsl(var(--foreground))] rounded-xl"
+                >
+                  <div className="flex flex-col items-start">
+                    <p>{fetchedModel.name}</p>
+                    <p className="text-muted text-sm">{fetchedModel.description}</p>
+                  </div>
+                  {selectedModel === fetchedModel.id && (
+                    <Check size={18} className="text-[hsl(var(--primary))]" />
+                  )}
+                </div>
+              ) : model ? (
+                model.map((m) => (
                   <div
-                    key={fetchedModel.id}
-                    className="border rounded-md py-5 cursor-pointer flex items-center justify-center px-4 transition-colors duration-300 relative bg-indigo-600 hover:bg-indigo-900"
+                    key={m.id}
+                    onClick={() => handleSelect(m.id)}
+                    className="cursor-pointer flex items-center justify-between px-4 py-2 transition-colors duration-300 hover:bg-[hsl(var(--accent)/0.3)] w-full rounded-lg"
                   >
-                    {/* Display model name and description for image generation */}
-                    <div className="flex flex-col items-start">
-                      <p className="text-white">{fetchedModel.name}</p>
-                      <p className="text-gray-300 text-sm">
-                        {fetchedModel.description}
+                    <div className="flex flex-row items-center gap-2 justify-between w-full text-[hsl(var(--foreground))]">
+                      <p className="flex flex-row items-center gap-2">
+                        {m.name}
+                        {selectedModel === m.id && (
+                          <Check size={18} className="text-[hsl(var(--primary))]" />
+                        )}
                       </p>
+                      <div className="flex items-center text-yellow-400">
+                        {m.cost === 0 ? "Free" : `${m.cost.toFixed(2)}`}
+                        <Image
+                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                          alt="Coin"
+                          width={17}
+                          height={20}
+                          className="inline"
+                        />
+                      </div>
                     </div>
                   </div>
-                ) : // Map over the models if not generating an image
-                model ? (
-                  model.map((m) => (
-                    <div
-                      key={m.id}
-                      onClick={() => {
-                        setSelectedModel(m.id);
-                        setSelectedModelId(m.id);
-                      }}
-                      className={cn(
-                        "border rounded-lg  cursor-pointer flex items-center justify-between  transition-colors duration-300 relative", // Flex to divide left and right
-                        selectedModelId === m.id
-                          ? "bg-indigo-600"
-                          : "bg-indigo-600 hover:bg-indigo-900"
-                      )}
-                    >
-                      {/* Left side: model cost (30% width) */}
-                      <div className="w-[40%] flex items-center flex-col justify-start bg-indigo-900 py-2 rounded-lg ">
-                        <p className=" text-white px-2 py-1 rounded-md flex gap-1">
-                           Cost:<p className="font-bold">{m.cost === 0 ? <span className="text-green-400">Free</span> : (
-                            <div className="flex items-center">
-                               {m.cost} 
-                              <img
-                                src={coinImage.src}
-                                alt="Coin"
-                                style={{ width: "17px", height: "20px" }}
-                                className="inline"
-                                loading="lazy"
-                              />
-                            </div>
-                          )}</p>
-                          
-                        </p>
-                      </div>
-                
-                      {/* Right side: model name and checkmark (70% width) */}
-                      <div className="w-[60%] flex items-center justify-end">
-                        {/* Default content (model name and checkmark) */}
-                        <div className={cn(
-                            "flex items-center justify-center w-full transition-opacity duration-300",
-                            "opacity-100 " // Hide default content on hover
-                          )}
-                        >
-                          {selectedModelId === m.id && (
-                            <Check size={18} className="mr-2 text-white" />
-                          )}
-                          <p className="text-white">{m.name}</p>
-                        </div>
-                
-                        {/* Hover content (only on hover) */}
-                        {/* <div
-                          className={cn(
-                            "absolute inset-0 flex items-center justify-end transition-opacity duration-300 opacity-0",
-                            "hover:opacity-100" // Show hover content only for the hovered box
-                          )}
-                        >
-                          <p className="px-2 py-5 flex items-center bg-green-500">
-                            {m.cost === 0 ? "Free" : (
-                              <div className="flex items-center">
-                                {m.cost}
-                                <img
-                                  src={coinImage.src}
-                                  alt="Coin"
-                                  style={{ width: "17px", height: "20px" }}
-                                  className="inline ml-[2px]"
-                                />
-                              </div>
-                            )}
-                          </p>
-                        </div> */}
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <p>Loading models...</p>
-                )}
-                
-              </div>
-            </div>
-          </div>
+                ))
+              ) : (
+                <p className="px-4 py-2 text-[hsl(var(--foreground))]">Loading models...</p>
+              )}
+            </PopoverContent>
+          </Popover>
         </div>
-      </ResizablePanel>
-      {/* <ResizableHandle className={cn("hidden md:flex")} withHandle /> */}
-      <ResizablePanel
-        className="h-full w-full flex justify-center"
-        defaultSize={defaultLayout[1]}
-      >
-        <Chat
-          chatId={chatId}
-          generateType={generateType}
-          setSelectedModel={setSelectedModel}
-          messages={messages}
-          models={model}
-          input={input}
-          handleInputChange={handleInputChange}
-          onImageUrlChange={onImageUrlChange}
-          handleSubmit={handleSubmit}
-          isLoading={isLoading}
-          loadingSubmit={loadingSubmit}
-          error={error}
-          stop={stop}
-          formRef={formRef}
-          isMobile={isMobile}
-          setInput={setInput}
-          model={model}
-        />
-      </ResizablePanel>
-    </ResizablePanelGroup>
+      </div>
+    </div>
+  </ResizablePanel>
+
+  <ResizablePanel className="h-full w-full flex justify-center" defaultSize={defaultLayout[1]}>
+    <Chat
+      chatId={chatId}
+      generateType={generateType}
+      setSelectedModel={setSelectedModel}
+      messages={messages}
+      models={model}
+      input={input}
+      handleInputChange={handleInputChange}
+      onImageUrlChange={onImageUrlChange}
+      handleSubmit={handleSubmit}
+      isLoading={isLoading}
+      loadingSubmit={loadingSubmit}
+      error={error}
+      stop={stop}
+      formRef={formRef}
+      isMobile={isMobile}
+      setInput={setInput}
+      fetchedModel={fetchedModel}
+      selectedModel={selectedModel}
+    />
+  </ResizablePanel>
+</ResizablePanelGroup>
+
   );
 }

@@ -20,6 +20,7 @@ import {
 import * as React from "react";
 
 import { format } from "date-fns";
+import Image from "next/image";
 
 interface ReceiptEmailProps {
   email: string;
@@ -45,12 +46,11 @@ export const ReceiptEmail = ({
         <Container style={container}>
           <Section>
             <Column>
-              <Img
+              <Image
                 src={`${process.env.NEXT_PUBLIC_SERVER_URL}/hippo-email-sent.png`}
-                width="100"
-                height="100"
+                width={100}
+                height={100}
                 alt="DigitalHippo"
-                loading="lazy"
               />
             </Column>
 
@@ -100,13 +100,12 @@ export const ReceiptEmail = ({
               <Section key={product.id}>
                 <Column style={{ width: "64px" }}>
                   {typeof image !== "string" && image.url ? (
-                    <Img
+                    <Image
                       src={image.url}
-                      width="64"
-                      height="64"
+                      width={64}
+                      height={64}
                       alt="Product Image"
                       style={productIcon}
-                      loading="lazy"
                     />
                   ) : null}
                 </Column>

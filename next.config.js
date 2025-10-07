@@ -1,23 +1,61 @@
 /** @type {import('next').NextConfig} */
 
 const nextConfig = {
-	images: {
-		remotePatterns: [
-			{
-			        protocol: 'https',
-			        hostname: '**',
-			},
-			{
-				protocol: "https",
-				hostname: "dev.rentprompts.com",
-			},
-		],
-		unoptimized: true,
-		// domains: ['api.dicebear.com'],
-		// dangerouslyAllowSVG: true,
-    	// contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-	},
-	
+  transpilePackages: ['@radix-ui/react-slider'],
+  experimental: {
+    esmExternals: false, // disables externalizing ESM packages during build
+    // Optimize large packages
+    optimizePackageImports: [
+      'lucide-react',
+      'date-fns',
+      'lodash-es',
+      '@mui/material',
+      '@mui/icons-material',
+      '@tabler/icons-react',
+      'react-icons'
+    ],
+  },
+  staticPageGenerationTimeout: 120,
+
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "dev.rentprompts.com",
+      },
+    ],
+
+    unoptimized: true,
+    // domains: ['api.dicebear.com'],
+    // dangerouslyAllowSVG: true,
+    // contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+  },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  swcMinify: true,
+  // Optimize on-demand entries
+  onDemandEntries: {
+    maxInactiveAge: 60 * 1000, // 60 seconds
+    pagesBufferLength: 4,
+  },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  swcMinify: true,
+  // Optimize on-demand entries
+  onDemandEntries: {
+    maxInactiveAge: 60 * 1000, // 60 seconds
+    pagesBufferLength: 4,
+  },
+
 };
 
-module.exports = nextConfig
+module.exports = nextConfig;

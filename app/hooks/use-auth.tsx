@@ -7,7 +7,7 @@ export const useAuth = () => {
   const signOut = async () => {
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/logout`,
+        `/api/auth/logout`,
         {
           method: 'POST',
           credentials: 'include',
@@ -20,7 +20,7 @@ export const useAuth = () => {
       if (!res.ok) throw new Error()
 
       toast.success('Signed out successfully')
-
+      localStorage.removeItem('token')
       router.push('/sign-in')
       router.refresh()
     } catch (err) {

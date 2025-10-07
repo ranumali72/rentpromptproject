@@ -1,73 +1,321 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
- 
+
+/* Line clamp utilities for text truncation */
+@layer utilities {
+  .line-clamp-1 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+
+  .line-clamp-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .line-clamp-3 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  /* Hide scrollbar for horizontal scrolling */
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* Internet Explorer 10+ */
+    scrollbar-width: none;  /* Firefox */
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;  /* Safari and Chrome */
+  }
+
+  /* Smooth scrolling behavior */
+  .scroll-smooth {
+    scroll-behavior: smooth;
+  }
+
+  /* Enhanced horizontal scroll container */
+  .horizontal-scroll-container {
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .horizontal-scroll-item {
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
+  }
+
+  /* Fade in animation for popup - smoother and slower */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .animate-fadeIn {
+    animation: fadeIn 0.4s ease-out;
+  }
+
+  /* Mobile Responsive Utilities */
+  @media screen and (max-width: 768px) {
+    /* Prevent zoom on input focus on iOS */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+
+    /* Ensure all content is visible on mobile */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Prevent horizontal overflow */
+    body, html {
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    /* Make images responsive by default */
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Ensure containers don't exceed viewport (no side padding on mobile) */
+    .container, .max-w-7xl, .max-w-6xl, .max-w-5xl, .max-w-4xl {
+      max-width: 100% !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+
+    /* Fix grid layouts for mobile */
+    .grid {
+      grid-template-columns: 1fr !important;
+      gap: 1rem !important;
+    }
+
+    /* Ensure text is readable */
+    .text-xs { font-size: 0.875rem !important; }
+    .text-sm { font-size: 1rem !important; }
+
+    /* Fix button sizes for mobile */
+    button, .btn {
+      min-height: 44px;
+      padding: 0.75rem 1rem;
+    }
+
+    /* Ensure cards and components are mobile friendly */
+    .card, .bg-card {
+      margin: 0.5rem 0;
+      padding: 1rem;
+    }
+
+    /* Ensure proper spacing */
+    .space-x-4 > * + * {
+      margin-left: 0.5rem !important;
+    }
+
+    .space-y-4 > * + * {
+      margin-top: 0.5rem !important;
+    }
+
+    /* Fix overflow issues */
+    .overflow-hidden {
+      overflow-x: hidden;
+    }
+
+    /* Responsive typography */
+    h1 { font-size: 1.875rem !important; }
+    h2 { font-size: 1.5rem !important; }
+    h3 { font-size: 1.25rem !important; }
+    h4 { font-size: 1.125rem !important; }
+
+    /* Fix modal and popup positioning */
+    .fixed {
+      position: fixed;
+      max-width: 100vw;
+    }
+
+    /* Ensure proper z-index stacking */
+    .z-50 {
+      z-index: 50;
+    }
+
+    /* Mobile-specific horizontal scroll fixes */
+    .horizontal-scroll-container {
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .horizontal-scroll-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Ensure horizontal scroll container maintains horizontal layout on mobile */
+    .horizontal-scroll-container .flex {
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+    }
+
+    /* Ensure InfoWidget grid maintains 2-column layout on mobile */
+    .grid.grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    /* Ensure cards don't overflow on mobile */
+    .horizontal-scroll-item {
+      flex-shrink: 0;
+    }
+
+    /* Prevent horizontal scroll on body */
+    body {
+      overflow-x: hidden !important;
+      max-width: 100vw !important;
+    }
+  }
+
+  /* Mobile-specific utilities */
+  .mobile-safe-area {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .mobile-touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Mobile Navigation Styles */
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    transition: background-color 0.2s;
+    min-width: 60px;
+    min-height: 60px;
+    color: hsl(var(--sidebar-foreground));
+    text-decoration: none;
+  }
+
+  .mobile-nav-item:hover {
+    background-color: hsl(var(--sidebar-accent));
+  }
+
+  .mobile-nav-icon {
+    height: 1.25rem;
+    width: 1.25rem;
+    color: hsl(var(--sidebar-foreground));
+    margin-bottom: 0.25rem;
+  }
+
+  .mobile-nav-label {
+    font-size: 0.75rem;
+    color: hsl(var(--sidebar-foreground));
+    font-weight: 500;
+    line-height: 1;
+  }
+}
+
 
 @layer base {
   :root {
-    /* --border: 228 96.5% 88.8%;
-    --input: 228 96.5% 88.8%;
+    /* Light Mode - Commented Out */
 
-    --radius: 0.3rem;
-    --ring: 234.5 89.5% 73.9%;
-
-    --background: 228 96.5% 88.8%;
-    --foreground: 243.8 47.1% 20%;
-
-    --muted: 226.5 100% 93.9%;
-    --muted-foreground: 238.7 83.5% 66.7%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 243.8 47.1% 20%;
-
+    /* --background: 0 0% 100%;
+    --foreground: 284 47% 20%;
     --card: 0 0% 100%;
-    --card-foreground: 243.8 47.1% 20%;
+    --card-foreground: 284 47% 20%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 284 47% 20%;
+    --primary: 297 47% 34%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 296 100% 94%;
+    --secondary-foreground: 284 47% 20%;
+    --muted: 298 100% 93%;
+    --muted-foreground: 286 83% 54%;
+    --accent: 355 81% 82%;
+    --accent-foreground: 358 57% 35%;
+    --destructive: 19 84% 66%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 298 21% 88%;
+    --input: 298 54% 97%;
+    --ring: 297 47% 34%;
+    --chart-1: 297 47% 34%;
+    --chart-2: 355 81% 82%;
+    --chart-3: 165 86% 76%;
+    --chart-4: 70 88% 87%;
+    --chart-5: 252 62% 82%;
+    --sidebar: 0 0% 100%;
+    --sidebar-foreground: 284 47% 20%;
+    --sidebar-primary: 297 47% 34%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 355 81% 82%;
+    --sidebar-accent-foreground: 358 57% 35%;
+    --sidebar-border: 298 17% 91%;
+    --sidebar-ring: 297 47% 34%; */
 
-    --primary: 242.2 47.4% 34.3%;
-    --primary-foreground: 225.9 100% 96.7%;
+    /* Dark Mode as Default - Using #070010 */
+  --background: 266.2500 100% 3.1373%;
+  --foreground: 245.4545 40.7407% 94.7059%;
+  --card: 266.2500 100% 3.1373%;
+  --card-foreground: 255.6164 58.4000% 75.4902%;
+  --popover: 266.2500 100% 3.1373%;
+  --popover-foreground: 251.3514 69.8113% 79.2157%;
+  --primary: 253.0556 100.0000% 57.6471%;
+  --primary-foreground: 0 0% 99.6078%;
+  --secondary: 264 49.0196% 10%;
+  --secondary-foreground: 255.6164 58.4000% 75.4902%;
+  --muted: 266.2500 100% 3.1373%;
+  --muted-foreground: 257.1429 12.5749% 67.2549%;
+  --accent: 260.6250 59.2593% 10.5882%;
+  --accent-foreground: 255.6164 58.4000% 75.4902%;
+  --destructive: 355.6098 82.5503% 70.7843%;
+  --destructive-foreground: 248.5714 22.5806% 12.1569%;
+  --border: 247.2000 22.1239% 22.1569%;
+  --input: 245.0000 23.5294% 20%;
+  --ring: 251.3514 69.8113% 79.2157%;
+  --chart-1: 255.6164 58.4000% 75.4902%;
+  --chart-2: 342.6923 83.8710% 87.8431%;
+  --chart-3: 154.1667 37.5000% 62.3529%;
+  --chart-4: 31.7647 92.7273% 78.4314%;
+  --chart-5: 211.7647 65.3846% 79.6078%;
+  --sidebar: 266.2500 100% 3.1373%;
+  --sidebar-foreground: 245.4545 40.7407% 94.7059%;
+  --sidebar-primary: 258.2143 39.4366% 72.1569%;
+  --sidebar-primary-foreground: 248.5714 22.5806% 12.1569%;
+  --sidebar-accent: 264 49.0196% 10%;
+  --sidebar-accent-foreground: 258.2143 39.4366% 72.1569%;
+  --sidebar-border: 245.0000 23.5294% 20%;
+  --sidebar-ring: 258.2143 39.4366% 72.1569%;
+  --font-sans: Outfit, sans-serif;
+  --font-serif: Outfit, sans-serif;
+  --font-mono: Outfit, sans-serif;
+  --radius: 1.5rem;
+  --shadow-2xs: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.05);
+  --shadow-xs: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.05);
+  --shadow-sm: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 1px 2px 2px hsl(264 49.0196% 10% / 0.10);
+  --shadow: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 1px 2px 2px hsl(264 49.0196% 10% / 0.10);
+  --shadow-md: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 2px 4px 2px hsl(264 49.0196% 10% / 0.10);
+  --shadow-lg: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 4px 6px 2px hsl(264 49.0196% 10% / 0.10);
+  --shadow-xl: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 8px 10px 2px hsl(264 49.0196% 10% / 0.10);
+  --shadow-2xl: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.25);
+  }
 
-    --secondary: 226.5 100% 93.9%;
-    --secondary-foreground: 242.2 47.4% 34.3%;
 
-    --accent: 226.5 100% 93.9%;
-    --accent-foreground: 242.2 47.4% 34.3%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 225.9 100% 96.7%; */
-    --border: 243.7 54.5% 41.4%;
-    --input:  225.9 100% 96.7%;
-
-    --radius: 0.3rem;
-    --ring: 243.7 54.5% 41.4%;
-
-    --background: 243.7 54.5% 41.4%;
-    --foreground: 225.9 100% 96.7%;
-
-    --muted: 243.7 60.5% 41.4%;
-    --muted-foreground: 234.5 89.5% 73.9%;
-
-    --popover: 243.8 47.1% 20%;
-    --popover-foreground: 225.9 100% 96.7%;
-
-    --card: 243.8 47.1% 20%;
-    --card-foreground: 225.9 100% 96.7%;
-
-    --primary: 225.9 100% 96.7%;
-    --primary-foreground: 242.2 47.4% 34.3%;
-
-  
-    --secondary-foreground: 225.9 100% 96.7%;     
-    --secondary-foreground: 250 92% 66%;                      
-
-    --neo: 250 92% 66%;
-    --neo-foreground: 127 64% 86%;
-
-    --accent: 243.7 54.5% 41.4%;
-    --accent-foreground: 225.9 100% 96.7%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 225.9 100% 96.7%;
-}
 
 @keyframes spin {
   0% {
@@ -87,39 +335,13 @@
   animation: spin 1s linear infinite;
 }
 
-.dark {
-    --border: 243.7 54.5% 41.4%;
-    --input:  225.9 100% 96.7%;
-
-    --ring: 243.7 54.5% 41.4%;
-
-    --background: 243.7 54.5% 41.4%;
-    --foreground: 225.9 100% 96.7%;
-
-    --muted: 243.7 60.5% 41.4%;
-    --muted-foreground: 234.5 89.5% 73.9%;
-
-    --popover: 243.8 47.1% 20%;
-    --popover-foreground: 225.9 100% 96.7%;
-
-    --card: 243.8 47.1% 20%;
-    --card-foreground: 225.9 100% 96.7%;
-
-    --primary: 225.9 100% 96.7%;
-    --primary-foreground: 242.2 47.4% 34.3%;
-
-    --secondary: 243.7 60.5% 41.4%;
-    --secondary-foreground: 225.9 100% 96.7%;
-
-    --neo: 250 92% 66%;
-    --neo-foreground: 127 64% 86%;
-
-    --accent: 243.7 54.5% 41.4%;
-    --accent-foreground: 225.9 100% 96.7%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 225.9 100% 96.7%;
+/* .dark class removed - dark mode is now default in :root */
 }
+
+body {
+  letter-spacing: var(--tracking-normal);
+  background-color: #070010 !important;
+  color: hsl(var(--foreground));
 }
 
 @layer base {
@@ -129,6 +351,188 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  /* Global Typography System - Based on tweakcn.com theme */
+
+  /* Main Headings */
+  h1, .heading-1 {
+    @apply text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight;
+    color: hsl(var(--foreground));
+    line-height: 1.1;
+    letter-spacing: calc(var(--tracking-normal) - 0.02em);
+  }
+
+  h2, .heading-2 {
+    @apply text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight;
+    color: hsl(var(--foreground));
+    line-height: 1.15;
+    letter-spacing: calc(var(--tracking-normal) - 0.015em);
+  }
+
+  h3, .heading-3 {
+    @apply text-xl md:text-2xl lg:text-3xl font-semibold tracking-tight;
+    color: hsl(var(--foreground));
+    line-height: 1.2;
+    letter-spacing: var(--tracking-normal);
+  }
+
+  h4, .heading-4 {
+    @apply text-lg md:text-xl font-semibold tracking-tight;
+    color: hsl(var(--foreground));
+    line-height: 1.25;
+    letter-spacing: var(--tracking-normal);
+  }
+
+  h5, .heading-5 {
+    @apply text-base md:text-lg font-medium tracking-normal;
+    color: hsl(var(--foreground));
+    line-height: 1.3;
+    letter-spacing: var(--tracking-normal);
+  }
+
+  h6, .heading-6 {
+    @apply text-sm md:text-base font-medium tracking-normal;
+    color: hsl(var(--foreground));
+    line-height: 1.35;
+    letter-spacing: var(--tracking-normal);
+  }
+
+  /* Subheadings and Supporting Text */
+  .subheading, .subtitle {
+    @apply text-sm md:text-base;
+    color: hsl(var(--muted-foreground));
+    line-height: 1.5;
+    letter-spacing: var(--tracking-normal);
+    margin-top: 0.5rem;
+  }
+
+  .subheading-large {
+    @apply text-base md:text-lg;
+    color: hsl(var(--muted-foreground));
+    line-height: 1.4;
+    letter-spacing: var(--tracking-normal);
+    margin-top: 0.5rem;
+  }
+
+  /* Section Dividers with Border */
+  .section-divider {
+    border-top: 1px solid hsl(var(--border));
+    margin: 2rem 0 1.5rem 0;
+    padding-top: 1.5rem;
+  }
+
+  .section-divider-subtle {
+    border-top: 1px solid hsl(var(--border) / 0.5);
+    margin: 1.5rem 0 1rem 0;
+    padding-top: 1rem;
+  }
+
+  /* Heading with Border Accent */
+  .heading-with-border {
+    position: relative;
+    padding-bottom: 0.75rem;
+  }
+
+  .heading-with-border::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 3rem;
+    height: 2px;
+    background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.5));
+    border-radius: 1px;
+  }
+
+  /* Card Headings */
+  .card-title {
+    @apply text-lg md:text-xl font-semibold tracking-tight;
+    color: hsl(var(--card-foreground));
+    line-height: 1.25;
+    letter-spacing: var(--tracking-normal);
+  }
+
+  .card-subtitle {
+    @apply text-sm;
+    color: hsl(var(--muted-foreground));
+    line-height: 1.4;
+    letter-spacing: var(--tracking-normal);
+    margin-top: 0.25rem;
+  }
+
+  /* Global Card Border Styling */
+  .card-border {
+    border: 2px solid #2f2c45 !important;
+  }
+
+  .card-border:hover {
+    border-color: #4a4663 !important;
+  }
+
+  /* Enhanced card border for better visibility */
+  .card-border-enhanced {
+    border: 2px solid #2f2c45 !important;
+    box-shadow: 0 0 0 1px rgba(47, 44, 69, 0.5) !important;
+  }
+
+  .card-border-enhanced:hover {
+    border-color: #4a4663 !important;
+    box-shadow: 0 0 0 1px rgba(74, 70, 99, 0.8) !important;
+  }
+
+  /* Force border visibility on all card elements */
+  .card-border-enhanced,
+  .card-border {
+    border-style: solid !important;
+    border-width: 2px !important;
+  }
+}
+
+/* Force background color for all major containers */
+html, body, #__next, [data-nextjs-scroll-focus-boundary] {
+  background-color: #070010 !important;
+  scroll-behavior: smooth;
+}
+
+/* Override any white backgrounds */
+.bg-white {
+  background-color: hsl(var(--card)) !important;
+}
+
+.bg-gray-50, .bg-gray-100, .bg-slate-50, .bg-slate-100 {
+  background-color: hsl(var(--muted)) !important;
+}
+
+.bg-gray-200, .bg-gray-300, .bg-slate-200, .bg-slate-300 {
+  background-color: hsl(var(--secondary)) !important;
+}
+
+/* Override text colors for better contrast */
+.text-black {
+  color: hsl(var(--foreground)) !important;
+}
+
+.text-gray-700, .text-gray-600, .text-slate-700, .text-slate-600 {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.text-gray-900, .text-slate-900 {
+  color: hsl(var(--foreground)) !important;
+}
+
+/* Override any hardcoded white or light backgrounds in components */
+[style*="background-color: white"],
+[style*="background-color: #ffffff"],
+[style*="background-color: #fff"],
+[style*="background: white"],
+[style*="background: #ffffff"],
+[style*="background: #fff"] {
+  background-color: hsl(var(--card)) !important;
+}
+
+/* Ensure all containers use theme background */
+.container, .max-w-screen-xl, .max-w-7xl, .max-w-6xl, .max-w-5xl {
+  background-color: transparent;
 }
 
 @layer utilities {
@@ -141,11 +545,40 @@
     -ms-overflow-style: none; /* IE and Edge */
     scrollbar-width: none; /* Firefox */
   }
+
+  /* Sidebar scroll isolation */
+  .sidebar-scroll-container {
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    isolation: isolate;
+  }
+
+  .sidebar-content-scroll {
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+  }
+
+  /* Prevent any scroll propagation from sidebar elements */
+  .sidebar-scroll-container * {
+    overscroll-behavior: contain;
+  }
+
+  /* Sidebar width optimization */
+  .sidebar-content-fit {
+    width: fit-content;
+    min-width: fit-content;
+  }
+
+
+
+
+
+
 }
 
 /* width */
 ::-webkit-scrollbar {
-    width: 6px; 
+    width: 6px;
 }
 
 /* Track */
@@ -162,6 +595,24 @@
 /* To handle height for vertical scrollbar, you can control the thumb height */
 ::-webkit-scrollbar-thumb {
     max-height: 200px; /* Minimum height of the thumb handle */
+}
+
+
+/* Sidebar-specific scrollbar colors (restore old white look) */
+.sidebar-scroll-container, .sidebar-content-scroll {
+  /* Firefox */
+  scrollbar-color: rgba(255,255,255,0.85) rgba(255,255,255,0.18);
+}
+.sidebar-scroll-container::-webkit-scrollbar, .sidebar-content-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar-scroll-container::-webkit-scrollbar-track, .sidebar-content-scroll::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.18);
+  border-radius: 5px;
+}
+.sidebar-scroll-container::-webkit-scrollbar-thumb, .sidebar-content-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.95);
+  border-radius: 24px;
 }
 
 /* Webkit Browsers (Chrome, Edge, Safari) */
@@ -220,11 +671,6 @@ input[type='range']::-webkit-slider-thumb {
   cursor: pointer;
   transition: transform 0.2s ease;
 }
-
-input[type='range']:hover::-webkit-slider-thumb {
-  transform: scale(1.1); /* Subtle hover effect */
-}
-
 /* Firefox */
 input[type='range']::-moz-range-thumb {
   height: 28px;
@@ -299,4 +745,138 @@ input[type='range']:hover::-moz-range-thumb {
 .fade-in-right {
   animation: fade-in-right 1s ease-out 1; /* Run the animation once */
 
+}
+
+@layer demo {
+  /* Global Custom Properties */
+  :root {
+    --speed: 3.5s; /* Animation speed */
+    --hue-start: 350; /* Starting hue value */
+    --hue-end: 40; /* Ending hue value */
+    --span-count: 10; /* Number of spans */
+    --loader-size: 100%; /* Base size of the loader */
+  }
+
+  /* Loader Container */
+  .loaders {
+    width: var(--loader-size); /* Make size dynamic */
+    aspect-ratio: 1 / 1; /* Keep it square */
+    position: relative;
+    scale: 1 -1; /* Flip vertically */
+    transform-style: preserve-3d;
+  }
+
+  /* Loader Span Styles */
+  .loaders span {
+    width: 90%; /* Relative to the loader's width */
+    aspect-ratio: 10 / 2.25; /* Maintain the aspect ratio */
+    position: absolute;
+    top: 0%;
+    left: 50%;
+    transform: translate(-50%, 0%) scale(0.25); /* Initial transform state */
+    border-radius: 50%;
+    border: calc(1% * var(--loader-size)) solid hsl(0 0% 50%); /* Scaled border */
+
+    /* Background and Border Colors */
+    --bg: hsl(var(--hue) 85% 58% / 0.85);
+    background: radial-gradient(hsl(0 0% 100% / 0.25), #0000), var(--bg);
+    border-color: color-mix(in hsl, var(--bg), white 20%);
+
+    /* Animations */
+    /* animation:
+      hue var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite ease-in-out reverse,
+      travel var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite linear,
+      scale calc(var(--speed) * 0.5) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite alternate; */
+      animation:
+      hue var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite ease-in-out reverse,
+      transform-travel-scale var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite linear;
+  }
+
+  /* Define Animatable Property */
+  @property --hue {
+    syntax: '<number>';
+    initial-value: 0;
+    inherits: true;
+  }
+
+  /* Animations */
+  @keyframes hue {
+    0% {
+      --hue: var(--hue-start);
+    }
+    100% {
+      --hue: var(--hue-end);
+    }
+  }
+  @keyframes transform-travel-scale {
+    0% {
+      opacity: 0;
+      transform: translate3d(-50%, -5%, 0) scale(0); /* Start small and slightly above */
+    }
+    5% {
+      opacity: 1;
+      transform: translate3d(-50%, -5%, 0) scale(0.25); /* Appear at the initial position */
+    }
+    25% {
+      opacity: 1;
+      transform: translate3d(-50%, 25%, 2px) scale(0.5); /* Midway position */
+    }
+    50% {
+      opacity: 1;
+      transform: translate3d(-50%, 100%, 5px) scale(0.85); /* Larger, mid-point */
+    }
+    75% {
+      opacity: 1;
+      transform: translate3d(-50%, 200%, 8px) scale(1); /* Almost at the bottom */
+    }
+    95% {
+      opacity: 0.75;
+      transform: translate3d(-50%, calc(300%), 10px) scale(0.85); /* Near bottom */
+    }
+    100% {
+      opacity: 0.2;
+      transform: translate3d(-50%, calc(320%), 5px) scale(0.25); /* Full size and bottom */
+    }
+  }
+}
+
+
+#xscroll::-webkit-scrollbar {
+  display: none;
+}
+
+#dashboardScroll::-webkit-scrollbar {
+  display: none;
+}
+
+
+/* NProgress styles (YouTube-style red bar) */
+#nprogress {
+  pointer-events: none;
+}
+
+#nprogress .bar {
+  background: linear-gradient(135deg, #f59e0b, #ec4899);
+  position: fixed;
+  z-index: 9999;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  transition: all 0.2s ease;
+}
+
+#nprogress .peg {
+  box-shadow: 0 0 10px #FF0000, 0 0 5px #FF0000;
+}
+
+
+@keyframes rotateSparkle {
+  0% { transform: rotate(0deg) scale(1); opacity: 1; }
+  50% { transform: rotate(180deg) scale(1.2); opacity: 0.8; }
+  100% { transform: rotate(360deg) scale(1); opacity: 1; }
+}
+
+.animate-sparkle {
+  animation: rotateSparkle 1.6s ease-in-out infinite;
 }

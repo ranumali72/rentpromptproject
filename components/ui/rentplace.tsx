@@ -1,309 +1,432 @@
 "use client";
-import { useEffect, useState } from "react";
+
+import { useCallback, useEffect, useRef,useMemo, useState, Suspense } from "react";
 import axios from "axios";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { debounce } from "lodash";
 import Container from "@/components/ui/container";
+import Loader from "@/components/Loader";
+import { Button } from "./button";
 import { BackgroundBeams } from "@/components/ui/background-beams";
 import SearchBar from "@/components/ui/searchbar";
-import ProductReel from "@/components/ProductReel";
-import RentReel from "@/components/RentReel";
 import FilterComponent from "@/components/ui/filterComponent";
-import Loader from "@/components/Loader";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import DynamicSquareBackground from "@/components/landingWiget";
+import ProductReelExplore from "@/components/ProductReelExplore";
+import RentReel from "@/components/RentReel";
+import BackgroundGradient from "./BackgroundGradient";
+import { ArrowRight, Badge, Star, TrendingUp, User, Zap, SlidersHorizontal, Filter, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./dropdown-menu";
 
-const initialFilters = {
-  all: [
-    {
-      title: "Sort By",
-      options: [
-        { label: "All", value: "all", checked: true },
-        { label: "Featured", value: "isFeatured", checked: false },
-        { label: "Most Popular", value: "purchases", checked: false },
-        // { label: "Newest", value: "newest", checked: false },
-        { label: "Trending", value: "likes", checked: false },
-      ],
-    },
-    {
-      title: "Model",
-      options: [
-        { label: "All", value: "all", checked: true },
-        { label: "FLUX", value: "flux", checked: false },
-        { label: "GPT 4o Mini", value: "gpt-4o mini", checked: false },
-        { label: "LLAMA3", value: "llama3", checked: false },
-        { label: "llava v1.5", value: "llavav1.5", checked: false },
-        { label: "PuLID-Image Editing", value: "pulid", checked: false },
-        { label: "SDXL", value: "sdxl", checked: false },
-      ],
-    },
-    {
-      title: "Category",
-      options: [
-      ],
-    },
-    {
-      title: "Tags",
-      options: [
-      ],
-    },
-  ],
-  productsOnly: [
-    {
-      title: "Products",
-      options: [
-        { label: "All", value: "all", checked: true },
-        { label: "Featured", value: "isFeatured", checked: false },
-        { label: "GPT", value: "gpt", checked: false },
-        { label: "Image", value: "image", checked: false },
-        { label: "Free", value: "free", checked: false },
-        { label: "Paid", value: "paid", checked: false },
-      ],
-    },
-  ],
-};
 
-const modelFilters = [
-  { value: "text-to-text", label: "Text-to-Text" },
-  { value: "text-to-image", label: "Text-to-Image" },
-  { value: "image-to-text", label: "Image-to-Text" },
-  { value: "image-to-image", label: "Image-to-Image" },
-];
+interface FilterOption {
+  label: string;
+  value: string;
+  checked: boolean;
+}
+
+interface FilterSection {
+  title: string;
+  key: string;
+  options: FilterOption[];
+}
+
+interface FilterState {
+  [key: string]: string[];
+}
 
 interface RentPlaceProps {
   user: any;
 }
 
+const initialFilters = {
+  all: [
+    {
+      title: "Sort By",
+      key: "sort",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "Featured", value: "isFeatured", checked: false },
+        { label: "Most Popular", value: "purchases", checked: false },
+        { label: "Trending", value: "likes", checked: false },
+      ],
+    },
+    {
+      title: "Generation Type",
+      key: "generationType",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "Text", value: "text", checked: false },
+        { label: "Image", value: "image", checked: false },
+        { label: "Audio", value: "audio", checked: false },
+        { label: "Video", value: "video", checked: false },
+      ],
+    },
+    {
+      title: "Category",
+      key: "category",
+      options: [],
+    },
+    {
+      title: "Model",
+      key: "model",
+      options: [],
+    },
+    {
+      title: "Tags",
+      key: "tags",
+      options: [],
+    },
+  ],
+  productsOnly: [
+    {
+      title: "Sort By",
+      key: "sort",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "Featured", value: "isFeatured", checked: false },
+        { label: "Most Popular", value: "purchases", checked: false },
+        { label: "Trending", value: "likes", checked: false },
+      ],
+    },
+    {
+      title: "Product Type",
+      key: "product_type",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "GPT", value: "gpt", checked: false },
+        { label: "Image", value: "image", checked: false },
+        { label: "Audio", value: "music", checked: false },
+        { label: "Video", value: "video", checked: false },
+        { label: "3D Model", value: "3d", checked: false },
+      ],
+    },
+    {
+      title: "Price",
+      key: "price",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "Free", value: "0", checked: false },
+        { label: "Paid", value: "gt_0", checked: false },
+      ],
+    },
+    {
+      title: "Category",
+      key: "category",
+      options: [],
+    },
+  ],
+};
+
 const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
-  const [filters, setFilters] = useState(initialFilters.all);
-  const [finalFilters, setFinalFilters] = useState(initialFilters.all);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const [filters, setFilters] = useState<FilterSection[]>(initialFilters.all);
+  const [queryParams, setQueryParams] = useState<FilterState>({});
+  const [selectedView, setSelectedView] = useState<"rapps" | "products">("rapps");
+  const [categoryOptions, setCategoryOptions] = useState<FilterOption[]>([]);
+  const [tagOptions, setTagOptions] = useState<FilterOption[]>([]);
+  const [modelOptions, setModelOptions] = useState<FilterOption[]>([]);
+  const [isFilterOptionsLoaded, setIsFilterOptionsLoaded] = useState(false);
   const [displayProducts, setDisplayProducts] = useState(false);
   const [sortingString, setSortingString] = useState("");
-  const [modelString, setModelString] = useState("");
+    const [modelString, setModelString] = useState("");
   const [tagsString, setTagsString] = useState("");
   const [categoryString, setCategoryString] = useState("");
-  const [rentReelFilterCriteria, setRentReelFilterCriteria] = useState<{
+  const [productTypeString, setProductTypeString] = useState("");
+   const [rentReelFilterCriteria, setRentReelFilterCriteria] = useState<{
     [key: string]: string[];
   }>({});
   const [productReelFilterCriteria, setProductReelFilterCriteria] = useState<{
     [key: string]: string[];
   }>({});
-  const [selectedView, setSelectedView] = useState("rapps");
 
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const categoryResponse = await axios.get(`/api/category?limit=100`);
-        const categoryOptions = categoryResponse.data.docs.map((category) => ({
-          label: category.label,
-          value: category.value,
-          checked: false,
-        }));
+    // Toggleable filters sidebar (PromptBase-like)
+  const [showFilters, setShowFilters] = useState(false);
+  const overlayWrapperRef = useRef<HTMLDivElement | null>(null);
+  const overlayInnerRef = useRef<HTMLDivElement | null>(null);
+  const [overlayTop, setOverlayTop] = useState<number>(64);
 
-        const tagResponse = await axios.get(`/api/tags?limit=100`);
-        const tagOptions = tagResponse.data.docs.map((tag) => ({
-          label: tag.label,
-          value: tag.value,
-          checked: false,
-        }));
+  // Toggleable mobile filters overlay
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const mobileOverlayWrapperRef = useRef<HTMLDivElement | null>(null);
+  const mobileOverlayInnerRef = useRef<HTMLDivElement | null>(null);
+  const [mobileOverlayTop, setMobileOverlayTop] = useState<number>(64);
 
-      const filterResponse = filters.map((section) => {
-        if (section.title === "Category") {
-          return {
-            ...section,
-            options: [
-              { label: "All", value: "all", checked: true },
-              ...categoryOptions,
-            ],
-          };
-        }
-        if (section.title === "Tags") {
-          return {
-            ...section,
-            options: [
-              { label: "All", value: "all", checked: true },
-              ...tagOptions,
-            ],
-          };
-        }
-        return section;
-      });
-      setFinalFilters(filterResponse);
-      setFilters(filterResponse);
+  // Fetch categories, tags, and models
+  const fetchFilterOptions = useCallback(async () => {
+    try {
+      const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
+        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0`),
+        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/tags?limit=0`),
+        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/get-model-name`),
+      ]);
 
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      }
-    };
+      const categories = categoryResponse.data.docs.map((category: any) => ({
+        label: category.label,
+        value: category.value,
+        checked: false,
+      }));
+      const tags = tagResponse.data.docs.map((tag: any) => ({
+        label: tag.label,
+        value: tag.value,
+        checked: false,
+      }));
+      const models = modelResponse.data.modelsArr.map((model: string) => ({
+        label: model,
+        value: model,
+        checked: false,
+      }));
 
-    fetchCategories();
-  }, []);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const displayProductsParam = params.get("displayProducts");
-      if (displayProductsParam === "true") {
-        setDisplayProducts(true);
-        setFilters(initialFilters.productsOnly);
-      } else {
-        setDisplayProducts(false);
-        setFilters(initialFilters.all);
-      }
+      setCategoryOptions(categories);
+      setTagOptions(tags);
+      setModelOptions(models);
+      setIsFilterOptionsLoaded(true);
+    } catch (error) {
+      console.error("Error fetching filter options:", error);
+      setIsFilterOptionsLoaded(true);
     }
   }, []);
 
   useEffect(() => {
-    if (selectedView === "products") {
-      setDisplayProducts(true);
-      setFilters(initialFilters.productsOnly);
-    } else if (selectedView === "rapps") {
-      setDisplayProducts(false);
-      setFilters(initialFilters.all);
+    fetchFilterOptions();
+  }, [fetchFilterOptions]);
+
+   // Sort dropdown label (PromptBase-like)
+  const sortLabel = useMemo(() => {
+    switch (sortingString) {
+      case "likes":
+        return "Most liked";
+      case "purchases":
+        return "Most popular";
+      case "isFeatured":
+        return "Featured";
+      case "":
+      default:
+        return "Most relevant";
     }
-  }, [selectedView]);
+  }, [sortingString]);
 
-  const handleClearFilters = () => {
-    setFilters(
-      displayProducts ? initialFilters.productsOnly : finalFilters
-    );
-    setSortingString("")
-    setModelString("")
-    setCategoryString("")
-    setTagsString("")
-    setProductReelFilterCriteria({});
-  };
+  // Initialize filters from URL parameters
+  useEffect(() => {
+    if (!isFilterOptionsLoaded) return;
 
-  const handleOptionChange = (
-    sectionTitle: string,
-    optionValue: string,
-    checked: boolean
-  ) => {
-    const updatedFilters = filters.map((section) => {
-      if (section.title === sectionTitle) {
-        return {
-          ...section,
-          options: section.options.map((option) => ({
-            ...option,
-            checked: option.value === optionValue ? true : false,
-          })),
-        };
-      }
-      return section;
+    const params: FilterState = {};
+    searchParams.forEach((value, key) => {
+      params[key] = value.split(",").filter((v) => v && v !== "all");
+    });
+
+    const displayProducts = params.displayProducts?.[0] === "true";
+    setSelectedView(displayProducts ? "products" : "rapps");
+
+    const targetFilters = displayProducts ? initialFilters.productsOnly : initialFilters.all;
+    const updatedFilters = targetFilters.map((section) => {
+      const activeValues = params[section.key] || [];
+      return {
+        ...section,
+        options:
+          section.key === "category"
+            ? [
+                { label: "All", value: "all", checked: activeValues.length === 0 },
+                ...categoryOptions.map((opt) => ({
+                  ...opt,
+                  checked: activeValues.includes(opt.value),
+                })),
+              ]
+            : section.key === "tags"
+            ? [
+                { label: "All", value: "all", checked: activeValues.length === 0 },
+                ...tagOptions.map((opt) => ({
+                  ...opt,
+                  checked: activeValues.includes(opt.value),
+                })),
+              ]
+            : section.key === "model"
+            ? [
+                { label: "All", value: "all", checked: activeValues.length === 0 },
+                ...modelOptions.map((opt) => ({
+                  ...opt,
+                  checked: activeValues.includes(opt.value),
+                })),
+              ]
+            : section.options.map((opt) => ({
+                ...opt,
+                checked: activeValues.includes(opt.value) || (opt.value === "all" && activeValues.length === 0),
+              })),
+      };
     });
 
     setFilters(updatedFilters);
+    setQueryParams(params);
+  }, [searchParams, categoryOptions, tagOptions, modelOptions, isFilterOptionsLoaded]);
 
-    let newProductReelFilterCriteria: { [key: string]: any } = {};
-
-    updatedFilters.forEach((section) => {
-      if (section.title === "Sort By" && sectionTitle === "Sort By") {
-        const activeOptions = section.options
-          .filter((option) => option.checked)
-          .map((option) => option.value);
-
-        if (activeOptions.length > 0) {
-          activeOptions.includes("all")
-            ? setSortingString("")
-            : setSortingString(activeOptions.toString());
+  // Update URL when queryParams change
+  const updateURL = useCallback(
+    (params: FilterState) => {
+      const newSearchParams = new URLSearchParams();
+      Object.entries(params).forEach(([key, values]) => {
+        if (values.length > 0) {
+          newSearchParams.set(key, values.join(","));
         }
-      } else if (section.title === "Model" && sectionTitle === "Model") {
-        const activeOptions = section.options
-          .filter((option) => option.checked)
-          .map((option) => option.label);
+      });
+      router.replace(`${pathname}?${newSearchParams.toString()}`, { scroll: false });
+    },
+    [router, pathname]
+  );
 
-        if (activeOptions.length > 0) {
-          activeOptions.includes("All")
-            ? setModelString("")
-            : setModelString(activeOptions.toString());
-        }
-      } else if (section.title === "Category" && sectionTitle === "Category") {
-        const activeOptions = section.options
-          .filter((option) => option.checked)
-          .map((option) => option.value);
+  useEffect(() => {
+    if (Object.keys(queryParams).length > 0) {
+      updateURL(queryParams);
+    }
+  }, [queryParams, updateURL]);
 
-        if (activeOptions.length > 0) {
-          activeOptions.includes("all")
-            ? setCategoryString("")
-            : setCategoryString(activeOptions.toString());
-        }
-      } else if (section.title === "Tags" && sectionTitle === "Tags") {
-        const activeOptions = section.options
-          .filter((option) => option.checked)
-          .map((option) => option.value);
+  // Update dynamic filter options
+  useEffect(() => {
+    if (!isFilterOptionsLoaded) return;
 
-        if (activeOptions.length > 0) {
-          activeOptions.includes("all")
-            ? setTagsString("")
-            : setTagsString(activeOptions.toString());
-        }
-      } else if (section.title === "Products" && sectionTitle === "Products") {
-        const activeOptions = section.options
-          .filter((option) => option.checked)
-          .map((option) => option.value);
-
-        if (activeOptions.length > 0) {
-          newProductReelFilterCriteria = {};
-
-          if(activeOptions.includes("all")) {
-            setProductReelFilterCriteria({});
-          }
-
-          // Check if isFeatured is selected
-          if (activeOptions.includes("isFeatured")) {
-            newProductReelFilterCriteria["isFeatured"] = true;
-          }
-
-          // Handle Free and Paid filters
-          const isFreeSelected = activeOptions.includes("free");
-          const isPaidSelected = activeOptions.includes("paid");
-
-          // Set price filter based on selected options
-          if (isFreeSelected && isPaidSelected) {
-            newProductReelFilterCriteria["price"] = {
-              or: [
-                { equals: 0 }, // For free products
-                { greater_than: 0 }, // For paid products
+    setFilters((prevFilters) =>
+      prevFilters.map((section) => {
+        const activeValues = queryParams[section.key] || [];
+        return section.key === "category"
+          ? {
+              ...section,
+              options: [
+                { label: "All", value: "all", checked: activeValues.length === 0 },
+                ...categoryOptions.map((opt) => ({
+                  ...opt,
+                  checked: activeValues.includes(opt.value),
+                })),
               ],
-            };
-          } else if (isFreeSelected) {
-            newProductReelFilterCriteria["price"] = 0; // Only free products
-          } else if (isPaidSelected) {
-            newProductReelFilterCriteria["price"] = "gt_0"; // Only paid products
+            }
+          : section.key === "tags" && selectedView === "rapps"
+          ? {
+              ...section,
+              options: [
+                { label: "All", value: "all", checked: activeValues.length === 0 },
+                ...tagOptions.map((opt) => ({
+                  ...opt,
+                  checked: activeValues.includes(opt.value),
+                })),
+              ],
+            }
+          : section.key === "model" && selectedView === "rapps"
+          ? {
+              ...section,
+              options: [
+                { label: "All", value: "all", checked: activeValues.length === 0 },
+                ...modelOptions.map((opt) => ({
+                  ...opt,
+                  checked: activeValues.includes(opt.value),
+                })),
+              ],
+            }
+          : section;
+      })
+    );
+  }, [categoryOptions, tagOptions, modelOptions, queryParams, selectedView, isFilterOptionsLoaded]);
+
+  const handleOptionChange = useCallback(
+    (sectionKey: string, optionValue: string, isChecked: boolean) => {
+      setQueryParams((prevParams) => {
+        const newParams = { ...prevParams };
+        let currentValues = newParams[sectionKey] || [];
+
+        if (optionValue === "all") {
+          delete newParams[sectionKey];
+          return newParams;
+        }
+
+        const singleSelectKeys = ["sort"];
+        if (singleSelectKeys.includes(sectionKey)) {
+          newParams[sectionKey] = [optionValue];
+          return newParams;
+        }
+
+        if (sectionKey === "price") {
+          if (isChecked) {
+            if (optionValue === "0" && currentValues.includes("gt_0")) {
+              currentValues = currentValues.filter((v) => v !== "gt_0");
+            } else if (optionValue === "gt_0" && currentValues.includes("0")) {
+              currentValues = currentValues.filter((v) => v !== "0");
+            }
+            currentValues = [...currentValues, optionValue];
+          } else {
+            currentValues = currentValues.filter((v) => v !== optionValue);
           }
-
-          // Handle category filters only if isFeatured is not selected
-          const categories = activeOptions.filter(
-            (option) =>
-              option !== "free" && option !== "paid" && option !== "isFeatured"
-          );
-
-          // Add categories to filter criteria if any are selected
-          if (categories.length > 0) {
-            newProductReelFilterCriteria["category"] = categories;
+        } else {
+          if (isChecked) {
+            currentValues = [...currentValues, optionValue];
+          } else {
+            currentValues = currentValues.filter((v) => v !== optionValue);
           }
         }
-      }
-    });
 
-    setProductReelFilterCriteria(newProductReelFilterCriteria);
-  };
+        if (currentValues.length === 0) {
+          delete newParams[sectionKey];
+        } else {
+          newParams[sectionKey] = currentValues;
+        }
 
-  const handleSearch = (query: string) => {
-    setRentReelFilterCriteria({
-      ...rentReelFilterCriteria,
-      name: [query.toLowerCase()],
-    });
-    setProductReelFilterCriteria({
-      ...productReelFilterCriteria,
-      name: [query.toLowerCase()],
-    });
-  };
+        return newParams;
+      });
+    },
+    []
+  );
 
-  const handleToggleDisplay = () => {
+  const handleClearFilters = useCallback(() => {
+    const preservedParams: FilterState = {};
+    if (queryParams.displayProducts) {
+      preservedParams.displayProducts = queryParams.displayProducts;
+    }
+    setQueryParams(preservedParams);
+    setFilters((prevFilters) =>
+      prevFilters.map((section) => ({
+        ...section,
+        options: section.options.map((opt) => ({
+          ...opt,
+          checked: opt.value === "all" ? true : false,
+        })),
+      }))
+    );
+  }, [queryParams]);
+
+  const handleViewChange = useCallback(
+    (view: "rapps" | "products") => {
+      setSelectedView(view);
+      setQueryParams((prev) => {
+        const next = { ...prev };
+        if (view === "products") {
+          next.displayProducts = ["true"];
+        } else {
+          delete next.displayProducts;
+        }
+        return next;
+      });
+      setFilters(view === "products" ? initialFilters.productsOnly : initialFilters.all);
+    },
+    []
+  );
+
+  const handleSearch = useCallback(
+    debounce((search: string) => {
+      setQueryParams((prev) => {
+        const newParams = { ...prev };
+        if (search) {
+          newParams.name = [search.toLowerCase()];
+        } else {
+          delete newParams.name;
+        }
+        return newParams;
+      });
+    }, 300),
+    []
+  );
+
+  // const memoizedQuery = useMemo(() => ({ limit: 10, ...queryParams }), [queryParams]);
+    const memoizedQuery = useMemo(() => ({  ...queryParams }), [queryParams]);
+
+   const handleToggleDisplay = () => {
     setDisplayProducts((prevDisplayProducts) => {
       const newDisplayProducts = !prevDisplayProducts;
 
@@ -318,102 +441,376 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         }
         window.history.replaceState({}, "", url.toString());
       }
+
+      setSelectedView(newDisplayProducts ? "products" : "rapps");
+      setQueryParams((prev) => {
+        const next = { ...prev };
+        if (newDisplayProducts) {
+          next.displayProducts = ["true"];
+        } else {
+          delete next.displayProducts;
+        }
+        return next;
+      });
+
       return newDisplayProducts;
     });
   };
 
+  useEffect(() => {
+    const {
+      sort,
+      model,
+      tags,
+      category,
+      generationType,
+      product_type,
+      price,
+      name,
+      displayProducts: displayProductsParam,
+    } = queryParams;
+
+    const nextRentFilters: FilterState = {};
+    if (generationType?.length) {
+      nextRentFilters.generationType = generationType;
+    }
+    if (category?.length) {
+      nextRentFilters.category = category;
+    }
+    if (tags?.length) {
+      nextRentFilters.tags = tags;
+    }
+    if (model?.length) {
+      nextRentFilters.model = model;
+    }
+    if (name?.length) {
+      nextRentFilters.name = name;
+    }
+
+    const nextProductFilters: FilterState = {};
+    if (product_type?.length) {
+      nextProductFilters.product_type = product_type;
+    }
+    if (price?.length) {
+      nextProductFilters.price = price;
+    }
+    if (category?.length) {
+      nextProductFilters.category = category;
+    }
+    if (name?.length) {
+      nextProductFilters.name = name;
+    }
+
+    setRentReelFilterCriteria(nextRentFilters);
+    setProductReelFilterCriteria(nextProductFilters);
+
+    const sortValue = sort?.[0] ?? "";
+    if (sortValue !== sortingString) {
+      setSortingString(sortValue);
+    }
+
+    const modelValue = model?.[0] ?? "";
+    if (modelValue !== modelString) {
+      setModelString(modelValue);
+    }
+
+    const tagsValue = tags?.[0] ?? "";
+    if (tagsValue !== tagsString) {
+      setTagsString(tagsValue);
+    }
+
+    const categoryValue = category?.[0] ?? "";
+    if (categoryValue !== categoryString) {
+      setCategoryString(categoryValue);
+    }
+
+    const productTypeValue = product_type?.[0] ?? "";
+    if (productTypeValue !== productTypeString) {
+      setProductTypeString(productTypeValue);
+    }
+
+    const shouldDisplayProducts = displayProductsParam?.[0] === "true";
+    if (shouldDisplayProducts !== displayProducts) {
+      setDisplayProducts(shouldDisplayProducts);
+    }
+    const nextView: "rapps" | "products" = shouldDisplayProducts ? "products" : "rapps";
+    if (nextView !== selectedView) {
+      setSelectedView(nextView);
+    }
+  }, [queryParams, sortingString, modelString, tagsString, categoryString, productTypeString, displayProducts, selectedView]);
+
   return (
     <Container>
-      <Loader />
-        <div className="w-11/12 mx-auto md:mt-10 py-4 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
-          <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
-          <h1 className="text-white text-3xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
-            Explore AI-Generated Digital Assets, Prompts, and Applications (Rapps) Marketplace
-          </h1>
-          <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center">
-            Search, buy, and utilize AI-generated digital assets, creative prompts, and innovative applications (Rapps) in our marketplace. Discover top-tier AI resources to enhance your projects effortlessly. Unlock the full potential of AI-driven solutions today!
-          </p>
+      <div className="mt-16">
+        {/* <DynamicSquareBackground
+          buttonHref=""
+          buttonHref1="/dashboard"
+          buttonText=""
+          buttonText1="LIST NOW"
+          description="The ultimate platform for AI engineers, and creative minds to buy, sell, and monetize AI assests, prompts and applications effortlessly."
+          tag="Explore"
+          title="Marketplace"
+          image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/marketplace.webp`}
+          image1=""
+        /> */}
+
+          {/* Background Gradient */}
+          <BackgroundGradient>
+        <div className="max-w-4xl space-y-6">
+
+
+          {/* Main Heading */}
+          <div className="space-y-4">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary-foreground leading-tight">
+              5000+ Premium
+              <span className="block bg-gradient-to-r from-secondary-foreground via-primary to-secondary-foreground bg-clip-text text-transparent">
+                Digital Products
+              </span>
+            </h1>
+
+            <p className="text-base sm:text-xl lg:text-lg text-muted-foreground max-w-3xl leading-relaxed font-light">
+              Discover our exclusive collection of premium digital assets, templates, and creative resources. Designed
+              for professionals who demand excellence.
+            </p>
+          </div>
+
+          {/* CTA Section */}
+          <div className="flex flex-row gap-4 justify-start items-center">
+             <Link prefetch={true}
+                    className="z-20"
+                    href={"/dashboard"}
+                  >
+                   <Button
+              size="sm"
+              variant="animateButton"
+              className=""
+            >
+              List Now
+              <ArrowRight className="ml-2 w-5 h-5" />
+            </Button>
+                  </Link>
+
+          </div>
         </div>
+      </BackgroundGradient>
+      </div>
 
-      <div className="w-11/12 mx-auto flex min-h-screen">
-        <aside className="sticky top-16 hidden lg:flex flex-col px-8 w-60 overflow-y-auto mt-4">
-          <FilterComponent
-            sections={filters}
-            onClearFilters={handleClearFilters}
-            onOptionChange={handleOptionChange}
-            displayProducts={displayProducts}
-            onToggleDisplay={handleToggleDisplay}
-          />
-        </aside>
 
-        <main className="flex-1">
-          <div className="flex flex-row gap-2 lg:items-center">
-            <div className="w-full md:w-[50%] md:-mt-6 py-4">
-              <SearchBar mainheader={false} onSearch={handleSearch} />
-            </div>
-            <div className="hidden md:hidden lg:block w-24">
-              <Select
-                onValueChange={(value) => setSelectedView(value)}
-                value={selectedView}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="View Type">
-                    {selectedView
-                      ? selectedView.charAt(0).toUpperCase() +
-                        selectedView.slice(1)
-                      : "View Type"}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="rapps">Rapps</SelectItem>
-                  <SelectItem value="products">Products</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="block md:block lg:hidden md:w-36 w-36 py-4">
+      <Loader />
+      <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
+
+      <div className="w-full mx-auto flex min-h-screen px-8 sm:px-4 md:px-6 lg:px-8">
+        {/* <aside
+          className="sticky top-16 hidden lg:flex flex-col px-8 w-60 mt-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
+          style={{
+            scrollbarWidth: "none",
+            msOverflowStyle: "none",
+            WebkitOverflowScrolling: "touch",
+          }}
+        >
+          <div style={{ direction: "ltr" }}>
+            <FilterComponent
+              sections={filters}
+              onClearFilters={handleClearFilters}
+              onOptionChange={handleOptionChange}
+              displayProducts={displayProducts}
+              onToggleDisplay={handleToggleDisplay}
+            />
+          </div>
+        </aside> */}
+
+
+        {/* Filters Overlay above main sidebar (PromptBase-like) */}
+        {showFilters && (
+          <div className="fixed left-0 z-[60] hidden lg:block top-28">
+            <div className="bg-sidebar shadow-xl rounded-md h-[calc(100vh-7rem)] overflow-y-auto p-3 no-scrollbar w-56">
               <FilterComponent
                 sections={filters}
                 onClearFilters={handleClearFilters}
                 onOptionChange={handleOptionChange}
                 displayProducts={displayProducts}
                 onToggleDisplay={handleToggleDisplay}
+                showDirectly={true}
+                onClose={() => setShowFilters(false)}
               />
             </div>
           </div>
+        )}
+
+        {/* Mobile Filters Overlay */}
+        {showMobileFilters && (
+          <div className="fixed inset-0 z-[60] block lg:hidden bg-black bg-opacity-50">
+            <div className="absolute top-4 left-4 right-4 bottom-4 bg-sidebar shadow-xl rounded-md overflow-y-auto p-3">
+              <FilterComponent
+                sections={filters}
+                onClearFilters={handleClearFilters}
+                onOptionChange={handleOptionChange}
+                displayProducts={displayProducts}
+                onToggleDisplay={handleToggleDisplay}
+                showDirectly={true}
+                onClose={() => setShowMobileFilters(false)}
+              />
+            </div>
+          </div>
+        )}
+
+        <main className="flex-1">
+          {/* Toolbar: All Filters and Sort dropdown */}
+          <div className="w-full flex items-center justify-between py-2">
+            <div className="flex items-center gap-2">
+              <Button
+                variant="secondaryContrast"
+                className="flex items-center gap-2"
+                onClick={() => {
+                  setShowMobileFilters((s) => !s);
+                  setShowFilters((s) => !s);
+                }}
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                All Filters
+              </Button>
+              <div className="hidden lg:flex items-center gap-2">
+                <Button
+                  variant={`${selectedView === "rapps" ? "secondary" : "secondaryContrast"}`}
+                  className="rounded-lg py-2 px-4 text-center"
+                  onClick={() => handleViewChange("rapps")}
+                >
+                  AI Apps
+                </Button>
+                <Button
+                  variant={`${selectedView === "products" ? "secondary" : "secondaryContrast"}`}
+                  className="rounded-lg py-2 px-4 text-center"
+                  onClick={() => handleViewChange("products")}
+                >
+                  Products
+                </Button>
+              </div>
+            </div>
+
+            {/* Sort dropdown */}
+            <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="secondaryContrast" className="flex items-center gap-2">
+                      <Sparkles className="h-4 w-4" /> {sortLabel}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-44">
+                    <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => {
+                      setSortingString("");
+                      setFilters(prev => prev.map(section =>
+                        section.title === "Sort By"
+                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "all" })) }
+                          : section
+                      ));
+                    }}>Most relevant</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => {
+                      setSortingString("isFeatured");
+                      setFilters(prev => prev.map(section =>
+                        section.title === "Sort By"
+                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "isFeatured" })) }
+                          : section
+                      ));
+                    }}>Featured</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => {
+                      setSortingString("likes");
+                      setFilters(prev => prev.map(section =>
+                        section.title === "Sort By"
+                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "likes" })) }
+                          : section
+                      ));
+                    }}>Most liked</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => {
+                      setSortingString("purchases");
+                      setFilters(prev => prev.map(section =>
+                        section.title === "Sort By"
+                          ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "purchases" })) }
+                          : section
+                      ));
+                    }}>Most popular</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+          </div>
+
+          <div className="flex flex-row gap-2 lg:items-center">
+
+            {/* Search bar */}
+            {/* <div className="w-full md:w-[50%] md:-mt-6 py-4">
+              <SearchBar
+                mainheader={false}
+                onSearch={handleSearch}
+                query={searchQuery}
+              />
+            </div> */}
+
+            <div className="hidden md:hidden lg:block">
+              <div className="flex gap-2">
+                {/* moved AI Apps / Products inline next to All Filters in the toolbar above for lg+; keeping this block minimal */}
+              </div>
+            </div>
+
+            {/* Mobile AI Apps / Products Toggle Buttons */}
+            <div className="block lg:hidden mb-4">
+              <div className="flex items-center gap-2">
+                <Button
+                  variant={`${selectedView === "rapps" ? "secondary" : "secondaryContrast"}`}
+                  className="rounded-lg py-2 px-4 text-center text-sm"
+                  onClick={() => handleViewChange("rapps")}
+                >
+                  AI Apps
+                </Button>
+                <Button
+                  variant={`${selectedView === "products" ? "secondary" : "secondaryContrast"}`}
+                  className="rounded-lg py-2 px-4 text-center text-sm"
+                  onClick={() => handleViewChange("products")}
+                >
+                  Products
+                </Button>
+              </div>
+            </div>
+          </div>
           {displayProducts ? (
-            <ProductReel
-              query={{ limit: 0 }}
-              filters={productReelFilterCriteria}
+            <ProductReelExplore
+              query={{}}
+              filters={{
+                ...productReelFilterCriteria,
+              }}
+              sort={sortingString}
               title=""
               user={user}
+              component="marketplace"
             />
           ) : (
             <div className="flex flex-col">
-              {/* <div className="grid grid-cols-4 gap-2 mb-4">
-                {modelFilters.map((item, index) => {
-                  return (
-                    <button
-                      key={index}
-                      className="px-2 py-0.5 rounded-lg bg-indigo-300 text-indigo-800"
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div> */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-t-2 border-indigo-600 py-4 items-center justify-between">
-                <RentReel
-                  href=""
-                  query={{ limit: 0 }}
-                  sort={sortingString}
-                  model={modelString}
-                  category={categoryString}
-                  tags={tagsString}
-                  className="h-60 md:h-52 lg:h-56 max-w-full"
-                  user={user}
-                />
+              {/* Grid Layout - Compact cards with better spacing */}
+              {/* <div className="mt-6 border-t-2 border-primary mb-5"></div> */}
+
+                {/* Responsive grid layout for RentReel */}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full px-6 sm:px-0">
+                  <RentReel
+                    href=""
+                    query={{
+                      filters: {
+                        ...rentReelFilterCriteria,
+                        generationType:
+                          rentReelFilterCriteria.generationType?.length > 0
+                            ? rentReelFilterCriteria.generationType
+                            : undefined, // Exclude if empty
+                      },
+                    }}
+                    sort={sortingString}
+                    model={modelString}
+                    category={categoryString}
+                    tags={tagsString}
+                    className="h-full w-full"
+                    user={user}
+                    rentReelFilterCriteria={rentReelFilterCriteria}
+                    paginate={true}
+                  />
+                </div>
               </div>
-            </div>
           )}
         </main>
       </div>

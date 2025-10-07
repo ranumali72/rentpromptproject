@@ -17,31 +17,40 @@ export const tools = [
     icon: ImageIcon,
     color: "text-red-500",
     bgColor: "bg-red-500/10",
-    href: "/generate/imgen",
+    href: "/generate/image",
     disc: "Transforming thoughts into visual masterpieces.",
     available: "available",
-  },
-  {
-    label: "Music Generation",
-    icon: Music,
-    href: "/generate/musicgen",
-    color: "text-green-500",
-    bgColor: "bg-emerald-500/10",
-    available: "available",
-    disc: "Composing symphonies from the whispers of inspiration.",
   },
   {
     label: "Video Generation",
     icon: VideoIcon,
     color: "text-indigo-500",
     bgColor: "bg-indigo-500/10",
-    href: "/generate/animatediff",
+    href: "/generate/video",
+    available: "available",
     disc: "Bringing stories to life through cinematic sorcery.",
   },
   {
+    label: "Music Generation",
+    icon: Music,
+    href: "/generate/audio",
+    color: "text-green-500",
+    bgColor: "bg-emerald-500/10",
+    available: "available",
+    disc: "Composing symphonies from the whispers of inspiration.",
+  },
+  // {
+  //   label: "Video Generation",
+  //   icon: VideoIcon,
+  //   color: "text-indigo-500",
+  //   bgColor: "bg-indigo-500/10",
+  //   href: "/generate/animatediff",
+  //   disc: "Bringing stories to life through cinematic sorcery.",
+  // },
+  {
     label: "3D Generation",
     icon: Box,
-    href: "/generate/shape",
+    href: "#",
     color: "text-violet-500",
     bgColor: "bg-violet-500/10",
     disc: "Shaping worlds with the magic of polygons and pixels.",
@@ -62,7 +71,7 @@ export const spaces = [
     icon: ImageIcon,
     color: "text-pink-700",
     bgColor: "bg-pink-700/10",
-    href: "/generate/imgen",
+    href: "/generate/image",
     // disc: 'Crafting narratives and ideas through the power of words.'
   },
   {
@@ -76,7 +85,7 @@ export const spaces = [
   {
     label: "Music Generation",
     icon: Music,
-    href: "/generate/musicgen",
+    href: "/generate/audio",
     color: "text-emerald-500",
     bgColor: "bg-emerald-500/10",
     // disc: 'Crafting narratives and ideas through the power of words.'
@@ -93,24 +102,49 @@ export const spaces = [
 
 export const Product_Type = [
   {
-    label: "3D",
-    value: "3D" as const,
+    label: "Prompt",
+    value: "prompt" as const,
   },
   {
-    label: "GPT",
-    value: "gpt" as const,
+    label: "Asset",
+    value: "asset" as const,
+  },
+  {
+    label: "Datasets",
+    value: "datasets" as const,
+  },
+  {
+    label: "Models",
+    value: "models" as const,
+  },
+  {
+    label: "Automation",
+    value: "automation" as const,
+  },
+];
+
+export const Generation_Type = [
+  {
+    label: "Text",
+    value: "text" as const,
   },
   {
     label: "Image",
     value: "image" as const,
   },
+
+  {
+    label: "Video",
+    value: "video" as const,
+  },
+
   {
     label: "Music",
     value: "music" as const,
   },
   {
-    label: "Video",
-    value: "video" as const,
+    label: "3D",
+    value: "3d" as const,
   },
 ];
 

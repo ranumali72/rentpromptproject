@@ -1,140 +1,131 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Blog, Media } from "@/server/payload-types";
-import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
-import { Badge } from "@/components/ui/badge";
-import axios from "axios";
-import { Sparkles, Star } from "lucide-react";
-
-const bgColors = [
-  "bg-custom-bg4",
-  "bg-custom-bg5",
-  "bg-custom-bg6",
-  "bg-custom-bg1",
-  "bg-custom-bg2",
-  "bg-custom-bg3",
-];
+import { CardContainer } from "@/components/ui/3d-card";
+import Image from "next/image";
+import GlobalCard from "@/app/card";
+import { useRouter } from "next/navigation";
 
 const CommunityBlog = () => {
-  const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filteredBlogs, setFilteredBlogs] = useState<any[]>([]);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const response = await axios.get(`/api/blogs`);
-        const filteredBlogs = response.data.docs.filter(blog => blog.isFeatured === true);
-        setBlogs(filteredBlogs);
-        setLoading(false);
-      } catch (err) {
-        // setError(err.message);
-        setLoading(false);
-      }
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getFeaturedBlogs`, {
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+        });
+        if (res.ok) {
+          const { data } = await res.json();
+          setFilteredBlogs(data);
+        }
+      } catch {}
+      setLoading(false);
     };
     fetchBlogs();
   }, []);
-  
 
   if (loading) {
-    return <div className="text-center">Loading...</div>;
+    return <div className="text-center text-foreground">Loading...</div>;
   }
 
-  //------------------------------for image render---------------------------------------
-  const renderImage = (image: string | Media | undefined) => {
-    if (typeof image === "string") {
-      return <img src={image ?? undefined} />;
-    } else if (image && image.sizes && image.sizes.thumbnail) {
-      return <img src={image.sizes.thumbnail.url ?? image?.url} />;
-    }
-    return null;
-  };
-
   return (
-    <>
-      <div className="w-11/12 mx-auto pb-24">
-        <div className="flex items-center justify-between mb-10">
-          <div className="text-white text-3xl md:text-4xl font-medium">
-            Featured Blogs
-          </div>
-          <Link href={"/blog"}>
-            <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full text-sm md:text-md">
-              READ MORE →
-            </button>
-          </Link>
-        </div>
-        <div className="grid gap-4  md:max-w-4xl md:gap-6 sm:max-w-xl h-11/12 grid-cols-1 lg:max-w-none lg:grid-cols-4 md:grid-cols-2 sm:grid-cols-1">
-          {blogs.slice(0, 4).map((blog, index) => (
-            <CardContainer key={blog.id} className="inter-var">
-              <CardBody>
-                <article
-                  className={`flex flex-col justify-between border border-white hover:border-violet-500 rounded-2xl md:max-w-xl sm:w-sm ${
-                    bgColors[index % bgColors.length]
-                  }`}
-                >
-                  <Link href={`/blog/${blog.slug}`}>
-                  <CardItem>
-                    <div className="flex flex-wrap px-6 py-4 justify-between md:space-x-2 sm:justify-between">
-                      <h1 className="text-sm text-indigo-800 font-bold">
-                        {" "}
-                        {new Date(blog.createdAt).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })}{" "}
-                      </h1>
-                      <Badge className="bg-indigo-300 rounded-lg">
-                        {blog.tags}{" "}
-                      </Badge>
-                      {blog.isFeatured === true && (
-  <div className="absolute top-[-10px] -left-5 md:-left-7 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-    <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-      FEATURED
-      <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-    </div>
-  </div>
-)}
-                    </div>
-                  </CardItem>
-                  <CardItem>
-                    <div
-                      className="relative w-full h-44 rounded-lg aspect-h-10 overflow-hidden flex flex-col justify-center
-                          sm:justify-between px-6 xl:aspect-h-10"
-                    >
-                      {blog.images &&
-                        blog.images.length > 0 &&
-                        renderImage(blog.images[0].image)}
-                    </div>
-                  </CardItem>
-                  <CardItem>
-                    <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 px-6 mt-4">
-                        {`${blog.title.substring(0, 25)}...`}
-                    </div>
-                  </CardItem>
-                  <CardItem>
-                    <div className="font-semibold px-6 text-indigo-400 py-2">
-                      {/* </Button> */}
-                      <h2 className="font-normal text-sm text-indigo-600">{`${blog.content.substring(
-                        0,
-                        130
-                      )}...`}</h2>
-                    </div>
-                  </CardItem>
-                  <CardItem>
-                    <div className="py-4 text-right px-6">
-                      <p className="text-indigo-900 text-sm font-bold">
-                        Reading time: {blog.time} mins
-                      </p>
-                    </div>
-                  </CardItem>
-                  </Link>
-                </article>
-              </CardBody>
-            </CardContainer>
-          ))}
-        </div>
+    <div className="w-11/12 mx-auto pb-12 md:pb-24">
+      <div className="flex items-center justify-between mb-10">
+        <h2 className="text-3xl md:text-4xl font-medium text-[hsl(var(--foreground))]">
+          Featured Blogs
+        </h2>
+        <Link prefetch href="/blog">
+          <button
+            className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] 
+             text-[hsl(var(--primary-foreground))] font-semibold 
+             py-2 px-4 rounded-full text-sm md:text-md 
+             transition-transform transform hover:scale-105 hover:brightness-110 shadow-md"
+          >
+            READ MORE →
+          </button>
+        </Link>
       </div>
-    </>
+
+      <div className="grid gap-4 md:gap-6  grid-cols-1  md:grid-cols-2 lg:grid-cols-4">
+        {filteredBlogs.slice(0, 4).map((blog) => (
+          <GlobalCard
+            key={blog.id}
+            id={blog.id}
+            showCostInfo={false}
+            name={blog.title}
+            description={blog.content.substring(0, 250) + "..."}
+            isBlog={true}
+            images={
+              blog.images?.[0]?.image?.sizes?.thumbnail?.url ||
+              blog.images?.[0]?.image?.url 
+            }
+            isFeatured={blog.isFeatured}
+            href={`/blog/${blog.slug}`}
+            createdAt={blog.createdAt}
+            time={blog.time}
+            tags={blog.tags?.split(",").map((tag) => tag.trim())}
+            category={blog.tags?.split(",")[0]}
+          />
+
+        ))}
+        {
+          //           <CardContainer key={blog.id} className="h-full w-full">
+          //             <Link href={`/blog/${blog.slug}`}>
+          //               <div className="bg-card shadow-lg rounded-lg h-full w-full transition-transform duration-200 hover:scale-[1.02]">
+          //                 <div className="relative w-full">
+          //                   <Image
+          //                     className="rounded-t-lg object-cover w-full aspect-video"
+          //                     src={
+          //                       blog.images?.[0]?.image?.sizes?.thumbnail?.url ||
+          //                       blog.images?.[0]?.image?.url ||
+          //                       placeholderImg
+          //                     }
+          //                     alt={blog.title}
+          //                     width={400}
+          //                     height={200}
+          //                     loading="lazy"
+          //                   />
+          //                   {blog.isFeatured && (
+          //                     <div className="absolute top-0 -left-2 z-20">
+          //  <div className="relative bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+          //                         FEATURED
+          //                         <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+          //                       </div>
+          //                     </div>
+          //                   )}
+          //                   <p className="absolute top-2 right-2 bg-[hsl(var(--secondary))] text-[hsl(var(--secondary-foreground))] text-xs px-2 py-1 rounded-lg">
+          //                     {new Date(blog.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+          //                     {" · "}{blog.time} mins
+          //                   </p>
+          //                 </div>
+          //                 <div className="px-4 py-3 pb-16 flex flex-col justify-between h-full">
+          //                   <h5 className="text-lg font-bold text-foreground line-clamp-2 capitalize mb-2">
+          //                     {blog.title}
+          //                   </h5>
+          //                   <p className="text-sm text-[hsl(var(--muted-foreground))] line-clamp-3 mb-3">
+          //                     {blog.content.substring(0, 155)}…
+          //                   </p>
+          //                   <div className="mt-auto flex flex-wrap gap-2">
+          //                     {blog.tags.split(",").map((tag, i) => (
+          //                       <span
+          //                         key={i}
+          //                         className="bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] text-xs font-medium px-2 py-1 rounded"
+          //                       >
+          //                         {tag.trim().charAt(0).toUpperCase() + tag.trim().slice(1)}
+          //                       </span>
+          //                     ))}
+          //                   </div>
+          //                 </div>
+          //               </div>
+          //             </Link>
+          //           </CardContainer>
+        }
+      </div>
+    </div>
   );
 };
 

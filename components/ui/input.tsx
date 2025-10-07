@@ -27,7 +27,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           background: useMotionTemplate`
         radial-gradient(
           ${visible ? radius + "px" : "0px"} circle at ${mouseX}px ${mouseY}px,
-          var(--blue-500),
+          var(--blue-950),
           transparent 80%
         )
       `,
@@ -41,9 +41,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           type={type}
           className={cn(
             `flex h-10 w-full border-none bg-background shadow-input rounded-md px-3 py-2 text-sm  file:border-1 file:bg-muted-foreground 
-          file:text-sm file:font-medium placeholder:text-muted-foreground 
+          file:text-sm file:font-medium placeholder:text-[#757575] 
           focus-visible:outline-none focus-visible:ring-[2px]  focus-visible:ring-muted-foreground
-           disabled:cursor-not-allowed disabled:opacity-50
+           disabled:cursor-not-allowed 
            dark:shadow-[0px_0px_1px_1px_var(--neutral-700)]
            group-hover/input:shadow-none transition duration-400
            `,
