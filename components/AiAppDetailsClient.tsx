@@ -1,14 +1,14 @@
 "use client";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import ImageSlider from "@/components/ImageSlider";
 import DescriptionToggle from "@/components/DescriptionToggle";
 import StarRating from "@/components/RatingStar";
 import ScrollAnimations from "@/components/ScrollAnimations";
 import { cn } from "@/lib/utils";
-import GetPrompt from "@/components/ui/GetPrompt";
 import AiAppCommentsSection from "@/components/AiAppCommentsSection";
 import LikeButton from "@/components/RappLikeButton";
 import RentForm from "@/components/rent/RentForm";
@@ -50,6 +50,8 @@ const AiAppDetailsClient = ({
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [likeCount, setLikeCount] = useState(likes);
   const [liked, setLiked] = useState(isInitiallyLiked);
+  const generateSectionRef = useRef<HTMLDivElement | null>(null);
+  const router = useRouter();
 
   const handleLikeChange = useCallback((nextLikes: number, isLike: boolean) => {
     setLikeCount(nextLikes);
@@ -66,6 +68,88 @@ const AiAppDetailsClient = ({
     [createdTimeLabel, likeCount, rapp.modelName, rapp.modelType]
   );
 
+  const defaultCreatorImage = "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+  const creator = useMemo(() => {
+    if (rapp.creator && typeof rapp.creator === "object") {
+      return rapp.creator as Record<string, any>;
+    }
+    return null;
+  }, [rapp.creator]);
+
+  const creatorImageUrl = useMemo(() => {
+    if (creator) {
+      const profileImage = creator.profileImage;
+      if (typeof profileImage === "string" && profileImage) return profileImage;
+      if (profileImage && typeof profileImage === "object") {
+        if (profileImage.url) return profileImage.url as string;
+        const thumb = profileImage.sizes?.thumbnail?.url ?? profileImage.sizes?.card?.url;
+        if (thumb) return thumb as string;
+      }
+    }
+    return rapp.creatorProfile?.url ?? defaultCreatorImage;
+  }, [creator, rapp.creatorProfile]);
+
+  const creatorDisplayName = creator?.user_name ?? creator?.name ?? rapp.creatorName ?? "Creator";
+  const creatorBio =
+    creator?.bio ??
+    creator?.description ??
+    creator?.genInfo?.profession ??
+    creator?.genInfo?.skills ??
+    "This creator hasn’t shared additional details yet.";
+
+  const creatorSlug = creator?.user_name ?? creator?.slug ?? rapp.creatorName ?? null;
+  const creatorProfilePath = creatorSlug ? `/users/${creatorSlug}` : null;
+
+  const creatorApps = useMemo(() => {
+    if (!creator || !Array.isArray(creator.rapps)) {
+      return [] as { id: string; name: string; slug?: string }[];
+    }
+
+    const apps: { id: string; name: string; slug?: string }[] = [];
+
+    for (const item of creator.rapps) {
+      if (!item || typeof item === "string") continue;
+      const { id, name, slug } = item as Record<string, any>;
+      if (!id || !name || id === rapp.id) continue;
+      apps.push({ id, name, slug: slug ?? undefined });
+      if (apps.length >= 6) break;
+    }
+
+    return apps;
+  }, [creator, rapp.id]);
+
+  const handleTryNowClick = useCallback(() => {
+    if (!user) {
+      router.push("/sign-in");
+      return;
+    }
+
+    const generateSection = generateSectionRef.current;
+    if (generateSection && typeof window !== "undefined") {
+      const headerOffset = 120;
+      const extraPadding = 16;
+      const rect = generateSection.getBoundingClientRect();
+      const elementTop = rect.top + window.scrollY;
+      const elementHeight = rect.height;
+      const viewportHeight = window.innerHeight;
+
+      let targetScrollTop = elementTop - headerOffset;
+      if (elementHeight + headerOffset > viewportHeight) {
+        const overflowAmount = elementHeight + headerOffset - viewportHeight;
+        targetScrollTop -= overflowAmount;
+      }
+
+      const elementBottomPosition = elementTop + elementHeight;
+      const projectedViewportBottom = targetScrollTop + viewportHeight;
+      if (elementBottomPosition + extraPadding > projectedViewportBottom) {
+        const adjustment = elementBottomPosition + extraPadding - projectedViewportBottom;
+        targetScrollTop += adjustment;
+      }
+
+      window.scrollTo({ top: targetScrollTop >= 0 ? targetScrollTop : 0, behavior: "smooth" });
+    }
+  }, [router, user]);
+
   return (
     <div className="min-h-screen bg-background pt-16 md:pt-20">
       <AiAppStickyHeader
@@ -78,6 +162,7 @@ const AiAppDetailsClient = ({
         isInitiallyLiked={liked}
         userId={user?.id ?? null}
         onLikeChange={handleLikeChange}
+        onTryNow={handleTryNowClick}
       />
       <div className="bg-card border-b border-border">
         <div className="mx-auto max-w-7xl px-4 py-8 md:py-10 lg:px-8">
@@ -124,10 +209,7 @@ const AiAppDetailsClient = ({
                       <div className="flex items-center gap-2">
                         <div className="h-10 w-10 overflow-hidden rounded-full">
                           <Image
-                            src={
-                              rapp.creatorProfile?.url ??
-                              "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/6c4457344663501.647c92db82cef-1-1024x1024.jpg"
-                            }
+                            src={rapp.creatorProfile?.url ?? "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/6c4457344663501.647c92db82cef-1-1024x1024.jpg"}
                             alt="Creator avatar"
                             width={40}
                             height={40}
@@ -192,24 +274,26 @@ const AiAppDetailsClient = ({
                         appId={rapp.id}
                         userId={user?.id ?? null}
                         initialWishlisted={false}
+                        size="md"
                       />
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-3">
                     <div className="flex items-center gap-2">
                       <StarRating rappId={rapp.id} user={user} />
                       <span className="text-sm text-muted-foreground">
                         {user ? "Rate this app" : "Login to rate"}
                       </span>
                     </div>
-                    <a
-                      href={user ? `/ai-apps/${rapp.slug}?run=true` : "/login"}
-                      className="group relative inline-flex items-center justify-center rounded-[var(--radius)] border border-border bg-gradient-to-r from-primary to-secondary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-lg transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    <button
+                      type="button"
+                      onClick={handleTryNowClick}
+                      className="group relative inline-flex w-full sm:w-fit items-center justify-center rounded-[var(--radius)] bg-gradient-to-tr from-violet-500 to-primary to-40% px-5 py-2 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                     >
                       <span className="relative z-10">Try Now</span>
-                      <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                    </a>
+                      <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-white/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                    </button>
                   </div>
 
                   <div className="text-sm text-muted-foreground">
@@ -231,11 +315,6 @@ const AiAppDetailsClient = ({
                     </div>
                   )}
 
-                  {rapp.getprompt && user?.id !== rapp.creatorId && rapp?.status === "approved" && (
-                    <div className="pt-2 text-sm text-muted-foreground">
-                      Preview this app experience from the sidebar card below.
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
@@ -244,17 +323,29 @@ const AiAppDetailsClient = ({
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-          <div className="space-y-8 lg:col-span-2">
-            <ScrollAnimations animation="fadeIn" delay={200}>
-              <div className="rounded-xl border border-border/60 bg-card/80 p-6 shadow-lg">
-                <h2 className="text-2xl font-semibold text-foreground">Overview</h2>
-                <div className="prose prose-sm mt-4 max-w-none text-foreground dark:prose-invert whitespace-pre-wrap">
-                  {overviewContent}
-                </div>
-              </div>
-            </ScrollAnimations>
+        <ScrollAnimations animation="slideUp" delay={250}>
+          <div className="space-y-6">
+            <div
+              ref={generateSectionRef}
+              className="rounded-3xl border border-border/60 bg-card card-border-enhanced shadow-xl"
+            >
+              <RentForm rapp={rapp} user={user} />
+            </div>
+            <p className="text-center text-sm text-muted-foreground">
+              Need help?
+              <Link
+                href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
+                target="_blank"
+                className="ml-1 text-primary underline"
+              >
+                Contact Support Team
+              </Link>
+            </p>
+          </div>
+        </ScrollAnimations>
 
+        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-3">
+          <div className="space-y-8 lg:col-span-2">
             <ScrollAnimations animation="slideUp" delay={300}>
               <AiAppCommentsSection
                 rappId={rapp.id}
@@ -321,6 +412,73 @@ const AiAppDetailsClient = ({
 
 
             <ScrollAnimations animation="slideLeft" delay={300}>
+              <div className="rounded-xl border border-border/60 bg-card/80 p-6 shadow-lg space-y-4">
+                <div className="flex items-start gap-3">
+                  <div className="h-14 w-14 overflow-hidden rounded-full border border-border/60">
+                    <Image
+                      src={creatorImageUrl}
+                      alt={`${creatorDisplayName} avatar`}
+                      width={56}
+                      height={56}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-lg font-semibold text-foreground leading-tight">
+                      {creatorDisplayName}
+                    </h3>
+                    {creatorProfilePath && (
+                      <Link
+                        prefetch={true}
+                        href={creatorProfilePath}
+                        className="text-sm text-primary hover:underline"
+                      >
+                        View creator profile
+                      </Link>
+                    )}
+                  </div>
+                </div>
+
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {creatorBio}
+                </p>
+
+                <div className="space-y-3">
+                  <h4 className="text-sm font-semibold text-foreground uppercase tracking-wide">
+                    Other AI apps by {creatorDisplayName}
+                  </h4>
+                  {creatorApps.length > 0 ? (
+                    <ul className="space-y-2">
+                      {creatorApps.map((app) => (
+                        <li key={app.id}>
+                          {app.slug ? (
+                            <Link
+                              prefetch={true}
+                              href={`/ai-apps/${app.slug}`}
+                              className="flex items-center justify-between rounded-lg border border-border/40 bg-background/40 px-3 py-2 text-sm text-muted-foreground transition hover:border-primary/60 hover:text-foreground"
+                            >
+                              <span className="truncate">{app.name}</span>
+                              <span className="text-xs text-primary">View</span>
+                            </Link>
+                          ) : (
+                            <div className="rounded-lg border border-border/40 bg-background/40 px-3 py-2 text-sm text-muted-foreground">
+                              {app.name}
+                            </div>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      No other apps published yet.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </ScrollAnimations>
+
+
+            <ScrollAnimations animation="slideLeft" delay={350}>
               <div className="rounded-xl border border-border/60 bg-card/80 p-6 shadow-lg space-y-2">
                 <h3 className="text-lg font-semibold text-foreground">What you get</h3>
                 <ul className="space-y-1 text-sm text-muted-foreground">
@@ -339,29 +497,12 @@ const AiAppDetailsClient = ({
                 </ul>
               </div>
             </ScrollAnimations>
+
           </div>
         </div>
-
-        <ScrollAnimations animation="slideUp" delay={400}>
-          <div className="mt-12 space-y-6">
-            <div className="rounded-3xl border border-border/60 bg-card card-border-enhanced shadow-xl">
-              <RentForm rapp={rapp} user={user} />
-            </div>
-            <p className="text-center text-sm text-muted-foreground">
-              Need help?
-              <Link
-                href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
-                target="_blank"
-                className="ml-1 text-primary underline"
-              >
-                Contact Support Team
-              </Link>
-            </p>
-          </div>
-        </ScrollAnimations>
       </div>
     </div>
   );
-};
+}
 
 export default AiAppDetailsClient;

@@ -207,9 +207,24 @@ const RentReel: React.FC<RentReelProps> = ({
                 }
 
                 // Process rentProduct images
-                const validUrls = rentProduct?.images
-                    ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
-                    .filter(Boolean) as string[]
+                const validUrls = (rentProduct?.images ?? [])
+                    .map((entry: any) => {
+                        if (!entry) return null
+                        if (typeof entry === "string") return entry
+
+                        if (typeof entry?.url === "string") return entry.url
+                        if (typeof entry?.image === "string") return entry.image
+
+                        const imageObj = entry?.image
+                        if (typeof imageObj?.url === "string") return imageObj.url
+
+                        const sizes = imageObj?.sizes ?? entry?.sizes
+                        const sizeUrl = sizes?.card?.url ?? sizes?.thumbnail?.url ?? sizes?.preview?.url
+                        if (typeof sizeUrl === "string") return sizeUrl
+
+                        return null
+                    })
+                    .filter((url: any): url is string => typeof url === "string" && url.length > 0)
 
                 // Process creator data
                 const creatorData = typeof rentProduct.creator === 'object' && rentProduct.creator

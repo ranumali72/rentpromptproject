@@ -126,6 +126,24 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     ? productCategory[0]?.label
     : productCategory?.label || category || listingCategory || "";
 
+  const sanitizeText = (value?: string | null) => {
+    if (typeof value !== "string") return undefined;
+    const trimmed = value.trim();
+    if (trimmed.length === 0) return undefined;
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return undefined;
+    return trimmed;
+  };
+
+  const sanitizedModelType = sanitizeText(modelType);
+  const sanitizedModelName = sanitizeText(modelName);
+  const sanitizedOrganization = sanitizeText(organization);
+  const sanitizedCategoryLabel = sanitizeText(categoryLabel);
+  const sanitizedTags = Array.isArray(tags)
+    ? tags
+        .map((tag) => sanitizeText(tag))
+        .filter((tag): tag is string => Boolean(tag))
+    : undefined;
+
   const imageArray = Array.isArray(images) ? images : [images];
   // Process images
   const validImages =
@@ -375,35 +393,35 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       )}
                     </div>
 
-                    {organization && (
+                    {sanitizedOrganization && (
                       <div className="text-sm mb-1">
                         <span className="text-secondary-foreground">
                           Organization:{" "}
                         </span>
                         <span className="text-muted-foreground">
-                          {organization}
+                          {sanitizedOrganization}
                         </span>
                       </div>
                     )}
 
-                    {modelName && (
+                    {sanitizedModelName && (
                       <div className="text-sm mb-1">
                         <span className="text-secondary-foreground">
                           Model:{" "}
                         </span>
                         <span className="text-muted-foreground">
-                          {modelName}
+                          {sanitizedModelName}
                         </span>
                       </div>
                     )}
 
-                    {modelType && (
+                    {sanitizedModelType && (
                       <div className="text-sm">
                         <span className="text-secondary-foreground">
                           Output Type:{" "}
                         </span>
                         <span className="text-muted-foreground">
-                          {modelType}
+                          {sanitizedModelType}
                         </span>
                       </div>
                     )}
@@ -432,13 +450,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         </div>
                       )}
                       
-                      {tags && tags.length > 0 && (
+                      {sanitizedTags && sanitizedTags.length > 0 && (
                         <div>
                           <span className="text-secondary-foreground">
                             Tags:{" "}
                           </span>
                           <span className="text-muted-foreground">
-                            {tags.join(", ")}
+                            {sanitizedTags.join(", ")}
                           </span>
                         </div>
                       )}
@@ -450,7 +468,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     src={currentImage || "./placeholder.svg"}
                     alt={name}
                     fill
-                    className="object-cover rounded-3xl"
+                    className="object-cover rounded-3xl "
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
                   {rating && rating > 0 && (
@@ -498,23 +516,23 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   className="absolute top-2 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
                   variant="secondary"
                   >
-                  {modelType || categoryLabel || "General"}
+                  {sanitizedModelType || sanitizedCategoryLabel || "General"}
               </Badge>              
               <CardContent className="mt-4">
-                {modelName && (
+                {sanitizedModelName && (
                 <Badge
                   className="px-4 mb-4 text-sm font-medium shadow-sm"
                   variant="outline"
                   >
-                  {modelName}
+                  {sanitizedModelName}
                   </Badge>
                 )}
-                {organization && (
+                {sanitizedOrganization && (
                 <Badge
                   className="px-4 mb-2 text-sm font-medium shadow-sm"
                   variant="outline"
                   >
-                  {organization}
+                  {sanitizedOrganization}
                   </Badge>
               )}
                 <h3 className={`font-bold text-sm sm:text-base text-foreground ${isBlog ? "line-clamp-2" : "line-clamp-1"} capitalize`}>

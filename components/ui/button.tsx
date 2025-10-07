@@ -26,7 +26,9 @@ const buttonVariants = cva(
         iconWhite: "bg-primary text-primary-foreground font-bold px-1 py-1 sm:py-2 sm:px-2 rounded text-xs sm:text-sm",
         red: "bg-destructive text-destructive-foreground font-bold py-2 px-3 rounded text-xs sm:text-sm",
         green: "bg-green-600 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm",
-        gradient: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:opacity-80 transition-all duration-300"
+        gradient: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:opacity-80 transition-all duration-300",
+        animateButton:
+          "relative overflow-hidden bg-primary text-primary-foreground font-semibold px-4 sm:px-5 py-2 rounded-md transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-lg focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
       },
       size: {
         default: "h-10 px-4 py-2",
