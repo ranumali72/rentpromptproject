@@ -1,4 +1,6 @@
 import { cn } from "@/lib/utils";
+import GlareHover from "./GlareHover";
+
 
 export const BentoGrid = ({
   className,
@@ -20,6 +22,7 @@ export const BentoGrid = ({
 };
 
 export const  BentoGridItem = ({
+  bigNumber,
   className,
   title,
   description,
@@ -27,6 +30,7 @@ export const  BentoGridItem = ({
   icon,
   onClick,
 }: {
+  bigNumber?:string,
   className?: string;
   title?: string;
   description?: String;
@@ -41,25 +45,32 @@ export const  BentoGridItem = ({
     }
   };
   return (
-    <div
-      className={cn(
+  
+      <GlareHover
+              glareOpacity={0.15}
+              glareAngle={-30}
+              glareSize={300}
+              transitionDuration={800}
+              background="bg-background"
+              className={cn(
         "row-span-1 rounded-xl group/bento hover:shadow-xl transition duration-200 shadow-input dark:shadow-none p-4 dark:bg-black dark:border-white/[0.2] bg-white border border-transparent justify-between flex flex-col space-y-4",
         className
       )}
-    onClick={handleClick}
-    >
-      
+       onClick={handleClick}
+            >
       {header}
       <div className="text-white group-hover/bento:translate-x-2 transition duration-200">
         {icon}
+        <div className="big-number text-6xl md:text-7xl font-bold leading-none">
+         {bigNumber}
+        </div>
         <div className="font-sans font-bold mb-2 mt-2">
         {title?.substring(0, 30) + "..."}
         </div>
         <div className="font-sans font-normal text-xs ">
         {description?.substring(0, 100) + "..."} 
-        </div>
-
+        </div>     
       </div>
-    </div>
+       </GlareHover>
   );
 };

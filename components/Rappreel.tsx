@@ -3,10 +3,12 @@
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp, User } from "@/server/payload-types";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
-import RappListing from "./RappListing";
-import { Info } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PageHeader, SectionDivider } from "./ui/typography";
+import GlobalCard from "@/app/card";
+import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
 
 interface RappReelProps {
   title: string;
@@ -14,41 +16,119 @@ interface RappReelProps {
   href?: string;
   query: TQueryValidator;
   user: User;
+  description?: string;
 }
 
 const FALLBACK_LIMIT = 4;
 
 const RappReel = (props: RappReelProps) => {
-  const { title, subtitle, href, query, user } = props;
-  // const [user, setUser] = useState();
+  const { title, subtitle, href, query, user, description } = props;
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const scrollRef = useRef(null);
+  const [selectedItem, setSelectedItem] = useState(null);
 
-  //----------------- Fetching Logged in User -----------------
+  const handleScroll = (direction) => {
+    if (scrollRef.current) {
+      const scrollAmount = 300;
+      if (direction === "left") {
+        scrollRef.current.scrollBy({ left: -scrollAmount, behavior: "smooth" });
+      } else if (direction === "right") {
+        scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
+      }
+    }
+  };
+
+  const handleItemClick = (rapp) => {
+    setSelectedItem(rapp);
+  };
+
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         setIsLoading(true);
+        setError(null);
 
-        const result = await axios.post(`/api2/rapps`, {
-          query,
-          limit: query.limit,
-          sort: query.sort,
+        const params = new URLSearchParams();
+        const validQuery = query && typeof query === 'object' ? query : {};
+        if (validQuery.sort) params.append('sort', validQuery.sort);
+        params.append('limit', validQuery.limit?.toString() ?? FALLBACK_LIMIT.toString());
+        if (validQuery.page) params.append('page', validQuery.page.toString());
+
+        // Handle filters within query
+        const filters = {
+          category: validQuery.category,
+          price: validQuery.price,
+          product_type: validQuery.product_type,
+          name: validQuery.name,
+          model: validQuery.model,
+          tags: validQuery.tags,
+          generationType: validQuery.generationType,
+        };
+
+
+        // Validate and serialize filters
+        if (!filters || typeof filters !== 'object') {
+          console.error('Invalid filters object:', filters);
+          throw new Error('Filters must be a valid object');
+        }
+
+        Object.entries(filters).forEach(([key, values]) => {
+          if (values === undefined || values === null) {
+            console.warn(`Skipping undefined/null filter: ${key}`);
+            return;
+          }
+          const filterValues = Array.isArray(values)
+            ? values
+            : typeof values === 'string'
+            ? [values]
+            : [];
+          if (filterValues.length === 0) {
+            console.warn(`Skipping empty filter: ${key}`);
+            return;
+          }
+          filterValues.forEach((value) => {
+            if (value !== undefined && value !== null && value !== '') {
+              params.append(`filters[${key}][]`, value.toString());
+            }
+          });
         });
 
-        setData(result.data);
-      } catch (error) {
-        console.error("Error fetching products:", error);
+        // Add other query parameters
+        Object.entries(validQuery).forEach(([key, value]) => {
+          if (
+            !['sort', 'limit', 'page', 'category', 'price', 'product_type', 'name', 'model', 'tags', 'generationType'].includes(key) &&
+            value !== undefined &&
+            value !== null &&
+            value !== ''
+          ) {
+            params.append(key, value.toString());
+          }
+        });
+
+        const queryString = params.toString();
+        const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-all-apps?${queryString}`;
+
+        const result = await axios.get(url, {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        });
+
+        setData(result?.data);
+      } catch (error: any) {
+        console.error('Error fetching rapps:', error.response?.data || error.message);
+        setError(error.response?.data?.error || 'Failed to fetch rapps');
       } finally {
         setIsLoading(false);
       }
     };
+
     fetchProducts();
-  }, []);
+  }, [query]);
 
   const rapps = data ? data?.items : [];
-// console.log("rapps+++",rapps);
-
   let map: (Rapp | null)[] = [];
 
   if (rapps && rapps.length) {
@@ -57,57 +137,103 @@ const RappReel = (props: RappReelProps) => {
     map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
   }
 
-  return (
-    <section className="md:py-8">
-      <div className="flex mb-4 justify-between items-center">
-        <div className="max-w-2xl lg:max-w-4xl lg:px-0 flex flex-row items-center gap-2">
-          {title ? (
-            <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">
-              {title}
-            </h3>
-          ) : null}
-          {subtitle ? (
-            <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
-          ) : null}
-          <div className="relative group">
-            <Info />
-            <div className="absolute left-1/2 md:-translate-x-0 transform -translate-x-1/2 md:left-full md:top-1/2 md:-translate-y-1/2 ml-2 hidden group-hover:flex flex-col items-start z-50">
-              <div className="bg-black/[0.4] shadow-2xl p-2 backdrop-blur-md text-white text-xs mt-2 rounded py-2 px-4 w-40 md:w-72">
-                <p>
-                  A Rapp is a RentPrompts AI app that can be created in few
-                  minutes with live preview feature.
-                </p>
-                <a href="/sell/collections/rapps" className="underline block" target="_blank">
-                  Visit Seller platform to know more.
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
+  if (!isLoading && error) {
+    return (
+      <div className="text-center text-white py-6">
+        Error: {error}
+      </div>
+    );
+  }
 
-        {href ? (
-          <Link
-            href="/explore"
-            className="bg-white/20 hover:bg-white/40 text-white font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1 min-w-fit text-sm md:text-md"
-          >
-            View All
-            <span className="mb-[2px]">&rarr;</span>
-          </Link>
-        ) : null}
+  if (!isLoading && rapps.length === 0) {
+    return (
+      <div className="text-center text-white py-6">
+        No apps available, try another filter.
+      </div>
+    );
+  }
+
+  return (
+<section className="py-8 sm:py-16 md:py-20">
+      <div className="mb-6 sm:mb-8">
+        <PageHeader
+          title={title}
+          subtitle={subtitle}
+          titleLevel={2}
+          titleVariant="default"
+          className="space-y-1 mx-8 "
+        />
       </div>
 
-      <div className="relative">
-        <div className="mt-6 flex items-center w-full">
-          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
-            {map.map((rapp, i) => (
-              <RappListing
-                key={`rapp-${i}`}
-                rapp={rapp}
-                index={i}
-                user={user}
-              />
-            ))}
-          </div>
+      {/* Redesigned Horizontal Scroller */}
+      <div className="mt-4">
+        <div className="relative bg-background">
+          <HorizontalScrollContainer
+            cardWidth={300}
+            gap={16}
+            showGradients={true}
+            autoScroll={true}
+            autoScrollSpeed={0.8}
+            pauseOnHover={true}
+            className="relative"
+          >
+          {map.map((rapp, i) => {
+            if (!rapp) {
+              return (
+                <div
+                  key={`rapp-placeholder-${i}`}
+                  className="flex-none w-[200px] min-w-[200px] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
+                />
+              )
+            }
+
+            // Process rapp images
+            const validUrls = rapp?.images
+              ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
+              .filter(Boolean) as string[]
+
+            // Process creator data
+            const creatorData = typeof rapp.creator === 'object' && rapp.creator
+              ? {
+                  user_name: rapp.creator.user_name,
+                  id: rapp.creator.id
+                }
+              : undefined
+
+            // Process tags data
+            const tagsData = rapp.tags?.map((tag: any) =>
+              typeof tag === 'string' ? tag : tag?.name || tag?.value
+            ).filter(Boolean) as string[]
+
+            return (
+              <div key={`rapp-${i}`} className="flex-none w-[200px] min-w-[200px] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item">
+                <GlobalCard
+                  id={rapp.id}
+                  name={rapp.name}
+                  isProd={true}
+                  description={rapp.description}
+                  totalCost={rapp.totalCost}
+                  price={rapp.price}
+                  images={validUrls}
+                  modelType={rapp.modelType}
+                  // modelName={typeof rapp.model === 'object' ? rapp.model?.name : rapp.model || ""}
+                  modelName={rapp.modelName}
+                  isFeatured={rapp.isFeatured}
+                  likes={rapp.likes?.length || 0}
+                  likes_user_id={rapp.likes?.map((like: any) => like.user) || []}
+                  rating={rapp.rating}
+                  href={`/ai-apps/${rapp.slug}`}
+                  user={user}
+                  creator={creatorData}
+                  createdAt={rapp.createdAt}
+                  tags={tagsData}
+                  onClick={() => handleItemClick(rapp)}
+                  className="h-full"
+                />
+              </div>
+            )
+          })}
+          </HorizontalScrollContainer>
         </div>
       </div>
     </section>

@@ -7,6 +7,7 @@ import { User } from "@/server/payload-types";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import debounce from "lodash.debounce";
+import Link from "next/link";
 
 const User_Interests = [
   {
@@ -59,11 +60,11 @@ const Professions = [
 const EnterpriseStageThree = [
   {
     name: "For Create Bounty",
-    link: "/bounties",
+    link: "https://rentprompts.ai/bounties",
   },
   {
     name: "For Create Private or Public AI App",
-    link: "/sell/collections/rapps?limit=10",
+    link: "/dashboard",
   },
   {
     name: "Affiliate with Community Members",
@@ -98,7 +99,7 @@ const UserJourney = ({
   const [step, setStep] = useState(1);
   const [username, setUsername] = useState("");
   const [usernameExists, setUsernameExists] = useState(false);
-  const [userTypeInput, setUserTypeInput] = useState<string | null>(null);
+  const [userTypeInput, setUserTypeInput] = useState<string | null>("individual");
   const [loading, setLoading] = useState<boolean>(false);
   const [redirectLink, setRedirectLink] = useState<string | null>(null);
   const [selectedUserType, setSelectedUserType] = useState("");
@@ -127,7 +128,7 @@ const UserJourney = ({
   const checkUsernameExists = async (user_name: string) => {
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
-        `/api2/user/check-username`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/check-username`,
         {
           user_name,
         }
@@ -198,7 +199,7 @@ const UserJourney = ({
     setLoading(true);
     try {
       const req = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user?.id}`,
         {
           method: "PATCH",
           credentials: "include",
@@ -314,15 +315,15 @@ const UserJourney = ({
                 )}
               </div>
 
-              <div className="mt-6">
+              {/* <div className="mt-6">
                 <div className="text-lg font-semibold mb-4 text-white">
                   🤔 Are you an Enterprise or Individual ?
                 </div>
-                <div className="flex gap-4 w-full">
-                  <label
+                <div className="flex gap-4 w-full"> */}
+                  {/* <label
                     className={`w-full text-center border flex gap-1 items-center justify-center border-indigo-400 rounded-lg p-2 text-base font-semibold ${selectedUserType === "individual" ? "bg-indigo-600 text-indigo-200" : "bg-indigo-200 text-indigo-800"}`}
-                  >
-                    <input
+                  > */}
+                    {/* <input
                       type="radio"
                       // hidden
                       name="userType"
@@ -334,9 +335,18 @@ const UserJourney = ({
                       onChange={handleOptionChange}
                     />
                     <span className={``}>Individual</span>
-                  </label>
+                  </label> */}
 
-                  <label
+                  {/* <label
+                    className={`w-full text-center border flex gap-1 items-center justify-center border-indigo-400 rounded-lg p-2 text-base font-semibold ${selectedUserType === "individual" ? "bg-indigo-600 text-indigo-200" : "bg-indigo-200 text-indigo-800"}`}
+                  >
+                    <span className={``}>If you are an enterprise, visit our AI Studio
+                    </span>
+                       <Link href={'https://rentprompts.ai/'}>
+                       AI Studio</Link>
+                  </label> */}
+
+                  {/* <label
                     className={`w-full text-center border border-indigo-400 rounded-lg p-2 text-base font-semibold ${selectedUserType === "enterprise" ? "bg-indigo-600 text-indigo-200" : "bg-indigo-200 text-indigo-800"}`}
                   >
                     <input
@@ -351,14 +361,15 @@ const UserJourney = ({
                       onChange={handleOptionChange}
                     />
                     <span>Enterprise</span>
-                  </label>
-                </div>
+                  </label> */}
+
+                {/* </div>
                 {errors.userType && (
                   <p className="text-yellow-200 text-xs mt-1">
                     {errors.userType.message}
                   </p>
                 )}
-              </div>
+              </div> */}
 
               <div className="flex justify-end mt-8">
                 {/* <button
@@ -370,7 +381,7 @@ const UserJourney = ({
                 <button
                   onClick={handleSubmit(() => handleNext())} // Ensure validation runs before moving to the next step
                   className={`px-4 py-1 border rounded transition duration-300 transform hover:border-purple-400/50 hover:scale-105 shadow-lg ${isUsernameDisabled || isUserTypeDisabled ? "bg-gray-200 text-blue-300 border-gray-200" : "bg-white text-blue-700 border-white cursor-pointer"}`}
-                  disabled={isUsernameDisabled || isUserTypeDisabled}
+                  disabled={isUsernameDisabled }
                 >
                   Next
                 </button>

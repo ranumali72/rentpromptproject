@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
-import coinImage from "../../public/img/coin-png.png";
 import { useRouter } from "next/navigation";
 import { Play } from "lucide-react";
+import Image from "next/image";
 
 interface RunRappProps {
   rentproduct: Rapp;
@@ -29,29 +29,16 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
   // get the login user
   useEffect(() => {
     fetchUser();
-  }, []);
-
-
-  // const fetchUser = async () => {
-  //   try {
-  //     const res = await fetch(
-  //       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
-  //     );
-  //     const data = await res.json();
-  //     setUser(data?.user);
-  //   } catch (e) {
-  //     console.log(e);
-  //     toast.error("Unexpected Error");
-  //   }
-  // };
+  }, [])
 
   //----------------- Fetching Logged inUser with custom endpoint -----------------
   const fetchUser = async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,             
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,             
         {
           method: "GET",
+          credentials: 'include'
         }
       );
       if (!response.ok) {
@@ -79,7 +66,7 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
   const handleConfirmPurchase = async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseRapps`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/purchaseRapps`,
         {
           method: "POST",
           headers: {
@@ -136,8 +123,8 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">
               The amount of {rentproduct.price}
-              <img
-                src={coinImage.src}
+              <Image
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                 alt="Coin"
                 style={{
                   width: "25px",
@@ -145,7 +132,8 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
                   display: "inline",
                   margin: "0px 4px 4px 2px",
                 }}
-                 loading="lazy"
+                width={25}
+                height={27}
               />
               will be deducted from your account for running this Rapp.
             </p>

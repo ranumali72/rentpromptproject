@@ -6,12 +6,12 @@ const MaxWidthWrapper = ({
   children,
 }: {
   className?: string
-  children: ReactNode
+  children?: ReactNode
 }) => {
   return (
     <div
       className={cn(
-        'mx-auto w-full px-5 lg:px-12',
+        'mx-auto w-full px-0 lg:px-12',
         className
       )}>
       {children}

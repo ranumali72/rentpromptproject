@@ -1,8 +1,8 @@
 "use client";
 import { cn } from "@/lib/utils";
-import { Spacelist } from "@/app/(profile)/data/spacelists";
+import { Spacelist } from "@/app/(mainapp)/(profile)/data/spacelists";
 import { useState , useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Button } from "./ui/button";
 import Link from "next/link";
 import { useAuth } from "@/app/hooks/use-auth";
@@ -17,6 +17,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
   const pathname = usePathname();
   const [color, setColor] = useState("");
   const colors = ["#6EACDA", "#E3A5C7", "#E2E2B6", "#088395", "#824D74"];
+  const router = useRouter();
 
   const getRandomColor = () => {
     const randomIndex = Math.floor(Math.random() * colors.length);
@@ -44,7 +45,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
             pathname === "/profile" ? "block lg:hidden" : ""
           } `}
         >
-          Profile
+         {pathname === "/profile" ? "Profile" : "Dashboard"}
         </h1>
 
         <div
@@ -52,7 +53,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
             pathname === "profile" ? "block bg-card " : " "
           }`}
         >
-          <div className="px-3 md:py-6">
+          <div className="px-3 md:py-6"> 
             <div className="space-y-1">
             <Link href={"/profile"}>
               <Button variant="ghost" className="w-full justify-start hover:bg-popover">
@@ -73,8 +74,8 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
               </Button>
               </Link>
 
-
-              <Link href="/sell" target="_blank">
+              {pathname === "/profile" ?
+              <Link prefetch={true} href="/dashboard">
               <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -93,7 +94,78 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
                 </svg>
                 Dashboard
               </Button>
-              </Link>
+              </Link> : ""}
+
+              {pathname === "/dashboard" && (
+  <>
+    <Link 
+    onMouseEnter={() => router.prefetch(`/marketplace`)}
+     href="/marketplace">
+      <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="mr-2 h-4 w-4"
+        >
+          <rect width="7" height="7" x="3" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="14" rx="1" />
+          <rect width="7" height="7" x="3" y="14" rx="1" />
+        </svg>
+        All Products
+      </Button>
+    </Link>
+    {/* <Link 
+     href="/bounties" target="_blank">
+      <Button variant="ghost" className="w-full justify-start  hover:bg-popover">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="mr-2 h-4 w-4"
+        >
+          <rect width="7" height="7" x="3" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="14" rx="1" />
+          <rect width="7" height="7" x="3" y="14" rx="1" />
+        </svg>
+        All Bounties
+      </Button>
+    </Link> */}
+    <Link 
+     href="/blogs" target="_blank">
+      <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="mr-2 h-4 w-4"
+        >
+          <rect width="7" height="7" x="3" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="14" rx="1" />
+          <rect width="7" height="7" x="3" y="14" rx="1" />
+        </svg>
+        All Blogs
+      </Button>
+    </Link>
+  </>
+)}
+
+              
               <Button variant="ghost" className="w-full justify-start hover:bg-popover" onClick={signOut}>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

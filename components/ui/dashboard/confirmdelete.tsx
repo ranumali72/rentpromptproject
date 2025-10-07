@@ -1,0 +1,75 @@
+import React, { useEffect, useRef } from "react";
+import { Button } from "../button";
+
+interface ConfirmationModalProps {
+  component?: string;
+  isOpen: boolean;
+  onConfirm: (e: any) => void;
+  onCancel: () => void;
+  title?: string;
+  message?: string;
+  loading?: boolean
+}
+
+const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
+  component,
+  isOpen,
+  onConfirm,
+  onCancel,
+  loading,
+  title = "Confirm Action",
+  message = "Are you sure you want to proceed?",
+}) => {
+  const modalRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        modalRef.current &&
+        !modalRef.current.contains(event.target as Node)
+      ) {
+        onCancel(); // Close the modal if clicked outside
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isOpen, onCancel]);
+  if (!isOpen) return null;
+
+  return (
+    <div className={`fixed inset-0 bg-muted/80 ${component === "pro1st" || "pro2nd" || "pro3rd" || "bountyForm" || "blogForm" ? "bg-opacity-85" : "bg-opacity-50"} flex items-center justify-center z-50`}>
+      <div
+        className="bg-card p-6 rounded-md shadow-lg max-w-sm w-full border-2 border-border/80"
+        ref={modalRef}
+      >
+        <h2 className="text-lg font-semibold mb-4 text-secondary-foreground">{title}</h2>
+        <p className="text-sm text-muted-foreground mb-6">{message}</p>
+        <div className="flex justify-end space-x-3"> 
+          <Button
+            variant="secondary"
+            onClick={(e) => {
+              e.stopPropagation();
+              onCancel();
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+          variant="default"
+            onClick={onConfirm}
+            className=" bg-red-500 hover:bg-red-600"
+          >
+            Confirm
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ConfirmationModal;

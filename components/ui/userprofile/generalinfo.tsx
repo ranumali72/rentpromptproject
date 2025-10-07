@@ -52,12 +52,10 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
   });
 
   const onSubmit: SubmitHandler<FormData> = async (formData) => {
-    // console.log("formData>>>>>>>>>", formData);
-    // console.log("interests>>>>>>>>>", interests);
 
     try {
       const req = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/update-gen-info`,
         {
           method: "PATCH",
           credentials: "include",

@@ -10,8 +10,8 @@ import {
 import { X } from "lucide-react";
 
 interface ModalProps {
-  title: string;
-  description: string;
+  title?: string;
+  description?: string;
   isOpen: boolean;
   onClose: () => void;
   children?: React.ReactNode;
@@ -50,7 +50,7 @@ export const SpaceModal: React.FC<ModalProps> = ({
               ""
             )}
           </DialogHeader>
-          <div>{children}</div>
+          <div className="first-letter:uppercase">{children}</div>
         </DialogContent>
       </Dialog>
     </div>

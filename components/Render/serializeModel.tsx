@@ -1,3 +1,4 @@
+"use client";
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import ReactMarkdown from "react-markdown";
@@ -6,7 +7,7 @@ import remarkGfm from "remark-gfm";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { toast } from "sonner";
-import { Copy, Download, Volume2 } from "lucide-react";
+import { Copy, Download } from "lucide-react";
 
 interface Model {
   id: string;
@@ -441,7 +442,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
       const formObject = Object.fromEntries(formData.entries());
 
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${id}`,
         {
           obj: formObject,
           settings: modelSettings,
@@ -713,7 +714,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
                       <Download className="" />
                     )}
                   </div>
-                  <img src={output} alt="" className="rounded-lg" loading="lazy"/>
+                  <img src={output} alt="preview" className="rounded-lg" loading="lazy"/>
                 </div>
               ) : null}
               {model.type === "video" ? (

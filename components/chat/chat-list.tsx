@@ -1,4 +1,4 @@
-import { Message, useChat } from "ai/react";
+import { Message } from "ai/react";
 import React, { useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -6,11 +6,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { ChatProps } from "./chat";
 import Image from "next/image";
 import CodeDisplayBlock from "../code-display-block";
-import Markdown from "react-markdown";
+import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Button } from "../ui/button";
 import { INITIAL_QUESTIONS } from "@/app/utils/initial-questions";
-import { IMAGE_GENERATION_QUESTIONS } from "@/app/utils/initial-questions";
+//import { IMAGE_GENERATION_QUESTIONS } from "@/app/utils/initial-questions";
 import { Icons } from "../Icons";
 import { Copy } from "lucide-react";
 
@@ -38,19 +38,24 @@ export default function ChatList({
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   };
 
+
   const handleCopy = (content, id) => {
+
+    const plainText = content
+        .replace(/[#*_`>-]/g, "") 
+        .replace(/\n{2,}/g, "\n"); 
+
     navigator.clipboard
-      .writeText(content)
+      .writeText(plainText)
       .then(() => {
         setCopiedMessageId(id);
-        setTimeout(() => setCopiedMessageId(null), 2000); // Reset the copied state after 2 seconds
+        setTimeout(() => setCopiedMessageId(null), 2000); 
       })
       .catch((err) => console.error("Failed to copy: ", err));
   };
 
   useEffect(() => {
     scrollToBottom();
-    console.log("mesage", messages);
   }, [messages]);
 
   useEffect(() => {
@@ -65,10 +70,13 @@ export default function ChatList({
     // Fetch 4 initial questions
     if (messages.length === 0) {
       const questionCount = isMobile ? 2 : 4;
-      const questionsToUse = generateType === "text" ? INITIAL_QUESTIONS : IMAGE_GENERATION_QUESTIONS;
+      // const questionsToUse = generateType === "text" ? INITIAL_QUESTIONS : IMAGE_GENERATION_QUESTIONS;
+      const questionsToUse =
+        generateType === "text" ? INITIAL_QUESTIONS : INITIAL_QUESTIONS;
 
       setInitialQuestions(
-        questionsToUse.sort(() => Math.random() - 0.5)
+        questionsToUse
+          .sort(() => Math.random() - 0.5)
           .slice(0, questionCount)
           .map((message) => {
             return {
@@ -202,13 +210,12 @@ export default function ChatList({
                     )}
                   </span>
                   <div className="flex items-center">
-                    <img
+                    <Image
                       src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/user-image.jpg" // User image
                       alt="User"
                       width={40}
                       height={40}
                       className="object-contain rounded-full"
-                      loading="lazy"
                     />
                     <div className="ml-2">
                       {name && name.substring(0, 2).toUpperCase()}
@@ -220,13 +227,12 @@ export default function ChatList({
               {message.role === "assistant" && (
                 <div className="flex flex-col items-start gap-2 mb-6">
                   <div className="flex items-start">
-                    <img
-                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/favicon.ico" // AI image
+                    <Image
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/favicon.ico`} // AI image
                       alt="Assistant"
                       width={40}
                       height={40}
                       className="object-contain rounded-full"
-                      loading="lazy"
                     />
                     <div className="ml-2">
                       {name && name.substring(0, 2).toUpperCase()}
@@ -241,46 +247,77 @@ export default function ChatList({
                           className="object-contain rounded-md"
                         />
                       ) : (
-                        message?.content?.split("```").map((part, index) => {
-                          if (index % 2 === 0) {
-                            return (
-                              <Markdown key={index} remarkPlugins={[remarkGfm]}>
-                                {part}
-                              </Markdown>
-                            );
-                          } else {
-                            return (
-                              <pre className="whitespace-pre-wrap" key={index}>
-                                <CodeDisplayBlock code={part} lang="" />
-                              </pre>
-                            );
-                          }
-                        })
+                        message?.content ? (
+                          // <Markdown key={index} remarkPlugins={[remarkGfm]}>
+                          //   {message?.content }
+                          // </Markdown>
+                          <ReactMarkdown key={index}
+                            className="prose prose-invert max-w-none 
+                                          prose-p:text-white prose-p:my-2
+                                          prose-headings:text-white prose-headings:font-semibold prose-headings:my-4
+                                          prose-strong:text-white prose-strong:font-semibold
+                                          prose-em:text-white prose-em:italic
+                                          prose-code:text-slate-300 prose-code:bg-slate-800 prose-code:px-1 prose-code:rounded
+                                          prose-ul:my-2 prose-li:my-1 prose-li:marker:text-slate-400
+                                          prose-blockquote:border-l-4 prose-blockquote:border-slate-400 prose-blockquote:pl-4
+                                          prose-table:border-collapse prose-td:border prose-td:border-slate-600 prose-td:px-3 prose-td:py-2
+                                          leading-relaxed text-sm md:text-base"
+                            remarkPlugins={[remarkGfm]}
+                            components={{
+                              // Custom component overrides
+                              a: ({ node, ...props }) => (
+                                <a className="text-blue-400 hover:text-blue-300 underline" {...props} />
+                              ),
+                              ul: ({ node, ...props }) => (
+                                <ul className="list-disc pl-5" {...props} />
+                              ),
+                              ol: ({ node, ...props }) => (
+                                <ol className="list-decimal pl-5" {...props} />
+                              ),
+                              // Handle custom bullet points (•)
+                              li: ({ node, children, ...props }) => {
+                                if (typeof children === 'string' && children.startsWith('•')) {
+                                  return (
+                                    <li className="flex items-start">
+                                      <span className="mr-2">•</span>
+                                      <span>{children.replace('•', '').trim()}</span>
+                                    </li>
+                                  );
+                                }
+                                return <li {...props}>{children}</li>;
+                              }
+                            }}
+                          >
+                           {message?.content  || ''}
+                          </ReactMarkdown>
+                        ) : null
+
                       )}
-                        {isLoading &&
-                      messages?.indexOf(message) === messages?.length - 1 && (
-                        <span className="animate-pulse text-white"  aria-label="Typing">
-                          ...asd
-                        </span>
-                      )}
+                      {isLoading &&
+                        messages?.indexOf(message) === messages?.length - 1 && (
+                          <span className="animate-pulse text-white" aria-label="Typing">
+                            ...asd
+                          </span>
+                        )}
                     </span>
                   </div>
                   <button
-                        className="ml-11 relative -mt-1 group hover:text-gray-500 text-gray-300 px-2 py-[2px] rounded"
-                        onClick={() => handleCopy(message.content, message.id)}
-                      >
-                        {copiedMessageId === message.id ? "Copied!" : <Copy />}
-                        
-                        {/* Tooltip for 'Copy to clipboard' */}
-                        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 bg-gray-700 text-white text-xs rounded-md px-2 py-1">
-                          Copy
-                        </div>
-                      </button>                </div>
+                    className="ml-11 relative -mt-1 group hover:text-gray-500 text-gray-300 px-2 py-[2px] rounded"
+                    onClick={() => handleCopy(message.content, message.id)}
+                  >
+                    {copiedMessageId === message.id ? "Copied!" : <Copy />}
+
+                    {/* Tooltip for 'Copy to clipboard' */}
+                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 bg-gray-700 text-white text-xs rounded-md px-2 py-1">
+                      Copy
+                    </div>
+                  </button>{" "}
+                </div>
               )}
             </div>
           </motion.div>
         ))}
-{loadingSubmit && (
+        {loadingSubmit && (
           <div className="flex pl-4 pb-4 gap-2 items-center">
             <Avatar className="flex justify-start items-center">
               <AvatarImage
@@ -299,7 +336,8 @@ export default function ChatList({
               </div>
             </div>
           </div>
-        )}      </div>
+        )}{" "}
+      </div>
       <div id="anchor" ref={bottomRef}></div>
     </div>
   );

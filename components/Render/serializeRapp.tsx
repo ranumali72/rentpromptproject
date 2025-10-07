@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+"use client";
+import React, { useState } from "react";
 import axios from "axios";
 import { extractVariablesInBrackets } from "../../app/utils/extractVariables";
-import Description from "../Description";
 import Images from "../Images";
 import ReactMarkdown from "react-markdown";
 import Model from "../Model";
@@ -12,11 +12,10 @@ import Name from "../Name";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { toast } from "sonner";
-import coinImage from "../../public/img/coin-png.png";
-import { Copy, Download, Play } from "lucide-react";
+import { Copy, Download } from "lucide-react";
 import Skeleton from "../Skeleton/index";
 import DescriptionToggle from "../DescriptionToggle";
-import totalCost from "@/payload/collections/Rapps/components/totalCost";
+import Image from "next/image";
 
 
 interface Rapp {
@@ -117,7 +116,7 @@ const SerializeRapp = (
       let imageUrl = null;
       if (children.imageinput) {
         const res = await axios.post(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media?depth=0`,
           {
             file: imageFile,
           },
@@ -145,7 +144,7 @@ const SerializeRapp = (
       );
 
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/run/${id}`,
         {
           obj: formObject,
           url: imageUrl,
@@ -167,7 +166,7 @@ const SerializeRapp = (
 
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
         {
           method: "POST",
           headers: {
@@ -189,13 +188,12 @@ const SerializeRapp = (
         toast.error(result.message);
       }
 
-      setOutput(runResponse.output);
+      setOutput(runResponse.output.result);
     } catch (error) {
       console.log("Error caught in catch block:", error); // Check if it enters here
 
       if (error.response) {
-        console.log("Response error:", error.response); // Log error response details
-        toast.error(error.response.data.message);
+         toast.error("Failed to communicate with  app. Please contact support.");
       } else {
         console.error("Error during request:", error);
         toast.error("An error occurred. Please try again.");
@@ -320,7 +318,7 @@ const SerializeRapp = (
                           </div>
                         </div>
                         <div className="pt-12">
-                          <div className="overflow-y-scroll max-h-80 custom-scrollbar">
+                          <div >
                             <ReactMarkdown
                               rehypePlugins={[rehypeSanitize]}
                               remarkPlugins={[remarkGfm]}
@@ -343,7 +341,7 @@ const SerializeRapp = (
                             <Download className="" />
                           )}
                         </div>
-                        <img src={output} alt="" className="rounded-lg" loading="lazy" />
+                        <img src={output} alt="preview" className="rounded-lg" loading="lazy" />
                       </div>
                     ) : null}
                     {audioFile ? (
@@ -374,8 +372,8 @@ const SerializeRapp = (
                       ) : (
                         children.computationcost
                       )}
-                    <img
-                      src={coinImage.src}
+                    <Image
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="Coin"
                       style={{
                         width: "25px",
@@ -383,7 +381,8 @@ const SerializeRapp = (
                         display: "inline",
                         margin: "0px 4px 4px 2px",
                       }}
-                       loading="lazy"
+                      width={25}
+                      height={27}
                     />
                     from your account.
                   </p>
@@ -393,7 +392,7 @@ const SerializeRapp = (
             <div className="w-full text-center">
               <button
                 type="submit"
-                className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+                className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded mt-4 focus:ring-offset-2 text-center transition-all hover:shadow-lg hover:shadow-blue-gray-500/20"
               >
                 {spinLoading ? <div className="loader"></div> : <div>Run</div>}
               </button>
