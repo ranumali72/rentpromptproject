@@ -7,7 +7,6 @@ import { User } from "@/server/payload-types";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import debounce from "lodash.debounce";
-import Link from "next/link";
 
 const User_Interests = [
   {

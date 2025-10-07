@@ -1,9 +1,7 @@
 // export default ModelSettings;
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Settings } from "lucide-react"; // Assuming you have this component
-import DynamicFormField from "./ui/DynamicFormField";
-import { Each } from "./each";
+import { motion } from "framer-motion";
+import { Settings } from "lucide-react";
 import RangeSliderInput from "./ui/RangeSliderInput";
 import { Checkbox } from "./ui/checkbox";
 import { Label } from "./ui/label";

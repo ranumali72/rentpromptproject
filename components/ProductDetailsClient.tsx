@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -39,9 +39,71 @@ const ProductDetailsClient = ({
   isInitiallyLiked,
   userName,
   userImage,
-  createdAt
+  createdAt,
 }: ProductDetailsClientProps) => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [likeCount, setLikeCount] = useState(likes);
+  const [isLiked, setIsLiked] = useState(isInitiallyLiked);
+
+  const ownerId = typeof product?.user === "object" && product?.user ? product.user.id : null;
+  const isOwner = ownerId && user?.id ? ownerId === user.id : false;
+  const productAny = product as unknown as Record<string, unknown>;
+
+  const normalizeCategoryValue = (value: unknown): string | null => {
+    if (!value) return null;
+
+    if (typeof value === "string") {
+      const cleaned = value.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+      return cleaned.length ? cleaned : null;
+    }
+
+    if (typeof value === "object" && value !== null) {
+      const candidate = value as Record<string, unknown>;
+      const keys = ["label", "name", "title", "value", "slug"] as const;
+      for (const key of keys) {
+        const raw = candidate[key];
+        if (typeof raw === "string" && raw.trim().length) {
+          return raw.replace(/[-_]/g, " ").trim();
+        }
+      }
+    }
+
+    return null;
+  };
+
+  const gatherCategoryLabels = (candidate: unknown): string[] => {
+    if (Array.isArray(candidate)) {
+      return candidate
+        .map((item) => normalizeCategoryValue(item))
+        .filter((item): item is string => Boolean(item));
+    }
+
+    const single = normalizeCategoryValue(candidate);
+    return single ? [single] : [];
+  };
+
+  const categoryLabels = Array.from(
+    new Set(
+      [
+        productAny?.category,
+        productAny?.categories,
+        product.productCategory,
+        product.listingCategory,
+        product.product_type,
+        label,
+      ]
+        .flatMap((candidate) => gatherCategoryLabels(candidate))
+        .filter((item): item is string => Boolean(item))
+    )
+  );
+
+  const categoryDisplay = categoryLabels.length ? categoryLabels.join(", ") : "Unknown";
+  const primaryCategory = categoryLabels[0] ?? "General";
+
+  const handleLikeChange = useCallback((nextLikes: number, likeStatus: boolean) => {
+    setLikeCount(nextLikes);
+    setIsLiked(likeStatus);
+  }, []);
 
   const getRelativeTime = (dateString: string): string => {
     const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
@@ -73,13 +135,16 @@ const ProductDetailsClient = ({
       {/* Sticky Header */}
       <StickyHeader
         productName={product?.name}
-        productPrice={product?.price}
+        productPrice={product?.price ?? 0}
         productUrl={`${process.env.NEXT_PUBLIC_SITE_URL}/product/${product?.slug}`}
         productId={product.id}
         userId={user?.id ?? null}
-        initialLikes={likes}
-        isInitiallyLiked={isInitiallyLiked}
+        initialLikes={likeCount}
+        isInitiallyLiked={isLiked}
+        onLikeChange={handleLikeChange}
         productImage={validUrls[0]}
+        product={product}
+        user={user}
       />
 
       <div className="min-h-screen bg-background pt-16 md:pt-17">
@@ -91,24 +156,21 @@ const ProductDetailsClient = ({
               <ScrollAnimations animation="slideUp" delay={100}>
                 <div className="flex flex-col lg:flex-row items-start gap-8 px-4">
                   <div className="lg:w-1/2 pl-4 pr-4 w-full">
-                    {/* Main Product Image */}
                     <div className="bg-accent rounded-lg overflow-hidden shadow-lg">
                       <div className="w-full h-[440px]">
                         <ImageSlider urls={validUrls} label={label} selectedIndex={selectedImageIndex} />
                       </div>
                     </div>
 
-                    {/* Thumbnail Gallery - Bottom Side */}
                     {validUrls.length > 1 && (
                       <div className="flex gap-3 justify-start items-center mt-4">
                         {validUrls.slice(0, 4).map((url, i) => (
-                          <div 
-                            key={i} 
+                          <button
+                            key={i}
+                            type="button"
                             onClick={() => setSelectedImageIndex(i)}
-                            className={`w-16 h-16 bg-accent rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer ${
-                              selectedImageIndex === i 
-                                ? 'ring-2 ring-primary/20' 
-                                : ''
+                            className={`w-16 h-16 bg-accent rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
+                              selectedImageIndex === i ? "ring-2 ring-primary/20" : ""
                             }`}
                           >
                             <img
@@ -116,125 +178,113 @@ const ProductDetailsClient = ({
                               alt={`Product image ${i + 1}`}
                               className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                             />
-                          </div>
+                          </button>
                         ))}
                       </div>
                     )}
                   </div>
 
                   <div className="lg:w-1/2 w-full space-y-6">
-                  {/* Title and Actions */}
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2 leading-tight truncate">
-                        {product?.name}
-                      </h1>
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-4">
-                        <div className="flex items-center gap-2">
-                          <div className="rounded-full w-8 h-8 overflow-hidden">
-                            <Image
-                              src={userImage ?? "/png/avatar/2.png"}
-                              alt=""
-                              width={32}
-                              height={32}
-                              className="w-full h-full object-cover"
-                            />
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2 leading-tight line-clamp-2">
+                          {product?.name}
+                        </h1>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-4">
+                          <div className="flex items-center gap-2">
+                            <div className="rounded-full w-8 h-8 overflow-hidden">
+                              <Image
+                                src={userImage ?? "/png/avatar/2.png"}
+                                alt="owner"
+                                width={32}
+                                height={32}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <Link
+                              href={`/users/${userName}`}
+                              className="text-muted-foreground hover:text-foreground transition-colors"
+                            >
+                              {userName ? userName : "Anonymous"}
+                            </Link>
                           </div>
-                          <Link 
-                            href={`/users/${userName}`}
-                            className="text-muted-foreground hover:text-foreground transition-colors"
-                          >
-                            {userName ? userName : "Anonymous"}
-                          </Link>
-                        </div>
-                        <div className="flex items-center gap-1 text-green-500">
-                          <Check className="h-4 w-4" />
-                          <span className="text-sm">Verified</span>
+                          <div className="flex items-center gap-1 text-green-500">
+                            <Check className="h-4 w-4" />
+                            <span className="text-sm">Verified</span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    
-                    <div className="px-3 py-1 bg-accent text-accent-foreground rounded-full text-sm font-medium w-fit">
-                      {product.product_type || label || "Category: General"}
-                    </div>
-                  </div>
 
-                  {/* Price */}
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                    <div className="flex items-center gap-3">
-                      <span className="text-3xl sm:text-4xl font-bold text-white">
-                        {product.price === 0 ? "FREE" : `${product.price}`}
-                      </span>
-                      {product.price > 0 && (
-                        <Image
-                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                          alt="Coin"
-                          width={32}
-                          height={32}
-                        />
-                      )}
-                    </div>
-                    <span className="px-3 py-1 bg-accent text-accent-foreground rounded-full text-sm font-medium w-fit">
-                      Category: {product.product_type || label || "General"}
-                    </span>
-                  </div>
-
-                  {/* Rating and Action Buttons */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <StarRating user={user} productId={product.id} />
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <ProductLikeButton
-                        productId={product.id}
-                        initialLikes={likes}
-                        isInitiallyLiked={isInitiallyLiked}
-                        userId={user?.id ?? null}
-                      />
-                      <ProductShareButton
-                        productName={product?.name}
-                        productUrl={`${process.env.NEXT_PUBLIC_SITE_URL}/product/${product?.slug}`}
-                        productImage={validUrls[0]}
-                      />
-                      <ProductWishlistButton
-                        productId={product.id}
-                        userId={user?.id ?? null}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Purchase Button */}
-                  {product?.user && typeof product.user === 'object' && product.user.id !== user?.id && (
-                    <div className="pt-4 flex justify-start">
-                      <button
-                        onClick={() => window.location.href = `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseProduct?productId=${product.id}`}
-                        className="bg-gradient-to-r from-primary to-secondary text-white rounded-md px-4 py-2 text-sm font-semibold hover:scale-105 transition-all duration-300 shadow-lg"
+                      <div
+                        className="px-3 py-1 bg-accent text-accent-foreground rounded-full text-xs sm:text-sm font-medium w-fit max-w-[260px] leading-tight line-clamp-2"
+                        title={primaryCategory}
                       >
-                        Buy Now
-                      </button>
+                        {primaryCategory}
+                      </div>
                     </div>
-                  )}
 
-                  {/* Key Features */}
-                  <div className="space-y-2">
-                    <h3 className="font-semibold text-foreground">What&apos;s included:</h3>
-                    <ul className="space-y-1 text-muted-foreground">
-                      <li className="flex items-center gap-2">
-                        <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                        <span>Full access to all features</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                        <span>Lifetime updates</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                        <span>24/7 support</span>
-                      </li>
-                    </ul>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                      <div className="flex items-center gap-3">
+                        <span className="text-3xl sm:text-4xl font-bold text-white">
+                          {Number(product?.price ?? 0) === 0 ? "FREE" : `${product.price}`}
+                        </span>
+                        {Number(product?.price ?? 0) > 0 && (
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                            alt="Coin"
+                            width={32}
+                            height={32}
+                          />
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <StarRating user={user} productId={product.id} />
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <ProductLikeButton
+                          productId={product.id}
+                          initialLikes={likeCount}
+                          isInitiallyLiked={isLiked}
+                          userId={user?.id ?? null}
+                          onLikeChange={handleLikeChange}
+                        />
+                        <ProductShareButton
+                          productName={product?.name}
+                          productUrl={`${process.env.NEXT_PUBLIC_SITE_URL}/product/${product?.slug}`}
+                          productImage={validUrls[0]}
+                        />
+                        <ProductWishlistButton productId={product.id} userId={user?.id ?? null} />
+                      </div>
+                    </div>
+
+                    {!isOwner && (
+                      <div className="pt-2 max-w-xs">
+                        <BuyNowProductWrapper product={product} user={user} size="md" />
+                      </div>
+                    )}
+
+                    <div className="space-y-2">
+                      <h3 className="font-semibold text-foreground">What&apos;s included:</h3>
+                      <ul className="space-y-1 text-muted-foreground">
+                        <li className="flex items-center gap-2">
+                          <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+                          <span>Full access to all features</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+                          <span>Lifetime updates</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+                          <span>24/7 support</span>
+                        </li>
+                      </ul>
+                    </div>
                   </div>
                 </div>
-              </div>
               </ScrollAnimations>
             </div>
           </div>
@@ -311,7 +361,7 @@ const ProductDetailsClient = ({
                     
                     {product?.user && typeof product.user === 'object' && product.user.id !== user?.id && (
                       <div className="w-full">
-                        <BuyNowProductWrapper product={product} user={user} />
+                        <BuyNowProductWrapper product={product} user={user} size="lg" />
                       </div>
                     )}
 
@@ -332,15 +382,14 @@ const ProductDetailsClient = ({
                   </div>
                 </div>
               </ScrollAnimations>
-
               {/* Product Info */}
               <ScrollAnimations animation="slideLeft" delay={300}>
                 <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
                   <h3 className="font-semibold text-foreground mb-4">Product Details</h3>
-                  <div className="space-y-3 text-sm">
-                  <div className="flex justify-between">
-                      <span className="text-muted-foreground">Category:</span>
-                      <span className="text-foreground">{product.product_type || label || "General"}</span>
+                  <dl className="mt-4 space-y-2 text-sm text-muted-foreground">
+                    <div className="flex justify-between">
+                      <dt className="font-medium text-foreground">Category:</dt>
+                      <dd>{categoryDisplay}</dd>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Created:</span>
@@ -348,7 +397,17 @@ const ProductDetailsClient = ({
                     </div>
                     {product.affiliated_with && (
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">Affiliated:</span>
+                        <dt className="font-medium text-foreground">Affiliated:</dt>
+                        <dd>
+                          <a
+                            href={product.affiliated_with}
+                            className="text-primary hover:underline"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            View
+                          </a>
+                        </dd>
                         <a
                           href={product.affiliated_with}
                           className="text-primary hover:underline"
@@ -359,7 +418,7 @@ const ProductDetailsClient = ({
                         </a>
                       </div>
                     )}
-                  </div>
+                  </dl>
                 </div>
               </ScrollAnimations>
             </div>

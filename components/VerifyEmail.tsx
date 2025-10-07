@@ -2,7 +2,6 @@
 
 import { Loader2, XCircle } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { Button, buttonVariants } from "./ui/button";
 import { useEffect, useState } from "react";
 import axios from "axios";
@@ -14,7 +13,6 @@ interface VerifyEmailProps {
 }
 
 const VerifyEmail = ({ token }: VerifyEmailProps) => {
-  const searchParams = useSearchParams();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);

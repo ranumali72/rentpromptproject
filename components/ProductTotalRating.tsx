@@ -2,7 +2,14 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Star } from "lucide-react";
 
-const ProductTotalRating = ({ productId, user, onRatingFetched, totalRating}) => {
+interface ProductTotalRatingProps {
+  productId: string;
+  user: any;
+  onRatingFetched?: (rating: number) => void;
+  totalRating?: number;
+}
+
+const ProductTotalRating = ({ productId, user, onRatingFetched, totalRating = 0 }: ProductTotalRatingProps) => {
   const [totalProductRating, setTotalProductRating] = useState(0);
 
   // useEffect(() => {

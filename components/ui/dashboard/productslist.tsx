@@ -104,7 +104,7 @@ const ProductCard = memo(
 
     return (
       <article
-        className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60 md:mx-6 cursor-pointer"
+        className="md:flex items-center bg-card border card-border rounded-lg shadow-md overflow-hidden md:h-60 md:mx-6 cursor-pointer"
         onClick={handleClick}
       >
         {/* Left Image Section */}
@@ -113,31 +113,31 @@ const ProductCard = memo(
         </div>
 
         {/* Right Content Section */}
-        <div className="md:w-3/4 p-5 text-white">
-          <div className="flex justify-between items-center text-xs text-gray-400 mb-1">
+        <div className="md:w-3/4 p-5 text-card-foreground">
+          <div className="flex justify-between items-center text-xs text-muted-foreground mb-1">
             <span>{formattedDate}</span>
 
             <div className="flex gap-2 items-center">
               {/* Dropdown Actions */}
               <div className="relative group">
                 <button
-                  className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none"
+                  className="p-2 text-card-foreground hover:bg-accent/40 rounded-full focus:outline-none"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
+                  <DotsHorizontalIcon className="h-5 w-5 text-muted-foreground" />
                 </button>
-                <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-20">
+                <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-popover text-popover-foreground rounded-lg shadow-lg z-20 border border-border">
                   <Link
                     prefetch
                     href={`/dashboard/create/product?Id=${product.id}`}
-                    className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
+                    className="flex items-center p-2 hover:bg-accent/30 rounded-t-lg"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Pencil className="text-gray-400 h-4 w-4 mr-2" />
+                    <Pencil className="text-muted-foreground h-4 w-4 mr-2" />
                     Edit
                   </Link>
 
-                  <div className="flex items-center text-white space-x-2 hover:bg-indigo-700 rounded-b-lg">
+                  <div className="flex items-center space-x-2 hover:bg-accent/30 rounded-b-lg">
                     {/* <Trash className="text-gray-400 h-4" />  */}
                     <ActionBtn
                       slug={product.id}
@@ -152,7 +152,7 @@ const ProductCard = memo(
               {/* Admin Review Notification */}
               {product.adminReview && (
                 <button
-                  className="cursor-pointer hover:bg-indigo-800 rounded-full p-2"
+                  className="cursor-pointer hover:bg-accent/40 rounded-full p-2"
                   onClick={handleBellClickLocal}
                   aria-label="View admin review"
                 >
@@ -166,14 +166,14 @@ const ProductCard = memo(
         <h2 className="text-lg font-semibold mb-2 break-words capitalize">
           {truncatedName}
         </h2>
-        <p className="text-sm text-gray-300 mb-4 break-words whitespace-pre-wrap">
+        <p className="text-sm text-muted-foreground mb-4 break-words whitespace-pre-wrap">
           {truncatedDescription}
         </p>
 
           {/* Category, Price & Status */}
-          <div className="flex justify-between items-center gap-4 text-base font-medium text-gray-400">
+          <div className="flex justify-between items-center gap-4 text-base font-medium text-muted-foreground">
             <div className="flex items-center gap-3">
-              <Badge className="bg-indigo-300 flex items-center gap-1 py-0.5 px-2 rounded-lg">
+              <Badge className="bg-secondary text-secondary-foreground flex items-center gap-1 py-0.5 px-2 rounded-lg">
                 <Image
                   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                   alt="Coin"
@@ -181,23 +181,23 @@ const ProductCard = memo(
                   height={20}
                   loading="lazy"
                 />
-                <span className="text-gray-800 font-bold">{product.price}</span>
+                <span className="font-bold">{product.price}</span>
               </Badge>
 
               {product.category && (
-                <Badge className="bg-indigo-300 text-gray-800 text-sm font-medium py-1 px-2 rounded-lg">
+                <Badge className="bg-secondary text-secondary-foreground text-sm font-medium py-1 px-2 rounded-lg">
                   {capitalizeFirstLetter(product.category)}
                 </Badge>
               )}
               {product.product_type && (
-                <Badge className="bg-purple-500 text-white text-sm font-medium py-1 px-2 rounded-lg">
+                <Badge className="bg-primary text-primary-foreground text-sm font-medium py-1 px-2 rounded-lg">
                   {capitalizeFirstLetter(product.product_type)}
                 </Badge>
               )}
             </div>
 
             <Badge
-              className={`${statusColorClass} text-gray-200 px-3 py-1 rounded-md`}
+              className={`${statusColorClass} px-3 py-1 rounded-md`}
             >
               {product.approvedForSale
                 ? capitalizeFirstLetter(product.approvedForSale)

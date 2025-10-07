@@ -27,6 +27,10 @@ interface RentReelProps {
 
 const RentReel: React.FC<RentReelProps> = ({
   query,
+  sort,
+  model,
+  category,
+  tags,
   className,
   user,
   rentReelFilterCriteria,
@@ -48,8 +52,11 @@ const RentReel: React.FC<RentReelProps> = ({
       const params = new URLSearchParams();
       params.append('page', pageToFetch.toString());
       params.append('limit', limit.toString());
-      if (queryParams.sort && queryParams.sort !== "all") {
-        params.append('sort', queryParams.sort);
+      const sortValue = Array.isArray(queryParams.sort)
+        ? queryParams.sort[0]
+        : queryParams.sort;
+      if (typeof sortValue === "string" && sortValue && sortValue !== "all") {
+        params.append('sort', sortValue);
       }
 
       const filters = {
@@ -112,53 +119,80 @@ const RentReel: React.FC<RentReelProps> = ({
     setHasMore(true);
     setNoMoreData(false);
     setPage(1);
-  }, [rentReelFilterCriteria]);
+  }, [JSON.stringify(rentReelFilterCriteria), sort, model, category, tags]);
 
   useEffect(() => {
-    const queryParams = {
+    const baseQuery = {
       ...query,
+      sort,
+      model,
+      category,
+      tags,
+    };
+
+    const queryParams = {
+      ...baseQuery,
       ...rentReelFilterCriteria,
     };
 
     fetchRapps(queryParams, page, itemsPerPage);
-  }, [query, rentReelFilterCriteria, page, itemsPerPage]);
+  }, [
+    JSON.stringify(query),
+    JSON.stringify(rentReelFilterCriteria),
+    sort,
+    model,
+    category,
+    tags,
+    page,
+    itemsPerPage,
+  ]);
 
-  useEffect(() => {
-    if (!paginate) return;
-    if (isLoading) return;
-    if (!hasMore) return;
+    useEffect(() => {
+        if (!paginate) return;
 
-    const debouncedSetPage = debounce((newPage: number) => {
-      setPage(newPage);
-    }, 200);
+        if (isLoading) return;
+        if (!hasMore) return;
 
-    observer.current = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting) {
-        debouncedSetPage(page + 1);
-      }
-    });
+        const debouncedSetPage = debounce((newPage) => {
+            setPage(newPage);
+            fetchRapps({ ...query, sort, model, category, tags, ...rentReelFilterCriteria }, newPage, itemsPerPage);
+        }, 200);
 
-    if (lastItemRef.current) {
-      observer.current.observe(lastItemRef.current);
+        observer.current = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                debouncedSetPage(page + 1);
+            }
+        });
+
+        if (lastItemRef.current) {
+            observer.current.observe(lastItemRef.current);
+        }
+
+        return () => {
+            if (observer.current) {
+                observer.current.disconnect();
+            }
+            debouncedSetPage.cancel();
+        };
+    }, [isLoading, hasMore, paginate, query, sort, model, category, tags, rentReelFilterCriteria, itemsPerPage, page]);
+
+    const rentProducts = data?.items || [];
+
+    // if (isLoading && page === 1) {
+    //     return (
+    //         <div className="flex justify-center items-center min-h-[200px] ">
+    //             <p>Loading...</p>
+    //         </div>
+    //     );
+    // }
+
+    if (!rentProducts.length && !isLoading) {
+        return (
+            <div className="text-center text-white py-6">
+                No items available, try another filter.
+            </div>
+        );
     }
-
-    return () => {
-      if (observer.current) {
-        observer.current.disconnect();
-      }
-      debouncedSetPage.cancel();
-    };
-  }, [isLoading, hasMore, paginate, page]);
-
-  const rentProducts = data?.items || [];
-
-  if (!data?.items && !isLoading) {
-    return (
-      <div className="text-center text-white py-6">
-        No items available, try another filter.
-      </div>
-    );
-  }
 
     return (
         <>
@@ -190,6 +224,11 @@ const RentReel: React.FC<RentReelProps> = ({
                     typeof tag === 'string' ? tag : tag?.name || tag?.value
                 ).filter(Boolean) as string[]
 
+                const modelNameValue =
+                  typeof rentProduct.model === 'object'
+                    ? rentProduct.model?.name
+                    : rentProduct.model;
+
                 return (
                     <div key={`rapp-${i}`} className={className}>
                     <GlobalCard
@@ -202,8 +241,7 @@ const RentReel: React.FC<RentReelProps> = ({
                         price={rentProduct.price}
                         images={validUrls}
                         modelType={rentProduct.modelType}
-                        // modelName={typeof rentProduct.model === 'object' ? rentProduct.model?.name : rentProduct.model || ""}
-                        modelName={typeof rentProduct.model === 'object' ? rentProduct.model?.name : rentProduct.modelName}
+                        modelName={modelNameValue}
                         isFeatured={rentProduct.isFeatured}
                         likes={rentProduct.likes?.length || 0}
                         likes_user_id={rentProduct.likes?.map((like: any) => like.user) || []}

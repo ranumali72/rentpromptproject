@@ -75,6 +75,14 @@ const BlogChild = () => {
     setSelectedTags(Tags);
   };
 
+  if (loading) {
+    return (
+      <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
+        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+      </div>
+    );
+  }
+
   if (error) {
     return <div>Error: {error}</div>;
   }
