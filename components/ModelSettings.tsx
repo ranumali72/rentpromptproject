@@ -1,277 +1,302 @@
-import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion"; // For animations
-import { Settings } from "lucide-react"; // Icons
+// export default ModelSettings;
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Settings } from "lucide-react"; // Assuming you have this component
 import DynamicFormField from "./ui/DynamicFormField";
-import { seed } from "@/payload/fields/settings/seed";
+import { Each } from "./each";
+import RangeSliderInput from "./ui/RangeSliderInput";
+import { Checkbox } from "./ui/checkbox";
+import { Label } from "./ui/label";
+import { Input } from "./ui/input";
 
 interface Model {
-  model: {
-    id: string;
-    name: string;
-    description: string;
-    modelType: string;
-    cost: number;
-    commission: number;
-    provider: { text: string; image: string };
-    examples: { example: string; id: string }[];
-    replicatetextsettings: string[];
-    settings: {
-      falaudiosettings: string[];
-      replicateimagesettings?: string[];
-      ModelImageReplicateSettings: Record<string, any>;
-      ModelAudioFalSettings?: Record<string, any>; // Added for audio
-    };
-  };
+  id: string;
+  name: string;
+  description: string;
+  type: string;
+  cost: number;
+  commission: number;
+  provider: string;
+  examples: { example: string; id: string }[];
+  settings: any;
+}
+
+interface ModelSettingsProps {
+  model: Model;
   settings: Record<string, string | number>;
   onSettingsChange: (updatedSettings: Record<string, string | number>) => void;
   showAdvancedSettings: boolean;
 }
+
 interface FieldConfig {
   type: "select" | "range" | "text" | "checkbox";
-  options?: { value: string; label: string }[]; 
-  min?: number; 
-  max?: number; 
+  options?: { value: string; label: string }[];
+  min?: number;
+  max?: number;
 }
 
-const ModelSettings: React.FC<Model> = ({
+const ModelSettings: React.FC<ModelSettingsProps> = ({
   settings,
   model,
   onSettingsChange,
   showAdvancedSettings,
 }) => {
-  const [localSettings, setLocalSettings] = useState(
-    filterRelevantSettings(
-      model?.modelType === "audio"
-        ? model?.settings?.ModelAudioFalSettings // For audio models
-        : model?.settings?.ModelImageReplicateSettings, // For image models
-      model?.modelType === "audio"
-        ? model?.settings?.falaudiosettings // Audio settings
-        : model?.settings?.replicateimagesettings // image settings
-    )
-  );
+  const [localSettings, setLocalSettings] =
+    useState<Record<string, string | number>>(settings);
+  // const [selectedOptions, setSelectedOptions] = useState<string | null>(null);
+  const [selectedOptions, setSelectedOptions] = useState<{
+    [key: string]: any;
+  }>({});
 
-  const fieldConfigs: Record<string, FieldConfig> = {};
+  useEffect(() => {
+    if (!model) return;
 
-  if (model?.modelType === "audio") {
-    fieldConfigs.seconds_start = {
-      type: "range",
-      min: model?.settings?.ModelAudioFalSettings?.seconds_start_group
-        ?.seconds_start_min,
-      max: model?.settings?.ModelAudioFalSettings?.seconds_start_group
-        ?.seconds_start_max,
+    const filterRelevantSettings = (
+      allSettings: Record<string, any> = {},
+      allowedKeys?: string[]
+    ) => {
+      if (!allowedKeys) return {};
+      return Object.fromEntries(
+        Object.entries(allSettings)
+          .flatMap(([key, value]) =>
+            typeof value === "object" && value !== null
+              ? Object.entries(value).filter(([innerKey]) =>
+                  allowedKeys.includes(innerKey)
+                )
+              : [[key, value]]
+          )
+          .filter(([key]) => allowedKeys.includes(key))
+      );
     };
-    fieldConfigs.seconds_total = {
-      type: "range",
-      min: model?.settings?.ModelAudioFalSettings?.seconds_total_group
-        ?.seconds_total_min,
-      max: model?.settings?.ModelAudioFalSettings?.seconds_total_group
-        ?.seconds_total_max,
-    };
-    fieldConfigs.steps = {
-      type: "range",
-      min: model?.settings?.ModelAudioFalSettings?.steps_group?.steps_min,
-      max: model?.settings?.ModelAudioFalSettings?.steps_group?.steps_max,
-    };
-  } else {
-    fieldConfigs.output_format = {
-      type: "select",
-      options: [
-        { value: "jpg", label: "JPG" },
-        { value: "png", label: "PNG" },
-        { value: "webp", label: "WEBP" },
-      ],
-    };
-    fieldConfigs.aspect_ratio = {
-      type: "select",
-      options: [
-        { value: "1_1", label: "1:1" },
-        { value: "16_9", label: "16:9" },
-        { value: "21_9", label: "21:9" },
-        { value: "4_3", label: "4:3" },
-        { value: "9_16", label: "9:16" },
-        { value: "3_4", label: "3:4" },
-        { value: "9_21", label: "9:21" },
-        { value: "3_2", label: "3:2" },
-        { value: "2_3", label: "2:3" },
-      ],
-    };
-    fieldConfigs.output_quality = {
-      type: "range",
-      min: model?.settings?.ModelImageReplicateSettings?.output_quality_group
-        ?.output_quality_min,
-      max: model?.settings?.ModelImageReplicateSettings?.output_quality_group
-        ?.output_quality_max,
-    };
-    fieldConfigs.prompt_strength = {
-      type: "range",
-      min: model?.settings?.ModelImageReplicateSettings?.prompt_strength_group
-        ?.prompt_strength_min,
-      max: model?.settings?.ModelImageReplicateSettings?.prompt_strength_group
-        ?.prompt_strength_max,
-    };
-    fieldConfigs.upscale = {
-      type: "range",
-      min: model?.settings?.ModelImageReplicateSettings?.upscale_group
-        ?.upscale_min,
-      max: model?.settings?.ModelImageReplicateSettings?.upscale_group
-        ?.upscale_max,
-    };
-    fieldConfigs.codeformer_fidelity = {
-      type: "range",
-      min: model?.settings?.ModelImageReplicateSettings
-        ?.codeformer_fidelity_group?.codeformer_fidelity_min,
-      max: model?.settings?.ModelImageReplicateSettings
-        ?.codeformer_fidelity_group?.codeformer_fidelity_max,
-    };
-    fieldConfigs.face_upsample = {
-      type: "checkbox",
-    };
-    fieldConfigs.background_enhance = {
-      type: "checkbox",
-    };
-    fieldConfigs.seed = {
-      type: "range",
-      min: model?.settings?.ModelImageReplicateSettings?.seed_group?.seed_min,
-      max: model?.settings?.ModelImageReplicateSettings?.seed_group?.seed_max,
-    };
-    fieldConfigs.cfg = {
-      type: "range",
-      min: model?.settings?.ModelImageReplicateSettings?.cfg_group?.cfg_min,
-      max: model?.settings?.ModelImageReplicateSettings?.cfg_group?.cfg_max,
-    };
-    fieldConfigs.steps = {
-      type: "range",
-      min: model?.settings?.ModelImageReplicateSettings?.steps_group?.steps_min,
-      max: model?.settings?.ModelImageReplicateSettings?.steps_group?.steps_max,
-    };
-  }
 
-  function filterRelevantSettings(
-    allSettings: Record<string, any>,
-    allowedKeys?: string[]
-  ) {
-    if (!allowedKeys) return {};
-  
-    const flattenedSettings = Object.entries(allSettings).reduce(
-      (acc, [key, value]) => {
-        // Check if the value is a group object (like "steps_group")
-        if (typeof value === "object" && value !== null) {
-          // Add each key-value pair within the group to the accumulator
-          Object.entries(value).forEach(([innerKey, innerValue]) => {
-            if (allowedKeys.includes(innerKey)) {
-              acc[innerKey] = innerValue;
-            }
-          });
-        } else if (allowedKeys.includes(key)) {
-          acc[key] = value;
-        }
-        return acc;
-      },
-      {} as Record<string, any>
+    const relevantSettings = filterRelevantSettings(
+      model.type === "audio"
+        ? model.settings.ModelAudioFalSettings
+        : model.settings.ModelImageReplicateSettings,
+      model.type === "audio"
+        ? model.settings.falaudiosettings
+        : model.settings.replicateimagesettings
     );
-  
-    return flattenedSettings;
-  }
-  
 
-  const handleFieldChange = (name: string, value: any) => {
-    const updatedSettings = { ...localSettings, [name]: value };
+    setLocalSettings(relevantSettings);
+  }, [model]);
+
+  const handleFieldChange = (name?: string, value?: any, type?: string) => {
+    let updatedSettings = { ...localSettings };
+
+    
+    if (type === "select") {
+      const currentValue = selectedOptions[name];
+      const updatedSelection = currentValue === value ? null : value;
+
+      const updatedSelectedOptions = {
+        ...selectedOptions,
+        [name]: updatedSelection,
+      };
+  // console.log("updatedSelectedOptions",updatedSelectedOptions)
+      setSelectedOptions(updatedSelectedOptions);
+  
+      // Update model/local settings too
+      updatedSettings[name] = updatedSelection;
+    } else {
+      // Handle other types (string, number, etc.)
+      updatedSettings[name] = value;
+    }
     setLocalSettings(updatedSettings);
     onSettingsChange(updatedSettings);
   };
-  useEffect(() => {
 
-    const audioModelSettings = model?.settings?.ModelAudioFalSettings;
-    const imageModelSettings = model?.settings?.ModelImageReplicateSettings;
-    const audioSettings = model?.settings?.falaudiosettings;
-    const imageSettings = model?.settings?.replicateimagesettings;
+  const generateFieldConfig = (setting) => {
+    switch (setting.type) {
+      case "integer":
+        return {
+          type: "range",
+          min: setting.min || 0, // If min exists, use it; otherwise, default to 0
+          max: setting.max || 100, // If max exists, use it; otherwise, default to 100
+        };
+      case "string":
+        return {
+          type: "text",
+        };
+      case "boolean":
+        return {
+          type: "checkbox",
+        };
+      case "select":
+        return {
+          type: "select",
+          options: setting.options || [], // If options exist, use them
+        };
+      default:
+        return {
+          type: "text", // Fallback type
+        };
+    }
+  };
 
-    const relevantSettings = filterRelevantSettings(
-      model.modelType === "audio"
-        ? audioModelSettings
-        : imageModelSettings,
-      model.modelType === "audio"
-        ? audioSettings
-        : imageSettings
-    );
-  
-    setLocalSettings(relevantSettings);
-  }, [model]);
-  
+  const renderSettingInput = (setting: any) => {
+    const { name, description, type, options, allowMultiple } = setting;
+
+    switch (type) {
+      case "integer":
+      case "float":
+        return (
+          <div className="mb-4 w-full" key={name}>
+            <RangeSliderInput
+              key={name}
+              setting={setting}
+              value={model.settings[name]}
+              onChange={handleFieldChange}
+              // onChange={(value) => handleFieldChange(name, value)}
+            />
+          </div>
+        );
+      case "boolean":
+        return (
+          <div className="mb-4 flex items-center gap-2" key={name}>
+            <Checkbox
+              className="h-6 w-6 text-primary border-border"
+              checked={model.settings[name] || false}
+
+              onCheckedChange={() => handleFieldChange()}
+            />
+            <div className="flex flex-col items-start">
+              <Label className="card-title mb-1">{name}</Label>
+              {description && (
+                <p className="card-subtitle italic break-words whitespace-normal">
+                  {description || "Click on an option to select it."}
+                </p>
+              )}
+            </div>
+          </div>
+        );
+      case "select":
+        return (
+          <div className="mb-4 w-full" key={name}>
+            <div className="flex flex-col items-start">
+              <Label className="card-title mb-1">{name}</Label>
+              {description && (
+                <p className="card-subtitle italic break-words whitespace-normal">
+                  {description || "Click on an option to select it."}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2 mt-2">
+              {options?.map((opt, index) => (
+                <div
+                  key={opt.id || index}
+                  onClick={() => handleFieldChange(name, opt, "select")}
+                  className={`cursor-pointer rounded-lg px-3 py-2 break-normal whitespace-normal break-all card-border-enhanced transition-colors duration-200 ${
+                    selectedOptions[name] === opt
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary text-secondary-foreground hover:bg-secondary/90"
+                  }`}
+                >
+                  {opt}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case "string":
+      default:
+        return (
+          <div className="mb-4 w-full" key={name}>
+            <div className="flex flex-col items-start">
+              <Label className="card-title mb-1">{name}</Label>
+              {description && (
+                <p className="card-subtitle italic break-words whitespace-normal">
+                  {description || "Click on an option to select it."}
+                </p>
+              )}
+            </div>
+            <Input
+              type="text"
+              name={name}
+              value={localSettings[name] || ""}
+              className="bg-secondary text-secondary-foreground border-border"
+              onChange={(e) => handleFieldChange(name, e.target.value)}
+            />
+          </div>
+        );
+    }
+  };
+
+  const fieldConfigs: Record<string, FieldConfig> =
+    model.type === "audio"
+      ? Object.fromEntries(
+          model.settings.map((setting) => [
+            setting.name,
+            generateFieldConfig(setting),
+          ])
+        )
+      : {
+          output_format: {
+            type: "select",
+            options: [
+              { value: "jpg", label: "JPG" },
+              { value: "png", label: "PNG" },
+              { value: "webp", label: "WEBP" },
+            ],
+          },
+          aspect_ratio: {
+            type: "select",
+            options: [
+              { value: "1_1", label: "1:1" },
+              { value: "16_9", label: "16:9" },
+              { value: "21_9", label: "21:9" },
+              { value: "4_3", label: "4:3" },
+            ],
+          },
+        };
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="border border-indigo-500 rounded-xl p-8 shadow-xl bg-gradient-to-br from-indigo-900 to-indigo-700 mt-8 mb-4"
+      className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-md bg-card mt-8 mb-4"
     >
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-4">
-          <Settings className="text-yellow-300 w-8 h-8" />
-          <h3 className="text-3xl font-bold text-yellow-300">
+          <Settings className="text-card-foreground w-8 h-8" />
+          <h3 className="text-3xl font-semibold card-title text-card-foreground">
             Advanced Settings
           </h3>
         </div>
       </div>
 
       {/* Dynamic Form Fields */}
-      {model?.modelType === "image" && (
+      {model.type && (
         <div className="grid grid-cols-1 gap-6">
-          {model?.settings?.replicateimagesettings?.map((setting, i) => (
-            <motion.div
-              key={i}
-              className="w-100 p-3 bg-indigo-800 rounded-xl shadow-lg hover:shadow-2xl transition-transform duration-200"
-              whileHover={{ scale: 1.03 }}
-            >
-              <label className="block text-lg font-semibold text-white mb-2">
-                {setting?.replace(/_/g, " ")}:
-              </label>
 
-              <DynamicFormField
-                setting={setting}
-                value={localSettings[setting] || ""}
-                config={fieldConfigs[setting] || { type: "text" }}
-                onChange={handleFieldChange}
-              />
-            </motion.div>
-          ))}
+          {model.settings?.map((setting, i) => {
+            // Find matching config from fieldConfigs
+            const matchingConfig = fieldConfigs[setting.name] || {
+              type: "text",
+            };
+
+            return (
+              <motion.div
+                key={i}
+                className="p-4 bg-secondary rounded-lg shadow-md card-border-enhanced"
+              >
+                <div key={setting.name} className="text-secondary-foreground">
+                  {renderSettingInput(setting)}
+                </div>
+                {/* <DynamicFormField
+                  setting={setting.name}
+                  value={localSettings[setting.name] || ""}
+                  config={matchingConfig} // Pass the correct config dynamically
+                  onChange={handleFieldChange}
+                /> */}
+              </motion.div>
+            );
+          })}
         </div>
       )}
-      {model?.modelType === "audio" && (
-        <div className="grid grid-cols-1 gap-6">
-          {model?.settings?.falaudiosettings?.map((setting, i) => (
-            <motion.div
-              key={i}
-              className="p-4 bg-indigo-800 rounded-xl shadow-lg hover:shadow-2xl transition-transform duration-200"
-              whileHover={{ scale: 1.03 }}
-            >
-              <label className="block text-lg font-semibold text-white mb-2">
-                {setting?.replace(/_/g, " ")}:
-              </label>
-
-              <DynamicFormField
-                setting={setting}
-                value={localSettings[setting] || ""}
-                config={fieldConfigs[setting] || { type: "text" }}
-                onChange={handleFieldChange}
-              />
-            </motion.div>
-          ))}
-        </div>
-      )}
-      {/* Advanced Settings Section with Animation */}
-      <AnimatePresence>
-        {showAdvancedSettings && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            className="overflow-hidden mt-6"
-          ></motion.div>
-        )}
-      </AnimatePresence>
     </motion.div>
   );
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Popover,
   PopoverContent,
@@ -15,64 +15,51 @@ import {
 import { Button } from "../ui/button";
 import { CaretSortIcon, HamburgerMenuIcon, CheckIcon } from "@radix-ui/react-icons";
 import { Sidebar } from "../sidebar";
-import { Message } from "ai/react";
 import { toast } from "sonner";
-import coinImage from "../../public/img/coin-png.png";
-import { Check } from "lucide-react";
+import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Message } from "ai";
+import Image from "next/image";
 
 interface ChatTopbarProps {
   setSelectedModel: React.Dispatch<React.SetStateAction<string>>;
   isLoading: boolean;
   chatId?: string;
   messages: Message[];
-  model: any;
+  model?: any;
   models: any;
+  selectedModel?: string;
+  generateType?: string;
+  fetchedModel?: any;
 }
- 
 
+interface fetchedModel {
+  map(arg0: (m: any) => React.JSX.Element): import("react-i18next").ReactI18NextChild | Iterable<import("react-i18next").ReactI18NextChild>;
+  id: string;
+  name: string;
+  description: string;
+  imageinputopt: boolean;
+  modelType: string;
+  cost: number;
+  commission: number;
+  provider: { text: string; image: string };
+  examples: { example: string; id: string }[];
+}
 
 export default function ChatTopbar({
   setSelectedModel,
   isLoading,
   chatId,
   messages,
-  model, 
-  models
+  model,
+  selectedModel,
+  generateType,
+  fetchedModel,
+  models,
 }: ChatTopbarProps) {
-  // const [models, setModels] = React.useState<string[]>([]);
-
-  const [open, setOpen] = React.useState(false);
-  const [currentModel, setCurrentModel] = React.useState<string | null>(null);
-  const [selectedModelId, setSelectedModelId] = React.useState(
-    "66b3ca89c94560d255a7f14d"
-  );
-  // useEffect(() => {
-  //   setCurrentModel(getSelectedModel());
-
-  //   const env = process.env.NODE_ENV;
-
-  //   const fetchModels = async () => {
-  //     try {
-  //       if (env === "production") {
-  //         const fetchedModels = await fetch(process.env.NEXT_PUBLIC_OLLAMA_URL + "/api/tags");
-  //         const json = await fetchedModels.json();
-  //       const apiModels = json.models.map((model: any) => model.name);
-  //       setModels([...apiModels]);
-  //       } else {
-  //         const fetchedModels = await fetch("/api/tags");
-  //         const json = await fetchedModels.json();
-  //       const apiModels = json.models.map((model: any) => model.name);
-  //       setModels([...apiModels]);
-  //       }
-  //     } catch (error) {
-  //       console.error("Error fetching models:", error);
-  //       toast.error("Failed to fetch models. Please try again later.");
-  //     }
-  //   };
-
-  //   fetchModels();
-  // }, []);
+  const [currentModel, setCurrentModel] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [selectedModelId, setSelectedModelId] = useState("66b3ca89c94560d255a7f14d");
 
   const handleModelChange = (model: string) => {
     setCurrentModel(model);
@@ -83,69 +70,66 @@ export default function ChatTopbar({
     setOpen(false);
   };
 
-  return (
-    <div className="w-full flex px-4 py-6  items-center justify-between lg:justify-center ">
-      <Sheet>
-        <SheetTrigger>
-          <HamburgerMenuIcon className="lg:hidden w-5 h-5" />
-        </SheetTrigger>
-        <SheetContent side="left">
-          <Sidebar
-            chatId={chatId || ""}
-            isCollapsed={false}
-            isMobile={false}
-            messages={messages}
-            setMessages={function (messages: Message[]): void {
-              // throw new Error("Function not implemented.");
-              toast.error("Function not implemented.");
-            }}
-          />
-        </SheetContent>
-      </Sheet>
+  const handleSelect = (id) => {
+    setSelectedModel(id);
+    setOpen(false);
+  };
 
+  return (
+    <div className="w-full flex px-4 py-6 items-center justify-between lg:justify-center">
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            disabled={isLoading}
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-            className="w-[300px] rounded-xl justify-between md:hidden"
-          >
-            {currentModel || "Select model"}
-            <CaretSortIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-          </Button>
+        <PopoverTrigger className="w-[300px] px-4 py-3 bg-[hsl(var(--card))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))] rounded-xl text-left flex flex-row justify-between items-center lg:hidden">
+          {selectedModel
+            ? models.find((m) => m.id === selectedModel)?.name || "Select a Model"
+            : "Select a Model"}
+          <ChevronsUpDown size={18} className="text-[hsl(var(--foreground))]" />
         </PopoverTrigger>
-        <PopoverContent className="w-[300px] p-3 pl-5">
-          {model ? (
-            model.map((singleModel) => (
+
+        <PopoverContent className="z-50 w-full max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-[hsl(var(--muted-foreground))] scrollbar-track-transparent xl:min-w-[300px] rounded-xl bg-[hsl(var(--popover))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))] lg:hidden">
+          {generateType === "image" && fetchedModel ? (
+            <div
+              onClick={() => handleSelect(fetchedModel?.id)}
+              className="cursor-pointer flex items-center justify-between px-4 py-2 transition-colors duration-300 bg-[hsl(var(--accent))] hover:bg-[hsl(var(--accent)/0.8)] text-[hsl(var(--foreground))] rounded-xl"
+            >
+              <div className="flex flex-col items-start">
+                <p>{fetchedModel?.name}</p>
+                <p className="text-sm text-[hsl(var(--muted-foreground))]">
+                  {fetchedModel?.description}
+                </p>
+              </div>
+              {selectedModel === fetchedModel.id && (
+                <Check size={18} className="text-[hsl(var(--foreground))]" />
+              )}
+            </div>
+          ) : models ? (
+            models.map((m) => (
               <div
-                key={singleModel.id}
-                // variant="ghost"
-                className="w-full flex items-center pl-5 p-2 relative"
-                onClick={() => {
-                  setSelectedModel(singleModel.id);
-                  setCurrentModel(singleModel.name);
-                }}
+                key={m.id}
+                onClick={() => handleSelect(m.id)}
+                className="cursor-pointer flex items-center justify-between px-4 py-2 transition-colors duration-300 hover:bg-[hsl(var(--accent)/0.2)] w-full rounded-lg"
               >
-                {currentModel === singleModel.name && (
-                  <CheckIcon className="absolute -left-2 h-6 w-6 text-white" />
-                )}
-                {singleModel.name} 
-                {currentModel === singleModel.name && (
-                  <div className="absolute right-2 flex items-center">{singleModel.cost === 0 ? <span className="text-green-400">Free</span> : <>{singleModel.cost} <img
-                  src={coinImage.src}
-                  alt="Coin"
-                  style={{ width: "17px", height: "20px" }}
-                  className="inline ml-[2px]"
-                  loading="lazy"
-                /></>} </div>
-                )}
-               
+                <div className="flex flex-row items-center gap-2 justify-between w-full">
+                  <p className="text-[hsl(var(--foreground))] flex flex-row items-center gap-2">
+                    {m.name}{" "}
+                    {selectedModel === m.id && (
+                      <Check size={18} className="text-[hsl(var(--foreground))]" />
+                    )}
+                  </p>
+                  <div className="flex items-center text-yellow-400">
+                    {m.cost === 0 ? "Free" : `${m.cost.toFixed(2)}`}
+                    <Image
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                      alt="Coin"
+                      width={17}
+                      height={20}
+                      className="inline ml-1"
+                    />
+                  </div>
+                </div>
               </div>
             ))
           ) : (
-            <p>Loading models...</p>
+            <p className="px-4 py-2 text-[hsl(var(--muted-foreground))]">Loading models...</p>
           )}
         </PopoverContent>
       </Popover>

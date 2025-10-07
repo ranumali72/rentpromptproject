@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import Image from "next/image";
 import React, {
   createContext,
   useState,
@@ -11,6 +10,7 @@ import React, {
 } from "react";
 import { toast } from "sonner";
 
+// Theme-aware mouse enter context
 const MouseEnterContext = createContext<
   [boolean, React.Dispatch<React.SetStateAction<boolean>>] | undefined
 >(undefined);
@@ -36,16 +36,13 @@ export const CardContainer = ({
     containerRef.current.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
   };
 
-  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
-    setIsMouseEntered(true);
-    if (!containerRef.current) return;
-  };
-
-  const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMouseEnter = () => setIsMouseEntered(true);
+  const handleMouseLeave = () => {
     if (!containerRef.current) return;
     setIsMouseEntered(false);
     containerRef.current.style.transform = `rotateY(0deg) rotateX(0deg)`;
   };
+
   return (
     <MouseEnterContext.Provider value={[isMouseEntered, setIsMouseEntered]}>
       <div
@@ -63,7 +60,7 @@ export const CardContainer = ({
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           className={cn(
-            "flex items-center justify-center relative transition-all duration-200 ease-linear",
+            "flex items-center justify-center relative transition-all duration-200 ease-linear bg-[hsl(var(--card))] text-[hsl(var(--foreground))] shadow-lg rounded-xl",
             className
           )}
           style={{
@@ -87,7 +84,7 @@ export const CardBody = ({
   return (
     <div
       className={cn(
-        "[transform-style:preserve-3d]  [&>*]:[transform-style:preserve-3d]",
+        "[transform-style:preserve-3d] [&>*]:[transform-style:preserve-3d]",
         className
       )}
     >
@@ -120,7 +117,7 @@ export const CardItem = ({
   [key: string]: any;
 }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const [isMouseEntered] = useMouseEnter();
+  const [isMouseEntered] = useMouseEnter() || [];
 
   useEffect(() => {
     handleAnimations();
@@ -138,7 +135,10 @@ export const CardItem = ({
   return (
     <Tag
       ref={ref}
-      className={cn("transition duration-200 ease-linear", className)}
+      className={cn(
+        "transition duration-200 ease-linear text-[hsl(var(--foreground))]",
+        className
+      )}
       {...rest}
     >
       {children}
@@ -146,13 +146,12 @@ export const CardItem = ({
   );
 };
 
-// Create a hook to use the context
+// Hook to use mouse enter context
 export const useMouseEnter = () => {
   const context = useContext(MouseEnterContext);
   if (context === undefined) {
     toast.error("useMouseEnter must be used within a MouseEnterProvider");
-    // console.log("useMouseEnter must be used within a MouseEnterProvider");
-    // throw new Error("useMouseEnter must be used within a MouseEnterProvider");
+    return undefined;
   }
   return context;
 };

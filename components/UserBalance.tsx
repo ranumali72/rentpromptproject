@@ -1,99 +1,90 @@
-
 "use client";
 import Image from "next/image";
-import { RefreshCcw } from "lucide-react";
-import AnimatedGradientText from "./ui/animated-gradient-text";
-import coin from "../public/img/coin-png.png";
+import { useEffect, useState, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronRight } from "lucide-react";
-import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useCoinBalance } from "@/lib/userStore";
+import { Button } from "./ui/button";
 
-const UserBalance = ({ user }: any) => {
-  const [userData, setUserData] = useState<any>(user);
-  const [loading, setLoading] = useState(false); 
-  const [isMounted, setIsMounted] = useState(false); 
+// Utility function to format the coin balance
+const formatBalance = (balance: number): string => {
+  return balance?.toFixed(1) || "0.0";
+};
+
+const UserBalance = () => {
+  const coinBalance = useCoinBalance();
+  const [animate, setAnimate] = useState(false);
+  const previousBalanceRef = useRef<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    setIsMounted(true);
-  }, []);
+    if (
+      previousBalanceRef.current !== null &&
+      coinBalance !== previousBalanceRef.current
+    ) {
+      setAnimate(true);
 
-  const refreshUserData = async (e: React.MouseEvent) => {
-    e.preventDefault(); 
-    e.stopPropagation(); 
-
-    setLoading(true); // Start loading
-
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,
-        {
-          method: "GET",
-        }
-      );
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
+      // Play sound
+      if (audioRef.current) {
+        audioRef.current.currentTime = 0;
+        audioRef.current.play().catch(() => {});
       }
-      const data = await response.json();
-      setUserData(data.data);
-    } catch (error) {
-      console.error("Error fetching user data:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  if (!isMounted) {
-    return null; 
-  }
+      const timeout = setTimeout(() => {
+        setAnimate(false);
+      }, 800);
+
+      return () => clearTimeout(timeout);
+    }
+
+    previousBalanceRef.current = coinBalance;
+  }, [coinBalance]);
 
   return (
-    <button
-      onClick={refreshUserData}
-      className={`flex items-center space-x-1 text-sm font-semibold text-white px-2 py-[6px] rounded-full transition-all duration-300 ease-in-out transform ${
-        loading ? "cursor-not-allowed opacity-70" : " hover:scale-105"
-      }`}
-      disabled={loading}
-    >
-      <AnimatedGradientText>
-      <Image
-        src={coin.src}
-        width={24}
-        height={24}
-        alt="Coin"
-        className={`transition-transform duration-500 ease-in-out${
-          loading ? "animate-bounce" : ""
-        }`}
-      />
-  
-      {/* Coin balance text with animated number change */}
-      <span
-        className={cn(
-          "text-xl mr-1 mb-[2px] font-bold transition-transform duration-500 ease-in-out",
-          loading ? "text-gray-300" : "text-white"
-        )}
-      >
-        {userData.coinBalance % 1 === 0
-          ? userData.coinBalance.toFixed(0)
-          : userData.coinBalance.toFixed(1)}
-      </span>
-  
-      <button
-        className={cn(
-          "p-[3px] rounded-full  text-indigo-700 shadow-lg transition-transform duration-300 ease-in-out",
-          loading ? "cursor-not-allowed spin-animation" : " hover:text-white"
-        )}
-        aria-label="Refresh Coin Balance"
-        disabled={loading} 
-      >
-        <RefreshCcw
-          className={cn(
-            "h-5 w-5 text-indigo-400 transition-transform duration-700 ease-in-out",
-            loading ? "spin-animation" : ""
-          )}
-        />
-      </button>
-      </AnimatedGradientText>
-    </button>
+    <Link prefetch={true} href="/pricing?openModal=true" className="cursor-pointer">
+
+<Button
+  className={cn(
+    "flex items-center text-lg font-semibold text-white pl-2.5 pr-2.5 py-1.5 rounded-xl max-w-[190px] overflow-hidden"
+  )}
+>
+
+
+
+
+        <div className="flex items-center gap-2">
+
+          {/* Coin Image with animation */}
+          <div className="flex flex-row items-center px-0 gap-[4px]">
+
+  <div>
+<Image
+  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+  width={28}
+  height={28}
+  alt="Coin"
+/>
+
+
+
+  </div>
+<span
+  className={cn(
+  "text-lg md:text-xl font-bold flex items-center truncate max-w-[110px] transition-transform duration-500 ease-in-out",
+  "bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--primary))] bg-clip-text text-transparent",
+  animate && "animate-glow"
+)}
+>
+  {formatBalance(coinBalance)}
+  <ChevronRight className="text-white ml-[2px] h-6 w-6" />
+</span>
+
+</div>
+</div>
+
+      </Button>
+    </Link>
   );
 };
 

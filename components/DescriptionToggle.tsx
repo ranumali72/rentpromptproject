@@ -15,7 +15,7 @@ const DescriptionToggle = ({ description }) => {
   const shortDescription = description.slice(0, 200);
 
   return (
-    <div className="space-y-4 text-base text-white">
+    <div className="space-y-4 text-base text-muted-foreground">
       <ReactMarkdown
         components={{
           a: ({ href, children }) => (
@@ -24,10 +24,11 @@ const DescriptionToggle = ({ description }) => {
             </a>
           ),
         }}
+        className='first-letter:uppercase'
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw]}
       >
-        {isExpanded ? description : `${shortDescription}...`}
+        {isExpanded ? description : `${shortDescription}`}
       </ReactMarkdown>
       
       <button
