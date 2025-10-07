@@ -15,7 +15,6 @@ const About = () => {
             title1 = "Our Vision"
             content= "Our vision Is to enable human in AI collaboration in order to democratize generative AI, making it responsive, affordable, relevant, and easy for all. We aim to revolutionize content creation and automation for individuals and businesses."
             />
-      <DemoHeroGeometric />
       {/* <section className="px-40 justify-center align-middle ">
 
       </section> */}
@@ -29,14 +28,9 @@ const About = () => {
 
       {/* Performance: Clients and queries sections with skeleton loaders */}
       <section>
-        <Suspense fallback={<ClientsSkeleton />}>
           <AboutUsClients />
-        </Suspense>
-        
         <section id="write-to-us">
-          <Suspense fallback={<QueriesSkeleton />}>
             <AboutUsQueries showFields />
-          </Suspense>
         </section>
       </section>
     </>

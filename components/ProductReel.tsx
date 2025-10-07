@@ -118,17 +118,15 @@ const ProductReel = (props: ProductReelProps) => {
 
   return (
     <section className="py-8 sm:py-16 md:py-20">
-      <div className="mb-6 sm:mb-8">
+      <div className="mb-6 sm:mb-8 mx-8">
         <PageHeader
           title={title}
           subtitle={subtitle}
-          titleLevel={3}
+          titleLevel={2}
           titleVariant="default"
           className="space-y-1"
         />
       </div>
-
-      <SectionDivider variant="default" spacing="compact" />
 
       {/* Redesigned Horizontal Scroller */}
       <div className="mt-4">
