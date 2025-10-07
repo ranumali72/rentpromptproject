@@ -315,4 +315,3 @@ const WorkshopDetail = ({ workshop }: WorkshopDetailProps) => {
 };
 
 export default WorkshopDetail;
-

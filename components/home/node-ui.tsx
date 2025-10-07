@@ -133,22 +133,6 @@ export default function NodeUI() {
       </svg>
       
       {nodes.map((node) => (
-        {/* Old Card styling (commented out) */}
-        {/* <Card
-          key={node.id}
-          ref={(el: HTMLDivElement | null) => {
-            nodeRefs.current[node.id] = el
-          }}
-          className="absolute w-[400px] bg-gray-900 border-gray-800 text-white cursor-move"
-          style={{
-            left: node.position.x,
-            top: node.position.y,
-            zIndex: node.zIndex
-          }}
-          onMouseDown={(e) => handleMouseDown(e, node.id)}
-        > */}
-
-        {/* New Card styling with tweakcn.com reference design */}
         <Card
           key={node.id}
           ref={(el: HTMLDivElement | null) => {
@@ -174,20 +158,12 @@ export default function NodeUI() {
 
             <div className="space-y-2">
               {node.content.input && (
-                {/* Old styling (commented out) */}
-                {/* <div className="p-2 bg-gray-800 rounded text-sm"> */}
-
-                {/* New styling with clean design */}
                 <div className="p-3 bg-muted rounded-md text-sm">
                   {node.content.input}
                 </div>
               )}
 
               {node.content.output && (
-                {/* Old styling (commented out) */}
-                {/* <div className="p-2 bg-gray-800 rounded text-sm"> */}
-
-                {/* New styling with clean design */}
                 <div className="p-3 bg-muted rounded-md text-sm">
                   {node.content.output}
                 </div>

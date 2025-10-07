@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
+import ShinnyButton from "./ui/ShinnyButton";
 
 const NavLoginButton = () => {
   const router = useRouter();

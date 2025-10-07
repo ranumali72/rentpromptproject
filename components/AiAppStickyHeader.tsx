@@ -16,6 +16,7 @@ interface AiAppStickyHeaderProps {
   likes: number;
   isInitiallyLiked: boolean;
   userId: string | null;
+  onLikeChange?: (likeCount: number, isLiked: boolean) => void;
 }
 
 const AiAppStickyHeader = ({
@@ -27,10 +28,13 @@ const AiAppStickyHeader = ({
   likes,
   isInitiallyLiked,
   userId,
+  onLikeChange,
 }: AiAppStickyHeaderProps) => {
   const [isSticky, setIsSticky] = useState(false);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [likeCount, setLikeCount] = useState(likes);
+  const [liked, setLiked] = useState(isInitiallyLiked);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -43,6 +47,14 @@ const AiAppStickyHeader = ({
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, [lastScrollY]);
+
+  useEffect(() => {
+    setLikeCount(likes);
+  }, [likes]);
+
+  useEffect(() => {
+    setLiked(isInitiallyLiked);
+  }, [isInitiallyLiked]);
 
   if (!isSticky) return null;
 
@@ -86,9 +98,14 @@ const AiAppStickyHeader = ({
           <div className="flex flex-shrink-0 items-center gap-1 sm:gap-2">
             <LikeButton
               productId={appId}
-              initialLikes={likes}
-              isInitiallyLiked={isInitiallyLiked}
+              initialLikes={likeCount}
+              isInitiallyLiked={liked}
               userId={userId}
+              onLikeChange={(nextLikes, nextLiked) => {
+                setLikeCount(nextLikes);
+                setLiked(nextLiked);
+                onLikeChange?.(nextLikes, nextLiked);
+              }}
             />
             <AiAppShareButton appName={appName} appUrl={shareUrl} appImage={previewImage} />
             <AiAppWishlistButton appId={appId} userId={userId} />
