@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { WorkshopCard } from "./WorkshopCard";
-import { Workshop } from "../../../server/payload-types";
+import { Workshop } from "@/server/payload-types";
+import { filterWorkshops, getWorkshopStatus } from "@/lib/academy-validation";
 
 interface UpcomingWorkshopsProps {
   currentWorkshopSlug?: string;
@@ -22,40 +23,52 @@ const UpcomingWorkshops: React.FC<UpcomingWorkshopsProps> = ({
       try {
         setLoading(true);
         
-        // Fetch workshops that are published and have future start dates
-        const response = await fetch(`/api/workshops?status=published&limit=${limit + 1}`);
+        // Fetch workshops using the correct endpoint
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshops?status=published&limit=${limit + 1}&depth=1`);
         
         if (!response.ok) {
           throw new Error('Failed to fetch workshops');
         }
         
         const data = await response.json();
-        const workshops = data.docs || [];
+        // Handle response format according to API structure
+        let workshops = [];
+        if (data.docs && Array.isArray(data.docs)) {
+          workshops = data.docs;
+        } else {
+          console.warn('Unexpected workshops API response format:', data);
+        }
         
-        // Filter for upcoming workshops (future start date and open for registration)
-        const now = new Date();
-        const upcoming = workshops.filter((workshop: any) => {
-          // Exclude current workshop if provided
-          if (currentWorkshopSlug && workshop.slug === currentWorkshopSlug) {
-            return false;
-          }
+        // Filter workshops to only show those with open registration
+        const openWorkshops = workshops.filter(workshop => {
+          // Only show published workshops
+          if (workshop.status !== 'published') return false;
           
-          // Check if workshop is upcoming
-          const startDate = new Date(workshop.schedule?.startDate);
+          // Exclude current workshop if provided
+          if (currentWorkshopSlug && workshop.slug === currentWorkshopSlug) return false;
+          
+          // Check if registration is open (from API response or calculate based on dates)
+          const now = new Date();
           const registrationDeadline = workshop.registrationDeadline 
             ? new Date(workshop.registrationDeadline) 
-            : startDate;
+            : workshop.schedule?.startDate ? new Date(workshop.schedule.startDate) : null;
           
-          // Workshop is upcoming if:
-          // 1. Start date is in the future OR registration is still open
-          // 2. Status allows registration
-          const isUpcoming = (startDate > now || registrationDeadline > now) && 
-                            workshop.registrationOpen !== false;
+          // If we have explicit registrationOpen field, use it
+          if (workshop.registrationOpen !== undefined) {
+            return workshop.registrationOpen;
+          }
           
-          return isUpcoming;
-        }).slice(0, limit);
+          // Otherwise calculate based on dates and capacity
+          const isBeforeDeadline = !registrationDeadline || now < registrationDeadline;
+          const hasSpots = !workshop.capacity?.isFull;
+          const isUpcoming = workshop.schedule?.startDate ? now < new Date(workshop.schedule.startDate) : true;
+          
+          return isBeforeDeadline && hasSpots && isUpcoming;
+        });
         
-        setUpcomingWorkshops(upcoming);
+        const upcoming = openWorkshops.slice(0, limit);
+        
+        setUpcomingWorkshops(upcoming as Workshop[]);
       } catch (err) {
         console.error('Error fetching upcoming workshops:', err);
         setError(err instanceof Error ? err.message : 'Failed to load upcoming workshops');
@@ -73,9 +86,9 @@ const UpcomingWorkshops: React.FC<UpcomingWorkshopsProps> = ({
   if (loading) {
     return (
       <div className="py-16 bg-muted/30">
-        <div className="max-w-7xl mx-auto px-6 md:px-16">
+        <div className="max-w-[1400px] mx-auto px-8">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4 text-foreground">
+            <h2 className="heading-2 mb-4 text-secondary-foreground">
               Upcoming Workshops
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
@@ -100,9 +113,9 @@ const UpcomingWorkshops: React.FC<UpcomingWorkshopsProps> = ({
   if (error) {
     return (
       <div className="py-16 bg-muted/30">
-        <div className="max-w-7xl mx-auto px-6 md:px-16">
+        <div className="max-w-[1400px] mx-auto px-8">
           <div className="text-center">
-            <h2 className="text-4xl font-bold mb-4 text-foreground">
+            <h2 className="heading-2 mb-4 text-secondary-foreground">
               Upcoming Workshops
             </h2>
             <p className="text-muted-foreground mb-4">Failed to load upcoming workshops</p>
@@ -121,18 +134,18 @@ const UpcomingWorkshops: React.FC<UpcomingWorkshopsProps> = ({
   if (upcomingWorkshops.length === 0) {
     return (
       <div className="py-16 bg-muted/30">
-        <div className="max-w-7xl mx-auto px-6 md:px-16">
+        <div className="max-w-[1400px] mx-auto px-8">
           <div className="text-center">
-            <h2 className="text-4xl font-bold mb-4 text-foreground">
+            <h2 className="heading-2 mb-4 text-secondary-foreground">
               Upcoming Workshops
             </h2>
             <div className="bg-card border border-border rounded-xl p-12">
               <div className="text-6xl mb-4">📅</div>
-              <h3 className="text-xl font-semibold text-foreground mb-2">
-                No Upcoming Workshops
+              <h3 className="text-xl font-semibold text-secondary-foreground mb-2">
+                No Open Workshops Available
               </h3>
               <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                We're working on scheduling new workshops. Check back soon or subscribe to our newsletter to get notified!
+                All workshops are either full, registration closed, or completed. New workshops with open registration are coming soon!
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <a 
@@ -157,9 +170,9 @@ const UpcomingWorkshops: React.FC<UpcomingWorkshopsProps> = ({
 
   return (
     <div className="py-16 bg-muted/30">
-      <div className="max-w-7xl mx-auto px-6 md:px-16">
+      <div className="max-w-[1400px] mx-auto px-8">
         <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold mb-4 text-foreground">
+          <h2 className="heading-2 mb-4 text-secondary-foreground">
             Upcoming Workshops
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">

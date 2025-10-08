@@ -17,6 +17,7 @@ interface CourseCardProps {
       image?: string;
     };
     attachment?: any[];
+    thumbnail?: any;
     time?: string;
     type?: string[];
     isFeatured?: boolean;
@@ -26,10 +27,9 @@ interface CourseCardProps {
 }
 
 export default function CourseCard({ course, index }: CourseCardProps) {
-  const imageUrl = course.image || course.attachment?.[0]?.url || "/placeholder.svg";
-  const courseSlug = course.slug || course.id;
+  const imageUrl = course.image || course.thumbnail?.url || "/img/course_card.png";
   return (
-    <Link href={`/academy/course/${courseSlug}`} className="block">
+    <Link href={`/academy/course/${course.id}`} className="block">
       <Card className="relative bg-card cursor-pointer border-2 border-border/80 rounded-2xl overflow-hidden group hover:border-border transition-colors duration-300">
         {/* Number Badge */}
         <div className="absolute top-4 left-4 z-10">

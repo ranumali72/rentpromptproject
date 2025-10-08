@@ -48,7 +48,7 @@ const Checkout = () => {
 
     setCouponLoading(true);
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/validate-coupon`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/validate-coupon`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -57,6 +57,7 @@ const Checkout = () => {
           code: couponCode.trim(),
           workshopId: packageId,
           originalPrice: originalAmount,
+          userId: undefined
         }),
       });
 
@@ -136,7 +137,7 @@ const Checkout = () => {
       if (type === 'workshop') {
         // Create order first (enrollment happens after payment)
         const orderRes = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/create-workshop-order/${packageId}`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/create-workshop-order/${packageId}`,
           {
             method: "POST",
             headers: {
@@ -167,7 +168,7 @@ const Checkout = () => {
 
         // Init payment
         const initRes = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/init-workshop-razorpay`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/init-workshop-razorpay`,
           {
             method: "POST",
             headers: {
@@ -192,19 +193,17 @@ const Checkout = () => {
           order_id: id,
           handler: async function (response) {
             const data = {
-              orderCreationId: receipt,
               razorpayPaymentId: response.razorpay_payment_id,
               razorpayOrderId: response.razorpay_order_id,
-              razorpaySignature: response.razorpay_signature,
+              orderCreationId: orderId,
             };
             toast.loading("Verifying Your Payment...");
             const verifyRes = await fetch(
-              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/verify-workshop-razorpay`,
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/verify-workshop-razorpay`,
               {
                 method: "POST",
                 headers: {
                   "Content-Type": "application/json",
-                  "x-razorpay-signature": data.razorpaySignature,
                 },
                 body: JSON.stringify(data),
               }
@@ -214,7 +213,7 @@ const Checkout = () => {
             
             if (verifyRes.ok && verifyBody.success && verifyBody.data.status === "completed") {
               toast.success("Enrollment successful!");
-              const redirectUrl = verifyBody.data.redirectUrl || `${process.env.NEXT_PUBLIC_SERVER_URL}/workshop-success?orderId=${verifyBody.data.OrderId}`;
+              const redirectUrl = verifyBody.data.redirectUrl || `/thank-you/workshop-success?orderId=${verifyBody.data.OrderId}`;
               router.push(redirectUrl);
             } else {
               toast.error("Payment verification failed");
@@ -236,7 +235,7 @@ const Checkout = () => {
       if (type === 'course') {
         // Create course order first (handles free and paid)
         const orderRes = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/create-order/${packageId}`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-course-order/${packageId}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -257,14 +256,14 @@ const Checkout = () => {
           toast.success(orderBody.message || 'Enrollment successful!');
           const qp = new URLSearchParams({ orderId: String(orderBody.order.id) });
           if (orderBody.pdfUrl) qp.set('pdfUrl', String(orderBody.pdfUrl));
-          router.push(`/academy/course-success?${qp.toString()}`);
+          router.push(`/thank-you/course-success?${qp.toString()}`);
           return;
         }
         const orderId = orderBody.order.id;
 
         // Init Razorpay for course (paid)
         const initRes = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/init-razorpay/${orderId}`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/init-course-razorpay/${orderId}`,
           { method: "POST", headers: { "Content-Type": "application/json" } }
         );
         const initBody = await initRes.json();
@@ -290,7 +289,7 @@ const Checkout = () => {
             };
             toast.loading("Verifying Your Payment...");
             const verifyRes = await fetch(
-              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/verify-razorpay`,
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/verify-course-razorpay`,
               { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }
             );
             const verifyBody = await verifyRes.json();
@@ -299,7 +298,7 @@ const Checkout = () => {
               toast.success("Enrollment successful!");
               const qp = new URLSearchParams({ orderId: String(orderId) });
               if (verifyBody.pdfUrl) qp.set('pdfUrl', String(verifyBody.pdfUrl));
-              router.push(`/academy/course-success?${qp.toString()}`);
+              router.push(`/thank-you/course-success?${qp.toString()}`);
             } else {
               toast.error("Payment verification failed");
             }
@@ -377,7 +376,7 @@ const Checkout = () => {
                 toast.dismiss();
                 toast.warning("Your Payment is Pending...")
                 return router.push(
-                  `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
+                  `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
                 );
               }
 
@@ -386,7 +385,7 @@ const Checkout = () => {
                 body.data.isPaid === true
               ) {
                 toast.dismiss();
-                const redirectUrl = body.data.redirectUrl || `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`;
+                const redirectUrl = body.data.redirectUrl || `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`;
                 return router.push(redirectUrl);
               }
 
@@ -394,7 +393,7 @@ const Checkout = () => {
                 toast.dismiss();
                 toast.loading("Your Payment is Pending...");
                 return router.push(
-                  `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
+                  `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
                 );
               }
 
@@ -454,7 +453,7 @@ const Checkout = () => {
              if (type === 'workshop') {
          // Create order first (enrollment happens after payment)
          const orderRes = await fetch(
-           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/create-workshop-order/${packageId}`,
+           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/create-workshop-order/${packageId}`,
            {
              method: "POST",
              headers: {
@@ -485,7 +484,7 @@ const Checkout = () => {
          const orderId = orderBody.order.id;
 
         const initRes = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/init-workshop-phonepe`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/init-workshop-phonepe`,
           {
             method: "POST",
             headers: {
@@ -506,7 +505,7 @@ const Checkout = () => {
         if (type === 'course') {
           // Create course order first (handles free and paid)
           const orderRes = await fetch(
-            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/create-order/${packageId}`,
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-course-order/${packageId}`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -526,12 +525,12 @@ const Checkout = () => {
             toast.success(orderBody.message || 'Enrollment successful!');
             const qp = new URLSearchParams({ orderId: String(orderBody.order.id) });
             if (orderBody.pdfUrl) qp.set('pdfUrl', String(orderBody.pdfUrl));
-            return router.push(`/academy/course-success?${qp.toString()}`);
+            return router.push(`/thank-you/course-success?${qp.toString()}`);
           }
           const orderId = orderBody.order.id;
 
           const initRes = await fetch(
-            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/init-phonepe/${orderId}`,
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/init-course-phonepe/${orderId}`,
             { method: "POST", headers: { "Content-Type": "application/json" } }
           );
           const initBody = await initRes.json();
@@ -542,6 +541,69 @@ const Checkout = () => {
           const paymentUrl = initBody.paymentUrl || initBody.data?.Url;
           return router.push(paymentUrl);
         }
+        if (type === 'workshop') {
+          // Create workshop order
+          const orderRes = await fetch(
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/create-workshop-order/${packageId}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: userName,
+                email: userEmail,
+                phone: userPhone,
+                paymentMethod: "PHONEPE"
+              }),
+            }
+          );
+          
+          if (!orderRes.ok) {
+            const error = await orderRes.json().catch(() => ({}));
+            toast.error(error.message || 'Failed to create workshop order');
+            return;
+          }
+          
+          const orderBody = await orderRes.json();
+          if (!orderBody.success || !orderBody.order) {
+            toast.error(orderBody.message || 'Failed to process workshop order');
+            return;
+          }
+          
+          // If it's a free workshop
+          if (orderBody.paymentDetails?.requiresPayment === false) {
+            toast.success('Workshop enrollment successful!');
+            return router.push(`/thank-you/workshop-success?orderId=${orderBody.order.id}`);
+          }
+          
+          // For paid workshops, initialize PhonePe payment
+          const orderId = orderBody.order.id;
+          const initRes = await fetch(
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/init-workshop-phonepe`,
+            { 
+              method: "POST", 
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                orderId: orderId
+              })
+            }
+          );
+          
+          const initBody = await initRes.json();
+          if (!initRes.ok || !initBody.success) {
+            toast.error(initBody.message || 'Failed to initialize payment');
+            return;
+          }
+          
+          const paymentUrl = initBody.paymentUrl || initBody.data?.Url;
+          if (paymentUrl) {
+            return router.push(paymentUrl);
+          }
+          
+          toast.error('Payment URL not found');
+          return;
+        }
+        
+        // Existing coins purchase flow
         const result = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/orders/buy-coins`,
           {
