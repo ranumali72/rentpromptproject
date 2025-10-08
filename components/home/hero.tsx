@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button"
 import Link from 'next/link';
 import { ArrowRight } from "lucide-react"
-import Herobg from "../main/background/herobg";
+
 
 export default function Hero() {
   return <div className="relative max-w-3xl flex flex-col items-center mt-8 mx-auto">
