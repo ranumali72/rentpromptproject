@@ -36,6 +36,11 @@ const LikeButton = ({
       return;
     }
 
+    if (activeRequestsRef.current.size > 0) {
+      // Prevent spamming requests while one is in-flight
+      return;
+    }
+
     const previousLikes = likes;
     const previousIsLike = isLike;
     const optimisticIsLike = !previousIsLike;
@@ -51,44 +56,53 @@ const LikeButton = ({
     activeRequestsRef.current.add(actionId);
     setLoading(true);
 
-    try {
-      const result = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${productId}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-        }
-      );
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
-      if (!result.ok) {
-        console.error("Error:", result.status, result.statusText);
+    try {
+      timeoutId = setTimeout(() => {
+        console.warn("Like request is taking longer than 2s");
+      }, 2000);
+
+      const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${productId}`;
+      const requestOptions: RequestInit = {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      };
+
+      const response = await fetch(url, requestOptions);
+
+      if (!response.ok) {
+        console.error("Error:", response.status, response.statusText);
         if (latestActionIdRef.current === actionId) {
           setIsLike(previousIsLike);
           setLikes(previousLikes);
           onLikeChange?.(previousLikes, previousIsLike);
-          toast.error("Unable to update like. Please try again.");
         }
+        toast.error("Unable to update like. Please try again.");
         return;
       }
 
-      const body = await result.json();
+      const body = await response.json();
       if (latestActionIdRef.current === actionId) {
         setLikes(body.likeCount);
         setIsLike(body.isLikeUpdated);
         onLikeChange?.(body.likeCount, body.isLikeUpdated);
       }
     } catch (error) {
-      console.error("Error during request:", error);
+      console.error("Error during like request:", error);
       if (latestActionIdRef.current === actionId) {
         setIsLike(previousIsLike);
         setLikes(previousLikes);
         onLikeChange?.(previousLikes, previousIsLike);
-        toast.error("Something went wrong. Please retry.");
       }
+      toast.error("Something went wrong. Please retry.");
     } finally {
+      if (timeoutId !== undefined) {
+        clearTimeout(timeoutId);
+      }
       const requests = activeRequestsRef.current;
       requests.delete(actionId);
       setLoading(requests.size > 0);

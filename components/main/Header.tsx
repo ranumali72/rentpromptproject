@@ -98,36 +98,40 @@ const Navbar = ({ user }) => {
     {/* Right: Search + Menu on mobile, Search + AI Studio + Profile on desktop */}
     <div className="flex items-center">
       {/* Mobile Only */}
-      <div className="flex items-center lg:hidden">
+      <div className="flex items-center lg:hidden gap-3">
         {!searchOpen ? (
-          <Search className="text-2xl cursor-pointer searchanything ml-2" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
+          <Search
+            className="text-2xl cursor-pointer searchanything"
+            onClick={() => {
+              setSearchOpen(true);
+              setMenuOpen(false);
+            }}
+          />
         ) : (
-          <X className="text-3xl cursor-pointer ml-2" onClick={() => setSearchOpen(false)} />
+          <X className="text-3xl cursor-pointer" onClick={() => setSearchOpen(false)} />
         )}
 
         {user?.id ? (
-          <div className="flex items-center">
-            <button className="flex items-center justify-center gap-1
-              bg-gradient-to-r from-primary to-secondary text-primary-foreground
-              font-semibold text-xs px-2 h-8 rounded-[var(--radius)]
-              border border-border transition-all duration-200 hover:brightness-110 relative overflow-hidden">
-              <Link href="/dashboard" className="flex items-center z-10">
-                <span className="z-10">Sell</span>
-              </Link>
-              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent
-                opacity-0 group-hover:opacity-100 transition-opacity duration-500
-                blur-sm animate-shimmer pointer-events-none" />
-            </button>
-            <AccountDropdown4 user={user} />
+          <div className="flex items-center gap-3">
+            <Link
+              href="/dashboard"
+              className="group relative inline-flex h-9 items-center justify-center gap-1 rounded-[var(--radius)] border border-border bg-gradient-to-r from-primary to-secondary px-3 text-xs font-semibold text-primary-foreground transition-all duration-200 hover:brightness-110"
+            >
+              <span className="relative z-10">Sell</span>
+              <span className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+            </Link>
+            <div className="flex-shrink-0">
+              <AccountDropdown4 user={user} />
+            </div>
           </div>
         ) : (
-          <div className="min-w-[64px] ml-2">
+          <div className="min-w-[64px] flex-shrink-0">
             <NavLoginButtonWrapper />
           </div>
         )}
 
         {!menuOpen ? (
-          <Menu className="text-2xl cursor-pointer ml-2" onClick={() => setMenuOpen(true)} />
+          <Menu className="text-2xl cursor-pointer" onClick={() => setMenuOpen(true)} />
         ) : (
           <X className="text-3xl cursor-pointer" onClick={() => setMenuOpen(false)} />
         )}

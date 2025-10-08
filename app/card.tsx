@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, Star } from "lucide-react";
@@ -110,6 +110,19 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const isDesktop = useMediaQuery("(min-width: 768px)");
+
+  const displayRating = useMemo(() => {
+    if (typeof rating === "number" && Number.isFinite(rating)) {
+      return rating;
+    }
+    if (typeof rating === "string") {
+      const parsed = Number(rating);
+      return Number.isFinite(parsed) ? parsed : undefined;
+    }
+    return undefined;
+  }, [rating]);
+
+  const ratingValue = typeof displayRating === "number" && Number.isFinite(displayRating) ? displayRating : 0;
 
   // Determine if this is a product or AI app
   const isProduct =
@@ -462,85 +475,80 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     <div className="max-h-96 overflow-y-auto no-scrollbar">{infoContentBody}</div>
                   </TooltipContent>
                 </Tooltip>
-                  <Image
-                    src={currentImage || "./placeholder.svg"}
-                    alt={name}
-                    fill
-                    className="object-cover rounded-3xl "
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  />
-                  {rating && rating > 0 && (
-                    <Badge
-                      className="absolute bottom-1 right-2 flex items-center gap-1 px-2 text-sm font-medium"
-                      variant="secondary"
-                    >
-                      <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                      <span className="text-xs font-medium text-white">
-                        {rating.toFixed(1)}
-                      </span>
-                      {isProd && (
-                        <button
-                          onClick={handleLike}
-                          disabled={loading}
-                          className={cn(
-                            "z-10 flex items-center gap-1 rounded-full bg-transparent px-2 py-1 text-xs font-medium transition-all duration-200",
-                            "backdrop-blur-sm hover:bg-black/80",
-                            isLiked ? "text-red-400" : "text-white",
-                            loading && "opacity-50 cursor-not-allowed"
-                          )}
-                        >
-                          <Heart className={cn("w-3 h-3", isLiked && "fill-red-400")} />
-                          <span className="font-medium">{likeCount}</span>
-                        </button>
-                      )}
-                    </Badge>
-                  )}
-                  
-                  {isBlog && createdAt && (
-                    <Badge
-                  className="absolute bottom-1 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
-                  variant="secondary"
-                  >
-                  <span className="font-medium">
-                        {new Date(createdAt).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "2-digit",
-                          year: "numeric",
-                        })}{" "}{time &&  ` - ${time} mins`}
-                      </span>
-                  </Badge>
-                  )}
 
+                <Image
+                  src={currentImage || "./placeholder.svg"}
+                  alt={name}
+                  fill
+                  className="object-cover rounded-3xl"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                />
+
+                <div className="absolute bottom-1 right-2 z-20 flex items-center gap-2">
+                  <Badge className="flex items-center gap-1 px-2 text-xs font-medium" variant="secondary">
+                    <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                    <span className="text-xs font-medium text-white">{ratingValue.toFixed(1)}</span>
+                  </Badge>
+                  <Badge className="px-0" variant="secondary">
+                    <button
+                      type="button"
+                      onClick={handleLike}
+                      disabled={loading || !isProd}
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition-all duration-200",
+                        "hover:bg-black/80",
+                        isLiked ? "text-red-400" : "text-white",
+                        (loading || !isProd) && "opacity-50 cursor-not-allowed"
+                      )}
+                      aria-pressed={isLiked}
+                    >
+                      <Heart className={cn("h-3 w-3", isLiked ? "fill-red-400" : "text-white")} />
+                      <span className="font-medium">{likeCount}</span>
+                    </button>
+                  </Badge>
+                </div>
+
+                {isBlog && createdAt && (
                   <Badge
-                    className="absolute top-2 left-2 z-10 flex items-center gap-1 px-3 sm:px-4 text-xs sm:text-sm font-medium shadow-sm"
+                    className="absolute bottom-1 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
                     variant="secondary"
                   >
-                    {sanitizedModelType || sanitizedCategoryLabel || "General"}
+                    <span className="font-medium">
+                      {new Date(createdAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "2-digit",
+                        year: "numeric",
+                      })}
+                      {time ? ` - ${time} mins` : ""}
+                    </span>
                   </Badge>
+                )}
+
+                <Badge
+                  className="absolute top-2 left-2 z-10 flex items-center gap-1 px-3 sm:px-4 text-xs sm:text-sm font-medium shadow-sm"
+                  variant="secondary"
+                >
+                  {sanitizedModelType || sanitizedCategoryLabel || "General"}
+                </Badge>
               </div>
+
               <CardContent className="mt-4">
                 {sanitizedModelName && (
-                <Badge
-                  className="px-4 mb-4 text-sm font-medium shadow-sm"
-                  variant="outline"
-                  >
-                  {sanitizedModelName}
+                  <Badge className="mb-4 px-4 text-sm font-medium shadow-sm" variant="outline">
+                    {sanitizedModelName}
                   </Badge>
                 )}
                 {sanitizedOrganization && (
-                <Badge
-                  className="px-4 mb-2 text-sm font-medium shadow-sm"
-                  variant="outline"
-                  >
-                  {sanitizedOrganization}
+                  <Badge className="mb-2 px-4 text-sm font-medium shadow-sm" variant="outline">
+                    {sanitizedOrganization}
                   </Badge>
-              )}
+                )}
                 <h3 className={`font-bold text-sm sm:text-base text-foreground ${isBlog ? "line-clamp-2" : "line-clamp-1"} capitalize`}>
-                    {name}
+                  {name}
                 </h3>
               </CardContent>
               <CardFooter className="flex justify-between">
-                 {showCostInfo && (
+
                   <Badge
                   className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
                   variant="secondary"
@@ -562,7 +570,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         : finalPrice}
                     </span>)}
                   </Badge>
-                )}
+
                 <Badge
                   className="px-4 py-1.5 text-sm font-medium shadow-sm"
                   variant="default"
