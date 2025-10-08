@@ -159,13 +159,11 @@ const RappReel = (props: RappReelProps) => {
         <PageHeader
           title={title}
           subtitle={subtitle}
-          titleLevel={3}
+          titleLevel={2}
           titleVariant="default"
-          className="space-y-1"
+          className="space-y-1 mx-8 "
         />
       </div>
-
-      <SectionDivider variant="default" spacing="compact" />
 
       {/* Redesigned Horizontal Scroller */}
       <div className="mt-4">
