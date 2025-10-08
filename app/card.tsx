@@ -300,7 +300,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       <div
         ref={cardRef}
         className={cn(
-          "group relative overflow-hidden rounded-md bg-card transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0 sm:max-w-none",
+          "group relative overflow-hidden rounded-md bg-card p-0 transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0 sm:max-w-none",
           // Force mobile constraints
           "max-w-[calc(100vw-2rem)] sm:max-w-none",
           // Default border for non-featured cards
@@ -334,7 +334,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       e.preventDefault();
                       e.stopPropagation();
                     }}
-                    className="absolute top-2 right-2 z-10 w-7 h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 z-50 "
+                    className="absolute top-2 right-2 z-10 w-[43px] md:w-7 h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 z-50 "
                   >
                     <span className="font-bold text-xs sm:text-sm ">i</span>
                   </button>
@@ -495,7 +495,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   )}
               </div>
               <Badge
-                  className="absolute top-2 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
+                  className="absolute top-12 md:top-2 left-10 md:left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
                   variant="secondary"
                   >
                   {modelType || categoryLabel || "General"}
