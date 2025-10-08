@@ -9,7 +9,7 @@ interface AiAppWishlistButtonProps {
   userId: string | null;
   initialWishlisted?: boolean;
   onToggle?: (wishlisted: boolean) => void;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
 }
 
 const AiAppWishlistButton = ({
@@ -48,8 +48,8 @@ const AiAppWishlistButton = ({
     }
   };
 
-  const dimension = size === "md" ? 40 : 32;
-  const iconSize = size === "md" ? 18 : 16;
+  const dimension = size === "lg" ? 52 : size === "md" ? 40 : 32;
+  const iconSize = size === "lg" ? 24 : size === "md" ? 18 : 16;
 
   return (
     <button

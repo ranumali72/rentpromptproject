@@ -100,17 +100,17 @@ const LikeButton = ({
     <button
       type="button"
       onClick={handleLikeClick}
-      className={`inline-flex items-center gap-2 rounded-full border border-border/40 bg-transparent px-3 py-1.5 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+      className={`inline-flex items-center gap-2 rounded-full border border-border/40 bg-transparent px-4 py-2 sm:px-3 sm:py-1.5 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
         loading ? "opacity-70" : ""
       }`}
       aria-pressed={isLike}
     >
       <Heart
-        className={`h-5 w-5 ${isLike ? "fill-red-500 text-red-500" : "text-muted-foreground"} ${
+        className={`h-6 w-6 sm:h-5 sm:w-5 ${isLike ? "fill-red-500 text-red-500" : "text-muted-foreground"} ${
           loading ? "animate-pulse" : ""
         }`}
       />
-      <span className="text-sm font-semibold text-foreground">{likes}</span>
+      <span className="text-base font-semibold text-foreground sm:text-sm">{likes}</span>
     </button>
   );
 };

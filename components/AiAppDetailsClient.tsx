@@ -120,7 +120,7 @@ const AiAppDetailsClient = ({
 
   const handleTryNowClick = useCallback(() => {
     if (!user) {
-      router.push("/sign-in");
+      // router.push("/sign-in");
       return;
     }
 
@@ -202,11 +202,21 @@ const AiAppDetailsClient = ({
               <div className="w-full space-y-6 lg:w-1/2">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex-1 space-y-3">
-                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground leading-tight">
-                      {rapp.name}
-                    </h1>
-                    <div className="flex flex-col gap-3 text-sm text-muted-foreground sm:flex-row sm:items-center">
-                      <div className="flex items-center gap-2">
+                    <div className="flex items-start justify-between gap-2 sm:block">
+                      <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground leading-tight">
+                        {rapp.name}
+                      </h1>
+                      <div className="flex flex-col items-end gap-1 sm:hidden">
+                        <span className="rounded-full bg-accent px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-accent-foreground whitespace-nowrap sm:px-3 sm:text-xs">
+                          {rapp.modelType}
+                        </span>
+                        <span className="rounded-full bg-secondary/60 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-foreground whitespace-nowrap sm:px-3 sm:text-xs">
+                          {rapp.modelName}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 items-center gap-3 text-sm text-muted-foreground sm:flex sm:flex-row sm:items-center sm:gap-4">
+                      <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-2 sm:col-span-auto">
                         <div className="h-10 w-10 overflow-hidden rounded-full">
                           <Image
                             src={rapp.creatorProfile?.url ?? "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/6c4457344663501.647c92db82cef-1-1024x1024.jpg"}
@@ -223,26 +233,28 @@ const AiAppDetailsClient = ({
                         >
                           {rapp.creatorName ?? "Anonymous"}
                         </Link>
+                        <div className="flex items-center gap-1 text-green-500">
+                          <Check className="h-4 w-4" />
+                          <span className="text-xs uppercase tracking-wide">Approved</span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1 text-green-500">
-                        <Check className="h-4 w-4" />
-                        <span className="text-xs uppercase tracking-wide">Approved</span>
-                      </div>
-                      <span className="text-xs uppercase tracking-wide text-muted-foreground">{createdTimeLabel}</span>
+                      <span className="col-span-2 text-left text-xs uppercase tracking-wide text-muted-foreground sm:col-span-auto sm:text-left">
+                        {createdTimeLabel}
+                      </span>
                     </div>
                   </div>
-                  <div className="flex flex-col items-start gap-2">
-                    <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium uppercase tracking-wide text-accent-foreground">
+                  <div className="hidden w-full items-center justify-end gap-2 sm:flex sm:w-auto sm:flex-col sm:items-start">
+                    <span className="rounded-full bg-accent px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-accent-foreground whitespace-nowrap sm:px-3 sm:text-xs">
                       {rapp.modelType}
                     </span>
-                    <span className="rounded-full bg-secondary/60 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-foreground">
+                    <span className="rounded-full bg-secondary/60 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-foreground whitespace-nowrap sm:px-3 sm:text-xs">
                       {rapp.modelName}
                     </span>
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-4">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex w-full flex-wrap items-center gap-3 sm:flex-nowrap sm:justify-between">
                     <div className="flex items-center gap-3">
                       <span className="text-3xl sm:text-4xl font-bold text-white">
                         {totalPrice === 0 ? "FREE" : totalPrice}
@@ -255,9 +267,10 @@ const AiAppDetailsClient = ({
                           height={28}
                         />
                       )}
+                      
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="ml-auto flex flex-wrap items-center gap-2 sm:ml-0 sm:flex-nowrap sm:justify-end sm:gap-3">
                       <LikeButton
                         productId={rapp.id}
                         userId={user?.id ?? null}
@@ -270,12 +283,22 @@ const AiAppDetailsClient = ({
                         appUrl={`${process.env.NEXT_PUBLIC_SITE_URL ?? process.env.PAYLOAD_PUBLIC_SITE_URL ?? "https://rentprompts.ai"}/ai-apps/${rapp.slug}`}
                         appImage={validUrls?.[0]}
                       />
-                      <AiAppWishlistButton
-                        appId={rapp.id}
-                        userId={user?.id ?? null}
-                        initialWishlisted={false}
-                        size="md"
-                      />
+                      <div className="sm:hidden">
+                        <AiAppWishlistButton
+                          appId={rapp.id}
+                          userId={user?.id ?? null}
+                          initialWishlisted={false}
+                          size="lg"
+                        />
+                      </div>
+                      <div className="hidden sm:flex">
+                        <AiAppWishlistButton
+                          appId={rapp.id}
+                          userId={user?.id ?? null}
+                          initialWishlisted={false}
+                          size="md"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -327,7 +350,7 @@ const AiAppDetailsClient = ({
           <div className="space-y-6">
             <div
               ref={generateSectionRef}
-              className="rounded-3xl border border-border/60 bg-card card-border-enhanced shadow-xl"
+              className="rounded-none border-none bg-transparent shadow-none md:rounded-3xl md:border md:border-border/60 md:bg-card md:shadow-xl md:card-border-enhanced"
             >
               <RentForm rapp={rapp} user={user} />
             </div>
@@ -344,8 +367,8 @@ const AiAppDetailsClient = ({
           </div>
         </ScrollAnimations>
 
-        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-3">
-          <div className="space-y-8 lg:col-span-2">
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:mt-12 lg:grid-cols-3 lg:gap-8">
+          <div className="space-y-6 lg:col-span-2 lg:space-y-8">
             <ScrollAnimations animation="slideUp" delay={300}>
               <AiAppCommentsSection
                 rappId={rapp.id}
@@ -356,12 +379,12 @@ const AiAppDetailsClient = ({
             </ScrollAnimations>
 
             <ScrollAnimations animation="slideUp" delay={350}>
-              <div className="rounded-xl border border-border/60 bg-card/80 p-6 shadow-lg">
+              <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
                 <h2 className="text-2xl font-semibold text-foreground">FAQ</h2>
                 {faqItems.length > 0 ? (
                   <div className="mt-4 space-y-4">
                     {faqItems.map((faq, index) => (
-                      <div key={faq.id ?? index} className="rounded-xl border border-border/60 bg-background/60 p-4">
+                      <div key={faq.id ?? index} className="rounded-xl border-2 border-border bg-background/60 p-4 md:border md:border-border/60">
                         <h4 className="text-base font-semibold text-card-foreground">
                           {faq.question ?? `FAQ ${index + 1}`}
                         </h4>
@@ -382,7 +405,7 @@ const AiAppDetailsClient = ({
 
           <div className="space-y-6">
             <ScrollAnimations animation="slideLeft" delay={200}>
-              <div className="rounded-xl border border-border/60 bg-card/80 p-6 shadow-lg">
+              <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
                 <h3 className="text-lg font-semibold text-foreground">App Details</h3>
                 <dl className="mt-4 space-y-3 text-sm text-muted-foreground">
                   {heroMeta.map((item) => (
@@ -412,9 +435,9 @@ const AiAppDetailsClient = ({
 
 
             <ScrollAnimations animation="slideLeft" delay={300}>
-              <div className="rounded-xl border border-border/60 bg-card/80 p-6 shadow-lg space-y-4">
+              <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg space-y-4 md:mx-0 md:border md:border-border/60">
                 <div className="flex items-start gap-3">
-                  <div className="h-14 w-14 overflow-hidden rounded-full border border-border/60">
+                  <div className="h-14 w-14 overflow-hidden rounded-full border-2 border-border md:border md:border-border/60">
                     <Image
                       src={creatorImageUrl}
                       alt={`${creatorDisplayName} avatar`}
@@ -455,13 +478,13 @@ const AiAppDetailsClient = ({
                             <Link
                               prefetch={true}
                               href={`/ai-apps/${app.slug}`}
-                              className="flex items-center justify-between rounded-lg border border-border/40 bg-background/40 px-3 py-2 text-sm text-muted-foreground transition hover:border-primary/60 hover:text-foreground"
+                              className="flex items-center justify-between rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-sm text-muted-foreground transition hover:border-primary/60 hover:text-foreground md:border md:border-border/40"
                             >
                               <span className="truncate">{app.name}</span>
                               <span className="text-xs text-primary">View</span>
                             </Link>
                           ) : (
-                            <div className="rounded-lg border border-border/40 bg-background/40 px-3 py-2 text-sm text-muted-foreground">
+                            <div className="rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-sm text-muted-foreground md:border md:border-border/40">
                               {app.name}
                             </div>
                           )}
@@ -479,7 +502,7 @@ const AiAppDetailsClient = ({
 
 
             <ScrollAnimations animation="slideLeft" delay={350}>
-              <div className="rounded-xl border border-border/60 bg-card/80 p-6 shadow-lg space-y-2">
+              <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg space-y-2 md:mx-0 md:border md:border-border/60">
                 <h3 className="text-lg font-semibold text-foreground">What you get</h3>
                 <ul className="space-y-1 text-sm text-muted-foreground">
                   <li className="flex items-center gap-2">
