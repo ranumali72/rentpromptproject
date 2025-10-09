@@ -23,6 +23,7 @@ const WorkshopCheckout = () => {
   const userName = searchParams.get("userName");
   const userEmail = searchParams.get("userEmail");
   const userPhone = searchParams.get("userPhone");
+  const existingOrderId = searchParams.get("orderId"); // Order already created from enroll modal
 
   // Initialize amounts on component mount
   React.useEffect(() => {
@@ -46,7 +47,7 @@ const WorkshopCheckout = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          code: couponCode.trim(),
+          code: couponCode.trim().toUpperCase(),
           workshopId: packageId,
           originalPrice: originalAmount,
           userId: undefined
@@ -116,37 +117,43 @@ const WorkshopCheckout = () => {
     try {
       await loadRazorpayScript();
       
-      // Create workshop order first
-      const orderRes = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/create-workshop-order/${packageId}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: userName,
-            email: userEmail,
-            phone: userPhone,
-            couponCode: appliedCoupon?.code || undefined
-          }),
-        }
-      );
-
-      const orderData = await orderRes.json();
+      let orderId = existingOrderId;
       
-      if (!orderData.success) {
-        toast.error(orderData.error || "Failed to create order");
-        return;
+      // If coupon is applied OR no existing order, create/recreate order
+      // This ensures coupon discount is applied correctly
+      if (!orderId || appliedCoupon) {
+        const orderRes = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/create-workshop-order/${packageId}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: userName,
+              email: userEmail,
+              phone: userPhone,
+              couponCode: appliedCoupon?.code || null
+            }),
+          }
+        );
+
+        const orderData = await orderRes.json();
+        
+        if (!orderData.success) {
+          toast.error(orderData.error || "Failed to create order");
+          return;
+        }
+        orderId = orderData.order.id;
       }
 
-      // Initialize Razorpay payment
+      // Initialize Razorpay payment - Backend will get amount from order (secure)
       const initRes = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/init-workshop-razorpay`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            orderId: orderData.order.id,
-            amount: finalAmount,
+            orderId: orderId,
+            // Don't send amount - backend calculates from order
             currency: "INR",
           }),
         }
@@ -159,13 +166,15 @@ const WorkshopCheckout = () => {
         return;
       }
 
+      const { id, amount, currency } = initData.razorpayOrder || initData.data;
+
       const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-        amount: initData.razorpayOrder.amount,
-        currency: initData.razorpayOrder.currency,
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY,
+        amount: new String(amount),
+        currency: currency || "INR",
         name: "RentPrompts Academy",
         description: packageName || "Workshop Enrollment",
-        order_id: initData.razorpayOrder.id,
+        order_id: id,
         prefill: {
           name: userName,
           email: userEmail,
@@ -173,6 +182,7 @@ const WorkshopCheckout = () => {
         },
         handler: async function (response: any) {
           try {
+            toast.loading("Verifying Your Payment...");
             const verifyRes = await fetch(
               `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/verify-workshop-razorpay`,
               {
@@ -181,20 +191,29 @@ const WorkshopCheckout = () => {
                 body: JSON.stringify({
                   razorpayPaymentId: response.razorpay_payment_id,
                   razorpayOrderId: response.razorpay_order_id,
-                  orderCreationId: orderData.order.id,
+                  orderCreationId: orderId,
                 }),
               }
             );
 
             const verifyData = await verifyRes.json();
+            toast.dismiss();
             
-            if (verifyData.success) {
-              toast.success("Payment successful!");
-              router.push(`/thank-you/workshop-success?orderId=${orderData.order.id}`);
+            console.log("Verification response:", verifyData);
+            
+            // Check if verification was successful - backend returns status: "paid"
+            if (verifyRes.ok && verifyData.data?.isPaid === true) {
+              toast.success("Enrollment successful!");
+              // Use orderId from response or fallback to our orderId
+              const successOrderId = verifyData.data.OrderId || orderId;
+              router.push(`/thank-you/workshop-success?orderId=${successOrderId}&title=${encodeURIComponent(packageName || '')}`);
             } else {
               toast.error("Payment verification failed");
+              console.error("Verification failed:", verifyData);
             }
           } catch (error) {
+            toast.dismiss();
+            console.error("Payment verification error:", error);
             toast.error("Payment verification failed");
           }
         },
@@ -219,57 +238,80 @@ const WorkshopCheckout = () => {
     totalCoins: string;
   }) => {
     try {
-      // Create workshop order first
-      const orderRes = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/create-workshop-order/${packageId}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: userName,
-            email: userEmail,
-            phone: userPhone,
-            couponCode: appliedCoupon?.code || undefined
-          }),
-        }
-      );
-
-      const orderData = await orderRes.json();
+      let orderId = existingOrderId;
       
-      if (!orderData.success) {
-        toast.error(orderData.error || "Failed to create order");
+      // If coupon is applied OR no existing order, create/recreate order
+      // This ensures coupon discount is applied correctly
+      if (!orderId || appliedCoupon) {
+        const orderRes = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/create-workshop-order/${packageId}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: userName,
+              email: userEmail,
+              phone: userPhone,
+              couponCode: appliedCoupon?.code || null
+            }),
+          }
+        );
+
+        const orderData = await orderRes.json();
+        
+        if (!orderData.success) {
+          toast.error(orderData.error || "Failed to create order");
+          return;
+        }
+        orderId = orderData.order.id;
+      }
+
+      // Validate orderId before proceeding
+      if (!orderId) {
+        toast.error("Order ID is missing. Please try again.");
         return;
       }
 
       // Initialize PhonePe payment
+      console.log("Initializing PhonePe with orderId:", orderId);
+      
       const initRes = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/init-workshop-phonepe`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            orderId: orderData.order.id,
-            amount: finalAmount,
-            userPhone: userPhone,
-          }),
+          body: JSON.stringify({ orderId }),
         }
       );
 
       const initBody = await initRes.json();
+      console.log("PhonePe init response:", initBody);
       
-      if (initBody.success && initBody.paymentUrl) {
-        return router.push(initBody.paymentUrl);
+      if (!initRes.ok || initBody.success === false) {
+        toast.error(initBody.message || "Failed to initialize payment");
+        return;
+      }
+
+      const paymentUrl =
+        initBody?.data?.paymentUrl ??
+        initBody?.data?.Url ??
+        initBody?.paymentUrl;
+
+      if (paymentUrl) {
+        window.location.href = paymentUrl;
+        return;
       }
       
-      toast.error('Payment URL not found');
+      console.error("Invalid PhonePe init response:", initBody);
+      toast.error("Payment URL not found in the response");
     } catch (error) {
       console.error("PhonePe error:", error);
       toast.error("Failed to initialize payment");
     }
   };
 
-  const paymentGatewayCharge = (finalAmount * 0.02).toFixed(2);
-  const gstAmount = (finalAmount * 0.18).toFixed(2);
+  // const paymentGatewayCharge = (finalAmount * 0.02).toFixed(2);
+  // const gstAmount = (finalAmount * 0.18).toFixed(2);
 
   return (
     <div className="min-h-screen bg-background">
@@ -318,25 +360,23 @@ const WorkshopCheckout = () => {
                     </button>
                   </div>
                 ) : (
-                  <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md p-3">
-                    <div className="flex justify-between items-center">
-                      <div className="text-sm">
-                        <div className="font-semibold text-green-700 dark:text-green-400">
-                          Coupon &quot;{appliedCoupon.code}&quot; applied!
-                        </div>
-                        <div className="text-green-600 dark:text-green-500">
-                          {appliedCoupon.discountType === 'percentage' 
-                            ? `${appliedCoupon.discountValue}% off` 
-                            : `₹${appliedCoupon.discountValue} off`}
-                        </div>
+                  <div className="flex justify-between items-center">
+                    <div className="text-sm">
+                      <div className="font-semibold text-green-700 dark:text-green-400">
+                        Coupon &quot;{appliedCoupon.code}&quot; applied!
                       </div>
-                      <button
-                        onClick={removeCoupon}
-                        className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 text-sm underline"
-                      >
-                        Remove
-                      </button>
+                      <div className="text-green-600 dark:text-green-500">
+                        {appliedCoupon.discountType === 'percentage' 
+                          ? `${appliedCoupon.discountValue}% off` 
+                          : `₹${appliedCoupon.discountValue} off`}
+                      </div>
                     </div>
+                    <button
+                      onClick={removeCoupon}
+                      className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 text-sm underline"
+                    >
+                      Remove
+                    </button>
                   </div>
                 )}
               </div>
@@ -349,19 +389,19 @@ const WorkshopCheckout = () => {
                 </div>
               )}
               
-              <div className="flex justify-between text-muted-foreground">
+              {/* <div className="flex justify-between text-muted-foreground">
                 <span>GST (18%):</span>
                 <span className="font-semibold">₹{gstAmount}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
                 <span>Payment Gateway Charge (2%):</span>
                 <span className="font-semibold">₹{paymentGatewayCharge}</span>
-              </div>
+              </div> */}
 
               <div className="border-t border-border pt-4 flex justify-between text-foreground">
-                <span className="font-bold text-lg">Total Paid:</span>
+                <span className="font-bold text-lg">Total Amount:</span>
                 <span className="font-bold text-lg">
-                  ₹{formatIndianNumber((finalAmount + Number(gstAmount) + Number(paymentGatewayCharge)).toFixed(2))}
+                  ₹{formatIndianNumber(finalAmount)}
                 </span>
               </div>
             </div>

@@ -45,29 +45,52 @@ const WorkshopSuccessPage = () => {
   const startDateParam = search.get('startDate') || '';
 
   const [workshop, setWorkshop] = useState<Workshop | null>(null);
-  const [loadingWorkshop, setLoadingWorkshop] = useState<boolean>(!!workshopIdParam);
+  const [loadingWorkshop, setLoadingWorkshop] = useState<boolean>(true);
 
-  // Fetch workshop details from backend if workshopId is provided
+  // Fetch workshop details from order or workshopId
   useEffect(() => {
     const fetchWorkshop = async () => {
-      if (!workshopIdParam) {
-        setLoadingWorkshop(false);
-        return;
-      }
-      
       try {
-        const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/${workshopIdParam}`;
-        const response = await fetch(apiUrl);
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch workshop: ${response.status}`);
+        // First try to get workshop from workshopId parameter
+        if (workshopIdParam) {
+          const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshops/${workshopIdParam}`;
+          const response = await fetch(apiUrl);
+          
+          if (response.ok) {
+            const data = await response.json();
+            const workshopData = data.success ? data.data : data;
+            
+            if (workshopData && workshopData.id) {
+              setWorkshop(workshopData);
+              setLoadingWorkshop(false);
+              return;
+            }
+          }
         }
         
-        const data = await response.json();
-        const workshopData = data.success ? data.data : data;
-        
-        if (workshopData && workshopData.id) {
-          setWorkshop(workshopData);
+        // If no workshopId or fetch failed, try to get workshop from order
+        if (orderId) {
+          const orderApiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/orders/${orderId}`;
+          const orderResponse = await fetch(orderApiUrl);
+          
+          if (orderResponse.ok) {
+            const orderData = await orderResponse.json();
+            const workshopId = orderData.workshop?.id || orderData.workshop;
+            
+            if (workshopId) {
+              const workshopApiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshops/${workshopId}`;
+              const workshopResponse = await fetch(workshopApiUrl);
+              
+              if (workshopResponse.ok) {
+                const workshopData = await workshopResponse.json();
+                const workshop = workshopData.success ? workshopData.data : workshopData;
+                
+                if (workshop && workshop.id) {
+                  setWorkshop(workshop);
+                }
+              }
+            }
+          }
         }
       } catch (error) {
         console.error('Error fetching workshop:', error);
@@ -77,10 +100,10 @@ const WorkshopSuccessPage = () => {
     };
     
     fetchWorkshop();
-  }, [workshopIdParam]);
+  }, [workshopIdParam, orderId]);
 
   const workshopTitle = useMemo(() => {
-    return workshop?.title || workshopTitleParam || 'the workshop';
+    return workshop?.title || workshopTitleParam || 'Workshop';
   }, [workshop, workshopTitleParam]);
 
   const workshopImage = useMemo(() => {
@@ -116,10 +139,13 @@ const WorkshopSuccessPage = () => {
               </svg>
             </div>
             <h1 className="text-2xl md:text-3xl font-bold text-foreground">
-              🎉 Workshop Enrollment Successful!
+              🎉 Enrollment Successful!
             </h1>
+            <p className="text-lg md:text-xl font-semibold text-primary max-w-2xl mx-auto">
+              {workshopTitle}
+            </p>
             <p className="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto">
-              You&apos;re all set for <strong className="text-primary">{workshopTitle}</strong>
+              You&apos;re all set for this amazing workshop
             </p>
           </div>
 
