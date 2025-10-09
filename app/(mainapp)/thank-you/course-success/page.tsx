@@ -18,16 +18,13 @@ export default function CourseSuccessPage() {
   const search = useSearchParams();
   const orderId = search.get('orderId');
   const tx = search.get('tx');
-  const prePdfUrl = search.get('pdfUrl');
   const courseTitleParam = search.get('title') || '';
   const courseIdParam = search.get('courseId') || '';
+  const userEmail = search.get('email') || '';
 
   const [status, setStatus] = useState<'init'|'verifying'|'success'|'error'>('init');
   const [message, setMessage] = useState<string>('');
   const [finalOrderId, setFinalOrderId] = useState<string | null>(orderId);
-  const [pdfUrl, setPdfUrl] = useState<string | null>(prePdfUrl);
-  const [countdown, setCountdown] = useState<number>(5);
-  const [autoTrigger, setAutoTrigger] = useState<boolean>(false);
   const [course, setCourse] = useState<Course | null>(null);
   const [loadingCourse, setLoadingCourse] = useState<boolean>(!!courseIdParam);
 
@@ -49,7 +46,6 @@ export default function CourseSuccessPage() {
           return;
         }
         setFinalOrderId(data.orderId);
-        if (data.pdfUrl) setPdfUrl(data.pdfUrl);
         setStatus('success');
       } catch (e) {
         setStatus('error');
@@ -91,67 +87,27 @@ export default function CourseSuccessPage() {
     fetchCourse();
   }, [courseIdParam]);
 
-  // Mark success for free flow when pdfUrl is already present (no tx)
+  // Mark success for free flow when orderId is present (no tx)
   useEffect(() => {
-    if (!tx && status === 'init' && (pdfUrl || prePdfUrl)) {
+    if (!tx && status === 'init' && orderId) {
       setStatus('success');
     }
-  }, [tx, status, pdfUrl, prePdfUrl]);
-
-  const triggerDownload = () => {
-    if (!pdfUrl) return;
-    try {
-      // Try to fetch and download as blob (most reliable without user gesture)
-      fetch(pdfUrl, { method: 'GET' })
-        .then(async (res) => {
-          if (!res.ok) throw new Error('Fetch failed');
-          const blob = await res.blob();
-          const url = window.URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = '';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => window.URL.revokeObjectURL(url), 2000);
-        })
-        .catch(() => {
-          // Fallback to opening in a new tab
-          try {
-            window.open(pdfUrl!, '_blank', 'noopener,noreferrer');
-          } catch {}
-        });
-    } catch {}
-  };
-
-  // Countdown and auto-download after success (stay on page)
-  useEffect(() => {
-    if (status !== 'success' || !pdfUrl || autoTrigger) return;
-    setAutoTrigger(true);
-    setCountdown(5);
-    const interval = setInterval(() => {
-      setCountdown((c) => {
-        if (c <= 1) {
-          clearInterval(interval);
-          triggerDownload();
-          return 0;
-        }
-        return c - 1;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [status, pdfUrl, autoTrigger]);
+  }, [tx, status, orderId]);
 
   const info = useMemo(() => {
     if (status === 'error') return message || 'Something went wrong.';
     if (status === 'verifying') return 'Verifying your payment...';
-    return 'Your enrollment is confirmed. We have emailed you the course PDF.';
-  }, [status, message]);
+    return message;
+  }, [message, status]);
+
+  const courseTitle = useMemo(() => {
+    return course?.title || courseTitleParam || 'Your Course';
+  }, [course, courseTitleParam]);
 
   const headerTitle = useMemo(() => {
     if (status === 'error') return 'Verification Failed';
-    return course?.title || courseTitleParam || '🎉 Enrollment Successful!';
-  }, [status, course, courseTitleParam]);
+    return '🎉 Enrollment Successful!';
+  }, [status]);
 
   // Get hero image from course data
   const heroImage = useMemo(() => {
@@ -197,6 +153,11 @@ export default function CourseSuccessPage() {
             <h1 className="text-2xl md:text-3xl font-bold text-foreground">
               {headerTitle}
             </h1>
+            {status !== 'error' && (
+              <p className="text-lg md:text-xl font-semibold text-primary max-w-2xl mx-auto">
+                {courseTitle}
+              </p>
+            )}
             <p className="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto">
               {info}
             </p>
@@ -232,30 +193,32 @@ export default function CourseSuccessPage() {
                 )}
               </div>
 
-              {pdfUrl && (
-                <div className="flex items-center justify-between p-3 bg-accent/50 rounded-lg border border-border">
-                  <div className="flex items-center gap-2">
-                    <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                    </svg>
-                    <div>
-                      <p className="text-sm font-medium text-foreground">Course Materials</p>
-                      <p className="text-xs text-muted-foreground">
-                        {countdown > 0 ? `Auto-downloading in ${countdown}s` : 'Ready to download'}
-                      </p>
-                    </div>
+              {/* Email Notification - Simple Text with Icons */}
+              <div className="flex items-start gap-3 py-2">
+                {/* Email Icon */}
+                <svg className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                
+                <div className="flex-1 space-y-1">
+                  {/* Title with badge */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-base font-semibold text-foreground">
+                      Course PDF Sent to Your Email
+                    </h3>
+                    <span className="inline-flex items-center text-xs font-medium text-green-600 dark:text-green-400">
+                      ✓ Delivered
+                    </span>
                   </div>
-                  <button
-                    onClick={triggerDownload}
-                    className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    Download
-                  </button>
+                  
+                  {/* Email */}
+                  {userEmail && (
+                    <p className="text-sm text-muted-foreground">
+                      Check your inbox at: <span className="font-medium text-foreground">{userEmail}</span>
+                    </p>
+                  )}
                 </div>
-              )}
+              </div>
 
               {/* Next Steps */}
               <div className="space-y-2 pt-2">
@@ -265,13 +228,13 @@ export default function CourseSuccessPage() {
                     <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
-                    <span>Course PDF sent to your email</span>
+                    <span>Download PDF from your email</span>
                   </li>
                   <li className="flex items-start gap-2 text-sm text-muted-foreground">
                     <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
-                    <span>Download and save for future reference</span>
+                    <span>Save the PDF for future reference</span>
                   </li>
                   <li className="flex items-start gap-2 text-sm text-muted-foreground">
                     <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">

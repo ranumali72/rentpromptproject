@@ -55,7 +55,6 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
       const price = workshop.pricing?.price || 0;
       
       // Step 1: Create workshop order - using correct endpoint format
-      console.log('Creating workshop order for ID:', workshop.id);
       
       // Ensure we have the base URL
       const baseUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
@@ -67,7 +66,6 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
       
       // Construct the full endpoint URL
       const orderEndpoint = new URL(`/api/workshops/create-workshop-order/${workshop.id}`, baseUrl).toString();
-      console.log('Using order endpoint:', orderEndpoint);
       
       const orderResponse = await fetch(orderEndpoint, {
         method: 'POST',
@@ -80,8 +78,6 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
         }),
       });
       
-      console.log('Order response status:', orderResponse.status);
-      
       if (!orderResponse.ok) {
         const errorText = await orderResponse.text();
         console.error('Order creation failed:', errorText);
@@ -89,33 +85,32 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
         let errorData;
         try {
           errorData = JSON.parse(errorText);
-        } catch {
-          errorData = { message: errorText };
+        } catch (e) {
+          errorData = { error: errorText };
         }
         
         // Handle different error types
         if (orderResponse.status === 404) {
-          console.log('Primary endpoint not found (404), trying alternative approach...');
-          
           // Try direct checkout redirect for now
           toast.info('Redirecting to checkout...');
           const checkoutParams = new URLSearchParams({
             type: 'workshop',
             packageId: workshop.id,
-            packageName: workshop.title,
+            packageName: workshop.title || 'Workshop',
             packageAmount: price.toString(),
+            originalAmount: price.toString(),
+            discountAmount: '0',
+            currency: 'INR',
             userName: formData.name,
             userEmail: formData.email,
-            userPhone: formData.phone
+            userPhone: formData.phone,
+            workshopTitle: workshop.title
           });
           
-          router.push(`/checkout?${checkoutParams.toString()}`);
-          onClose();
+          router.push(`/checkout/workshop?${checkoutParams.toString()}`);
           return;
           
         } else if (orderResponse.status === 401 || orderResponse.status === 403) {
-          console.log('Authorization error, trying without auth...');
-          
           // For authorization errors, try a simpler approach
           toast.info('Processing enrollment...');
           
@@ -141,7 +136,6 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
       }
       
       const orderResult = await orderResponse.json();
-      console.log('Order result:', orderResult);
       
       if (!orderResult.success) {
         toast.error(orderResult.error || 'Failed to create order. Please try again.');
@@ -158,7 +152,7 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
         return;
       }
       
-      // Step 3: Paid workshop - redirect to checkout page with order details
+      // Step 3: Paid workshop - redirect to workshop checkout page with order details
       const checkoutParams = new URLSearchParams({
         packageId: workshop.id,
         packageName: workshop.title,
@@ -166,6 +160,7 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
         userName: formData.name,
         userEmail: formData.email,
         userPhone: formData.phone,
+        orderId: orderResult.order?.id || '',
       });
       
       toast.success('Order created successfully! Redirecting to checkout...');

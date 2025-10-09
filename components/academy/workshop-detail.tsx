@@ -219,6 +219,8 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     }
   };
 
+  // Workshop data structure is available for rendering
+
   // Merge workshop data with fallback data
   const workshopData = {
     title: workshop?.title || 'Workshop Title',
@@ -228,26 +230,53 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     mode: workshop?.mode || 'Online',
     location: getLocationText(),
     price: formatPrice(),
-    whatYouLearn: workshop?.whatToExpect?.map(item => 
-      typeof item === 'object' && item.point 
-        ? String(item.point) 
-        : String(item || '')
-    ).filter(Boolean) || [
-      'Core concepts and fundamentals',
-      'Practical hands-on experience', 
-      'Industry best practices',
-      'Real-world applications'
-    ],
-    prerequisites: workshop?.prerequisites ? [workshop.prerequisites] : [
-      'Basic understanding of the subject area',
-      'Access to a computer and internet',
-      'Willingness to learn and practice'
-    ],
+    whatYouLearn: (workshop?.whatToExpect && Array.isArray(workshop.whatToExpect) 
+      ? workshop.whatToExpect.map(item => {
+          // Handle object with point property
+          if (typeof item === 'object' && item !== null && 'point' in item) {
+            return String(item.point || '');
+          }
+          // Handle string
+          if (typeof item === 'string') {
+            return item;
+          }
+          // Fallback
+          return '';
+        }).filter(Boolean)
+      : [
+          'Core concepts and fundamentals',
+          'Practical hands-on experience', 
+          'Industry best practices',
+          'Real-world applications'
+        ]
+    ),
+    prerequisites: (workshop?.prerequisites 
+      ? (Array.isArray(workshop.prerequisites)
+          ? workshop.prerequisites.map(item => {
+              // Handle object with point property
+              if (typeof item === 'object' && item !== null && 'point' in item) {
+                return String(item.point || '');
+              }
+              // Handle string
+              if (typeof item === 'string') {
+                return item;
+              }
+              return '';
+            }).filter(Boolean)
+          : [String(workshop.prerequisites)]
+        )
+      : [
+          'Basic understanding of the subject area',
+          'Access to a computer and internet',
+          'Willingness to learn and practice'
+        ]
+    ),
     instructor: {
       name: workshop?.instructor?.name || 'Expert Instructor',
       title: 'Workshop Instructor',
       experience: '',
-      background: workshop?.instructor?.bio || 'Industry professional with proven track record'
+      background: workshop?.instructor?.bio || 'Industry professional with proven track record',
+      image: workshop?.instructor?.image
     }
   };
 
@@ -268,15 +297,15 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
 
             {/* Price/Free Badge */}
-            <div className="absolute top-4 right-4">
-              <div className="bg-green-500 text-white text-sm font-bold px-3 py-1.5 rounded-full shadow-lg">
+            <div className="absolute top-2 right-2 sm:top-4 sm:right-4">
+              <div className="bg-green-500 text-white text-xs sm:text-sm font-bold px-2 py-1 sm:px-3 sm:py-1.5 rounded-full shadow-lg">
                 {workshopData.price}
               </div>
             </div>
 
             {/* Mode Badge */}
-            <div className="absolute top-4 left-4 flex gap-2">
-              <div className="bg-black/80 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20">
+            <div className="absolute top-2 left-2 sm:top-4 sm:left-4 flex gap-2">
+              <div className="bg-black/80 backdrop-blur-sm text-white text-[10px] sm:text-xs font-semibold px-2 py-1 sm:px-3 sm:py-1.5 rounded-full border border-white/20 whitespace-nowrap">
                 {workshopData.mode.toUpperCase()} • WORKSHOP
               </div>
             </div>
@@ -385,7 +414,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                         <CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
                       </div>
                       <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
-                        {item}
+                        {typeof item === 'string' ? item : String(item)}
                       </p>
                     </div>
                   ))}
@@ -416,7 +445,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                           <Target className="w-3 h-3 md:w-4 md:h-4 text-secondary-foreground" />
                         </div>
                         <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
-                          {prereq}
+                          {typeof prereq === 'string' ? prereq : String(prereq)}
                         </p>
                       </div>
                     ))}
@@ -441,7 +470,18 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                 <CardContent className="p-6 md:p-8">
                   <div className="space-y-4 md:space-y-6">
                     <div className="flex items-start gap-4 md:gap-6">
-                      <div className="w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-xl flex items-center justify-center shadow-lg">
+                      {workshopData.instructor.image && typeof workshopData.instructor.image === 'object' && (workshopData.instructor.image as any).url ? (
+                        <img 
+                          src={(workshopData.instructor.image as any).url} 
+                          alt={workshopData.instructor.name}
+                          className="w-12 h-12 md:w-16 md:h-16 rounded-xl object-cover shadow-lg"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).style.display = 'none';
+                            (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
+                          }}
+                        />
+                      ) : null}
+                      <div className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-xl flex items-center justify-center shadow-lg ${workshopData.instructor.image && typeof workshopData.instructor.image === 'object' && (workshopData.instructor.image as any).url ? 'hidden' : ''}`}>
                         <Users className="w-6 h-6 md:w-8 md:h-8 text-secondary-foreground" />
                       </div>
                       <div className="space-y-1 md:space-y-2">

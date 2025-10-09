@@ -75,7 +75,7 @@ export default function AcademyNavbar() {
       <div className="flex items-center justify-between text-white font-medium w-full">
         
         {/* Logo */}
-        <Link href="/" className="flex items-center academylogo min-h-[40px]">
+        <Link href="/academy" className="flex items-center academylogo min-h-[40px]">
           <Icons.academylogo
             className="h-10 hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto mt-2"
           />
