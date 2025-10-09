@@ -82,7 +82,7 @@ const CourseCheckout = () => {
         toast.success("Course enrolled successfully!");
         const coverUrl = encodeURIComponent('/img/workshop-default.png');
         const titleParam = encodeURIComponent(packageName || 'Course');
-        const nextUrl = `/thank-you/course-success?orderId=${orderData.order?.id}${orderData.pdfUrl ? `&pdfUrl=${encodeURIComponent(orderData.pdfUrl)}` : ''}&title=${titleParam}&cover=${coverUrl}`;
+        const nextUrl = `/thank-you/course-success?orderId=${orderData.order?.id}&title=${titleParam}&cover=${coverUrl}${userEmail ? `&email=${encodeURIComponent(userEmail)}` : ''}`;
         return router.push(nextUrl);
       }
 
@@ -141,7 +141,7 @@ const CourseCheckout = () => {
             if (verifyRes.ok && verifyData.success) {
               toast.success("Enrollment successful!");
               const qp = new URLSearchParams({ orderId: String(orderId) });
-              if (verifyData.pdfUrl) qp.set('pdfUrl', String(verifyData.pdfUrl));
+              if (userEmail) qp.set('email', String(userEmail));
               router.push(`/thank-you/course-success?${qp.toString()}`);
             } else {
               toast.error("Payment verification failed");
@@ -198,7 +198,7 @@ const CourseCheckout = () => {
         toast.success("Course enrolled successfully!");
         const coverUrl = encodeURIComponent('/img/workshop-default.png');
         const titleParam = encodeURIComponent(packageName || 'Course');
-        const nextUrl = `/thank-you/course-success?orderId=${orderData.order?.id}${orderData.pdfUrl ? `&pdfUrl=${encodeURIComponent(orderData.pdfUrl)}` : ''}&title=${titleParam}&cover=${coverUrl}`;
+        const nextUrl = `/thank-you/course-success?orderId=${orderData.order?.id}&title=${titleParam}&cover=${coverUrl}${userEmail ? `&email=${encodeURIComponent(userEmail)}` : ''}`;
         return router.push(nextUrl);
       }
 
@@ -225,8 +225,8 @@ const CourseCheckout = () => {
     }
   };
 
-  const paymentGatewayCharge = (finalAmount * 0.02).toFixed(2);
-  const gstAmount = (finalAmount * 0.18).toFixed(2);
+  // const paymentGatewayCharge = (finalAmount * 0.02).toFixed(2);
+  // const gstAmount = (finalAmount * 0.18).toFixed(2);
 
   return (
     <div className="min-h-screen bg-background">
@@ -252,19 +252,19 @@ const CourseCheckout = () => {
                 <span className="font-semibold">₹{formatIndianNumber(packageAmount || "0")}</span>
               </div>
               
-              <div className="flex justify-between text-muted-foreground">
+              {/* <div className="flex justify-between text-muted-foreground">
                 <span>GST (18%):</span>
                 <span className="font-semibold">₹{gstAmount}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
                 <span>Payment Gateway Charge (2%):</span>
                 <span className="font-semibold">₹{paymentGatewayCharge}</span>
-              </div>
+              </div> */}
 
               <div className="border-t border-border pt-4 flex justify-between text-foreground">
-                <span className="font-bold text-lg">Total Paid:</span>
+                <span className="font-bold text-lg">Total Amount:</span>
                 <span className="font-bold text-lg">
-                  ₹{formatIndianNumber((finalAmount + Number(gstAmount) + Number(paymentGatewayCharge)).toFixed(2))}
+                  ₹{formatIndianNumber(finalAmount)}
                 </span>
               </div>
             </div>

@@ -218,8 +218,8 @@ export const handleCoursePurchase = async (courseId: string, customerDetails: Cu
     
     // ✅ Check if free course
     if (order.total === 0) {
-      // Free course - redirect to PDF download
-      return { success: true, type: 'free', pdfUrl: order.pdfUrl };
+      // Free course - PDF sent via email
+      return { success: true, type: 'free', orderId: order.id };
     }
     
     // Paid course - proceed to payment
@@ -324,7 +324,7 @@ export const verifyPayment = async (paymentData: any, method: 'razorpay' | 'phon
         success: true,
         type: result.type, // 'course' or 'workshop'
         enrollmentId: result.enrollmentId,
-        pdfUrl: result.pdfUrl, // for courses
+        // pdfUrl removed - sent via email
         message: result.message
       };
     }

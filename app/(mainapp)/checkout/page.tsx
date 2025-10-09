@@ -26,6 +26,7 @@ const Checkout = () => {
   const userEmail = searchParams.get("userEmail");
   const userPhone = searchParams.get("userPhone");
   const type = searchParams.get("type");
+  const existingOrderId = searchParams.get("orderId"); // Order already created from enroll modal
 
   // Initialize amounts on component mount
   React.useEffect(() => {
@@ -54,7 +55,7 @@ const Checkout = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          code: couponCode.trim(),
+          code: couponCode.trim().toUpperCase(),
           workshopId: packageId,
           originalPrice: originalAmount,
           userId: undefined
@@ -135,38 +136,43 @@ const Checkout = () => {
     try {
       await loadRazorpayScript();
       if (type === 'workshop') {
-        // Create order first (enrollment happens after payment)
-        const orderRes = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/create-workshop-order/${packageId}`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              name: userName,
-              email: userEmail,
-              phone: userPhone,
-              couponCode: appliedCoupon?.code || null,
-            }),
+        let orderId = existingOrderId;
+        
+        // If coupon is applied OR no existing order, create/recreate order
+        // This ensures coupon discount is applied correctly
+        if (!orderId || appliedCoupon) {
+          const orderRes = await fetch(
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/create-workshop-order/${packageId}`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                name: userName,
+                email: userEmail,
+                phone: userPhone,
+                couponCode: appliedCoupon?.code || null,
+              }),
+            }
+          );
+          
+          if (!orderRes.ok) {
+            console.error("Order creation failed:", orderRes.status, orderRes.statusText);
+            toast.error("Failed to create workshop order");
+            return;
           }
-        );
-        
-        if (!orderRes.ok) {
-          console.error("Order creation failed:", orderRes.status, orderRes.statusText);
-          toast.error("Failed to create workshop order");
-          return;
+          
+          const orderBody = await orderRes.json();
+          
+          if (!orderBody.success || !orderBody.order) {
+            toast.error("Failed to create workshop order: " + (orderBody.message || 'Unknown error'));
+            return;
+          }
+          orderId = orderBody.order.id;
         }
-        
-        const orderBody = await orderRes.json();
-        
-        if (!orderBody.success || !orderBody.order) {
-          toast.error("Failed to create workshop order: " + (orderBody.message || 'Unknown error'));
-          return;
-        }
-        const orderId = orderBody.order.id;
 
-        // Init payment
+        // Init payment - Backend will get amount from order (secure)
         const initRes = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/init-workshop-razorpay`,
           {
@@ -174,7 +180,11 @@ const Checkout = () => {
             headers: {
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({ orderId }),
+            body: JSON.stringify({ 
+              orderId,
+              // Don't send amount - backend calculates from order
+              currency: "INR"
+            }),
           }
         );
         const initBody = await initRes.json();
@@ -182,7 +192,7 @@ const Checkout = () => {
           toast.error("Failed to initialize payment");
           return;
         }
-        const { id, receipt, amount, currency } = initBody.data;
+        const { id, amount, currency } = initBody.razorpayOrder || initBody.data;
 
         const options = {
           key: process.env.NEXT_PUBLIC_RAZORPAY_KEY,
@@ -211,12 +221,16 @@ const Checkout = () => {
             const verifyBody = await verifyRes.json();
             toast.dismiss(); // Dismiss the loading toast
             
-            if (verifyRes.ok && verifyBody.success && verifyBody.data.status === "completed") {
+            console.log("Workshop verification response:", verifyBody);
+            
+            // Check if verification was successful - backend returns status: "paid"
+            if (verifyRes.ok && verifyBody.data?.isPaid === true) {
               toast.success("Enrollment successful!");
-              const redirectUrl = verifyBody.data.redirectUrl || `/thank-you/workshop-success?orderId=${verifyBody.data.OrderId}`;
-              router.push(redirectUrl);
+              const successOrderId = verifyBody.data.OrderId || orderId;
+              router.push(`/thank-you/workshop-success?orderId=${successOrderId}&title=${encodeURIComponent(packageName || '')}`);
             } else {
               toast.error("Payment verification failed");
+              console.error("Verification failed:", verifyBody);
             }
           },
           prefill: {
@@ -255,7 +269,7 @@ const Checkout = () => {
         if (orderBody.paymentDetails?.requiresPayment === false) {
           toast.success(orderBody.message || 'Enrollment successful!');
           const qp = new URLSearchParams({ orderId: String(orderBody.order.id) });
-          if (orderBody.pdfUrl) qp.set('pdfUrl', String(orderBody.pdfUrl));
+          if (userEmail) qp.set('email', String(userEmail));
           router.push(`/thank-you/course-success?${qp.toString()}`);
           return;
         }
@@ -297,7 +311,7 @@ const Checkout = () => {
             if (verifyRes.ok && verifyBody.success) {
               toast.success("Enrollment successful!");
               const qp = new URLSearchParams({ orderId: String(orderId) });
-              if (verifyBody.pdfUrl) qp.set('pdfUrl', String(verifyBody.pdfUrl));
+              if (userEmail) qp.set('email', String(userEmail));
               router.push(`/thank-you/course-success?${qp.toString()}`);
             } else {
               toast.error("Payment verification failed");
@@ -451,37 +465,41 @@ const Checkout = () => {
       router.push("/aboutus#about-us");
     } else {
              if (type === 'workshop') {
-         // Create order first (enrollment happens after payment)
-         const orderRes = await fetch(
-           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/create-workshop-order/${packageId}`,
-           {
-             method: "POST",
-             headers: {
-               "Content-Type": "application/json",
-             },
-             body: JSON.stringify({
-               name: userName,
-               email: userEmail,
-               phone: userPhone,
-               couponCode: appliedCoupon?.code || null,
-             }),
+         let orderId = existingOrderId;
+         
+         // If coupon is applied OR no existing order, create/recreate order
+         // This ensures coupon discount is applied correctly
+         if (!orderId || appliedCoupon) {
+           const orderRes = await fetch(
+             `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/create-workshop-order/${packageId}`,
+             {
+               method: "POST",
+               headers: {
+                 "Content-Type": "application/json",
+               },
+               body: JSON.stringify({
+                 name: userName,
+                 email: userEmail,
+                 phone: userPhone,
+                 couponCode: appliedCoupon?.code || null,
+               }),
+             }
+           );
+           
+           if (!orderRes.ok) {
+             console.error("PhonePe Order creation failed:", orderRes.status, orderRes.statusText);
+             toast.error("Failed to create workshop order");
+             return;
            }
-         );
-         
-         if (!orderRes.ok) {
-           console.error("PhonePe Order creation failed:", orderRes.status, orderRes.statusText);
-           toast.error("Failed to create workshop order");
-           return;
+           
+           const orderBody = await orderRes.json();
+           
+           if (!orderBody.success || !orderBody.order) {
+             toast.error("Failed to create workshop order: " + (orderBody.message || 'Unknown error'));
+             return;
+           }
+           orderId = orderBody.order.id;
          }
-         
-         const orderBody = await orderRes.json();
-         // console.log("PhonePe Order response:", orderBody);
-         
-         if (!orderBody.success || !orderBody.order) {
-           toast.error("Failed to create workshop order: " + (orderBody.message || 'Unknown error'));
-           return;
-         }
-         const orderId = orderBody.order.id;
 
         const initRes = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/init-workshop-phonepe`,
@@ -490,7 +508,11 @@ const Checkout = () => {
             headers: {
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({ orderId }),
+            body: JSON.stringify({ 
+              orderId,
+              // Don't send amount - backend calculates from order
+              userPhone: userPhone
+            }),
           }
         );
         const initBody = await initRes.json();
@@ -498,8 +520,12 @@ const Checkout = () => {
           toast.error("Failed to initialize payment");
           return;
         }
-        const { Url } = initBody.data;
-        return router.push(Url);
+        const paymentUrl = initBody.paymentUrl || initBody.data?.Url;
+        if (paymentUrl) {
+          return router.push(paymentUrl);
+        }
+        toast.error('Payment URL not found');
+        return;
       }
       try {
         if (type === 'course') {
@@ -524,7 +550,7 @@ const Checkout = () => {
           if (orderBody.paymentDetails?.requiresPayment === false) {
             toast.success(orderBody.message || 'Enrollment successful!');
             const qp = new URLSearchParams({ orderId: String(orderBody.order.id) });
-            if (orderBody.pdfUrl) qp.set('pdfUrl', String(orderBody.pdfUrl));
+            if (userEmail) qp.set('email', String(userEmail));
             return router.push(`/thank-you/course-success?${qp.toString()}`);
           }
           const orderId = orderBody.order.id;
@@ -571,8 +597,8 @@ const Checkout = () => {
           
           // If it's a free workshop
           if (orderBody.paymentDetails?.requiresPayment === false) {
-            toast.success('Workshop enrollment successful!');
-            return router.push(`/thank-you/workshop-success?orderId=${orderBody.order.id}`);
+            toast.success(`Enrollment successful for ${packageName}!`);
+            return router.push(`/thank-you/workshop-success?orderId=${orderBody.order.id}&title=${encodeURIComponent(packageName || '')}`);
           }
           
           // For paid workshops, initialize PhonePe payment
@@ -583,7 +609,9 @@ const Checkout = () => {
               method: "POST", 
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                orderId: orderId
+                orderId: orderId,
+                // Don't send amount - backend calculates from order
+                userPhone: userPhone
               })
             }
           );

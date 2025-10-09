@@ -90,8 +90,8 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
   return (
     <div className="w-full overflow-hidden">
       <HorizontalScrollContainer
-        className="py-2 px-2 sm:px-0"
-        cardWidth={300}
+        className="py-2"
+        cardWidth={280} // Smaller width for mobile
         gap={16}
         autoScroll={shouldAutoScroll}
         autoScrollSpeed={0.6}
@@ -144,7 +144,7 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
           const categoryBadge = courseTags.length > 0 ? courseTags[0] : "Course";
 
           return (
-            <div key={`${c.id}-${idx}`} className="flex-none w-[280px] min-w-[280px] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item">
+            <div key={`${c.id}-${idx}`} className="flex-none w-[280px] min-w-[280px] horizontal-scroll-item">
               <GlobalCard
                 id={c.id}
                 isProd={false}

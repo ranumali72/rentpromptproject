@@ -1,3 +1,5 @@
+'use client';
+
 import Link from "next/link";
 import React from "react";
 import { Icons } from "@/components/Icons";
@@ -5,10 +7,18 @@ import { Icons } from "@/components/Icons";
 const AcademyFooter = () => {
   const currentYear = new Date().getFullYear();
   
+  const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+    e.preventDefault();
+    const element = document.querySelector(targetId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+  
   return (
     <footer className="">
-      <div className="max-w-screen-xl px-4 py-16 mx-auto sm:px-6 lg:px-8 bg-background border-t-2 border-t-border mt-16">
-        <div className="flex flex-col gap-8 lg:grid lg:grid-cols-3">
+      <div className="max-w-screen-xl px-4 py-8 sm:py-12 md:py-16 mx-auto sm:px-6 lg:px-8 bg-background border-t-2 border-t-border mt-8 sm:mt-12 md:mt-16">
+        <div className="flex flex-col gap-6 sm:gap-8 lg:grid lg:grid-cols-3">
           <div className="pl-0 lg:pl-12 items-center lg:items-start lg:justify-start justify-center">
             <Link
               href="/academy"
@@ -109,18 +119,20 @@ const AcademyFooter = () => {
             <div>
               <p className="font-medium text-center text-secondary-foreground">Learning</p>
               <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary items-center justify-center">
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/academy#courses"
+                <a
+                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors cursor-pointer"
+                  href="#courses"
+                  onClick={(e) => handleSmoothScroll(e, '#courses')}
                 >
                   Courses
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/academy#workshops"
+                </a>
+                <a
+                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors cursor-pointer"
+                  href="#workshops"
+                  onClick={(e) => handleSmoothScroll(e, '#workshops')}
                 >
                   Workshops
-                </Link>
+                </a>
                 <Link prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
                   href="/academy/fellowships"
@@ -144,12 +156,13 @@ const AcademyFooter = () => {
                 >
                   Blog
                 </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/newsletter"
+                <a
+                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors cursor-pointer"
+                  href="#newsletter"
+                  onClick={(e) => handleSmoothScroll(e, '#newsletter')}
                 >
                   Newsletter
-                </Link>
+                </a>
                 <Link prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
                   href="/community"

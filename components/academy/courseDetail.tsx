@@ -231,7 +231,6 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
   };
 
   const handleEnrollmentSuccess = (orderId: string) => {
-    console.log('Enrollment successful:', orderId);
     setModalOpen(false);
   };
 
@@ -295,7 +294,8 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
         ? course.instructor.bio 
         : course.instructor?.bio 
           ? String(course.instructor.bio) 
-          : fallbackData.instructor.background
+          : fallbackData.instructor.background,
+      image: course.instructor?.image
     }
   };
 
@@ -315,16 +315,16 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
 
             {/* Price/Free Badge */}
-            <div className="absolute top-4 right-4">
-              <div className="bg-green-500 text-white text-sm font-bold px-3 py-1.5 rounded-full shadow-lg">
+            <div className="absolute top-2 right-2 sm:top-4 sm:right-4">
+              <div className="bg-green-500 text-white text-xs sm:text-sm font-bold px-2 py-1 sm:px-3 sm:py-1.5 rounded-full shadow-lg">
                 {(course?.isFree || (course?.cost ?? 0) === 0) ? 'FREE' : `₹${course?.cost}`}
               </div>
             </div>
 
             {/* Level / Featured */}
-            <div className="absolute top-4 left-4 flex gap-2">
+            <div className="absolute top-2 left-2 sm:top-4 sm:left-4 flex gap-2">
               {course?.level && (
-                <div className="bg-black/80 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20">
+                <div className="bg-black/80 backdrop-blur-sm text-white text-[10px] sm:text-xs font-semibold px-2 py-1 sm:px-3 sm:py-1.5 rounded-full border border-white/20 whitespace-nowrap">
                   {course.level.toUpperCase()} • ONLINE
                 </div>
               )}
@@ -530,7 +530,18 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
                 <CardContent className="p-6 md:p-8">
                   <div className="space-y-4 md:space-y-6">
                     <div className="flex items-start gap-4 md:gap-6">
-                      <div className="w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-xl flex items-center justify-center shadow-lg">
+                      {courseData.instructor.image && typeof courseData.instructor.image === 'string' ? (
+                        <img 
+                          src={courseData.instructor.image} 
+                          alt={courseData.instructor.name}
+                          className="w-12 h-12 md:w-16 md:h-16 rounded-xl object-cover shadow-lg"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).style.display = 'none';
+                            (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
+                          }}
+                        />
+                      ) : null}
+                      <div className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-xl flex items-center justify-center shadow-lg ${courseData.instructor.image && typeof courseData.instructor.image === 'string' ? 'hidden' : ''}`}>
                         <Users className="w-6 h-6 md:w-8 md:h-8 text-secondary-foreground" />
                       </div>
                       <div className="space-y-1 md:space-y-2">
