@@ -271,8 +271,6 @@ const page = async ({ params }: PageProps) => {
           {courses.length > 0 && <Course courses={courses} user={user} />}
         </div>
       </div>
-
-      <div></div>
     </>
   );
 };

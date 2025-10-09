@@ -42,9 +42,11 @@ const StickyHeader = ({
   const [liked, setLiked] = useState(isInitiallyLiked);
 
   const buyer = user ?? null;
-  const ownerId = typeof product?.user === "object" && product?.user ? product.user.id : null;
+  const ownerId =
+    typeof product?.user === "object" && product?.user ? product.user.id : null;
   const isOwner = ownerId && buyer?.id ? ownerId === buyer.id : false;
-  const displayPrice = typeof product?.price === "number" ? product.price : productPrice;
+  const displayPrice =
+    typeof product?.price === "number" ? product.price : productPrice;
 
   useEffect(() => {
     setLikes(initialLikes);
@@ -62,8 +64,8 @@ const StickyHeader = ({
       setLastScrollY(currentScrollY);
     };
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, [lastScrollY]);
 
   if (!isSticky) return null;
@@ -85,7 +87,10 @@ const StickyHeader = ({
             <div className="relative flex-shrink-0 w-8 h-8 sm:w-12 sm:h-12 bg-accent rounded-lg overflow-hidden">
               {productImage && (
                 <Image
-                  src={productImage}
+                  src={
+                    productImage ||
+                    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
+                  }
                   alt={productName}
                   fill
                   sizes="(max-width: 640px) 32px, 48px"
@@ -136,7 +141,11 @@ const StickyHeader = ({
             />
             {product && !isOwner ? (
               <div className="min-w-[120px]">
-                <BuyNowProductWrapper product={product} user={buyer ?? null} size="md" />
+                <BuyNowProductWrapper
+                  product={product}
+                  user={buyer ?? null}
+                  size="md"
+                />
               </div>
             ) : null}
           </div>

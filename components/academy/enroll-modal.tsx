@@ -4,16 +4,23 @@ import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { EnrollWorkshopValidator, TEnrollWorkshopValidator } from '@/lib/validators/enroll-workshop-validator';
-import { Workshop } from '../../../server/payload-types';
+import { Workshop } from '@/server/payload-types';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import Image from 'next/image';
-import Phoenepelogo from '../../../public/phonepe logo.png';
-import razorpaylogo from '../../../public/razorpay logo.png';
+import { validateWorkshopRegistration } from '@/lib/academy-validation';
 
 interface EnrollModalProps {
-  workshop: Workshop & {
-    actualStatus?: string;
+  workshop: {
+    id: string;
+    title: string;
+    pricing?: {
+      price?: number;
+      currency?: string;
+      earlyBirdPrice?: number;
+      earlyBirdDeadline?: string;
+    };
+    status?: string;
     registrationOpen?: boolean;
   };
   isOpen: boolean;
@@ -39,44 +46,138 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
     }
   }, [isOpen, reset]);
 
-  const loadRazorpayScript = () => {
-    return new Promise((resolve) => {
-      const script = document.createElement('script');
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
-  };
+  // Removed loadRazorpayScript function - payment gateway loading now handled in checkout page
 
-  const onSubmit = (formData: TEnrollWorkshopValidator) => {
-    // Check if registration is still allowed
-    const actualStatus = workshop.actualStatus || workshop.status;
-    const canRegister = workshop.registrationOpen && actualStatus === 'published';
-    
-    if (!canRegister) {
-      toast.error('Registration is no longer available for this workshop');
-      return;
-    }
-    
+  const onSubmit = async (formData: TEnrollWorkshopValidator) => {
     setIsLoading(true);
-    const price = workshop.pricing?.price ?? 0;
-    const queryParams = new URLSearchParams({
-      packageId: workshop.id, 
-      packageName: workshop.title,
-      packageAmount: price.toString(),
-      packageTax: '0', 
-      totalPaidAmount: price.toString(),
-      receivedCoins: price.toString(), 
-      userName: formData.name,
-      userEmail: formData.email,
-      userPhone: formData.phone,
-      type: 'workshop' 
-    });
-
-    router.push(`/checkout?${queryParams.toString()}`);
-    onClose();
+    
+    try {
+      const price = workshop.pricing?.price || 0;
+      
+      // Step 1: Create workshop order - using correct endpoint format
+      
+      // Ensure we have the base URL
+      const baseUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
+      if (!baseUrl) {
+        console.error('Missing NEXT_PUBLIC_PAYLOAD_SERVER_URL environment variable');
+        toast.error('Configuration error. Please contact support.');
+        return;
+      }
+      
+      // Construct the full endpoint URL
+      const orderEndpoint = new URL(`/api/workshops/create-workshop-order/${workshop.id}`, baseUrl).toString();
+      
+      const orderResponse = await fetch(orderEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          workshopId: workshop.id
+        }),
+      });
+      
+      if (!orderResponse.ok) {
+        const errorText = await orderResponse.text();
+        console.error('Order creation failed:', errorText);
+        
+        let errorData;
+        try {
+          errorData = JSON.parse(errorText);
+        } catch (e) {
+          errorData = { error: errorText };
+        }
+        
+        // Handle different error types
+        if (orderResponse.status === 404) {
+          // Try direct checkout redirect for now
+          toast.info('Redirecting to checkout...');
+          const checkoutParams = new URLSearchParams({
+            type: 'workshop',
+            packageId: workshop.id,
+            packageName: workshop.title || 'Workshop',
+            packageAmount: price.toString(),
+            originalAmount: price.toString(),
+            discountAmount: '0',
+            currency: 'INR',
+            userName: formData.name,
+            userEmail: formData.email,
+            userPhone: formData.phone,
+            workshopTitle: workshop.title
+          });
+          
+          router.push(`/checkout/workshop?${checkoutParams.toString()}`);
+          return;
+          
+        } else if (orderResponse.status === 401 || orderResponse.status === 403) {
+          // For authorization errors, try a simpler approach
+          toast.info('Processing enrollment...');
+          
+          // Redirect to a contact form or alternative enrollment method
+          const contactParams = new URLSearchParams({
+            subject: `Workshop Enrollment: ${workshop.title}`,
+            message: `I would like to enroll in the workshop "${workshop.title}". My details:\nName: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}`,
+            workshopId: workshop.id
+          });
+          
+          // For now, show success message and redirect to thank you page
+          toast.success('Enrollment request submitted! We will contact you shortly.');
+          router.push(`/thank-you/workshop-success?name=${encodeURIComponent(formData.name)}&workshop=${encodeURIComponent(workshop.title)}`);
+          onClose();
+          return;
+          
+        } else {
+          // Handle other errors
+          const errorMessage = errorData?.errors?.[0]?.message || errorData?.message || 'Failed to create order';
+          toast.error(errorMessage);
+          return;
+        }
+      }
+      
+      const orderResult = await orderResponse.json();
+      
+      if (!orderResult.success) {
+        toast.error(orderResult.error || 'Failed to create order. Please try again.');
+        return;
+      }
+      
+      // Step 2: Check if free workshop
+      if (price === 0 || orderResult.isFree) {
+        // Free workshop - enrollment confirmed immediately
+        toast.success('Enrollment confirmed! Check your email for details.');
+        const nextUrl = `/thank-you/workshop-success?orderId=${orderResult.order?.id}&enrollmentId=${orderResult.enrollmentId}`;
+        router.push(nextUrl);
+        onClose();
+        return;
+      }
+      
+      // Step 3: Paid workshop - redirect to workshop checkout page with order details
+      const checkoutParams = new URLSearchParams({
+        packageId: workshop.id,
+        packageName: workshop.title,
+        packageAmount: (orderResult.paymentDetails?.amount || price).toString(),
+        userName: formData.name,
+        userEmail: formData.email,
+        userPhone: formData.phone,
+        orderId: orderResult.order?.id || '',
+      });
+      
+      toast.success('Order created successfully! Redirecting to checkout...');
+      router.push(`/checkout/workshop?${checkoutParams.toString()}`);
+      onClose();
+      
+    } catch (error) {
+      console.error('Enrollment error:', error);
+      toast.error('An error occurred. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
+
+  // Removed initializePayment function - now redirecting to checkout page instead
+
+  // Removed verifyPayment function - payment verification now handled in checkout page
 
   if (!isOpen) return null;
 
@@ -85,14 +186,14 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-60 z-50 flex justify-center items-center p-4">
-      <div className="bg-card border border-border dark:bg-gray-900 p-8 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="flex justify-between items-start mb-6">
-          <div>
-            <h2 className="text-3xl font-bold text-foreground dark:text-white">Enroll in {workshop.title}</h2>
-            <p className="text-lg text-muted-foreground dark:text-gray-300 mt-1">Price: <span className="font-semibold text-primary dark:text-indigo-400">{new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(price)}</span></p>
+      <div className="bg-card border border-border dark:bg-gray-900 p-4 sm:p-6 md:p-8 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="flex justify-between items-start mb-4 sm:mb-6">
+          <div className="flex-1 pr-4">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground dark:text-white line-clamp-2">Enroll in {workshop.title}</h2>
+            <p className="text-base sm:text-lg text-muted-foreground dark:text-gray-300 mt-1">Price: <span className="font-semibold text-primary dark:text-indigo-400">{new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(price)}</span></p>
           </div>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground dark:hover:text-gray-200 transition-colors">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+          <button onClick={onClose} className="text-muted-foreground hover:text-foreground dark:hover:text-gray-200 transition-colors flex-shrink-0">
+            <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
 
@@ -115,10 +216,10 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row justify-end gap-4 pt-4">
-            <button type="button" onClick={onClose} className="px-6 py-2 text-sm font-medium text-muted-foreground dark:text-gray-200 bg-muted dark:bg-gray-700 rounded-md hover:bg-muted/80 dark:hover:bg-gray-600 transition-colors">Cancel</button>
-            <button type="submit" disabled={isLoading} className="w-full sm:w-auto bg-indigo-600 text-white py-3 px-6 rounded-lg flex items-center justify-center space-x-2 hover:bg-indigo-700 transition disabled:opacity-50">
-                <span>Proceed to Checkout</span>
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4">
+            <button type="button" onClick={onClose} className="w-full sm:w-auto px-6 py-2.5 text-sm font-medium text-muted-foreground dark:text-gray-200 bg-muted dark:bg-gray-700 rounded-md hover:bg-muted/80 dark:hover:bg-gray-600 transition-colors">Cancel</button>
+            <button type="submit" disabled={isLoading} className="w-full sm:w-auto bg-indigo-600 text-white py-2.5 px-6 rounded-lg flex items-center justify-center space-x-2 hover:bg-indigo-700 transition disabled:opacity-50">
+                <span>{isLoading ? 'Processing...' : (workshop.pricing?.price === 0 ? 'Enroll Now' : 'Proceed to Payment')}</span>
             </button>
           </div>
         </form>

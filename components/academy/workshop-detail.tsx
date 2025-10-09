@@ -1,54 +1,156 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Workshop, Media, Tag } from '../../../server/payload-types';
+import React, { useState, useEffect } from 'react';
+import { Workshop, Media } from '@/server/payload-types';
+import { Card, CardContent } from "@/components/ui/card";
+import { Clock, Monitor, Globe, CheckCircle, Users, Award, BookOpen, Target, TrendingUp } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import EnrollModal from './enroll-modal';
 
 interface WorkshopDetailProps {
-  workshop: Workshop & {
-    actualStatus?: string;
-    registrationOpen?: boolean;
+  params: {
+    workshopId: string;
   };
+  initialWorkshop?: Workshop | null;
 }
 
-const WorkshopDetail = ({ workshop }: WorkshopDetailProps) => {
+const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps) => {
+  const [workshop, setWorkshop] = useState<Workshop | null>(initialWorkshop);
+  const [loading, setLoading] = useState(!initialWorkshop);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDownloadingBrochure, setIsDownloadingBrochure] = useState(false);
-  
-  // Helper functions to safely access nested data
+
+  useEffect(() => {
+    // Only fetch if we don't have initial data or if the workshop ID changes
+    if (!initialWorkshop || (workshop && workshop.id !== params.workshopId)) {
+      fetchWorkshopDetails();
+    }
+  }, [params.workshopId, initialWorkshop]);
+
+  const fetchWorkshopDetails = async () => {
+    try {
+      setLoading(true);
+      
+      const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshops/${params.workshopId}`;
+      const response = await fetch(apiUrl);
+      
+      if (!response.ok) {
+        throw new Error(`Failed to fetch workshop: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      const workshopData = data.success ? data.data : data;
+      
+      if (workshopData && workshopData.id) {
+        setWorkshop(workshopData);
+      } else {
+        setWorkshop(null);
+      }
+    } catch (error) {
+      console.error('Error fetching workshop:', error);
+      setWorkshop(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="max-w-2xl mx-auto p-8 space-y-8">
+          <Skeleton className="h-12 w-3/4" />
+          <Skeleton className="h-6 w-full" />
+          <div className="flex gap-4">
+            <Skeleton className="h-10 w-32" />
+            <Skeleton className="h-10 w-32" />
+            <Skeleton className="h-10 w-32" />
+          </div>
+          <div className="space-y-4">
+            <Skeleton className="h-40 w-full" />
+            <Skeleton className="h-40 w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // No workshop found
+  if (!workshop) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <h1 className="text-3xl font-bold">Workshop Not Found</h1>
+          <p className="text-muted-foreground">The workshop you're looking for doesn't exist.</p>
+          <Button asChild>
+            <a href="/academy">Back to Academy</a>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Helper functions
   const getImageUrl = (): string => {
-    if (workshop.images && workshop.images.length > 0) {
-      const firstImage = workshop.images[0];
-      if (typeof firstImage === 'object' && firstImage.image) {
-        const imageObj = firstImage.image as Media;
-        return imageObj.url || '';
+    // Use thumbnail if available
+    const workshopWithThumbnail = workshop as any;
+    if (workshopWithThumbnail?.thumbnail) {
+      if (typeof workshopWithThumbnail.thumbnail === 'object' && 'url' in workshopWithThumbnail.thumbnail) {
+        return workshopWithThumbnail.thumbnail.url || '';
       }
     }
-    return '/img/workshop-default.png'; // Fallback image
+    return '/img/workshop-default.png';
   };
 
-  const getTagTitle = (tag: string | Tag) => {
-    if (typeof tag === 'object' && tag !== null && 'title' in tag) {
-      return tag.title;
-    }
-    return null;
-  };
-
-  const getInstructorName = (): string => {
-    return workshop.instructor?.name || 'Expert Instructor';
-  };
-
-  const formatPrice = () => {
-    const price = workshop.pricing?.price || 0;
-    const currency = workshop.pricing?.currency || 'INR';
-    const symbol = currency === 'INR' ? '₹' : '$';
+  const getDescriptionText = (description: string | any[] | any | undefined) => {
+    if (!description) return 'Comprehensive workshop to advance your skills';
     
-    if (price === 0) return 'FREE';
-    return `${symbol}${price.toLocaleString('en-IN')}`;
+    // Handle Lexical editor format (root.children structure)
+    if (typeof description === 'object' && description.root && description.root.children) {
+      const text = description.root.children
+        .map((block: any) => {
+          if (block.children && Array.isArray(block.children)) {
+            return block.children.map((child: any) => child.text || '').join('');
+          }
+          if (block.text) return block.text;
+          return '';
+        })
+        .filter(Boolean)
+        .join(' ');
+      return text || 'Comprehensive workshop to advance your skills';
+    }
+    
+    // Handle simple rich text array format
+    if (Array.isArray(description)) {
+      const text = description
+        .map(block => {
+          if (block.children && Array.isArray(block.children)) {
+            return block.children.map((child: any) => child.text || '').join('');
+          }
+          if (block.text) return block.text;
+          return '';
+        })
+        .filter(Boolean)
+        .join(' ');
+      return text || 'Comprehensive workshop to advance your skills';
+    }
+    
+    if (typeof description === 'string') {
+      return description;
+    }
+    
+    // Handle object with text property
+    if (typeof description === 'object' && (description as any).text) {
+      return (description as any).text;
+    }
+    
+    return 'Comprehensive workshop to advance your skills';
   };
 
   const formatDuration = (): string => {
-    if (!workshop.schedule?.duration) return 'Duration TBA';
+    if (!workshop?.schedule?.duration) return 'Duration TBA';
     
     const duration = workshop.schedule.duration;
     if (duration < 1) {
@@ -63,14 +165,23 @@ const WorkshopDetail = ({ workshop }: WorkshopDetailProps) => {
     }
   };
 
+  const formatPrice = () => {
+    const price = workshop?.pricing?.price || 0;
+    const currency = workshop?.pricing?.currency || 'INR';
+    const symbol = currency === 'INR' ? '₹' : '$';
+    
+    if (price === 0) return 'FREE';
+    return `${symbol}${price.toLocaleString('en-IN')}`;
+  };
+
   const getLocationText = (): string => {
-    const platform = (workshop as any).onlineDetails?.platform?.trim();
-    if (workshop.mode === 'online') return platform || 'RentPrompts Platform';
-    if (workshop.mode === 'offline' && workshop.location?.city) {
+    const platform = (workshop as any)?.onlineDetails?.platform?.trim();
+    if (workshop?.mode === 'online') return platform || 'RentPrompts Platform';
+    if (workshop?.mode === 'offline' && workshop?.location?.city) {
       return workshop.location.city;
     }
-    if (workshop.mode === 'hybrid') return `${platform || 'RentPrompts Platform'} + Offline`;
-    return workshop.location?.country || platform || 'RentPrompts Platform';
+    if (workshop?.mode === 'hybrid') return `${platform || 'RentPrompts Platform'} + Offline`;
+    return workshop?.location?.country || platform || 'RentPrompts Platform';
   };
 
   const handleDownloadBrochure = async () => {
@@ -78,241 +189,335 @@ const WorkshopDetail = ({ workshop }: WorkshopDetailProps) => {
     setIsDownloadingBrochure(true);
 
     try {
-      // Prefer inline open in a new tab using the server proxy endpoint.
-      const inlineUrl = `/api/download-workshop-brochure/${workshop.id}?mode=inline`;
+      const inlineUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/download-workshop-brochure/${workshop.id}?mode=inline`;
       const opened = window.open(inlineUrl, '_blank', 'noopener,noreferrer');
 
-      // If popup blocked, fallback to forced download via fetch + blob
       if (!opened) {
-        const response = await fetch(`/api/download-workshop-brochure/${workshop.id}`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/download-workshop-brochure/${workshop.id}`, {
           method: 'GET',
         });
 
         if (!response.ok) {
-          const errorData = await response.json().catch(() => ({} as any));
-          throw new Error((errorData as any).error || 'Failed to download brochure');
-        }
-
-        // Get the filename from the response headers or use a default
-        const contentDisposition = response.headers.get('Content-Disposition');
-        let filename = `${workshop.title.replace(/[^a-zA-Z0-9]/g, '_')}_Brochure.pdf`;
-        if (contentDisposition) {
-          const filenameMatch = contentDisposition.match(/filename="(.+)"/);
-          if (filenameMatch) filename = filenameMatch[1];
+          throw new Error('Failed to download brochure');
         }
 
         const blob = await response.blob();
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
+        a.style.display = 'none';
         a.href = url;
-        a.download = filename;
+        a.download = `${workshop.title.replace(/[^a-zA-Z0-9]/g, '_')}_Brochure.pdf`;
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
         window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
       }
     } catch (error) {
       console.error('Error downloading brochure:', error);
-      alert('Failed to download brochure. Please try again later.');
     } finally {
       setIsDownloadingBrochure(false);
     }
   };
 
-  const imageUrl = getImageUrl();
-  const tagTitles = workshop.tags?.map(tag => getTagTitle(tag)).filter(Boolean).join(' • ') || 'WORKSHOP';
+  // Workshop data structure is available for rendering
+
+  // Merge workshop data with fallback data
+  const workshopData = {
+    title: workshop?.title || 'Workshop Title',
+    subtitle: getDescriptionText(workshop?.shortDescription),
+    description: getDescriptionText(workshop?.description) || getDescriptionText(workshop?.shortDescription),
+    duration: formatDuration(),
+    mode: workshop?.mode || 'Online',
+    location: getLocationText(),
+    price: formatPrice(),
+    whatYouLearn: (workshop?.whatToExpect && Array.isArray(workshop.whatToExpect) 
+      ? workshop.whatToExpect.map(item => {
+          // Handle object with point property
+          if (typeof item === 'object' && item !== null && 'point' in item) {
+            return String(item.point || '');
+          }
+          // Handle string
+          if (typeof item === 'string') {
+            return item;
+          }
+          // Fallback
+          return '';
+        }).filter(Boolean)
+      : [
+          'Core concepts and fundamentals',
+          'Practical hands-on experience', 
+          'Industry best practices',
+          'Real-world applications'
+        ]
+    ),
+    prerequisites: (workshop?.prerequisites 
+      ? (Array.isArray(workshop.prerequisites)
+          ? workshop.prerequisites.map(item => {
+              // Handle object with point property
+              if (typeof item === 'object' && item !== null && 'point' in item) {
+                return String(item.point || '');
+              }
+              // Handle string
+              if (typeof item === 'string') {
+                return item;
+              }
+              return '';
+            }).filter(Boolean)
+          : [String(workshop.prerequisites)]
+        )
+      : [
+          'Basic understanding of the subject area',
+          'Access to a computer and internet',
+          'Willingness to learn and practice'
+        ]
+    ),
+    instructor: {
+      name: workshop?.instructor?.name || 'Expert Instructor',
+      title: 'Workshop Instructor',
+      experience: '',
+      background: workshop?.instructor?.bio || 'Industry professional with proven track record',
+      image: workshop?.instructor?.image
+    }
+  };
 
   return (
     <>
-      {/* Workshop Hero Section - Following Course Detail Pattern */}
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <div className="max-w-4xl mx-auto text-center space-y-8">
-          {/* Workshop Image */}
-          <div className="relative w-full h-64 sm:h-80 md:h-96 rounded-2xl overflow-hidden shadow-2xl">
+      {/* Hero Section */}
+      <div className="bg-background flex items-center justify-center px-4 sm:px-6 py-24 md:py-32 pt-32 md:pt-40">
+        <div className="w-[1400px] max-w-[95%] mx-auto text-center space-y-4 md:space-y-6">
+          {/* Workshop Hero Image */}
+          <div className="relative w-full h-48 sm:h-64 md:h-80 lg:h-96 rounded-2xl overflow-hidden shadow-2xl">
             <img
-              src={imageUrl}
-              alt={workshop.title}
+              src={getImageUrl()}
+              alt={workshopData.title}
               className="w-full h-full object-cover"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = '/img/workshop-default.png';
-              }}
+              onError={(e) => { (e.target as HTMLImageElement).src = '/img/workshop-default.png'; }}
             />
-            {/* Gradient overlay */}
+            {/* Gradient overlay for readability */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-            
-            {/* Price Badge */}
-            <div className="absolute top-4 right-4">
-              <div className="bg-green-500 text-white text-sm font-bold px-3 py-1.5 rounded-full shadow-lg">
-                {formatPrice()}
+
+            {/* Price/Free Badge */}
+            <div className="absolute top-2 right-2 sm:top-4 sm:right-4">
+              <div className="bg-green-500 text-white text-xs sm:text-sm font-bold px-2 py-1 sm:px-3 sm:py-1.5 rounded-full shadow-lg">
+                {workshopData.price}
               </div>
             </div>
 
-            {/* Tags Badge */}
-            <div className="absolute top-4 left-4">
-              <div className="bg-black/80 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20">
-                {tagTitles}
+            {/* Mode Badge */}
+            <div className="absolute top-2 left-2 sm:top-4 sm:left-4 flex gap-2">
+              <div className="bg-black/80 backdrop-blur-sm text-white text-[10px] sm:text-xs font-semibold px-2 py-1 sm:px-3 sm:py-1.5 rounded-full border border-white/20 whitespace-nowrap">
+                {workshopData.mode.toUpperCase()} • WORKSHOP
               </div>
             </div>
           </div>
 
-          {/* Main Content */}
-          <div className="space-y-6">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
-              {workshop.title}
+          {/* Main Heading */}
+          <div className="space-y-3 md:space-y-4 px-2">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-secondary-foreground leading-tight">
+              {workshopData.title}
             </h1>
-            <p className="text-muted-foreground text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
-              {workshop.shortDescription}
-            </p>
+            <p className="text-muted-foreground text-base md:text-lg">{workshopData.subtitle}</p>
           </div>
 
-          {/* Workshop Info Icons */}
-          <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-12">
-            <div className="flex items-center gap-3 text-foreground/90">
-              <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-              </svg>
-              <span className="text-lg font-medium">{formatDuration()}</span>
+          {/* Feature Icons */}
+          <div className="flex flex-row flex-wrap items-center justify-center gap-3 sm:gap-4 md:gap-8 lg:gap-12">
+            <div className="flex items-center gap-2 text-secondary-foreground/90">
+              <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
+              <span className="text-sm sm:text-base md:text-lg">{workshopData.duration}</span>
             </div>
-            <div className="flex items-center gap-3 text-foreground/90">
-              <svg className="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z" />
-              </svg>
-              <span className="text-lg font-medium capitalize">{workshop.mode || 'Online'}</span>
+            <div className="flex items-center gap-2 text-secondary-foreground/90">
+              <Monitor className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
+              <span className="text-sm sm:text-base md:text-lg">{workshopData.mode}</span>
             </div>
-            <div className="flex items-center gap-3 text-foreground/90">
-              <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-              </svg>
-              <span className="text-lg font-medium">{getLocationText()}</span>
+            <div className="flex items-center gap-2 text-secondary-foreground/90">
+              <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
+              <span className="text-sm sm:text-base md:text-lg">{workshopData.location}</span>
             </div>
           </div>
 
-          {/* Schedule Info */}
-          {workshop.schedule?.startDate && (
-            <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16">
-              <div className="text-center">
-                <p className="text-muted-foreground text-sm mb-1">Start Date</p>
-                <p className="text-foreground text-xl font-semibold">
-                  {new Date(workshop.schedule.startDate).toLocaleDateString('en-US', { 
-                    month: 'long', 
-                    day: 'numeric', 
-                    year: 'numeric' 
-                  })}
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="text-muted-foreground text-sm mb-1">Start Time</p>
-                <p className="text-foreground text-xl font-semibold">
-                  {new Date(workshop.schedule.startDate).toLocaleTimeString('en-US', { 
-                    hour: '2-digit', 
-                    minute: '2-digit',
-                    timeZoneName: 'short' 
-                  })}
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="text-muted-foreground text-sm mb-1">Instructor</p>
-                <p className="text-foreground text-xl font-semibold">{getInstructorName()}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-            {(() => {
-              const actualStatus = workshop.actualStatus || workshop.status;
-              const canRegister = workshop.registrationOpen && actualStatus === 'published';
+          {/* CTA Buttons - Sticky on Mobile */}
+          <div className="sticky bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border p-4 sm:relative sm:bg-transparent sm:backdrop-blur-none sm:border-0 sm:p-0 z-40">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center max-w-[1400px] mx-auto">
+              <Button
+                onClick={() => setIsModalOpen(true)}
+                size="lg"
+                className="px-6 py-3 sm:px-8 text-base sm:text-lg font-semibold w-full sm:w-auto"
+              >
+                Enroll Now
+              </Button>
               
-              if (actualStatus === 'completed') {
-                return (
-                  <>
-                    <button
-                      disabled
-                      className="px-8 py-3 bg-gray-500 text-white font-semibold rounded-lg cursor-not-allowed opacity-75 min-w-[160px]"
-                    >
-                      Workshop Completed
-                    </button>
-                    <button
-                      onClick={() => {
-                        const reviewsSection = document.getElementById('reviews-section');
-                        reviewsSection?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="px-8 py-3 bg-transparent border-2 border-blue-500 text-blue-600 hover:bg-blue-500 hover:text-white font-semibold rounded-lg transition-all duration-300 min-w-[160px]"
-                    >
-                      View Reviews
-                    </button>
-                    <button
-                      onClick={handleDownloadBrochure}
-                      disabled={isDownloadingBrochure}
-                      className="px-8 py-3 bg-transparent border-2 border-green-500 text-green-600 hover:bg-green-500 hover:text-white font-semibold rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed min-w-[160px]"
-                    >
-                      {isDownloadingBrochure ? 'Downloading...' : 'Download Brochure'}
-                    </button>
-                  </>
-                );
-              } else if (actualStatus === 'in_progress') {
-                return (
-                  <>
-                    <button
-                      disabled
-                      className="px-8 py-3 bg-blue-500 text-white font-semibold rounded-lg cursor-not-allowed opacity-75 min-w-[160px]"
-                    >
-                      Workshop In Progress
-                    </button>
-                    <button
-                      onClick={handleDownloadBrochure}
-                      disabled={isDownloadingBrochure}
-                      className="px-8 py-3 bg-transparent border-2 border-blue-500 text-blue-600 hover:bg-blue-500 hover:text-white font-semibold rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed min-w-[160px]"
-                    >
-                      {isDownloadingBrochure ? 'Downloading...' : 'Download Brochure'}
-                    </button>
-                  </>
-                );
-              } else if (!canRegister || actualStatus === 'registration_closed') {
-                return (
-                  <>
-                    <button
-                      disabled
-                      className="px-8 py-3 bg-red-500 text-white font-semibold rounded-lg cursor-not-allowed opacity-75 min-w-[160px]"
-                    >
-                      Registration Closed
-                    </button>
-                    <button
-                      onClick={handleDownloadBrochure}
-                      disabled={isDownloadingBrochure}
-                      className="px-8 py-3 bg-transparent border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white font-semibold rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed min-w-[160px]"
-                    >
-                      {isDownloadingBrochure ? 'Downloading...' : 'Download Brochure'}
-                    </button>
-                  </>
-                );
-              } else {
-                return (
-                  <>
-                    <button
-                      onClick={() => setIsModalOpen(true)}
-                      className="px-8 py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg text-lg min-w-[160px]"
-                    >
-                      Apply Now
-                    </button>
-                    <button
-                      onClick={handleDownloadBrochure}
-                      disabled={isDownloadingBrochure}
-                      className="px-8 py-3 bg-transparent border-2 border-purple-500 text-purple-600 hover:bg-purple-500 hover:text-white font-semibold rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed min-w-[160px]"
-                    >
-                      {isDownloadingBrochure ? 'Downloading...' : 'Download Brochure'}
-                    </button>
-                  </>
-                );
-              }
-            })()}
+              {workshop?.brochure && (
+                <Button
+                  onClick={handleDownloadBrochure}
+                  disabled={isDownloadingBrochure}
+                  variant="outline"
+                  size="lg"
+                  className="px-6 py-3 sm:px-8 text-base sm:text-lg font-semibold w-full sm:w-auto"
+                >
+                  {isDownloadingBrochure ? 'Downloading...' : 'Download Brochure'}
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </div>
-      <EnrollModal workshop={workshop} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+
+      {/* Enrollment Modal */}
+      <EnrollModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        workshop={{
+          id: workshop?.id || '',
+          title: workshop?.title || '',
+          pricing: workshop?.pricing,
+          status: workshop?.status,
+          registrationOpen: true // Will be calculated by the modal based on other factors
+        }}
+      />
+
+      {/* Workshop Details Section */}
+      <div className="min-h-screen bg-background">
+        <div className="max-w-[1400px] mx-auto px-6 py-12 md:py-20 space-y-12 md:space-y-20">
+          
+          {/* Program Overview */}
+          <section className="text-left space-y-6 md:space-y-8">
+            <div className="space-y-3 md:space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 md:w-10 md:h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                  <BookOpen className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                </div>
+                <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-secondary-foreground">Workshop Overview</h2>
+              </div>
+              <div className="w-16 md:w-20 h-1 bg-primary rounded-full"></div>
+            </div>
+            <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-5xl leading-relaxed font-medium">{workshopData.description}</p>
+          </section>
+
+          {/* What You'll Learn */}
+          <section className="space-y-6 md:space-y-10">
+            <div className="space-y-3 md:space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 md:w-10 md:h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
+                  <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
+                </div>
+                <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-secondary-foreground">What You'll Learn</h2>
+              </div>
+              <div className="w-16 md:w-20 h-1 bg-green-500 rounded-full"></div>
+            </div>
+
+            <Card className="border-0 bg-gradient-to-br from-card/80 to-card/40 shadow-lg">
+              <CardContent className="p-6 md:p-10">
+                <div className="grid md:grid-cols-2 gap-6 md:gap-8 lg:gap-x-20">
+                  {workshopData.whatYouLearn.map((item, index) => (
+                    <div key={index} className="flex items-start gap-3 md:gap-4 group">
+                      <div className="w-6 h-6 md:w-8 md:h-8 bg-green-500/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-green-500/20 transition-colors">
+                        <CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
+                      </div>
+                      <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
+                        {typeof item === 'string' ? item : String(item)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </section>
+
+          <div className="grid lg:grid-cols-2 gap-12 md:gap-20">
+            {/* Prerequisites */}
+            <section className="space-y-6 md:space-y-8">
+              <div className="space-y-3 md:space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 md:w-10 md:h-10 bg-accent rounded-lg flex items-center justify-center">
+                    <Target className="w-4 h-4 md:w-5 md:h-5 text-secondary-foreground" />
+                  </div>
+                  <h2 className="text-2xl md:text-3xl font-bold text-secondary-foreground">Prerequisites</h2>
+                </div>
+                <div className="w-12 md:w-16 h-1 bg-accent/80 rounded-full"></div>
+              </div>
+
+              <Card className="border-0 bg-card shadow-md">
+                <CardContent className="p-6 md:p-8">
+                  <div className="space-y-4 md:space-y-6">
+                    {workshopData.prerequisites.map((prereq, index) => (
+                      <div key={index} className="flex items-start gap-3 md:gap-4 group">
+                        <div className="w-6 h-6 md:w-8 md:h-8 bg-accent/80 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-accent transition-colors">
+                          <Target className="w-3 h-3 md:w-4 md:h-4 text-secondary-foreground" />
+                        </div>
+                        <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
+                          {typeof prereq === 'string' ? prereq : String(prereq)}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </section>
+
+            {/* Instructor */}
+            <section className="space-y-6 md:space-y-8">
+              <div className="space-y-3 md:space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center">
+                    <Users className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                  </div>
+                  <h2 className="text-2xl md:text-3xl font-bold text-secondary-foreground">Lead Instructor</h2>
+                </div>
+                <div className="w-12 md:w-16 h-1 bg-primary rounded-full"></div>
+              </div>
+
+              <Card className="border-0 bg-card shadow-lg hover:shadow-xl transition-shadow">
+                <CardContent className="p-6 md:p-8">
+                  <div className="space-y-4 md:space-y-6">
+                    <div className="flex items-start gap-4 md:gap-6">
+                      {workshopData.instructor.image && typeof workshopData.instructor.image === 'object' && (workshopData.instructor.image as any).url ? (
+                        <img 
+                          src={(workshopData.instructor.image as any).url} 
+                          alt={workshopData.instructor.name}
+                          className="w-12 h-12 md:w-16 md:h-16 rounded-xl object-cover shadow-lg"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).style.display = 'none';
+                            (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
+                          }}
+                        />
+                      ) : null}
+                      <div className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-xl flex items-center justify-center shadow-lg ${workshopData.instructor.image && typeof workshopData.instructor.image === 'object' && (workshopData.instructor.image as any).url ? 'hidden' : ''}`}>
+                        <Users className="w-6 h-6 md:w-8 md:h-8 text-secondary-foreground" />
+                      </div>
+                      <div className="space-y-1 md:space-y-2">
+                        <h3 className="font-bold text-xl md:text-2xl text-secondary-foreground">{workshopData.instructor.name}</h3>
+                        <p className="text-muted-foreground font-medium text-base md:text-lg">{workshopData.instructor.title}</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      {workshopData.instructor.experience && (
+                        <div className="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-lg">
+                          <div className="w-6 h-6 md:w-8 md:h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                            <Award className="w-3 h-3 md:w-4 md:h-4 text-primary" />
+                          </div>
+                          <span className="text-muted-foreground font-medium text-sm md:text-base">{workshopData.instructor.experience}</span>
+                        </div>
+                      )}
+
+                      <div className="flex items-start gap-3 md:gap-4 p-3 md:p-4 rounded-lg">
+                        <div className="w-6 h-6 md:w-8 md:h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <Clock className="w-3 h-3 md:w-4 md:h-4 text-primary" />
+                        </div>
+                        <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base">
+                          {workshopData.instructor.background}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </section>
+          </div>
+        </div>
+      </div>
     </>
   );
 };
 
 export default WorkshopDetail;
-

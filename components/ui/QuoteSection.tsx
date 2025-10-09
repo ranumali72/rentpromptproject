@@ -31,11 +31,7 @@ const quotes = [
     border: "2px solid #b39dfa",
   },
   {
-    text: (
-      <>
-        AI is the most powerful technology force of our time. It&apos;s enabling breakthroughs in<br />every industry, from healthcare to transportation to finance.
-      </>
-    ),
+    text: "AI is the most powerful technology force of our time. It's enabling breakthroughs in every industry, from healthcare to transportation to finance.",
     author: "Jensen Huang",
     title: "Founder, NVIDIA",
     img: "/img/jensen-huang-quote.png",
@@ -109,89 +105,38 @@ const QuoteSection = () => {
   const quote = quotes[current];
 
   return (
-    <div
-      className="card-border-enhanced bg-card text-card-foreground"
-      style={{
-        borderRadius: "1.5rem",
-        display: "flex",
-        alignItems: "stretch",
-        justifyContent: "space-between",
-        padding: "0",
-        margin: "2rem auto",
-        maxWidth: "1200px",
-        minHeight: "440px",
-        height: "440px",
-        position: "relative",
-        boxShadow: "var(--shadow-lg)",
-        overflow: "hidden",
-      }}
-    >
+    <div className="w-full px-4 sm:px-6 md:px-8 my-8">
+      <div className="card-border-enhanced bg-card text-card-foreground rounded-3xl flex flex-col md:flex-row items-stretch justify-between p-0 mx-auto max-w-[1200px] min-h-[300px] md:min-h-[440px] md:h-[440px] relative shadow-lg overflow-hidden">
       {/* Left: Quote */}
-      <div className="flex flex-col justify-center px-14 py-14" style={{ flex: 1.5, height: "100%" }}>
-        <div className="heading-1 mb-9" style={{ fontSize: "2.6rem", lineHeight: 1.15, minHeight: "120px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-          <span className="text-primary" style={{ fontSize: "3.2rem", marginRight: "0.7rem", verticalAlign: "top" }}>“</span>
-          {quote.text}
+      <div className="flex flex-col justify-center px-6 py-8 md:px-14 md:py-14 flex-1 md:flex-[1.5]">
+        <div className="heading-1 mb-6 md:mb-9 text-xl md:text-4xl lg:text-[2.6rem] leading-tight md:leading-[1.15] min-h-[80px] md:min-h-[120px] flex flex-col justify-center">
+          <span className="text-primary text-3xl md:text-5xl lg:text-[3.2rem] mr-2 md:mr-3 align-top">"</span>
+          <span className="inline">{quote.text}</span>
         </div>
-        <div className="mt-6">
-          <div className="card-title mb-1">{quote.author}</div>
-          <div className="card-subtitle text-muted-foreground" style={{ fontSize: "1.05rem" }}>{quote.title}</div>
+        <div className="mt-4 md:mt-6">
+          <div className="card-title mb-1 text-lg md:text-xl">{quote.author}</div>
+          <div className="card-subtitle text-muted-foreground text-sm md:text-base lg:text-[1.05rem]">{quote.title}</div>
         </div>
       </div>
+      
       {/* Right: Gradient and Image */}
-      <div
-        style={{
-          flex: 1,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: quote.gradient,
-          minHeight: "100%",
-          height: "100%",
-          position: "relative",
-          transition: "background 0.5s cubic-bezier(.4,0,.2,1)",
-        }}
+      <div 
+        className="flex-1 flex items-center justify-center relative transition-all duration-500 ease-out min-h-[200px] md:min-h-full"
+        style={{ background: quote.gradient }}
       >
-        <div
-          style={{
-            width: 260,
-            height: 260,
-            borderRadius: "1.2rem",
-            background: "rgba(40,30,80,0.10)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            boxShadow: "0 2px 32px 0 #5627FF33",
-            position: "relative",
-            transition: "border 0.5s cubic-bezier(.4,0,.2,1)",
-          }}
-        >
+        <div className="w-48 h-48 md:w-[260px] md:h-[260px] rounded-2xl bg-black/10 flex items-center justify-center shadow-[0_2px_32px_0_rgba(86,39,255,0.2)] relative transition-all duration-500 ease-out">
           <img
             src={quote.img}
             alt={quote.author}
-            style={{
-              width: 120,
-              height: 120,
-              objectFit: "cover",
-              borderRadius: "0.7rem",
-              filter: "brightness(0.95) grayscale(0.1)",
-              border: "2px solid hsl(var(--primary))",
-              transition: "border 0.5s cubic-bezier(.4,0,.2,1)",
-            }}
+            className="w-20 h-20 md:w-[120px] md:h-[120px] object-cover rounded-xl border-2 border-primary transition-all duration-500 ease-out"
+            style={{ filter: "brightness(0.95) grayscale(0.1)" }}
           />
-          <div
-            className="card-title"
-            style={{
-              position: "absolute",
-              top: 12,
-              left: 16,
-              fontSize: "1.1rem",
-              textShadow: "0 2px 8px #18181b",
-            }}
-          >
+          <div className="card-title absolute top-3 left-4 text-sm md:text-lg shadow-[0_2px_8px_rgba(24,24,27,1)]">
             {quote.author}
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 };

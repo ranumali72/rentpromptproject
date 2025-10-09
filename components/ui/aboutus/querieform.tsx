@@ -108,7 +108,7 @@ export function QuerieForm() {
   };
 
   return (
-    <div className="w-full md:w-1/2 mx-auto rounded-sm pt-10 px-4 md:p-8 bg-card border-2 border-border/80 hover:border-border">
+    <div className="w-full md:w-1/2 mx-auto rounded-sm pt-10 px-4 md:p-8 bg-card border-2 border-border/80 hover:border-border min-h-[550px] lg:min-h-[500px]">
       <h2 className="mb-4 text-secondary-foreground text-3xl lg:text-4xl font-bold tracking-tight">
         Write to us
       </h2>
@@ -127,7 +127,7 @@ export function QuerieForm() {
               id="username"
               name="username"
               type="text"
-              placeholder="Enter your name"
+              placeholder="Enter name"
               value={formData.username}
               onChange={handleChange}
               className="focus:border-input text-muted-foreground"
@@ -145,7 +145,7 @@ export function QuerieForm() {
               id="email"
               name="email"
               type="email"
-              placeholder="Enter your email"
+              placeholder="Enter email"
               value={formData.email}
               onChange={handleChange}
               className="focus:border-input text-muted-foreground"

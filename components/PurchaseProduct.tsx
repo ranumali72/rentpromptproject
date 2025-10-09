@@ -9,7 +9,20 @@ import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 
 const PurchaseProduct = ({ user, purchases }: any) => {
-  const [showAlldescription, setShowAllDescription] = useState<Purchase | null>(null);
+  const [showAlldescription, setShowAllDescription] = useState(null);
+  const scrollContainerRefTopFeatured = useRef(null);
+
+  const scrollLeft = (ref) => {
+    if (ref.current) {
+      ref.current.scrollBy({ left: -300, behavior: "smooth" });
+    }
+  };
+
+  const scrollRight = (ref) => {
+    if (ref.current) {
+      ref.current.scrollBy({ left: 300, behavior: "smooth" });
+    }
+  };
 
   const handleCardClick = (purchase: Purchase) => {
     setShowAllDescription(purchase);

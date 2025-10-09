@@ -2,8 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { toast } from "sonner";
-
-import { Save, Bookmark, Loader2 } from "lucide-react";
+import { Bookmark, Loader2 } from "lucide-react";
 import { StoragePurchaseModal } from "./StoragePurchaseModal";
 import { DropdownMenuItem } from "./ui/dropdown-menu";
 
@@ -128,6 +127,7 @@ export const SaveMediaButton = ({
           mediaType,
           source: sourceType,
           modelName,
+          generatedFrom: 'marketplace'
         }),
       });
 

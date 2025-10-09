@@ -31,7 +31,12 @@ const SIZE_CLASS_MAP: Record<BuyNowButtonSize, string> = {
   sm: "min-w-[110px] px-3.5 py-1.5 text-[10px]",
 };
 
-const BuyNowProducts = ({ product, user, size = "lg", className }: BuyNowProductsProps) => {
+const BuyNowProducts = ({
+  product,
+  user,
+  size = "lg",
+  className,
+}: BuyNowProductsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -54,7 +59,7 @@ const BuyNowProducts = ({ product, user, size = "lg", className }: BuyNowProduct
 
   const handleConfirmPurchase = async () => {
     try {
-      setLoading(true)
+      setLoading(true);
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/purchaseProduct`,
         {
@@ -62,7 +67,7 @@ const BuyNowProducts = ({ product, user, size = "lg", className }: BuyNowProduct
           headers: {
             "Content-Type": "application/json",
           },
-          credentials: 'include',
+          credentials: "include",
           body: JSON.stringify({
             productId: product.id,
           }),
@@ -72,23 +77,24 @@ const BuyNowProducts = ({ product, user, size = "lg", className }: BuyNowProduct
       const result = await response.json();
 
       if (response.ok) {
-        setLoading(false)
+        setLoading(false);
         setIsModalOpen(false);
         toast.success(
           "Product Purchase Successful and Credits have been deducted."
         );
-        router.push(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/thank-you?purchaseId=${result.purchase.id}`
-        );
+        router.push(`/thank-you?purchaseId=${result.purchase.id}`);
       } else {
-        setLoading(false)
+        setLoading(false);
         toast.error(result.message);
       }
 
       try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
-          credentials: "include",
-        });
+        const userRes = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+          {
+            credentials: "include",
+          }
+        );
 
         if (!userRes.ok) {
           throw new Error("Failed to fetch updated user data");
@@ -109,12 +115,11 @@ const BuyNowProducts = ({ product, user, size = "lg", className }: BuyNowProduct
     <>
       <button
         onClick={handleBuyNow}
-        className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-[var(--radius)] border border-border bg-gradient-to-r from-primary via-primary to-secondary text-primary-foreground font-semibold uppercase tracking-wide shadow-lg transition duration-300 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${SIZE_CLASS_MAP[size]} ${className ?? ""}`}
+        className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-[var(--radius)] border border-border bg-gradient-to-r from-primary via-primary to-secondary text-primary-foreground font-semibold uppercase tracking-wide shadow-lg transition duration-300 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+          SIZE_CLASS_MAP[size]
+        } ${className ?? ""}`}
       >
-        <span className="relative z-10 flex items-center gap-2">
-          Buy Now
-          
-        </span>
+        <span className="relative z-10 flex items-center gap-2">Buy Now</span>
         <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
       </button>
       {isModalOpen && (
@@ -152,11 +157,26 @@ const BuyNowProducts = ({ product, user, size = "lg", className }: BuyNowProduct
             </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">
-              <Button variant="outline" onClick={() => setIsModalOpen(false) } disabled={loading}>
+              <Button
+                variant="outline"
+                onClick={() => setIsModalOpen(false)}
+                disabled={loading}
+              >
                 Close
               </Button>
-              <Button variant="outline" onClick={handleConfirmPurchase} disabled={loading}>
-                {loading ? <span className='flex items-center'>Purchasing <Loader2 className='w-5 h-5 ml-2 spin-animation' /></span> : 'Confirm'}
+              <Button
+                variant="outline"
+                onClick={handleConfirmPurchase}
+                disabled={loading}
+              >
+                {loading ? (
+                  <span className="flex items-center">
+                    Purchasing{" "}
+                    <Loader2 className="w-5 h-5 ml-2 spin-animation" />
+                  </span>
+                ) : (
+                  "Confirm"
+                )}
               </Button>
             </div>
           </div>

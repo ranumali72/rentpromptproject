@@ -28,6 +28,7 @@ import { UpdatedTextArea } from "../ui/updatedTextArea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 
 interface RentFormProps {
@@ -71,18 +72,18 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   };
 
   const handleOnSubmit = async (e: any) => {
-    e.preventDefault();
-    if (!user) {
-      toast.error("Please login to use this app");
-      return;
-    }
-    if (user.coinBalance <= rapp.totalCost) {
-      toast.error("Insufficient Credits to Run this app");
-      return;
-    }
-    try {
-      setSpinLoading(true);
-      toast.loading("Running...");
+  e.preventDefault();
+  setOutput('')
+  if (!user) {
+    toast.error("Please login to use this app");
+    return;
+  }
+  if (user?.coinBalance <= rapp?.totalCost) {
+    toast.error("Insufficient Credits to Run this app");
+    return;
+  }
+  try {
+    setSpinLoading(true);
 
       const formData = new FormData(e.target);
       // Add selected options to FormData
@@ -579,7 +580,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     <div className="space-y-6 p-4 sm:p-6 min-h-[530px]">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] min-h-[510px] items-stretch">
         <form
-          className="flex h-full flex-col gap-6 rounded-2xl border border-border/60 bg-card/50 p-6 shadow-sm backdrop-blur"
+          className="flex h-full flex-col gap-6 rounded-2xl border-2 border-border bg-card/50 p-4 sm:p-6 shadow-sm backdrop-blur md:border md:border-border/60"
           onSubmit={handleOnSubmit}
         >
           <div className="flex items-start justify-between gap-4">
@@ -887,7 +888,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           </div>
         </form>
 
-        <div className="flex h-full flex-col rounded-2xl border border-border/60 bg-card/40 p-6 shadow-sm">
+        <div className="flex h-full flex-col rounded-2xl border-2 border-border bg-card/40 p-4 sm:p-6 shadow-sm md:border md:border-border/60">
           <div className="flex items-start justify-between">
             <div>
               <h3 className="text-xl font-semibold text-foreground">Output Preview</h3>
@@ -899,7 +900,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             {output ? (
               <div className="flex h-full flex-col space-y-6">
                 {rapp.modelType === "text" || rapp.modelType === "vision" ? (
-                  <div className="relative rounded-xl border border-border/60 bg-background/50 p-5">
+                  <div className="relative rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
                     <div className="mb-4 flex items-center justify-between">
                       <h4 className="text-base font-semibold text-foreground">Output</h4>
                       <div className="flex items-center gap-2">
@@ -972,14 +973,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 ) : null}
 
                 {rapp.modelType === "image" ? (
-                  <div className="rounded-xl border border-border/60 bg-background/50 p-5">
+                  <div className="rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
                     <div className="mb-4 flex items-center justify-between">
                       <h4 className="text-base font-semibold text-foreground">Image Output</h4>
                       <MediaActionsDropdown
                         output={output}
                         mediaType="image"
                         sourceType="ai-apps"
-                        sourceName={rapp?.name}
+                        modelName={rapp?.name}
                         onDownload={handleDownloadImage}
                         onShare={handleShareImage}
                       />
@@ -989,14 +990,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 ) : null}
 
                 {rapp.modelType === "video" ? (
-                  <div className="rounded-xl border border-border/60 bg-background/50 p-5">
+                  <div className="rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
                     <div className="mb-4 flex items-center justify-between">
                       <h4 className="text-base font-semibold text-foreground">Video Output</h4>
                       <MediaActionsDropdown
                         output={videoOutput}
                         mediaType="video"
                         sourceType="ai-apps"
-                        sourceName={rapp?.name}
+                        modelName={rapp?.name}
                         onDownload={handleDownloadVideo}
                         onShare={handleShareVideo}
                       />
@@ -1009,14 +1010,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 ) : null}
 
                 {rapp.modelType === "audio" ? (
-                  <div className="rounded-xl border border-border/60 bg-background/50 p-5">
+                  <div className="rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
                     <div className="mb-4 flex items-center justify-between">
                       <h4 className="text-base font-semibold text-foreground">Audio Output</h4>
                       <MediaActionsDropdown
                         output={audioFile}
                         mediaType="audio"
                         sourceType="ai-apps"
-                        sourceName={rapp?.name}
+                        modelName={rapp?.name}
                         onDownload={handleDownloadAudio}
                         onShare={handleShareAudio}
                       />

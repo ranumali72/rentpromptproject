@@ -4,15 +4,15 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Clock, Monitor, Globe, CheckCircle, Users, Award, BookOpen, Target, TrendingUp } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+// Removed unused dialog imports since we're using CourseEnrollmentModal
 import { Skeleton } from "@/components/ui/skeleton"
 import { useState, useEffect } from "react"
+import { validateCourseAccess, validateCustomerDetails } from "@/lib/academy-validation"
+import CourseEnrollmentModal from "./CourseEnrollmentModal"
 
 interface CourseDetailProps {
   params: {
-    slug: string;
+    courseId: string;
   };
   initialCourse?: Course | null;
 }
@@ -38,6 +38,7 @@ interface Course {
   isFree?: boolean;
   level?: string;
   slug?: string;
+  status?: string; // Added for validation
   instructor?: {
     name: string;
     bio?: string;
@@ -59,6 +60,8 @@ interface Course {
   };
   brochureUrl?: string;
 }
+
+// Using centralized validation functions from @/lib/academy-validation
 
 // Configuration for fallback data and other constants
 const COURSE_CONFIG = {
@@ -87,7 +90,7 @@ const COURSE_CONFIG = {
     instructor: {
       name: process.env.NEXT_PUBLIC_DEFAULT_INSTRUCTOR_NAME || "Expert Instructor",
       title: process.env.NEXT_PUBLIC_DEFAULT_INSTRUCTOR_TITLE || "Subject Matter Expert",
-      experience: process.env.NEXT_PUBLIC_DEFAULT_INSTRUCTOR_EXPERIENCE || "5+ years of experience",
+      experience: "",
       background: process.env.NEXT_PUBLIC_DEFAULT_INSTRUCTOR_BACKGROUND || "Industry professional with proven track record"
     }
   },
@@ -107,14 +110,11 @@ const { fallbackData, api, assets } = COURSE_CONFIG;
 // Resolve a display image for the course (similar to workshop hero)
 const resolveCourseImageUrl = (course?: Course | null): string => {
   try {
-    const first = (course as any)?.attachment?.[0];
-    if (first) {
-      if (typeof first === 'string') return first;
-      if (typeof first === 'object') {
-        if ((first as any).url) return (first as any).url as string;
-        const img = (first as any).image;
-        if (img && typeof img === 'object' && (img as any).url) return (img as any).url as string;
-      }
+    // Use thumbnail if available
+    const thumbnail = (course as any)?.thumbnail;
+    if (thumbnail) {
+      if (typeof thumbnail === 'string') return thumbnail;
+      if (typeof thumbnail === 'object' && thumbnail.url) return thumbnail.url as string;
     }
     if (typeof (course as any)?.image === 'string') return (course as any).image as string;
   } catch {}
@@ -124,59 +124,45 @@ const resolveCourseImageUrl = (course?: Course | null): string => {
 export default function CourseDetail({ params, initialCourse = null }: CourseDetailProps) {
   const [course, setCourse] = useState<Course | null>(initialCourse);
   const [loading, setLoading] = useState(!initialCourse);
-  const [openDialog, setOpenDialog] = useState(false)
-  const [dialogType, setDialogType] = useState<"apply" | null>(null)
-  const [submitting, setSubmitting] = useState(false)
-  const [form, setForm] = useState({ name: "", email: "", mobile: "" })
+  const [modalOpen, setModalOpen] = useState(false)
 
   useEffect(() => {
-    // Only fetch if we don't have initial data or if the slug changes
-    if (!initialCourse || (course && course.slug !== params.slug)) {
+    // Only fetch if we don't have initial data or if the course ID changes
+    if (!initialCourse || (course && course.id !== params.courseId)) {
       fetchCourseDetails();
     }
-  }, [params.slug, initialCourse]);
+  }, [params.courseId, initialCourse]);
 
   const fetchCourseDetails = async () => {
     try {
       setLoading(true);
-      console.log('Fetching course with slug/id:', params.slug);
       
-      // First try to fetch by ID or slug
-      const response = await fetch(`${api.baseUrl}${api.endpoints.courses}?slug=${params.slug}`);
+      // Use unified backend endpoint: /api/courses/:courseId (supports both ID and slug)
+      const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/${params.courseId}`;
+      const response = await fetch(apiUrl);
       
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Failed to fetch course. Status:', response.status, 'Response:', errorText);
-        throw new Error(`Failed to fetch course: ${response.status} ${response.statusText}`);
+        throw new Error(`Failed to fetch course: ${response.status}`);
       }
       
-      const result = await response.json();
-      console.log('API Response:', JSON.stringify(result, null, 2));
+      const data = await response.json();
+      const courseData = data.success ? data.data : data;
       
-      // Handle the response structure - the API returns { docs: [...] } for queries
-      let courseData;
-      if (result.docs && Array.isArray(result.docs) && result.docs.length > 0) {
-        // Handle array response from find() query
-        courseData = result.docs[0];
-      } else if (result.id) {
-        // Handle direct object response from findByID()
-        courseData = result;
-      } else if (result.data && Array.isArray(result.data) && result.data.length > 0) {
-        // Fallback to data array if present
-        courseData = result.data[0];
-      } else {
-        console.warn('No course data found in response');
-        console.warn('Response structure:', Object.keys(result));
-      }
-      
-      if (courseData) {
+      if (courseData && courseData.id) {
+        // Validate course access
+        const validation = validateCourseAccess(courseData, null);
+        if (!validation.canAccess) {
+          // Course access denied
+          setCourse(null);
+          return;
+        }
         setCourse(courseData);
       } else {
-        console.error("Course not found");
+        // No course data found
         setCourse(null);
       }
     } catch (error) {
-      console.error("Error fetching course:", error);
+      // Error fetching course
       setCourse(null);
     } finally {
       setLoading(false);
@@ -184,19 +170,46 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
   };
 
   // Helper function to get description text
-  const getDescriptionText = (description: string | any[] | undefined) => {
+  const getDescriptionText = (description: string | any[] | any | undefined) => {
     if (!description) return fallbackData.subtitle;
     
-    if (Array.isArray(description)) {
-      return description
-        .map(block => 
-          block.children?.map((child: any) => child.text).join('') || ''
-        )
+    // Handle Lexical editor format (root.children structure)
+    if (typeof description === 'object' && description.root && description.root.children) {
+      const text = description.root.children
+        .map((block: any) => {
+          if (block.children && Array.isArray(block.children)) {
+            return block.children.map((child: any) => child.text || '').join('');
+          }
+          if (block.text) return block.text;
+          return '';
+        })
+        .filter(Boolean)
         .join(' ');
+      return text || fallbackData.subtitle;
+    }
+    
+    // Handle simple rich text array format
+    if (Array.isArray(description)) {
+      const text = description
+        .map(block => {
+          if (block.children && Array.isArray(block.children)) {
+            return block.children.map((child: any) => child.text || '').join('');
+          }
+          if (block.text) return block.text;
+          return '';
+        })
+        .filter(Boolean)
+        .join(' ');
+      return text || fallbackData.subtitle;
     }
     
     if (typeof description === 'string') {
       return description;
+    }
+    
+    // Handle object with text property
+    if (typeof description === 'object' && (description as any).text) {
+      return (description as any).text;
     }
     
     return fallbackData.subtitle;
@@ -217,52 +230,9 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
     return timeMap[time] || time;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setSubmitting(true)
-
-    try {
-      if (dialogType === "apply") {
-        if (course?.isFree || (course?.cost ?? 0) === 0) {
-          // Free course: create order (marks paid), email PDF, immediate download
-          const response = await fetch(`/api/courses/create-order/${course?.id}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: form.name, email: form.email, phone: form.mobile }),
-          });
-          const result = await response.json();
-          if (!response.ok || !result.success) {
-            alert(result.error || "Failed to enroll. Please try again.");
-            return;
-          }
-          const coverUrl = encodeURIComponent(resolveCourseImageUrl(course));
-          const titleParam = encodeURIComponent(course.title || 'Course');
-          const nextUrl = `/academy/course-success?orderId=${result.order?.id}${result.pdfUrl ? `&pdfUrl=${encodeURIComponent(result.pdfUrl)}` : ''}&title=${titleParam}&cover=${coverUrl}`;
-          window.location.href = nextUrl;
-          return;
-        }
-
-        // Paid course: redirect to checkout; order will be created during payment init
-        const params = new URLSearchParams({
-          type: 'course',
-          packageId: course?.id || '',
-          packageName: course?.title || 'Course',
-          packageAmount: String(course?.cost || 0),
-          userName: form.name,
-          userEmail: form.email,
-          userPhone: form.mobile,
-        });
-        window.location.href = `/checkout?${params.toString()}`;
-      }
-    } catch (error) {
-      console.error("Error during course enrollment:", error);
-      alert("An error occurred. Please try again.");
-    } finally {
-      setForm({ name: "", email: "", mobile: "" });
-      setSubmitting(false)
-      setOpenDialog(false)
-    }
-  }
+  const handleEnrollmentSuccess = (orderId: string) => {
+    setModalOpen(false);
+  };
 
   if (loading) {
     return (
@@ -303,25 +273,38 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
     ...fallbackData,
     title: course.title,
     subtitle: getDescriptionText(course.shortDescription),
-    description: getDescriptionText(course.description),
+    description: getDescriptionText(course.description) || getDescriptionText(course.shortDescription),
     duration: formatDuration(course.time),
     levels: course.level ? `${course.level.toUpperCase()} • ONLINE` : fallbackData.levels,
-    whatYouLearn: course.whatYouWillLearn?.map(item => item.point) || fallbackData.whatYouLearn,
-    prerequisites: course.prerequisites?.map(item => item.point) || fallbackData.prerequisites,
+    whatYouLearn: course.whatYouWillLearn?.map(item => 
+      typeof item === 'object' && item.point 
+        ? String(item.point) 
+        : String(item || '')
+    ).filter(Boolean) || fallbackData.whatYouLearn,
+    prerequisites: course.prerequisites?.map(item => 
+      typeof item === 'object' && item.point 
+        ? String(item.point) 
+        : String(item || '')
+    ).filter(Boolean) || fallbackData.prerequisites,
     instructor: {
-      name: course.instructor?.name || fallbackData.instructor.name,
+      name: String(course.instructor?.name || fallbackData.instructor.name),
       title: fallbackData.instructor.title,
       experience: fallbackData.instructor.experience,
-      background: course.instructor?.bio || fallbackData.instructor.background
+      background: typeof course.instructor?.bio === 'string' 
+        ? course.instructor.bio 
+        : course.instructor?.bio 
+          ? String(course.instructor.bio) 
+          : fallbackData.instructor.background,
+      image: course.instructor?.image
     }
   };
 
   return (
     <>
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <div className="w-full max-w-4xl mx-auto text-center space-y-8">
+      <div className="bg-background flex items-center justify-center px-4 sm:px-6 py-24 md:py-32 pt-32 md:pt-40">
+        <div className="w-[1400px] max-w-[95%] mx-auto text-center space-y-4 md:space-y-6">
           {/* Course Hero Image (like Workshop) */}
-          <div className="relative w-full h-64 sm:h-80 md:h-96 rounded-2xl overflow-hidden shadow-2xl">
+          <div className="relative w-full h-48 sm:h-64 md:h-80 lg:h-96 rounded-2xl overflow-hidden shadow-2xl">
             <img
               src={resolveCourseImageUrl(course)}
               alt={courseData.title}
@@ -332,50 +315,43 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
 
             {/* Price/Free Badge */}
-            <div className="absolute top-4 right-4">
-              <div className="bg-green-500 text-white text-sm font-bold px-3 py-1.5 rounded-full shadow-lg">
+            <div className="absolute top-2 right-2 sm:top-4 sm:right-4">
+              <div className="bg-green-500 text-white text-xs sm:text-sm font-bold px-2 py-1 sm:px-3 sm:py-1.5 rounded-full shadow-lg">
                 {(course?.isFree || (course?.cost ?? 0) === 0) ? 'FREE' : `₹${course?.cost}`}
               </div>
             </div>
 
             {/* Level / Featured */}
-            <div className="absolute top-4 left-4 flex gap-2">
+            <div className="absolute top-2 left-2 sm:top-4 sm:left-4 flex gap-2">
               {course?.level && (
-                <div className="bg-black/80 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20">
+                <div className="bg-black/80 backdrop-blur-sm text-white text-[10px] sm:text-xs font-semibold px-2 py-1 sm:px-3 sm:py-1.5 rounded-full border border-white/20 whitespace-nowrap">
                   {course.level.toUpperCase()} • ONLINE
                 </div>
               )}
             </div>
           </div>
-          {/* Badge */}
-          <Badge
-            variant="secondary"
-            className="bg-accent hover:bg-accent/80 border-border px-4 py-2 text-sm font-medium rounded-full"
-          >
-            {courseData.levels}
-          </Badge>
 
           {/* Main Heading */}
-          <div className="space-y-4">
-            <h1 className="text-4xl md:text-5xl font-bold text-secondary-foreground leading-tight">
+          <div className="space-y-3 md:space-y-4 px-2">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-secondary-foreground leading-tight">
               {courseData.title}
             </h1>
-            <p className="text-muted-foreground text-lg">{courseData.subtitle}</p>
+            <p className="text-muted-foreground text-base md:text-lg">{courseData.subtitle}</p>
           </div>
 
           {/* Feature Icons */}
-          <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-12">
-            <div className="flex items-center gap-3 text-secondary-foreground/90">
-              <Clock className="w-5 h-5 text-secondary-foreground" />
-              <span className="text-lg">{courseData.duration}</span>
+          <div className="flex flex-row flex-wrap items-center justify-center gap-3 sm:gap-4 md:gap-8 lg:gap-12">
+            <div className="flex items-center gap-2 text-secondary-foreground/90">
+              <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
+              <span className="text-sm sm:text-base md:text-lg">{courseData.duration}</span>
             </div>
-            <div className="flex items-center gap-3 text-secondary-foreground/90">
-              <Monitor className="w-5 h-5 text-secondary-foreground" />
-              <span className="text-lg">{courseData.mode}</span>
+            <div className="flex items-center gap-2 text-secondary-foreground/90">
+              <Monitor className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
+              <span className="text-sm sm:text-base md:text-lg">{courseData.mode}</span>
             </div>
-            <div className="flex items-center gap-3 text-secondary-foreground/90">
-              <Globe className="w-5 h-5 text-secondary-foreground" />
-              <span className="text-lg">{courseData.countries}</span>
+            <div className="flex items-center gap-2 text-secondary-foreground/90">
+              <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
+              <span className="text-sm sm:text-base md:text-lg">{courseData.countries}</span>
             </div>
           </div>
 
@@ -428,108 +404,76 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
             </div>
           )}
           
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button
-              size="lg"
-              variant="default"
-              className="font-semibold px-8 py-3 rounded-lg text-lg min-w-[160px]"
-              onClick={() => {
-                setDialogType("apply")
-                setOpenDialog(true)
-              }}
-            >
-              {(course.isFree || (course.cost ?? 0) === 0) ? 'Get Free Course' : `Enroll Now - ₹${course.cost}`}
-            </Button>
+          {/* Action Buttons - Sticky on Mobile */}
+          <div className="sticky bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border p-4 sm:relative sm:bg-transparent sm:backdrop-blur-none sm:border-0 sm:p-0 z-40">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-[1400px] mx-auto">
+              <Button
+                size="lg"
+                variant="default"
+                className="font-semibold px-6 py-3 sm:px-8 sm:py-4 rounded-xl text-sm sm:text-base md:text-lg min-w-[200px] w-full sm:w-auto hover:scale-105 transition-all duration-300 shadow-lg"
+                onClick={() => setModalOpen(true)}
+              >
+                {(course.isFree || (course.cost ?? 0) === 0) ? 'Get Free Course' : `Enroll Now - ₹${course.cost}`}
+              </Button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Dialogs */}
-      <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>
-              {dialogType === "apply" ? "Enroll for this Course" : ""}
-            </DialogTitle>
-          </DialogHeader>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <Label htmlFor="name">Name</Label>
-              <Input
-                id="name"
-                required
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-              />
-            </div>
-            <div>
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                required
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-              />
-            </div>
-            <div>
-              <Label htmlFor="mobile">Mobile</Label>
-              <Input
-                id="mobile"
-                type="tel"
-                required
-                value={form.mobile}
-                onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-              />
-            </div>
-
-            <Button type="submit" className="w-full" disabled={submitting}>
-              {submitting ? "Submitting..." : "Submit"}
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
+      {/* Course Enrollment Modal */}
+      {course && (
+        <CourseEnrollmentModal
+          isOpen={modalOpen}
+          onClose={() => setModalOpen(false)}
+          course={{
+            id: course.id,
+            title: course.title,
+            cost: course.cost || 0,
+            isFree: course.isFree || (course.cost ?? 0) === 0,
+            status: course.status
+          }}
+          onSuccess={handleEnrollmentSuccess}
+        />
+      )}
 
       <div className="min-h-screen bg-background">
         {/* Course Details Section */}
-        <div className="max-w-7xl mx-auto px-4 py-20 space-y-20">
+        <div className="max-w-[1400px] mx-auto px-6 py-12 md:py-20 space-y-12 md:space-y-20">
           {/* Program Overview */}
-          <section className="text-left space-y-8">
-            <div className="space-y-4">
+          <section className="text-left space-y-6 md:space-y-8">
+            <div className="space-y-3 md:space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-                  <BookOpen className="w-5 h-5 text-primary" />
+                <div className="w-8 h-8 md:w-10 md:h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                  <BookOpen className="w-4 h-4 md:w-5 md:h-5 text-primary" />
                 </div>
-                <h2 className="text-4xl font-bold text-secondary-foreground">Program Overview</h2>
+                <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-secondary-foreground">Program Overview</h2>
               </div>
-              <div className="w-20 h-1 bg-primary rounded-full"></div>
+              <div className="w-16 md:w-20 h-1 bg-primary rounded-full"></div>
             </div>
-            <p className="text-xl text-muted-foreground max-w-5xl leading-relaxed font-medium">{courseData.description}</p>
+            <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-5xl leading-relaxed font-medium">{courseData.description}</p>
           </section>
 
           {/* What You'll Learn */}
-          <section className="space-y-10">
-            <div className="space-y-4">
+          <section className="space-y-6 md:space-y-10">
+            <div className="space-y-3 md:space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-green-600" />
+                <div className="w-8 h-8 md:w-10 md:h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
+                  <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
                 </div>
-                <h2 className="text-4xl font-bold text-secondary-foreground">What You'll Learn</h2>
+                <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-secondary-foreground">What You'll Learn</h2>
               </div>
-              <div className="w-20 h-1 bg-green-500 rounded-full"></div>
+              <div className="w-16 md:w-20 h-1 bg-green-500 rounded-full"></div>
             </div>
 
             <Card className="border-0 bg-gradient-to-br from-card/80 to-card/40 shadow-lg">
-              <CardContent className="p-10">
-                <div className="grid md:grid-cols-2 gap-8 gap-x-20">
+              <CardContent className="p-6 md:p-10">
+                <div className="grid md:grid-cols-2 gap-6 md:gap-8 lg:gap-x-20">
                   {courseData.whatYouLearn.map((item, index) => (
-                    <div key={index} className="flex items-start gap-4 group">
-                      <div className="w-8 h-8 bg-green-500/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-green-500/20 transition-colors">
-                        <CheckCircle className="w-5 h-5 text-green-600" />
+                    <div key={index} className="flex items-start gap-3 md:gap-4 group">
+                      <div className="w-6 h-6 md:w-8 md:h-8 bg-green-500/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-green-500/20 transition-colors">
+                        <CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
                       </div>
-                      <p className="text-muted-foreground leading-relaxed font-medium text-lg group-hover:text-foreground transition-colors">
+                      <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
                         {item}
                       </p>
                     </div>
@@ -539,28 +483,28 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
             </Card>
           </section>
 
-          <div className="grid lg:grid-cols-2 gap-20">
+          <div className="grid lg:grid-cols-2 gap-12 md:gap-20">
             {/* Prerequisites */}
-            <section className="space-y-8">
-              <div className="space-y-4">
+            <section className="space-y-6 md:space-y-8">
+              <div className="space-y-3 md:space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-accent rounded-lg flex items-center justify-center">
-                    <Target className="w-5 h-5 text-secondary-foreground" />
+                  <div className="w-8 h-8 md:w-10 md:h-10 bg-accent rounded-lg flex items-center justify-center">
+                    <Target className="w-4 h-4 md:w-5 md:h-5 text-secondary-foreground" />
                   </div>
-                  <h2 className="text-3xl font-bold text-secondary-foreground">Prerequisites</h2>
+                  <h2 className="text-2xl md:text-3xl font-bold text-secondary-foreground">Prerequisites</h2>
                 </div>
-                <div className="w-16 h-1 bg-accent/80 rounded-full"></div>
+                <div className="w-12 md:w-16 h-1 bg-accent/80 rounded-full"></div>
               </div>
 
               <Card className="border-0 bg-card shadow-md">
-                <CardContent className="p-8">
-                  <div className="space-y-6">
+                <CardContent className="p-6 md:p-8">
+                  <div className="space-y-4 md:space-y-6">
                     {courseData.prerequisites.map((prereq, index) => (
-                      <div key={index} className="flex items-start gap-4 group">
-                        <div className="w-8 h-8 bg-accent/80 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-accent transition-colors">
-                          <Target className="w-4 h-4 text-secondary-foreground" />
+                      <div key={index} className="flex items-start gap-3 md:gap-4 group">
+                        <div className="w-6 h-6 md:w-8 md:h-8 bg-accent/80 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-accent transition-colors">
+                          <Target className="w-3 h-3 md:w-4 md:h-4 text-secondary-foreground" />
                         </div>
-                        <p className="text-muted-foreground leading-relaxed font-medium text-lg group-hover:text-foreground transition-colors">
+                        <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
                           {prereq}
                         </p>
                       </div>
@@ -571,43 +515,56 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
             </section>
 
             {/* Instructor */}
-            <section className="space-y-8">
-              <div className="space-y-4">
+            <section className="space-y-6 md:space-y-8">
+              <div className="space-y-3 md:space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg flex items-center justify-center">
-                    <Users className="w-5 h-5 text-primary" />
+                  <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center">
+                    <Users className="w-4 h-4 md:w-5 md:h-5 text-primary" />
                   </div>
-                  <h2 className="text-3xl font-bold text-secondary-foreground">Lead Instructor</h2>
+                  <h2 className="text-2xl md:text-3xl font-bold text-secondary-foreground">Lead Instructor</h2>
                 </div>
-                <div className="w-16 h-1 bg-primary rounded-full"></div>
+                <div className="w-12 md:w-16 h-1 bg-primary rounded-full"></div>
               </div>
 
               <Card className="border-0 bg-card shadow-lg hover:shadow-xl transition-shadow">
-                <CardContent className="p-8">
-                  <div className="space-y-6">
-                    <div className="flex items-start gap-6">
-                      <div className="w-16 h-16 bg-accent/80 rounded-xl flex items-center justify-center shadow-lg">
-                        <Users className="w-8 h-8 text-secondary-foreground" />
+                <CardContent className="p-6 md:p-8">
+                  <div className="space-y-4 md:space-y-6">
+                    <div className="flex items-start gap-4 md:gap-6">
+                      {courseData.instructor.image && typeof courseData.instructor.image === 'string' ? (
+                        <img 
+                          src={courseData.instructor.image} 
+                          alt={courseData.instructor.name}
+                          className="w-12 h-12 md:w-16 md:h-16 rounded-xl object-cover shadow-lg"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).style.display = 'none';
+                            (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
+                          }}
+                        />
+                      ) : null}
+                      <div className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-xl flex items-center justify-center shadow-lg ${courseData.instructor.image && typeof courseData.instructor.image === 'string' ? 'hidden' : ''}`}>
+                        <Users className="w-6 h-6 md:w-8 md:h-8 text-secondary-foreground" />
                       </div>
-                      <div className="space-y-2">
-                        <h3 className="font-bold text-2xl text-secondary-foreground">{courseData.instructor.name}</h3>
-                        <p className="text-muted-foreground font-medium text-lg">{courseData.instructor.title}</p>
+                      <div className="space-y-1 md:space-y-2">
+                        <h3 className="font-bold text-xl md:text-2xl text-secondary-foreground">{courseData.instructor.name}</h3>
+                        <p className="text-muted-foreground font-medium text-base md:text-lg">{courseData.instructor.title}</p>
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <div className="flex items-center gap-4 p-4 rounded-lg">
-                        <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
-                          <Award className="w-4 h-4 text-primary" />
+                      {courseData.instructor.experience && (
+                        <div className="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-lg">
+                          <div className="w-6 h-6 md:w-8 md:h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                            <Award className="w-3 h-3 md:w-4 md:h-4 text-primary" />
+                          </div>
+                          <span className="text-muted-foreground font-medium text-sm md:text-base">{courseData.instructor.experience}</span>
                         </div>
-                        <span className="text-muted-foreground font-medium">{courseData.instructor.experience}</span>
-                      </div>
+                      )}
 
-                      <div className="flex items-start gap-4 p-4 rounded-lg">
-                        <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <Clock className="w-4 h-4 text-primary" />
+                      <div className="flex items-start gap-3 md:gap-4 p-3 md:p-4 rounded-lg">
+                        <div className="w-6 h-6 md:w-8 md:h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <Clock className="w-3 h-3 md:w-4 md:h-4 text-primary" />
                         </div>
-                        <p className="text-muted-foreground leading-relaxed font-medium">
+                        <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base">
                           {courseData.instructor.background}
                         </p>
                       </div>

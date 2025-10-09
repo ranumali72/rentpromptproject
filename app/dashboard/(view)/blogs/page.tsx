@@ -30,7 +30,7 @@ async function AllBlogs() {
   const limit = 0; // Items per page
   const page = 1; // Initial page
   const userIdAsString = userId.toString();
-
+  const role =user?.role
   const res = await fetch(
     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getuserBlog/${userId}?page=${page}&limit=${limit}`,
     {
@@ -54,11 +54,12 @@ async function AllBlogs() {
         buttonName="Add Blogs"
         buttonLink="/dashboard/create/blog"
       />
-      <div className="px-6">
+      <div className="px-6 mb-4">
         <BlogList
           initialBlogs={initialBlogs}
           totalDocs={totalDocs}
           userId={userId}
+          role = {role}
           //  title={title}
           limit={limit}
         />

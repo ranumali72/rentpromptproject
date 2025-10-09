@@ -18,20 +18,51 @@ const bgColors = [
 ];
 
 const Blog = ({ blogs, user }) => {
-
   const [isExpanded, setIsExpanded] = useState(false);
   const blogsToShow = isExpanded ? blogs : blogs.slice(0, 3);
   const router = useRouter();
 
-  const renderImage = (image: string | Media | undefined) => {
-    if (typeof image === "string") {
-     return <img src={image ?? undefined} alt="Blog Image" loading="lazy"/>;
-      //return <Image src={image ?? placeholderImg }  alt="Blog Image" layout="fill" objectFit="cover" loading="lazy" className="px-6" />;
-    } else if (image && image.sizes && image.sizes.thumbnail) {
-      return <img src={image.sizes.thumbnail.url ?? undefined} alt={image.sizes.thumbnail.url ?? undefined} loading="lazy"/>;
-    }
-    return null;
-  };
+  const placeholderImg =
+    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+
+const renderImage = (image: string | Media | undefined) => {
+ 
+  if (typeof image === "string") {
+    return (
+      <img
+        src={image || placeholderImg}
+        alt="Blog Image"
+        loading="lazy"
+        onError={(e) => {
+          (e.target as HTMLImageElement).src = placeholderImg;
+        }}
+      />
+    );
+  }
+
+  if (image?.sizes?.thumbnail?.url) {
+    return (
+      <img
+        src={image.sizes.thumbnail.url}
+        alt="Blog Image"
+        loading="lazy"
+        onError={(e) => {
+          (e.target as HTMLImageElement).src = placeholderImg;
+        }}
+      />
+    );
+  }
+
+  // ✅ Always return placeholder if nothing valid
+  return (
+    <img
+      src={placeholderImg}
+      alt="Blog Image"
+      loading="lazy"
+    />
+  );
+};
+
 
   return (
     <>
@@ -41,17 +72,19 @@ const Blog = ({ blogs, user }) => {
         <div className="sm:text-3xl text-lg font-medium">Blogs</div>
       </div>
       {blogs?.length !== 0 ? (
-        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-3 md:gap-y-10 lg:gap-x-8 px-6 sm:px-0">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {blogsToShow.map((blog, index) => (
             <CardContainer key={blog.id} className="inter-var">
               <CardBody>
                 <article
                   className={`flex flex-col justify-between border border-white hover:border-violet-500 rounded-2xl md:max-w-xl sm:w-sm ${
                     bgColors[index % bgColors.length]
-                  }`}
+                  } h-full min-h-[350px]`}
                 >
-                  <Link href={`/blog/${blog.slug}`}
-                  onMouseEnter={() => router.prefetch(`/blog/${blog.slug}`)}>
+                  <Link
+                    href={`/blog/${blog.slug}`}
+                    onMouseEnter={() => router.prefetch(`/blog/${blog.slug}`)}
+                  >
                     <CardItem>
                       <div className="flex flex-wrap px-6 py-4 justify-between md:space-x-2 sm:justify-between">
                         <h1 className="text-sm text-indigo-800 font-bold">
@@ -85,7 +118,10 @@ const Blog = ({ blogs, user }) => {
                       >
                         {blog.images &&
                           blog.images.length > 0 &&
-                          renderImage(blog.images[0].image)}
+                          renderImage(
+                            blog.images[0].image ||
+                              "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
+                          )}
                       </div>
                     </CardItem>
                     <CardItem>
@@ -98,7 +134,7 @@ const Blog = ({ blogs, user }) => {
                         {/* </Button> */}
                         <h2 className="font-normal text-sm text-indigo-600 first-letter:uppercase">{`${blog.content.substring(
                           0,
-                          100
+                          25
                         )}...`}</h2>
                       </div>
                     </CardItem>

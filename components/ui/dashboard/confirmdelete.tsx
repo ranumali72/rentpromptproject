@@ -64,7 +64,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             onClick={onConfirm}
             className=" bg-red-500 hover:bg-red-600"
           >
-            Confirm
+           {loading ? "Deleting..." : "Confirm"}
           </Button>
         </div>
       </div>

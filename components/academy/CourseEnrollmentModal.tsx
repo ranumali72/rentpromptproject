@@ -5,8 +5,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-// Using simple alert for now - can be replaced with proper toast later
 import { Loader2 } from "lucide-react";
+import { validateCustomerDetails } from "@/lib/academy-validation";
+import { useRouter } from "next/navigation";
 
 interface CourseEnrollmentModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ interface CourseEnrollmentModalProps {
     title: string;
     cost: number;
     isFree: boolean;
+    status?: string;
   };
   onSuccess?: (orderId: string) => void;
 }
@@ -32,40 +34,59 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
     phone: "",
   });
   const [loading, setLoading] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<"razorpay" | "phonepe">("razorpay");
+  const router = useRouter();
   const showToast = (message: string, type: 'success' | 'error' = 'error') => {
-    alert(message); // Simple alert for now
+    // Ensure message is always a string
+    const safeMessage = typeof message === 'string' ? message : JSON.stringify(message);
+    alert(`${type.toUpperCase()}: ${safeMessage}`);
   };
+
+  // Using centralized validation from academy-validation.ts
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Validate form
-    if (!formData.name || !formData.email || !formData.phone) {
-      showToast("Please fill in all required fields", 'error');
+    // Validate customer details using the guidelines
+    const validation = validateCustomerDetails({
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone
+    });
+    
+    if (!validation.isValid) {
+      const errorMessage = Array.isArray(validation.errors) 
+        ? validation.errors.join('\n') 
+        : typeof validation.errors === 'string' 
+        ? validation.errors 
+        : 'Validation failed';
+      showToast(errorMessage, 'error');
       return;
     }
 
-    // Validate email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      showToast("Please enter a valid email address", 'error');
-      return;
-    }
-
-    // Validate phone (Indian format)
-    const phoneRegex = /^[6-9]\d{9}$/;
     const cleanPhone = formData.phone.replace(/\D/g, "");
-    if (!phoneRegex.test(cleanPhone)) {
-      showToast("Please enter a valid 10-digit phone number", 'error');
+
+    const isPaidCourse = !course.isFree && (course.cost ?? 0) > 0;
+
+    if (isPaidCourse) {
+      const params = new URLSearchParams({
+        packageId: course.id,
+        packageName: course.title ?? "Course",
+        packageAmount: String(course.cost ?? 0),
+        userName: formData.name,
+        userEmail: formData.email,
+        userPhone: cleanPhone,
+      });
+
+      onClose();
+      router.push(`/checkout/course?${params.toString()}`);
       return;
     }
 
     setLoading(true);
 
     try {
-      // Create course order
-      const response = await fetch(`/api/courses/create-order/${course.id}`, {
+      // Create course order for free course
+      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-course-order/${course.id}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -80,96 +101,19 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
       const data = await response.json();
 
       if (!data.success) {
-        throw new Error(data.error || "Failed to create order");
+        const errorMsg = typeof data.error === 'string' 
+          ? data.error 
+          : data.message || "Failed to create order";
+        throw new Error(errorMsg);
       }
 
-      if (course.isFree) {
-        // Free course - show success
-        showToast("Enrollment successful! Check your email for course materials.", 'success');
-        if (data.pdfUrl) {
-          window.open(data.pdfUrl, "_blank");
-        }
-        onClose();
-        if (onSuccess) onSuccess(data.order.id);
-      } else {
-        // Paid course - initialize payment
-        const orderId = data.order.id;
-        
-        if (paymentMethod === "razorpay") {
-          // Initialize Razorpay
-          const razorpayResponse = await fetch(`/api/courses/init-razorpay/${orderId}`, {
-            method: "POST",
-          });
-          
-          const razorpayData = await razorpayResponse.json();
-          
-          if (!razorpayData.success) {
-            throw new Error(razorpayData.error || "Failed to initialize payment");
-          }
-
-          // Open Razorpay checkout
-          const options = {
-            key: razorpayData.keyId,
-            amount: razorpayData.amount,
-            currency: razorpayData.currency,
-            name: "RentPrompts Academy",
-            description: `Course: ${course.title}`,
-            order_id: razorpayData.razorpayOrderId,
-            prefill: {
-              name: formData.name,
-              email: formData.email,
-              contact: formData.phone,
-            },
-            handler: async function (response: any) {
-              // Verify payment
-              const verifyResponse = await fetch("/api/courses/verify-razorpay", {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                  razorpay_order_id: response.razorpay_order_id,
-                  razorpay_payment_id: response.razorpay_payment_id,
-                  razorpay_signature: response.razorpay_signature,
-                  orderId: orderId,
-                }),
-              });
-
-              const verifyData = await verifyResponse.json();
-              
-              if (verifyData.success) {
-                showToast("Payment successful! Check your email for course materials.", 'success');
-                if (verifyData.pdfUrl) {
-                  window.open(verifyData.pdfUrl, "_blank");
-                }
-                onClose();
-                if (onSuccess) onSuccess(orderId);
-              } else {
-                showToast("Payment verification failed", 'error');
-              }
-            },
-            theme: {
-              color: "#3399cc",
-            },
-          };
-
-          const rzp = new (window as any).Razorpay(options);
-          rzp.open();
-        } else {
-          // Initialize PhonePe
-          const phonepeResponse = await fetch(`/api/courses/init-phonepe/${orderId}`, {
-            method: "POST",
-          });
-          
-          const phonepeData = await phonepeResponse.json();
-          
-          if (!phonepeData.success) {
-            throw new Error(phonepeData.error || "Failed to initialize PhonePe payment");
-          }
-
-          // Redirect to PhonePe payment page
-          window.location.href = phonepeData.paymentUrl;
-        }
+      if (course.isFree || (course.cost ?? 0) === 0) {
+        // Free course - PDF sent via email, redirect to success page
+        const coverUrl = encodeURIComponent('/img/workshop-default.png'); // Default image
+        const titleParam = encodeURIComponent(course.title || 'Course');
+        const nextUrl = `/thank-you/course-success?orderId=${data.order?.id}&title=${titleParam}&cover=${coverUrl}${formData.email ? `&email=${encodeURIComponent(formData.email)}` : ''}`;
+        window.location.href = nextUrl;
+        return;
       }
     } catch (error) {
       console.error("Enrollment error:", error);
@@ -181,7 +125,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {course.isFree ? "Get Free Course" : `Enroll in Course`}
@@ -242,37 +186,21 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
             />
           </div>
 
-          {!course.isFree && (
-            <div className="space-y-2">
-              <Label>Payment Method</Label>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant={paymentMethod === "razorpay" ? "default" : "outline"}
-                  onClick={() => setPaymentMethod("razorpay")}
-                  disabled={loading}
-                  className="flex-1"
-                >
-                  Razorpay
-                </Button>
-                <Button
-                  type="button"
-                  variant={paymentMethod === "phonepe" ? "default" : "outline"}
-                  onClick={() => setPaymentMethod("phonepe")}
-                  disabled={loading}
-                  className="flex-1"
-                >
-                  PhonePe
-                </Button>
-              </div>
-            </div>
-          )}
-
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
+          <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={onClose} 
+              disabled={loading}
+              className="w-full sm:w-auto"
+            >
               Cancel
             </Button>
-            <Button type="submit" disabled={loading}>
+            <Button 
+              type="submit" 
+              disabled={loading}
+              className="w-full sm:w-auto"
+            >
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

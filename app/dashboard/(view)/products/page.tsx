@@ -11,6 +11,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import React from "react";
 import { toast } from "sonner";
+// import ProductsList from "./productlistor";
 
 async function AllProducts() {
   const nextCookies = cookies();
@@ -31,10 +32,11 @@ async function AllProducts() {
   const createdByEmail = user?.email;
   const limit = 10; // Items per page
   const page = 1; // Initial page
- 
+
   const token = nextCookies.get("payload-token")?.value;
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=1`,
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-products/${userId}?limit=${limit}&page=${page}`,
+    //  `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&?limit=${limit}&page=${page}&depth=1`,
     {
       method: "GET",
       credentials: "include",

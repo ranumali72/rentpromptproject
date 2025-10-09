@@ -3,8 +3,6 @@ import { globalSearch, SearchResult } from "@/app/utils/search"; // SearchResult
 import Image from "next/image";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "sonner";
-// Next.js App Router ke liye client-side navigation behtar karne ke liye:
-// import Link from 'next/link'; // Agar Link component use karna hai
 
 // Simple debounce function
 function debounce<T extends (...args: any[]) => any>(fn: T, delay: number) {

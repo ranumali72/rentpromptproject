@@ -170,11 +170,14 @@ const AiAppCommentsSection = ({
   const hasComments = combinedComments.length > 0;
 
   return (
-    <div className="rounded-xl border border-border/60 bg-card/80 p-6 shadow-lg">
+    <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <MessageCircle className="h-6 w-6 text-primary" />
-          <h2 className="text-2xl font-semibold text-foreground">Reviews & Comments</h2>
+          <h2 className="text-2xl font-semibold text-foreground">
+            <span className="md:hidden">Reviews</span>
+            <span className="hidden md:inline">Reviews &amp; Comments</span>
+          </h2>
         </div>
         <button
           onClick={handleToggleForm}
@@ -183,19 +186,19 @@ const AiAppCommentsSection = ({
           {showCommentForm ? (
             <>
               <X className="h-4 w-4" />
-              Close
+              <span className="hidden md:inline">Close</span>
             </>
           ) : (
             <>
               <Plus className="h-4 w-4" />
-              Add Review
+              <span className="hidden md:inline">Add Review</span>
             </>
           )}
         </button>
       </div>
 
       {showCommentForm && (
-        <div className="mt-6 rounded-xl border border-border/50 bg-background/60 p-4">
+        <div className="mt-6 rounded-xl border-2 border-border bg-background/60 p-4 md:border md:border-border/50">
           <div className="flex gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/90">
               <UserIcon className="h-5 w-5 text-primary-foreground" />
@@ -240,12 +243,15 @@ const AiAppCommentsSection = ({
               author?.email?.split("@")[0] ||
               "Anonymous";
             const avatar = author?.profileImage?.url;
-            const commentText = item.comment ?? item.comments ?? "";
+            const commentText =
+              ("comment" in item && item.comment) ||
+              ("comments" in item && (item as Comment).comments) ||
+              "";
 
             return (
               <div
                 key={item.id ?? `comment-${index}`}
-                className="flex gap-3 rounded-xl border border-border/50 bg-background/60 p-4"
+                className="flex gap-3 rounded-xl border-2 border-border bg-background/60 p-4 md:border md:border-border/50"
               >
                 <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-primary/90">
                   {avatar ? (
@@ -281,7 +287,7 @@ const AiAppCommentsSection = ({
             );
           })
         ) : (
-          <div className="rounded-xl border border-dashed border-border/60 bg-background/40 py-10 text-center text-sm text-muted-foreground">
+          <div className="rounded-xl border-2 border-dashed border-border bg-background/40 py-10 text-center text-sm text-muted-foreground md:border md:border-dashed md:border-border/60">
             <MessageCircle className="mx-auto mb-4 h-10 w-10 text-muted-foreground/60" />
             <p>{reviewsContent || "No reviews yet."}</p>
             <p>Be the first to share your experience.</p>
