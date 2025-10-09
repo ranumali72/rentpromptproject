@@ -17,25 +17,26 @@ interface PageProps {
 const ThankYouPage = async ({ searchParams }: PageProps) => {
   const purchaseId = searchParams.purchaseId
   const nextCookies = cookies()
-
+ const token = nextCookies.get('payload-token')
   const response = await getServerSideUser(nextCookies);
 
   const { user } = response;
 
   const purchaseResponse = await fetch(
-  `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases?where[id][equals]=${purchaseId}&depth=1`,
+  `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/getPurchaseById/${purchaseId}&depth=1`,
   {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
+      'Authorization': `Bearer ${token?.value}`,
     },
     credentials: 'include'
   }
 );
 
-const purchases = purchaseResponse.ok
-  ? (await purchaseResponse.json()).docs
-  : [];
+const data = await purchaseResponse.json();
+const purchases = data.success && data.purchase ? [data.purchase] : [];
+
 
 if (!purchases || purchases.length === 0) {
   return notFound();
