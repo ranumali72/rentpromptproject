@@ -65,6 +65,7 @@ interface GlobalCardProps {
   // Callbacks
   onLikeClick?: (id: string) => void;
   onClick?: () => void;
+  customButtonText?: string;
 }
 
 const GlobalCard: React.FC<GlobalCardProps> = ({
@@ -99,6 +100,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   tags,
   onLikeClick,
   onClick,
+  customButtonText,
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
@@ -549,7 +551,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   className="px-4 py-1.5 text-sm font-medium shadow-sm"
                   variant="default"
                   >
-                  <span className="text-ring mr-1">✦</span> Try
+                  <span className="text-ring mr-1">✦</span> {customButtonText || "Try"}
                 </Badge> 
               </CardFooter>                           
             </Card>
@@ -562,5 +564,3 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 // Export the GlobalCard component
 export { GlobalCard };
 export default GlobalCard
-
-

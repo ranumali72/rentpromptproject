@@ -7,17 +7,26 @@ import { Trash } from "lucide-react";
 
 async function handleDelete(Id: string, collectionName: string) {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${collectionName}/delete/${Id}`, {
-      method: "DELETE",
-      credentials: 'include'
-    });
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${collectionName}/delete/${Id}`,
+      {
+        method: "DELETE",
+        credentials: "include",
+      }
+    );
+
+    // if (response.ok) {
+    //   toast.success(`${collectionName} deleted successfully.`);
+    //   // Optionally, you can refresh or update the product list here
+    //   window.location.reload(); // Reload the page or re-fetch products
+    // } else {
+    //   toast.error(`Failed to delete the ${collectionName}. Please try again.`);
+    // }
 
     if (response.ok) {
-      toast.success(`${collectionName} deleted successfully.`);
-      // Optionally, you can refresh or update the product list here
-      window.location.reload(); // Reload the page or re-fetch products
+      return true;
     } else {
-      toast.error(`Failed to delete the ${collectionName}. Please try again.`);
+      return false;
     }
   } catch (error) {
     console.error(`Error deleting ${collectionName}:`, error);
@@ -31,23 +40,35 @@ function ActionBtn({
   className,
   onClick,
   pageName,
+  onDeleteSuccess,
 }: {
   slug: string;
   collectionName: string;
   className?: string;
   onClick?: any;
   pageName?: any;
+  onDeleteSuccess?: (id: string) => void;
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-
+  const [loading, setLoading] = useState(false);
   const openModal = (e) => {
     setIsModalOpen(true);
     onClick(e);
   };
   const closeModal = () => setIsModalOpen(false);
 
-  const confirmDelete = (e) => {
-    handleDelete(slug, collectionName);
+  const confirmDelete = async (e) => {
+    e.stopPropagation();
+    setLoading(true);
+    // handleDelete(slug, collectionName);
+
+    const success = await handleDelete(slug, collectionName);
+    if (success) {
+      toast.success(`${collectionName} deleted successfully.`);
+      onDeleteSuccess?.(slug); // ✅ notify parent to remove item from state
+    } else {
+      toast.error(`Failed to delete the ${collectionName}. Please try again.`);
+    }
     closeModal();
     onClick(e);
   };
@@ -68,8 +89,12 @@ function ActionBtn({
         isOpen={isModalOpen}
         onConfirm={confirmDelete}
         onCancel={closeModal}
+        loading={loading}
         title="Confirm Deletion"
-        message={`Are you sure you want to delete this  ${collectionName?.slice(0,-1)}?`}
+        message={`Are you sure you want to delete this  ${collectionName?.slice(
+          0,
+          -1
+        )}?`}
       />
     </>
   );

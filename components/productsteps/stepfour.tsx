@@ -103,7 +103,6 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       window.location.replace("/dashboard/products");
       localStorage.removeItem("productFormData");
       localStorage.removeItem("productFormStep");
-
     } catch (error) {
       console.error("api error", error);
       toast.error("An error occurred while saving data.");
@@ -180,10 +179,9 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       } else {
         toast.success("Product Created Successfully and Sent for Approval");
       }
-      window.location.replace("/dashboard/products")
+      window.location.replace("/dashboard/products");
       localStorage.removeItem("productFormData");
       localStorage.removeItem("productFormStep");
-
     } catch (error) {
       toast.error("An error occurred during submission.");
     } finally {
@@ -205,13 +203,14 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
   };
 
   return (
-    <div className="p-8 mx-auto text-white">
+    <div className="mx-auto text-white">
       <div className="mb-6">
         <h2 className="text-2xl md:text-3xl font-bold text-[hsl(var(--card-foreground))]">
           Review & Publish
         </h2>
         <p className="text-sm md:text-base text-[hsl(var(--muted-foreground))] mt-1">
-          Double-check your product details and media. Save as draft or publish for review.
+          Double-check your product details and media. Save as draft or publish
+          for review.
         </p>
       </div>
       {/* Existing fields */}
@@ -229,7 +228,8 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           disabled
         />
         <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
-          This is the product category you selected in Step 1. It cannot be changed here.
+          This is the product category you selected in Step 1. It cannot be
+          changed here.
         </p>
       </div>
       <div className="mb-6">
@@ -250,12 +250,15 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           className="w-full p-3 border rounded-lg text-[hsl(var(--card-foreground))] focus:outline-none cursor-not-allowed opacity-50 bg-[hsl(var(--card))] border-[hsl(var(--border))]"
         />
         <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
-          Indicates what kind of output your product relates to (e.g., Text, Image, Video, Music, 3D).
+          Indicates what kind of output your product relates to (e.g., Text,
+          Image, Video, Music, 3D).
         </p>
       </div>
 
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">Product Title</label>
+        <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">
+          Product Title
+        </label>
 
         <input
           type="text"
@@ -268,7 +271,8 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           className="w-full p-3 border rounded-lg text-[hsl(var(--card-foreground))] focus:outline-none cursor-not-allowed opacity-50 bg-[hsl(var(--card))] border-[hsl(var(--border))]"
         />
         <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
-          Keep it clear and descriptive so buyers quickly understand your product.
+          Keep it clear and descriptive so buyers quickly understand your
+          product.
         </p>
       </div>
 
@@ -284,7 +288,8 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           className="w-full p-3 border rounded-lg text-[hsl(var(--card-foreground))] focus:outline-none cursor-not-allowed opacity-50 bg-[hsl(var(--card))] border-[hsl(var(--border))]"
         />
         <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
-          Summarize what’s included and why it’s valuable. Mention use cases and key highlights.
+          Summarize what’s included and why it’s valuable. Mention use cases and
+          key highlights.
         </p>
       </div>
 
@@ -310,7 +315,9 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       )}
 
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">Product Price</label>
+        <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">
+          Product Price
+        </label>
         <input
           type="text"
           name="price"
@@ -358,10 +365,13 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             ))}
           </div>
         ) : (
-          <p className="text-[hsl(var(--muted-foreground))]">No images uploaded.</p>
+          <p className="text-[hsl(var(--muted-foreground))]">
+            No images uploaded.
+          </p>
         )}
         <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
-          Preview of your uploaded media. The first image is used as the thumbnail.
+          Preview of your uploaded media. The first image is used as the
+          thumbnail.
         </p>
       </div>
 
@@ -397,10 +407,22 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div>
 
       {/* Submit Section */}
-      <div className="flex justify-between gap-4">
-        <Button variant="secondary" onClick={prevStep}>Previous</Button>
+      <div className="flex flex-wrap justify-between mt-8 gap-3">
+        <div className="flex flex-shrink-0">
+          <Button
+            variant="secondary"
+            onClick={prevStep}
+            className="px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm"
+          >
+            Previous
+          </Button>
+        </div>
         <div className="flex gap-3">
-          <Button onClick={save} disabled={loading || isSubmitting}>
+          <Button
+            onClick={save}
+            disabled={loading || isSubmitting}
+            className="px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm"
+          >
             {loading
               ? id
                 ? "Updating..."
@@ -410,7 +432,11 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
               : "Save"}
           </Button>
           {!formData.needsApproval && (
-            <Button onClick={SubmitData} disabled={isSubmitting || loading}>
+            <Button
+              onClick={SubmitData}
+              disabled={isSubmitting || loading}
+              className="px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm"
+            >
               {isSubmitting ? "Publishing..." : "Publish"}
             </Button>
           )}

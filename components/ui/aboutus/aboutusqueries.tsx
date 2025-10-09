@@ -10,7 +10,7 @@ const AboutUsQueries = ({ showFields }) => {
       <div className=" py-10 mx-auto text-center" >
         <div className="flex flex-col md:flex-row gap-x-6 gap-y-6 items-start ">
 
-          <div className="w-full md:w-1/2 h-fit bg-gradient-to-br p-5 rounded-md border-2 border-border/80 hover:border-border">
+          <div className="w-full md:w-1/2 h-fit bg-gradient-to-br p-5 rounded-md border-2 border-border/80 hover:border-border min-h-[550px] lg:min-h-[500px]">
             <h2
               className="mb-4 text-secondary-foreground text-xl md:text-3xl lg:text-4xl font-bold tracking-tight"
             >

@@ -2,13 +2,27 @@
 
 import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
-import { ArrowLeft } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import GlobalCard from "@/app/card";
+import * as z from "zod";
+import { ArrowLeft, ImageIcon, Loader2 } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { formSchema } from "./constants";
+import { Input } from "@/components/ui/input";
+import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
+import { Button } from "@/components/ui/button";
+import { SpacesHeading } from "@/components/SpacesHeading";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+
+import Image from "next/image";
+import { fetchModelsByType } from "@/services/models/modelServices";
+import { useInfiniteScroll } from "@/app/hooks/useInfiniteScroll";
 
 const Imgen = () => {
-  const [model, setModel] = useState<any>([]);
+  // const [model, setModel] = useState<any>([]);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -16,25 +30,40 @@ const Imgen = () => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-   useEffect(() => {
-    const fetchModels = async () => {
-      try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=image`);
-        const getdata = await res.json();
-        setModel(getdata.data);
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchModels();
-  }, []);
-
-   // Ensure modelImage exists and is an array with at least one element
-  if (Array.isArray(model?.modelImage) && model?.modelImage.length > 0) {
-    const imageUrl = model?.modelImage[0]?.image?.url;
-  } else {
-    console.error("modelImage array is undefined or empty.");
-  }
+  // useEffect(() => {
+  //   const fetchModels = async () => {
+  //     try {
+  //       // const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=image`);
+  //       // const getdata = await res.json();
+  //       const data = await fetchModelsByType("image");
+  //       console.log("Data>>>", data);
+  //       setModel(data.data);
+  //     } catch (err) {
+  //       console.error(err);
+  //     }
+  //   };
+  //   fetchModels();
+  // }, []);
+  const {
+    items: model,
+    loading,
+    hasMore,
+    observerRef,
+  } = useInfiniteScroll({
+    fetchFn: async (page: number) => {
+      const data = await fetchModelsByType("image", page); // pass page + limit
+      return {
+        data: data.data, // API returns { data, pagination }
+        pagination: data.pagination,
+      };
+    },
+  });
+  // Ensure modelImage exists and is an array with at least one element
+  // if (Array.isArray(model?.modelImage) && model?.modelImage.length > 0) {
+  //   const imageUrl = model?.modelImage[0]?.image?.url;
+  // } else {
+  //   console.error("modelImage array is undefined or empty.");
+  // }
 
   return (
     <>
@@ -162,6 +191,14 @@ const Imgen = () => {
             // </Link>
 }
         </div>
+        {hasMore && (
+          <div
+            ref={observerRef}
+            className="h-10 flex justify-center items-center"
+          >
+            {loading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
+          </div>
+        )}
       </Container>
     </>
   );

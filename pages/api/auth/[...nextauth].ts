@@ -27,19 +27,16 @@ const authOptions = {
 
       try {
         // Check if user exists in Payload CMS
-        const response = await axios.get(`${payloadApiUrl}/api/users?depth=0`, {
-          params: {
-            where: { email: { equals: user.email } },
-          },
+        const response = await axios.get(`${payloadApiUrl}/api/users/getUserByEmail/${user.email}`,{ 
           headers: { 'Content-Type': 'application/json' }, withCredentials: true,
         });
 
-        const users = response.data.docs;
+        const users = response.data.formattedUser;
 
-        if (users.length > 0) {
+        if (response.data.success===true) {
           const credentials = {
             email: user.email,
-            authProvider: users[0].AuthProvider,
+            authProvider: user.authprovider,
           };
           const encodedCredentials = encodeURIComponent(JSON.stringify(credentials));
           return `/sign-in?credentials=${encodedCredentials}`;

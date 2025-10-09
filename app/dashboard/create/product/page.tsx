@@ -10,7 +10,6 @@ import { Step3 } from "@/components/productsteps/stepthree";
 import { Step4 } from "@/components/productsteps/stepfour";
 import { toast } from "sonner";
 
-
 export default function MultiStepForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -49,6 +48,7 @@ export default function MultiStepForm() {
     price: 0,
     category: "",
     images: [],
+    user: null,
     affiliated_with: "",
     needsApproval: false,
     listingCategory: "",
@@ -68,7 +68,7 @@ export default function MultiStepForm() {
   }, [isClient]);
 
   useEffect(() => {
-    if (isClient  && !id) {
+    if (isClient && !id) {
       localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(formData));
       localStorage.setItem(STORAGE_KEY_STEP, step.toString());
     }
@@ -79,11 +79,17 @@ export default function MultiStepForm() {
     const fetchUserData = async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include'}
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+          { credentials: "include" }
         );
         if (!response.ok) throw new Error("Network response was not ok");
         const data = await response.json();
+        const currentUser = data.data;
         setUser(data.data);
+        setFormData((prev) => ({
+          ...prev,
+          user: currentUser.id,
+        }));
       } catch (error) {
         console.error("Error fetching user data:", error);
       }
@@ -97,13 +103,16 @@ export default function MultiStepForm() {
     if (id) {
       const fetchProduct = async () => {
         try {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/product-detail/${id}`, {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            credentials: "include",
-          });
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/product-detail/${id}`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              credentials: "include",
+            }
+          );
 
           if (response.ok) {
             const productData = await response.json();
@@ -131,7 +140,7 @@ export default function MultiStepForm() {
               product_files: product.product_files || null,
               approvedForSale: productStatus,
             }));
-            setProductType(product.listingCategory)
+            setProductType(product.listingCategory);
           } else {
             toast.error("Failed to fetch product data.");
           }
@@ -169,7 +178,7 @@ export default function MultiStepForm() {
 
       <div className="flex flex-col items-center pt-2 pb-0 bg-dash-foreground rounded-lg md:mx-6 md:mt-6 mb-0 w-full">
         <StepNavigation step={step} totalSteps={totalSteps} />
-        <div className="max-w-3xl w-full">
+        <div className="w-full max-w-full sm:max-w-2xl md:max-w-3xl px-4 sm:px-6 py-4 sm:py-6">
           {step === 1 && (
             <Step1
               nextStep={nextStep}
@@ -200,7 +209,6 @@ export default function MultiStepForm() {
               setFormData={setFormData}
             />
           )}
-
         </div>
       </div>
     </>

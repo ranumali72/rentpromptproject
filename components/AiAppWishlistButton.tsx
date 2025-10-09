@@ -9,6 +9,7 @@ interface AiAppWishlistButtonProps {
   userId: string | null;
   initialWishlisted?: boolean;
   onToggle?: (wishlisted: boolean) => void;
+  size?: "sm" | "md" | "lg";
 }
 
 const AiAppWishlistButton = ({
@@ -16,6 +17,7 @@ const AiAppWishlistButton = ({
   userId,
   initialWishlisted = false,
   onToggle,
+  size = "sm",
 }: AiAppWishlistButtonProps) => {
   const [isWishlisted, setIsWishlisted] = useState(initialWishlisted);
   const [loading, setLoading] = useState(false);
@@ -46,20 +48,22 @@ const AiAppWishlistButton = ({
     }
   };
 
+  const dimension = size === "lg" ? 52 : size === "md" ? 40 : 32;
+  const iconSize = size === "lg" ? 24 : size === "md" ? 18 : 16;
+
   return (
     <button
       onClick={handleWishlistToggle}
       disabled={loading}
-      className={`flex items-center gap-1 sm:gap-2 rounded-lg px-2 py-2 sm:px-3 text-sm transition-colors ${
+      className={`flex items-center justify-center rounded-full transition-colors ${
         isWishlisted
-          ? "bg-primary text-primary-foreground"
+          ? "bg-primary/90 text-primary-foreground"
           : "border border-border bg-card hover:bg-accent"
       } ${loading ? "opacity-60 cursor-not-allowed" : ""}`}
+      aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+      style={{ width: dimension, height: dimension }}
     >
-      <Bookmark className={`h-4 w-4 ${isWishlisted ? "fill-current" : ""}`} />
-      <span className="hidden sm:inline">
-        {isWishlisted ? "Wishlisted" : "Add to wishlist"}
-      </span>
+      <Bookmark className={`${isWishlisted ? "fill-current" : ""}`} width={iconSize} height={iconSize} />
     </button>
   );
 };

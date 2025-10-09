@@ -53,7 +53,7 @@ const items = [
  
 export function BentoGridSecond() {
   return (
-    <BentoGrid className="max-w-4xl my-16 mx-auto md:auto-rows-[20rem]">
+    <BentoGrid className="max-w-4xl mt-48 mx-auto md:auto-rows-[20rem]">
       {items.map((item, i) => (
         <BentoGridItem
           key={i}

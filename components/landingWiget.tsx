@@ -43,11 +43,11 @@ export default function DynamicSquareBackground({
         }
       `}
       </style>
-      <div className="relative flex w-full flex-col justify-center gap-8 overflow-hidden rounded-xl md:px-12 mt-20 min-h-[16rem] shadow-sm h-full bg-card/20 backdrop-blur-sm">
+      <div className="relative flex w-full flex-col justify-center gap-8 overflow-hidden rounded-xl px-6 md:px-12 mt-20 min-h-[16rem] shadow-sm h-full bg-card/20 backdrop-blur-sm">
         <DecorativeTilesBackground />
         <div className="flex items-center z-20 py-6 h-full">
-          <div className="z-20 md:w-1/2 h-full items-center">
-            <div className="space-y-2">
+          <div className="z-20 w-full md:w-1/2 h-full items-center px-6 sm:px-10 md:px-0">
+            <div className="space-y-2 px-2 sm:px-4 md:px-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <Heading
                   level={1}
@@ -67,7 +67,7 @@ export default function DynamicSquareBackground({
                 {description}
               </Subheading>
             </div>
-            <div className="flex gap-3 mt-6">
+            <div className="flex gap-3 mt-6 px-2 sm:px-4 md:px-0">
                 {buttonText && (
                   <Link prefetch={true}
                     className="z-20"
