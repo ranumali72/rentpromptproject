@@ -1,14 +1,28 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import React, { useState, useEffect } from "react";
+import * as z from "zod";
+//import { useState, useEffect } from 'react';
+import { ArrowLeft, ArrowRight, Loader2, Music } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import React, { useCallback, useEffect } from "react";
+
+import { formSchema } from "./constants";
+import { Input } from "@/components/ui/input";
+import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
+import { Button } from "@/components/ui/button";
+import { SpacesHeading } from "@/components/SpacesHeading";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { usePathname, useRouter } from "next/navigation";
+import Image from "next/image";
+import { fetchModelsByType } from "@/services/models/modelServices";
+import { useInfiniteScroll } from "@/app/hooks/useInfiniteScroll";
 import GlobalCard from "@/app/card";
 
 const MusicGen = () => {
-  const [model, setModel] = useState<any[]>([]);
+  // const [model, setModel] = useState<any>([]);
+  // const [page, setPage] = useState(1);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -16,18 +30,55 @@ const MusicGen = () => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  useEffect(() => {
-    const fetchModels = async () => {
-      try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=audio`);
-        const getdata = await res.json();
-        setModel(getdata.data);
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchModels();
-  }, []);
+  // const fetchModels = useCallback(
+  //   async (pageNumber: number) => {
+  //     try {
+  //       setLoading(true);
+  //       const data = await fetchModelsByType("audio", pageNumber, 8); // 8 items per page
+  //       setModel((prev) => [...prev, ...data.data]);
+
+  //       // stop fetching if last page
+  //       if (pageNumber >= data.pagination.totalPages) {
+  //         setHasMore(false);
+  //       }
+  //     } catch (err) {
+  //       console.error(err);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   },
+  //   []
+  // );
+  // useEffect(() => {
+  //   fetchModels(1);
+  // }, [fetchModels]);
+  // useEffect(() => {
+  //   const fetchModels = async () => {
+  //     try {
+
+  //       const data = await fetchModelsByType("audio");
+  //       console.log("data>>>",data)
+  //       setModel(data?.data);
+  //     } catch (err) {
+  //       console.error(err);
+  //     }
+  //   };
+  //   fetchModels();
+  // }, []);
+  const {
+    items: model,
+    loading,
+    hasMore,
+    observerRef,
+  } = useInfiniteScroll({
+    fetchFn: async (page: number) => {
+      const data = await fetchModelsByType("audio", page); // pass page + limit
+      return {
+        data: data.data, // API returns { data, pagination }
+        pagination: data.pagination,
+      };
+    },
+  });
 
   return (
     <>
@@ -71,87 +122,14 @@ const MusicGen = () => {
             />
           ))}
         </div>
-
-        {
-         // <Link prefetch={true} href={`/generate/audio/${m.id}`} key={m.id} className="h-full">
-            //   <CardContainer className="p-2 w-full">
-            //     <CardBody className="relative border shadow-sm rounded-xl overflow-hidden border-[hsl(var(--border))] cursor-pointer flex flex-col h-auto w-full bg-[hsl(var(--card))]">
-                  
-            //       {/* Image */}
-            //       <div className="relative">
-            //         <Image
-            //           src={m?.modelImage?.[0]?.image?.url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU"}
-            //           alt={m.name}
-            //           width="100"
-            //           height="80"
-            //           objectFit="cover"
-            //           className="w-full h-60 sm:h-52 md:h-44 object-cover aspect-video"
-            //         />
-                    
-            //         {/* Featured badge */}
-            //         {m?.isFeatured === true && (
-            //           <div className="absolute top-0 -left-0 z-20">
-            //           <div className="relative bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-            //             FEATURED
-            //             <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-            //           </div>
-            //         </div>
-            //         )}
-            //       </div>
-
-            //       {/* Card Details */}
-            //       <div className="relative z-10 flex flex-col p-4 bg-gradient-to-br from-[hsl(var(--background))] via-[hsl(var(--background))] to-[hsl(var(--background))] h-40">
-            //         <CardItem
-            //                                                   translateZ="40"
-            //                                                   className="text-lg font-bold text-foreground line-clamp-1 capitalize"
-            //                                                 >
-            //           {m.organization}/{m.name}
-            //         </CardItem>
-
-            //         <CardItem
-            //           as="p"
-            //           translateZ="40"
-            //           className="text-[hsl(var(--muted-foreground))] text-sm mt-2 line-clamp-3 first-letter:uppercase"
-            //         >
-            //           {m.description || "Effortlessly generate stunning images using our AI model."}
-            //         </CardItem>
-
-            //         {/* Cost */}
-            //         <CardItem
-            //                                                   as="p"
-            //                                                   translateZ="40"
-            //                                                   className="text-[hsl(var(--muted-foreground))] absolute bottom-2 text-sm flex items-center bg-white/10 px-2 py-1 rounded-lg"
-            //                                                 >
-            //           <span className="font-bold">Cost:</span>
-            //           {m.cost === 0 ? (
-            //             <span className="ml-1">Free</span>
-            //           ) : (
-            //             <span className="ml-1 flex items-center">
-            //               {m.cost}
-            //               <Image
-            //                 src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-            //                 alt="Coin"
-            //                 width={16}
-            //                 height={16}
-            //                 className="ml-1 w-4 h-4"
-            //               />
-            //             </span>
-            //           )}
-            //         </CardItem>
-
-            //         {/* Arrow */}
-            //         <div className="mt-auto absolute bottom-0 right-0 p-2 flex justify-end">
-            //           <CardItem
-            //                                   translateZ={40}
-            //                                   className="flex items-center justify-center px-4 py-2 rounded-lg bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))] hover:text-white text-xs font-bold hover:bg-[hsl(var(--primary))]">
-            //             <ArrowRight className="w-4 h-4" />
-            //           </CardItem>
-            //         </div>
-            //       </div>
-            //     </CardBody>
-            //   </CardContainer>
-            // </Link>
-        }
+        {hasMore && (
+          <div
+            ref={observerRef}
+            className="h-10 flex justify-center items-center"
+          >
+            {loading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
+          </div>
+        )}
       </Container>
     </>
   );
