@@ -18,20 +18,51 @@ const bgColors = [
 ];
 
 const Blog = ({ blogs, user }) => {
-
   const [isExpanded, setIsExpanded] = useState(false);
   const blogsToShow = isExpanded ? blogs : blogs.slice(0, 3);
   const router = useRouter();
 
-  const renderImage = (image: string | Media | undefined) => {
-    if (typeof image === "string") {
-     return <img src={image ?? undefined} alt="Blog Image" loading="lazy"/>;
-      //return <Image src={image ?? placeholderImg }  alt="Blog Image" layout="fill" objectFit="cover" loading="lazy" className="px-6" />;
-    } else if (image && image.sizes && image.sizes.thumbnail) {
-      return <img src={image.sizes.thumbnail.url ?? undefined} alt={image.sizes.thumbnail.url ?? undefined} loading="lazy"/>;
-    }
-    return null;
-  };
+  const placeholderImg =
+    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+
+const renderImage = (image: string | Media | undefined) => {
+ 
+  if (typeof image === "string") {
+    return (
+      <img
+        src={image || placeholderImg}
+        alt="Blog Image"
+        loading="lazy"
+        onError={(e) => {
+          (e.target as HTMLImageElement).src = placeholderImg;
+        }}
+      />
+    );
+  }
+
+  if (image?.sizes?.thumbnail?.url) {
+    return (
+      <img
+        src={image.sizes.thumbnail.url}
+        alt="Blog Image"
+        loading="lazy"
+        onError={(e) => {
+          (e.target as HTMLImageElement).src = placeholderImg;
+        }}
+      />
+    );
+  }
+
+  // ✅ Always return placeholder if nothing valid
+  return (
+    <img
+      src={placeholderImg}
+      alt="Blog Image"
+      loading="lazy"
+    />
+  );
+};
+
 
   return (
     <>
@@ -50,8 +81,10 @@ const Blog = ({ blogs, user }) => {
                     bgColors[index % bgColors.length]
                   }`}
                 >
-                  <Link href={`/blog/${blog.slug}`}
-                  onMouseEnter={() => router.prefetch(`/blog/${blog.slug}`)}>
+                  <Link
+                    href={`/blog/${blog.slug}`}
+                    onMouseEnter={() => router.prefetch(`/blog/${blog.slug}`)}
+                  >
                     <CardItem>
                       <div className="flex flex-wrap px-6 py-4 justify-between md:space-x-2 sm:justify-between">
                         <h1 className="text-sm text-indigo-800 font-bold">
@@ -85,7 +118,10 @@ const Blog = ({ blogs, user }) => {
                       >
                         {blog.images &&
                           blog.images.length > 0 &&
-                          renderImage(blog.images[0].image)}
+                          renderImage(
+                            blog.images[0].image ||
+                              "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
+                          )}
                       </div>
                     </CardItem>
                     <CardItem>

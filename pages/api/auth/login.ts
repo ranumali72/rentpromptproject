@@ -1,9 +1,11 @@
-
 import type { NextApiRequest, NextApiResponse } from "next";
 
 const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse
+) {
   if (req.method !== "POST") {
     return res.status(405).json({ message: "Method not allowed" });
   }
@@ -26,12 +28,27 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // ✅ Set cookie
     const isProd = process.env.NODE_ENV === "production";
 
-res.setHeader("Set-Cookie",
-  `payload-token=${data.token}; Path=/; HttpOnly; ${isProd ? "Secure; SameSite=None; Domain=.rentprompts.com;" : "SameSite=Lax;"} Max-Age=${60 * 60 * 24 * 3}`
-);
+    res.setHeader(
+      "Set-Cookie",
+      `payload-token=${data.token}; Path=/; HttpOnly; ${
+        isProd
+          ? "Secure; SameSite=None; Domain=.rentprompts.com;"
+          : "SameSite=Lax;"
+      } Max-Age=${60 * 60 * 24 * 3}`
+    );
 
-
-    return res.status(200).json({ user: data.user });
+    const {
+      purchases,
+      bounties,
+      rappsPurchases,
+      apiKey,
+      bountiesApplied,
+      sessions,               
+      product_files,
+      // ... any other sensitive fields
+      ...safeUser
+    } = data.user;
+    return res.status(200).json({ user: safeUser });
   } catch (error) {
     console.error("Login error:", error);
     return res.status(500).json({ message: "Internal server error" });
