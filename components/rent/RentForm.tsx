@@ -98,14 +98,16 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       const formObject: Record<string, any> = Object.fromEntries(
         formData.entries()
       );
-
+     
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/run/${rapp.id}`,
         {
+          credentials: "include",
           obj: formObject,
           url: base64Image,
         }
       );
+      
       if (runResponse.success === false) {
         toast.error(runResponse.message);
         return;
@@ -113,6 +115,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       //audio generation model    
       const { output } = runResponse;
+
       if (output.error) {
         toast.error("Currently Model are not available, Please try after some time.");
         const emailResponse = await fetch("/api/model-error-email-sent", {
@@ -126,14 +129,16 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       }
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchases/purchaseRapps`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchases/purchaseRapps`,
         {
           method: "POST",
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
             RappsId: rapp.id,
+            modelId: rapp.modelId,
           }),
         }
       );
@@ -143,31 +148,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       if (response.ok) {
         toast.success("App Run Successful and Credits have been deducted.");
-      } else {
+      } 
+      else {
         toast.error(result.message);
       }
-
-      try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
-          credentials: "include",
-        });
-
-        if (!userRes.ok) {
-          throw new Error("Failed to fetch updated user data");
-        }
-
-        const data = await userRes.json();
-        setCoinBalance(data.data.coinBalance);
-      } catch (fetchError) {
-        console.error("❌ Error fetching coin balance:", fetchError);
-        toast.error("Failed to update balance. Please try again.");
-      }
-
 
       if (rapp.modelType === "text" || rapp.modelType === "vision") {
         if (rapp?.modelName.toLowerCase() === 'deepseek-r1') {
           let output = runResponse.output?.result || runResponse.output[0];
-
           output = output.replace(/<\/?think>/g, '');
           output = output.trim();
           setOutput(output);
@@ -181,26 +169,19 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         else {
           setOutput(runResponse.output?.result || runResponse.output[0])
         }
-        // setOutput(runResponse.output.result || runResponse.output[0]);
         setData(runResponse.output);
       } else if (rapp.modelType === "audio") {
         const newAudioFile = output.audioUrl || output?.runResponse?.data?.audio?.url;
-        console.log("Audio URL from model:", newAudioFile); // Log the URL
-        console.log("Model details:", rapp.name);
         setAudioFile(null);
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
         setOutput(runResponse.output)
       } else if (rapp.modelType === "video") {
-        // setVideoOutput(runResponse?.output?.video?.url);
-        setVideoOutput(runResponse?.output?.videoUrl);
+        setVideoOutput(runResponse?.output?.Url);
         setOutput(runResponse.output)
-
       }
-
       else {
-        // const imageUrl = runResponse.output?.imageUrl || runResponse.output.result || runResponse.output[0] || runResponse.output;
-        const imageUrl = runResponse.output?.imageUrl || runResponse.output.result || runResponse.output;
+        const imageUrl = runResponse.output?.Url ;
         const responseimage = await fetch(imageUrl);
         const contentType = responseimage.headers.get("content-type");
 
@@ -211,10 +192,25 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           setOutput(base64Image);
         };
         reader.readAsDataURL(blob);
-        setOutput(runResponse.output || runResponse.output.result || runResponse.output[0]);
-        setData(runResponse.output);
+        setOutput(runResponse.output.Url);
+        setData(runResponse.output.Url);
       }
 
+      try {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          throw new Error("Failed to fetch updated user data");
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      } catch (fetchError) {
+        console.error("❌ Error fetching coin balance:", fetchError);
+        toast.error("Failed to update balance. Please try again.");
+      }
 
     } catch (error) {
       toast.dismiss();
@@ -230,8 +226,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       setSpinLoading(false);
     }
   };
-
-
 
   const handleCopy = () => {
     setSpinLoading(true);

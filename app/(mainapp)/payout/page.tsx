@@ -1,7 +1,7 @@
 "use client";
 import { Label } from "../../../components/ui/label";
 import { cn } from "@/lib/utils";
-import { Input } from "../../../components/services/servicesinput";
+import { Input } from "@/components/ui/input";
 import { useState , useEffect } from "react";
 import { toast } from "sonner";
 
