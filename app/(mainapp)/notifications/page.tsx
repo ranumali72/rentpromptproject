@@ -52,7 +52,7 @@ export default function Notification() {
             )}
           </div>
 
-          <div className="bg-indigo-700 rounded-xl shadow-lg overflow-hidden border border-indigo-100 min-h-[80vh] md:min-h-[50vh]">
+          <div className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 rounded-xl shadow-lg overflow-hidden border border-indigo-100 min-h-[80vh] md:min-h-[50vh]">
             <div className="flex border-b border-indigo-100">
               {["all", "unread", "read"].map((tab) => (
                 <button
