@@ -22,7 +22,16 @@ export default async function handler(
     const data = await response.json();
 
     if (!response.ok || !data.token) {
-      return res.status(response.status).json(data);
+      const message = data?.message ?? "Login failed";
+      const errors = Array.isArray(data?.errors) && data.errors.length > 0
+        ? data.errors
+        : [{ message }];
+
+      return res.status(response.status).json({
+        success: false,
+        message,
+        errors,
+      });
     }
 
     // ✅ Set cookie
@@ -30,27 +39,19 @@ export default async function handler(
 
     res.setHeader(
       "Set-Cookie",
-      `payload-token=${data.token}; Path=/; HttpOnly; ${
-        isProd
-          ? "Secure; SameSite=None; Domain=.rentprompts.com;"
-          : "SameSite=Lax;"
-      } Max-Age=${60 * 60 * 24 * 3}`
+      `payload-token=${data.token}; Path=/; HttpOnly; ${isProd ? "Secure; SameSite=None; Domain=.rentprompts.com;" : "SameSite=Lax;"} Max-Age=${60 * 60 * 24 * 3}`
     );
 
-    const {
-      purchases,
-      bounties,
-      rappsPurchases,
-      apiKey,
-      bountiesApplied,
-      sessions,               
-      product_files,
-      // ... any other sensitive fields
-      ...safeUser
-    } = data.user;
-    return res.status(200).json({ user: safeUser });
+    return res.status(200).json({
+      success: true,
+      message: "Signed in successfully",
+    });
   } catch (error) {
     console.error("Login error:", error);
-    return res.status(500).json({ message: "Internal server error" });
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      errors: [{ message: "Internal server error" }],
+    });
   }
 }

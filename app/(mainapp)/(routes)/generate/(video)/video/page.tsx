@@ -1,11 +1,13 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import GlobalCard from "@/app/card";
+import { useInfiniteScroll } from "@/app/hooks/useInfiniteScroll";
+import { fetchModelsByType } from "@/services/models/modelServices";
 
 const Video = () => {
   // const [model, setModel] = useState<any>([]);
@@ -16,18 +18,19 @@ const Video = () => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  useEffect(() => {
-    const fetchModels = async () => {
-      try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=video`);
-        const getdata = await res.json();
-        setModel(getdata.data);
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchModels();
-  }, []);
+  // useEffect(() => {
+  //   const fetchModels = async () => {
+  //     try {
+  //       // const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=video`);
+  //       const data = await fetchModelsByType("video");
+  //       console.log("data>>>", data);
+  //       setModel(data.data);
+  //     } catch (err) {
+  //       console.error(err);
+  //     }
+  //   };
+  //   fetchModels();
+  // }, []);
 
   const {
     items: model,

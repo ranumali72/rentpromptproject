@@ -17,6 +17,8 @@ const DescriptionToggle = ({ description }) => {
   // const shortDescription = description.slice(0, 200);
   const shortDescription = description.slice(0, maxLength);
 
+  const shouldShowToggle = description.length > 200;
+
   return (
     <div className="space-y-4 text-base text-muted-foreground">
       <ReactMarkdown

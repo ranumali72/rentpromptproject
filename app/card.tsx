@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, Star } from "lucide-react";
@@ -12,14 +12,10 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { useMediaQuery } from "@/app/hooks/use-media-query";
+
 
 interface GlobalCardProps {
   // Common fields
@@ -69,6 +65,7 @@ interface GlobalCardProps {
   // Callbacks
   onLikeClick?: (id: string) => void;
   onClick?: () => void;
+  customButtonText?: string;
 }
 
 const GlobalCard: React.FC<GlobalCardProps> = ({
@@ -103,6 +100,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   tags,
   onLikeClick,
   onClick,
+  customButtonText,
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
@@ -111,7 +109,23 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   // const [tooltipContentLoader, setTooltipContentLoader] = useState(false);
   //  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [isHovered, setIsHovered] = useState(false);
+  const [isInfoOpen, setIsInfoOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+
+  const displayRating = useMemo(() => {
+    if (typeof rating === "number" && Number.isFinite(rating)) {
+      return rating;
+    }
+    if (typeof rating === "string") {
+      const parsed = Number(rating);
+      return Number.isFinite(parsed) ? parsed : undefined;
+    }
+    return undefined;
+  }, [rating]);
+
+  const ratingValue = typeof displayRating === "number" && Number.isFinite(displayRating) ? displayRating : 0;
+
   // Determine if this is a product or AI app
   const isProduct =
     price !== undefined || category || listingCategory || productCategory;
@@ -128,6 +142,24 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const categoryLabel = Array.isArray(productCategory)
     ? productCategory[0]?.label
     : productCategory?.label || category || listingCategory || "";
+
+  const sanitizeText = (value?: string | null) => {
+    if (typeof value !== "string") return undefined;
+    const trimmed = value.trim();
+    if (trimmed.length === 0) return undefined;
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return undefined;
+    return trimmed;
+  };
+
+  const sanitizedModelType = sanitizeText(modelType);
+  const sanitizedModelName = sanitizeText(modelName);
+  const sanitizedOrganization = sanitizeText(organization);
+  const sanitizedCategoryLabel = sanitizeText(categoryLabel);
+  const sanitizedTags = Array.isArray(tags)
+    ? tags
+        .map((tag) => sanitizeText(tag))
+        .filter((tag): tag is string => Boolean(tag))
+    : undefined;
 
   const imageArray = Array.isArray(images) ? images : [images];
   // Process images
@@ -164,6 +196,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       setIsLiked(likes_user_id.includes(user.id));
     }
   }, [likes_user_id, user]);
+
+  useEffect(() => {
+    if (isDesktop) {
+      setIsInfoOpen(false);
+    }
+  }, [isDesktop]);
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -223,6 +261,21 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     }
   };
 
+  const handleInfoButtonInteraction = (event: React.PointerEvent<HTMLButtonElement> | React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (!isDesktop) {
+      setIsInfoOpen((prev) => !prev);
+    }
+  };
+
+  const handleInfoButtonPointerLeave = () => {
+    if (!isDesktop) {
+      setIsInfoOpen(false);
+    }
+  };
+
   // Handle mouse enter for hover effect
   const handleMouseEnter = () => {
     setIsHovered(true);
@@ -237,8 +290,72 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const getFeaturedBorderClass = () => {
     if (!isFeatured) return "";
     // For products and AI apps, use amber-pink gradient border to match featured tag
-    return "border-1 border-violet-500/60 hover:border-pink-500 shadow-lg";
+    return "border border-violet-500/60 hover:border-pink-500 shadow-lg";
   };
+
+  const infoContentBody = (
+    <>
+      <div className="mb-4 space-y-1">
+        {name && (
+          <h3 className="text-lg font-bold capitalize text-secondary-foreground">
+            {name}
+          </h3>
+        )}
+        {creator?.user_name && (
+          <p className="text-sm opacity-90">@{creator.user_name}</p>
+        )}
+      </div>
+
+      {sanitizedOrganization && (
+        <div className="mb-1 text-sm">
+          <span className="text-secondary-foreground">Organization: </span>
+          <span className="text-muted-foreground">{sanitizedOrganization}</span>
+        </div>
+      )}
+
+      {sanitizedModelName && (
+        <div className="mb-1 text-sm">
+          <span className="text-secondary-foreground">Model: </span>
+          <span className="text-muted-foreground">{sanitizedModelName}</span>
+        </div>
+      )}
+
+      {sanitizedModelType && (
+        <div className="text-sm">
+          <span className="text-secondary-foreground">Output Type: </span>
+          <span className="text-muted-foreground">{sanitizedModelType}</span>
+        </div>
+      )}
+
+      {description && (
+        <p className="mb-4 mt-2 text-sm text-muted-foreground">
+          {description.charAt(0).toUpperCase() + description.slice(1)}
+        </p>
+      )}
+
+      <div className="mb-4 space-y-2 text-sm">
+        {createdAt && (
+          <div>
+            <span className="text-muted-foreground">
+              {new Date(createdAt).toLocaleDateString("en-US", {
+                month: "short",
+                day: "2-digit",
+                year: "numeric",
+              })}
+              {time && ` - ${time} mins`}
+            </span>
+          </div>
+        )}
+
+        {sanitizedTags && sanitizedTags.length > 0 && (
+          <div>
+            <span className="text-secondary-foreground">Tags: </span>
+            <span className="text-muted-foreground">{sanitizedTags.join(", ")}</span>
+          </div>
+        )}
+      </div>
+    </>
+  );
 
   // Handle tooltip open change
   //   const handleOpenChange = (open: boolean) => {
@@ -325,17 +442,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       <div
         ref={cardRef}
         className={cn(
-          "p-0 group relative overflow-hidden rounded-md bg-card transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0 sm:max-w-none",
+          "group relative overflow-hidden rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0 sm:max-w-none",
           // Force mobile constraints
-          "max-w-[100vw] sm:max-w-none",
-          // Default border for non-featured cards
-          !isFeatured && "border-1 ",
+          "max-w-[calc(100vw-2rem)] sm:max-w-none",
           // Featured border styling that matches the featured tag colors
           getFeaturedBorderClass(),
-          // Hover expansion effect - reduced scale to prevent overflow
-          isHovered
-            ? "transform:translate -translate-y-[5px] z-10 shadow-2xl"
-            : "",
+          // Hover elevation without breaking layout
+          isHovered ? "-translate-y-1 shadow-2xl" : "shadow-sm",
           className
         )}
         onClick={handleCardClick}
@@ -346,228 +459,117 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           {/* Image Container - 75% of card height */}
           <Card
             key={id}
-            className="grid 
-              Styles
-              border-1 grid-rows-[auto_auto_1fr_auto]"
+            className="grid grid-rows-[auto_auto_1fr_auto] !border-none !bg-transparent !shadow-none !rounded-none"
           >
-            <div className="relative h-48 sm:h-60 overflow-hidden">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }}
-                    className="absolute top-2 right-2 z-10 w-7 h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 z-50 "
-                  >
-                    <span className="font-bold text-xs sm:text-sm ">i</span>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent
-                  side="top"
-                  align="start"
-                  className="max-w-[280px] sm:max-w-xs min-w-[250px] sm:min-w-60 px-3 sm:px-5 pt-3 sm:pt-5 pb-2 text-muted-foreground bg-background border-2 border-border"
-                  sideOffset={10}
+              <div className="relative h-48 sm:h-60 overflow-hidden">
+                <Tooltip
+                  {...(isDesktop
+                    ? {}
+                    : {
+                        open: isInfoOpen,
+                        onOpenChange: (open: boolean) => setIsInfoOpen(open),
+                      })}
                 >
-                  <div className="max-h-96 overflow-y-auto no-scrollbar">
-                    {/* Tooltip content loader */}
-                    {/* {tooltipContentLoader ? (
-                    <div className="flex space-x-1">
-                       
-                      {[0, 1, 2].map((i) => (
-                        <div
-                          key={i}
-                          className="w-2 h-2 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full"
-                          style={{
-                            animation: `bounce 1.4s ease-in-out ${i * 0.16}s infinite both`,
-                          }}
-                        />
-                      ))}
-                    </div>
-                  ) : ( */}
-                    {/* <TooltipArrow className="bg-red-500" /> */}
-                    <div className="space-y-1 mb-4">
-                      {name && (
-                        <h3 className="text-lg text-secondary-foreground font-bold capitalize">
-                          {name}
-                        </h3>
-                      )}
-                      {creator?.user_name && (
-                        <p className="text-sm opacity-90">
-                          @{creator.user_name}
-                        </p>
-                      )}
-                    </div>
-
-                    {organization && (
-                      <div className="text-sm mb-1">
-                        <span className="text-secondary-foreground">
-                          Organization:{" "}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {organization}
-                        </span>
-                      </div>
-                    )}
-
-                    {modelName && (
-                      <div className="text-sm mb-1">
-                        <span className="text-secondary-foreground">
-                          Model:{" "}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {modelName}
-                        </span>
-                      </div>
-                    )}
-
-                    {modelType && (
-                      <div className="text-sm">
-                        <span className="text-secondary-foreground">
-                          Output Type:{" "}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {modelType}
-                        </span>
-                      </div>
-                    )}
-
-                    {description && (
-                      <p className="text-sm text-muted-foreground mb-4 mt-2">
-                        {description.charAt(0).toUpperCase() +
-                          description.slice(1)}
-                      </p>
-                    )}
-
-                    {/* Info Sections */}
-                    <div className="space-y-2 mb-4 text-sm">
-                      {createdAt && (
-                        <div>
-                          <span className="text-secondary-foreground"> </span>
-                          <span className="text-muted-foreground">
-                            {new Date(createdAt).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "2-digit",
-                              year: "numeric",
-                            })}
-                            {time && ` - ${time} mins`}
-                          </span>
-                        </div>
-                      )}
-
-                      {tags && tags.length > 0 && (
-                        <div>
-                          <span className="text-secondary-foreground">
-                            Tags:{" "}
-                          </span>
-                          <span className="text-muted-foreground">
-                            {tags.join(", ")}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </TooltipContent>
-              </Tooltip>
-              <Image
-                src={currentImage}
-                alt={name}
-                fill
-                className="object-cover rounded-3xl "
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              />
-
-              <Badge
-                className="absolute bottom-1 right-2 flex items-center gap-1 px-2 text-sm font-medium "
-                variant="secondary"
-              >
-                {rating && rating > 0 ? (
-                  <>
-                    <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                    <span className="font-medium text-white text-xs">
-                      {rating.toFixed(1)}
-                    </span>
-                  </>
-                ) : (
-                  ""
-                )}
-                {isProd && (
-                  <button
-                    onClick={handleLike}
-                    disabled={loading}
-                    className={cn(
-                      " z-10 flex items-center bg-transparent gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
-                      " backdrop-blur-sm hover:bg-black/80",
-                      isLiked ? "text-red-400" : "text-white",
-                      loading && "opacity-50 cursor-not-allowed"
-                    )}
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={handleInfoButtonInteraction}
+                      onPointerDown={handleInfoButtonInteraction}
+                      onPointerUp={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                      }}
+                      onPointerLeave={handleInfoButtonPointerLeave}
+                      onBlur={handleInfoButtonPointerLeave}
+                      className="absolute top-2 right-2 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-secondary-foreground/90 text-secondary shadow-md transition-all duration-200 hover:scale-105 sm:h-9 sm:w-9"
+                    >
+                      <span className="font-bold leading-none text-[10px] sm:text-sm">i</span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side="top"
+                    align="start"
+                    className="min-w-[250px] max-w-[280px] border-2 border-border bg-background px-3 pt-3 pb-2 text-muted-foreground sm:min-w-60 sm:max-w-xs sm:px-5 sm:pt-5"
+                    sideOffset={10}
                   >
-                    <Heart
-                      className={cn("w-3 h-3", isLiked && "fill-red-400")}
-                    />
-                    {likeCount > 0 && (
-                      <span className="font-medium">{likeCount}</span>
-                    )}
-                  </button>
-                )}
-              </Badge>
+                    <div className="max-h-96 overflow-y-auto no-scrollbar">{infoContentBody}</div>
+                  </TooltipContent>
+                </Tooltip>
 
-              {isBlog && createdAt ? (
+                <Image
+                  src={currentImage || "./placeholder.svg"}
+                  alt={name}
+                  fill
+                  className="object-cover rounded-3xl"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                />
+
+                <div className="absolute bottom-1 right-2 z-20 flex items-center gap-2">
+                  <Badge className="flex items-center gap-1 px-2 text-xs font-medium" variant="secondary">
+                    <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                    <span className="text-xs font-medium text-white">{ratingValue.toFixed(1)}</span>
+                  </Badge>
+                  <Badge className="px-0" variant="secondary">
+                    <button
+                      type="button"
+                      onClick={handleLike}
+                      disabled={loading || !isProd}
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition-all duration-200",
+                        "hover:bg-black/80",
+                        isLiked ? "text-red-400" : "text-white",
+                        (loading || !isProd) && "opacity-50 cursor-not-allowed"
+                      )}
+                      aria-pressed={isLiked}
+                    >
+                      <Heart className={cn("h-3 w-3", isLiked ? "fill-red-400" : "text-white")} />
+                      <span className="font-medium">{likeCount}</span>
+                    </button>
+                  </Badge>
+                </div>
+
+                {isBlog && createdAt && (
+                  <Badge
+                    className="absolute bottom-1 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
+                    variant="secondary"
+                  >
+                    <span className="font-medium">
+                      {new Date(createdAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "2-digit",
+                        year: "numeric",
+                      })}
+                      {time ? ` - ${time} mins` : ""}
+                    </span>
+                  </Badge>
+                )}
+
                 <Badge
-                  className="absolute bottom-1 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
+                  className="absolute top-2 left-2 z-10 flex items-center gap-1 px-3 sm:px-4 text-xs sm:text-sm font-medium shadow-sm"
                   variant="secondary"
                 >
-                  <span className="font-medium">
-                    {new Date(createdAt).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "2-digit",
-                      year: "numeric",
-                    })}{" "}
-                    {time && ` - ${time} mins`}
-                  </span>
+                  {sanitizedModelType || sanitizedCategoryLabel || "General"}
                 </Badge>
-              ) : (
-                ""
-              )}
-            </div>
+              </div>
 
-            <Badge
-              className="absolute top-2 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
-              variant="secondary"
-            >
-              {/* {modelType ?? categoryLabel ?? "General"} */}
-              {modelType || (categoryLabel ? categoryLabel : "General")}
-            </Badge>
+              <CardContent className="mt-4">
+                {sanitizedModelName && (
+                  <Badge className="mb-4 px-4 text-sm font-medium shadow-sm" variant="outline">
+                    {sanitizedModelName}
+                  </Badge>
+                )}
+                {sanitizedOrganization && (
+                  <Badge className="mb-2 px-4 text-sm font-medium shadow-sm" variant="outline">
+                    {sanitizedOrganization}
+                  </Badge>
+                )}
+                <h3 className={`font-bold text-sm sm:text-base text-foreground ${isBlog ? "line-clamp-2" : "line-clamp-1"} capitalize`}>
+                  {name}
+                </h3>
+              </CardContent>
+              <CardFooter className="flex justify-between">
 
-            <CardContent className="mt-4">
-              {modelName && (
-                <Badge
-                  className="px-4 mb-4 text-sm font-medium shadow-sm"
-                  variant="outline"
-                >
-                  {modelName}
-                </Badge>
-              )}
-              {organization && (
-                <Badge
-                  className="px-4 mb-2 text-sm font-medium shadow-sm"
-                  variant="outline"
-                >
-                  {organization}
-                </Badge>
-              )}
-              <h3
-                className={`font-bold text-sm sm:text-base text-foreground ${
-                  isBlog ? "line-clamp-2" : "line-clamp-1"
-                } capitalize`}
-              >
-                {name}
-              </h3>
-            </CardContent>
-            <CardFooter className="flex justify-between">
-              {showCostInfo && (
-                <Badge
-                  className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
+                  <Badge
+                  className="px-4 py-1.5 text-sm font-medium shadow-sm"
                   variant="secondary"
                 >
                   {finalPrice === 0 ? (
@@ -585,18 +587,17 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       finalPrice.toString().split(".")[1].length > 5
                         ? finalPrice.toFixed(5)
                         : finalPrice}
-                    </span>
-                  )}
-                </Badge>
-              )}
-              <Badge
-                className="px-4 py-1.5 text-sm font-medium shadow-sm"
-                variant="default"
-              >
-                <span className="text-ring mr-1">✦</span> Try
-              </Badge>
-            </CardFooter>
-          </Card>
+                    </span>)}
+                  </Badge>
+
+                <Badge
+                  className="px-4 py-1.5 text-sm font-medium shadow-sm"
+                  variant="default"
+                  >
+                  <span className="text-ring mr-1">✦</span> {customButtonText || "Try"}
+                </Badge> 
+              </CardFooter>                            
+            </Card>
         </Link>
       </div>
     </TooltipProvider>

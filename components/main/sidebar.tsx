@@ -1,20 +1,14 @@
 "use client";
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { IconChevronDown, IconChevronRight } from "@tabler/icons-react";
-import { LogOut, Trophy, Zap, ShoppingCart, Sparkles, GraduationCap, BookOpen, Users, Home, BarChart3, FolderOpen, CircleDollarSign, Tent} from "lucide-react";
-import { toast } from "sonner";
-
+import { Trophy, Zap, ShoppingCart, Sparkles, GraduationCap, BookOpen, Users, Home, BarChart3, FolderOpen, CircleDollarSign, Tent} from "lucide-react";
 import { Sidebar, SidebarBody, SidebarLink } from "../ui/siderbar";
-import { useUser } from "@/provider/User";
 import { useAuth } from "@/app/hooks/use-auth";
 import { useRouter, usePathname } from "next/navigation";
 
 export function SidebarComponent() {
-  const [open, setOpen] = useState(true); // Start with sidebar open
-  const [getStartedOpen, setGetStartedOpen] = useState(true);
+  const [open, setOpen] = useState(true);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
-  const user = useUser();
   const { signOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -30,11 +24,6 @@ export function SidebarComponent() {
     }
   };
 
-  const toggleSidebar = () => {
-    setOpen(!open);
-  };
-
-  // Get Started section - Main application pages
   const links = useMemo(() => [
     {
       label: "Community",
@@ -43,7 +32,7 @@ export function SidebarComponent() {
     },
     {
       label: "Bounty",
-      href: "/bounties",
+      href: "https://rentprompts.ai/bounties",
       icon: <Trophy className="h-4 w-4" />,
     },
     {
@@ -78,8 +67,6 @@ export function SidebarComponent() {
     },
   ], []);
 
-
-  // About Us - Single link (separate section)
   const studioLink = {
     label: (
       <span className="text-sm font-semibold whitespace-nowrap overflow-hidden">
@@ -88,16 +75,14 @@ export function SidebarComponent() {
     ),
     href: "https://rentprompts.ai",
     icon: <Zap className="h-4 w-4" />,
-    target: "_blank", // This opens the link in a new tab
-    rel: "noopener noreferrer", // Security best practice for new tabs
+    target: "_blank",
+    rel: "noopener noreferrer",
   };
 
-  // Debug: Track pathname changes and active link
   useEffect(() => {
     const activeIndex = links.findIndex(link => pathname === link.href);
   }, [pathname, links]);
 
-  // Add smart scroll handling
   useEffect(() => {
     const sidebarElement = sidebarRef.current;
     if (!sidebarElement) return;
@@ -173,7 +158,7 @@ export function SidebarComponent() {
   ];
 
   return (
-    <div ref={sidebarRef}>
+    <div ref={sidebarRef} className="hidden md:block">
       <Sidebar open={open} setOpen={setOpen}>
         <SidebarBody className="flex flex-col bg-transparent">
           {/* Centered Navigation Links */}

@@ -127,6 +127,7 @@ export const SaveMediaButton = ({
           mediaType,
           source: sourceType,
           modelName,
+          generatedFrom: 'marketplace'
         }),
       });
 
