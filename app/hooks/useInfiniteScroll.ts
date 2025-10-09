@@ -10,13 +10,15 @@ interface Pagination {
 interface UseInfiniteScrollProps<T> {
   fetchFn: (page: number) => Promise<{ data: T[]; pagination: Pagination }>;
   initialPage?: number;
+  initialItems?: T[];
 }
 
 export function useInfiniteScroll<T>({
   fetchFn,
   initialPage = 1,
+  initialItems = [],
 }: UseInfiniteScrollProps<T>) {
-  const [items, setItems] = useState<T[]>([]);
+  const [items, setItems] = useState<T[]>(initialItems);
   const [page, setPage] = useState(initialPage);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -25,7 +27,8 @@ export function useInfiniteScroll<T>({
 
   const loadItems = useCallback(
     async (pageNumber: number) => {
-      if (loading || fetchedPagesRef.current.has(pageNumber) || !hasMore) return;
+      if (loading || fetchedPagesRef.current.has(pageNumber) || !hasMore)
+        return;
 
       fetchedPagesRef.current.add(pageNumber); // ✅ Mark page before fetch
       setLoading(true);
@@ -52,14 +55,10 @@ export function useInfiniteScroll<T>({
     [fetchFn, hasMore, loading]
   );
 
-  // Initial fetch
-  useEffect(() => {
-    loadItems(initialPage);
-  }, [initialPage, loadItems]);
 
-  // Intersection observer
   useEffect(() => {
-    if (!observerRef.current || !hasMore) return;
+    const target = observerRef.current;
+    if (!target || !hasMore) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -70,13 +69,15 @@ export function useInfiniteScroll<T>({
           }
         }
       },
-      { threshold: 1.0 }
+      { threshold: 0.2 }
     );
 
-    observerRef.current && observer.observe(observerRef.current);
+    observer.observe(target);
 
-    return () => observer.disconnect();
-  }, [hasMore, loading, page]);
+    return () => {
+      if (target) observer.unobserve(target);
+    };
+  }, [observerRef.current, hasMore, loading, page]);
 
   // Fetch new page whenever page changes
   useEffect(() => {
@@ -85,5 +86,5 @@ export function useInfiniteScroll<T>({
     }
   }, [page, initialPage, loadItems]);
 
-  return { items, loading, hasMore, observerRef };
+  return { items, loading, hasMore, observerRef,setItems };
 }

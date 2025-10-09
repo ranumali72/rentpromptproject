@@ -46,11 +46,13 @@ const ProductCard = memo(
     onBellClick,
     onArrowClick,
     onProductClick,
+    onDeleteSuccess,
   }: {
     product: Product;
     onBellClick: (e: React.MouseEvent, review: string) => void;
     onArrowClick: (e: React.MouseEvent) => void;
     onProductClick: (slug: string) => void;
+    onDeleteSuccess?: (id: string) => void;
   }) => {
     // Memoize computed values
     const formattedDate = useMemo(() => {
@@ -145,6 +147,7 @@ const ProductCard = memo(
                       pageName="product"
                       className="flex gap-2 items-center .prevent-navigation w-full p-2"
                       onClick={(e) => e.stopPropagation()}
+                      onDeleteSuccess={() => onDeleteSuccess(product.id)}
                     />
                   </div>
                 </div>
@@ -214,9 +217,11 @@ const ProductsList = ({
   initialProducts = [],
   totalDocs = 0,
   userId,
-  limit,
+  limit = 10,
 }: ProductsListProps) => {
   const [adminReview, setAdminReview] = useState<string | null>(null);
+  const [products, setProducts] = useState<Product[]>(initialProducts);
+
   const router = useRouter();
 
   // Memoize the fetch function to prevent unnecessary re-creations
@@ -224,7 +229,7 @@ const ProductsList = ({
     async (page: number) => {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&limit=${limit}&page=${page}&depth=1`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-products/${userId}?limit=${limit}&page=${page}`,
           {
             method: "GET",
             credentials: "include",
@@ -265,7 +270,9 @@ const ProductsList = ({
     },
     [router]
   );
-
+  const handleDeleteSuccess = useCallback((id: string) => {
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+  }, []);
   // Optimized render function with memoization
   const renderProduct = useCallback(
     (product: Product) => (
@@ -275,9 +282,10 @@ const ProductsList = ({
         onBellClick={handleBellClick}
         onArrowClick={handleArrowClick}
         onProductClick={handleProductClick}
+        onDeleteSuccess={handleDeleteSuccess}
       />
     ),
-    [handleBellClick, handleArrowClick, handleProductClick]
+    [handleBellClick, handleArrowClick, handleProductClick, handleDeleteSuccess]
   );
 
   // Memoize the empty state component
@@ -300,7 +308,8 @@ const ProductsList = ({
         <InfiniteScrollList
           fetchData={fetchProducts}
           renderItem={renderProduct}
-          initialItems={initialProducts}
+          // initialItems={initialProducts}
+          initialItems={products}
           totalItems={totalDocs}
         />
       )}

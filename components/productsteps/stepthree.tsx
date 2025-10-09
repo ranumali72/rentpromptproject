@@ -51,7 +51,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0`);
+        const response = await axios.get(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0`
+        );
         const categories = response.data.docs.map((cat) => ({
           id: cat.id,
           label: cat.label,
@@ -136,7 +138,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       setLoading(true);
       let uploadedImages: { id: string; image: string; filename: string }[] =
         [];
-      // console.log("Uploading images", uploadedImages)
       try {
         for (const file of validFiles) {
           const fileFormData = new FormData();
@@ -252,13 +253,14 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
   return (
     <>
-      <div className="p-8 mx-auto text-white">
+      <div className="mx-auto text-white">
         <div className="mb-6">
           <h2 className="text-2xl md:text-3xl font-bold text-[hsl(var(--card-foreground))]">
             Media & Files
           </h2>
           <p className="text-sm md:text-base text-[hsl(var(--muted-foreground))] mt-1">
-            Upload engaging visuals and attach your product file. Great media improves conversion.
+            Upload engaging visuals and attach your product file. Great media
+            improves conversion.
           </p>
         </div>
         <div className="mb-5">
@@ -283,7 +285,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
                 backgroundColor: "hsl(var(--card))",
                 color: "hsl(var(--card-foreground))",
                 borderColor: "hsl(var(--border))",
-                boxShadow: state.isFocused ? "0 0 0 1px hsl(var(--ring))" : base.boxShadow,
+                boxShadow: state.isFocused
+                  ? "0 0 0 1px hsl(var(--ring))"
+                  : base.boxShadow,
               }),
               singleValue: (base) => ({
                 ...base,
@@ -308,13 +312,18 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               }),
               option: (base, state) => ({
                 ...base,
-                backgroundColor: state.isFocused ? "hsl(var(--accent))" : "hsl(var(--card))",
-                color: state.isFocused ? "hsl(var(--accent-foreground))" : "hsl(var(--card-foreground))",
+                backgroundColor: state.isFocused
+                  ? "hsl(var(--accent))"
+                  : "hsl(var(--card))",
+                color: state.isFocused
+                  ? "hsl(var(--accent-foreground))"
+                  : "hsl(var(--card-foreground))",
               }),
             }}
           />
           <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
-            Choose the most relevant category to help users discover your product.
+            Choose the most relevant category to help users discover your
+            product.
           </p>
         </div>
 
@@ -331,8 +340,8 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
                   ? formData.images[0]?.filename
                   : formData.images[0]?.image?.filename || "1 image selected"
                 : formData.images.length > 1
-                  ? `${formData.images.length} images selected`
-                  : "Click here to upload images"
+                ? `${formData.images.length} images selected`
+                : "Click here to upload images"
             }
             readOnly
             onClick={() => ImageRef.current?.click()} // Clicking will trigger file input
@@ -455,11 +464,24 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             <div className="flex gap-2 items-center mt-2">
               <div className="relative">
                 <Link href={formData?.product_files?.url} target="_blank">
-                  <Image alt="pdf" src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/PDF-icon.svg.webp`} width={30} height={40} />
+                  <Image
+                    alt="pdf"
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/PDF-icon.svg.webp`}
+                    width={30}
+                    height={40}
+                  />
                 </Link>
 
                 <button
-                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"
+                  className="
+    absolute top-0 right-0 
+    translate-x-1/3 -translate-y-1/3
+    bg-red-500 hover:bg-red-600 
+    text-white rounded-full 
+    w-4 h-4 sm:w-5 sm:h-5 
+    flex items-center justify-center 
+    text-[10px] sm:text-[12px] 
+    shadow-md transition"
                   onClick={() =>
                     handleRemoveFile({
                       updateFileState: setProductFile,
@@ -481,13 +503,31 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             </div>
           )}
 
-          <div className="flex justify-between mt-6 items-start sm:items-center flex-col sm:flex-row gap-3">
-            <div className="flex gap-3">
-              <Button variant="secondary" onClick={prevStep}>Previous</Button>
-              <Button variant="secondary" onClick={() => setIsModalOpen(true)}>Cancel</Button>
+          <div className="flex flex-wrap justify-between mt-8 gap-3">
+            <div className="flex gap-3 flex-shrink-0">
+              <Button
+                variant="secondary"
+                onClick={prevStep}
+                className="px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm"
+              >
+                Previous
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => setIsModalOpen(true)}
+                className="px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm"
+              >
+                Cancel
+              </Button>
             </div>
-
-            <Button onClick={handleNext}>Save & Next</Button>
+            <div className="flex-shrink-0">
+              <Button
+                onClick={handleNext}
+                className="px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm"
+              >
+                Save & Next
+              </Button>
+            </div>
           </div>
         </div>
       </div>

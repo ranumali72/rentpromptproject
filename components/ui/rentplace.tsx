@@ -656,7 +656,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
   return (
     <Container>
-      <div className="mt-16">
+      <div className="mt-20">
         {/* <DynamicSquareBackground
           buttonHref=""
           buttonHref1="/dashboard"
@@ -671,31 +671,33 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
         {/* Background Gradient */}
         <BackgroundGradient>
-          <div className="max-w-4xl space-y-6">
-            {/* Main Heading */}
-            <div className="space-y-4">
-              <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary-foreground leading-tight">
-                5000+ Premium
-                <span className="block bg-gradient-to-r from-secondary-foreground via-primary to-secondary-foreground bg-clip-text text-transparent">
-                  Digital Products
-                </span>
-              </h1>
+          <div className="w-full px-4 py-4 sm:py-0 sm:px-6 lg:px-8 flex justify-center">
+            <div className="max-w-3xl sm:max-w-4xl space-y-6 sm:text-left">
+              {/* Main Heading */}
+              <div className="space-y-3">
+                <h1 className="text-lg sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary-foreground leading-tight">
+                  5000+ Premium
+                  <span className="block bg-gradient-to-r from-secondary-foreground via-primary to-secondary-foreground bg-clip-text text-transparent">
+                    Digital Products
+                  </span>
+                </h1>
 
-              <p className="text-base sm:text-xl lg:text-lg text-muted-foreground max-w-3xl leading-relaxed font-light">
-                Discover our exclusive collection of premium digital assets,
-                templates, and creative resources. Designed for professionals
-                who demand excellence.
-              </p>
-            </div>
+                <p className="text-base sm:text-xl lg:text-lg text-muted-foreground max-w-3xl leading-relaxed font-light">
+                  Discover our exclusive collection of premium digital assets,
+                  templates, and creative resources. Designed for professionals
+                  who demand excellence.
+                </p>
+              </div>
 
-            {/* CTA Section */}
-            <div className="flex flex-row gap-4 justify-start items-center">
-              <Link prefetch={true} className="z-20" href={"/dashboard"}>
-                <Button size="sm" variant="animateButton" className="">
-                  List Now
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-              </Link>
+              {/* CTA Section */}
+              <div className="flex flex-row gap-3 sm:gap-4 justify-start items-center">
+                <Link prefetch={true} className="z-20" href={"/dashboard"}>
+                  <Button size="sm" variant="animateButton" className="">
+                    List Now
+                    <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5" />
+                  </Button>
+                </Link>
+              </div>
             </div>
           </div>
         </BackgroundGradient>
@@ -704,7 +706,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       <Loader />
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
 
-      <div className="w-full mx-auto flex min-h-screen px-8 sm:px-4 md:px-6 lg:px-8">
+      <div className="w-full mx-auto flex min-h-screen px-0 sm:px-4 md:px-6 lg:px-8">
         {/* <aside
           className="sticky top-16 hidden lg:flex flex-col px-8 w-60 mt-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
           style={{

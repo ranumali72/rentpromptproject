@@ -175,7 +175,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     }
 
     setLoading(true);
+    const prevLiked = isLiked;
+    const prevCount = likeCount;
 
+    setIsLiked(!prevLiked);
+    setLikeCount(prevCount + (prevLiked ? -1 : 1));
     try {
       // Determine the correct API endpoint
       const endpoint = isProduct
@@ -203,6 +207,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         onLikeClick(id);
       }
     } catch (error) {
+      setIsLiked(prevLiked);
+      setLikeCount(prevCount);
       console.error("Error liking item:", error);
       toast.error("Failed to update like");
     } finally {
@@ -319,9 +325,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       <div
         ref={cardRef}
         className={cn(
-          "group relative overflow-hidden rounded-md bg-card transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0 sm:max-w-none",
+          "p-0 group relative overflow-hidden rounded-md bg-card transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0 sm:max-w-none",
           // Force mobile constraints
-          "max-w-[calc(100vw-2rem)] sm:max-w-none",
+          "max-w-[100vw] sm:max-w-none",
           // Default border for non-featured cards
           !isFeatured && "border-1 ",
           // Featured border styling that matches the featured tag colors
@@ -467,37 +473,44 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 src={currentImage}
                 alt={name}
                 fill
-                className="object-cover rounded-3xl"
+                className="object-cover rounded-3xl "
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               />
-              {rating && rating > 0 ?(
-                <Badge
-                  className="absolute bottom-1 right-2 flex items-center gap-1 px-2 text-sm font-medium "
-                  variant="secondary"
-                >
-                  <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                  <span className="font-medium text-white text-xs">
-                    {rating.toFixed(1)}
-                  </span>
-                  {isProd && (
-                    <button
-                      onClick={handleLike}
-                      disabled={loading}
-                      className={cn(
-                        " z-10 flex items-center bg-transparent gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
-                        " backdrop-blur-sm hover:bg-black/80",
-                        isLiked ? "text-red-400" : "text-white",
-                        loading && "opacity-50 cursor-not-allowed"
-                      )}
-                    >
-                      <Heart
-                        className={cn("w-3 h-3", isLiked && "fill-red-400")}
-                      />
+
+              <Badge
+                className="absolute bottom-1 right-2 flex items-center gap-1 px-2 text-sm font-medium "
+                variant="secondary"
+              >
+                {rating && rating > 0 ? (
+                  <>
+                    <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                    <span className="font-medium text-white text-xs">
+                      {rating.toFixed(1)}
+                    </span>
+                  </>
+                ) : (
+                  ""
+                )}
+                {isProd && (
+                  <button
+                    onClick={handleLike}
+                    disabled={loading}
+                    className={cn(
+                      " z-10 flex items-center bg-transparent gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
+                      " backdrop-blur-sm hover:bg-black/80",
+                      isLiked ? "text-red-400" : "text-white",
+                      loading && "opacity-50 cursor-not-allowed"
+                    )}
+                  >
+                    <Heart
+                      className={cn("w-3 h-3", isLiked && "fill-red-400")}
+                    />
+                    {likeCount > 0 && (
                       <span className="font-medium">{likeCount}</span>
-                    </button>
-                  )}
-                </Badge>
-              ):""}
+                    )}
+                  </button>
+                )}
+              </Badge>
 
               {isBlog && createdAt ? (
                 <Badge
@@ -513,7 +526,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     {time && ` - ${time} mins`}
                   </span>
                 </Badge>
-              ):""}
+              ) : (
+                ""
+              )}
             </div>
 
             <Badge
@@ -588,6 +603,5 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   );
 };
 
-// Export the GlobalCard component
 export { GlobalCard };
 export default GlobalCard;

@@ -6,6 +6,7 @@ import { Product, User } from "@/server/payload-types";
 import GlobalCard from "@/app/card"; // New global card component
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import { Loader2 } from "lucide-react";
 
 interface ProductReelProps {
   title: string;
@@ -40,7 +41,7 @@ const ProductReel = (props: ProductReelProps) => {
   const [hasNextPage, setHasNextPage] = useState(false);
   const [hasInitiallyLoaded, setHasInitiallyLoaded] = useState(false); // Track if first load attempted
 
-  const reelRef = useRef<HTMLElement>(null);
+  const observerRef = useRef<HTMLDivElement | null>(null);
 
   const handleScroll = () => {
     const scrollContainer = document.documentElement;
@@ -148,10 +149,25 @@ const ProductReel = (props: ProductReelProps) => {
     fetchProducts();
   }, [page, JSON.stringify(query), JSON.stringify(filters), sort]);
 
+  // useEffect(() => {
+  //   window.addEventListener("scroll", handleScroll);
+  //   return () => window.removeEventListener("scroll", handleScroll);
+  // }, [isLoading, hasNextPage]);
   useEffect(() => {
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [isLoading, hasNextPage]);
+    if (!observerRef.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+        if (entry.isIntersecting && hasNextPage && !isLoading) {
+          setPage((prevPage) => prevPage + 1);
+        }
+      },
+      { rootMargin: "200px" } // Load early when 200px near bottom
+    );
+
+    observer.observe(observerRef.current);
+    return () => observer.disconnect();
+  }, [observerRef.current, hasNextPage, isLoading]);
 
   const products = data?.items || [];
   const isCompactLayout =
@@ -163,7 +179,6 @@ const ProductReel = (props: ProductReelProps) => {
   } else if (isLoading && page === 1) {
     map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
   }
-
   // Only show "no items" message after initial load is complete
   if (!isLoading && hasInitiallyLoaded && products.length === 0) {
     return (
@@ -173,62 +188,76 @@ const ProductReel = (props: ProductReelProps) => {
     );
   }
   return (
-    <section
-      className={`${
-        isCompactLayout ? "md:py-0 py-0" : "md:py-14 py-10"
-      } w-full max-w-full`}
-    >
-      <div className="mb-6">
-        {title ? (
-          <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">
-            {title}
-          </h3>
-        ) : null}
-        {subtitle ? (
-          <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
-        ) : null}
-      </div>
+    <>
+      <section
+        className={`${
+          isCompactLayout ? "md:py-0 py-0" : "md:py-14 py-10"
+        } w-full max-w-full`}
+      >
+        <div className="mb-6">
+          {title ? (
+            <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">
+              {title}
+            </h3>
+          ) : null}
+          {subtitle ? (
+            <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
+          ) : null}
+        </div>
 
-      {/* Simple Grid Layout - PromptBase style */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full overflow-hidden sm:overflow-visible min-w-0 px-6 sm:px-0">
-        {map.map((product, i) => {
-          if (!product) {
+        {/* Simple Grid Layout - PromptBase style */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full overflow-hidden sm:overflow-visible min-w-0 sm:px-0 place-items-center sm:place-items-start">
+          {map.map((product, i) => {
+            if (!product) {
+              return (
+                <div
+                  key={`product-placeholder-${i}`}
+                  className="h-[350px] w-full bg-secondary/20 animate-pulse rounded-lg mx-auto"
+                />
+              );
+            }
             return (
               <div
-                key={`product-placeholder-${i}`}
-                className="h-[350px] w-full bg-secondary/20 animate-pulse rounded-lg"
-              />
+                key={`product-${i}`}
+                className="w-full min-w-0 overflow-hidden sm:overflow-visible flex-shrink-0 max-w-full sm:max-w-none"
+              >
+                <GlobalCard
+                  id={product.id}
+                  isProd={true}
+                  name={product.name}
+                  description={product.description}
+                  price={product.price}
+                  images={product?.images}
+                  // category={product.category}
+                  listingCategory={product.listingCategory}
+                  productCategory={product.productCategory}
+                  isFeatured={product.isFeatured}
+                  likes={product?.likes_length}
+                  likes_user_id={product?.likes_user_id}
+                  rating={product.rating}
+                  href={`/product/${product.slug}`}
+                  user={user}
+                />
+              </div>
             );
-          }
-          return (
-            <div
-              key={`product-${i}`}
-              className="w-full min-w-0 overflow-hidden sm:overflow-visible flex-shrink-0 max-w-[calc(100vw-2rem)] sm:max-w-none"
-            >
-              <GlobalCard
-                id={product.id}
-                isProd={true}
-                name={product.name}
-                description={product.description}
-                price={product.price}
-                images={product?.images}
-                // category={product.category}
-                listingCategory={product.listingCategory}
-                productCategory={product.productCategory}
-                isFeatured={product.isFeatured}
-                likes={product.likes?.length || 0}
-                likes_user_id={
-                  product.likes?.map((like: any) => like.user) || []
-                }
-                rating={product.rating}
-                href={`/product/${product.slug}`}
-                user={user}
-              />
-            </div>
-          );
-        })}
-      </div>
-    </section>
+          })}
+        </div>
+      </section>
+
+      {isLoading && page > 1 && (
+        <div className="flex justify-center items-center py-6">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      )}
+
+      {/* Infinite scroll trigger */}
+      {hasNextPage && !isLoading && <div ref={observerRef} className="h-10" />}
+      {!hasNextPage && hasInitiallyLoaded && (
+        <div className="flex justify-center items-center py-6 text-sm text-muted-foreground">
+          No more products to load.
+        </div>
+      )}
+    </>
   );
 };
 
