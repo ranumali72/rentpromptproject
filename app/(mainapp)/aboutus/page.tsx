@@ -28,9 +28,14 @@ const About = () => {
 
       {/* Performance: Clients and queries sections with skeleton loaders */}
       <section>
+        {/* <Suspense fallback={<ClientsSkeleton />}> */}
           <AboutUsClients />
+        {/* </Suspense> */}
+        
         <section id="write-to-us">
+          {/* <Suspense fallback={<QueriesSkeleton />}> */}
             <AboutUsQueries showFields />
+          {/* </Suspense> */}
         </section>
       </section>
     </>

@@ -65,7 +65,7 @@ const SocialMediaIcon = ({ user }: MenuItemProps) => {
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="mb-8 w-full">
             <div className="flex justify-between items-center">
-              <h2 className="px-2 text-2xl font-bold text-navy-700 dark:text-white">
+              <h2 className="text-2xl font-bold text-navy-700 dark:text-white">
                 Social Media Link
               </h2>
               {isEdit ? (

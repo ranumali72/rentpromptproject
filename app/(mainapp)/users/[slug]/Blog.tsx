@@ -72,14 +72,14 @@ const renderImage = (image: string | Media | undefined) => {
         <div className="sm:text-3xl text-lg font-medium">Blogs</div>
       </div>
       {blogs?.length !== 0 ? (
-        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-3 md:gap-y-10 lg:gap-x-8 px-6 sm:px-0">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {blogsToShow.map((blog, index) => (
             <CardContainer key={blog.id} className="inter-var">
               <CardBody>
                 <article
                   className={`flex flex-col justify-between border border-white hover:border-violet-500 rounded-2xl md:max-w-xl sm:w-sm ${
                     bgColors[index % bgColors.length]
-                  }`}
+                  } h-full min-h-[350px]`}
                 >
                   <Link
                     href={`/blog/${blog.slug}`}
@@ -134,7 +134,7 @@ const renderImage = (image: string | Media | undefined) => {
                         {/* </Button> */}
                         <h2 className="font-normal text-sm text-indigo-600 first-letter:uppercase">{`${blog.content.substring(
                           0,
-                          100
+                          25
                         )}...`}</h2>
                       </div>
                     </CardItem>
