@@ -81,8 +81,6 @@ const categorys: Category[] = [
 const SolidBento = memo(function SolidBento() {
   return (
     <>
-      
-
       <div className="border-t-2 border-indigo-600 mx-4">
       <div className="grid h-auto lg:h-[40rem] px-2 py-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3 gap-4">
         {categorys.map((category, index) => (
@@ -109,17 +107,6 @@ const SolidBento = memo(function SolidBento() {
               <h2 className="text-2xl font-bold leading-tight">
                 {category.title}
               </h2>
-              {/* <div className="flex items-center space-x-2">
-              <Image
-                src={category.avatar}
-                alt={category.author}
-                width={32}
-                height={32}
-                className="rounded-full"
-              />
-              <span className="text-sm font-medium">{category.author}</span>
-              <span className="text-xs text-gray-300">{category.date}</span>
-            </div> */}
             </div>
           </Link>
         ))}

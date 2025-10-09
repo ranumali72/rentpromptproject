@@ -85,183 +85,78 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   try {
     setSpinLoading(true);
 
-    const formData = new FormData(e.target);
-    // Add selected options to FormData
-    // Convert selected options to a comma-separated string
-    Object.entries(selectedOptions).forEach(([name, option]) => {
-      if (Array.isArray(option)) {
-        formData.append(name, option.join(", ")); // Convert array to comma-separated string
-      } else {
-        formData.append(name, option); // Single value remains the same
-      }
-    });
-
-    const formObject: Record<string, any> = Object.fromEntries(
-      formData.entries()
-    );
-
-    let runResponse;
-try {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/run/${rapp.id}`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Include credentials (e.g., cookies) with the request
-      body: JSON.stringify({
-        obj: formObject,
-        url: base64Image || undefined,
-      }),
-    }
-  );
-  runResponse = await response.json();
-  
-
-  if (!response.ok) {
-    if (response.status === 400) {
-      throw new Error("Invalid input data. Please check your inputs and try again.");
-    }
-    if (response.status === 401) {
-      throw new Error("Session expired. Please login again.");
-    }
-    if (response.status === 403) {
-      throw new Error("You don't have permission to run this app.");
-    }
-    if (response.status === 404) {
-      throw new Error("The requested app was not found.");
-    }
-    if (runResponse?.message) {
-      throw new Error(runResponse.message);
-    }
-    throw new Error("Failed to run the app. Please try again later.");
-  }
-} catch (error) {
-  throw error; // Re-throw the error to be handled by the outer try-catch block
-}
-    if (runResponse.success === false) {
-      toast.error(
-        runResponse?.message || "App run failed. Please try again."
-      );
-      return;
-    }
-
-    //audio generation model
-    const output = runResponse?.data;
-    if (output?.error) {
-      await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ errorMessage: output.error }),
+      const formData = new FormData(e.target);
+      // Add selected options to FormData
+      // Convert selected options to a comma-separated string
+      Object.entries(selectedOptions).forEach(([name, option]) => {
+        if (Array.isArray(option)) {
+          formData.append(name, option.join(", ")); // Convert array to comma-separated string
+        } else {
+          formData.append(name, option); // Single value remains the same
+        }
       });
-      throw new Error(
-        "Currently Model are not available, Please try after some time."
+
+      const formObject: Record<string, any> = Object.fromEntries(
+        formData.entries()
       );
-    }
-
-    setSpinLoading(false);
-    toast.dismiss();
-
-    if (runResponse.success) {
-      toast.success("App Run Successful and Credits have been deducted.");
-    } else {
-      toast.error(runResponse?.message || "App run failed. Please try again.");
-    }
-
-     if (rapp.modelType === "text" || rapp.modelType === "vision") {
-      if (['deepseek-r1', 'qwen-2.5-32b'].includes(rapp?.modelName?.toLowerCase())) {
-        let output = runResponse.data?.result || runResponse.data;
-
-        output = output.replace(/<\/?think>/g, '');
-        output = output.trim();
-        setOutput(output);
-      } else if (rapp?.modelName.toLowerCase() === "meta/llama-4-maverick-instruct") {
-        const textOutput = runResponse.data
-          ? runResponse.data.filter(Boolean).join(' ')
-          : 'No response from model';
-        setOutput(textOutput);
-      } else {
-        // For other text/vision models, try to get the result from the response
-        // The API response structure is: { success: true, output: { result: "..." }, message: "..." }
-        let output = runResponse.output?.result || runResponse.data?.result || runResponse.data?.output || runResponse.data;
-        
-        // If it's an object with a result property, use that
-        if (typeof output === 'object' && output !== null) {
-          output = output.result || output.output || JSON.stringify(output);
-        }
-        
-        // Clean up the output if it's a string
-        if (typeof output === 'string') {
-          output = output.replace(/<\/?think>/g, '').trim();
-        }
-        
-        setOutput(output);
-      }
-    } 
-    else if (rapp.modelType === "audio") {
-      const newAudioFile = runResponse.data?.audioUrl || runResponse.data?.rawResponse?.data?.audio?.url;
-      setAudioFile(newAudioFile);
-      setAudioKey((prevKey) => prevKey + 1);
-    } else if (rapp.modelType === "video") {
-      setVideoOutput(runResponse.data?.imageUrl || runResponse.data?.videoUrl || runResponse.data);
-    } else {
-      const imageUrl = runResponse.output?.imageUrl || runResponse.data?.imageUrl || runResponse.data;
-
-      const responseimage = await fetch(imageUrl);
-      const blob = await responseimage.blob();
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64Image = reader.result as string;
-        setOutput(base64Image);
-      };
-      reader.readAsDataURL(blob);
-      setOutput(imageUrl);
-
-    console.log("image url set to:203 ", imageUrl);
-    }
-
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchases/deduct-joules`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          RappsId: rapp.id,
-        }),
-      }
-    );
-
-    const result = await response.json();
-    
-
-    try {
-      const userRes = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+     
+      const { data: runResponse } = await axios.post(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/run/${rapp.id}`,
         {
           credentials: "include",
+          obj: formObject,
+          url: base64Image,
+        }
+      );
+      
+      if (runResponse.success === false) {
+        toast.error(runResponse.message);
+        return;
+      }
+
+      //audio generation model    
+      const { output } = runResponse;
+
+      if (output.error) {
+        toast.error("Currently Model are not available, Please try after some time.");
+        const emailResponse = await fetch("/api/model-error-email-sent", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ errorMessage: output.error }),
+        });
+        return;
+      }
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchases/purchaseRapps`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            RappsId: rapp.id,
+            modelId: rapp.modelId,
+          }),
         }
       );
 
-        if (!userRes.ok) {
-          throw new Error("Failed to fetch updated user data");
-        }
+      const result = await response.json();
+      toast.dismiss();
 
-        const data = await userRes.json();
-        setCoinBalance(data.data.coinBalance);
-      } catch (fetchError) {
-        console.error("❌ Error fetching coin balance:", fetchError);
-        toast.error("Failed to update balance. Please try again.");
+      if (response.ok) {
+        toast.success("App Run Successful and Credits have been deducted.");
+      } 
+      else {
+        toast.error(result.message);
       }
-
 
       if (rapp.modelType === "text" || rapp.modelType === "vision") {
         if (rapp?.modelName.toLowerCase() === 'deepseek-r1') {
           let output = runResponse.output?.result || runResponse.output[0];
-
           output = output.replace(/<\/?think>/g, '');
           output = output.trim();
           setOutput(output);
@@ -275,26 +170,19 @@ try {
         else {
           setOutput(runResponse.output?.result || runResponse.output[0])
         }
-        // setOutput(runResponse.output.result || runResponse.output[0]);
         setData(runResponse.output);
       } else if (rapp.modelType === "audio") {
-        const newAudioFile = output.audioUrl || output?.runResponse?.data?.audio?.url;
-        console.log("Audio URL from model:", newAudioFile); // Log the URL
-        console.log("Model details:", rapp.name);
+        const newAudioFile = output.audioUrl ;
         setAudioFile(null);
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
         setOutput(runResponse.output)
       } else if (rapp.modelType === "video") {
-        // setVideoOutput(runResponse?.output?.video?.url);
-        setVideoOutput(runResponse?.output?.videoUrl);
+        setVideoOutput(runResponse?.output?.Url);
         setOutput(runResponse.output)
-
       }
-
       else {
-        // const imageUrl = runResponse.output?.imageUrl || runResponse.output.result || runResponse.output[0] || runResponse.output;
-        const imageUrl = runResponse.output?.imageUrl || runResponse.output.result || runResponse.output;
+        const imageUrl = runResponse.output?.Url ;
         const responseimage = await fetch(imageUrl);
         const contentType = responseimage.headers.get("content-type");
 
@@ -305,10 +193,25 @@ try {
           setOutput(base64Image);
         };
         reader.readAsDataURL(blob);
-        setOutput(runResponse.output || runResponse.output.result || runResponse.output[0]);
-        setData(runResponse.output);
+        setOutput(runResponse.output.Url);
+        setData(runResponse.output.Url);
       }
 
+      try {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          throw new Error("Failed to fetch updated user data");
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      } catch (fetchError) {
+        console.error("❌ Error fetching coin balance:", fetchError);
+        toast.error("Failed to update balance. Please try again.");
+      }
 
     } catch (error) {
       toast.dismiss();
@@ -324,8 +227,6 @@ try {
       setSpinLoading(false);
     }
   };
-
-
 
   const handleCopy = () => {
     setSpinLoading(true);
