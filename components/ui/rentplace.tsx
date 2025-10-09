@@ -165,6 +165,29 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const overlayInnerRef = useRef<HTMLDivElement | null>(null);
   const [overlayTop, setOverlayTop] = useState<number>(64);
 
+  useEffect(() => {
+    const updateOverlayTop = () => {
+      if (typeof window === "undefined") return;
+      const headerEl = document.querySelector("header");
+      if (headerEl instanceof HTMLElement) {
+        const { bottom } = headerEl.getBoundingClientRect();
+        setOverlayTop(bottom);
+      } else {
+        setOverlayTop(64);
+      }
+    };
+
+    updateOverlayTop();
+
+    window.addEventListener("scroll", updateOverlayTop, { passive: true } as EventListenerOptions);
+    window.addEventListener("resize", updateOverlayTop);
+
+    return () => {
+      window.removeEventListener("scroll", updateOverlayTop);
+      window.removeEventListener("resize", updateOverlayTop);
+    };
+  }, []);
+
   // Toggleable mobile filters overlay
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const mobileOverlayWrapperRef = useRef<HTMLDivElement | null>(null);
@@ -345,6 +368,62 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
   const handleOptionChange = useCallback(
     (sectionKey: string, optionValue: string, isChecked: boolean) => {
+      // Optimistically update local filter state for instant visual feedback
+      setFilters((prevFilters) =>
+        prevFilters.map((section) => {
+          if (section.key !== sectionKey) return section
+
+          const singleSelectKeys = ["sort"]
+          const isSingleSelect = singleSelectKeys.includes(sectionKey)
+          const isAllOption = optionValue === "all"
+          const isPriceSection = sectionKey === "price"
+
+          const nextOptions = section.options.map((opt) => {
+            if (isAllOption) {
+              return { ...opt, checked: opt.value === "all" }
+            }
+
+            if (isSingleSelect) {
+              return { ...opt, checked: opt.value === optionValue }
+            }
+
+            if (isPriceSection) {
+              if (opt.value === optionValue) {
+                return { ...opt, checked: isChecked }
+              }
+
+              if (
+                (optionValue === "0" && opt.value === "gt_0") ||
+                (optionValue === "gt_0" && opt.value === "0")
+              ) {
+                return { ...opt, checked: false }
+              }
+
+              if (opt.value === "all") {
+                return { ...opt, checked: false }
+              }
+
+              return opt
+            }
+
+            if (opt.value === optionValue) {
+              return { ...opt, checked: isChecked }
+            }
+
+            if (opt.value === "all") {
+              return { ...opt, checked: false }
+            }
+
+            return opt
+          })
+
+          return {
+            ...section,
+            options: nextOptions,
+          }
+        })
+      )
+
       setQueryParams((prevParams) => {
         const newParams = { ...prevParams };
         let currentValues = newParams[sectionKey] || [];
@@ -650,7 +729,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       <Loader />
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
 
-      <div className="w-full mx-auto flex min-h-screen px-8 sm:px-4 md:px-6 lg:px-8">
+      <div className="w-full mx-auto flex min-h-screen px-4 sm:px-4 md:px-6 lg:px-8">
         {/* <aside
           className="sticky top-16 hidden lg:flex flex-col px-8 w-60 mt-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
           style={{
@@ -673,8 +752,14 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
         {/* Filters Overlay above main sidebar (PromptBase-like) */}
         {showFilters && (
-          <div className="fixed left-0 z-[60] hidden lg:block top-28">
-            <div className="bg-sidebar shadow-xl rounded-md h-[calc(100vh-7rem)] overflow-y-auto p-3 no-scrollbar w-56">
+          <div
+            className="fixed left-0 z-[60] hidden lg:block"
+            style={{ top: `${overlayTop + 1}px` }}
+          >
+            <div
+              className="bg-sidebar shadow-xl overflow-y-auto p-3 no-scrollbar w-56"
+              style={{ height: `calc(100vh - ${overlayTop + 8}px - 24px)` }}
+            >
               <FilterComponent
                 sections={filters}
                 onClearFilters={handleClearFilters}
@@ -780,8 +865,8 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             </div>
 
             {/* Mobile AI Apps / Products Toggle Buttons */}
-            <div className="block lg:hidden mb-4">
-              <div className="flex items-center gap-2">
+            <div className="block lg:hidden mt-3">
+              <div className="flex items-center gap-3">
                 <Button
                   variant={`${selectedView === "rapps" ? "secondary" : "secondaryContrast"}`}
                   className="rounded-lg py-2 px-4 text-center text-sm"

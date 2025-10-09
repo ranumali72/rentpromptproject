@@ -14,6 +14,8 @@ const DescriptionToggle = ({ description }) => {
   // Limit description to 200 characters
   const shortDescription = description.slice(0, 200);
 
+  const shouldShowToggle = description.length > 200;
+
   return (
     <div className="space-y-4 text-base text-muted-foreground">
       <ReactMarkdown
@@ -31,12 +33,14 @@ const DescriptionToggle = ({ description }) => {
         {isExpanded ? description : `${shortDescription}`}
       </ReactMarkdown>
       
-      <button
-        onClick={toggleDescription}
-        className="text-blue-500 hover:underline focus:outline-none"
-      >
-        {isExpanded ? 'Show less' : 'Show more'}
-      </button>
+      {shouldShowToggle && (
+        <button
+          onClick={toggleDescription}
+          className="text-blue-500 hover:underline focus:outline-none"
+        >
+          {isExpanded ? 'Show less' : 'Show more'}
+        </button>
+      )}
     </div>
   );
 };

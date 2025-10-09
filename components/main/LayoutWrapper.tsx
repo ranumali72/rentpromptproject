@@ -28,7 +28,11 @@ export default function LayoutWrapper({
       {/* Main Layout with Sidebar */}
       <div className="flex flex-1">
         {/* Sidebar */}
-        {!isAcademy && !isDashboard && <SidebarComponent />}
+        {!isAcademy && !isDashboard && (
+          <div className="hidden md:flex">
+            <SidebarComponent />
+          </div>
+        )}
 
         {/* Main Content */}
         <div className="flex-1 flex-col text-foreground flex min-h-[100dvh] overflow-hidden">

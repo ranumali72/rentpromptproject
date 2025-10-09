@@ -7,6 +7,7 @@ import { debounce } from "lodash";
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp, User } from "@/server/payload-types";
 import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // const RentListing = dynamic(() => import("./ui/rentListing"), { ssr: false }); // Commented out old component
 import GlobalCard from "@/app/card"; // New global card component
@@ -207,9 +208,24 @@ const RentReel: React.FC<RentReelProps> = ({
                 }
 
                 // Process rentProduct images
-                const validUrls = rentProduct?.images
-                    ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
-                    .filter(Boolean) as string[]
+                const validUrls = (rentProduct?.images ?? [])
+                    .map((entry: any) => {
+                        if (!entry) return null
+                        if (typeof entry === "string") return entry
+
+                        if (typeof entry?.url === "string") return entry.url
+                        if (typeof entry?.image === "string") return entry.image
+
+                        const imageObj = entry?.image
+                        if (typeof imageObj?.url === "string") return imageObj.url
+
+                        const sizes = imageObj?.sizes ?? entry?.sizes
+                        const sizeUrl = sizes?.card?.url ?? sizes?.thumbnail?.url ?? sizes?.preview?.url
+                        if (typeof sizeUrl === "string") return sizeUrl
+
+                        return null
+                    })
+                    .filter((url: any): url is string => typeof url === "string" && url.length > 0)
 
                 // Process creator data
                 const creatorData = typeof rentProduct.creator === 'object' && rentProduct.creator
@@ -229,8 +245,98 @@ const RentReel: React.FC<RentReelProps> = ({
                     ? rentProduct.model?.name
                     : rentProduct.model;
 
+                const likesSource = rentProduct.likes;
+                const likesArray = Array.isArray(likesSource)
+                  ? likesSource.filter(Boolean)
+                  : [];
+
+                const resolvedLikesCount = (() => {
+                  if (Array.isArray(likesSource)) {
+                    return likesArray.length;
+                  }
+                  if (typeof likesSource === 'number') {
+                    return likesSource;
+                  }
+                  if (likesSource && typeof likesSource === 'object' && 'length' in likesSource) {
+                    const lengthValue = (likesSource as { length?: number }).length;
+                    if (typeof lengthValue === 'number') {
+                      return lengthValue;
+                    }
+                  }
+
+                  const dynamicLikeSource = rentProduct as unknown as Record<string, unknown>;
+                  const candidateKeys = ['likeCount', 'likesCount', 'likes_total', 'totalLikes', 'likesLength'];
+
+                  for (const key of candidateKeys) {
+                    const candidate = dynamicLikeSource?.[key];
+                    if (typeof candidate === 'number' && Number.isFinite(candidate)) {
+                      return candidate;
+                    }
+                    if (typeof candidate === 'string') {
+                      const parsed = Number(candidate);
+                      if (Number.isFinite(parsed)) {
+                        return parsed;
+                      }
+                    }
+                  }
+
+                  return 0;
+                })();
+
+                const likeUserIds = likesArray
+                  .map((likeEntry: any) => {
+                    if (!likeEntry) return null;
+                    if (typeof likeEntry === 'string') return likeEntry;
+                    const likeUser = likeEntry.user;
+                    if (typeof likeUser === 'string') return likeUser;
+                    if (likeUser && typeof likeUser === 'object' && 'id' in likeUser) {
+                      return (likeUser as { id?: string }).id ?? null;
+                    }
+                    return null;
+                  })
+                  .filter((value): value is string => Boolean(value));
+
+                const ratingsArray = Array.isArray(rentProduct.userRatings)
+                  ? rentProduct.userRatings.filter(Boolean)
+                  : [];
+
+                const derivedRating = (() => {
+                  if (typeof rentProduct.rating === 'number' && rentProduct.rating > 0) {
+                    return rentProduct.rating;
+                  }
+                  if (typeof rentProduct.rating === 'string') {
+                    const parsed = Number(rentProduct.rating);
+                    if (Number.isFinite(parsed) && parsed > 0) {
+                      return parsed;
+                    }
+                  }
+                  if (!ratingsArray.length) return undefined;
+                  const total = ratingsArray.reduce((sum: number, entry: any) => {
+                    if (!entry) return sum;
+                    const ratingValue = typeof entry === 'number'
+                      ? entry
+                      : typeof entry === 'object' && entry !== null
+                        ? Number(entry.rating ?? 0)
+                        : 0;
+                    return sum + (Number.isFinite(ratingValue) ? ratingValue : 0);
+                  }, 0);
+                  const average = total / ratingsArray.length;
+                  return average > 0 ? average : undefined;
+                })();
+
                 return (
-                    <div key={`rapp-${i}`} className={className}>
+                    <div
+                        key={`rapp-${i}`}
+                        className={cn(
+                            "flex w-full flex-col",
+                            className
+                        )}
+                        style={{
+                            maxWidth: "100%",
+                            minWidth: 0,
+                            flex: "1 1 auto"
+                        }}
+                    >
                     <GlobalCard
                         // key={`rapp-${i}`}
                         id={rentProduct.id}
@@ -243,9 +349,9 @@ const RentReel: React.FC<RentReelProps> = ({
                         modelType={rentProduct.modelType}
                         modelName={modelNameValue}
                         isFeatured={rentProduct.isFeatured}
-                        likes={rentProduct.likes?.length || 0}
-                        likes_user_id={rentProduct.likes?.map((like: any) => like.user) || []}
-                        rating={rentProduct.rating}
+                        likes={resolvedLikesCount}
+                        likes_user_id={likeUserIds}
+                        rating={derivedRating}
                         href={`/ai-apps/${rentProduct.slug}`}
                         user={user}
                         creator={creatorData}

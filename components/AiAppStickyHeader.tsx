@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 import LikeButton from "@/components/RappLikeButton";
 import AiAppShareButton from "@/components/AiAppShareButton";
-import AiAppWishlistButton from "@/components/AiAppWishlistButton";
 
 interface AiAppStickyHeaderProps {
   appId: string;
@@ -17,6 +16,7 @@ interface AiAppStickyHeaderProps {
   isInitiallyLiked: boolean;
   userId: string | null;
   onLikeChange?: (likeCount: number, isLiked: boolean) => void;
+  onTryNow?: () => void;
 }
 
 const AiAppStickyHeader = ({
@@ -29,24 +29,29 @@ const AiAppStickyHeader = ({
   isInitiallyLiked,
   userId,
   onLikeChange,
+  onTryNow,
 }: AiAppStickyHeaderProps) => {
   const [isSticky, setIsSticky] = useState(false);
-  const [lastScrollY, setLastScrollY] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
   const [likeCount, setLikeCount] = useState(likes);
   const [liked, setLiked] = useState(isInitiallyLiked);
+  const lastScrollYRef = useRef(0);
 
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
       setIsSticky(currentScrollY > 60);
-      setIsScrolled(currentScrollY > lastScrollY && currentScrollY > 100);
-      setLastScrollY(currentScrollY);
+
+      const scrollingDown = currentScrollY > lastScrollYRef.current;
+      setIsScrolled(scrollingDown && currentScrollY > 100);
+
+      lastScrollYRef.current = currentScrollY;
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
+  }, []);
 
   useEffect(() => {
     setLikeCount(likes);
@@ -60,10 +65,22 @@ const AiAppStickyHeader = ({
 
   const shareUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? process.env.PAYLOAD_PUBLIC_SITE_URL ?? "https://rentprompts.ai"}/ai-apps/${appSlug}`;
 
+  const handleTryNowClick = () => {
+    if (onTryNow) {
+      onTryNow();
+      return;
+    }
+
+    if (typeof window !== "undefined") {
+      const destination = userId ? `/ai-apps/${appSlug}?run=true` : "/sign-in";
+      window.location.href = destination;
+    }
+  };
+
   return (
-    <header className="fixed top-0 left-0 z-50 w-full bg-[hsl(var(--background))] backdrop-blur-md">
+    <header className="fixed inset-x-0 bottom-0 z-50 w-full bg-[hsl(var(--background))] backdrop-blur-md md:top-0 md:bottom-auto">
       <div
-        className={`${isScrolled ? "md:py-3 py-2" : "md:py-4 py-3"} px-4 sm:px-6 md:px-8 bg-[hsl(var(--background))]/95 text-[hsl(var(--foreground))] border-b border-[hsl(var(--border))] relative transition-all duration-300 rounded-b-[var(--radius)] w-full`}
+        className={`${isScrolled ? "md:py-3 py-2" : "md:py-4 py-3"} px-4 sm:px-6 md:px-8 bg-[hsl(var(--background))]/95 text-[hsl(var(--foreground))] border-t border-[hsl(var(--border))] relative transition-all duration-300 rounded-t-[var(--radius)] w-full md:border-b md:border-t-0 md:rounded-t-none md:rounded-b-[var(--radius)]`}
       >
         <div className="flex min-h-[56px] w-full items-center justify-between sm:min-h-[64px]">
           <div className="flex flex-1 min-w-0 items-center gap-3 sm:gap-4">
@@ -108,13 +125,13 @@ const AiAppStickyHeader = ({
               }}
             />
             <AiAppShareButton appName={appName} appUrl={shareUrl} appImage={previewImage} />
-            <AiAppWishlistButton appId={appId} userId={userId} />
-            <a
-              href={userId ? `/ai-apps/${appSlug}?run=true` : "/login"}
-              className="inline-flex items-center justify-center rounded-[var(--radius)] border border-border bg-gradient-to-r from-primary to-secondary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-lg transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:text-sm"
+            <button
+              type="button"
+              onClick={handleTryNowClick}
+              className="inline-flex items-center justify-center rounded-[var(--radius)] bg-gradient-to-tr from-violet-500 to-primary to-40% px-3 py-1.5 text-xs font-semibold text-white shadow-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:text-sm"
             >
               Try Now
-            </a>
+            </button>
           </div>
         </div>
       </div>

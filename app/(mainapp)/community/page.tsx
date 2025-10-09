@@ -7,21 +7,21 @@ import { Icons } from "@/components/Icons";
 import Link from "next/link";
 
 // Dynamic imports for components to enable lazy loading
-const CommunityHeroSec = dynamic(() => import("@/components/CommunityHeroSec"), {
+const CommunityHeroSec = dynamic(() => import("@/components/commmunity/CommunityHeroSec"), {
   loading: () => <Loader />,
 });
-const CommunityFeatures = dynamic(() => import("@/components/CommunityFeatures"), {
+const CommunityFeatures = dynamic(() => import("@/components/commmunity/CommunityFeatures"), {
   loading: () => <Loader />,
 });
 import { GlowingEffectDemo } from "@/components/ConnectWithPeople";
 import { BountySection } from "@/components/Bounty-section";
-const CommunityBlog = dynamic(() => import("@/components/CommunityBlog"), {
+const CommunityBlog = dynamic(() => import("@/components/commmunity/CommunityBlog"), {
   loading: () => <Loader />,
 });
-const CommunityAcademy = dynamic(() => import("@/components/CommunityAcademy"), {
+const CommunityAcademy = dynamic(() => import("@/components/commmunity/CommunityAcademy"), {
   loading: () => <Loader />,
 });
-const CommunityDiscussion = dynamic(() => import("@/components/CommunityDiscussion"), {
+const CommunityDiscussion = dynamic(() => import("@/components/commmunity/CommunityDiscussion"), {
   loading: () => <Loader />,
 });
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
@@ -151,40 +151,6 @@ const Page = async () => {
       {/*-------------------------Discussion Section--------------------*/}
       <div className="my-16"><CommunityDiscussion /></div>
 
-      {/* --------------------------- Join Commmunity Section--------------------------- */}
-      {/* <div className="flex flex-col w-11/12 mx-auto pb-36 py-12 justify-center items-center gap-5">
-        <Image
-          height={400}
-          width={1100}
-          src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Image2.png"
-          alt=""
-          className="absolute object-cover opacity-20 blur-xl -z-10 w-full h-full"
-        />
-        <div className="text-3xl md:text-4xl text-white font-semibold text-center">
-          Join Rentprompts Engineer&apos;s Community
-        </div>
-        <div className="text-center">
-          Welcome to the premier community for generative AI engineers and
-          enthusiasts! Explore a dynamic hub where innovation, collaboration,
-          and cutting-edge AI technology converge. Our community is dedicated to
-          pushing the boundaries of generative AI, offering a space for
-          knowledge sharing, skill development, and groundbreaking AI projects.
-          Whether you’re an experienced engineer or new to the field, join us to
-          learn, grow, and contribute to the future of generative AI.
-        </div>
-        <div className="m-4 flex justify-center text-center">
-        <HoverBorderGradient
-                containerClassName="rounded-xl"
-                as="button"
-                className="
-                 text-xl md:text-2xl text-white flex items-center space-x-2 hover:bg-blue-500"
-              >
-                <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank" className="bg-gradient-to-br from-amber-500 to-pink-500 transform hover:scale-105 duration-200  px-6 md:px-10 py-1 md:py-3 rounded-xl font-black">
-                  JOIN US
-                </Link>
-              </HoverBorderGradient>
-        </div>
-      </div> */}
 
       <div className="my-16">
       <div className="bg-[hsl(var(--card))] text-lg md:text-xl font-semibold tracking-tight rounded-xl p-6 md:p-12 text-center relative overflow-hidden space-y-3 mx-4 md:mx-8">
@@ -207,8 +173,7 @@ const Page = async () => {
 
         {/* Description */}
         <p className="mt-4 text-lg max-w-2xl mx-auto">
-        Welcome to the premier community for generative AI engineers and
-          enthusiasts! Explore a dynamic hub where innovation, collaboration,
+        Welcome to the premier community for generative AI Creators Explore a dynamic hub where innovation, collaboration,
           and cutting-edge AI technology converge. Our community is dedicated to
           pushing the boundaries of generative AI, offering a space for
           knowledge sharing, skill development, and groundbreaking AI projects.
