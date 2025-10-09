@@ -16,7 +16,7 @@ const NotificationList = ({
     <div
       key={notif?.id}
       onClick={onClick}
-      className={`flex gap-2 border-b px-4 py-3 hover:bg-indigo-600 hover:shadow-md cursor-pointer transition-all duration-200 ${
+      className={`flex gap-2 border-b px-4 py-3 bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 hover:shadow-md cursor-pointer scrollbar-hide transition-all duration-200 ${
         notif?.read === true
           ? "bg-indigo-600 text-white"
           : "bg-indigo-700 text-white"

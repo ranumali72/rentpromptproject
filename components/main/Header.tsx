@@ -1,3 +1,4 @@
+
 // All imports stay unchanged
 "use client";
 import Link from "next/link";
@@ -285,5 +286,4 @@ const Navbar = ({ user }) => {
 
   );
 };
-
 export default Navbar;

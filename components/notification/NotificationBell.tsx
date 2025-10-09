@@ -36,8 +36,8 @@ const NotificationBell = () => {
       </Link>
 
       {dropdownOpen && (
-        <div className="absolute right-0 w-80 bg-white shadow-xl rounded-lg z-50 max-h-96 overflow-y-auto border border-gray-100">
-          <div className="sticky top-0 bg-indigo-600 px-4 py-2 border-b border-gray-100 font-medium text-white z-10">
+        <div className="absolute right-0 w-80 scrollbar-hide  bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-xl rounded-lg z-50 max-h-96 overflow-y-auto border border-gray-100">
+          <div className="sticky top-0 bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 px-4 py-2 border-b border-gray-100 font-medium text-white z-10">
             Notifications
           </div>
           {notifications.map((notif,index) => (
