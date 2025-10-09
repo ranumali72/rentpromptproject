@@ -14,6 +14,8 @@ import { usePathname, useRouter } from "next/navigation";
 import StaticUserBalance from "./header/staticpricing";
 import NavLoginButtonWrapper from "./NavLoginButtonWrapper";
 import { Button } from "../ui/button";
+import { NotificationProvider } from "@/app/context/NotificationContext";
+import NotificationBell from "../notification/NotificationBell";
 
 // Static data
 const arr = [ /* unchanged routes list */ ];
@@ -107,6 +109,9 @@ const Navbar = ({ user }) => {
 
         {user?.id ? (
           <div className="flex items-center">
+             <NotificationProvider>
+         <NotificationBell />
+         </NotificationProvider>
             <button className="flex items-center justify-center gap-1
               bg-gradient-to-r from-primary to-secondary text-primary-foreground
               font-semibold text-xs px-2 h-8 rounded-[var(--radius)]
@@ -140,7 +145,9 @@ const Navbar = ({ user }) => {
         ) : (
           <X className="text-3xl cursor-pointer mr-4" onClick={() => setSearchOpen(false)} />
         )}
-
+        {user?.id ? ( <NotificationProvider>
+         <NotificationBell />
+         </NotificationProvider> ) : null}    
         <Link href="/dashboard" className="mr-4">
         <Button variant="outline" size="lg" >          
             Sell
