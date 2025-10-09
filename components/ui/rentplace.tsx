@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  Suspense,
+} from "react";
 import axios from "axios";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { debounce } from "lodash";
@@ -34,7 +41,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./dropdown-menu";
-
 
 interface FilterOption {
   label: string;
@@ -141,25 +147,27 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const pathname = usePathname();
   const [filters, setFilters] = useState<FilterSection[]>(initialFilters.all);
   const [queryParams, setQueryParams] = useState<FilterState>({});
-  const [selectedView, setSelectedView] = useState<"rapps" | "products">("rapps");
+  const [selectedView, setSelectedView] = useState<"rapps" | "products">(
+    "rapps"
+  );
   const [categoryOptions, setCategoryOptions] = useState<FilterOption[]>([]);
   const [tagOptions, setTagOptions] = useState<FilterOption[]>([]);
   const [modelOptions, setModelOptions] = useState<FilterOption[]>([]);
   const [isFilterOptionsLoaded, setIsFilterOptionsLoaded] = useState(false);
   const [displayProducts, setDisplayProducts] = useState(false);
   const [sortingString, setSortingString] = useState("");
-    const [modelString, setModelString] = useState("");
+  const [modelString, setModelString] = useState("");
   const [tagsString, setTagsString] = useState("");
   const [categoryString, setCategoryString] = useState("");
   const [productTypeString, setProductTypeString] = useState("");
-   const [rentReelFilterCriteria, setRentReelFilterCriteria] = useState<{
+  const [rentReelFilterCriteria, setRentReelFilterCriteria] = useState<{
     [key: string]: string[];
   }>({});
   const [productReelFilterCriteria, setProductReelFilterCriteria] = useState<{
     [key: string]: string[];
   }>({});
 
-    // Toggleable filters sidebar (PromptBase-like)
+  // Toggleable filters sidebar (PromptBase-like)
   const [showFilters, setShowFilters] = useState(false);
   const overlayWrapperRef = useRef<HTMLDivElement | null>(null);
   const overlayInnerRef = useRef<HTMLDivElement | null>(null);
@@ -198,9 +206,15 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const fetchFilterOptions = useCallback(async () => {
     try {
       const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
-        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0`),
-        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/tags?limit=0`),
-        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/get-model-name`),
+        axios.get(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0`
+        ),
+        axios.get(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/tags?limit=0`
+        ),
+        axios.get(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/get-model-name`
+        ),
       ]);
 
       const categories = categoryResponse.data.docs.map((category: any) => ({
@@ -233,7 +247,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     fetchFilterOptions();
   }, [fetchFilterOptions]);
 
-   // Sort dropdown label (PromptBase-like)
+  // Sort dropdown label (PromptBase-like)
   const sortLabel = useMemo(() => {
     switch (sortingString) {
       case "likes":
@@ -260,7 +274,9 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     const displayProducts = params.displayProducts?.[0] === "true";
     setSelectedView(displayProducts ? "products" : "rapps");
 
-    const targetFilters = displayProducts ? initialFilters.productsOnly : initialFilters.all;
+    const targetFilters = displayProducts
+      ? initialFilters.productsOnly
+      : initialFilters.all;
     const updatedFilters = targetFilters.map((section) => {
       const activeValues = params[section.key] || [];
       return {
@@ -268,7 +284,11 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         options:
           section.key === "category"
             ? [
-                { label: "All", value: "all", checked: activeValues.length === 0 },
+                {
+                  label: "All",
+                  value: "all",
+                  checked: activeValues.length === 0,
+                },
                 ...categoryOptions.map((opt) => ({
                   ...opt,
                   checked: activeValues.includes(opt.value),
@@ -276,7 +296,11 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
               ]
             : section.key === "tags"
             ? [
-                { label: "All", value: "all", checked: activeValues.length === 0 },
+                {
+                  label: "All",
+                  value: "all",
+                  checked: activeValues.length === 0,
+                },
                 ...tagOptions.map((opt) => ({
                   ...opt,
                   checked: activeValues.includes(opt.value),
@@ -284,7 +308,11 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
               ]
             : section.key === "model"
             ? [
-                { label: "All", value: "all", checked: activeValues.length === 0 },
+                {
+                  label: "All",
+                  value: "all",
+                  checked: activeValues.length === 0,
+                },
                 ...modelOptions.map((opt) => ({
                   ...opt,
                   checked: activeValues.includes(opt.value),
@@ -292,14 +320,22 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
               ]
             : section.options.map((opt) => ({
                 ...opt,
-                checked: activeValues.includes(opt.value) || (opt.value === "all" && activeValues.length === 0),
+                checked:
+                  activeValues.includes(opt.value) ||
+                  (opt.value === "all" && activeValues.length === 0),
               })),
       };
     });
 
     setFilters(updatedFilters);
     setQueryParams(params);
-  }, [searchParams, categoryOptions, tagOptions, modelOptions, isFilterOptionsLoaded]);
+  }, [
+    searchParams,
+    categoryOptions,
+    tagOptions,
+    modelOptions,
+    isFilterOptionsLoaded,
+  ]);
 
   // Update URL when queryParams change
   const updateURL = useCallback(
@@ -310,7 +346,9 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           newSearchParams.set(key, values.join(","));
         }
       });
-      router.replace(`${pathname}?${newSearchParams.toString()}`, { scroll: false });
+      router.replace(`${pathname}?${newSearchParams.toString()}`, {
+        scroll: false,
+      });
     },
     [router, pathname]
   );
@@ -332,7 +370,11 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           ? {
               ...section,
               options: [
-                { label: "All", value: "all", checked: activeValues.length === 0 },
+                {
+                  label: "All",
+                  value: "all",
+                  checked: activeValues.length === 0,
+                },
                 ...categoryOptions.map((opt) => ({
                   ...opt,
                   checked: activeValues.includes(opt.value),
@@ -343,7 +385,11 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           ? {
               ...section,
               options: [
-                { label: "All", value: "all", checked: activeValues.length === 0 },
+                {
+                  label: "All",
+                  value: "all",
+                  checked: activeValues.length === 0,
+                },
                 ...tagOptions.map((opt) => ({
                   ...opt,
                   checked: activeValues.includes(opt.value),
@@ -354,7 +400,11 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           ? {
               ...section,
               options: [
-                { label: "All", value: "all", checked: activeValues.length === 0 },
+                {
+                  label: "All",
+                  value: "all",
+                  checked: activeValues.length === 0,
+                },
                 ...modelOptions.map((opt) => ({
                   ...opt,
                   checked: activeValues.includes(opt.value),
@@ -364,7 +414,14 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           : section;
       })
     );
-  }, [categoryOptions, tagOptions, modelOptions, queryParams, selectedView, isFilterOptionsLoaded]);
+  }, [
+    categoryOptions,
+    tagOptions,
+    modelOptions,
+    queryParams,
+    selectedView,
+    isFilterOptionsLoaded,
+  ]);
 
   const handleOptionChange = useCallback(
     (sectionKey: string, optionValue: string, isChecked: boolean) => {
@@ -470,39 +527,36 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     []
   );
 
-  const handleSortSelection = useCallback(
-    (value?: string) => {
-      const trimmedValue = value?.trim();
-      setSortingString(trimmedValue ?? "");
+  const handleSortSelection = useCallback((value?: string) => {
+    const trimmedValue = value?.trim();
+    setSortingString(trimmedValue ?? "");
 
-      setQueryParams((prev) => {
-        const next = { ...prev };
-        if (trimmedValue) {
-          next.sort = [trimmedValue];
-        } else {
-          delete next.sort;
-        }
-        return next;
-      });
+    setQueryParams((prev) => {
+      const next = { ...prev };
+      if (trimmedValue) {
+        next.sort = [trimmedValue];
+      } else {
+        delete next.sort;
+      }
+      return next;
+    });
 
-      setFilters((prev) =>
-        prev.map((section) =>
-          section.key === "sort"
-            ? {
-                ...section,
-                options: section.options.map((opt) => ({
-                  ...opt,
-                  checked: trimmedValue
-                    ? opt.value === trimmedValue
-                    : opt.value === "all",
-                })),
-              }
-            : section
-        )
-      );
-    },
-    []
-  );
+    setFilters((prev) =>
+      prev.map((section) =>
+        section.key === "sort"
+          ? {
+              ...section,
+              options: section.options.map((opt) => ({
+                ...opt,
+                checked: trimmedValue
+                  ? opt.value === trimmedValue
+                  : opt.value === "all",
+              })),
+            }
+          : section
+      )
+    );
+  }, []);
 
   const handleClearFilters = useCallback(() => {
     const preservedParams: FilterState = {};
@@ -521,22 +575,21 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     );
   }, [queryParams]);
 
-  const handleViewChange = useCallback(
-    (view: "rapps" | "products") => {
-      setSelectedView(view);
-      setQueryParams((prev) => {
-        const next = { ...prev };
-        if (view === "products") {
-          next.displayProducts = ["true"];
-        } else {
-          delete next.displayProducts;
-        }
-        return next;
-      });
-      setFilters(view === "products" ? initialFilters.productsOnly : initialFilters.all);
-    },
-    []
-  );
+  const handleViewChange = useCallback((view: "rapps" | "products") => {
+    setSelectedView(view);
+    setQueryParams((prev) => {
+      const next = { ...prev };
+      if (view === "products") {
+        next.displayProducts = ["true"];
+      } else {
+        delete next.displayProducts;
+      }
+      return next;
+    });
+    setFilters(
+      view === "products" ? initialFilters.productsOnly : initialFilters.all
+    );
+  }, []);
 
   const handleSearch = useCallback(
     debounce((search: string) => {
@@ -554,9 +607,9 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   );
 
   // const memoizedQuery = useMemo(() => ({ limit: 10, ...queryParams }), [queryParams]);
-    const memoizedQuery = useMemo(() => ({  ...queryParams }), [queryParams]);
+  const memoizedQuery = useMemo(() => ({ ...queryParams }), [queryParams]);
 
-   const handleToggleDisplay = () => {
+  const handleToggleDisplay = () => {
     setDisplayProducts((prevDisplayProducts) => {
       const newDisplayProducts = !prevDisplayProducts;
 
@@ -663,15 +716,26 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     if (shouldDisplayProducts !== displayProducts) {
       setDisplayProducts(shouldDisplayProducts);
     }
-    const nextView: "rapps" | "products" = shouldDisplayProducts ? "products" : "rapps";
+    const nextView: "rapps" | "products" = shouldDisplayProducts
+      ? "products"
+      : "rapps";
     if (nextView !== selectedView) {
       setSelectedView(nextView);
     }
-  }, [queryParams, sortingString, modelString, tagsString, categoryString, productTypeString, displayProducts, selectedView]);
+  }, [
+    queryParams,
+    sortingString,
+    modelString,
+    tagsString,
+    categoryString,
+    productTypeString,
+    displayProducts,
+    selectedView,
+  ]);
 
   return (
     <Container>
-      <div className="mt-16">
+      <div className="mt-20">
         {/* <DynamicSquareBackground
           buttonHref=""
           buttonHref1="/dashboard"
@@ -684,52 +748,44 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           image1=""
         /> */}
 
-          {/* Background Gradient */}
-          <BackgroundGradient>
-        <div className="max-w-4xl space-y-6">
+        {/* Background Gradient */}
+        <BackgroundGradient>
+          <div className="w-full px-4 py-4 sm:py-0 sm:px-6 lg:px-8 flex justify-center">
+            <div className="max-w-3xl sm:max-w-4xl space-y-6 sm:text-left">
+              {/* Main Heading */}
+              <div className="space-y-3">
+                <h1 className="text-lg sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary-foreground leading-tight">
+                  5000+ Premium
+                  <span className="block bg-gradient-to-r from-secondary-foreground via-primary to-secondary-foreground bg-clip-text text-transparent">
+                    Digital Products
+                  </span>
+                </h1>
 
+                <p className="text-base sm:text-xl lg:text-lg text-muted-foreground max-w-3xl leading-relaxed font-light">
+                  Discover our exclusive collection of premium digital assets,
+                  templates, and creative resources. Designed for professionals
+                  who demand excellence.
+                </p>
+              </div>
 
-          {/* Main Heading */}
-          <div className="space-y-4">
-            <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary-foreground leading-tight">
-              5000+ Premium
-              <span className="block bg-gradient-to-r from-secondary-foreground via-primary to-secondary-foreground bg-clip-text text-transparent">
-                Digital Products
-              </span>
-            </h1>
-
-            <p className="text-base sm:text-xl lg:text-lg text-muted-foreground max-w-3xl leading-relaxed font-light">
-              Discover our exclusive collection of premium digital assets, templates, and creative resources. Designed
-              for professionals who demand excellence.
-            </p>
+              {/* CTA Section */}
+              <div className="flex flex-row gap-3 sm:gap-4 justify-start items-center">
+                <Link prefetch={true} className="z-20" href={"/dashboard"}>
+                  <Button size="sm" variant="animateButton" className="">
+                    List Now
+                    <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
           </div>
-
-          {/* CTA Section */}
-          <div className="flex flex-row gap-4 justify-start items-center">
-             <Link prefetch={true}
-                    className="z-20"
-                    href={"/dashboard"}
-                  >
-                   <Button
-              size="sm"
-              variant="animateButton"
-              className=""
-            >
-              List Now
-              <ArrowRight className="ml-2 w-5 h-5" />
-            </Button>
-                  </Link>
-
-          </div>
-        </div>
-      </BackgroundGradient>
+        </BackgroundGradient>
       </div>
-
 
       <Loader />
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
 
-      <div className="w-full mx-auto flex min-h-screen px-4 sm:px-4 md:px-6 lg:px-8">
+      <div className="w-full mx-auto flex min-h-screen px-0 sm:px-4 md:px-6 lg:px-8">
         {/* <aside
           className="sticky top-16 hidden lg:flex flex-col px-8 w-60 mt-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
           style={{
@@ -748,7 +804,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             />
           </div>
         </aside> */}
-
 
         {/* Filters Overlay above main sidebar (PromptBase-like) */}
         {showFilters && (
@@ -807,14 +862,20 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
               </Button>
               <div className="hidden lg:flex items-center gap-2">
                 <Button
-                  variant={`${selectedView === "rapps" ? "secondary" : "secondaryContrast"}`}
+                  variant={`${
+                    selectedView === "rapps" ? "secondary" : "secondaryContrast"
+                  }`}
                   className="rounded-lg py-2 px-4 text-center"
                   onClick={() => handleViewChange("rapps")}
                 >
                   AI Apps
                 </Button>
                 <Button
-                  variant={`${selectedView === "products" ? "secondary" : "secondaryContrast"}`}
+                  variant={`${
+                    selectedView === "products"
+                      ? "secondary"
+                      : "secondaryContrast"
+                  }`}
                   className="rounded-lg py-2 px-4 text-center"
                   onClick={() => handleViewChange("products")}
                 >
@@ -825,30 +886,40 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
             {/* Sort dropdown */}
             <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="secondaryContrast" className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4" /> {sortLabel}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-44">
-                    <DropdownMenuLabel>Sort by</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => handleSortSelection(undefined)}>Most relevant</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleSortSelection("isFeatured")}>
-                      Featured
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleSortSelection("likes")}>
-                      Most liked
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleSortSelection("purchases")}>
-                      Most popular
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="secondaryContrast"
+                  className="flex items-center gap-2"
+                >
+                  <Sparkles className="h-4 w-4" /> {sortLabel}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => handleSortSelection(undefined)}
+                >
+                  Most relevant
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => handleSortSelection("isFeatured")}
+                >
+                  Featured
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSortSelection("likes")}>
+                  Most liked
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => handleSortSelection("purchases")}
+                >
+                  Most popular
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           <div className="flex flex-row gap-2 lg:items-center">
-
             {/* Search bar */}
             {/* <div className="w-full md:w-[50%] md:-mt-6 py-4">
               <SearchBar
@@ -868,14 +939,20 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             <div className="block lg:hidden mt-3">
               <div className="flex items-center gap-3">
                 <Button
-                  variant={`${selectedView === "rapps" ? "secondary" : "secondaryContrast"}`}
+                  variant={`${
+                    selectedView === "rapps" ? "secondary" : "secondaryContrast"
+                  }`}
                   className="rounded-lg py-2 px-4 text-center text-sm"
                   onClick={() => handleViewChange("rapps")}
                 >
                   AI Apps
                 </Button>
                 <Button
-                  variant={`${selectedView === "products" ? "secondary" : "secondaryContrast"}`}
+                  variant={`${
+                    selectedView === "products"
+                      ? "secondary"
+                      : "secondaryContrast"
+                  }`}
                   className="rounded-lg py-2 px-4 text-center text-sm"
                   onClick={() => handleViewChange("products")}
                 >
@@ -900,31 +977,31 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
               {/* Grid Layout - Compact cards with better spacing */}
               {/* <div className="mt-6 border-t-2 border-primary mb-5"></div> */}
 
-                {/* Responsive grid layout for RentReel */}
+              {/* Responsive grid layout for RentReel */}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full px-6 sm:px-0">
-                  <RentReel
-                    href=""
-                    query={{
-                      filters: {
-                        ...rentReelFilterCriteria,
-                        generationType:
-                          rentReelFilterCriteria.generationType?.length > 0
-                            ? rentReelFilterCriteria.generationType
-                            : undefined, // Exclude if empty
-                      },
-                    }}
-                    sort={sortingString}
-                    model={modelString}
-                    category={categoryString}
-                    tags={tagsString}
-                    className="h-full w-full"
-                    user={user}
-                    rentReelFilterCriteria={rentReelFilterCriteria}
-                    paginate={true}
-                  />
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full px-6 sm:px-0">
+                <RentReel
+                  href=""
+                  query={{
+                    filters: {
+                      ...rentReelFilterCriteria,
+                      generationType:
+                        rentReelFilterCriteria.generationType?.length > 0
+                          ? rentReelFilterCriteria.generationType
+                          : undefined, // Exclude if empty
+                    },
+                  }}
+                  sort={sortingString}
+                  model={modelString}
+                  category={categoryString}
+                  tags={tagsString}
+                  className="h-full w-full"
+                  user={user}
+                  rentReelFilterCriteria={rentReelFilterCriteria}
+                  paginate={true}
+                />
               </div>
+            </div>
           )}
         </main>
       </div>

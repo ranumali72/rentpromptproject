@@ -214,8 +214,6 @@ export default function UserBankForm() {
           }
         );
 
-        // const data = await res.json();
-        // console.log("Data sent", data);
         if (res.ok) {
           toast.success("Payout Request Submitted");
           setLoading(false)

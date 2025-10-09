@@ -22,7 +22,7 @@ interface GlobalCardProps {
   id: string;
   name: string;
   description: string;
-  images: string[];
+  images?: any;
   href: string;
   user?: any;
   className?: string;
@@ -59,7 +59,7 @@ interface GlobalCardProps {
     id?: string;
   };
   createdAt?: string;
-  time?:string;
+  time?: string;
   tags?: string[];
 
   // Callbacks
@@ -89,7 +89,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   modelName,
   totalCost = 0,
   isFeatured = false,
-  likes = 0,
+  likes,
   likes_length = 0,
   likes_user_id = [],
   rating,
@@ -163,15 +163,31 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
   const imageArray = Array.isArray(images) ? images : [images];
   // Process images
-  const validImages =
-    imageArray
-      ?.map((img: any) =>
-        typeof img === "string" ? img : img?.image?.url || img?.url || img
-      )
-      .filter(Boolean) || [];
+  const validImages: string[] = imageArray
+    .map((img: any) => {
+      if (!img) return null;
 
+      // Priority: url > image.url > sizes.card > sizes.thumbnail > sizes.tablet
+      if (typeof img.url === "string" && img.url !== "null") return img.url;
+      if (typeof img.image?.url === "string") return img.image.url;
+
+      if (img.sizes) {
+        if (typeof img.sizes.card === "string" && img.sizes.card !== "null")
+          return img.sizes.card;
+        if (
+          typeof img.sizes.thumbnail === "string" &&
+          img.sizes.thumbnail !== "null"
+        )
+          return img.sizes.thumbnail;
+        if (typeof img.sizes.tablet === "string" && img.sizes.tablet !== "null")
+          return img.sizes.tablet;
+      }
+
+      return null; // invalid image
+    })
+    .filter(Boolean);
   const currentImage =
-    validImages[currentImageIndex] ||
+    validImages[0] ||
     `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
 
   // Check if user has liked this item
@@ -197,18 +213,21 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     }
 
     setLoading(true);
+    const prevLiked = isLiked;
+    const prevCount = likeCount;
 
+    setIsLiked(!prevLiked);
+    setLikeCount(prevCount + (prevLiked ? -1 : 1));
     try {
       // Determine the correct API endpoint
       const endpoint = isProduct
-        ? `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes/${id}`
-        : `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/likes/${id}`;
+        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/likes/${id}`;
 
       const result = await fetch(endpoint, {
-        method: "GET",
+        method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
         },
         credentials: "include",
       });
@@ -226,6 +245,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         onLikeClick(id);
       }
     } catch (error) {
+      setIsLiked(prevLiked);
+      setLikeCount(prevCount);
       console.error("Error liking item:", error);
       toast.error("Failed to update like");
     } finally {
@@ -373,7 +394,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     month: "short",
                     day: "2-digit",
                     year: "numeric",
-                  })}{time &&  ` - ${time} mins`}
+                  })}
+                  {time && ` - ${time} mins`}
                 </time>
               </section>
             )}
@@ -549,11 +571,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   <Badge
                   className="px-4 py-1.5 text-sm font-medium shadow-sm"
                   variant="secondary"
-                  >
+                >
                   {finalPrice === 0 ? (
                     <span className="text-green-200 mr-1">Free</span>
-                  ) : (  
-                  <span className="inline-flex items-center gap-2 rounded text-sm font-bold ">
+                  ) : (
+                    <span className="inline-flex items-center gap-2 rounded text-sm font-bold ">
                       <Image
                         // src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
@@ -582,8 +604,5 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   );
 };
 
-// Export the GlobalCard component
 export { GlobalCard };
-export default GlobalCard
-
-
+export default GlobalCard;

@@ -1,10 +1,10 @@
 // DescriptionToggle.jsx
-'use client';
+"use client";
 
-import { useState } from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import rehypeRaw from 'rehype-raw';
+import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
 
 const DescriptionToggle = ({ description }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -12,7 +12,10 @@ const DescriptionToggle = ({ description }) => {
   const toggleDescription = () => setIsExpanded(!isExpanded);
 
   // Limit description to 200 characters
-  const shortDescription = description.slice(0, 200);
+  const maxLength = 200;
+  const isLong = description.length > maxLength;
+  // const shortDescription = description.slice(0, 200);
+  const shortDescription = description.slice(0, maxLength);
 
   const shouldShowToggle = description.length > 200;
 
@@ -21,24 +24,28 @@ const DescriptionToggle = ({ description }) => {
       <ReactMarkdown
         components={{
           a: ({ href, children }) => (
-            <a href={href} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-500 hover:underline"
+            >
               {children}
             </a>
           ),
         }}
-        className='first-letter:uppercase'
+        className="first-letter:uppercase"
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw]}
       >
-        {isExpanded ? description : `${shortDescription}`}
+        {isExpanded || !isLong ? description : `${shortDescription}`}
       </ReactMarkdown>
-      
-      {shouldShowToggle && (
+      {isLong && (
         <button
           onClick={toggleDescription}
           className="text-blue-500 hover:underline focus:outline-none"
         >
-          {isExpanded ? 'Show less' : 'Show more'}
+          {isExpanded ? "Show less" : "Show more"}
         </button>
       )}
     </div>
