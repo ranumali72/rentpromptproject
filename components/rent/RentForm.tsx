@@ -116,6 +116,7 @@ try {
     }
   );
   runResponse = await response.json();
+  
 
   if (!response.ok) {
     if (response.status === 400) {
@@ -1077,7 +1078,7 @@ try {
                         output={output}
                         mediaType="image"
                         sourceType="ai-apps"
-                        sourceName={rapp?.name}
+                        modelName={rapp?.name}
                         onDownload={handleDownloadImage}
                         onShare={handleShareImage}
                       />
@@ -1094,7 +1095,7 @@ try {
                         output={videoOutput}
                         mediaType="video"
                         sourceType="ai-apps"
-                        sourceName={rapp?.name}
+                        modelName={rapp?.name}
                         onDownload={handleDownloadVideo}
                         onShare={handleShareVideo}
                       />
@@ -1114,7 +1115,7 @@ try {
                         output={audioFile}
                         mediaType="audio"
                         sourceType="ai-apps"
-                        sourceName={rapp?.name}
+                        modelName={rapp?.name}
                         onDownload={handleDownloadAudio}
                         onShare={handleShareAudio}
                       />
