@@ -1,105 +1,292 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Icons } from "@/components/Icons"; // adjust path
+import { useState, useEffect } from "react";
+import { Icons } from "@/components/Icons";
+import { Wrench, GraduationCap, Star, BookOpen, Menu, X, ChevronDown } from "lucide-react";
+
+interface Workshop {
+  id: string;
+  title: string;
+  slug?: string;
+}
+
+interface Course {
+  id: string;
+  title: string;
+  slug?: string;
+  isFree?: boolean;
+  isFeatured?: boolean;
+}
 
 export default function AcademyNavbar() {
   const [open, setOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [workshops, setWorkshops] = useState<Workshop[]>([]);
+  const [freeCourses, setFreeCourses] = useState<Course[]>([]);
+  const [paidCourses, setPaidCourses] = useState<Course[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (open && workshops.length === 0 && freeCourses.length === 0 && paidCourses.length === 0) {
+      fetchMenuData();
+    }
+  }, [open]);
+
+  const fetchMenuData = async () => {
+    try {
+      setLoading(true);
+      
+      // Fetch recent workshops
+      const workshopsRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops?status=published&limit=2&depth=0`);
+      if (workshopsRes.ok) {
+        const workshopsData = await workshopsRes.json();
+        setWorkshops(workshopsData.docs || []);
+      }
+
+      // Fetch free courses
+      const freeCoursesRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses?where[isFree][equals]=true&where[status][equals]=approved&limit=2&depth=0`);
+      if (freeCoursesRes.ok) {
+        const freeData = await freeCoursesRes.json();
+        setFreeCourses(freeData.docs || []);
+      }
+
+      // Fetch featured paid courses
+      const paidCoursesRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses?where[isFeatured][equals]=true&where[status][equals]=approved&limit=2&depth=0`);
+      if (paidCoursesRes.ok) {
+        const paidData = await paidCoursesRes.json();
+        const paid = (paidData.docs || []).filter((c: Course) => !c.isFree);
+        setPaidCourses(paid);
+      }
+    } catch (error) {
+      console.error('Error fetching menu data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <nav
       className="fixed top-6 left-1/2 transform -translate-x-1/2
                  bg-muted backdrop-blur-md border border-gray-800
                  rounded-2xl px-6 py-4 z-50 
-                 w-[1180px] max-w-[90%]"
+                 w-[1400px] max-w-[95%]"
     >
       <div className="flex items-center justify-between text-white font-medium w-full">
         
         {/* Logo */}
-        <Link href="/" className="flex items-center betalogo min-h-[40px]">
-          <Icons.betalogo
+        <Link href="/" className="flex items-center academylogo min-h-[40px]">
+          <Icons.academylogo
             className="h-10 hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto mt-2"
           />
           <Icons.logo className="md:hidden h-8 w-auto text-[hsl(var(--foreground))] fill-[hsl(var(--foreground))]" />
         </Link>
 
-        {/* Links */}
-        <div className="flex items-center gap-8">
-          <Link href="/business" className="hover:text-secondary-foreground">For Business</Link>
-          <Link href="/alumni" className="hover:text-secondary-foreground">Alumni</Link>
-          <Link href="/newsletter" className="hover:text-secondary-foreground">Newsletter</Link>
-          <Link href="/contact" className="hover:text-secondary-foreground">Contact Us</Link>
+        {/* Desktop Links */}
+        <div className="hidden lg:flex items-center gap-8">
+          <Link href="/business" className="hover:text-secondary-foreground transition-colors">For Business</Link>
+          <Link href="/alumni" className="hover:text-secondary-foreground transition-colors">Alumni</Link>
+          <Link href="/newsletter" className="hover:text-secondary-foreground transition-colors">Newsletter</Link>
+          <Link href="/contact" className="hover:text-secondary-foreground transition-colors">Contact Us</Link>
         </div>
 
-        {/* Explore Courses Button */}
+        {/* Desktop Explore Dropdown */}
+        <div className="hidden lg:block relative">
+          <button
+            onClick={() => setOpen(!open)}
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-5 py-2 rounded-full transition shrink-0 flex items-center gap-2"
+          >
+            Explore
+            <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+          </button>
+        </div>
+
+        {/* Mobile Hamburger Menu */}
         <button
-          onClick={() => setOpen(!open)}
-          className="bg-primary hover:bg-secondary-foreground text-black font-semibold px-5 py-2 rounded-full transition shrink-0"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="lg:hidden p-2 hover:bg-accent rounded-lg transition-colors"
+          aria-label="Toggle menu"
         >
-          Explore
+          {mobileMenuOpen ? (
+            <X className="w-6 h-6" />
+          ) : (
+            <Menu className="w-6 h-6" />
+          )}
         </button>
       </div>
 
-      {/* Mega Menu Panel */}
-      {open && (
-        <div className="mt-4 w-full rounded-xl bg-muted p-6">
-          <div className="grid grid-cols-3 gap-6 text-white">
-            
-            {/* Column 1 */}
-            <div className="p-4 rounded-xl border border-white-400 bg-secondary">
-              <h3 className="text-lg font-semibold flex items-center gap-2 text-secondary-foreground">
-                🎓 Fellowships
-              </h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                Deep-dive AI programs to master advanced skills and real projects.
-              </p>
-              <div className="space-y-2">
-                <button className="w-full text-left bg-primary hover:bg-secondary-foreground p-2 rounded-lg">
-                  AI Generalist Fellowship
-                </button>
-                <button className="w-full text-left bg-primary hover:bg-secondary-foreground p-2 rounded-lg">
-                  AI Engineering Fellowship
-                </button>
-              </div>
-            </div>
-
-            {/* Column 2 */}
-            <div className="p-4 rounded-xl border border-white-400 bg-secondary">
-              <h3 className="text-lg font-semibold flex items-center gap-2 text-secondary-foreground">
-                🛠️ Workshops
-              </h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                Interactive AI sessions for hands-on mastery and applications.
-              </p>
-              <div className="space-y-2">
-                <button className="w-full text-left bg-primary hover:bg-secondary-foreground p-2 rounded-lg">
-                  2 Day Gen-AI Mastermind
-                </button>
-                <button className="w-full text-left bg-primary hover:bg-secondary-foreground p-2 rounded-lg">
-                  14 Day Gen-AI Bootcamp
-                </button>
-              </div>
-            </div>
-
-            {/* Column 3 */}
-            <div className="p-4 rounded-xl border border-white-400 bg-secondary">
-              <h3 className="text-lg font-semibold flex items-center gap-2 text-secondary-foreground">
-                ⏱️ Self-Paced
-              </h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                Learn AI fundamentals and tools at your own speed, anytime.
-              </p>
-              <div className="space-y-2">
-                <button className="w-full text-left bg-primary hover:bg-secondary-foreground p-2 rounded-lg">
-                  AI Accelerator - Live + Recorded
-                </button>
-                <button className="w-full text-left bg-primary hover:bg-secondary-foreground p-2 rounded-lg">
-                  AI Tools Mastery
-                </button>
-              </div>
-            </div>
+      {/* Mobile Menu */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden mt-4 w-full rounded-xl bg-secondary p-4 space-y-3">
+          <Link 
+            href="/business" 
+            className="block py-2 px-4 hover:bg-accent rounded-lg transition-colors"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            For Business
+          </Link>
+          <Link 
+            href="/alumni" 
+            className="block py-2 px-4 hover:bg-accent rounded-lg transition-colors"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Alumni
+          </Link>
+          <Link 
+            href="/newsletter" 
+            className="block py-2 px-4 hover:bg-accent rounded-lg transition-colors"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Newsletter
+          </Link>
+          <Link 
+            href="/contact" 
+            className="block py-2 px-4 hover:bg-accent rounded-lg transition-colors"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Contact Us
+          </Link>
+          <div className="space-y-2 pt-2 border-t border-border">
+            <Link
+              href="#courses"
+              className="flex items-center gap-2 py-2 px-4 hover:bg-accent rounded-lg transition-colors"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <BookOpen className="w-4 h-4" />
+              Courses
+            </Link>
+            <Link
+              href="#workshops"
+              className="flex items-center gap-2 py-2 px-4 hover:bg-accent rounded-lg transition-colors"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <Wrench className="w-4 h-4" />
+              Workshops
+            </Link>
           </div>
+        </div>
+      )}
+
+      {/* Mega Menu Panel - Desktop Only */}
+      {open && (
+        <div className="hidden lg:block mt-4 w-full rounded-xl bg-muted p-4 md:p-6">
+          {loading ? (
+            <div className="text-center py-8 text-muted-foreground">Loading...</div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 text-white">
+              
+              {/* Column 1: Recent Workshops */}
+              <div className="p-4 rounded-xl border border-border bg-secondary">
+                <h3 className="text-lg font-semibold flex items-center gap-2 text-secondary-foreground mb-2">
+                  <Wrench className="w-5 h-5" />
+                  Recent Workshops
+                </h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Interactive AI sessions for hands-on mastery.
+                </p>
+                <div className="space-y-2">
+                  {workshops.length > 0 ? (
+                    workshops.map((workshop) => (
+                      <Link
+                        key={workshop.id}
+                        href={`/academy/workshop/${workshop.id}`}
+                        className="block w-full text-left bg-primary hover:bg-primary/90 text-primary-foreground p-3 rounded-lg transition-colors text-sm font-medium truncate"
+                        onClick={() => setOpen(false)}
+                        title={workshop.title}
+                      >
+                        {workshop.title}
+                      </Link>
+                    ))
+                  ) : (
+                    <div className="bg-accent/50 p-4 rounded-lg border border-border">
+                      <p className="text-sm text-foreground mb-3">No workshops available right now</p>
+                      <Link
+                        href="#newsletter"
+                        className="block w-full text-center bg-primary hover:bg-primary/90 text-primary-foreground px-3 py-2 rounded-lg transition-colors text-sm font-medium"
+                        onClick={() => setOpen(false)}
+                      >
+                        Subscribe for Updates
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Column 2: Free Courses */}
+              <div className="p-4 rounded-xl border border-border bg-secondary">
+                <h3 className="text-lg font-semibold flex items-center gap-2 text-secondary-foreground mb-2">
+                  <GraduationCap className="w-5 h-5" />
+                  Free Courses
+                </h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Self-paced learning at no cost.
+                </p>
+                <div className="space-y-2">
+                  {freeCourses.length > 0 ? (
+                    freeCourses.slice(0, 2).map((course) => (
+                      <Link
+                        key={course.id}
+                        href={`/academy/course/${course.id}`}
+                        className="block w-full text-left bg-primary hover:bg-primary/90 text-primary-foreground p-3 rounded-lg transition-colors text-sm font-medium truncate"
+                        onClick={() => setOpen(false)}
+                        title={course.title}
+                      >
+                        {course.title}
+                      </Link>
+                    ))
+                  ) : (
+                    <div className="bg-accent/50 p-4 rounded-lg border border-border">
+                      <p className="text-sm text-foreground mb-3">No free courses available</p>
+                      <Link
+                        href="/academy"
+                        className="block w-full text-center bg-primary hover:bg-primary/90 text-primary-foreground px-3 py-2 rounded-lg transition-colors text-sm font-medium"
+                        onClick={() => setOpen(false)}
+                      >
+                        View All Courses
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Column 3: Featured Paid Courses */}
+              <div className="p-4 rounded-xl border border-border bg-secondary">
+                <h3 className="text-lg font-semibold flex items-center gap-2 text-secondary-foreground mb-2">
+                  <Star className="w-5 h-5" />
+                  Featured Courses
+                </h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Premium courses for advanced learning.
+                </p>
+                <div className="space-y-2">
+                  {paidCourses.length > 0 ? (
+                    paidCourses.slice(0, 2).map((course) => (
+                      <Link
+                        key={course.id}
+                        href={`/academy/course/${course.id}`}
+                        className="block w-full text-left bg-primary hover:bg-primary/90 text-primary-foreground p-3 rounded-lg transition-colors text-sm font-medium truncate"
+                        onClick={() => setOpen(false)}
+                        title={course.title}
+                      >
+                        {course.title}
+                      </Link>
+                    ))
+                  ) : (
+                    <div className="bg-accent/50 p-4 rounded-lg border border-border">
+                      <p className="text-sm text-foreground mb-3">No featured courses available</p>
+                      <Link
+                        href="/academy"
+                        className="block w-full text-center bg-primary hover:bg-primary/90 text-primary-foreground px-3 py-2 rounded-lg transition-colors text-sm font-medium"
+                        onClick={() => setOpen(false)}
+                      >
+                        Explore Academy
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </nav>

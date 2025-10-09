@@ -19,70 +19,32 @@ const stages = [
 ];
 
 const StagesSection = () => (
-  <section style={{ width: "100%", background: "transparent", color: "white", padding: "0 0 3rem 0" }}>
-    <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-      <div style={{ fontSize: "1rem", fontWeight: 600, letterSpacing: "1px", marginBottom: "1.5rem", color: "#AF9CE5" }}>
+  <section className="w-full bg-transparent py-16 pb-12">
+    <div className="max-w-[1400px] mx-auto px-6">
+      <div className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground">
         AI FOR ALL STAGES
       </div>
-      <h2 style={{ fontSize: "2.8rem", fontWeight: 700, marginBottom: "2.5rem", fontFamily: "Gilroy, sans-serif" }}>
+      <h2 className="heading-2 mb-8 text-secondary-foreground">
         Who is Academy for?
       </h2>
-      <div
-        className="card-border-enhanced bg-card text-card-foreground"
-        style={{
-          borderRadius: "1.5rem",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0",
-          minHeight: "420px",
-          position: "relative",
-          overflow: "hidden",
-        }}
-      >
+      <div className="card-border-enhanced bg-card text-card-foreground rounded-2xl md:rounded-3xl flex flex-col md:flex-row items-stretch justify-between p-0 min-h-[420px] relative overflow-hidden">
         <img
           src="/img/stages-group.png"
           alt="Academy Stages Group"
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            zIndex: 1,
-            borderRadius: "1.5rem",
-            filter: "brightness(0.85) grayscale(0.2)",
-          }}
+          className="absolute left-0 top-0 w-full h-full object-cover z-[1] rounded-2xl md:rounded-3xl brightness-[0.85] grayscale-[0.2]"
         />
-        <div style={{
-          display: "flex",
-          width: "100%",
-          zIndex: 2,
-          position: "relative",
-        }}>
+        <div className="flex flex-col md:flex-row w-full z-[2] relative">
           {stages.map((stage, idx) => (
-            <React.Fragment key={stage.years}>
-              <div
-                className="bg-card text-card-foreground"
-                style={{
-                  flex: 1,
-                  padding: "3.5rem 2rem 2.5rem 2rem",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "flex-end",
-                  alignItems: "flex-start",
-                  minHeight: "350px",
-                  backdropFilter: "blur(0.5px)",
-                  position: "relative",
-                  borderRight: idx < stages.length - 1 ? "1px solid rgba(255, 255, 255, 0.15)" : "none",
-                }}
-              >
-                <div className="card-title" style={{ fontSize: "2.2rem", marginBottom: "0.5rem" }}>{stage.years}</div>
-                <div className="card-subtitle" style={{ fontWeight: 600, fontSize: "1.1rem", marginBottom: "1.2rem" }}>{stage.title}</div>
-                <div style={{ fontSize: "1.05rem", color: "hsl(var(--muted-foreground))", fontWeight: 400, lineHeight: 1.5 }}>{stage.desc}</div>
-              </div>
-            </React.Fragment>
+            <div
+              key={stage.years}
+              className={`flex-1 px-6 md:px-8 py-10 md:py-14 flex flex-col justify-end items-start min-h-[280px] md:min-h-[350px] backdrop-blur-[0.5px] relative ${
+                idx < stages.length - 1 ? 'border-b md:border-b-0 md:border-r border-white/15' : ''
+              }`}
+            >
+              <div className="text-3xl md:text-4xl font-bold text-secondary-foreground mb-2">{stage.years}</div>
+              <div className="text-base md:text-lg font-semibold text-secondary-foreground mb-4 md:mb-5">{stage.title}</div>
+              <div className="text-sm md:text-base text-muted-foreground font-normal leading-relaxed">{stage.desc}</div>
+            </div>
           ))}
         </div>
       </div>

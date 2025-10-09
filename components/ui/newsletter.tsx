@@ -2,7 +2,7 @@
 import React from "react";
 
 const NewsletterSection = () => (
-  <section className="w-full bg-transparent text-foreground pb-12">
+  <section id="newsletter" className="w-full bg-transparent text-foreground pb-12">
     <div className="max-w-[1400px] mx-auto px-8">
       <div
         className="card-border-enhanced bg-card text-card-foreground rounded-2xl flex items-stretch min-h-[340px] relative overflow-hidden mt-10 shadow-lg"
