@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import HorizontalScrollContainer from "@/components/ui/HorizontalScrollContainer";
+import GlobalCard from "@/app/card";
 
 interface Course {
   id: string;
@@ -13,17 +13,14 @@ interface Course {
   isFree?: boolean;
   level?: string;
   attachment?: any[];
+  image?: string | { url?: string };
+  thumbnail?: string | { url?: string };
   instructor?: { name?: string };
   isFeatured?: boolean;
   status?: string;
   createdAt?: string;
+  type?: string[];
 }
-
-const numberBadge = (index: number) => (
-  <div className="absolute top-4 left-4 z-10 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center text-lg font-bold">
-    {index + 1}
-  </div>
-);
 
 export default function PopularCoursesSlider({ excludeId }: { excludeId?: string }) {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -32,14 +29,15 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
   useEffect(() => {
     const fetchPopular = async () => {
       try {
-        // Fetch ALL approved courses (featured, free, paid)
-        const url = `/api/courses?where[status][equals]=approved&limit=100&depth=1`;
-        const res = await fetch(url as any);
+        // Fetch ALL approved courses with depth=1 to get image data
+        const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses?where[status][equals]=approved&limit=100&depth=1`;
+        const res = await fetch(url);
         if (!res.ok) throw new Error(await res.text());
         const data = await res.json();
         const docs: Course[] = data?.docs || [];
         setCourses(docs);
       } catch (e) {
+        console.error('Error fetching popular courses:', e);
         setCourses([]);
       } finally {
         setLoading(false);
@@ -71,14 +69,18 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
     return list;
   }, [sorted, excludeId]);
 
-  // Duplicate items for seamless marquee loop
-  const marqueeCourses = useMemo(() => {
-    if (displayCourses.length === 0) return [] as Course[];
-    const minItems = 8;
-    const base = displayCourses.length < minItems
-      ? [...displayCourses, ...displayCourses].slice(0, Math.max(displayCourses.length, minItems))
-      : displayCourses;
-    return [...base, ...base];
+  // Prepare courses for display based on count
+  const { marqueeCourses, shouldAutoScroll } = useMemo(() => {
+    if (displayCourses.length === 0) return { marqueeCourses: [] as Course[], shouldAutoScroll: false };
+    
+    // If we have 1-3 courses, show them without auto-scroll (no duplication)
+    if (displayCourses.length <= 3) {
+      return { marqueeCourses: displayCourses, shouldAutoScroll: false };
+    }
+    
+    // If we have 4+ courses, duplicate for seamless infinite loop
+    // This creates: 1,2,3...10, 1,2,3...10 pattern
+    return { marqueeCourses: [...displayCourses, ...displayCourses], shouldAutoScroll: true };
   }, [displayCourses]);
 
   if (loading || marqueeCourses.length === 0) {
@@ -86,48 +88,84 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
   }
 
   return (
-    <div className="w-full">
+    <div className="w-full overflow-hidden">
       <HorizontalScrollContainer
         className="py-2"
-        cardWidth={360}
+        cardWidth={280} // Smaller width for mobile
         gap={16}
-        autoScroll
+        autoScroll={shouldAutoScroll}
         autoScrollSpeed={0.6}
         pauseOnHover
         showGradients={false}
       >
         {marqueeCourses.map((c, idx) => {
-          const att = c.attachment?.[0];
-          const img = typeof att === "string" ? att : att?.url || null;
+          // Process course images - prioritize thumbnail, then image, then attachment
+          let imageUrl = null;
+          
+          // First try thumbnail (preferred for courses)
+          if (c.thumbnail) {
+            if (typeof c.thumbnail === 'string') {
+              imageUrl = c.thumbnail;
+            } else if (typeof c.thumbnail === 'object' && c.thumbnail.url) {
+              imageUrl = c.thumbnail.url;
+            }
+          }
+          
+          // Fallback to course.image
+          if (!imageUrl && c.image) {
+            if (typeof c.image === 'string') {
+              imageUrl = c.image;
+            } else if (typeof c.image === 'object' && c.image.url) {
+              imageUrl = c.image.url;
+            }
+          }
+          
+          // Fallback to attachment
+          if (!imageUrl && c.attachment?.[0]) {
+            const att = c.attachment[0];
+            if (typeof att === "string") {
+              imageUrl = att;
+            } else if (att && typeof att === "object") {
+              imageUrl = att.url || att?.image?.url || null;
+            }
+          }
+          
+          // Normalize URL if needed
+          if (imageUrl && !imageUrl.startsWith('http')) {
+            const serverUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || '';
+            imageUrl = imageUrl.startsWith('/') ? `${serverUrl}${imageUrl}` : imageUrl;
+          }
+          
+          const validUrls = imageUrl ? [imageUrl] : [];
+          
+          // Process tags from type field
+          const courseTags = c.type || [];
+          // Use first tag as category badge, or fallback to "Course"
+          const categoryBadge = courseTags.length > 0 ? courseTags[0] : "Course";
+
           return (
-            <Link
-              key={`${c.id}-${idx}`}
-              href={`/academy/course/${c.slug || c.id}`}
-              className="group relative rounded-2xl overflow-hidden border border-white/10 bg-gray-900/60 flex-shrink-0 w-[260px] sm:w-[300px] lg:w-[360px]"
-            >
-              {numberBadge(idx % displayCourses.length)}
-              {img ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={img} alt={c.title} className="w-full h-[260px] sm:h-[300px] lg:h-[360px] object-cover" />
-              ) : (
-                <div className="w-full h-[260px] sm:h-[300px] lg:h-[360px] flex items-center justify-center text-white/70 text-lg font-semibold">
-                  {c.title}
-                </div>
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/10" />
-              <div className="absolute top-3 right-3 z-10 flex gap-2">
-                {c.isFeatured && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-yellow-400 text-black">FEATURED</span>
-                )}
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-500/20 text-green-400">
-                  {(c.isFree || !c.cost || c.cost === 0) ? 'FREE' : `₹${c.cost}`}
-                </span>
-              </div>
-              <div className="absolute inset-x-0 bottom-0 p-4 z-10">
-                <h3 className="text-white font-semibold text-base md:text-lg line-clamp-2">{c.title}</h3>
-                <p className="text-white/80 text-xs md:text-sm line-clamp-1">{c.instructor?.name || "RentPrompts Academy"}</p>
-              </div>
-            </Link>
+            <div key={`${c.id}-${idx}`} className="flex-none w-[280px] min-w-[280px] horizontal-scroll-item">
+              <GlobalCard
+                id={c.id}
+                isProd={false}
+                name={c.title}
+                description={c.shortDescription || ""}
+                price={c.isFree ? 0 : c.cost}
+                images={validUrls}
+                isFeatured={c.isFeatured}
+                href={`/academy/course/${c.id}`}
+                creator={{
+                  user_name: c.instructor?.name || "RentPrompts Academy",
+                  id: ""
+                }}
+                createdAt={c.createdAt}
+                showCostInfo={true}
+                customButtonText="Enroll"
+                tags={courseTags}
+                category={categoryBadge}
+                className="h-full"
+              />
+            </div>
           );
         })}
       </HorizontalScrollContainer>

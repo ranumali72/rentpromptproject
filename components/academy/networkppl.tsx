@@ -38,9 +38,9 @@ const people = [
 ];
 
 const NetworkSection = () => (
-  <section className="w-full bg-transparent text-foreground pb-12 pt-16">
-    <div className="max-w-[1400px] mx-auto px-8">
-      <h2 className="heading-1 text-left mb-10">Curated AI-First Talent Network</h2>
+  <section className="w-full bg-transparent py-16 pb-12">
+    <div className="max-w-[1400px] mx-auto px-6">
+      <h2 className="heading-2 text-left mb-10 text-secondary-foreground">Curated AI-First Talent Network</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10 justify-center">
         {people.map((person) => (
           <div
@@ -52,7 +52,7 @@ const NetworkSection = () => (
               <img
                 src={person.img}
                 alt={person.name}
-                className="w-[70px] h-[70px] rounded-xl object-cover bg-[#232323]"
+                className="w-[70px] h-[70px] rounded-xl object-cover bg-muted"
               />
               <div className="flex flex-col gap-1 w-full">
                 <div className="card-title text-lg leading-tight">{person.name}</div>
@@ -60,7 +60,7 @@ const NetworkSection = () => (
                 <div className="card-subtitle text-base">{person.title}</div>
               </div>
             </div>
-            <div className="border-t" style={{ margin: "1rem 0 0 0" }} />
+            <div className="border-t mt-4" />
             {/* Middle: Details */}
             <div className="px-6 pt-5 pb-2 flex-1 flex flex-col gap-2">
               <div className="card-subtitle flex items-center gap-2 text-base">

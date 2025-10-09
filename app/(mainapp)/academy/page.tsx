@@ -1,5 +1,4 @@
 import React from "react";
-import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../lib/payload-utils";
@@ -13,10 +12,7 @@ import NetworkSection from "@/components/academy/networkppl";
 import NewsletterSection from "@/components/ui/newsletter";
 import TestimonialsSection from "@/components/academy/testimonials";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
-
-
-
-const words = ["Better", "Strong", "Advance", "Modern"];
+import AcademyFooter from "@/components/academy/AcademyFooter";
 
 // const ListItem = React.forwardRef<
 //   React.ElementRef<"a">,
@@ -97,31 +93,17 @@ const AcademyPage = async () => {
 
   return (
     <>
-    <AcademyNavbar />
+      <AcademyNavbar />
+      <Loader />
       <HeroSection />
       <StagesSection />
       <CourseSection />
       <WorkshopSection />
       <QuoteSection />
-      {/* <NetworkSection /> */}
+      {/* <NetworkSection />  */}
       <NewsletterSection />
       <TestimonialsSection />
-
-      <Container>
-        <Loader />
-        {/* <BackgroundGradientAnimation>
-          <div className="absolute mt-32 inset-0 items-center justify-center font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl">
-            <h1 className="sm:text-5xl text-weight lg:text-6xl mx-auto font-normal text-white dark:text-neutral-400">
-              Learn & Become
-              <FlipWords words={words} /> <br />
-            </h1>
-            <h2 className="text-xl md:text-3xl py-4 text-cyan-300 md:w-10/12 mx-auto">
-              Explore the possibilities and start learning today!
-            </h2>
-          </div>
-        </BackgroundGradientAnimation> */}
-
-      </Container>
+      <AcademyFooter />
     </>
   );
 };
