@@ -43,7 +43,7 @@ export function SidebarComponent() {
     },
     {
       label: "Bounty",
-      href: "/bounties",
+      href: "https://rentprompts.ai/bounties",
       icon: <Trophy className="h-4 w-4" />,
     },
     {
