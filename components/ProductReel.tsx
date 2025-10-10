@@ -110,6 +110,7 @@ const ProductReel = (props: ProductReelProps) => {
   } else if (isLoading) {
     map = new Array<null>(8).fill(null);
   }
+  console.log("maodata>>",map)
   // Only show "no items" message after initial load is complete
   if (!isLoading && hasInitiallyLoaded && products.length === 0) {
     return (
@@ -152,14 +153,12 @@ const ProductReel = (props: ProductReelProps) => {
                   />
                 );
               }
-
               // Process product images
               const validUrls = product?.images
                 ?.map(({ image }: any) =>
                   typeof image === "string" ? image : image?.url
                 )
                 .filter(Boolean) as string[];
-
               // Process creator data for products (if available)
               const creatorData =
                 (product as any).creator &&
@@ -202,6 +201,8 @@ const ProductReel = (props: ProductReelProps) => {
                     createdAt={product.createdAt}
                     tags={tagsData}
                     className="h-full"
+                    buybtn={true}
+                    productUserId={product?.user_id}
                   />
                 </div>
               );

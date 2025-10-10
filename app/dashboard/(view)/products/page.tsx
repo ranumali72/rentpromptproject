@@ -41,7 +41,6 @@ async function AllProducts() {
       credentials: "include",
     }
   );
-  console.log("res data>>", res);
   if (!res.ok) {
     const errorText = await res.text();
     throw new Error(`HTTP error! status: ${res.status}, details: ${errorText}`);

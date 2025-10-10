@@ -42,7 +42,6 @@ const ProductDetailsClient = ({
   userImage,
   createdAt,
 }: ProductDetailsClientProps) => {
-  console.log("validUrls header componetn>", validUrls);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [likeCount, setLikeCount] = useState(likes);
   const [isLiked, setIsLiked] = useState(isInitiallyLiked);
