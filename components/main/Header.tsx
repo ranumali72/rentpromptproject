@@ -15,12 +15,15 @@ import { usePathname, useRouter } from "next/navigation";
 import StaticUserBalance from "./header/staticpricing";
 import NavLoginButtonWrapper from "./NavLoginButtonWrapper";
 import { Button } from "../ui/button";
+import NavSignUpButton from "./NavSignUpButton";
+import NavSignUpButtonWrapper from "./NavSignUpButtonWrapper";
 
 // Static data
 const arr = [ /* unchanged routes list */ ];
 
 const Navbar = ({ user }) => {
   const router = useRouter();
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
@@ -128,6 +131,7 @@ const Navbar = ({ user }) => {
         ) : (
           <div className="min-w-[64px] flex-shrink-0">
             <NavLoginButtonWrapper />
+            <NavSignUpButtonWrapper />
           </div>
         )}
 
@@ -151,6 +155,13 @@ const Navbar = ({ user }) => {
             Sell
         </Button>
         </Link>
+
+        {pathname === "/sign-in" && !user?.id && (
+          <div className="mr-4">
+            <NavSignUpButton />
+          </div>
+        )}
+        
         <AccountDropdown4 user={user} />
  
         {/* <button className="hidden lg:flex items-center justify-center gap-2
@@ -210,7 +221,7 @@ const Navbar = ({ user }) => {
                 </Link>
               </li>
               <li>
-                <Link href="https://rentprompts.ai/bounties" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center" target="_blank" rel="noopener noreferrer">
+              <Link href="https://rentprompts.ai/bounties" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center" target="_blank" rel="noopener noreferrer">
                   <Icons.bountyicon />
                   BOUNTY
                 </Link>

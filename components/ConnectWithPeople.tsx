@@ -13,11 +13,11 @@ import Link from "next/link";
 
 export function GlowingEffectDemo() {
   return (
-    <div className="pb-12 md:pb-24 w-11/12 mx-auto">
-      <h2 className="text-3xl md:text-4xl mx-auto  font-medium mb-10 ">
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 md:pb-24">
+      <h2 className="text-3xl md:text-4xl font-medium text-[hsl(var(--foreground))] mb-10">
         Connect With Community
       </h2>
-      <ul className="grid grid-cols-1 grid-rows-none gap-1 sm:gap-4 md:grid-cols-12 max-sm:max-h-fit md:grid-rows-3 lg:gap-4 xl:max-h-[34rem] xl:grid-rows-2 justify-self-center">
+      <ul className="grid grid-cols-1 grid-rows-none gap-5 sm:gap-6 md:gap-8 md:grid-cols-12 max-sm:max-h-fit md:grid-rows-3 lg:gap-8 xl:max-h-[34rem] xl:grid-rows-2 justify-self-center">
         <GridItem
           area="md:[grid-area:1/1/2/7] xl:[grid-area:1/1/2/5]"
           icon={<Award className="h-10 w-10 text-foreground" />}
@@ -81,25 +81,25 @@ const GridItem = ({ area, icon, title, description, href }: GridItemProps) => {
           proximity={64}
           inactiveZone={0.01}
         />
-        <div className="relative flex h-full flex-col justify-between gap-6 overflow-hidden rounded-xl border bg-card p-4 md:p-6">
-          <ExternalLink className="w-5 h-5 absolute top-4 right-4 text-muted-foreground" />
-          <div className="relative flex flex-1 flex-col md:justify-between gap-3">
+        <div className="relative flex h-full flex-col gap-5 overflow-hidden rounded-xl border bg-card p-4 sm:p-5 md:p-6">
+          <div className="flex items-start justify-between gap-4">
             <div className="w-fit rounded-lg">{icon}</div>
-            <div className="space-y-3">
-              <h3
-  className="pt-0.5 text-xl/[1.375rem] font-semibold font-sans -tracking-4 md:text-2xl/[1.875rem] text-balance bg-clip-text  text-[hsl(var(--secondary-foreground))]"
-  style={{
-    backgroundImage:
-      "linear-gradient(to bottom right, hsl(var(--primary)), hsl(var(--accent)))",
-  }}
->
-  {title}
-</h3>
+            <ExternalLink className="w-5 h-5 shrink-0 text-muted-foreground" />
+          </div>
+          <div className="space-y-3 text-left">
+            <h3
+              className="pt-0.5 text-lg/[1.5rem] sm:text-xl/[1.75rem] md:text-2xl/[1.875rem] font-semibold font-sans -tracking-4 text-balance bg-clip-text text-[hsl(var(--secondary-foreground))]"
+              style={{
+                backgroundImage:
+                  "linear-gradient(to bottom right, hsl(var(--primary)), hsl(var(--accent)))",
+              }}
+            >
+              {title}
+            </h3>
 
-              <h2 className="[&_b]:md:font-semibold [&_strong]:md:font-semibold font-sans text-sm/[1.125rem] md:text-base/[1.375rem] text-muted-foreground">
-                {description}
-              </h2>
-            </div>
+            <p className="[&_b]:md:font-semibold [&_strong]:md:font-semibold font-sans text-sm/[1.45rem] sm:text-base/[1.6rem] text-muted-foreground">
+              {description}
+            </p>
           </div>
         </div>
       </div>

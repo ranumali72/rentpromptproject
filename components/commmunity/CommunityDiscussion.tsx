@@ -35,13 +35,15 @@ const CommunityDiscussion = () => {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-10 text-center sm:text-left"
+        className="flex flex-row items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-10"
       >
-        <div className="text-3xl md:text-4xl font-semibold tracking-tight">
+        <h2 className="text-3xl md:text-4xl font-medium text-[hsl(var(--foreground))]">
           Discussion
-        </div>
-        <Link href="https://discord.gg/kPkYbzMvN3" target="_blank">
-          <button className="w-full sm:w-auto bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-[hsl(var(--primary-foreground))] font-semibold py-2.5 px-5 rounded-full text-sm md:text-base hover:scale-105 transition-transform">
+        </h2>
+        <Link href="https://discord.gg/kPkYbzMvN3" target="_blank" className="shrink-0">
+          <button
+            className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-[hsl(var(--primary-foreground))] font-semibold py-2 px-4 rounded-full text-sm md:text-md transition-transform transform hover:scale-105 hover:brightness-110 shadow-md"
+          >
             Start a discussion →
           </button>
         </Link>
