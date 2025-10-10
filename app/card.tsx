@@ -170,14 +170,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     try {
       // Determine the correct API endpoint
       const endpoint = isProduct
-        ? `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes/${id}`
-        : `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/likes/${id}`;
+        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/likes/${id}`;
 
       const result = await fetch(endpoint, {
-        method: "GET",
+        method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
         },
         credentials: "include",
       });
@@ -344,9 +343,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       e.preventDefault();
                       e.stopPropagation();
                     }}
-                    className="absolute top-2 right-2 z-10 w-7 h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 z-50 "
+                    className="absolute top-2 right-2  w-12 h-12 sm:w-7 sm:h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 z-50 "
                   >
-                    <span className="font-bold text-xs sm:text-sm ">i</span>
+                    <span className="font-bold text-md sm:text-sm ">i</span>
                   </button>
                 </TooltipTrigger>
                 <TooltipContent
@@ -459,10 +458,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 src={currentImage || "./placeholder.svg"}
                 alt={name}
                 fill
+                blurDataURL="/blur-placeholder.webp"
                 className="object-cover rounded-3xl"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               />
-              {rating && rating > 0 && (
+              {rating && rating > 0 ? (
                 <Badge
                   className="absolute bottom-1 right-2 flex items-center gap-1 px-2 text-sm font-medium "
                   variant="secondary"
@@ -489,7 +489,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     </button>
                   )}
                 </Badge>
-              )}
+              ) : null}
 
               {isBlog && createdAt && (
                 <Badge
@@ -508,7 +508,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               )}
             </div>
             <Badge
-              className="absolute top-2 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
+              className="absolute top-4 left-4 sm:top-2 sm:left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
               variant="secondary"
             >
               {modelType || categoryLabel || "General"}
@@ -565,30 +565,28 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               )}
               {buybtn ? (
                 <>
-                  {productUserId ? (
-                    productUserId === user?.id ? (
-                      <Badge
-                        className="min-w-[110px] px-3.5 py-1.5 text-[10px] group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-[var(--radius)] border border-border bg-gradient-to-r from-primary via-primary to-secondary text-primary-foreground font-semibold uppercase tracking-wide shadow-lg transition duration-300 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                  {productUserId && productUserId === user?.id ? (
+                    <Badge
+                      className="min-w-[110px] px-3.5 py-1.5 text-[10px] group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-[var(--radius)] border border-border bg-gradient-to-r from-primary via-primary to-secondary text-primary-foreground font-semibold uppercase tracking-wide shadow-lg transition duration-300 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
       "
-                        variant="outline"
-                      >
-                        <Eye size={16} />
-                        <span className="relative z-10 flex items-center gap-2">
-                          View
-                        </span>
-                        <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                      </Badge>
-                    ) : (
-                      <div onClick={(e) => e.stopPropagation()}>
-                        <BuyNowProductWrapper
-                          product={{ id, price }}
-                          user={user}
-                          size="sm"
-                          icon={true}
-                        />
-                      </div>
-                    )
-                  ) : null}
+                      variant="outline"
+                    >
+                      <Eye size={16} />
+                      <span className="relative z-10 flex items-center gap-2">
+                        View
+                      </span>
+                      <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                    </Badge>
+                  ) : (
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <BuyNowProductWrapper
+                        product={{ id, price }}
+                        user={user}
+                        size="sm"
+                        icon={true}
+                      />
+                    </div>
+                  )}
                 </>
               ) : (
                 <>

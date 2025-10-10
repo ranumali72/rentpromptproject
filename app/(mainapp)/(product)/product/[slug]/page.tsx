@@ -1,4 +1,5 @@
 import React, { Suspense } from "react";
+import dynamic from "next/dynamic";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
 import { notFound } from "next/navigation";
@@ -6,19 +7,113 @@ import { Metadata } from "next";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { PRODUCT_CATEGORIES } from "@/constants";
+import { Check } from "lucide-react";
+import Link from "next/link";
 import Image from "next/image";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import ProductDetailsClient from "@/components/ProductDetailsClient";
 
+// Define prop types
+type ImageSliderProps = { urls: string[]; label?: string };
+type ProductLikeButtonProps = {
+  productId: string;
+  initialLikes: number;
+  isInitiallyLiked: boolean;
+  userId: string | null;
+};
+type StarRatingProps = { user: any; productId: string };
+type AnimatedModelProductProps = { user: any; productId: string; product: any };
+type BuyNowProductWrapperProps = { product: any; user: any };
+type ProductReelProps = {
+  href: string;
+  query: { category: string; limit: number };
+  title: string;
+  subtitle: string;
+  user: any;
+};
+
+// Dynamically import heavy components
+const ImageSlider = dynamic<ImageSliderProps>(
+  () => import("@/components/ImageSlider"),
+  {
+    ssr: true,
+    loading: () => (
+      <div className="h-[300px] w-full bg-gray-200 animate-pulse rounded-lg" />
+    ),
+  }
+);
+const ProductLikeButton = dynamic<ProductLikeButtonProps>(
+  () => import("@/components/ProductLikeButton"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-24 h-8 bg-gray-300 rounded animate-pulse" />
+    ),
+  }
+);
+const StarRating = dynamic<StarRatingProps>(
+  () => import("@/components/RatingStar"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-32 h-6 bg-gray-300 rounded animate-pulse" />
+    ),
+  }
+);
+const BuyNowProductWrapper = dynamic<BuyNowProductWrapperProps>(
+  () => import("@/components/BuyNowProductWrapper"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-32 h-10 bg-gray-300 rounded animate-pulse" />
+    ),
+  }
+);
 import ProductReel from "@/components/ProductReel";
-import { fetchProductDataBySlug } from "@/services/products/productBySlug";
+import { Icons } from "@/components/Icons";
+const DescriptionToggle = dynamic(
+  () => import("@/components/DescriptionToggle"),
+  {
+    ssr: true,
+    loading: () => (
+      <div className="h-20 w-full bg-gray-200 animate-pulse rounded" />
+    ),
+  }
+);
+
+// Fetch product data from external API
+async function fetchProductData(slug: string) {
+  const response = await fetch(
+    `${
+      process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+    }/api/products/productbyslug/${encodeURIComponent(slug)}`,
+    {
+      method: "GET",
+    }
+  );
+  if (!response.ok) {
+    if (response.status === 404) {
+      throw new Error("Product not found");
+    }
+    throw new Error("API fetch failed");
+  }
+
+  const data = await response.json();
+  const product = data.data; // Payload-style response: { docs: [...] }
+
+  if (!product) {
+    throw new Error("Product not found");
+  }
+
+  return product;
+}
 
 // Performance: Optimized metadata generation
 export async function generateMetadata({
   params: { slug },
 }: PageProps): Promise<Metadata> {
   try {
-    const product = await fetchProductDataBySlug(slug);
+    const product = await fetchProductData(slug);
 
     const productUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/product/${product.slug}`;
     const validUrls = product.images?.[0]?.image?.url
@@ -96,10 +191,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
   // Performance: Parallel data fetching
   const [userResponse, product] = await Promise.all([
     getServerSideUser(cookies()),
-    fetchProductDataBySlug(slug),
+    fetchProductData(slug),
   ]);
   const { user } = userResponse;
+
   if (!product) return notFound();
+
   // Performance: Cached calculations
   const label = PRODUCT_CATEGORIES.find(
     ({ value }) => value === product.category
@@ -120,6 +217,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const likes = product?.likesCount || 0;
   const isInitiallyLiked =
     product.likes?.some((like: any) => like.user?.id === user?.id) || false;
+  
 
   return (
     <>

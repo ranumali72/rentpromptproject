@@ -18,6 +18,7 @@ import StarRating from "./RatingStar";
 import ImageSlider from "./ImageSlider";
 import ScrollAnimations from "./ScrollAnimations";
 import { getRelativeTime } from "@/lib/getRelativeTime";
+import { CheckCircleIcon } from "@heroicons/react/outline";
 
 interface ProductDetailsClientProps {
   product: Product;
@@ -133,13 +134,13 @@ const ProductDetailsClient = ({
         {/* Hero Section */}
         <div className="bg-card border-b border-border">
           <div className="max-w-7xl mx-auto px-4 py-8 md:py-12">
-            <div className="grid grid-cols-1 lg:grid-cols-1 gap-0">
+            <div className="flex flex-col lg:flex-row gap-0">
               {/* Combined Hero Section: image + product info inside a single wrapper */}
               <ScrollAnimations animation="slideUp" delay={100}>
                 <div className="flex flex-col lg:flex-row items-start gap-8 px-4">
-                  <div className="lg:w-1/2 pl-4 pr-4 w-full">
+                  <div className="w-full lg:w-1/2">
                     <div className="bg-accent rounded-lg overflow-hidden shadow-lg">
-                      <div className="w-full h-[440px]">
+                      <div className="w-full max-w-[600px] mx-auto h-[280px] sm:h-[380px] md:h-[440px] rounded-lg overflow-hidden bg-accent shadow-lg">
                         <ImageSlider
                           urls={validUrls}
                           label={label}
@@ -180,7 +181,7 @@ const ProductDetailsClient = ({
                         <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2 leading-tight line-clamp-2">
                           {product?.name}
                         </h1>
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-4">
+                        <div className="flex flex-row sm:flex-row sm:items-center gap-2 sm:gap-4 my-4 sm:mb-4 sm:mt-0">
                           <div className="flex items-center gap-2">
                             <div className="rounded-full w-8 h-8 overflow-hidden">
                               <Image
@@ -199,7 +200,7 @@ const ProductDetailsClient = ({
                             </Link>
                           </div>
                           <div className="flex items-center gap-1 text-green-500">
-                            <Check className="h-4 w-4" />
+                            <CheckCircleIcon className="h-5 w-5" />
                             <span className="text-sm">Verified</span>
                           </div>
                         </div>
@@ -214,7 +215,7 @@ const ProductDetailsClient = ({
                     </div>
 
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-1">
                         <span className="text-3xl sm:text-4xl font-bold text-white">
                           {Number(product?.price ?? 0) === 0
                             ? "FREE"
@@ -290,7 +291,7 @@ const ProductDetailsClient = ({
 
         {/* Main Content */}
         <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 px-3 sm:px-0">
             {/* Left Column - Main Content */}
             <div className="lg:col-span-2 space-y-8">
               {/* Description */}
@@ -356,14 +357,13 @@ const ProductDetailsClient = ({
                       {product?.price === 0 ? (
                         "FREE"
                       ) : (
-                        <div className="flex items-center justify-center">
+                        <div className="flex items-center justify-center gap-1">
                           <span>{product.price}</span>
                           <Image
                             src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                             alt="Coin"
                             width={25}
                             height={25}
-                            className="ml-2"
                           />
                         </div>
                       )}
@@ -406,7 +406,9 @@ const ProductDetailsClient = ({
                   </h3>
                   <dl className="mt-4 space-y-2 text-sm text-muted-foreground">
                     <div className="flex justify-between">
-                      <dt className="font-medium text-foreground mr-1">Category:</dt>
+                      <dt className="font-medium text-foreground mr-1">
+                        Category:
+                      </dt>
                       <dd> {categoryDisplay}</dd>
                     </div>
                     <div className="flex justify-between">

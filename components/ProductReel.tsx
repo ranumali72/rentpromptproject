@@ -110,7 +110,7 @@ const ProductReel = (props: ProductReelProps) => {
   } else if (isLoading) {
     map = new Array<null>(8).fill(null);
   }
-  console.log("maodata>>",map)
+  console.log("maodata>>", map);
   // Only show "no items" message after initial load is complete
   if (!isLoading && hasInitiallyLoaded && products.length === 0) {
     return (
@@ -142,6 +142,7 @@ const ProductReel = (props: ProductReelProps) => {
             autoScroll={true}
             autoScrollSpeed={0.8}
             pauseOnHover={true}
+            infiniteScroll={true}
             className="relative"
           >
             {map.map((product, i) => {
