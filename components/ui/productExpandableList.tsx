@@ -9,7 +9,7 @@ const ProductExpandableList = ({ items, user }) => {
 
   return (
     <div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {itemsToShow.map((item, i) => {
           if (!item) return null
 
@@ -39,7 +39,7 @@ const ProductExpandableList = ({ items, user }) => {
           )
         })}
       </div>
-      {items.length > 3 && (
+      {items.length > 2 && (
         <div className="text-center mt-6 flex items-center justify-center">
           <div className="flex-grow border-t border-gray-300"></div>
           <button

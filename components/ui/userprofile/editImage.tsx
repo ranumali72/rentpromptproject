@@ -258,7 +258,7 @@ const EditImage = ({ user }: EditImageProps) => {
                 htmlFor="profileImageInput"
                 className="absolute right-[-3px] bottom-[6px] text-[#1e1b4b] bg-white rounded-[5px] text-[12px] px-[5px] cursor-pointer"
               >
-                <PencilIcon className="w-[0.7rem] h-[1.3rem]" />
+                <PencilIcon className="w-[0.7rem] h-[1.3rem] text-white" />
               </label>
 
               <Image

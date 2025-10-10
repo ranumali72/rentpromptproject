@@ -226,7 +226,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
  
   "What happens if someone misuses my prompt?": {
     text: "Report any misuse via filling the form.",
-    link: "https://rentprompts.com/aboutus?from=%2Faboutus",
+    link: "https://rentprompts.com/aboutus#write-to-us?from=%2Faboutus",
     linkText: "Contact Us",
     alternateQuestions: [],
   },

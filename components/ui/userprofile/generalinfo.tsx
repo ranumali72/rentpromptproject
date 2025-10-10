@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { PencilIcon } from "lucide-react";
+import {  Loader2, PencilIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import Loader from "@/components/Loader";
 
 interface MenuItemProps {
   user: any;
@@ -28,6 +29,7 @@ const interestsTags = [
 
 const GeneralInfo = ({ user }: MenuItemProps) => {
   const [isEdit, setIsEdit] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [interests, setInterests] = useState(user?.genInfo?.interests || []);
 
@@ -52,7 +54,7 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
   });
 
   const onSubmit: SubmitHandler<FormData> = async (formData) => {
-
+    setLoading(true);
     try {
       const req = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/update-gen-info`,
@@ -76,7 +78,8 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
         }
       );
       const data = await req.json();
-
+      setLoading(false);
+      setIsEdit(false);
       toast.success("User Updated Successfully");
     } catch (err) {
       console.log(err);
@@ -95,17 +98,26 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
               </h2>
               {isEdit ? (
                 <Button
-                  type="button"
-                  onClick={() => {setIsEdit((prev) => !prev), setIsDropdownOpen(false)}}
-                  className="h-7"
+                  type="submit"
+                  disabled={loading}
+                  className="h-7 px-3"
                 >
-                  Update
+                  {loading ? (
+                    <>
+                      Updating <Loader2 className="ml-1 h-4 w-4 spin-animation" />
+                    </>
+                  ) : (
+                    "Update"
+                  )}
                 </Button>
               ) : (
                 <Button
-                  type="submit"
-                  onClick={() => setIsEdit((prev) => !prev)}
-                  className="h-7 gap-1"
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setIsEdit(true);
+                  }}
+                  className="h-7 gap-1 px-3"
                 >
                   Edit
                   <PencilIcon className="w-3 cursor-pointer" />
@@ -218,7 +230,9 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             >
               <span
-                className={`${interests.length === 0 ? "text-gray-400" : "capitalize"}`}
+                className={`${
+                  interests.length === 0 ? "text-gray-400" : "capitalize"
+                }`}
               >
                 {interests.length === 0 ? "Interests" : interests.join(", ")}
               </span>

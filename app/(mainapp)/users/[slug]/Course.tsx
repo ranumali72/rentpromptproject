@@ -125,7 +125,7 @@ const Course = ({ courses, user }) => {
         <p className="text-gray-200">No Courses yet.</p>
       )}
 
-      {courses.length > 4 && (
+      {courses.length > 2 && (
         <div className="text-center mt-6 flex items-center justify-center">
           <div className="flex-grow border-t border-gray-300"></div>
           <button

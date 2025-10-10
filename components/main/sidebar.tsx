@@ -62,7 +62,7 @@ export function SidebarComponent() {
     },
     {
       label: "About",
-      href: "/aboutus",
+      href: "/aboutus#write-to-us",
       icon: <Tent className="h-4 w-4" />,
     },
   ], []);
