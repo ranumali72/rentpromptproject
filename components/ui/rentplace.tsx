@@ -187,7 +187,9 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
     updateOverlayTop();
 
-    window.addEventListener("scroll", updateOverlayTop, { passive: true } as EventListenerOptions);
+    window.addEventListener("scroll", updateOverlayTop, {
+      passive: true,
+    } as EventListenerOptions);
     window.addEventListener("resize", updateOverlayTop);
 
     return () => {
@@ -425,61 +427,62 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
   const handleOptionChange = useCallback(
     (sectionKey: string, optionValue: string, isChecked: boolean) => {
+      console.log("sectionKey",sectionKey,"optionValue",optionValue,"isChecked",isChecked)
       // Optimistically update local filter state for instant visual feedback
       setFilters((prevFilters) =>
         prevFilters.map((section) => {
-          if (section.key !== sectionKey) return section
+          if (section.key !== sectionKey) return section;
 
-          const singleSelectKeys = ["sort"]
-          const isSingleSelect = singleSelectKeys.includes(sectionKey)
-          const isAllOption = optionValue === "all"
-          const isPriceSection = sectionKey === "price"
+          const singleSelectKeys = ["sort"];
+          const isSingleSelect = singleSelectKeys.includes(sectionKey);
+          const isAllOption = optionValue === "all";
+          const isPriceSection = sectionKey === "price";
 
           const nextOptions = section.options.map((opt) => {
             if (isAllOption) {
-              return { ...opt, checked: opt.value === "all" }
+              return { ...opt, checked: opt.value === "all" };
             }
 
             if (isSingleSelect) {
-              return { ...opt, checked: opt.value === optionValue }
+              return { ...opt, checked: opt.value === optionValue };
             }
 
             if (isPriceSection) {
               if (opt.value === optionValue) {
-                return { ...opt, checked: isChecked }
+                return { ...opt, checked: isChecked };
               }
 
               if (
                 (optionValue === "0" && opt.value === "gt_0") ||
                 (optionValue === "gt_0" && opt.value === "0")
               ) {
-                return { ...opt, checked: false }
+                return { ...opt, checked: false };
               }
 
               if (opt.value === "all") {
-                return { ...opt, checked: false }
+                return { ...opt, checked: false };
               }
 
-              return opt
+              return opt;
             }
 
             if (opt.value === optionValue) {
-              return { ...opt, checked: isChecked }
+              return { ...opt, checked: isChecked };
             }
 
             if (opt.value === "all") {
-              return { ...opt, checked: false }
+              return { ...opt, checked: false };
             }
 
-            return opt
-          })
+            return opt;
+          });
 
           return {
             ...section,
             options: nextOptions,
-          }
+          };
         })
-      )
+      );
 
       setQueryParams((prevParams) => {
         const newParams = { ...prevParams };
@@ -495,7 +498,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           newParams[sectionKey] = [optionValue];
           return newParams;
         }
-
+        setSortingString(optionValue);
         if (sectionKey === "price") {
           if (isChecked) {
             if (optionValue === "0" && currentValues.includes("gt_0")) {
@@ -563,6 +566,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     if (queryParams.displayProducts) {
       preservedParams.displayProducts = queryParams.displayProducts;
     }
+    setSortingString("");
     setQueryParams(preservedParams);
     setFilters((prevFilters) =>
       prevFilters.map((section) => ({
