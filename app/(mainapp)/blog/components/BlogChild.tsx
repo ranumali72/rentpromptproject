@@ -454,6 +454,7 @@ const BlogChild = () => {
                   time={blog.time}
                   tags={blog.tags?.split(",").map((tag) => tag.trim())}
                   category={blog.tags?.split(",")[0]}
+                  customButtonText="Read"
                 />
             ))}
           </div>
