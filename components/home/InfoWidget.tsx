@@ -11,7 +11,7 @@ const info = [
 
 export const InfoWidget = () => {
   return (
-    <section className="py-16 bg-background text-center mt-10 mb-20">
+    <section className="py-8 sm:py-10 md:py-16 bg-background text-center mt-2 sm:mt-6 md:mt-10 mb-8 sm:mb-14 md:mb-20">
       <div className="text-xl md:text-[16px] text-secondary-foreground capitalize tracking-[3px]">
         GENERATIVE AI PROVIDERS WE PARTNER WITH:
       </div>

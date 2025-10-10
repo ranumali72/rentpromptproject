@@ -89,7 +89,7 @@ export function SidebarComponent() {
           <Sidebar open={open} setOpen={setOpen}>
            <SidebarBody className="flex flex-col h-full bg-sidebar/80 backdrop-blur-sm">
   {/* Scrollable links */}
-  <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-sidebar-border scrollbar-track-transparent mt-24 px-2">
+  <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-sidebar-border scrollbar-track-transparent mt-24 md:mt-32 lg:mt-24 px-2">
     <div className="flex flex-col gap-1 relative w-full max-w-[210px] mx-auto">
       {/* Hover line indicator */}
       <div

@@ -137,7 +137,7 @@ export const MobileSidebar = () => {
   return (
     <>
       <button
-        className="lg:hidden fixed left-2 bottom-6 z-40 hover:opacity-80 transition-opacity"
+        className="sm:hidden lg:hidden fixed left-2 bottom-6 z-40 hover:opacity-80 transition-opacity"
         onClick={() => {
           if (typeof window !== 'undefined') {
             window.dispatchEvent(new CustomEvent('sidebar-mobile-logout'));

@@ -14,7 +14,7 @@ const WhoWeAre = () => {
     <>
       <MaxWidthWrapper className="px-0 md:px-4 rounded md:rounded-lg">
         <InfoWidget/>
-        <div className="relative">
+        <div className="relative mt-16 sm:mt-20 md:mt-24 lg:mt-28">
           <div
             className="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80"
             aria-hidden="true"
@@ -27,7 +27,7 @@ const WhoWeAre = () => {
               }}
             />
           </div>
-          <section className="relative md:px-4 py-8 md:py-12">
+          <section className="relative px-6 sm:px-8 md:px-4 pt-16 pb-1 md:pt-20 md:pb-6 lg:pt-40 lg:pb-2">
             <div className="mx-auto max-w-6xl">
               <div className="grid gap-12 md:grid-cols-2 md:gap-16">
                 <div className="flex flex-col justify-center">

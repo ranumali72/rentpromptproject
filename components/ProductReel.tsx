@@ -132,7 +132,7 @@ const ProductReel = (props: ProductReelProps) => {
       <div className="mt-4">
         <div className="relative bg-background">
           <HorizontalScrollContainer
-            cardWidth={300}
+            cardWidth={320}
             gap={16}
             showGradients={true}
             autoScroll={true}
@@ -145,7 +145,7 @@ const ProductReel = (props: ProductReelProps) => {
               return (
                 <div
                   key={`product-placeholder-${i}`}
-                  className="flex-none w-[200px] min-w-[200px] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
+                  className="flex-none w-[calc(0.7*(100vw-2rem))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
                 />
               )
             }
@@ -166,10 +166,10 @@ const ProductReel = (props: ProductReelProps) => {
             // Process tags data for products (if available)
             const tagsData = (product as any).tags?.map((tag: any) =>
               typeof tag === 'string' ? tag : tag?.name || tag?.value
-            ).filter(Boolean) as string[] || []
+            ).filter(Boolean) as string[] || [];
 
             return (
-              <div key={`product-${i}`} className="flex-none w-[200px] min-w-[200px] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item">
+              <div key={`product-${i}`} className="flex-none w-[calc(0.7*(100vw-2rem))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item">
                 <GlobalCard
                   id={product.id}
                   isProd={true}
@@ -189,6 +189,8 @@ const ProductReel = (props: ProductReelProps) => {
                   createdAt={product.createdAt}
                   tags={tagsData}
                   className="h-full"
+                  useCompactBadgeLayout
+                  useLegacyMetaBadge
                 />
               </div>
             )

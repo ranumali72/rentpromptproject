@@ -68,6 +68,8 @@ interface GlobalCardProps {
 
   // Feature flags
   useCompactBadgeLayout?: boolean;
+  inlineMeta?: boolean;
+  useLegacyMetaBadge?: boolean;
 }
 
 const GlobalCard: React.FC<GlobalCardProps> = ({
@@ -103,6 +105,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   onLikeClick,
   onClick,
   useCompactBadgeLayout = false,
+  inlineMeta = false,
+  useLegacyMetaBadge = false,
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
@@ -165,7 +169,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
   const truncateLabel = (
     value?: string,
-    { maxWords = 15, maxChars = 32 }: { maxWords?: number; maxChars?: number } = {}
+    { maxWords = 10, maxChars = 15 }: { maxWords?: number; maxChars?: number } = {}
   ) => {
     if (!value) return value;
 
@@ -501,7 +505,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       }}
                       onPointerLeave={handleInfoButtonPointerLeave}
                       onBlur={handleInfoButtonPointerLeave}
-                      className="absolute top-2 right-2 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-secondary-foreground/90 text-secondary shadow-md transition-all duration-200 hover:scale-105 sm:h-9 sm:w-9"
+                      className="absolute top-2 right-2 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-secondary-foreground/90 text-secondary shadow-md transition-all duration-200 hover:scale-105 min-h-0 min-w-0 aspect-square p-0 sm:h-9 sm:w-9"
                     >
                       <span className="font-bold leading-none text-[10px] sm:text-sm">i</span>
                     </button>
@@ -524,29 +528,91 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
 
-                <div className="absolute bottom-1 right-2 z-20 flex items-center gap-2">
-                  <Badge className="flex items-center gap-1 px-2 text-xs font-medium" variant="secondary">
-                    <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                    <span className="text-xs font-medium text-white">{ratingValue.toFixed(1)}</span>
-                  </Badge>
-                  <Badge className="px-0" variant="secondary">
-                    <button
-                      type="button"
-                      onClick={handleLike}
-                      disabled={loading || !isProd}
-                      className={cn(
-                        "inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition-all duration-200",
-                        "hover:bg-black/80",
-                        isLiked ? "text-red-400" : "text-white",
-                        (loading || !isProd) && "opacity-50 cursor-not-allowed"
-                      )}
-                      aria-pressed={isLiked}
+                {useLegacyMetaBadge ? (
+                  ratingValue > 0 && (
+                    <Badge
+                      className="absolute bottom-1 right-2 z-20 flex items-center gap-1 px-2 text-xs font-medium shadow-sm"
+                      variant="secondary"
                     >
-                      <Heart className={cn("h-3 w-3", isLiked ? "fill-red-400" : "text-white")} />
-                      <span className="font-medium">{likeCount}</span>
-                    </button>
-                  </Badge>
-                </div>
+                      <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                      <span className="text-xs font-medium text-white">{ratingValue.toFixed(1)}</span>
+                      {isProd && (
+                        <button
+                          type="button"
+                          onClick={handleLike}
+                          disabled={loading}
+                          className={cn(
+                            "flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition-all duration-200",
+                            "backdrop-blur-sm hover:bg-black/80",
+                            isLiked ? "text-red-400" : "text-white",
+                            loading && "opacity-50 cursor-not-allowed"
+                          )}
+                          aria-pressed={isLiked}
+                        >
+                          <Heart className={cn("h-3 w-3", isLiked ? "fill-red-400" : "text-white")} />
+                          <span className="font-medium">{likeCount}</span>
+                        </button>
+                      )}
+                    </Badge>
+                  )
+                ) : (
+                  <div
+                    className={cn(
+                      "absolute bottom-1 right-2 z-20",
+                      inlineMeta ? "flex" : "flex flex-col items-end gap-2"
+                    )}
+                  >
+                    {inlineMeta ? (
+                      <div className="flex items-center gap-2 rounded-full border border-white/15 bg-card/80 px-2 py-1">
+                        <Badge className="flex items-center gap-1 px-2 text-xs font-medium" variant="secondary">
+                          <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                          <span className="text-xs font-medium text-white">{ratingValue.toFixed(1)}</span>
+                        </Badge>
+                        <Badge className="px-0" variant="secondary">
+                          <button
+                            type="button"
+                            onClick={handleLike}
+                            disabled={loading || !isProd}
+                            className={cn(
+                              "inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition-all duration-200",
+                              "hover:bg-black/80",
+                              isLiked ? "text-red-400" : "text-white",
+                              (loading || !isProd) && "opacity-50 cursor-not-allowed"
+                            )}
+                            aria-pressed={isLiked}
+                          >
+                            <Heart className={cn("h-3 w-3", isLiked ? "fill-red-400" : "text-white")} />
+                            <span className="font-medium">{likeCount}</span>
+                          </button>
+                        </Badge>
+                      </div>
+                    ) : (
+                      <>
+                        <Badge className="flex items-center gap-1 px-2 text-xs font-medium" variant="secondary">
+                          <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                          <span className="text-xs font-medium text-white">{ratingValue.toFixed(1)}</span>
+                        </Badge>
+                        <Badge className="px-0" variant="secondary">
+                          <button
+                            type="button"
+                            onClick={handleLike}
+                            disabled={loading || !isProd}
+                            className={cn(
+                              "inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition-all duration-200",
+                              "hover:bg-black/80",
+                              isLiked ? "text-red-400" : "text-white",
+                              (loading || !isProd) && "opacity-50 cursor-not-allowed"
+                            )}
+                            aria-pressed={isLiked}
+                          >
+                            <Heart className={cn("h-3 w-3", isLiked ? "fill-red-400" : "text-white")} />
+                            <span className="font-medium">{likeCount}</span>
+                          </button>
+                        </Badge>
+                      </>
+                    )}
+                  </div>
+                )}
 
                 {isBlog && createdAt && (
                   <Badge
@@ -568,7 +634,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   className={
                     useCompactBadgeLayout
                       ? "absolute top-2 left-2 z-10 inline-flex items-center gap-1 px-2 sm:px-3 text-[10px] sm:text-xs font-medium shadow-sm h-6 sm:h-7 whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%]"
-                      : "absolute top-2 left-2 z-10 flex items-center gap-1 px-3 sm:px-4 text-xs sm:text-sm font-medium shadow-sm"
+                      : "absolute top-2 left-2 z-10 flex items-center gap-1 px-3 sm:px-4 text-xs sm:text-sm font-medium shadow-sm max-w-[85%] overflow-hidden text-ellipsis whitespace-nowrap"
                   }
                   variant="secondary"
                 >
@@ -577,44 +643,56 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               </div>
 
               <CardContent className="mt-4">
-                {sanitizedModelName && (
-                  <Badge
-                    className={
-                      useCompactBadgeLayout
-                        ? "mb-2 inline-flex items-center gap-1 px-2 sm:px-3 text-[10px] sm:text-xs font-medium shadow-sm h-6 sm:h-7 whitespace-nowrap overflow-hidden text-ellipsis max-w-full"
-                        : "mb-4 px-4 text-sm font-medium shadow-sm"
-                    }
-                    variant="outline"
+                <div
+                  className={cn(
+                    "flex w-full",
+                    useCompactBadgeLayout ? "items-center gap-2 justify-between" : "flex-col"
+                  )}
+                >
+                  <h3
+                    className={cn(
+                      "font-bold text-sm sm:text-base text-foreground capitalize",
+                      isBlog ? "line-clamp-2" : "line-clamp-1",
+                      useCompactBadgeLayout ? "flex-1" : "mb-2"
+                    )}
                   >
-                    {formatLabel(sanitizedModelName)}
-                  </Badge>
-                )}
+                    {name}
+                  </h3>
+                  {sanitizedModelName && (
+                    <Badge
+                      className={
+                        useCompactBadgeLayout
+                          ? "inline-flex items-center gap-1 px-2 sm:px-3 text-[10px] sm:text-xs font-medium shadow-sm h-6 sm:h-7 whitespace-nowrap overflow-hidden text-ellipsis max-w-[60%]"
+                          : "mb-4 px-4 text-sm font-medium shadow-sm max-w-[85%] overflow-hidden text-ellipsis whitespace-nowrap"
+                      }
+                      variant="outline"
+                    >
+                      {formatLabel(sanitizedModelName)}
+                    </Badge>
+                  )}
+                </div>
                 {sanitizedOrganization && (
                   <Badge
                     className={
                       useCompactBadgeLayout
-                        ? "mb-2 inline-flex items-center gap-1 px-2 sm:px-3 text-[10px] sm:text-xs font-medium shadow-sm h-6 sm:h-7 whitespace-nowrap overflow-hidden text-ellipsis max-w-full"
-                        : "mb-2 px-4 text-sm font-medium shadow-sm"
+                        ? "mt-2 inline-flex items-center gap-1 px-2 sm:px-3 text-[10px] sm:text-xs font-medium shadow-sm h-6 sm:h-7 whitespace-nowrap overflow-hidden text-ellipsis max-w-full"
+                        : "mb-2 px-4 text-sm font-medium shadow-sm max-w-[85%] overflow-hidden text-ellipsis whitespace-nowrap"
                     }
                     variant="outline"
                   >
                     {formatLabel(sanitizedOrganization)}
                   </Badge>
                 )}
-                <h3 className={`font-bold text-sm sm:text-base text-foreground ${isBlog ? "line-clamp-2" : "line-clamp-1"} capitalize`}>
-                  {name}
-                </h3>
               </CardContent>
               <CardFooter className="flex justify-between">
-
-                  <Badge
+                <Badge
                   className="px-4 py-1.5 text-sm font-medium shadow-sm"
                   variant="secondary"
-                  >
+                >
                   {finalPrice === 0 ? (
                     <span className="text-green-200 mr-1">Free</span>
-                  ) : (  
-                  <span className="inline-flex items-center gap-2 rounded text-sm font-bold ">
+                  ) : (
+                    <span className="inline-flex items-center gap-2 rounded text-sm font-bold ">
                       <Image
                         // src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
@@ -626,16 +704,17 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       finalPrice.toString().split(".")[1].length > 5
                         ? finalPrice.toFixed(5)
                         : finalPrice}
-                    </span>)}
-                  </Badge>
+                    </span>
+                  )}
+                </Badge>
 
                 <Badge
                   className="px-4 py-1.5 text-sm font-medium shadow-sm"
                   variant="default"
-                  >
+                >
                   <span className="text-ring mr-1">✦</span> Try
-                </Badge> 
-              </CardFooter>                            
+                </Badge>
+              </CardFooter>
             </Card>
         </Link>
       </div>
