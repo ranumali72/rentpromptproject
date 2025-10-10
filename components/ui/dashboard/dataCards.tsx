@@ -85,7 +85,7 @@ const DataCards: React.FC<ItemsListProps> = ({ userId }) => {
 
   return (
     <div className="relative overflow-x-hidden">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{cardsToRender}</div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4  px-4 md:px-6">{cardsToRender}</div>
     </div>
   );
 };

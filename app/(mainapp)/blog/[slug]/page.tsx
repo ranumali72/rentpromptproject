@@ -179,9 +179,12 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                   <span className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
                     Featured insight
                   </span>
-                  <h1 className="heading-1 text-foreground capitalize">
-                    {blogData?.title}
+                   <h1 className="heading-1 text-foreground capitalize  hidden sm:block">
+                  {blogData?.title}
                   </h1>
+                  <h5 className="text-foreground capitalize  block sm:hidden text-lg font-semibold">
+                  {blogData?.title}
+                  </h5>
                   <p className="text-base leading-relaxed text-muted-foreground">
                     {blogSummary}
                   </p>

@@ -74,7 +74,8 @@ const BlogDetailButtons = ({ user, userId, blogId,status}:BlogDetailButtonsProps
               - Admins (anytime)
               - Blog owner (only if status is not 'approved')
           */}
-          {(user.role === 'admin' || (user.id === userId && status !== 'approved')) && (
+         {(user.role === 'admin' && user.id === userId) || 
+ (user.role === 'user' && user.id === userId && status !== 'approved') && (
             <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
               <DialogTrigger asChild>
                 <Button
