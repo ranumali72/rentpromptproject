@@ -9,7 +9,7 @@ import {
   User,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
@@ -17,6 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
 const AccountDropdown4 = ({ user }) => {
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
   const router = useRouter();
+  const pathname = usePathname();
   const trigger = useRef<HTMLButtonElement | null>(null);
   const dropdown = useRef<HTMLDivElement | null>(null);
   const profileImage =
@@ -58,6 +59,13 @@ const AccountDropdown4 = ({ user }) => {
     localStorage.removeItem("token");
     router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
   };
+
+  // Close dropdown automatically on route change
+  useEffect(() => {
+    if (dropdownOpen) {
+      setDropdownOpen(false);
+    }
+  }, [pathname]);
 
   return (
     <>

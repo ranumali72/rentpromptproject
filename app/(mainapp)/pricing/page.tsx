@@ -33,6 +33,7 @@ declare global {
 const Pricing: React.FC = () => {
   const [user, setUser] = useState<any>();
   const [loading, setLoading] = useState<boolean>(true);
+  const [userLoading, setUserLoading] = useState<boolean>(true);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [topUp, setTopUp] = useState<TopUp[]>([]);
   const router = useRouter();
@@ -45,9 +46,10 @@ const Pricing: React.FC = () => {
   useEffect(() => {
     const openModal = searchParams.get("openModal");
     if (openModal === "true"&&user) {
-      setIsPopupOpen(true); 
+      setIsPopupOpen(true);
+      setCustomAmount("99"); 
     }
-  }, [searchParams]);
+  }, [searchParams, user]);
 
   // ------------------- Fetching the plans and top-up details --------------
   useEffect(() => {
@@ -160,6 +162,7 @@ const Pricing: React.FC = () => {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
+        setUserLoading(true);
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
           {
@@ -174,6 +177,8 @@ const Pricing: React.FC = () => {
         setUser(data.data);
       } catch (error) {
         console.error("Error fetching user data:", error);
+      } finally {
+        setUserLoading(false);
       }
     };
     fetchUserData();
@@ -208,16 +213,19 @@ const Pricing: React.FC = () => {
   };
 
   const handleButtonClick = (plan: any) => {
-    if (!user) {
-      toast.error("Please login to continue.");
-      router.push("/sign-in");
-      return;
-    }
-
     // Handle button actions based on the plan's button type
     if (plan.button === "Catch Now") {
       router.push("/");
     } else if (plan.button === "Choose Plan") {
+      if (userLoading) {
+        return;
+      }
+      if (!user) {
+        toast.error("Please login to continue.");
+        router.push("/sign-in");
+        return;
+      }
+      setCustomAmount("99");
       setIsPopupOpen(true);
     } else if (plan.button === "Contact Sales") {
       router.push("/aboutus#write-to-us");
@@ -236,6 +244,13 @@ const Pricing: React.FC = () => {
   };
   const handlePay = () => {
     const amountInINR = parseInt(customAmount, 10) || 0; // Default to 0 if blank
+    
+    // Validate minimum amount
+    if (amountInINR < 10) {
+      toast.error("Minimum recharge amount is 10 coins");
+      return;
+    }
+    
     const amountInDollars = amountInINR * conversionRate; // Convert INR to USD
     const id = generateId(); // Generate a unique ID
 
@@ -296,7 +311,7 @@ const Pricing: React.FC = () => {
 return (
   <>
     <Container>
-<div className="flex flex-col items-center mt-20 mb-10 mx-4 md:mx-8 text-center">
+<div className="flex flex-col items-center pt-24 sm:pt-20 mt-4 sm:mt-20 mb-10 mx-4 md:mx-8 text-center">
   <h1 className="text-3xl md:text-4xl font-bold text-foreground whitespace-nowrap">
     Use-and-Pay Pricing
   </h1>
@@ -358,9 +373,10 @@ return (
 
                 <button
                   onClick={() => handleButtonClick(plan)}
-                  className="bg-gradient-to-r from-primary to-accent hover:from-primary/80 hover:to-accent/80 text-primary-foreground text-sm font-medium py-2 px-4 rounded-md w-full"
+                  disabled={plan.button === "Choose Plan" && userLoading}
+                  className="bg-gradient-to-r from-primary to-accent hover:from-primary/80 hover:to-accent/80 text-primary-foreground text-sm font-medium py-2 px-4 rounded-md w-full disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {plan.button}
+                  {plan.button === "Choose Plan" && userLoading ? "Loading..." : plan.button}
                 </button>
               </div>
             );
@@ -391,26 +407,29 @@ return (
             Select Amount
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            {[100, 200, 500, 1000, 2000, 5000].map((amt) => (
-              <button
-                key={amt}
-                onClick={() => setCustomAmount(String(amt))}
-                className={`${
-                  customAmount === String(amt)
-                    ? "bg-primary text-primary-foreground border border-primary shadow-md shadow-primary/20"
-                    : "bg-card hover:bg-muted text-foreground border border-border hover:border-primary/50"
-                } font-medium text-sm py-2.5 px-3 rounded-md transition-all duration-300 flex items-center justify-center gap-1.5`}
-              >
-                {amt}
-                <Image
-                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                  alt="Coin"
-                  width={18}
-                  height={18}
-                  className="inline-block"
-                />
-              </button>
-            ))}
+            {(topUp.length > 0 ? topUp : []).slice(0, 6).map((topUpItem) => {
+              const amt = topUpItem.numberOfCoins;
+              return (
+                <button
+                  key={topUpItem.id}
+                  onClick={() => setCustomAmount(String(amt))}
+                  className={`${
+                    customAmount === String(amt)
+                      ? "bg-primary text-primary-foreground border border-primary shadow-md shadow-primary/20"
+                      : "bg-card hover:bg-muted text-foreground border border-border hover:border-primary/50"
+                  } font-medium text-sm py-2.5 px-3 rounded-md transition-all duration-300 flex items-center justify-center gap-1.5`}
+                >
+                  {amt}
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                    alt="Coin"
+                    width={18}
+                    height={18}
+                    className="inline-block"
+                  />
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -474,7 +493,7 @@ return (
         {/* Pay Now → Rupees + Dollars */}
         <button
           onClick={handlePay}
-          disabled={!customAmount || isNaN(parseInt(customAmount, 10))}
+          disabled={!customAmount || isNaN(parseInt(customAmount, 10)) || parseInt(customAmount, 10) < 10}
           className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-primary-foreground font-bold py-4 px-4 rounded-lg transition-all duration-300 text-lg flex items-center justify-center shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
         >
           Pay Now&nbsp;
@@ -489,6 +508,11 @@ return (
               : "0.00"}
           </span>
         </button>
+        {customAmount && parseInt(customAmount, 10) < 10 && (
+          <p className="text-destructive text-sm text-center -mt-2">
+            Minimum recharge amount is 10 coins
+          </p>
+        )}
       </div>
     </div>
   </div>

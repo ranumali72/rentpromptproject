@@ -6,7 +6,7 @@ import Link from "next/link";
 
 const CommunityHeroSec = () => {
   return (
-    <div className="md:h-full relative w-full flex flex-col items-center justify-center rounded-md px-4 pt-12 sm:pt-18 md:pt-16 pb-12 sm:pb-16 my-8 bg-background text-foreground">
+    <div className="md:h-full relative w-full flex flex-col items-center justify-center rounded-md px-4 sm:px-4 lg:px-8 pt-12 sm:pt-18 md:pt-16 pb-12 sm:pb-16 my-8 bg-background text-foreground">
       <div className="w-full md:w-11/12 mx-auto rounded-md antialiased bg-[linear-gradient(to_right,hsl(var(--foreground)/0.02)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--foreground)/0.02)_1px,transparent_1px)] bg-[size:26px_26px] xs:bg-[size:28px_28px] sm:bg-[size:32px_32px] relative p-4 sm:p-6 md:p-8">
         <div className="flex flex-col md:flex-row items-center gap-8 sm:gap-10 md:gap-16">
           <div className="space-y-5 sm:space-y-6 relative z-10 w-full md:w-1/2 flex flex-col justify-center items-center text-center md:items-start md:text-left">
