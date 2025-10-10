@@ -242,6 +242,8 @@ const ProductCommentsSection = ({
               <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
                 {comment.user.profileImage?.url ? (
                   <Image
+                    width={8}
+                    height={8}
                     src={comment.user.profileImage.url}
                     alt={comment.user.user_name || "User"}
                     className="w-full h-full rounded-full object-cover"

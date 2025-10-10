@@ -42,7 +42,7 @@ const CommunityHeroSec = () => {
           </div>
 
           <div className="w-full md:w-1/2 flex justify-center md:justify-end">
-            <Image src={""} alt="community" className="w-full max-w-[240px] xs:max-w-[260px] sm:max-w-sm md:max-w-md lg:max-w-lg h-auto" />
+            <Image fill src={""} alt="community" className="w-full max-w-[240px] xs:max-w-[260px] sm:max-w-sm md:max-w-md lg:max-w-lg h-auto" />
           </div>
         </div>
       </div>

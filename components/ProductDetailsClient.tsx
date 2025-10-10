@@ -42,11 +42,13 @@ const ProductDetailsClient = ({
   userImage,
   createdAt,
 }: ProductDetailsClientProps) => {
+  console.log("validUrls header componetn>", validUrls);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [likeCount, setLikeCount] = useState(likes);
   const [isLiked, setIsLiked] = useState(isInitiallyLiked);
 
-  const ownerId = typeof product?.user === "object" && product?.user ? product.user.id : null;
+  const ownerId =
+    typeof product?.user === "object" && product?.user ? product.user.id : null;
   const isOwner = ownerId && user?.id ? ownerId === user.id : false;
   const productAny = product as unknown as Record<string, unknown>;
 
@@ -98,15 +100,18 @@ const ProductDetailsClient = ({
     )
   );
 
-  const categoryDisplay = categoryLabels.length ? categoryLabels.join(", ") : "Unknown";
+  const categoryDisplay = categoryLabels.length
+    ? categoryLabels.join(", ")
+    : "Unknown";
   const primaryCategory = categoryLabels[0] ?? "General";
 
-  const handleLikeChange = useCallback((nextLikes: number, likeStatus: boolean) => {
-    setLikeCount(nextLikes);
-    setIsLiked(likeStatus);
-  }, []);
-
-
+  const handleLikeChange = useCallback(
+    (nextLikes: number, likeStatus: boolean) => {
+      setLikeCount(nextLikes);
+      setIsLiked(likeStatus);
+    },
+    []
+  );
 
   return (
     <>
@@ -136,7 +141,11 @@ const ProductDetailsClient = ({
                   <div className="lg:w-1/2 pl-4 pr-4 w-full">
                     <div className="bg-accent rounded-lg overflow-hidden shadow-lg">
                       <div className="w-full h-[440px]">
-                        <ImageSlider urls={validUrls} label={label} selectedIndex={selectedImageIndex} />
+                        <ImageSlider
+                          urls={validUrls}
+                          label={label}
+                          selectedIndex={selectedImageIndex}
+                        />
                       </div>
                     </div>
 
@@ -148,11 +157,15 @@ const ProductDetailsClient = ({
                             type="button"
                             onClick={() => setSelectedImageIndex(i)}
                             className={`w-16 h-16 bg-accent rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
-                              selectedImageIndex === i ? "ring-2 ring-primary/20" : ""
+                              selectedImageIndex === i
+                                ? "ring-2 ring-primary/20"
+                                : ""
                             }`}
                           >
                             <Image
                               src={url}
+                              width={30}
+                              height={30}
                               alt={`Product image ${i + 1}`}
                               className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                             />
@@ -204,7 +217,9 @@ const ProductDetailsClient = ({
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                       <div className="flex items-center gap-3">
                         <span className="text-3xl sm:text-4xl font-bold text-white">
-                          {Number(product?.price ?? 0) === 0 ? "FREE" : `${product.price}`}
+                          {Number(product?.price ?? 0) === 0
+                            ? "FREE"
+                            : `${product.price}`}
                         </span>
                         {Number(product?.price ?? 0) > 0 && (
                           <Image
@@ -240,12 +255,18 @@ const ProductDetailsClient = ({
 
                     {!isOwner && (
                       <div className="pt-2 max-w-xs">
-                        <BuyNowProductWrapper product={product} user={user} size="md" />
+                        <BuyNowProductWrapper
+                          product={product}
+                          user={user}
+                          size="md"
+                        />
                       </div>
                     )}
 
                     <div className="space-y-2">
-                      <h3 className="font-semibold text-foreground">What&apos;s included:</h3>
+                      <h3 className="font-semibold text-foreground">
+                        What&apos;s included:
+                      </h3>
                       <ul className="space-y-1 text-muted-foreground">
                         <li className="flex items-center gap-2">
                           <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
@@ -276,26 +297,37 @@ const ProductDetailsClient = ({
               {/* Description */}
               <ScrollAnimations animation="fadeIn" delay={300}>
                 <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
-                  <h2 className="text-2xl font-bold text-foreground mb-4">Description</h2>
+                  <h2 className="text-2xl font-bold text-foreground mb-4">
+                    Description
+                  </h2>
                   <div className="prose prose-invert max-w-none">
-                    <DescriptionToggle description={product.description} />
+                    <DescriptionToggle description={product?.description} />
                   </div>
                 </div>
               </ScrollAnimations>
 
               {/* Product Rating */}
               <ScrollAnimations animation="slideUp" delay={400}>
-                <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow" data-rating-section>
-                  <h2 className="text-2xl font-bold text-foreground mb-4">Ratings</h2>
+                <div
+                  className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow"
+                  data-rating-section
+                >
+                  <h2 className="text-2xl font-bold text-foreground mb-4">
+                    Ratings
+                  </h2>
                   <div className="space-y-4">
                     <div className="flex items-center gap-4">
-                      <ProductTotalRating productId={product.id} user={user} onRatingFetched={() => {}} />
+                      <ProductTotalRating
+                        productId={product?.id}
+                        user={user}
+                        onRatingFetched={() => {}}
+                      />
                       <div className="text-sm text-muted-foreground">
                         Rate this product
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <StarRating user={user} productId={product.id}  />
+                      <StarRating user={user} productId={product?.id} />
                       <span className="text-sm text-muted-foreground">
                         {user ? "Click to rate" : "Login to rate"}
                       </span>
@@ -306,14 +338,13 @@ const ProductDetailsClient = ({
 
               {/* Comments Section */}
               <ScrollAnimations animation="slideUp" delay={450}>
-                <ProductCommentsSection productId={product.id} user={user} />
+                <ProductCommentsSection productId={product?.id} user={user} />
               </ScrollAnimations>
 
               {/* FAQ */}
               <ScrollAnimations animation="slideUp" delay={500}>
                 <FAQSection />
               </ScrollAnimations>
-
             </div>
 
             {/* Right Column - Sidebar */}
@@ -323,7 +354,9 @@ const ProductDetailsClient = ({
                 <div className="bg-card rounded-lg border border-border p-6 sticky top-6 shadow-lg hover:shadow-xl transition-shadow">
                   <div className="text-center space-y-4">
                     <div className="text-2xl sm:text-3xl font-bold text-white">
-                      {product.price === 0 ? "FREE" : (
+                      {product?.price === 0 ? (
+                        "FREE"
+                      ) : (
                         <div className="flex items-center justify-center">
                           <span>{product.price}</span>
                           <Image
@@ -336,12 +369,18 @@ const ProductDetailsClient = ({
                         </div>
                       )}
                     </div>
-                    
-                    {product?.user && typeof product.user === 'object' && product.user.id !== user?.id && (
-                      <div className="w-full">
-                        <BuyNowProductWrapper product={product} user={user} size="lg" />
-                      </div>
-                    )}
+
+                    {product?.user &&
+                      typeof product?.user === "object" &&
+                      product?.user.id !== user?.id && (
+                        <div className="w-full flex justify-center">
+                          <BuyNowProductWrapper
+                            product={product}
+                            user={user}
+                            size="lg"
+                          />
+                        </div>
+                      )}
 
                     <div className="text-sm text-start text-muted-foreground space-y-1">
                       <p className="flex gap-2">
@@ -363,37 +402,35 @@ const ProductDetailsClient = ({
               {/* Product Info */}
               <ScrollAnimations animation="slideLeft" delay={300}>
                 <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
-                  <h3 className="font-semibold text-foreground mb-4">Product Details</h3>
+                  <h3 className="font-semibold text-foreground mb-4">
+                    Product Details
+                  </h3>
                   <dl className="mt-4 space-y-2 text-sm text-muted-foreground">
                     <div className="flex justify-between">
-                      <dt className="font-medium text-foreground">Category:</dt>
-                      <dd>{categoryDisplay}</dd>
+                      <dt className="font-medium text-foreground mr-1">Category:</dt>
+                      <dd> {categoryDisplay}</dd>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Created:</span>
-                      <span className="text-foreground">{getRelativeTime(createdAt)}</span>
+                      <span className="text-foreground">
+                        {getRelativeTime(createdAt)}
+                      </span>
                     </div>
-                    {product.affiliated_with && (
+                    {product?.affiliated_with && (
                       <div className="flex justify-between">
-                        <dt className="font-medium text-foreground">Affiliated:</dt>
+                        <dt className="font-medium text-foreground">
+                          Affiliated:
+                        </dt>
                         <dd>
-                          <a
-                            href={product.affiliated_with}
+                          <Link
+                            href={product?.affiliated_with}
                             className="text-primary hover:underline"
                             target="_blank"
                             rel="noopener noreferrer"
                           >
                             View
-                          </a>
+                          </Link>
                         </dd>
-                        <a
-                          href={product.affiliated_with}
-                          className="text-primary hover:underline"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          View
-                        </a>
                       </div>
                     )}
                   </dl>

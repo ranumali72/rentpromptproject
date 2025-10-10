@@ -29,7 +29,6 @@ async function AllProducts() {
   }
   // const payload = await getPayloadClient();
   const userId = user?.id;
-  const createdByEmail = user?.email;
   const limit = 10; // Items per page
   const page = 1; // Initial page
 
@@ -42,6 +41,7 @@ async function AllProducts() {
       credentials: "include",
     }
   );
+  console.log("res data>>", res);
   if (!res.ok) {
     const errorText = await res.text();
     throw new Error(`HTTP error! status: ${res.status}, details: ${errorText}`);

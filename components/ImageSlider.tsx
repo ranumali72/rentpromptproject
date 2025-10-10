@@ -25,6 +25,7 @@ const ImageSlider = ({
   selectedIndex = 0,
   onArrowClick,
 }: ImageSliderProps) => {
+  console.log("insie image slider>>",urls)
   const [swiper, setSwiper] = useState<null | SwiperType>(null);
   const [activeIndex, setActiveIndex] = useState(selectedIndex);
 
