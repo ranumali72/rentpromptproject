@@ -210,7 +210,7 @@ const Navbar = ({ user }) => {
                 </Link>
               </li>
               <li>
-                <Link href="/bounties" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link href="https://rentprompts.ai/bounties" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center" target="_blank" rel="noopener noreferrer">
                   <Icons.bountyicon />
                   BOUNTY
                 </Link>
