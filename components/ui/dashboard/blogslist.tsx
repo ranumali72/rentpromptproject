@@ -304,7 +304,7 @@ const BlogList: React.FC<BlogListProps> = ({
   );
 
   return (
-    <div className="relative overflow-x-hidden px-4 md:px-0">
+    <div className="relative overflow-x-hidden ">
       {blogsData.length === 0 ? (
         <CreateNew
           messg="No blogs available. Create your first blog!"

@@ -229,7 +229,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 
             {/* Right Side */}
             <aside className="lg:w-3/12 max-w-sm space-y-4">
-              <div className="rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
+              <div className="mt-10 rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
                 <h2 className="heading-2 mb-4 text-foreground">Quick facts</h2>
                 <div className="space-y-3 text-sm text-muted-foreground">
                   {publishedDate && (

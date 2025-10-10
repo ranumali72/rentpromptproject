@@ -46,7 +46,7 @@ export const StoragePurchaseModal = ({
 
       const data = await response.json();
       toast.success(`Successfully purchased ${selectedOption}MB of storage!`);
-
+    onClose();
        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
           credentials: "include",
         });
@@ -58,7 +58,11 @@ export const StoragePurchaseModal = ({
 
         const res = await userRes.json();
         setCoinBalance(res.data.coinBalance);
-         onClose();
+
+          if (onPurchaseSuccess) {
+        onPurchaseSuccess(res.data.storageLimitMB);
+      }
+         
     } catch (error) {
       toast.error(error.message);
     } finally {
@@ -71,8 +75,8 @@ export const StoragePurchaseModal = ({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogPortal>
-        <DialogOverlay className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
-        <DialogContent className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-indigo-700 text-white rounded-lg p-6 shadow-xl focus:outline-none border border-indigo-500">
+        <DialogOverlay className="fixed inset-0 bg-muted/5 p-4 rounded-lg border border-muted/10 text-foreground backdrop-blur-sm" />
+        <DialogContent className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md  text-white rounded-lg p-6 shadow-xl focus:outline-none border border-indigo-500">
           <div className="flex justify-between items-center mb-4">
             <DialogTitle className="text-xl font-bold text-yellow-300">
               Purchase Additional Storage
@@ -94,8 +98,8 @@ export const StoragePurchaseModal = ({
                 key={option.sizeMB}
                 className={`p-4 border rounded-lg cursor-pointer transition-colors ${
                   selectedOption === option.sizeMB 
-                    ? 'border-yellow-400 bg-indigo-600' 
-                    : 'border-indigo-500 bg-indigo-600 hover:bg-indigo-500'
+                    ? 'border-yellow-400 bg-indigo-900' 
+                    : 'border-indigo-500 bg-indigo-900 hover:bg-indigo-600'
                 }`}
                 onClick={() => setSelectedOption(option.sizeMB as 20 | 45 | 100)}
               >
