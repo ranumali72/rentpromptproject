@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
+import { set } from "zod";
 
 interface Model {
   settings: any;
@@ -122,8 +123,8 @@ const ModelDetails = () => {
         });
         return;
       }
-      
-      setOutput(  runResponse.output?.imageUrl || runResponse?.output?.videoUrl || runResponse.output);
+      setOutput( runResponse?.output?.Url);
+
       setSpinLoading(false);
 
       const purchaseResponse = await fetch(

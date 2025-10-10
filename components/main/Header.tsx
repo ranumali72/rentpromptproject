@@ -150,7 +150,6 @@ const Navbar = ({ user }) => {
           <X className="text-3xl cursor-pointer mr-4" onClick={() => setSearchOpen(false)} />
         )}
 
-
         <Link href="/dashboard" className="mr-4">
         <Button variant="outline" size="lg" >          
             Sell

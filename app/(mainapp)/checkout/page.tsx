@@ -390,7 +390,7 @@ const Checkout = () => {
                 toast.dismiss();
                 toast.warning("Your Payment is Pending...")
                 return router.push(
-                  `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
+                  `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
                 );
               }
 
@@ -399,7 +399,7 @@ const Checkout = () => {
                 body.data.isPaid === true
               ) {
                 toast.dismiss();
-                const redirectUrl = body.data.redirectUrl || `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`;
+                const redirectUrl = body.data.redirectUrl || `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`;
                 return router.push(redirectUrl);
               }
 
@@ -407,7 +407,7 @@ const Checkout = () => {
                 toast.dismiss();
                 toast.loading("Your Payment is Pending...");
                 return router.push(
-                  `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
+                  `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
                 );
               }
 

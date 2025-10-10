@@ -4,6 +4,10 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import Loader from "@/components/Loader";
 import Image from "next/image";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { CheckCircle, Clock, CreditCard, Home, AlertCircle } from "lucide-react";
 
 interface PageProps {
   searchParams: {
@@ -49,134 +53,196 @@ const token = nextCookies.get("payload-token")
     );
   }
 
+  const getStatusIcon = () => {
+    switch (order.status) {
+      case "completed":
+        return <CheckCircle className="w-6 h-6 sm:w-7 sm:h-7 text-green-500" strokeWidth={2} />;
+      case "pending":
+        return <Clock className="w-6 h-6 sm:w-7 sm:h-7 text-yellow-500" strokeWidth={2} />;
+      default:
+        return <AlertCircle className="w-6 h-6 sm:w-7 sm:h-7 text-blue-500" strokeWidth={2} />;
+    }
+  };
+
+  const getStatusBadgeColor = () => {
+    switch (order.status) {
+      case "completed":
+        return "bg-green-500/10 text-green-500 border-green-500/20";
+      case "pending":
+        return "bg-yellow-500/10 text-yellow-500 border-yellow-500/20";
+      default:
+        return "bg-blue-500/10 text-blue-500 border-blue-500/20";
+    }
+  };
+
+  const getIconBgColor = () => {
+    switch (order.status) {
+      case "completed":
+        return "bg-green-500/10 border border-green-500/30";
+      case "pending":
+        return "bg-yellow-500/10 border border-yellow-500/30";
+      default:
+        return "bg-blue-500/10 border border-blue-500/30";
+    }
+  };
+
   return (
     <>
       <Loader />
-      <main className="relative lg:min-h-full text-white py-16 md:mt-16">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <p
-              className={`text-lg font-medium ${
-                order.status === "completed"
-                  ? "text-green-400"
-                  : order.status === "pending"
-                  ? "text-yellow-200"
-                  : "text-yellow-200"
-              }  animate-pulse`}
+      <main className="min-h-screen bg-background pt-16 sm:pt-20 pb-6 sm:pb-8 px-3 sm:px-6 lg:px-8">
+        <div className="max-w-2xl mx-auto">
+          {/* Header Section */}
+          <div className="text-center mb-4 sm:mb-6">
+            {/* Icon */}
+            <div className="flex justify-center mb-3 sm:mb-4">
+              <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center ${getIconBgColor()}`}>
+                {getStatusIcon()}
+              </div>
+            </div>
+            
+            {/* Status Badge */}
+            <Badge 
+              variant="outline" 
+              className={`mb-2 sm:mb-3 text-xs sm:text-sm px-3 sm:px-4 py-0.5 sm:py-1 ${getStatusBadgeColor()}`}
             >
               {order.status === "completed"
                 ? "Payment Successful"
                 : order.status === "pending"
                 ? "Payment Pending"
                 : "Payment Initiated"}
-            </p>
-            {order.status === "completed" ? (
-              <h1 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-100">
-                Thanks for Purchasing Joules
+            </Badge>
+
+            {/* Title */}
+            {order.status === "completed" && (
+              <h1 className="text-lg sm:text-xl lg:text-2xl font-bold text-secondary-foreground mb-2 sm:mb-3 px-2">
+                Thanks for Purchasing Joules!
               </h1>
-            ) : order.status === "pending" ? (
-              ""
-            ) : (
-              ""
             )}
 
-            <p className="mt-2 text-base sm:text-lg text-gray-300">
+            {/* Description */}
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-lg mx-auto leading-relaxed px-2">
               {order.status === "completed" ? (
-                "Your order was processed, and the purchased Joules have been added to your Joule Balance. You can view your order in the dashboard."
+                "Your order was processed successfully, and the purchased Joules have been added to your account."
               ) : order.status === "pending" ? (
                 <>
-                  Your order is pending, please reach out to the support team.{" "}
+                  Your order is pending verification. Please{" "}
                   <a
                     href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
                     target="_blank"
-                    className="border-gray-300 font-bold underline"
+                    rel="noopener noreferrer"
+                    className="text-primary hover:text-primary/80 font-medium underline transition-colors"
                   >
-                    Click Here
+                    contact support
                   </a>
+                  {" "}for assistance.
                 </>
               ) : (
-                "Your order has initiated"
+                "Your payment has been initiated and is being processed."
               )}
             </p>
           </div>
 
-          <div className="mt-12 text-base sm:text-lg lg:text-xl font-medium">
-            <div className="bg-indigo-700 p-4 sm:p-6 lg:p-8 rounded-lg shadow-lg mx-auto max-w-lg">
-              <div className="space-y-4">
-                <p className="text-lg font-semibold text-yellow-300">
-                  Payment of ₹{order.totalBasePrice} to RentPrompts{" "}
+          {/* Payment Details Card - Fully Responsive */}
+          <Card className="mb-4 sm:mb-6">
+            <CardHeader className="pb-2 sm:pb-3 px-3 sm:px-6 pt-3 sm:pt-6">
+              <CardTitle className="flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base lg:text-lg">
+                <CreditCard className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-primary" />
+                Payment Details
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2.5 sm:space-y-3 lg:space-y-4 px-3 sm:px-6 pb-3 sm:pb-6">
+              {/* Payment Summary */}
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3 p-2 sm:p-2.5 lg:p-3 bg-muted/50 rounded-lg">
+                <span className="text-xs sm:text-sm font-medium text-secondary-foreground">
+                  Payment of ₹{order.totalBasePrice} to RentPrompts
+                </span>
+                <Badge variant="outline" className={`text-xs px-2 py-0.5 w-fit ${getStatusBadgeColor()}`}>
                   {order.status === "completed"
                     ? "Successful"
                     : order.status === "pending"
                     ? "Pending"
                     : "Initiated"}
-                </p>
-                {order.status === "completed" ? (
-                  <p className="text-lg font-semibold text-yellow-300 flex items-center gap-1">
-                    You Got {order.totalCoins}{" "}
-                    <Image
-                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                      alt="Coin"
-                      width={20}
-                      height={20}
-                    />
-                  </p>
-                ) : (
-                  ""
-                )}
+                </Badge>
+              </div>
 
-                <div className="border-t border-indigo-500 mt-2 pt-2">
-                  {[
-                    { label: "Order ID:", value: order.id },
-                    { label: "Payment Status:", value: order.status },
-                    { label: "Payment Method:", value: order.paymentMethod },
-                    { label: "Base Price:", value: `₹${order.totalBasePrice}` },
-                    { label: "Tax:", value: `₹${order.tax.toFixed(2)}` },
-                    {
-                      label: "Total Price:",
-                      value: `₹${order.total.toFixed(2)}`,
-                    },
-                  ].map((item, index) => (
-                    <div
-                      key={index}
-                      className="flex justify-between items-center border-b border-indigo-600 py-2"
-                    >
-                      <span className="text-md font-semibold text-gray-100">
-                        {item.label}
-                      </span>
-                      <span className="text-md text-gray-300 capitalize">
-                        {item.value}
-                      </span>
-                    </div>
-                  ))}
+              {/* Coins Received */}
+              {order.status === "completed" && (
+                <div className="flex items-center justify-center gap-1.5 sm:gap-2 p-2 sm:p-2.5 lg:p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
+                  <span className="text-sm sm:text-base font-semibold text-green-500">
+                    You received {order.totalCoins}
+                  </span>
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                    alt="Coin"
+                    width={18}
+                    height={18}
+                    className="w-4 h-4 sm:w-4.5 sm:h-4.5"
+                  />
                 </div>
-                <div className="pt-4 flex items-center justify-between mt-3">
-                  <div className="flex items-center gap-1">
-                    <p className="text-lg font-semibold text-gray-100">
-                      JOULE BALANCE:
-                    </p>
-                    <p className="text-lg font-semibold text-yellow-300">
-                      {user?.coinBalance.toFixed(2)}
-                    </p>
-                    <Image
-                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                      alt="Coin"
-                      width={22}
-                      height={22}
-                    />
+              )}
+
+              {/* Order Information */}
+              <div className="grid gap-1 sm:gap-1.5 lg:gap-2">
+                {[
+                  { label: "Order ID", value: order.id },
+                  { label: "Payment Status", value: order.status },
+                  { label: "Payment Method", value: order.paymentMethod },
+                  { label: "Base Price", value: `₹${order.totalBasePrice}` },
+                  { label: "Tax", value: `₹${order.tax.toFixed(2)}` },
+                  { label: "Total Price", value: `₹${order.total.toFixed(2)}` },
+                ].map((item, index) => (
+                  <div
+                    key={index}
+                    className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-3 py-1.5 sm:py-2 border-b border-border last:border-b-0"
+                  >
+                    <span className="text-xs sm:text-sm font-medium text-muted-foreground">
+                      {item.label}:
+                    </span>
+                    <span className="text-xs sm:text-sm text-secondary-foreground font-medium capitalize break-all">
+                      {item.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Current Balance Section */}
+              <div className="border-t border-border pt-2.5 sm:pt-3 lg:pt-4">
+                <div className="flex items-center justify-between p-2 sm:p-2.5 lg:p-3 bg-muted/30 rounded-lg">
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                        alt="Coin"
+                        width={16}
+                        height={16}
+                        className="w-3.5 h-3.5 sm:w-4 sm:h-4"
+                      />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Current Balance</p>
+                      <p className="text-base sm:text-lg font-bold text-secondary-foreground">
+                        {user?.coinBalance.toFixed(2)} Joules
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
+            </CardContent>
+          </Card>
 
-              <div className="mt-8 lg:mt-12 border-t border-gray-600 pt-4 text-right">
-                <Link
-                  href="/"
-                  className="text-sm font-medium text-blue-400 hover:text-blue-500 transition"
-                >
-                  Continue shopping →
-                </Link>
-              </div>
-            </div>
+          {/* Action Buttons */}
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center px-1">
+            <Button asChild size="default" className="w-full sm:w-auto text-xs sm:text-sm h-9 sm:h-10">
+              <Link href="/" className="flex items-center gap-1.5 sm:gap-2">
+                <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                Continue Shopping
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="default" className="w-full sm:w-auto text-xs sm:text-sm h-9 sm:h-10">
+              <Link href="/dashboard">
+                View Dashboard
+              </Link>
+            </Button>
           </div>
         </div>
       </main>
