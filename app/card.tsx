@@ -65,6 +65,9 @@ interface GlobalCardProps {
   // Callbacks
   onLikeClick?: (id: string) => void;
   onClick?: () => void;
+
+  // Feature flags
+  useCompactBadgeLayout?: boolean;
 }
 
 const GlobalCard: React.FC<GlobalCardProps> = ({
@@ -99,6 +102,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   tags,
   onLikeClick,
   onClick,
+  useCompactBadgeLayout = false,
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
@@ -158,6 +162,42 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         .map((tag) => sanitizeText(tag))
         .filter((tag): tag is string => Boolean(tag))
     : undefined;
+
+  const truncateLabel = (
+    value?: string,
+    { maxWords = 15, maxChars = 32 }: { maxWords?: number; maxChars?: number } = {}
+  ) => {
+    if (!value) return value;
+
+    const words = value.split(/\s+/).filter(Boolean);
+    let truncatedWords = words;
+    let didTruncate = false;
+
+    if (words.length > maxWords) {
+      truncatedWords = words.slice(0, maxWords);
+      didTruncate = true;
+    }
+
+    let result = truncatedWords.join(" ");
+
+    if (result.length > maxChars) {
+      result = result
+        .slice(0, maxChars)
+        .replace(/[\s\-_,.:;]+$/g, "")
+        .trimEnd();
+      didTruncate = true;
+    }
+
+    if (didTruncate || result.length < value.length) {
+      return `${result}...`;
+    }
+
+    return result;
+  };
+
+  const formatLabel = useCompactBadgeLayout
+    ? truncateLabel
+    : (value?: string) => value;
 
   const imageArray = Array.isArray(images) ? images : [images];
   // Process images
@@ -525,22 +565,40 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 )}
 
                 <Badge
-                  className="absolute top-2 left-2 z-10 flex items-center gap-1 px-3 sm:px-4 text-xs sm:text-sm font-medium shadow-sm"
+                  className={
+                    useCompactBadgeLayout
+                      ? "absolute top-2 left-2 z-10 inline-flex items-center gap-1 px-2 sm:px-3 text-[10px] sm:text-xs font-medium shadow-sm h-6 sm:h-7 whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%]"
+                      : "absolute top-2 left-2 z-10 flex items-center gap-1 px-3 sm:px-4 text-xs sm:text-sm font-medium shadow-sm"
+                  }
                   variant="secondary"
                 >
-                  {sanitizedModelType || sanitizedCategoryLabel || "General"}
+                  {formatLabel(sanitizedModelType || sanitizedCategoryLabel || "General")}
                 </Badge>
               </div>
 
               <CardContent className="mt-4">
                 {sanitizedModelName && (
-                  <Badge className="mb-4 px-4 text-sm font-medium shadow-sm" variant="outline">
-                    {sanitizedModelName}
+                  <Badge
+                    className={
+                      useCompactBadgeLayout
+                        ? "mb-2 inline-flex items-center gap-1 px-2 sm:px-3 text-[10px] sm:text-xs font-medium shadow-sm h-6 sm:h-7 whitespace-nowrap overflow-hidden text-ellipsis max-w-full"
+                        : "mb-4 px-4 text-sm font-medium shadow-sm"
+                    }
+                    variant="outline"
+                  >
+                    {formatLabel(sanitizedModelName)}
                   </Badge>
                 )}
                 {sanitizedOrganization && (
-                  <Badge className="mb-2 px-4 text-sm font-medium shadow-sm" variant="outline">
-                    {sanitizedOrganization}
+                  <Badge
+                    className={
+                      useCompactBadgeLayout
+                        ? "mb-2 inline-flex items-center gap-1 px-2 sm:px-3 text-[10px] sm:text-xs font-medium shadow-sm h-6 sm:h-7 whitespace-nowrap overflow-hidden text-ellipsis max-w-full"
+                        : "mb-2 px-4 text-sm font-medium shadow-sm"
+                    }
+                    variant="outline"
+                  >
+                    {formatLabel(sanitizedOrganization)}
                   </Badge>
                 )}
                 <h3 className={`font-bold text-sm sm:text-base text-foreground ${isBlog ? "line-clamp-2" : "line-clamp-1"} capitalize`}>

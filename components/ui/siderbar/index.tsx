@@ -100,9 +100,11 @@ export const DesktopSidebar = ({
   const { open, setOpen, animate } = useSidebar();
   const pathname = usePathname?.() as string | undefined;
   const isDashboard = pathname ? pathname.startsWith("/dashboard") : false;
-  const expandedMax = isDashboard ? "380px" : "220px";
+  const expandedMax = isDashboard ? "380px" : "180px";
   const openRightPad = isDashboard ? "28px" : "12px";
-  const enableAnimate = isDashboard ? animate : false;
+  const shouldAnimate = animate ?? true;
+  const collapsedWidth = "0px";
+  const expandedMin = "160px";
   return (
     <MotionDiv
       className={cn(
@@ -111,11 +113,11 @@ export const DesktopSidebar = ({
       )}
       style={{ top: isDashboard ? '0px' : '80px', height: isDashboard ? '100vh' : 'calc(100vh - 80px)' }}
       animate={{
-        width: (isDashboard && animate) ? (open ? "fit-content" : "60px") : "fit-content",
-        minWidth: (isDashboard && animate) ? (open ? "180px" : "60px") : "180px",
-        maxWidth: (isDashboard && animate) ? (open ? expandedMax : "60px") : expandedMax,
-        paddingLeft: (isDashboard && animate) ? (open ? "12px" : "8px") : "12px",
-        paddingRight: (isDashboard && animate) ? (open ? openRightPad : "8px") : openRightPad,
+        width: shouldAnimate ? (open ? expandedMax : collapsedWidth) : expandedMax,
+        minWidth: shouldAnimate ? (open ? expandedMin : collapsedWidth) : expandedMin,
+        maxWidth: shouldAnimate ? (open ? expandedMax : collapsedWidth) : expandedMax,
+        paddingLeft: shouldAnimate ? (open ? "12px" : "0px") : "12px",
+        paddingRight: shouldAnimate ? (open ? openRightPad : "0px") : openRightPad,
       }}
       transition={{
         duration: 0.3,
