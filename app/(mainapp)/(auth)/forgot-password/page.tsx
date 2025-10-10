@@ -27,7 +27,7 @@ const ForgotPasswordPage = () => {
   const onSubmit = async ({ email }: TForgotPasswordValidator) => {
     setIsLoading(true);
     try {
-      const { data } = await axios.post(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/forgot-password?depth=0`, { email });
+      const { data } = await axios.post(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/forgot-password?depth=0`, { email });      
       setIsLoading(false);
       if (data?.message === 'Success') {
         toast.success("Password reset email sent. Please check your inbox.");
@@ -42,8 +42,8 @@ const ForgotPasswordPage = () => {
   };
 
   return (
-    <div className="container relative flex pt-20 md:mt-5 flex-col items-center justify-center lg:px-0">
-      <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
+    <div className="container relative flex pt-20 md:mt-5 flex-col items-center justify-center px-4 sm:px-6 lg:px-0">
+      <div className="mx-auto flex w-full max-w-sm flex-col justify-center space-y-6 rounded-xl bg-card/40 px-4 py-6 shadow-sm sm:w-[350px] sm:px-6">
         <div className="flex flex-col items-center space-y-2 text-center">
           <h1 className="text-2xl font-semibold tracking-tight">
             Forgot Password
@@ -54,7 +54,7 @@ const ForgotPasswordPage = () => {
         </div>
 
         <div className="grid gap-6">
-          <form onSubmit={handleSubmit(onSubmit)}>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid gap-2">
               <div className="grid gap-1 py-2">
                 <Label htmlFor="email">Email</Label>

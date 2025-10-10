@@ -53,12 +53,14 @@ const CommunityAcademy = () => {
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 md:pb-24 text-foreground">
       {/* Header */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-12 text-center md:text-left">
-        <div className="text-[clamp(2rem,5vw,3rem)] sm:text-4xl md:text-5xl font-semibold tracking-tight">
+      <div className="flex flex-row items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-12">
+        <h2 className="text-3xl md:text-4xl font-medium text-[hsl(var(--foreground))]">
           Academy
-        </div>
-        <Link prefetch href="/academy">
-          <button className="w-full sm:w-auto bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-[hsl(var(--primary-foreground))] font-semibold py-2.5 px-5 rounded-full text-sm sm:text-base md:text-lg hover:scale-105 transition-transform">
+        </h2>
+        <Link prefetch href="/academy" className="shrink-0">
+          <button
+            className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-[hsl(var(--primary-foreground))] font-semibold py-2 px-4 rounded-full text-sm md:text-md transition-transform transform hover:scale-105 hover:brightness-110 shadow-md"
+          >
             VIEW MORE →
           </button>
         </Link>

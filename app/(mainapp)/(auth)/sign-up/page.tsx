@@ -224,7 +224,7 @@ const Page = () => {
                       />
                       <button
                         type="button"
-                        className="absolute inset-y-0 right-0 top-1 pr-3 flex items-center text-sm leading-5"
+                        className="absolute inset-y-0 right-0 px-3 flex items-center text-sm leading-5"
                         onClick={() => setShowPassword(!showPassword)}
                       >
                         {showPassword ? (
@@ -248,7 +248,7 @@ const Page = () => {
                       onChange={(e) => setIsTermsAccepted(e.target.checked)}
                       className="mt-[3px]"
                     />
-                    <Link href={`/privacypolicy`}>
+                    <Link href={`/termsandconditions`}>
                       <Label
                         htmlFor="terms"
                         className="text-sm font-medium  leading-none cursor-pointer text-muted-foreground underline"
@@ -263,10 +263,15 @@ const Page = () => {
                     disabled={!isTermsAccepted}
                     variant="default"
                   >
-                    Sign up
-                    {loading && (
-                      <Loader2 className="ml-2 h-4 w-4 spin-animation" />
-                    )}
+                    <span className="flex items-center justify-center gap-2">
+                      {!loading && "Sign up"}
+                      {loading && (
+                        <>
+                          <span>Sign up</span>
+                          <Loader2 className="h-4 w-4 spin-animation" />
+                        </>
+                      )}
+                    </span>
                     <BottomGradient />
                   </Button>
                 </div>

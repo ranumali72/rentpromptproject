@@ -33,7 +33,7 @@ const CommunityBlog = () => {
   }
 
   return (
-    <div className="w-11/12 mx-auto pb-12 md:pb-24">
+    <div className="pb-12 md:pb-24 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between mb-10">
         <h2 className="text-3xl md:text-4xl font-medium text-[hsl(var(--foreground))]">
           Featured Blogs
@@ -69,6 +69,7 @@ const CommunityBlog = () => {
             time={blog.time}
             tags={blog.tags?.split(",").map((tag) => tag.trim())}
             category={blog.tags?.split(",")[0]}
+            customButtonText="Read More"
           />
 
         ))}
