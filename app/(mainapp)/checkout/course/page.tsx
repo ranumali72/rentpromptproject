@@ -235,12 +235,12 @@ const CourseCheckout = () => {
       <main className="pt-32 md:pt-40 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto">
           <div className="bg-card border border-border shadow-lg rounded-lg p-6 space-y-6">
-            <h1 className="text-2xl font-bold text-foreground text-center">
+            <h1 className="text-2xl font-bold text-secondary-foreground text-center">
               Course Checkout
             </h1>
 
             <div className="space-y-4 text-lg">
-              <div className="flex justify-between text-foreground font-bold">
+              <div className="flex justify-between text-secondary-foreground font-bold">
                 <span>Order Summary:</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
@@ -261,7 +261,7 @@ const CourseCheckout = () => {
                 <span className="font-semibold">₹{paymentGatewayCharge}</span>
               </div> */}
 
-              <div className="border-t border-border pt-4 flex justify-between text-foreground">
+              <div className="border-t border-border pt-4 flex justify-between text-secondary-foreground">
                 <span className="font-bold text-lg">Total Amount:</span>
                 <span className="font-bold text-lg">
                   ₹{formatIndianNumber(finalAmount)}
