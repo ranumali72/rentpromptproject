@@ -167,7 +167,7 @@ const token = nextCookies.get("payload-token")
 
               {/* Coins Received */}
               {order.status === "completed" && (
-                <div className="flex items-center justify-center gap-1.5 sm:gap-2 p-2 sm:p-2.5 lg:p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
+                <div className="flex items-center justify-center gap-1 p-2 sm:p-2.5 lg:p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
                   <span className="text-sm sm:text-base font-semibold text-green-500">
                     You received {order.totalCoins}
                   </span>
@@ -188,6 +188,7 @@ const token = nextCookies.get("payload-token")
                   { label: "Payment Status", value: order.status },
                   { label: "Payment Method", value: order.paymentMethod },
                   { label: "Base Price", value: `₹${order.totalBasePrice}` },
+                  { label: "Payment Gateway Charge (2%)", value: `₹${(order.totalBasePrice * 0.02).toFixed(2)}` },
                   { label: "Tax", value: `₹${order.tax.toFixed(2)}` },
                   { label: "Total Price", value: `₹${order.total.toFixed(2)}` },
                 ].map((item, index) => (
