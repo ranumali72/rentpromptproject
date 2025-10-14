@@ -12,14 +12,14 @@ import Why from "@/components/home/Why";
 import { HowSection } from "@/components/home/howitworks";
 import Counter from "@/components/main/counter";
 import { Testimonials } from "@/components/home/testimonials";
+import ModelProviders from "@/components/home/ProviderSection";
+import TestimonialBg from "@/components/main/background/testimonialbg";
+import Cta from "@/components/home/Cta";
 
 
 // Dynamically import heavy components
 const RappReel = dynamic(() => import("@/components/Rappreel"), { ssr: false });
 const ProductReel = dynamic(() => import("@/components/ProductReel"), {
-  ssr: false,
-});
-const WhoWeAre = dynamic(() => import("@/components/home/whoweare"), {
   ssr: false,
 });
 
@@ -188,8 +188,8 @@ const Home = async () => {
           fontWeight={900}
         />
         <Testimonials />
-        <WhoWeAre />
-        
+        <ModelProviders /> 
+        <Cta />   
     </>
   );
 };

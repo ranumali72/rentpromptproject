@@ -223,7 +223,7 @@ const AnimatedPath = (props
       <stop offset="100%" style={{ stopColor: '#0167D5', stopOpacity: 1 }}/>
     </linearGradient>
     </defs>
-    <path stroke="url(#strokeGradient)" stroke-width="0.5" fill="transparent">
+    <path stroke="url(#strokeGradient)" strokeWidth="0.5" fill="transparent">
       <animate
         attributeName="d"
         dur="1s"
