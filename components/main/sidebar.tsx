@@ -38,6 +38,8 @@ export function SidebarComponent() {
     }
   };
 
+  const toggleSidebar = () => setOpen((prev) => !prev);
+  
   const links = useMemo(() => [
     {
       label: "Community",
