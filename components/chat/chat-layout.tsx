@@ -14,6 +14,8 @@ import { Check } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
+import { fetchModelsByType } from "@/services/models/modelServices";
+import { useInfiniteScroll } from "@/app/hooks/useInfiniteScroll";
 
 interface ChatLayoutProps {
   defaultLayout: number[] | undefined;
@@ -81,13 +83,34 @@ export function ChatLayout({
 
   // }, [generateType]);
 
+   // useInfiniteScroll hook for fetching models
+  const {
+    items: modeldata,  // models data returned from the API
+    loading,       // whether the models are loading
+    hasMore,       // whether there are more models to load
+    observerRef,   // ref for the infinite scroll observer
+  } = useInfiniteScroll({
+    fetchFn: async (page: number) => {
+      // Replace with your new API call using fetchModelsByType
+      const data = await fetchModelsByType("image", page); // Replace "image" with your desired type
+      return {
+        data: data.data,  // API returns { data, pagination }
+        pagination: data.pagination,
+      };
+    },
+  });
+  console.log("Models data:", modeldata); // --- IGNORE ---
+
+
   useEffect(() => {
     if (id) {
       setSelectedModel(Array.isArray(id) ? id[0] : id);
     } else {
       setSelectedModel("66bf9e21a186c6e3a02b1825");
     }
-  }, [id, generateType]);
+  }, [id]);
+
+ 
 
   useEffect(() => {
     const checkScreenWidth = () => {
@@ -107,43 +130,48 @@ export function ChatLayout({
   }, []);
 
   // for fetching models based on generateType
-  useEffect(() => {
-    const fetchModels = async () => {
-      try {
-        let res;
-        if (generateType === "image" && selectedModelId) {
-          //imagemodels
-          res = await fetch(
-            `/api2/models/${selectedModelId}?type=${generateType}`
-          );
-        } else if (
-          generateType === "text" ||
-          generateType === "vision" ||
-          generateType === "both"
-        ) {
-          //textmodels + vision
-          res = await fetch(`/api2/models?type=${generateType}`);
-        }
-        if (!res.ok) {
-          throw new Error("Network response was not ok");
-        }
+  // useEffect(() => {
+  //   const fetchModels = async () => {
+  //     try {
+  //       let res;
+  //       if (generateType === "image" && selectedModelId) {
+  //         //imagemodels
+  //         res = await fetch(
+  //           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api2/models/${selectedModelId}?type=${generateType}`
+  //         );
+  //       } else if (
+  //         generateType === "text" ||
+  //         generateType === "vision" ||
+  //         generateType === "both"
+  //       ) {
+  //         //textmodels + vision
+  //         res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models?type=${generateType}`);
+  //       }
 
-        const { data } = await res.json();
-        sendData(data)
-        if (generateType === "image") {
-          setFetchedModel(data);
-        } else {
-          setModel(data); // Store the list of models for text
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    };
 
-    if (generateType) {
-      fetchModels();
-    }
-  }, [generateType, selectedModelId]);
+  //       if (!res.ok) {
+  //         throw new Error("Network response was not ok");
+  //       }
+
+  //       const { data } = await res.json();
+  //       sendData(data)
+  //       if (generateType === "image") {
+  //         setFetchedModel(data);
+  //       } else {
+  //         setModel(data); // Store the list of models for text
+  //       }
+  //     } catch (err) {
+  //       console.error(err);
+  //     }
+  //   };
+
+  //   if (generateType) {
+  //     fetchModels();
+  //   }
+  // }, [generateType, selectedModelId]);
+
+
+    
 
   const handleSelect = (id) => {
     setSelectedModel(id);
