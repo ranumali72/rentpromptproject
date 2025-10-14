@@ -77,7 +77,7 @@ const SocialMediaIcon = ({ user }: MenuItemProps) => {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="h-7 px-3"
+                  className="!min-h-0 !h-7 px-3"
                 >
                   {loading ? (
                     <>
@@ -94,7 +94,7 @@ const SocialMediaIcon = ({ user }: MenuItemProps) => {
                     e.preventDefault();
                     setIsEdit(true);
                   }}
-                  className="h-7 px-3 gap-1"
+                  className="!min-h-0 !h-7 px-3 gap-1"
                 >
                   Edit
                   <PencilIcon className="w-3 cursor-pointer" />

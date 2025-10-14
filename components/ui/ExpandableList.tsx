@@ -12,6 +12,11 @@ const ExpandableList = ({ items, user }) => {
         {itemsToShow.map((item, i) => {
           if (!item) return null
 
+          console.log("likes>>>>>>>>>", item.likes?.length || 0);
+          const likeArray = item?.likes?.map((likeUser: any) => likeUser?.user?.id) ?? [];
+          console.log("likeArray>>>>>>>>>", likeArray || []);
+          
+
           // Process rapp images
             const validUrls = item?.images
               ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
@@ -44,7 +49,7 @@ const ExpandableList = ({ items, user }) => {
                   // modelName={item.modelName}
                   isFeatured={item.isFeatured}
                   likes={item.likes?.length || 0}
-                  likes_user_id={item.likes?.map((like: any) => like.user) || []}
+                  likes_user_id={item?.likes?.map((likeUser: any) => likeUser?.user?.id) ?? []}
                   rating={item.rating}
                   href={`/ai-apps/${item.slug}`}
                   user={user}

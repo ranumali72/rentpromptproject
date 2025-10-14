@@ -23,6 +23,7 @@ const ProductExpandableList = ({ items, user }) => {
               key={`product-${i}`}
               id={item.id}
               name={item.name}
+              isProd={true}
               description={item.description}
               price={item.price}
               images={validUrls}
@@ -31,7 +32,7 @@ const ProductExpandableList = ({ items, user }) => {
               productCategory={item.productCategory}
               isFeatured={item.isFeatured}
               likes={item.likes?.length || 0}
-              likes_user_id={item.likes?.map((like: any) => like.user) || []}
+              likes_user_id={item?.likes?.map((likeUser: any) => likeUser?.user?.id) ?? []}
               rating={item.rating}
               href={`/product/${item.slug}`}
               user={user}

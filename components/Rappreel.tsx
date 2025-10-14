@@ -220,7 +220,7 @@ const RappReel = (props: RappReelProps) => {
                   modelName={rapp.modelName}
                   isFeatured={rapp.isFeatured}
                   likes={rapp.likes?.length || 0}
-                  likes_user_id={rapp.likes?.map((like: any) => like.user) || []}
+                  likes_user_id={rapp?.likes?.map((likeUser: any) => likeUser?.user?.id) ?? []}
                   rating={rapp.rating}
                   href={`/ai-apps/${rapp.slug}`}
                   user={user}

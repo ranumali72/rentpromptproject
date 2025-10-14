@@ -203,8 +203,8 @@ const ProductReel = (props: ProductReelProps) => {
                   listingCategory={product.listingCategory}
                   productCategory={product.productCategory}
                   isFeatured={product.isFeatured}
-                  likes={product?.likes_length}
-                  likes_user_id={product?.likes_user_id}
+                  likes={product.likes?.length || 0}
+                  likes_user_id={product?.likes?.map((likeUser: any) => likeUser?.user?.id) ?? []}
                   rating={product.rating}
                   href={`/product/${product.slug}`}
                   user={user}

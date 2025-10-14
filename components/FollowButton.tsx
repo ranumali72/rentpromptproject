@@ -18,7 +18,6 @@ const FollowButton: React.FC<FollowButtonProps> = ({
   followers,
   following,
 }) => {
-  const [loggedInUser, setLoggedInUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followersCount, setFollowersCount] = useState(followers);
@@ -76,10 +75,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
   }, [userId]);
 
   const handleFollow = async () => {
-    if (!loginUser) {
-      toast.error("You are not logged in.");
-      return;
-    }
+    if (!loginUser) return toast.error("You are not logged in.");
 
     setLoading(true);
     

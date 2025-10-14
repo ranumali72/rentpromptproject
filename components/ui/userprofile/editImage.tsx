@@ -275,7 +275,7 @@ const EditImage = ({ user }: EditImageProps) => {
             <div className="absolute cursor-pointer rounded-[5px] bg-white -bottom-[32px] right-[5px]">
               <Button
                 type="submit"
-                className="text-[#1e1b4b] text-[12px] h-8 px-2"
+                className="text-[#1e1b4b] text-[12px] !min-h-0 !h-8 px-2"
               >
                 {spinLoading ? "Updating Image..." : "Update Image"}
               </Button>
