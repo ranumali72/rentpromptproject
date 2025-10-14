@@ -45,6 +45,7 @@ export default async function handler(
     return res.status(200).json({
       success: true,
       message: "Signed in successfully",
+      data: data.user.id,
     });
   } catch (error) {
     console.error("Login error:", error);

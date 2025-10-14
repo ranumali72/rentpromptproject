@@ -101,22 +101,26 @@ const AiAppDetailsClient = ({
   const creatorProfilePath = creatorSlug ? `/users/${creatorSlug}` : null;
 
   const creatorApps = useMemo(() => {
-    if (!creator || !Array.isArray(creator.rapps)) {
+    const rawApps = creator?.rapps ?? rapp.creatorApps ?? [];
+    if (!Array.isArray(rawApps)) {
       return [] as { id: string; name: string; slug?: string }[];
     }
 
     const apps: { id: string; name: string; slug?: string }[] = [];
 
-    for (const item of creator.rapps) {
+    for (const item of rawApps) {
       if (!item || typeof item === "string") continue;
-      const { id, name, slug } = item as Record<string, any>;
-      if (!id || !name || id === rapp.id) continue;
-      apps.push({ id, name, slug: slug ?? undefined });
-      if (apps.length >= 6) break;
+      const candidate = item as Record<string, any>;
+      const id = candidate.id ?? candidate._id ?? candidate.slug ?? candidate.name;
+      const name = candidate.name ?? candidate.title ?? candidate.slug;
+      const slug = candidate.slug ?? candidate.handle ?? candidate._id;
+      if (!id || !name || id === rapp.id || slug === rapp.slug) continue;
+      apps.push({ id: String(id), name: String(name), slug: slug ? String(slug) : undefined });
+      if (apps.length >= 3) break;
     }
 
     return apps;
-  }, [creator, rapp.id]);
+  }, [creator?.rapps, rapp.creatorApps, rapp.id, rapp.slug]);
 
   const handleTryNowClick = useCallback(() => {
     if (!user) {
