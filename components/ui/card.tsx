@@ -14,7 +14,7 @@ const Card = React.forwardRef<
     ref={ref}
     className={cn(
       // Using global CSS border class for consistent card borders
-      "rounded-lg card-border bg-card text-card-foreground shadow-sm transition-colors duration-200",
+      "rounded-lg card-border bg-card text-card-foreground shadow-sm transition-colors duration-200 min-h-[396px]",
       className
     )}
     {...props}
@@ -74,7 +74,7 @@ const CardContent = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "p-6 pt-0",
+      "px-4 pt-0",
       className
     )}
     {...props}
@@ -89,7 +89,7 @@ const CardFooter = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "flex items-center p-6 pt-0",
+      "flex items-center p-4 pt-0",
       className
     )}
     {...props}

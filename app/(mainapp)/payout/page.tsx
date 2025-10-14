@@ -1,8 +1,8 @@
 "use client";
-import { Label } from "../../../components/ui/label";
+import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { Input } from "../../../components/services/servicesinput";
-import { useState , useEffect } from "react";
+import { Input } from "@/components/ui/input";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 
 interface FormData {
@@ -17,7 +17,7 @@ interface FormData {
   payoutType: string;
   country?: string;
   internationalDetails?: string;
-  coinsToWithdrawBank? : string;
+  coinsToWithdrawBank?: string;
   coinsToWithdrawUPI?: string;
   coinsToWithdrawInterNational: string;
 }
@@ -214,8 +214,6 @@ export default function UserBankForm() {
           }
         );
 
-        // const data = await res.json();
-        // console.log("Data sent", data);
         if (res.ok) {
           toast.success("Payout Request Submitted");
           setLoading(false)

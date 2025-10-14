@@ -51,27 +51,29 @@ const cardsData = [
 
 const CommunityAcademy = () => {
   return (
-    <div className="w-11/12 mx-auto pb-12 md:pb-24 text-foreground">
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 md:pb-24 text-foreground">
       {/* Header */}
-      <div className="flex items-center justify-between mb-10">
-        <div className="text-3xl md:text-4xl font-semibold tracking-tight">
+      <div className="flex flex-row items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-12">
+        <h2 className="text-3xl md:text-4xl font-medium text-[hsl(var(--foreground))]">
           Academy
-        </div>
-        <Link prefetch href="/academy">
-          <button className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-[hsl(var(--primary-foreground))] font-semibold py-2 px-4 rounded-full text-sm md:text-md hover:scale-105 transition-transform">
+        </h2>
+        <Link prefetch href="/academy" className="shrink-0">
+          <button
+            className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-[hsl(var(--primary-foreground))] font-semibold py-2 px-4 rounded-full text-sm md:text-md transition-transform transform hover:scale-105 hover:brightness-110 shadow-md"
+          >
             VIEW MORE →
           </button>
         </Link>
       </div>
 
       {/* Cards Grid */}
-      <div className="grid gap-3 md:gap-6 lg:grid-cols-3 md:grid-cols-2 grid-cols-1 overflow-visible relative z-0">
+      <div className="grid gap-5 sm:gap-6 md:gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 overflow-visible relative z-0">
         {cardsData.map((card, index) => (
           <div
             key={index}
             className="relative flex flex-col justify-center overflow-visible rounded-xl pt-2 will-change-transform"
           >
-            <div className="group flex relative cursor-pointer overflow-hidden bg-[hsl(var(--card))] px-6 md:px-3 pt-6 pb-8 h-72 md:h-80 shadow-xl ring-1 ring-[hsl(var(--border))] transition-transform duration-300 hover:scale-[1.015] hover:shadow-2xl sm:mx-auto sm:max-w-sm sm:rounded-xl sm:px-10 justify-center my-auto">
+            <div className="group flex relative cursor-pointer overflow-hidden bg-[hsl(var(--card))] px-6 md:px-3 pt-6 pb-10 sm:pb-12 min-h-[20rem] md:min-h-[22rem] shadow-xl ring-1 ring-[hsl(var(--border))] transition-transform duration-300 hover:scale-[1.015] hover:shadow-2xl sm:mx-auto sm:max-w-sm sm:rounded-xl sm:px-10 justify-center my-auto">
               <span className="absolute top-6 z-0 h-20 w-20 rounded-full bg-[hsl(var(--muted))] transition-all duration-300 group-hover:scale-[10]"></span>
               <div className="flex flex-col items-center relative z-10 max-w-md">
                 <div className="grid h-20 w-20 place-items-center p-2 rounded-full bg-[hsl(var(--muted))] transition-all duration-300 group-hover:bg-[hsl(var(--primary))]">
@@ -81,9 +83,9 @@ const CommunityAcademy = () => {
                   {card.content}
                 </div>
                 <div className="space-y-6 pt-2 text-center leading-7 text-[hsl(var(--muted-foreground))] transition-all duration-300 group-hover:text-[hsl(var(--foreground))]">
-                  <p className="h-fit text-sm lg:text-md">{card.description}</p>
+                  <p className="h-fit text-sm sm:text-base">{card.description}</p>
                 </div>
-                <div className="pt-5 absolute bottom-0 text-base font-semibold">
+                <div className="pt-6 text-base font-semibold">
                   <Link
                     prefetch
                     href="/academy"

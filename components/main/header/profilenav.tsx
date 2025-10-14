@@ -9,7 +9,7 @@ import {
   User,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
@@ -17,10 +17,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
 const AccountDropdown4 = ({ user }) => {
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
   const router = useRouter();
+  const pathname = usePathname();
   const trigger = useRef<HTMLButtonElement | null>(null);
   const dropdown = useRef<HTMLDivElement | null>(null);
   const profileImage =
-    user?.profileImage?.url ??
+    user?.profileImage ??
     `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`;
 
   // close on click outside
@@ -55,25 +56,30 @@ const AccountDropdown4 = ({ user }) => {
   const handleSignOut = async () => {
     const currentPath = window.location.pathname + window.location.search; // Include the search parameters
     await signOut();
-    localStorage.removeItem('token');
+    localStorage.removeItem("token");
     router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
   };
+
+  // Close dropdown automatically on route change
+  useEffect(() => {
+    if (dropdownOpen) {
+      setDropdownOpen(false);
+    }
+  }, [pathname]);
 
   return (
     <>
       {!user && <NavLoginButtonWrapper />}
       <div className="flex justify-center items-center relative">
         {user && (
-<button
-  ref={trigger}
-  onClick={() => setDropdownOpen(!dropdownOpen)}
-  className="p-0 m-0 bg-transparent border-none outline-none shadow-none"
->
-
+          <button
+            ref={trigger}
+            onClick={() => setDropdownOpen(!dropdownOpen)}
+            className="p-0 m-0 bg-transparent border-none outline-none shadow-none"
+          >
             {/* <span className="sr-only">Open user menu</span> */}
             <div className="pr-2">
               <Avatar className="h-8 w-8 md:h-10 md:w-10 shadow-md shadow-[#1e1b4b]">
-
                 <AvatarImage
                   className="rounded-full hover:ring-1 hover:ring-offset-2 hover:ring-offset-blue-300"
                   src={profileImage}
@@ -112,8 +118,10 @@ const AccountDropdown4 = ({ user }) => {
             </div>
           </div>
           <div>
-            <Link prefetch={true}
+            <Link
+              prefetch={true}
               href="/pricing"
+              onClick={() => setDropdownOpen(false)}
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400  hover:bg-gray-50 hover:text-yellow-600"
             >
               <span className="flex items-center gap-2 ">
@@ -133,8 +141,10 @@ const AccountDropdown4 = ({ user }) => {
             </Link>
           </div>
           <div>
-            <Link prefetch={true}
+            <Link
+              prefetch={true}
               href="/profile"
+              onClick={() => setDropdownOpen(false)}
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
               <span className="flex items-center gap-2">
@@ -142,16 +152,8 @@ const AccountDropdown4 = ({ user }) => {
                 View Profile
               </span>
             </Link>
-            {/* <Link
-                  href="#0"
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
-                >
-                  <span className="flex items-center gap-2">
-                  <Icons.renticon className="h-5 w-5"/>
-                    My Ai Apps
-                  </span>
-                </Link> */}
-            <Link prefetch={true}
+            <Link
+              prefetch={true}
               href="/dashboard"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
@@ -160,7 +162,8 @@ const AccountDropdown4 = ({ user }) => {
                 Dashboard
               </span>
             </Link>
-            <Link prefetch={true}
+            <Link
+              prefetch={true}
               href="/dashboard/my-assets"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
@@ -171,10 +174,10 @@ const AccountDropdown4 = ({ user }) => {
             </Link>
           </div>
           <div>
-          
-              
-            <Link prefetch={true}
+            <Link
+              prefetch={true}
               href="/purchases"
+              onClick={() => setDropdownOpen(false)}
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
               <span className="flex items-center gap-2">
@@ -182,7 +185,8 @@ const AccountDropdown4 = ({ user }) => {
                 Purchases
               </span>
             </Link>
-              <Link prefetch={true}
+            <Link
+              prefetch={true}
               href="/payout"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
@@ -192,40 +196,6 @@ const AccountDropdown4 = ({ user }) => {
               </span>
             </Link>
           </div>
-          {/* <div>
-                <a
-                  href="#0"
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
-                >
-                  <span className="flex items-center gap-2">
-                    Changelog
-                  </span>
-                </a>
-                <a
-                  href="#0"
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
-                >
-                  <span className="flex items-center gap-2">
-                    Slack Community
-                  </span>
-                </a>
-                <a
-                  href="#0"
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
-                >
-                  <span className="flex items-center gap-2">
-                    Support
-                  </span>
-                </a>
-                <a
-                  href="#0"
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
-                >
-                  <span className="flex items-center gap-2">
-                    API
-                  </span>
-                </a>
-              </div> */}
           <div>
             <button
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"

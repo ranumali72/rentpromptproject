@@ -4,8 +4,10 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { MessageCircle, Send, Edit, User, Plus, X } from "lucide-react";
 import { User as UserType } from "@/server/payload-types";
+import Image from "next/image";
 
 interface Comment {
+  id: string;
   user: {
     id: string;
     user_name?: string;
@@ -23,14 +25,17 @@ interface ProductCommentsSectionProps {
   onAddReview?: () => void;
 }
 
-const ProductCommentsSection = ({ productId, user, onAddReview }: ProductCommentsSectionProps) => {
+const ProductCommentsSection = ({
+  productId,
+  user,
+  onAddReview,
+}: ProductCommentsSectionProps) => {
   const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState("");
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingComment, setEditingComment] = useState<string | null>(null);
   const [showCommentForm, setShowCommentForm] = useState(false);
-
   const fetchComments = async () => {
     try {
       const response = await fetch(
@@ -81,7 +86,6 @@ const ProductCommentsSection = ({ productId, user, onAddReview }: ProductComment
           body: JSON.stringify({ comment: newComment.trim() }),
         }
       );
-
       if (response.ok) {
         toast.success("Review added successfully!");
         setNewComment("");
@@ -107,10 +111,11 @@ const ProductCommentsSection = ({ productId, user, onAddReview }: ProductComment
     setShowCommentForm(!showCommentForm);
   };
 
-  const handleEditComment = (commentText: string) => {
+  const handleEditComment = (commentId: string, commentText: string) => {
     setNewComment(commentText);
     setIsEditing(true);
-    setEditingComment(commentText);
+    setEditingComment(commentId);
+    setShowCommentForm(true);
   };
 
   const handleUpdateComment = async () => {
@@ -119,9 +124,9 @@ const ProductCommentsSection = ({ productId, user, onAddReview }: ProductComment
     setLoading(true);
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}/${editingComment}`,
         {
-          method: "POST",
+          method: "PATCH",
           headers: {
             "Content-Type": "application/json",
           },
@@ -129,7 +134,7 @@ const ProductCommentsSection = ({ productId, user, onAddReview }: ProductComment
           body: JSON.stringify({ comment: newComment.trim() }),
         }
       );
-
+      console.log("response>>>", response);
       if (response.ok) {
         toast.success("Comment updated successfully!");
         setNewComment("");
@@ -160,7 +165,9 @@ const ProductCommentsSection = ({ productId, user, onAddReview }: ProductComment
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <MessageCircle className="h-6 w-6 text-primary" />
-          <h2 className="text-2xl font-bold text-foreground">Comments & Reviews</h2>
+          <h2 className="text-2xl font-bold text-foreground">
+            Comments & Reviews
+          </h2>
         </div>
         <button
           onClick={handleAddReviewClick}
@@ -202,7 +209,11 @@ const ProductCommentsSection = ({ productId, user, onAddReview }: ProductComment
                   className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold"
                 >
                   <Send className="h-4 w-4" />
-                  {loading ? "Posting..." : isEditing ? "Update Review" : "Add Review"}
+                  {loading
+                    ? "Posting..."
+                    : isEditing
+                    ? "Update Review"
+                    : "Add Review"}
                 </button>
                 {isEditing && (
                   <button
@@ -230,7 +241,7 @@ const ProductCommentsSection = ({ productId, user, onAddReview }: ProductComment
             <div key={index} className="flex gap-3 p-4 bg-accent/30 rounded-lg">
               <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
                 {comment.user.profileImage?.url ? (
-                  <img
+                  <Image
                     src={comment.user.profileImage.url}
                     alt={comment.user.user_name || "User"}
                     className="w-full h-full rounded-full object-cover"
@@ -242,12 +253,16 @@ const ProductCommentsSection = ({ productId, user, onAddReview }: ProductComment
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h4 className="font-semibold text-foreground">
-                    {comment.user.user_name || comment.user.email?.split("@")[0] || "Anonymous"}
+                    {comment.user.user_name ||
+                      comment.user.email?.split("@")[0] ||
+                      "Anonymous"}
                   </h4>
                   {user?.id === comment.user.id && (
                     <div className="flex gap-1">
                       <button
-                        onClick={() => handleEditComment(comment.comment)}
+                        onClick={() =>
+                          handleEditComment(comment?.id, comment?.comment)
+                        }
                         className="p-1 text-muted-foreground hover:text-primary transition-colors"
                       >
                         <Edit className="h-3 w-3" />

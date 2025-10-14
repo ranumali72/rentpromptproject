@@ -55,7 +55,7 @@ const FAQSection = ({ faqs = defaultFAQs }: FAQSectionProps) => {
       <h2 className="text-2xl font-bold text-foreground mb-6">Frequently Asked Questions</h2>
       <div className="space-y-4">
         {faqs.map((faq, index) => (
-          <div key={index} className="border border-border rounded-lg">
+          <div key={index} className="border border-border rounded-lg overflow-hidden">
             <button
               onClick={() => toggleItem(index)}
               className="w-full flex items-center justify-between p-4 text-left hover:bg-accent transition-colors"

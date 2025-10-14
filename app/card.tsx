@@ -526,7 +526,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               <CardFooter className="flex justify-between">
                  {showCostInfo && (
                   <Badge
-                  className="px-4 py-1.5 text-sm font-medium shadow-sm"
+                  className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
                   variant="secondary"
                   >
                   {finalPrice === 0 ? (
@@ -553,7 +553,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   >
                   <span className="text-ring mr-1">✦</span> {customButtonText || "Try"}
                 </Badge> 
-              </CardFooter>                            
+              </CardFooter>                           
             </Card>
         </Link>
       </div>
@@ -564,5 +564,3 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 // Export the GlobalCard component
 export { GlobalCard };
 export default GlobalCard
-
-

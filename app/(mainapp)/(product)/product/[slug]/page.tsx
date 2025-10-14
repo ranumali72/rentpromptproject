@@ -60,7 +60,6 @@ const StarRating = dynamic<StarRatingProps>(
     ),
   }
 );
-import { AnimatedModelProduct } from "../../../../../components/AnimatedModelProduct";
 const BuyNowProductWrapper = dynamic<BuyNowProductWrapperProps>(
   () => import("@/components/BuyNowProductWrapper"),
   {
@@ -82,43 +81,16 @@ const DescriptionToggle = dynamic(
   }
 );
 
-// Performance: Memoized time calculation
-const getRelativeTime = (dateString: string): string => {
-  const createdAt = new Date(dateString).getTime();
-  const now = new Date().getTime();
-  const diffInMs = now - createdAt;
-
-  const diffInSec = Math.floor(diffInMs / 1000);
-  const diffInMin = Math.floor(diffInSec / 60);
-  const diffInHours = Math.floor(diffInMin / 60);
-  const diffInDays = Math.floor(diffInHours / 24);
-  const diffInMonths = Math.floor(diffInDays / 30);
-  const diffInYears = Math.floor(diffInMonths / 12);
-
-  if (diffInYears > 0)
-    return `${diffInYears} Year${diffInYears > 1 ? "s" : ""} ago`;
-  if (diffInMonths > 0)
-    return `${diffInMonths} Month${diffInMonths > 1 ? "s" : ""} ago`;
-  if (diffInDays > 0)
-    return `${diffInDays} Day${diffInDays > 1 ? "s" : ""} ago`;
-  if (diffInHours > 0)
-    return `${diffInHours} Hour${diffInHours > 1 ? "s" : ""} ago`;
-  if (diffInMin > 0)
-    return `${diffInMin} Minute${diffInMin > 1 ? "s" : ""} ago`;
-  return "Just now";
-};
-
 // Fetch product data from external API
 async function fetchProductData(slug: string) {
   const response = await fetch(
     `${
       process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
-    }/api/products?where[slug][equals]=${encodeURIComponent(slug)}`,
+    }/api/products/productbyslug/${encodeURIComponent(slug)}`,
     {
       method: "GET",
     }
   );
-
   if (!response.ok) {
     if (response.status === 404) {
       throw new Error("Product not found");
@@ -127,7 +99,7 @@ async function fetchProductData(slug: string) {
   }
 
   const data = await response.json();
-  const product = data?.docs?.[0]; // Payload-style response: { docs: [...] }
+  const product = data.data; // Payload-style response: { docs: [...] }
 
   if (!product) {
     throw new Error("Product not found");
@@ -221,7 +193,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
     getServerSideUser(cookies()),
     fetchProductData(slug),
   ]);
-
   const { user } = userResponse;
 
   if (!product) return notFound();
@@ -230,17 +201,23 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const label = PRODUCT_CATEGORIES.find(
     ({ value }) => value === product.category
   )?.label;
-  const validUrls = (product.images
-    ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
-    .filter(Boolean) || []) as string[];
+  const validUrls =
+    product.images
+      ?.map((img: any) => img?.url)
+      .filter(
+        (url: string | null | undefined) => url && !url.includes("null")
+      ) || [];
+
   const productId = product.id;
   const userName = (product.user as any)?.user_name;
   const userId = (product.user as any)?.id;
-  const userImage = (product.user as any)?.profileImage?.url;
-  const likes = (product.likes as string[])?.length || 0;
+  const userImage =
+    (product.user as any)?.profileImage ||
+    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+  const likes = product?.likesCount || 0;
   const isInitiallyLiked =
     product.likes?.some((like: any) => like.user?.id === user?.id) || false;
-  const relativeTime = getRelativeTime(product.createdAt);
+  
 
   return (
     <>
@@ -256,9 +233,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
         userImage={userImage}
         createdAt={product.createdAt}
       />
-      
+
       {/* Similar Products */}
-          {product?.user?.id !== user?.id && (
+      {product?.user?.id !== user?.id && (
         <div className="bg-muted/30 py-12">
           <Container>
             <ProductReel

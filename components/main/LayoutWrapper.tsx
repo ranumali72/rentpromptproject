@@ -30,12 +30,16 @@ export default function LayoutWrapper({
       )}
 
       {/* Main Layout with Sidebar */}
-      <div className="flex flex-1">
+      <div className="flex flex-1 w-full">
         {/* Sidebar */}
-        {!isAcademy && !isDashboard && <SidebarComponent />}
+        {!isAcademy && !isDashboard && (
+          <div className="hidden lg:flex lg:shrink-0 lg:self-stretch">
+            <SidebarComponent />
+          </div>
+        )}
 
         {/* Main Content */}
-        <div className="flex-1 flex-col text-foreground flex min-h-[100dvh] overflow-hidden">
+        <div className="flex flex-1 flex-col text-foreground min-h-[100dvh] overflow-hidden">
           <main className="flex-1 w-full ">{children}</main>
 
           {/* Footer */}

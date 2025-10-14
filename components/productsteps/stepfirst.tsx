@@ -18,35 +18,39 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
       values: "prompt",
       icon: TbPrompt,
       text: "",
-      description: "(AI-ready prompts for text, image, code, and chatbots.)"
+      description: "(AI-ready prompts for text, image, code, and chatbots.)",
     },
     {
       name: "Asset",
       values: "asset",
       icon: LuCassetteTape,
       text: "",
-      description: "(Stock visuals, UI/UX kits, 3D models, video templates, and audio assets.)"
+      description:
+        "(Stock visuals, UI/UX kits, 3D models, video templates, and audio assets.)",
     },
     {
       name: "Datasets (Coming Soon)",
       values: "datasets",
       icon: MdOutlineDatasetLinked,
       text: "Coming Soon",
-      description: "(AI-ready labeled data for ML, research, web scraping, and model training.)"
+      description:
+        "(AI-ready labeled data for ML, research, web scraping, and model training.)",
     },
     {
       name: "Models (Coming Soon)",
       values: "models",
       icon: TbBoxModel,
       text: "Coming Soon",
-      description: "(Pre-trained AI models for text, image, speech, chatbots, and computer vision.)"
+      description:
+        "(Pre-trained AI models for text, image, speech, chatbots, and computer vision.)",
     },
     {
       name: "Automation (Coming Soon)",
       values: "automation",
       icon: TbSettingsAutomation,
       text: "Coming Soon",
-      description: "(No-code workflows, AI bots, Python scripts, and RPA for streamlining tasks.)"
+      description:
+        "(No-code workflows, AI bots, Python scripts, and RPA for streamlining tasks.)",
     },
   ];
 
@@ -83,13 +87,14 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
   const closeModal = () => setIsModalOpen(false);
   return (
     <>
-      <div className="p-8 rounded-lg max-w-4xl mx-auto text-white">
+      <div className="rounded-lg max-w-4xl  mx-auto text-white">
         <div className="mb-6">
           <h2 className="text-2xl md:text-3xl font-bold text-[hsl(var(--card-foreground))]">
             Choose Product Type
           </h2>
           <p className="text-sm md:text-base text-[hsl(var(--muted-foreground))] mt-1">
-            Select what you’re selling: Prompts or Assets. More types coming soon.
+            Select what you’re selling: Prompts or Assets. More types coming
+            soon.
           </p>
         </div>
 
@@ -103,15 +108,23 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
                 className={[
                   "relative flex flex-col items-center justify-center p-5 rounded-xl transition-all duration-300 border",
                   "bg-[hsl(var(--card))] border-[hsl(var(--border))]",
-                  isDisabled ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:scale-105 hover:shadow-lg",
-                  isSelected ? "ring-2 ring-[hsl(var(--primary))] border-[hsl(var(--primary))]" : "",
+                  isDisabled
+                    ? "cursor-not-allowed opacity-60"
+                    : "cursor-pointer hover:scale-105 hover:shadow-lg",
+                  isSelected
+                    ? "ring-2 ring-[hsl(var(--primary))] border-[hsl(var(--primary))]"
+                    : "",
                 ].join(" ")}
                 onClick={() => !isDisabled && handleBoxClick(index)}
                 aria-disabled={isDisabled}
               >
                 <box.icon size={60} />
-                <div className="text-lg font-semibold capitalize text-[hsl(var(--card-foreground))]">{box.name}</div>
-                <div className="text-sm text-center mt-2 text-muted-foreground">{box.description}</div>
+                <div className="text-lg font-semibold capitalize text-[hsl(var(--card-foreground))]">
+                  {box.name}
+                </div>
+                <div className="text-sm text-center mt-2 text-muted-foreground">
+                  {box.description}
+                </div>
                 {isSelected && (
                   <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-br from-white/10 to-transparent"></div>
                 )}
@@ -136,15 +149,21 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
         <div className="flex justify-between">
           <Button
             variant="secondary"
-            onClick={()=>setIsModalOpen(true)}
+            onClick={() => setIsModalOpen(true)}
+            className="px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm"
           >
             Cancel
           </Button>
-          <Button onClick={handleNextStep}>Save & Next</Button>
+          <Button
+            onClick={handleNextStep}
+            className="px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm"
+          >
+            Save & Next
+          </Button>
         </div>
       </div>
       <ConfirmationModal
-      component="prod1st"
+        component="prod1st"
         isOpen={isModalOpen}
         onConfirm={confirmDelete}
         onCancel={closeModal}

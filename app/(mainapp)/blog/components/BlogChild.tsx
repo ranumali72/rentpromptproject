@@ -28,7 +28,7 @@ const BlogChild = () => {
   const [filteredBlogs, setFilteredBlogs] = useState<any[]>([]);
   const [selectedTags, setSelectedTags] = useState<Tags>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [loading, setLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(true); // NEW: For first load
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState<number>(1);
   const [hasMore, setHasMore] = useState(true);
@@ -108,7 +108,7 @@ const BlogChild = () => {
     } catch (err) {
       setError("Failed to load blogs");
     } finally {
-      setLoading(false);
+      setInitialLoading(false); // CHANGED: Set initial loading to false
       setIsFetching(false);
     }
   };
@@ -216,8 +216,6 @@ const BlogChild = () => {
   };
 
   const handleOptionChange = (sectionTitle: string, optionValue: string, checked: boolean) => {
-    console.log("Filter clicked:", sectionTitle, optionValue, checked);
-    
     setFilters(prevFilters => prevFilters.map(section => {
       if (section.title === sectionTitle) {
         return {
@@ -291,6 +289,45 @@ const BlogChild = () => {
   if (error) {
     return <div className="text-destructive">Error: {error}</div>;
   }
+
+   const SkeletonCard = () => (
+    <div className="rounded-2xl border border-border/50 bg-card/50 overflow-hidden relative">
+      {/* Shimmer effect overlay */}
+      <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+      
+      {/* Image skeleton */}
+      <div className="w-full h-48 bg-muted/20 animate-pulse" />
+      
+      {/* Content skeleton */}
+      <div className="p-4 space-y-3">
+        {/* Category badge */}
+        <div className="w-20 h-5 bg-muted/30 rounded-full animate-pulse" />
+        
+        {/* Title */}
+        <div className="space-y-2">
+          <div className="h-5 bg-muted/30 rounded w-3/4 animate-pulse" />
+          <div className="h-5 bg-muted/30 rounded w-1/2 animate-pulse" />
+        </div>
+        
+        {/* Description */}
+        <div className="space-y-2 pt-2">
+          <div className="h-3 bg-muted/20 rounded w-full animate-pulse" />
+          <div className="h-3 bg-muted/20 rounded w-full animate-pulse" />
+          <div className="h-3 bg-muted/20 rounded w-2/3 animate-pulse" />
+        </div>
+        
+        {/* Footer */}
+        <div className="flex items-center justify-between pt-3">
+          <div className="h-4 bg-muted/30 rounded w-24 animate-pulse" />
+          <div className="h-8 w-16 bg-muted/30 rounded-md animate-pulse" />
+        </div>
+      </div>
+    </div>
+  );
+
+
+
+  
 
   return (
     <div className="w-full mx-auto flex min-h-screen px-8 sm:px-4 md:px-6 lg:px-8">
@@ -391,7 +428,16 @@ const BlogChild = () => {
           </DropdownMenu>
         </div>
 
-        {filteredBlogs.length > 0 ? (
+        {/* MAIN CONTENT AREA - FIXED LOGIC */}
+        {initialLoading ? (
+          // Show loader on initial load
+          <div className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full px-6 sm:px-0">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <SkeletonCard key={index} />
+            ))}
+          </div>
+        ) : filteredBlogs.length > 0 ? (
+          // Show blogs when available
           <div className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full px-6 sm:px-0">
             {filteredBlogs.map((blog, index) => (
                <GlobalCard
@@ -412,16 +458,20 @@ const BlogChild = () => {
             ))}
           </div>
         ) : (
-          <div className="text-center py-24 text-muted-foreground">Blog not found</div>
+          // Show "not found" only when initial load is done and no blogs match filters
+          <div className="text-center py-24 text-muted-foreground">
+            {blogs.length === 0 ? "No blogs available" : "No blogs match your filters"}
+          </div>
         )}
 
-        {isFetching && (
+        {/* Pagination loader - only show when fetching more pages */}
+        {isFetching && !initialLoading && (
           <div className="flex justify-center items-center mt-5">
             <Loader2 className="h-8 w-8 spin-animation font-normal text-primary" />
           </div>
         )}
 
-        {!hasMore && !isFetching && (
+        {!hasMore && !isFetching && filteredBlogs.length > 0 && (
           <div className="text-center py-4 text-muted-foreground">No more blogs</div>
         )}
         <div id="load-more-trigger" className="h-10"></div>
