@@ -1,14 +1,28 @@
 "use client";
-import React, { useState, useEffect, useRef, useMemo } from "react";
-import { Trophy, Zap, ShoppingCart, Sparkles, GraduationCap, BookOpen, Users, Home, BarChart3, FolderOpen, CircleDollarSign, Tent} from "lucide-react";
+import React, { useState, useEffect, useMemo } from "react";
+import {
+  Trophy,
+  Zap,
+  ShoppingCart,
+  Sparkles,
+  GraduationCap,
+  BookOpen,
+  Users,
+  CircleDollarSign,
+  Tent,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
+
 import { Sidebar, SidebarBody, SidebarLink } from "../ui/siderbar";
+import { useUser } from "@/provider/User";
 import { useAuth } from "@/app/hooks/use-auth";
 import { useRouter, usePathname } from "next/navigation";
 
 export function SidebarComponent() {
   const [open, setOpen] = useState(true);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const sidebarRef = useRef<HTMLDivElement>(null);
+  const user = useUser();
   const { signOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -17,55 +31,28 @@ export function SidebarComponent() {
     try {
       const currentPath = window.location.pathname + window.location.search;
       await signOut();
-      localStorage.removeItem('token');
+      localStorage.removeItem("token");
       router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
     } catch (error) {
-      console.log('Logout error:', error);
+      console.log("Logout error:", error);
     }
   };
 
-  const links = useMemo(() => [
-    {
-      label: "Community",
-      href: "/community",
-      icon: <Users className="h-4 w-4" />,
-    },
-    {
-      label: "Bounty",
-      href: "https://rentprompts.ai/bounties",
-      icon: <Trophy className="h-4 w-4" />,
-    },
-    {
-      label: "Marketplace",
-      href: "/marketplace",
-      icon: <ShoppingCart className="h-4 w-4" />,
-    },
-    {
-      label: "Generate",
-      href: "/generate",
-      icon: <Sparkles className="h-4 w-4" />,
-    },
-    {
-      label: "Academy",
-      href: "/academy",
-      icon: <GraduationCap className="h-4 w-4" />,
-    },
-    {
-      label: "Blogs",
-      href: "/blog",
-      icon: <BookOpen className="h-4 w-4" />,
-    },
-    {
-      label: "Pricing",
-      href: "/pricing",
-      icon: <CircleDollarSign className="h-4 w-4" />,
-    },
-    {
-      label: "About",
-      href: "/aboutus",
-      icon: <Tent className="h-4 w-4" />,
-    },
-  ], []);
+  const toggleSidebar = () => setOpen((prev) => !prev);
+
+  const links = useMemo(
+    () => [
+      { label: "Community", href: "/community", icon: <Users className="h-4 w-4" /> },
+      { label: "Bounty", href: "/bounties", icon: <Trophy className="h-4 w-4" /> },
+      { label: "Marketplace", href: "/marketplace", icon: <ShoppingCart className="h-4 w-4" /> },
+      { label: "Generate", href: "/generate", icon: <Sparkles className="h-4 w-4" /> },
+      { label: "Academy", href: "/academy", icon: <GraduationCap className="h-4 w-4" /> },
+      { label: "Blogs", href: "/blog", icon: <BookOpen className="h-4 w-4" /> },
+      { label: "Pricing", href: "/pricing", icon: <CircleDollarSign className="h-4 w-4" /> },
+      { label: "About", href: "/aboutus", icon: <Tent className="h-4 w-4" /> },
+    ],
+    []
+  );
 
   const studioLink = {
     label: (
@@ -80,139 +67,105 @@ export function SidebarComponent() {
   };
 
   useEffect(() => {
-    const activeIndex = links.findIndex(link => pathname === link.href);
-  }, [pathname, links]);
-
-  useEffect(() => {
-    const sidebarElement = sidebarRef.current;
-    if (!sidebarElement) return;
-
-    const handleScroll = (e: WheelEvent) => {
-      const scrollableElement = sidebarElement.querySelector('.sidebar-content-scroll') as HTMLElement;
-
-      if (scrollableElement) {
-        const { scrollTop, scrollHeight, clientHeight } = scrollableElement;
-        const deltaY = e.deltaY;
-
-        // Check if we can scroll within the sidebar
-        const canScrollDown = scrollTop + clientHeight < scrollHeight - 1;
-        const canScrollUp = scrollTop > 1;
-
-        // If we can scroll within sidebar, allow it and prevent page scroll
-        if ((deltaY > 0 && canScrollDown) || (deltaY < 0 && canScrollUp)) {
-          // Allow natural scrolling within sidebar
-          e.stopPropagation();
-          return;
-        }
-
-        // If we can't scroll within sidebar, prevent page scroll
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "b") {
         e.preventDefault();
-        e.stopPropagation();
-      } else {
-        // No scrollable content, prevent page scroll
-        e.preventDefault();
-        e.stopPropagation();
+        toggleSidebar();
       }
     };
-
-    // Add event listener
-    sidebarElement.addEventListener('wheel', handleScroll, { passive: false });
-
-    return () => {
-      sidebarElement.removeEventListener('wheel', handleScroll);
-    };
+    window.addEventListener("keydown", handleKeyPress);
+    return () => window.removeEventListener("keydown", handleKeyPress);
   }, []);
-
-  // Mobile-only: listen for custom logout from slim icon bar
-  useEffect(() => {
-    const handler = () => {
-      handleLogout();
-    };
-    if (typeof window !== 'undefined') {
-      window.addEventListener('sidebar-mobile-logout', handler as EventListener);
-    }
-    return () => {
-      if (typeof window !== 'undefined') {
-        window.removeEventListener('sidebar-mobile-logout', handler as EventListener);
-      }
-    };
-  }, []);
-
-  // Dashboard links (existing functionality)
-  const dashboardLinks = [
-    {
-      label: "Home",
-      href: "/",
-      icon: <Home className="h-4 w-4" />,
-    },
-    {
-      label: "Dashboard",
-      href: "/dashboard",
-      icon: <BarChart3 className="h-4 w-4" />,
-    },
-    {
-      label: "My Assets",
-      href: "/dashboard/my-assets",
-      icon: <FolderOpen className="h-4 w-4" />,
-    },
-  ];
 
   return (
-    <div ref={sidebarRef} className="hidden md:block">
-      <Sidebar open={open} setOpen={setOpen}>
-        <SidebarBody className="flex flex-col bg-transparent">
-          {/* Centered Navigation Links */}
-          <div className="flex flex-col justify-center items-center flex-1 min-h-0">
-            <div className="flex flex-col gap-1 relative w-full max-w-[210px]">
-              {/* Background border line */}
-              <div className="absolute -left-1 top-0 w-0.5 bg-sidebar-border/30 h-full"></div>
-              
-              {/* Active/Hover indicator line */}
-              <div
-                className="absolute -left-1 w-0.5 bg-foreground drop-shadow-lg shadow-ring/50 transition-all duration-300 ease-out rounded-full z-20"
-                style={{
-                  height: '40px',
-                  transform: `translateY(${(() => {
-                    // Priority: hover state first, then active page
-                    if (hoveredIndex !== null) {
-                      return hoveredIndex * 44;
-                    }
-                    const activeIndex = links.findIndex(link => pathname === link.href);
-                    return activeIndex >= 0 ? activeIndex * 44 : 0;
-                  })()}px)`,
-                  opacity: hoveredIndex !== null || links.some(link => pathname === link.href) ? 1 : 0,
-                }}
-              ></div>
-              
-              {/* Navigation Links */}
-              {links.map((link, idx) => (
-                <div 
-                  key={idx}
-                  onMouseEnter={() => setHoveredIndex(idx)}
-                  onMouseLeave={() => setHoveredIndex(null)}
-                >
-                  <SidebarLink
-                    link={link}
-                    className={`py-2.5 text-sm relative z-10 transition-all duration-200 ${
-                      pathname === link.href
-                        ? 'text-secondary-foreground font-medium bg-sidebar-primary/10 rounded-md'
-                        : 'text-sidebar-foreground hover:text-sidebar-primary'
-                    }`}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-          
-          {/* About Us Link - Fixed at bottom */}
-          <div className="mt-auto pt-4 border-t border-sidebar-border/20">
-            <SidebarLink
-              link={studioLink}
-              className="py-2.5 text-sm text-sidebar-foreground hover:text-sidebar-primary transition-colors duration-200"
-            />
-          </div>
-        </SidebarBody>
-      </Sidebar>
+    <>
+      {/* ✅ Sidebar (fixed and no page scroll) */}
+      <div
+        className={`fixed top-[70px] left-0 h-[calc(100vh-70px)] transition-all duration-300 z-40 ${
+          open ? "w-[170px] bg-sidebar/80 backdrop-blur-sm" : "w-0"
+        } overflow-hidden`}
+      >
+        {open && (
+          <Sidebar open={open} setOpen={setOpen}>
+           <SidebarBody className="flex flex-col h-full bg-sidebar/80 backdrop-blur-sm">
+  {/* Scrollable links */}
+  <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-sidebar-border scrollbar-track-transparent mt-24 md:mt-32 lg:mt-24 px-2">
+    <div className="flex flex-col gap-1 relative w-full max-w-[210px] mx-auto">
+      {/* Hover line indicator */}
+      <div
+        className="absolute -left-1 w-0.5 bg-foreground transition-all duration-300 ease-out rounded-full z-20"
+        style={{
+          height: "40px",
+          transform: `translateY(${
+            hoveredIndex !== null
+              ? hoveredIndex * 44
+              : links.findIndex((l) => pathname === l.href) * 44
+          }px)`,
+          opacity:
+            hoveredIndex !== null ||
+            links.some((l) => pathname === l.href)
+              ? 1
+              : 0,
+        }}
+      ></div>
+
+      {links.map((link, idx) => (
+        <div
+          key={idx}
+          onMouseEnter={() => setHoveredIndex(idx)}
+          onMouseLeave={() => setHoveredIndex(null)}
+        >
+          <SidebarLink
+            link={link}
+            className={`py-2.5 text-sm relative z-10 transition-all duration-200 ${
+              pathname === link.href
+                ? "text-secondary-foreground font-medium bg-sidebar-primary/10 rounded-md"
+                : "text-sidebar-foreground hover:text-sidebar-primary"
+            }`}
+          />
+        </div>
+      ))}
     </div>
+  </div>
+
+  {/* Fixed AI Studio Button — always visible */}
+  <div className="flex-shrink-0 border-t border-sidebar-border/20 bg-sidebar/90 backdrop-blur-sm px-3.5 py-1 mt-16">
+    <SidebarLink
+      link={studioLink}
+      className="py-2 text-sm text-sidebar-foreground hover:text-sidebar-primary transition-colors duration-200"
+    />
+  </div>
+</SidebarBody>
+
+          </Sidebar>
+        )}
+      </div>
+
+      {/* ✅ Floating Toggle Button */}
+      <button
+        onClick={toggleSidebar}
+        className="fixed top-[100px] left-4 z-[60] flex items-center justify-center 
+        bg-background text-muted-foreground hover:text-foreground 
+        rounded-full shadow-md w-6 h-6 transition-all duration-200"
+        aria-label="Toggle sidebar"
+        title={`${open ? "Close" : "Open"} sidebar (⌘B)`}
+      >
+        {open ? (
+          <PanelLeftClose className="h-4 w-4" />
+        ) : (
+          <PanelLeftOpen className="h-4 w-4" />
+        )}
+      </button>
+
+      {/* ✅ Page Content */}
+      <div
+        className={`transition-all duration-300 ${
+          open ? "ml-[180px]" : "ml-0"
+        }`}
+        style={{ marginTop: "70px" }}
+      >
+        {/* your main content here */}
+      </div>
+    </>
   );
 }

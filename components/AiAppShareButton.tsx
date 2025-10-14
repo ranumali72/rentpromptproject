@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Share2, Facebook, Twitter, Copy, CheckCircle, X } from "lucide-react";
+import { Share2, Facebook, Copy, CheckCircle, X } from "lucide-react";
 import { toast } from "sonner";
 
 interface AiAppShareButtonProps {
@@ -9,6 +9,21 @@ interface AiAppShareButtonProps {
   appUrl: string;
   appImage?: string;
 }
+
+const XLogo = ({ className }: { className?: string }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    focusable="false"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M20.98 2H17.8L12.94 9.35 7.8 2H2l7.96 11.35L2.34 22h3.18l4.96-7.3L15.8 22h5.8l-8.09-11.63L20.98 2Z"
+      fill="currentColor"
+    />
+  </svg>
+);
 
 const AiAppShareButton = ({ appName, appUrl, appImage }: AiAppShareButtonProps) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,10 +49,10 @@ const AiAppShareButton = ({ appName, appUrl, appImage }: AiAppShareButtonProps) 
     }
   };
 
-  const handleTwitterShare = () => {
+  const handleXShare = () => {
     const text = `Check out this AI app: ${appName}`;
-    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareLink)}`;
-    window.open(twitterUrl, "_blank", "width=600,height=400");
+    const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareLink)}`;
+    window.open(xUrl, "_blank", "width=600,height=400");
   };
 
   const handleFacebookShare = () => {
@@ -83,11 +98,11 @@ const AiAppShareButton = ({ appName, appUrl, appImage }: AiAppShareButtonProps) 
               </button>
 
               <button
-                onClick={handleTwitterShare}
+                onClick={handleXShare}
                 className="flex w-full items-center gap-3 rounded px-3 py-2 text-left transition-colors hover:bg-accent"
               >
-                <Twitter className="h-4 w-4 text-blue-400" />
-                <span className="text-sm">Share on Twitter</span>
+                <XLogo className="h-4 w-4" />
+                <span className="text-sm">Share on X</span>
               </button>
 
               <button
