@@ -17,6 +17,7 @@ import DescriptionToggle from "./DescriptionToggle";
 import StarRating from "./RatingStar";
 import ImageSlider from "./ImageSlider";
 import ScrollAnimations from "./ScrollAnimations";
+import { getRelativeTime } from "@/lib/getRelativeTime";
 
 interface ProductDetailsClientProps {
   product: Product;
@@ -105,30 +106,7 @@ const ProductDetailsClient = ({
     setIsLiked(likeStatus);
   }, []);
 
-  const getRelativeTime = (dateString: string): string => {
-    const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
-    const now = new Date().getTime(); // Convert to timestamp (number)
-    const diffInMs = now - createdAt; // Now both are numbers
 
-    const diffInSec = Math.floor(diffInMs / 1000);
-    const diffInMin = Math.floor(diffInSec / 60);
-    const diffInHours = Math.floor(diffInMin / 60);
-    const diffInDays = Math.floor(diffInHours / 24);
-    const diffInMonths = Math.floor(diffInDays / 30);
-    const diffInYears = Math.floor(diffInMonths / 12);
-
-    if (diffInYears > 0)
-      return ` ${diffInYears} Year${diffInYears > 1 ? "s" : ""} ago`;
-    if (diffInMonths > 0)
-      return ` ${diffInMonths} Month${diffInMonths > 1 ? "s" : ""} ago`;
-    if (diffInDays > 0)
-      return ` ${diffInDays} Day${diffInDays > 1 ? "s" : ""} ago`;
-    if (diffInHours > 0)
-      return ` ${diffInHours} Hour${diffInHours > 1 ? "s" : ""} ago`;
-    if (diffInMin > 0)
-      return ` ${diffInMin} Minute${diffInMin > 1 ? "s" : ""} ago`;
-    return "Created just now";
-  };
 
   return (
     <>
@@ -173,7 +151,7 @@ const ProductDetailsClient = ({
                               selectedImageIndex === i ? "ring-2 ring-primary/20" : ""
                             }`}
                           >
-                            <img
+                            <Image
                               src={url}
                               alt={`Product image ${i + 1}`}
                               className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
@@ -256,7 +234,7 @@ const ProductDetailsClient = ({
                           productUrl={`${process.env.NEXT_PUBLIC_SITE_URL}/product/${product?.slug}`}
                           productImage={validUrls[0]}
                         />
-                        <ProductWishlistButton productId={product.id} userId={user?.id ?? null} />
+                        {/* <ProductWishlistButton productId={product.id} userId={user?.id ?? null} /> */}
                       </div>
                     </div>
 
@@ -365,16 +343,16 @@ const ProductDetailsClient = ({
                       </div>
                     )}
 
-                    <div className="text-sm text-muted-foreground space-y-1">
-                      <p className="flex items-center justify-center gap-2">
+                    <div className="text-sm text-start text-muted-foreground space-y-1">
+                      <p className="flex gap-2">
                         <Check className="h-4 w-4 text-green-500" />
                         Instant access after purchase
                       </p>
-                      <p className="flex items-center justify-center gap-2">
+                      <p className="flex gap-2">
                         <Check className="h-4 w-4 text-green-500" />
                         30-day money-back guarantee
                       </p>
-                      <p className="flex items-center justify-center gap-2">
+                      <p className="flex gap-2">
                         <Check className="h-4 w-4 text-green-500" />
                         Lifetime updates included
                       </p>

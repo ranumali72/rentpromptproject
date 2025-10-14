@@ -40,7 +40,7 @@ const LikeButton = ({
       const result = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${productId}`,
         {
-          method: "post",
+          method: "PATCH",
           headers: {
             "Content-Type": "application/json",
           },

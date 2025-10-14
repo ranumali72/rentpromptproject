@@ -162,7 +162,8 @@ useEffect(() => {
       }
 
       // Fetch the image from the URL provided in the response
-      const imageUrl = runResponse.output.imageUrl || runResponse.output;
+      const imageUrl = runResponse.output.Url ;;
+     // const imageUrl = runResponse.output.imageUrl || runResponse.output;
       const response = await fetch(imageUrl);
       const blob = await response.blob();
       const reader = new FileReader();
@@ -213,9 +214,6 @@ useEffect(() => {
         console.error("❌ Error fetching coin balance:", fetchError);
         toast.error("Failed to update balance. Please try again.");
       }
-
-
-      
 
     } catch (error) {
       setSpinLoading(false);
@@ -340,8 +338,9 @@ useEffect(() => {
     setImageFile(e.target.files?.[0] || null);
   };
 
-  if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
+   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
+
 
 return (
     <div className="min-h-screen pt-16 pb-10">
@@ -372,7 +371,7 @@ return (
                 ) : (
                   <>
                     <span className="font-bold text-card-foreground text-xl ml-1 flex items-center card-title">
-                      {model.cost + model.commission}
+                      {model.cost}
                       <Image
                         src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
@@ -393,7 +392,7 @@ return (
           <p className="text-base mb-2">
             <strong>Model Type:</strong>
             <div className="px-2 py-[2px] rounded-md w-fit inline ml-2 bg-secondary text-card-foreground uppercase">
-              {model.modelType}
+              {model.type}
             </div>
           </p>
           <p className="text-base">

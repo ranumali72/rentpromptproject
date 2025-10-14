@@ -6,7 +6,7 @@ interface BackgroundGradientProps {
 
 export default function BackgroundGradient({ children }: BackgroundGradientProps) {
   return (
-    <section className="relative min-h-[24rem] md:min-h-[35vh] w-full overflow-hidden">
+    <section className="relative min-h-[40vh] max-h-[30vh] md:max-h-[40vh] w-full overflow-hidden">
       {/* Distinct Dark Gradient - Different from main background */}
       <div
         className="absolute inset-0"
@@ -49,7 +49,7 @@ export default function BackgroundGradient({ children }: BackgroundGradientProps
       </div>
 
       {/* Content Container */}
-      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-12 h-full flex items-center py-10">
+      <div className="relative z-10 container mx-auto px-0 lg:px-12 h-full  max-h-[35vh] md:max-h-[40vh] flex items-center py-10">
         <div className="w-full">{children}</div>
       </div>
 

@@ -55,6 +55,7 @@ interface BlogListProps {
   totalDocs?: number;
   userId: string;
   title?: string;
+  role?: string;
   limit: number;
 }
 
@@ -63,7 +64,8 @@ const BlogItem = React.memo<{
   data: Blog;
   onBellClick: (e: React.MouseEvent, review: string | undefined) => void;
   onNavigate: (slug: string) => void;
-}>(({ data, onBellClick, onNavigate }) => {
+  role?: string;
+}>(({ data, onBellClick, onNavigate, role }) => {
   const router = useRouter();
   const [imgSrc, setImgSrc] = useState(
     data.images?.[0]?.image?.url?.trim() ||
@@ -161,12 +163,14 @@ const BlogItem = React.memo<{
                   Edit
                 </Link>
                 <div className="flex items-center space-x-2 hover:bg-accent/30 rounded-b-lg">
-                  <ActionBtn
-                    slug={data.id}
-                    collectionName="blogs"
-                    className="flex items-center gap-2 p-2 prevent-navigation w-full"
-                    onClick={(e) => e.stopPropagation()}
-                  />
+                  {(role === "admin" || data.status !== "approved") && (
+                    <ActionBtn
+                      slug={data.id}
+                      collectionName="blogs"
+                      className="flex items-center gap-2 p-2 prevent-navigation w-full"
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                  )}
                 </div>
               </div>
             </div>
@@ -218,6 +222,7 @@ const BlogList: React.FC<BlogListProps> = ({
   initialBlogs = [],
   totalDocs = 0,
   userId,
+  role,
   title,
   limit,
 }) => {
@@ -292,9 +297,10 @@ const BlogList: React.FC<BlogListProps> = ({
         data={data}
         onBellClick={handleBellClick}
         onNavigate={handleNavigate}
+        role={role}
       />
     ),
-    [handleBellClick, handleNavigate]
+    [handleBellClick, handleNavigate, role]
   );
 
   return (

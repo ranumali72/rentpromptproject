@@ -8,6 +8,9 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 const ResetPasswordPage = () => {
@@ -32,6 +35,8 @@ const ResetPasswordPage = () => {
             return;
         }
 
+        setError("");
+
         setIsLoading(true);
         try {
             const response = await axios.post(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/reset-password`, {
@@ -53,36 +58,44 @@ const ResetPasswordPage = () => {
     };
 
     return (
-        <div className="container flex pt-20 md:mt-5 flex-col items-center justify-center lg:px-0">
-            <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
-                <div className="flex flex-col items-center space-y-2 text-center">
+        <div className="container relative flex pt-20 md:mt-5 flex-col items-center justify-center px-4 sm:px-6 lg:px-0">
+        <div className="mx-auto flex w-full max-w-sm flex-col justify-center space-y-6 rounded-xl bg-card/40 px-4 py-6 shadow-sm sm:w-[350px] sm:px-6">
+            <div className="flex flex-col items-center space-y-2 text-center">
                     <h1 className="text-2xl font-semibold tracking-tight">Reset Password</h1>
                     <p className="text-sm text-muted-foreground">Enter your new password to reset your account password.</p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="grid gap-6">
+                <form onSubmit={handleSubmit} className="space-y-4" >
                     <div className="grid gap-2">
                         <div className="grid gap-1 py-2">
-                            <label htmlFor="password" className="block text-sm font-medium text-white">New Password</label>
+                            <Label htmlFor="password" className="text-secondary-foreground">New Password</Label>
                             <div className="relative">
-                                <input
+                                <Input
                                     type={showPassword ? "text" : "password"}
                                     id="password"
                                     value={password}
-                                    min={8}
-                                    onChange={(e) => setPassword(e.target.value)}
+                                    minLength={8}
+                                    onChange={(e) => {
+                                        setPassword(e.target.value);
+                                        if (error) {
+                                            setError("");
+                                        }
+                                    }}
                                     placeholder="New Password"
-                                    className="border border-gray-300 rounded-md p-2 w-full text-black"
+                                    className={cn(
+                                        "placeholder:text-muted-foreground text-foreground pr-10",
+                                        error && "focus-visible:ring-destructive"
+                                    )}
                                 />
                                 <button
                                     type="button"
-                                    className="absolute inset-y-0 top-1 right-0 pr-3 flex items-center text-sm leading-5"
+                                    className="absolute inset-y-0 right-0 px-3 flex items-center text-sm leading-5 text-secondary-foreground"
                                     onClick={() => setShowPassword(!showPassword)}
                                 >
                                     {showPassword ? (
-                                        <EyeOff className="h-5 w-5 text-indigo-400" />
+                                        <EyeOff className="h-5 w-5" />
                                     ) : (
-                                        <Eye className="h-5 w-5 text-indigo-400" />
+                                        <Eye className="h-5 w-5" />
                                     )}
                                 </button>
                             </div>

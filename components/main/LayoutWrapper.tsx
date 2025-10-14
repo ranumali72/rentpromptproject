@@ -13,7 +13,11 @@ export default function LayoutWrapper({
   user: any;
 }) {
   const pathname = usePathname();
-  const isAcademy = pathname.startsWith("/academy");
+  const isAcademy = pathname.startsWith("/academy") || 
+                    pathname.startsWith("/checkout/course") || 
+                    pathname.startsWith("/checkout/workshop") ||
+                    pathname.startsWith("/thank-you/course-success") || 
+                    pathname.startsWith("/thank-you/workshop-success");
   const isDashboard = pathname.startsWith("/dashboard");
   
   return (
@@ -26,16 +30,16 @@ export default function LayoutWrapper({
       )}
 
       {/* Main Layout with Sidebar */}
-      <div className="flex flex-1">
+      <div className="flex flex-1 w-full">
         {/* Sidebar */}
         {!isAcademy && !isDashboard && (
-          <div className="hidden md:flex">
+          <div className="hidden lg:flex lg:shrink-0 lg:self-stretch">
             <SidebarComponent />
           </div>
         )}
 
         {/* Main Content */}
-        <div className="flex-1 flex-col text-foreground flex min-h-[100dvh] overflow-hidden">
+        <div className="flex flex-1 flex-col text-foreground min-h-[100dvh] overflow-hidden">
           <main className="flex-1 w-full ">{children}</main>
 
           {/* Footer */}

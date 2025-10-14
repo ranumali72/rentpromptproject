@@ -29,6 +29,7 @@ type BlogResponse = {
   time?: number;
   user?: User;
   id?: string;
+  status?: string;
 };
 
 const FALLBACK_BLOG_IMAGE =
@@ -144,6 +145,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
       })
     : "";
   const readingTime = blogData?.time ? `${blogData.time} min read` : "";
+  const status =blogData?.status
 
   return (
     <>
@@ -217,7 +219,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     </div>
                   </div>
                   {blogId && (
-                    <BlogDetailButtons user={user} userId={userId ?? undefined} blogId={blogId} />
+                    <BlogDetailButtons user={user} userId={userId ?? undefined} blogId={blogId} status={status} />
                   )}
                 </div>
               </div>

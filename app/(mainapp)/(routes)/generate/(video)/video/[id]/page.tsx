@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
+import { set } from "zod";
 
 interface Model {
   settings: any;
@@ -122,8 +123,8 @@ const ModelDetails = () => {
         });
         return;
       }
-      
-      setOutput(  runResponse.output?.imageUrl || runResponse?.output?.videoUrl || runResponse.output);
+      setOutput( runResponse?.output?.Url);
+
       setSpinLoading(false);
 
       const purchaseResponse = await fetch(
@@ -266,7 +267,7 @@ const handleDownloadVideo = async () => {
                 ) : (
                   <>
                     <span className="font-bold text-card-foreground text-xl ml-1 flex items-center card-title">
-                      {model.cost + model.commission}
+                      {model.cost}
                       <Image
                         src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
@@ -287,7 +288,7 @@ const handleDownloadVideo = async () => {
           <p className="text-base mb-2">
             <strong>Model Type:</strong>
             <div className="px-2 py-[2px] rounded-md w-fit inline ml-2 bg-secondary text-card-foreground uppercase">
-              {model.modelType}
+              {model.type}
             </div>
           </p>
           <p className="text-base">

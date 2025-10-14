@@ -29,40 +29,42 @@ const cardsData = [
 
 const CommunityDiscussion = () => {
   return (
-    <div className="mx-auto py-10 px-8 rounded-xl bg-background text-foreground">
+    <div className="mx-auto max-w-6xl py-10 px-4 sm:px-8 rounded-xl bg-background text-foreground">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="flex items-center justify-between mb-10"
+        className="flex flex-row items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-10"
       >
-        <div className="text-3xl md:text-4xl font-semibold tracking-tight">
+        <h2 className="text-3xl md:text-4xl font-medium text-[hsl(var(--foreground))]">
           Discussion
-        </div>
-        <Link href="https://discord.gg/kPkYbzMvN3" target="_blank">
-          <button className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-[hsl(var(--primary-foreground))] font-semibold py-2 px-4 rounded-full text-sm md:text-md hover:scale-105 transition-transform">
+        </h2>
+        <Link href="https://discord.gg/kPkYbzMvN3" target="_blank" className="shrink-0">
+          <button
+            className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-[hsl(var(--primary-foreground))] font-semibold py-2 px-4 rounded-full text-sm md:text-md transition-transform transform hover:scale-105 hover:brightness-110 shadow-md"
+          >
             Start a discussion →
           </button>
         </Link>
       </motion.div>
 
       {/* Cards */}
-      <div className="grid gap-6 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
+      <div className="grid gap-5 sm:gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
         {cardsData.map((item, index) => (
           <motion.div
             key={index}
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: index * 0.2 }}
-            className="flex flex-row gap-4 p-6 justify-center items-center rounded-lg backdrop-blur-md shadow-xl hover:shadow-2xl transition-all bg-[hsl(var(--card)/0.3)] border border-[hsl(var(--border))]"
+            className="flex flex-col sm:flex-row gap-4 p-6 justify-center sm:justify-start items-center sm:items-start text-center sm:text-left rounded-lg backdrop-blur-md shadow-xl hover:shadow-2xl transition-all bg-[hsl(var(--card)/0.3)] border border-[hsl(var(--border))]"
           >
             <div className="p-4 rounded-full">{item.icon}</div>
             <div>
-              <div className="text-4xl font-bold bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] bg-clip-text text-[hsl(var(--secondary-foreground))]">
+              <div className="text-4xl sm:text-5xl font-bold bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] bg-clip-text text-[hsl(var(--secondary-foreground))]">
                 <CountUp start={0} end={item.number} duration={2} suffix={item.suffix} />
               </div>
-              <div className="text-lg text-[hsl(var(--muted-foreground))] tracking-wide">
+              <div className="text-base sm:text-lg text-[hsl(var(--muted-foreground))] tracking-wide">
                 {item.description}
               </div>
             </div>

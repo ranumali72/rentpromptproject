@@ -178,7 +178,6 @@ const RentReel: React.FC<RentReelProps> = ({
     }, [isLoading, hasMore, paginate, query, sort, model, category, tags, rentReelFilterCriteria, itemsPerPage, page]);
 
     const rentProducts = data?.items || [];
-
     // if (isLoading && page === 1) {
     //     return (
     //         <div className="flex justify-center items-center min-h-[200px] ">
@@ -345,7 +344,7 @@ const RentReel: React.FC<RentReelProps> = ({
                         description={rentProduct.description}
                         totalCost={rentProduct.totalCost}
                         price={rentProduct.price}
-                        images={validUrls}
+                        images={rentProduct?.images}
                         modelType={rentProduct.modelType}
                         modelName={modelNameValue}
                         isFeatured={rentProduct.isFeatured}

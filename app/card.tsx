@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, Star } from "lucide-react";
@@ -12,6 +12,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { useMediaQuery } from "@/app/hooks/use-media-query";
@@ -70,6 +71,7 @@ interface GlobalCardProps {
   useCompactBadgeLayout?: boolean;
   inlineMeta?: boolean;
   useLegacyMetaBadge?: boolean;
+  customButtonText?: string;
 }
 
 const GlobalCard: React.FC<GlobalCardProps> = ({
@@ -107,6 +109,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   useCompactBadgeLayout = false,
   inlineMeta = false,
   useLegacyMetaBadge = false,
+  customButtonText,
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
@@ -118,19 +121,6 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const isDesktop = useMediaQuery("(min-width: 768px)");
-
-  const displayRating = useMemo(() => {
-    if (typeof rating === "number" && Number.isFinite(rating)) {
-      return rating;
-    }
-    if (typeof rating === "string") {
-      const parsed = Number(rating);
-      return Number.isFinite(parsed) ? parsed : undefined;
-    }
-    return undefined;
-  }, [rating]);
-
-  const ratingValue = typeof displayRating === "number" && Number.isFinite(displayRating) ? displayRating : 0;
 
   // Determine if this is a product or AI app
   const isProduct =
@@ -212,6 +202,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       )
       .filter(Boolean) || [];
 
+  const ratingValue = Number(rating ?? 0);
+
   const currentImage =
     validImages[currentImageIndex] ||
     `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
@@ -222,12 +214,6 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       setIsLiked(likes_user_id.includes(user.id));
     }
   }, [likes_user_id, user]);
-
-  useEffect(() => {
-    if (isDesktop) {
-      setIsInfoOpen(false);
-    }
-  }, [isDesktop]);
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -282,21 +268,6 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     }
   };
 
-  const handleInfoButtonInteraction = (event: React.PointerEvent<HTMLButtonElement> | React.MouseEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-    event.stopPropagation();
-
-    if (!isDesktop) {
-      setIsInfoOpen((prev) => !prev);
-    }
-  };
-
-  const handleInfoButtonPointerLeave = () => {
-    if (!isDesktop) {
-      setIsInfoOpen(false);
-    }
-  };
-
   // Handle mouse enter for hover effect
   const handleMouseEnter = () => {
     setIsHovered(true);
@@ -314,70 +285,6 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     return "border-1 border-violet-500/60 hover:border-pink-500 shadow-lg";
   };
 
-  const infoContentBody = (
-    <>
-      <div className="mb-4 space-y-1">
-        {name && (
-          <h3 className="text-lg font-bold capitalize text-secondary-foreground">
-            {name}
-          </h3>
-        )}
-        {creator?.user_name && (
-          <p className="text-sm opacity-90">@{creator.user_name}</p>
-        )}
-      </div>
-
-      {sanitizedOrganization && (
-        <div className="mb-1 text-sm">
-          <span className="text-secondary-foreground">Organization: </span>
-          <span className="text-muted-foreground">{sanitizedOrganization}</span>
-        </div>
-      )}
-
-      {sanitizedModelName && (
-        <div className="mb-1 text-sm">
-          <span className="text-secondary-foreground">Model: </span>
-          <span className="text-muted-foreground">{sanitizedModelName}</span>
-        </div>
-      )}
-
-      {sanitizedModelType && (
-        <div className="text-sm">
-          <span className="text-secondary-foreground">Output Type: </span>
-          <span className="text-muted-foreground">{sanitizedModelType}</span>
-        </div>
-      )}
-
-      {description && (
-        <p className="mb-4 mt-2 text-sm text-muted-foreground">
-          {description.charAt(0).toUpperCase() + description.slice(1)}
-        </p>
-      )}
-
-      <div className="mb-4 space-y-2 text-sm">
-        {createdAt && (
-          <div>
-            <span className="text-muted-foreground">
-              {new Date(createdAt).toLocaleDateString("en-US", {
-                month: "short",
-                day: "2-digit",
-                year: "numeric",
-              })}
-              {time && ` - ${time} mins`}
-            </span>
-          </div>
-        )}
-
-        {sanitizedTags && sanitizedTags.length > 0 && (
-          <div>
-            <span className="text-secondary-foreground">Tags: </span>
-            <span className="text-muted-foreground">{sanitizedTags.join(", ")}</span>
-          </div>
-        )}
-      </div>
-    </>
-  );
-
   // Handle tooltip open change
   //   const handleOpenChange = (open: boolean) => {
   //   if (open) {
@@ -391,6 +298,66 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   //     }
   //   }
   // };
+
+  const handleInfoButtonInteraction = (
+    event: React.MouseEvent<HTMLButtonElement> | React.PointerEvent<HTMLButtonElement>
+  ) => {
+    if (isDesktop) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    setIsInfoOpen(true);
+  };
+
+  const handleInfoButtonPointerLeave = () => {
+    if (isDesktop) return;
+    setIsInfoOpen(false);
+  };
+
+  const infoContentBody = (
+    <div className="space-y-2 text-xs sm:text-sm">
+      {description && (
+        <p className="text-muted-foreground/90">
+          {description.charAt(0).toUpperCase() + description.slice(1)}
+        </p>
+      )}
+
+      <div className="grid gap-1">
+        {sanitizedModelName && (
+          <div className="flex items-center justify-between gap-4">
+            <span className="font-medium text-foreground/70">Model</span>
+            <span className="text-right text-foreground">{sanitizedModelName}</span>
+          </div>
+        )}
+        {sanitizedModelType && (
+          <div className="flex items-center justify-between gap-4">
+            <span className="font-medium text-foreground/70">Type</span>
+            <span className="text-right text-foreground">{sanitizedModelType}</span>
+          </div>
+        )}
+        {sanitizedOrganization && (
+          <div className="flex items-center justify-between gap-4">
+            <span className="font-medium text-foreground/70">Publisher</span>
+            <span className="text-right text-foreground">{sanitizedOrganization}</span>
+          </div>
+        )}
+        {finalPrice !== undefined && (
+          <div className="flex items-center justify-between gap-4">
+            <span className="font-medium text-foreground/70">Cost</span>
+            <span className="text-right text-foreground">
+              {finalPrice === 0 ? "Free" : finalPrice}
+            </span>
+          </div>
+        )}
+        {sanitizedTags && sanitizedTags.length > 0 && (
+          <div className="flex items-start justify-between gap-4">
+            <span className="font-medium text-foreground/70">Tags</span>
+            <span className="text-right text-foreground">{sanitizedTags.join(", ")}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <TooltipProvider delayDuration={0}>
@@ -484,7 +451,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           {/* Image Container - 75% of card height */}
           <Card
               key={id}
-              className="grid overflow-hidden rounded-[26px] border border-border/40 bg-card/90 grid-rows-[auto_auto_1fr_auto]"
+              className="grid 
+              Styles
+              border-1 grid-rows-[auto_auto_1fr_auto]"
             >
               <div className="relative h-48 sm:h-60 overflow-hidden">
                 <Tooltip
@@ -641,7 +610,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   {formatLabel(sanitizedModelType || sanitizedCategoryLabel || "General")}
                 </Badge>
               </div>
-
+              <Badge
+                  className="absolute top-2 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
+                  variant="secondary"
+                  >
+                  {modelType || categoryLabel || "General"}
+              </Badge>              
               <CardContent className="mt-4">
                 <div
                   className={cn(
@@ -725,5 +699,3 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 // Export the GlobalCard component
 export { GlobalCard };
 export default GlobalCard
-
-

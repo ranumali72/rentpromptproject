@@ -225,6 +225,27 @@ const MarqueeRow = ({
 
 // Testimonials Main Section
 export function Testimonials() {
+  console.log("Testimonials component rendering...");
+  
+  useEffect(() => {
+    console.log("Testimonials component mounted");
+    console.log("Motion library available:", typeof motion !== 'undefined');
+    console.log("TestimonialBg component available:", typeof TestimonialBg !== 'undefined');
+    
+    // Add logging to check backend connectivity
+    console.log("Checking backend connectivity...");
+    const backendUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001';
+    console.log("Expected backend URL:", backendUrl);
+    
+    fetch(`${backendUrl}/health`)
+      .then(response => {
+        console.log("Backend health check response:", response.status);
+      })
+      .catch(error => {
+        console.error("Backend connection failed:", error.message);
+      });
+  }, []);
+
   return (
     <section id="testimonials" className="relative isolate w-full py-20 md:py-32">
      
@@ -238,7 +259,6 @@ export function Testimonials() {
           <MarqueeRow items={testimonials.slice(5, 10)} reverse={true} />
         </div>
       </div>
-      <TestimonialBg className="absolute top-0 -z-20"/>
     </section>
   );
 }
