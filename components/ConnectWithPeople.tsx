@@ -39,7 +39,7 @@ export function GlowingEffectDemo() {
           icon={<GraduationCap className="h-10 w-10 text-foreground" />}
           title="Academy"
           description="Empowering learners with comprehensive courses and expert guidance to unlock their full potential."
-          href="/academy"
+          href="/ai-academy"
         />
 
         <GridItem

@@ -145,7 +145,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
               </p>
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
                 <a 
-                  href="/academy" 
+                  href="/ai-academy" 
                   className="px-5 sm:px-6 py-2.5 sm:py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm sm:text-base"
                 >
                   Browse Academy

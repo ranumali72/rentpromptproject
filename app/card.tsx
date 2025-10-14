@@ -32,6 +32,7 @@ interface GlobalCardProps {
   isBlog?: boolean;
   isModel?: boolean;
   isProd?: boolean;
+  isWorkshop?: boolean;
   showCostInfo?: boolean;
 
   // Product-specific fields
@@ -85,6 +86,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   isBlog = false,
   isModel = false,
   isProd = false,
+  isWorkshop = false,
   showCostInfo = true,
   price = 0,
   category,
@@ -665,11 +667,15 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 >
                   {finalPrice === 0 ? (
                     <span className="text-green-200 mr-1">Free</span>
-                  ) : (
-                    <span className="inline-flex items-center gap-2 rounded text-sm font-bold ">
+                  ) : isWorkshop ? (
+                    <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
+                      ₹{finalPrice}
+                    </span>
+                  ) : (  
+                  <span className="inline-flex items-center gap-2 rounded text-sm font-bold ">
                       <Image
-                        // src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                        src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                        // src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
                         alt="Coin"
                         width={14}
                         height={14}

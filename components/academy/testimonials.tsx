@@ -1,49 +1,51 @@
+"use client";
+
 import React from "react";
 
 const testimonials = [
   {
     name: "DIPTI PAWAR",
-    img: "/img/testimonial-dipti.png",
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/testimonial-dipti.png`,
     text: `RentPrompts provided me with hands-on experience in AI, enhancing my skills in prompt engineering and AI research. The supportive team and real-world projects helped me grow in problem-solving and teamwork. This internship boosted my confidence and prepared me for future opportunities in AI. I highly recommend it to anyone passionate about AI and technology!`,
   },
   {
     name: "KRATIKA YADAV",
-    img: "/img/testimonial-kratika.png",
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/testimonial-kratika.png`,
     text: `RentPrompts provided the perfect platform to explore, innovate, and master generative AI in a real-world setting. The mentorship and hands-on projects enhanced my skills in prompt engineering, AI-driven applications, and problem-solving. The supportive environment helped me grow both technically and creatively. I highly recommend this internship to anyone passionate about AI and innovation!`,
   },
   {
     name: "PRIYA PATIDAR",
-    img: "/img/testimonial-priya.png",
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/testimonial-priya.png`,
     text: `RentPrompts has empowered me with cutting-edge AI skills, paving the way for my future in AI innovation! The hands-on experience in prompt engineering, research, and AI content optimization expanded my technical expertise. Collaborating with industry experts in a dynamic environment strengthened my problem-solving and research capabilities. I highly recommend this internship to anyone eager to dive into AI and innovation!`,
   },
   {
     name: "PURVI CHELAWAT",
-    img: "/img/testimonial-purvi.png",
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/testimonial-purvi.png`,
     text: `RentPrompts provided an incredible learning journey, blending creativity, problem-solving, and hands-on AI experience. Working on real-world projects like the Email Generator RAP and Stanza Studio sharpened my skills in prompt engineering and AI research. The supportive mentorship and innovative environment boosted my confidence and career growth. I highly recommend this internship to anyone eager to explore AI-driven solutions!`,
   },
   {
     name: "AYUSHI GURJAR",
-    img: "/img/testimonial-ayushi.png",
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/testimonial-ayushi.png`,
     text: `RentPrompts has been an enriching journey where I gained hands-on experience with NestJS, Payload CMS, and AI model integration. The supportive and collaborative culture empowered my leadership and technical skills. Real-world challenges enhanced my problem-solving abilities and career growth. I felt truly valued as part of the team. "a RARE space where ideas ignite — RentPrompts fuels innovation and growth."`,
   },
   {
     name: "SHRAJIK PATIL",
-    img: "/img/testimonial-shrajik.png",
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/testimonial-shrajik.png`,
     text: `I joined RentPrompts in May 2024 to explore AI-driven solutions and cutting-edge prompt engineering. The opportunity to work with LangChain and contribute to impactful projects in a supportive environment was truly exciting. Collaborating with talented individuals helped me grow both technically and professionally. RentPrompts has been a game-changer in my AI journey!`,
   },
   {
     name: "Alex G",
-    img: "/img/testimonial-dipti.png",
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/testimonial-dipti.png`,
     text: `I’ve taken plenty of courses, but this one gave me actionable skills I use every day.`,
   },
   {
     name: "Priya S",
-    img: "/img/testimonial-dipti.png",
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/testimonial-dipti.png`,
     text: `The real-life examples made the lessons click instantly.`,
   },
   {
     name: "Chris M",
-    img: "/img/testimonial-dipti.png",
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/testimonial-dipti.png`,
     text: `I landed a new job just weeks after finishing the course.`,
   },
 ];

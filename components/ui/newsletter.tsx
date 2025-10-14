@@ -1,3 +1,4 @@
+"use client";
 
 import React from "react";
 
@@ -35,10 +36,13 @@ const NewsletterSection = () => (
         {/* Right: Image - Hidden on mobile */}
         <div className="hidden md:flex flex-1 items-center justify-center relative min-w-0">
           <img
-            src="/img/newsletter-cube.png"
+            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/newsletter-cube.png`}
             alt="Newsletter Cube"
             className="w-full max-w-[400px] h-auto rounded-2xl object-cover z-0"
             style={{ filter: "brightness(0.95) drop-shadow(0 0 32px #5627FF)" }}
+            onError={(e) => { 
+              (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+            }}
           />
         </div>
       </div>

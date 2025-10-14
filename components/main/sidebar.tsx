@@ -38,21 +38,48 @@ export function SidebarComponent() {
     }
   };
 
-  const toggleSidebar = () => setOpen((prev) => !prev);
-
-  const links = useMemo(
-    () => [
-      { label: "Community", href: "/community", icon: <Users className="h-4 w-4" /> },
-      { label: "Bounty", href: "/bounties", icon: <Trophy className="h-4 w-4" /> },
-      { label: "Marketplace", href: "/marketplace", icon: <ShoppingCart className="h-4 w-4" /> },
-      { label: "Generate", href: "/generate", icon: <Sparkles className="h-4 w-4" /> },
-      { label: "Academy", href: "/academy", icon: <GraduationCap className="h-4 w-4" /> },
-      { label: "Blogs", href: "/blog", icon: <BookOpen className="h-4 w-4" /> },
-      { label: "Pricing", href: "/pricing", icon: <CircleDollarSign className="h-4 w-4" /> },
-      { label: "About", href: "/aboutus", icon: <Tent className="h-4 w-4" /> },
-    ],
-    []
-  );
+  const links = useMemo(() => [
+    {
+      label: "Community",
+      href: "/community",
+      icon: <Users className="h-4 w-4" />,
+    },
+    {
+      label: "Bounty",
+      href: "https://rentprompts.ai/bounties",
+      icon: <Trophy className="h-4 w-4" />,
+    },
+    {
+      label: "Marketplace",
+      href: "/marketplace",
+      icon: <ShoppingCart className="h-4 w-4" />,
+    },
+    {
+      label: "Generate",
+      href: "/generate",
+      icon: <Sparkles className="h-4 w-4" />,
+    },
+    {
+      label: "Academy",
+      href: "/ai-academy",
+      icon: <GraduationCap className="h-4 w-4" />,
+    },
+    {
+      label: "Blogs",
+      href: "/blog",
+      icon: <BookOpen className="h-4 w-4" />,
+    },
+    {
+      label: "Pricing",
+      href: "/pricing",
+      icon: <CircleDollarSign className="h-4 w-4" />,
+    },
+    {
+      label: "About",
+      href: "/aboutus",
+      icon: <Tent className="h-4 w-4" />,
+    },
+  ], []);
 
   const studioLink = {
     label: (
