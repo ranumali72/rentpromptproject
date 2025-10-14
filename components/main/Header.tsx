@@ -130,8 +130,10 @@ const Navbar = ({ user }) => {
           </div>
         ) : (
           <div className="min-w-[64px] flex-shrink-0">
-            <NavLoginButtonWrapper />
-            <NavSignUpButtonWrapper />
+            <div className="flex gap-2">
+              <NavLoginButtonWrapper />
+              <NavSignUpButtonWrapper />
+            </div>
           </div>
         )}
 
