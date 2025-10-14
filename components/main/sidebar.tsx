@@ -47,7 +47,7 @@ export function SidebarComponent() {
     },
     {
       label: "Academy",
-      href: "/academy",
+      href: "/ai-academy",
       icon: <GraduationCap className="h-4 w-4" />,
     },
     {

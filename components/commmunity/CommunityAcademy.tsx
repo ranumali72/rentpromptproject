@@ -57,7 +57,7 @@ const CommunityAcademy = () => {
         <h2 className="text-3xl md:text-4xl font-medium text-[hsl(var(--foreground))]">
           Academy
         </h2>
-        <Link prefetch href="/academy" className="shrink-0">
+        <Link prefetch href="/ai-academy" className="shrink-0">
           <button
             className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-[hsl(var(--primary-foreground))] font-semibold py-2 px-4 rounded-full text-sm md:text-md transition-transform transform hover:scale-105 hover:brightness-110 shadow-md"
           >
@@ -88,7 +88,7 @@ const CommunityAcademy = () => {
                 <div className="pt-6 text-base font-semibold">
                   <Link
                     prefetch
-                    href="/academy"
+                    href="/ai-academy"
                     className="text-[hsl(var(--primary))] transition-all duration-300 group-hover:text-foreground"
                   >
                     See more →
