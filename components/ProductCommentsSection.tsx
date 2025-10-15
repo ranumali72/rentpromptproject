@@ -171,7 +171,7 @@ const ProductCommentsSection = ({
     <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
-          <MessageCircle className="h-6 w-6 text-primary hidden sm:inlin" />
+          <MessageCircle className="h-6 w-6 text-primary hidden sm:inline" />
           <h2 className="text-2xl font-bold text-foreground">
             Comments & Reviews
           </h2>
@@ -197,7 +197,7 @@ const ProductCommentsSection = ({
       {/* Add Comment Form */}
       {user && showCommentForm && (
         <div className="mb-6 p-4 bg-accent/50 rounded-lg">
-          <div className="flex gap-3">
+          <div className="flex gap-2 sm:gap-3">
             <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
               <User className="h-4 w-4 text-primary-foreground" />
             </div>
@@ -213,7 +213,7 @@ const ProductCommentsSection = ({
                 <button
                   onClick={isEditing ? handleUpdateComment : handleAddComment}
                   disabled={loading || !newComment.trim()}
-                  className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold"
+                  className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold whitespace-nowrap"
                 >
                   <Send className="h-4 w-4" />
                   {loading
@@ -225,7 +225,7 @@ const ProductCommentsSection = ({
                 {isEditing && (
                   <button
                     onClick={handleCancelEdit}
-                    className="px-4 py-3 bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors"
+                    className="whitespace-nowrap px-4 py-3 bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors"
                   >
                     Cancel
                   </button>

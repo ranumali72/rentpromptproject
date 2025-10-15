@@ -131,10 +131,10 @@ const Page = () => {
             </motion.h1>
             <motion.div
               variants={itemVariants}
-              className="text-muted-foreground"
+              className="text-muted-foreground flex flex-wrap items-center gap-2"
             >
-              Already have an account?
-              <ArrowRight className="h-4 w-4 inline" />
+              <span>Already have an account?</span>
+              <ArrowRight className="h-4 w-4" />
               <Link prefetch={true} href="/sign-in">
                 <Button variant="default">Sign In</Button>
               </Link>

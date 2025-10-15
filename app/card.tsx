@@ -155,7 +155,6 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   }, [likes_user_id, user]);
 
   const handleLike = async (e: React.MouseEvent) => {
-    
     e.preventDefault();
     e.stopPropagation();
 
@@ -176,7 +175,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         headers: {
           "Content-Type": "application/json",
         },
-        credentials:"include",
+        credentials: "include",
       });
 
       if (!result.ok) {
@@ -481,8 +480,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         loading && "opacity-50 cursor-not-allowed"
                       )}
                     >
-                      <Heart className={cn("w-3 h-3", isLiked && "fill-red-400")} />
-                      <span className="font-medium text-white text-xs">{likeCount}</span>
+                      <Heart
+                        className={cn("w-3 h-3", isLiked && "fill-red-400")}
+                      />
+                      <span className="font-medium text-white text-xs">
+                        {likeCount}
+                      </span>
                     </button>
                   )}
                 </Badge>

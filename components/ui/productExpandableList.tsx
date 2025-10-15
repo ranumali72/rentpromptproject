@@ -6,9 +6,6 @@ const ProductExpandableList = ({ items, user }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const itemsToShow = isExpanded ? items : items.slice(0, 3);
 
-  console.log("productCount>>>>>>>>>>>>", items.length);
-  
-
   return (
     <div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

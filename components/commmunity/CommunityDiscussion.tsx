@@ -5,6 +5,7 @@ import React from "react";
 import CountUp from "react-countup";
 import { motion } from "framer-motion";
 import { Users, PenLine, HeartHandshake } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const cardsData = [
   {
@@ -37,15 +38,13 @@ const CommunityDiscussion = () => {
         transition={{ duration: 0.6 }}
         className="flex flex-row items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-10"
       >
-        <h2 className="text-3xl md:text-4xl font-medium text-[hsl(var(--foreground))]">
+        <h2 className="text-3xl md:text-4xl font-medium text-secondary-foreground">
           Discussion
         </h2>
         <Link href="https://discord.gg/kPkYbzMvN3" target="_blank" className="shrink-0">
-          <button
-            className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-[hsl(var(--primary-foreground))] font-semibold py-2 px-4 rounded-full text-sm md:text-md transition-transform transform hover:scale-105 hover:brightness-110 shadow-md"
-          >
+          <Button variant="default" className="rounded-full text-sm md:text-md">
             Start a discussion →
-          </button>
+          </Button>
         </Link>
       </motion.div>
 
