@@ -5,19 +5,7 @@ import Container from "@/components/ui/container";
 import React, { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import GlobalCard from "@/app/card";
-import * as z from "zod";
 import { ArrowLeft, ImageIcon, Loader2 } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { formSchema } from "./constants";
-import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
-import { Button } from "@/components/ui/button";
-import { SpacesHeading } from "@/components/SpacesHeading";
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
-
-import Image from "next/image";
 import { fetchModelsByType } from "@/services/models/modelServices";
 import { useInfiniteScroll } from "@/app/hooks/useInfiniteScroll";
 
@@ -30,20 +18,6 @@ const Imgen = () => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  // useEffect(() => {
-  //   const fetchModels = async () => {
-  //     try {
-  //       // const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=image`);
-  //       // const getdata = await res.json();
-  //       const data = await fetchModelsByType("image");
-  //       console.log("Data>>>", data);
-  //       setModel(data.data);
-  //     } catch (err) {
-  //       console.error(err);
-  //     }
-  //   };
-  //   fetchModels();
-  // }, []);
   const {
     items: model,
     loading,
@@ -92,22 +66,22 @@ const Imgen = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
           {model?.map((model: any) => (
-             <GlobalCard
-                key={model.id}
-                id={model.id}
-                isModel={true}
-                isFeatured={model.isFeatured}
-                name={model.name}
-                description={model.description}
-                images={model?.modelImage}
-                modelType={model.type}
-                organization={model.organization}
-                href={`/generate/image/${model.id}`}
-                totalCost={model.cost}
-              />
-               ))}
-              
-{
+            <GlobalCard
+              key={model.id}
+              id={model.id}
+              isModel={true}
+              isFeatured={model.isFeatured}
+              name={model.name}
+              description={model.description}
+              images={model?.modelImage}
+              modelType={model.type}
+              organization={model.organization}
+              href={`/generate/image/${model?.slug}`}
+              totalCost={model.cost}
+            />
+          ))}
+
+          {
             // <Link
             //   prefetch={true}
             //   href={`/generate/image/${m.id}`}
@@ -137,7 +111,6 @@ const Imgen = () => {
             //         </div>
             //         )}
             //       </div>
-
             //       <div className="relative z-10 flex flex-col p-4 bg-gradient-to-br from-[hsl(var(--card))] via-[hsl(var(--card)/0.8)] to-[hsl(var(--card))] h-40">
             //         <CardItem
             //           translateZ="40"
@@ -145,7 +118,6 @@ const Imgen = () => {
             //         >
             //           {m.organization}/{m.name}
             //         </CardItem>
-
             //         <CardItem
             //           as="p"
             //           translateZ="40"
@@ -154,7 +126,6 @@ const Imgen = () => {
             //           {m.description ||
             //             "Effortlessly generate stunning images using our AI model."}
             //         </CardItem>
-
             //         <CardItem
             //           as="p"
             //           translateZ="40"
@@ -176,7 +147,6 @@ const Imgen = () => {
             //             </span>
             //           )}
             //         </CardItem>
-
             //         <div className="mt-auto absolute bottom-0 right-0 p-2 flex justify-end">
             //           <CardItem
             //             translateZ={40}
@@ -189,7 +159,7 @@ const Imgen = () => {
             //     </CardBody>
             //   </CardContainer>
             // </Link>
-}
+          }
         </div>
         {hasMore && (
           <div

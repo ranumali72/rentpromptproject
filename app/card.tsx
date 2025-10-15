@@ -176,6 +176,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         headers: {
           "Content-Type": "application/json",
         },
+        credentials:"include",
       });
 
       if (!result.ok) {
