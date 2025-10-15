@@ -115,7 +115,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
           </div>
         </div>
         <div className="flex gap-2 items-center">
-          <p className="shrink text-base sm:text-[33px] capitalize text-navy-700 text-secondary-foreground">
+          <p className="shrink text-lg sm:text-[33px] capitalize text-navy-700 text-secondary-foreground">
             <span className="font-bold capitalize">{displayTitle}</span>
           </p>
           {buttonLink && (
