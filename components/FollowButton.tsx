@@ -18,7 +18,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
   followers,
   following,
 }) => {
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(false);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followersCount, setFollowersCount] = useState(followers);
   const [followingCount, setFollowingCount] = useState(following);
@@ -61,14 +61,14 @@ const FollowButton: React.FC<FollowButtonProps> = ({
     const fetchFollowers = () => {
       if (!loginUser) {
         setIsFollowing(false);
-        setLoading(false);
+        return;
       }
 
       const followers = userPortfolio?.followers?.map(
         (followedUser: any) => followedUser?.user?.id
       );
       setIsFollowing(followers?.includes(loginUser?.id));
-      setLoading(false);
+      // setLoading(false);
     };
 
     fetchFollowers();

@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
+import { fetchModelBySlug } from "@/services/models/modelServices";
 
 interface Model {
   settings: any;
@@ -36,7 +37,7 @@ const ModelDetails = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const type = "audio";
-  const { id } = useParams();
+  const { slug } = useParams();
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
@@ -50,17 +51,12 @@ const ModelDetails = () => {
   >({});
 
   const setCoinBalance = useSetCoinBalance();
-
-  useEffect(() => {
-    if (!id) return;
+useEffect(() => {
+    if (!slug) return;
     const fetchModel = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getModelById/${id}`);
-        if (!res.ok) {
-          throw new Error("Model not found");
-        }
-        const data = await res.json();
+        const data = await fetchModelBySlug(slug);
         setModel(data.data);
         const initialSettings = getInitialSettings(
           data.data.settings.ModelAudioFalSettings
@@ -74,7 +70,7 @@ const ModelDetails = () => {
       }
     };
     fetchModel();
-  }, [id, type]);
+  }, [slug, type]);
 
   const getInitialSettings = (settings) => {
     const initialSettings = {};
@@ -90,7 +86,7 @@ const ModelDetails = () => {
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setAudioFile(null)
+    setAudioFile(null);
 
     try {
       setSpinLoading(true);
@@ -98,9 +94,9 @@ const ModelDetails = () => {
       const formObject = Object.fromEntries(formData.entries());
       const finalModelSetting = modelSettings ? modelSettings : model.settings;
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${id}`,
-        { obj: formObject, settings: finalModelSetting, url: base64Image }, 
-        { withCredentials: true}
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${model?.id}`,
+        { obj: formObject, settings: finalModelSetting, url: base64Image },
+        { withCredentials: true }
       );
 
       if (runResponse.success === false || runResponse.audio_file === null) {
@@ -110,15 +106,20 @@ const ModelDetails = () => {
       const { output } = runResponse;
 
       if (output.error) {
-        toast.error("Currently Model are not available, Please try after some time.");
-        const emailResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: 'include',
-          body: JSON.stringify({ errorMessage: output.error }),
-        });
+        toast.error(
+          "Currently Model are not available, Please try after some time."
+        );
+        const emailResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+            body: JSON.stringify({ errorMessage: output.error }),
+          }
+        );
         return;
       }
 
@@ -137,9 +138,9 @@ const ModelDetails = () => {
           headers: {
             "Content-Type": "application/json",
           },
-          credentials: 'include',
+          credentials: "include",
           body: JSON.stringify({
-            modelId: id,
+            modelId: model?.id,
           }),
         }
       );
@@ -147,9 +148,12 @@ const ModelDetails = () => {
       const data = await purchaseResponse.json();
 
       try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
-          credentials: "include",
-        });
+        const userRes = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+          {
+            credentials: "include",
+          }
+        );
 
         if (!userRes.ok) {
           throw new Error("Failed to fetch updated user data");
@@ -174,7 +178,9 @@ const ModelDetails = () => {
     } catch (error) {
       setSpinLoading(false);
       if (error.response) {
-        toast.error("Failed to communicate with model. Please contact support.");
+        toast.error(
+          "Failed to communicate with model. Please contact support."
+        );
       } else {
         toast.error("An error occurred. Please try again.");
       }
@@ -234,34 +240,34 @@ const ModelDetails = () => {
       let blob; // To hold the blob for cleanup if needed
 
       // Handle blob URLs (from MediaRecorder etc.)
-      if (audioFile.startsWith('blob:')) {
+      if (audioFile.startsWith("blob:")) {
         const response = await fetch(audioFile);
         blob = await response.blob();
         downloadUrl = window.URL.createObjectURL(blob);
       }
       // Handle external URLs - we need to fetch them first to force download
-      else if (audioFile.startsWith('http')) {
+      else if (audioFile.startsWith("http")) {
         const response = await fetch(audioFile);
         blob = await response.blob();
         downloadUrl = window.URL.createObjectURL(blob);
       }
 
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = downloadUrl;
-      link.download = `audio-output-${Date.now()}.${blob?.type.includes('mp3') ? 'mp3' : 'wav'}`;
-      link.style.display = 'none';
+      link.download = `audio-output-${Date.now()}.${
+        blob?.type.includes("mp3") ? "mp3" : "wav"
+      }`;
+      link.style.display = "none";
       document.body.appendChild(link);
       link.click();
 
       // Cleanup
       setTimeout(() => {
         document.body.removeChild(link);
-        if (downloadUrl.startsWith('blob:')) {
+        if (downloadUrl.startsWith("blob:")) {
           window.URL.revokeObjectURL(downloadUrl);
         }
       }, 100);
-
-
     } catch (error) {
       toast.error("Failed to download audio");
       console.error("Download error:", error);
@@ -276,11 +282,13 @@ const ModelDetails = () => {
           const blob = await response.blob();
 
           // Create a File object from the blob
-          const file = new File([blob], 'audio-output.wav', { type: 'audio/wav' });
+          const file = new File([blob], "audio-output.wav", {
+            type: "audio/wav",
+          });
 
           // Share the file
           await navigator.share({
-            title: 'Audio Output',
+            title: "Audio Output",
             text: `Check out this audio generated by ${model?.name}`,
             files: [file],
           });
@@ -290,7 +298,7 @@ const ModelDetails = () => {
           toast.success("Audio link copied to clipboard");
         }
       } catch (error) {
-        if (error.name !== 'AbortError') {
+        if (error.name !== "AbortError") {
           console.error("Share error:", error);
           toast.error("Failed to share audio");
         }
@@ -299,8 +307,6 @@ const ModelDetails = () => {
       toast.error("No audio file available to share");
     }
   };
-
-
 
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
@@ -353,7 +359,9 @@ const ModelDetails = () => {
                         className="inline ml-[1px] mt-[3px]"
                       />
                     </span>
-                    <span className="text-lg ml-1 mt-[3px] card-subtitle text-card-foreground">credits</span>
+                    <span className="text-lg ml-1 mt-[3px] card-subtitle text-card-foreground">
+                      credits
+                    </span>
                   </>
                 )}
               </span>
@@ -378,9 +386,7 @@ const ModelDetails = () => {
           {/* Highlight Examples Section */}
           {model.examples.length > 0 && (
             <div className="mt-6">
-              <h4 className="card-title text-card-foreground">
-                Examples:
-              </h4>
+              <h4 className="card-title text-card-foreground">Examples:</h4>
               <div className="flex flex-col md:flex-row gap-1 md:gap-2">
                 {model.examples.map((example, index) => (
                   <div
@@ -391,7 +397,9 @@ const ModelDetails = () => {
                       <strong className="text-card-foreground">
                         Example {index + 1}:
                       </strong>{" "}
-                      <span className="text-muted-foreground">{example.example}</span>
+                      <span className="text-muted-foreground">
+                        {example.example}
+                      </span>
                     </p>
                   </div>
                 ))}
@@ -409,10 +417,7 @@ const ModelDetails = () => {
           >
             {model.enablePrompt && (
               <div className="mb-4">
-                <label
-                  className="card-title mb-2 block"
-                  htmlFor="prompt"
-                >
+                <label className="card-title mb-2 block" htmlFor="prompt">
                   Enter Prompt:
                 </label>
                 <Textarea

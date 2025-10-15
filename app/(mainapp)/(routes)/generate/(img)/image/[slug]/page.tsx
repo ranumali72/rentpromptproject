@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -16,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
-
+import { fetchModelBySlug } from "@/services/models/modelServices";
 
 export interface Model {
   id: string;
@@ -42,27 +41,23 @@ const ModelDetails = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const type = "image";
-  const { id } = useParams();
+  const { slug } = useParams();
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
-  const [user,setUser] = useState<any>(null);
-  const [checkUser,setCheckUser] = useState<any>(null);
+  const [user, setUser] = useState<any>(null);
+  const [checkUser, setCheckUser] = useState<any>(null);
   const router = useRouter();
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
 
-   const setCoinBalance = useSetCoinBalance();
+  const setCoinBalance = useSetCoinBalance();
 
   useEffect(() => {
-    if (!id) return;
+    // if (!slug) return;
     const fetchModel = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getModelById/${id}`);
-        if (!res.ok) {
-          throw new Error("Model not found");
-        }
-        const data = await res.json();
+        const data = await fetchModelBySlug(slug);
         setModel(data.data);
       } catch (error) {
         console.error("Error fetching model:", error);
@@ -71,37 +66,36 @@ const ModelDetails = () => {
       }
     };
     fetchModel();
-  }, [id, type]);
+  }, [slug, type]);
 
-
-useEffect(() => {
-  const fetchUser = async () => {
-    try {
-       const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include'}
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+          { credentials: "include" }
         );
 
-      if (!res.ok) throw new Error("Failed to fetch user data");
+        if (!res.ok) throw new Error("Failed to fetch user data");
 
-      const data = await res.json();
-      setCheckUser(data.data);
-    } catch (err) {
-      console.error("Failed to fetch user:", err);
-      setUser(null); 
-    }
-  };
+        const data = await res.json();
+        setCheckUser(data.data);
+      } catch (err) {
+        console.error("Failed to fetch user:", err);
+        setUser(null);
+      }
+    };
 
-  fetchUser(); 
-}, []);
-
+    fetchUser();
+  }, []);
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setOutput('');
+    setOutput("");
 
     if (!checkUser) {
-     toast.error("Please login to continue.");
-     return;
+      toast.error("Please login to continue.");
+      return;
     }
 
     try {
@@ -118,27 +112,25 @@ useEffect(() => {
 
       const modelSettingsWithSeed = modelSettings
         ? {
-          ...modelSettings,
-          seed: modelSettings.seed
-            ? parseInt(modelSettings.seed as string, 10)
-            : undefined, // Convert seed to integer if it exists
-        }
-        : model.settings.reduce(
-          (acc, setting) => {
+            ...modelSettings,
+            seed: modelSettings.seed
+              ? parseInt(modelSettings.seed as string, 10)
+              : undefined, // Convert seed to integer if it exists
+          }
+        : model.settings.reduce((acc, setting) => {
             acc[setting.name] = setting.type === "integer" ? 0 : ""; // Default values based on type
             return acc;
-          },
-          {} as Record<string, any>
-        );
+          }, {} as Record<string, any>);
 
       // Run the model and get the response
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${model?.id}`,
         {
           obj: selectedFields,
           settings: modelSettingsWithSeed,
           url: base64Image,
-        }, { withCredentials: true}
+        },
+        { withCredentials: true }
       );
 
       if (runResponse.success === false) {
@@ -148,22 +140,26 @@ useEffect(() => {
 
       const { output } = runResponse;
 
-
-      if(output.error || output === null) {
-        toast.error("Currently Model are not available, Please try after some time.");
-        const emailResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ errorMessage: output.error }),
-        });
+      if (output.error || output === null) {
+        toast.error(
+          "Currently Model are not available, Please try after some time."
+        );
+        const emailResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ errorMessage: output.error }),
+          }
+        );
         return;
       }
 
       // Fetch the image from the URL provided in the response
-      const imageUrl = runResponse.output.Url ;;
-     // const imageUrl = runResponse.output.imageUrl || runResponse.output;
+      const imageUrl = runResponse.output.Url;
+      // const imageUrl = runResponse.output.imageUrl || runResponse.output;
       const response = await fetch(imageUrl);
       const blob = await response.blob();
       const reader = new FileReader();
@@ -173,7 +169,7 @@ useEffect(() => {
       };
       setSpinLoading(false);
 
-      reader.readAsDataURL(blob);  
+      reader.readAsDataURL(blob);
 
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
@@ -182,9 +178,9 @@ useEffect(() => {
           headers: {
             "Content-Type": "application/json",
           },
-          credentials: 'include',
+          credentials: "include",
           body: JSON.stringify({
-            modelId: id,
+            modelId: model?.id,
           }),
         }
       );
@@ -198,9 +194,12 @@ useEffect(() => {
       }
 
       try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
-          credentials: "include",
-        });
+        const userRes = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+          {
+            credentials: "include",
+          }
+        );
 
         if (!userRes.ok) {
           throw new Error("Failed to fetch updated user data");
@@ -214,11 +213,12 @@ useEffect(() => {
         console.error("❌ Error fetching coin balance:", fetchError);
         toast.error("Failed to update balance. Please try again.");
       }
-
     } catch (error) {
       setSpinLoading(false);
       if (error.response) {
-         toast.error("Failed to communicate with  model. Please contact support.");
+        toast.error(
+          "Failed to communicate with  model. Please contact support."
+        );
       } else {
         toast.error("An error occurred. Please try again.");
       }
@@ -269,60 +269,67 @@ useEffect(() => {
     }
   };
 
- const handleShareImage = async () => {
-  try {
-    // First try to download (works everywhere)
-    const response = await fetch(output);
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'shared-image.jpg';
-    
-    // Check for Web Share API (mobile browsers)
-    if (navigator.share) {
-      try {
-        const file = new File([blob], "shared-image.jpg", { type: blob.type });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: "Check this out!",
-            text: "Here's the image I generated.",
+  const handleShareImage = async () => {
+    try {
+      // First try to download (works everywhere)
+      const response = await fetch(output);
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "shared-image.jpg";
+
+      // Check for Web Share API (mobile browsers)
+      if (navigator.share) {
+        try {
+          const file = new File([blob], "shared-image.jpg", {
+            type: blob.type,
           });
-          return; // Success - exit early
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: "Check this out!",
+              text: "Here's the image I generated.",
+            });
+            return; // Success - exit early
+          }
+        } catch (shareError) {
+          console.log("Web Share failed, trying other methods");
         }
-      } catch (shareError) {
-        console.log("Web Share failed, trying other methods");
       }
-    }
-    
-    // Check for Clipboard API (modern browsers)
-    if (navigator.clipboard && navigator.clipboard.write) {
-      try {
-        await navigator.clipboard.write([
-          new ClipboardItem({
-            [blob.type]: blob
-          })
-        ]);
-        toast.error("Image copied to clipboard! You can paste it in chats or emails.");
-        return;
-      } catch (clipboardError) {
-        console.log("Clipboard copy failed, falling back to download");
+
+      // Check for Clipboard API (modern browsers)
+      if (navigator.clipboard && navigator.clipboard.write) {
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              [blob.type]: blob,
+            }),
+          ]);
+          toast.error(
+            "Image copied to clipboard! You can paste it in chats or emails."
+          );
+          return;
+        } catch (clipboardError) {
+          console.log("Clipboard copy failed, falling back to download");
+        }
       }
+
+      // Final fallback - trigger download
+      a.click();
+      alert(
+        "Image downloaded! You can now share it from your downloads folder."
+      );
+
+      // Clean up
+      setTimeout(() => URL.revokeObjectURL(url), 100);
+    } catch (error) {
+      console.error("Sharing failed:", error);
+      alert(
+        "Sharing failed. Right-click the image and select 'Save image as...'"
+      );
     }
-    
-    // Final fallback - trigger download
-    a.click();
-    alert("Image downloaded! You can now share it from your downloads folder.");
-    
-    // Clean up
-    setTimeout(() => URL.revokeObjectURL(url), 100);
-    
-  } catch (error) {
-    console.error("Sharing failed:", error);
-    alert("Sharing failed. Right-click the image and select 'Save image as...'");
-  }
-};
+  };
 
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
@@ -338,11 +345,10 @@ useEffect(() => {
     setImageFile(e.target.files?.[0] || null);
   };
 
-   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
+  if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
 
-
-return (
+  return (
     <div className="min-h-screen pt-16 pb-10">
       <div className="flex justify-start max-w-6xl mx-auto mt-4 mb-2">
         <button
@@ -380,7 +386,9 @@ return (
                         className="inline ml-[1px] mt-[3px]"
                       />
                     </span>
-                    <span className="text-lg ml-1 mt-[3px] card-subtitle text-card-foreground">credits</span>
+                    <span className="text-lg ml-1 mt-[3px] card-subtitle text-card-foreground">
+                      credits
+                    </span>
                   </>
                 )}
               </span>
@@ -405,9 +413,7 @@ return (
           {/* Highlight Examples Section */}
           {model.examples.length > 0 && (
             <div className="mt-6">
-              <h4 className="card-title text-card-foreground">
-                Examples:
-              </h4>
+              <h4 className="card-title text-card-foreground">Examples:</h4>
               <div className="flex flex-col md:flex-row gap-1 md:gap-2">
                 {model.examples.map((example, index) => (
                   <div
@@ -418,7 +424,9 @@ return (
                       <strong className="text-card-foreground">
                         Example {index + 1}:
                       </strong>{" "}
-                      <span className="text-muted-foreground">{example.example}</span>
+                      <span className="text-muted-foreground">
+                        {example.example}
+                      </span>
                     </p>
                   </div>
                 ))}
@@ -436,10 +444,7 @@ return (
           >
             {model.enablePrompt && (
               <div className="mb-4">
-                <label
-                  className="card-title mb-2 block"
-                  htmlFor="prompt"
-                >
+                <label className="card-title mb-2 block" htmlFor="prompt">
                   Enter Prompt:
                 </label>
                 <Textarea
@@ -553,7 +558,6 @@ return (
                       <ImageWithAspectRatio imageSrc={output} />
                     </div>
                   </div>
-
                 )}
               </div>
             ) : (

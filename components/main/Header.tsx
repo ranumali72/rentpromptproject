@@ -104,15 +104,15 @@ const Navbar = ({ user }) => {
     {/* Right: Search + Menu on mobile, Search + AI Studio + Profile on desktop */}
     <div className="flex items-center">
       {/* Mobile Only */}
-      <div className="flex items-center lg:hidden">
+      <div className="flex items-center gap-2 lg:hidden">
         {!searchOpen ? (
-          <Search className="text-2xl cursor-pointer searchanything ml-2" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
+          <Search className="text-2xl cursor-pointer searchanything" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
         ) : (
-          <X className="text-3xl cursor-pointer ml-2" onClick={() => setSearchOpen(false)} />
+          <X className="text-3xl cursor-pointer" onClick={() => setSearchOpen(false)} />
         )}
 
         {user?.id ? (
-          <div className="flex items-center">
+          <div className="flex items-center gap-2">
             <button className="flex items-center justify-center gap-1
               bg-gradient-to-r from-primary to-secondary text-primary-foreground
               font-semibold text-xs px-2 h-8 rounded-[var(--radius)]
@@ -127,14 +127,14 @@ const Navbar = ({ user }) => {
             <AccountDropdown4 user={user} />
           </div>
         ) : (
-          <div className="min-w-[64px] ml-2">
+          <div className="flex items-center gap-3">
             <NavLoginButtonWrapper />
-            <NavSignUpButtonWrapper />
+            {pathname !== "/" && <NavSignUpButtonWrapper />}
           </div>
         )}
 
         {!menuOpen ? (
-          <Menu className="text-2xl cursor-pointer ml-2" onClick={() => setMenuOpen(true)} />
+          <Menu className="text-2xl cursor-pointer" onClick={() => setMenuOpen(true)} />
         ) : (
           <X className="text-3xl cursor-pointer" onClick={() => setMenuOpen(false)} />
         )}

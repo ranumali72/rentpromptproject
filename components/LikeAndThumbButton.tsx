@@ -24,6 +24,7 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
       if (!loginUser) {
         setIsLike(false);
         setLoading(false);
+        return;
       }
       const likeUsers = userPortfolio?.likes?.map((likeUser: any) => likeUser?.user?.id) ?? [];
       setIsLike(likeUsers?.includes(loginUser?.id));
@@ -32,8 +33,6 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
 
     fetchIsLike();
   }, [userPortfolio?.id]);
-
-  useEffect(() => {}, [isLike]);
 
   const handleLike = async () => {
     if (!loginUser) return toast.error("Please login to like this user");
@@ -74,9 +73,9 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
     <div className="absolute top-[120px] sm:top-[110px] -right-0 backdrop-blur-3xl bg-white/30 flex items-center gap-2 px-2 py-1 rounded-xl flex ">
       <div className="flex gap-1 justify-center items-center">
         <Heart
-          className={`cursor-pointer ${
+          className={`cursor-pointer transition ${
             isLike ? "fill-red-600 text-red-600 " : "text-white"
-          } ${loading ? "animate-pulse text-red-500 fill-red-500" : ""}`}
+          } ${loading ? "pointer-events-none animate-pulse text-red-500 fill-red-500" : ""}`}
           onClick={handleLike}
         />
         <div className="text-muted">{likesCount}</div>

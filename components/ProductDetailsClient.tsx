@@ -131,9 +131,9 @@ const ProductDetailsClient = ({
         user={user}
       />
 
-      <div className="min-h-screen bg-background pt-16 md:pt-17">
+      <div className="min-h-screen bg-background pt-16 md:pt-17 overflow-hidden">
         {/* Hero Section */}
-        <div className="bg-card border-b border-border">
+        <div className="bg-card border-b border-border w-full">
           <div className="max-w-7xl mx-auto px-4 py-8 md:py-12">
             <div className="flex flex-col lg:flex-row gap-0">
               {/* Combined Hero Section: image + product info inside a single wrapper */}
