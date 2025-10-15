@@ -36,6 +36,7 @@ export default function Cta() {
           >
             Start Selling
             <ArrowRight className="h-4 w-4 flex-shrink-0" />
+             <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
           </Button>
         </Link>
       </div>
