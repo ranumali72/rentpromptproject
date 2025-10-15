@@ -31,6 +31,7 @@ const ExpandableList = ({ items, user }) => {
 
           return (
             <GlobalCard
+                  key={`rapp-${i}`}
                   id={item.id}
                   name={item.name}
                   isProd={true}

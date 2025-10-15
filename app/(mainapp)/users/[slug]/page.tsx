@@ -167,7 +167,7 @@ const page = async ({ params }: PageProps) => {
             </div>
             <div className="text-white text-base font-light">
               {interests.length === 0 ? (
-                <p className="italic">None yet.</p>
+                <span className="italic">None yet.</span>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {interests.map((interest, i) => (
@@ -192,7 +192,7 @@ const page = async ({ params }: PageProps) => {
             </div>
             <div className="text-white text-base font-light">
               {skills.length === 0 ? (
-                <p className="italic">None yet.</p>
+                <span className="italic">None yet.</span>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {skills.map((skill, i) => (
@@ -217,7 +217,7 @@ const page = async ({ params }: PageProps) => {
             </div>
             <div className="text-white text-base font-light">
               {profession === "" && experience === "" ? (
-                <div className="italic">None yet.</div>
+                <span className="italic">None yet.</span>
               ) : (
                 <div>
                   {profession && (

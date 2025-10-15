@@ -85,13 +85,13 @@ const Bounty = ({ bounties, user }) => {
 
                         <button className="bg-muted text-foreground text-sm rounded-full px-3 py-1 hover:bg-muted/70 w-full sm:w-auto">
                           {isCompleted ? (
-                            <p className="text-green-500 text-sm">Completed</p>
+                            <span className="text-green-500 text-sm">Completed</span>
                           ) : isExpired ? (
-                            <p className="text-red-500 text-sm">Expired</p>
+                            <span className="text-red-500 text-sm">Expired</span>
                           ) : (
-                            <p className="text-yellow-500 text-sm">
+                            <span className="text-yellow-500 text-sm">
                               {daysLeft} day{daysLeft === 1 ? "" : "s"} left
-                            </p>
+                            </span>
                           )}
                         </button>
                       </div>

@@ -46,7 +46,7 @@ const Course = ({ courses, user }) => {
                     <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">
                       <div className="flex justify-between">
                         <div className="flex items-center">
-                          <p className="text-4xl font-bold">
+                          <div className="text-4xl font-bold">
                             {course.cost === 0 ? (
                               <div className="px-3 py-1 rounded-full bg-gradient-to-r  text-white text-xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
                                 FREE
@@ -54,7 +54,7 @@ const Course = ({ courses, user }) => {
                             ) : (
                               course.cost
                             )}
-                          </p>
+                          </div>
                           {course.cost === 0 ? (
                             ""
                           ) : (
