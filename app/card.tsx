@@ -12,7 +12,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 
@@ -22,7 +21,7 @@ interface GlobalCardProps {
   id: string;
   name: string;
   description: string;
-  images: string[];
+  images: any;
   href: string;
   user?: any;
   className?: string;
@@ -36,7 +35,7 @@ interface GlobalCardProps {
 
   // Product-specific fields
   price?: number;
-  category?: string;
+  category?: any;
   listingCategory?: string;
   productCategory?: any;
 
@@ -108,15 +107,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const [isLiked, setIsLiked] = useState(initialIsLiked);
   const [likeCount, setLikeCount] = useState(likes || likes_length || 0);
   const [loading, setLoading] = useState(false);
-  // const [tooltipContentLoader, setTooltipContentLoader] = useState(false);
-  //  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [isHovered, setIsHovered] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
   // Determine if this is a product or AI app
-  const isProduct =
-    price !== undefined || category || listingCategory || productCategory;
-  // const isAIApp = modelType || modelName || totalCost !== undefined
+  const isProduct = !!(productCategory || listingCategory);
+
   const isAIApp =
     modelType !== undefined ||
     modelName !== undefined ||
@@ -151,6 +147,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   }, [likes_user_id, user]);
 
   const handleLike = async (e: React.MouseEvent) => {
+    
     e.preventDefault();
     e.stopPropagation();
 
@@ -162,18 +159,16 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     setLoading(true);
 
     try {
-      // Determine the correct API endpoint
       const endpoint = isProduct
         ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/likes/${id}`;
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${id}`;
 
       const result = await fetch(endpoint, {
         method: "GET",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
         },
-        credentials: "include",
       });
 
       if (!result.ok) {
@@ -182,6 +177,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       }
 
       const body = await result.json();
+
       setLikeCount(body.likeCount);
       setIsLiked(body.isLikeUpdated);
 
@@ -477,7 +473,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       )}
                     >
                       <Heart className={cn("w-3 h-3", isLiked && "fill-red-400")} />
-                      <span className="font-medium">{likeCount}</span>
+                      <span className="font-medium text-white text-xs">{likeCount}</span>
                     </button>
                   )}
                   </Badge>

@@ -5,6 +5,7 @@ import {
   FacebookIcon,
   GithubIcon,
   InstagramIcon,
+  Loader2,
   PencilIcon,
   TwitterIcon,
 } from "lucide-react";
@@ -23,6 +24,7 @@ type FormData = {
 
 const SocialMediaIcon = ({ user }: MenuItemProps) => {
   const [isEdit, setIsEdit] = useState(false);
+  const [loading, setLoading] = useState(false);
   const { register, handleSubmit, setValue, reset, formState } = useForm({
     defaultValues: {
       facebook: user?.socialMediaLinks?.facebook ?? "",
@@ -34,6 +36,7 @@ const SocialMediaIcon = ({ user }: MenuItemProps) => {
   });
 
   const onSubmit: SubmitHandler<FormData> = async (formData) => {
+    setLoading(true);
     try {
       const req = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/update-social-media`, {
         method: "PATCH",
@@ -52,6 +55,8 @@ const SocialMediaIcon = ({ user }: MenuItemProps) => {
         }),
       });
       const data = await req.json();
+      setLoading(false);
+      setIsEdit(false);
       toast.success("User Updated Successfully");
     } catch (err) {
       console.log(err);
@@ -70,17 +75,26 @@ const SocialMediaIcon = ({ user }: MenuItemProps) => {
               </h2>
               {isEdit ? (
                 <Button
-                  type="button"
-                  onClick={() => setIsEdit((prev) => !prev)}
-                  className="h-7"
+                  type="submit"
+                  disabled={loading}
+                  className="!min-h-0 !h-7 px-3"
                 >
-                  Update
+                  {loading ? (
+                    <>
+                      Updating <Loader2 className="ml-1 h-4 w-4 spin-animation" />
+                    </>
+                  ) : (
+                    "Update"
+                  )}
                 </Button>
               ) : (
                 <Button
-                  type="submit"
-                  onClick={() => setIsEdit((prev) => !prev)}
-                  className="h-7 gap-1"
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setIsEdit(true);
+                  }}
+                  className="!min-h-0 !h-7 px-3 gap-1"
                 >
                   Edit
                   <PencilIcon className="w-3 cursor-pointer" />

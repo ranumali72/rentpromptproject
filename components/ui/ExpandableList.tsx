@@ -8,10 +8,9 @@ const ExpandableList = ({ items, user }) => {
   const itemsToShow = isExpanded ? items : items.slice(0, 3);
   return (
     <div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {itemsToShow.map((item, i) => {
           if (!item) return null
-
           // Process rapp images
             const validUrls = item?.images
               ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
@@ -44,7 +43,7 @@ const ExpandableList = ({ items, user }) => {
                   // modelName={item.modelName}
                   isFeatured={item.isFeatured}
                   likes={item.likes?.length || 0}
-                  likes_user_id={item.likes?.map((like: any) => like.user) || []}
+                  likes_user_id={item?.likes?.map((likeUser: any) => likeUser?.user?.id) ?? []}
                   rating={item.rating}
                   href={`/ai-apps/${item.slug}`}
                   user={user}
@@ -56,7 +55,7 @@ const ExpandableList = ({ items, user }) => {
           )
         })}
       </div>
-      {items.length > 6 && (
+      {items.length > 3 && (
         <div className="text-center mt-6 flex items-center justify-center">
           <div className="flex-grow border-t border-gray-300"></div>
           <button

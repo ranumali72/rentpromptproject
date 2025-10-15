@@ -76,7 +76,7 @@ export function SidebarComponent() {
   // About Us - Single link (separate section)
   const aboutUsLink = {
     label: "About Us",
-    href: "/aboutus",
+    href: "/aboutus#write-to-us",
     icon: <Info className="h-4 w-4" />,
   };
 

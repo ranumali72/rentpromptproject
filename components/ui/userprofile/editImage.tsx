@@ -258,7 +258,7 @@ const EditImage = ({ user }: EditImageProps) => {
                 htmlFor="profileImageInput"
                 className="absolute right-[-3px] bottom-[6px] text-[#1e1b4b] bg-white rounded-[5px] text-[12px] px-[5px] cursor-pointer"
               >
-                <PencilIcon className="w-[0.7rem] h-[1.3rem]" />
+                <PencilIcon className="w-[0.7rem] h-[1.3rem] text-white" />
               </label>
 
               <Image
@@ -275,7 +275,7 @@ const EditImage = ({ user }: EditImageProps) => {
             <div className="absolute cursor-pointer rounded-[5px] bg-white -bottom-[32px] right-[5px]">
               <Button
                 type="submit"
-                className="text-[#1e1b4b] text-[12px] h-8 px-2"
+                className="text-[#1e1b4b] text-[12px] !min-h-0 !h-8 px-2"
               >
                 {spinLoading ? "Updating Image..." : "Update Image"}
               </Button>
