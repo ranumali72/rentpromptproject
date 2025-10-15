@@ -15,7 +15,7 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
   likes,
   loginUser,
 }) => {
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
   const [isLike, setIsLike] = useState(false);
   const [likesCount, setLikesCount] = useState(likes);
 
@@ -36,10 +36,7 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
   useEffect(() => {}, [isLike]);
 
   const handleLike = async () => {
-    if (!loginUser) {
-      toast.error("Please login to like this user");
-      return;
-    }
+    if (!loginUser) return toast.error("Please login to like this user");
 
     setLoading(true);
     
@@ -48,15 +45,15 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/likes-details/${userPortfolio?.id}`,
         {
           method: "GET",
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
           },
-          credentials: "include",
         }
       );
 
       if (!result.ok) {
-         toast.error("There have some technique issue, please try again later.")
+         toast.error("There have some technical issue, please try again later.")
         setLoading(false);
         return;
       }

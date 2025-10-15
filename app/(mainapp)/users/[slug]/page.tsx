@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
 import { Rocket } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
@@ -157,11 +156,11 @@ const page = async ({ params }: PageProps) => {
         />
       </div>
 
-      <div className="sm:flex sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 ">
-        <div className="flex flex-col gap-8 w-full sm:w-[30%]">
-          <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
+      <div className="sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 ">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+          <div className="border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
             <div className="flex items-center gap-2 mb-4">
-              <Heart className="text-white w-6 h-6" />
+              <Heart className="text-red w-6 h-6" />
               <div className="text-white text-xl sm:text-2xl font-semibold">
                 Interests
               </div>
@@ -184,7 +183,7 @@ const page = async ({ params }: PageProps) => {
             </div>
           </div>
 
-          <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
+          <div className="border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
             <div className="flex items-center gap-2 mb-4">
               <Wrench className="text-white w-6 h-6" />
               <div className="text-white text-xl sm:text-2xl font-semibold">
@@ -209,7 +208,7 @@ const page = async ({ params }: PageProps) => {
             </div>
           </div>
 
-          <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
+          <div className="border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
             <div className="flex items-center gap-2 mb-4">
               <User className="text-white w-6 h-6" />
               <div className="text-white text-xl sm:text-2xl font-semibold">
@@ -218,24 +217,24 @@ const page = async ({ params }: PageProps) => {
             </div>
             <div className="text-white text-base font-light">
               {profession === "" && experience === "" ? (
-                <p className="italic">None yet.</p>
+                <div className="italic">None yet.</div>
               ) : (
                 <div>
                   {profession && (
-                    <p>
+                    <div>
                       Working as <strong>{profession}</strong>
-                    </p>
+                    </div>
                   )}
-                  {experience && <p>{experience} Years experienced</p>}
+                  {experience && <div>{experience} Years experienced</div>}
                 </div>
               )}
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-t from-transparent via-neutral-300 dark:via-neutral-700 to-transparent md:mx-2 sm:mx-2 w-[1px]" />
+        <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent w-full my-8 h-[1px]" />
 
-        <div className="flex flex-col gap-6 mt-10 sm:mt-0 md:w-[75%]">
+        <div className="flex flex-col gap-6 mt-10 sm:mt-0 md:w-full">
           {rapps.length > 0 && (
             <>
               <div className="flex gap-2 items-center">
