@@ -1,11 +1,13 @@
 "use client";
 import React, { useState } from "react";
-// import ProductListing from "../ProductListing"; // Commented out old component
-import GlobalCard from "@/app/card"; // New global card component
+import GlobalCard from "@/app/card";
 
 const ProductExpandableList = ({ items, user }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const itemsToShow = isExpanded ? items : items.slice(0, 3);
+
+  console.log("productCount>>>>>>>>>>>>", items.length);
+  
 
   return (
     <div>
@@ -40,7 +42,7 @@ const ProductExpandableList = ({ items, user }) => {
           )
         })}
       </div>
-      {items.length > 2 && (
+      {items.length > 3 && (
         <div className="text-center mt-6 flex items-center justify-center">
           <div className="flex-grow border-t border-gray-300"></div>
           <button

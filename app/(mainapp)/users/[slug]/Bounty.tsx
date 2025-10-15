@@ -110,9 +110,9 @@ const Bounty = ({ bounties, user }) => {
 
                       {/* Pills for type and applicants */}
                       <div className="flex flex-wrap justify-center sm:justify-end items-center gap-2 mt-4">
-                        <span className="text-xs text-white bg-muted border border-border rounded-full px-3 py-1 capitalize">
-                          {bounty.type}
-                        </span>
+                        {bounty.bountyType && <span className="text-xs text-white bg-muted border border-border rounded-full px-3 py-1 capitalize">
+                          {bounty.bountyType}
+                        </span>}
                         <span className="text-xs text-white bg-muted border border-border rounded-full px-3 py-1">
                           {Array.isArray(bounty.applicants) ? bounty.applicants.length : bounty.applicants} Applicant{Array.isArray(bounty.applicants) && bounty.applicants.length !== 1 ? "s" : ""}
                         </span>

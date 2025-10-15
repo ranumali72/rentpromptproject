@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
 import { Rocket } from "lucide-react";
 import FollowButton from "@/components/FollowButton";

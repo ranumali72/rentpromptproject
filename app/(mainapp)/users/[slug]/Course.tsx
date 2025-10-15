@@ -27,13 +27,11 @@ const Course = ({ courses, user }) => {
                 <div
                   className="px-0 mx-auto min-w-full py-4 md:py-0 lg:py-0 rounded-lg pt-2 cursor-pointer"
                   key={index}
-                  // onClick={() => handleCardClick(course)}
                 >
                   <div
-                    className="  from-indigo-600 to-indigo-700 text-white rounded-xl  
-              hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]
-              "
-                  >
+                    className="bg-card text-white rounded-xl  
+              hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]"
+              >
                     <div className="relative">
                       {course.isFeatured === true && (
                         <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
