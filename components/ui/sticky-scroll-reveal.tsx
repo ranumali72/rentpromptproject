@@ -18,48 +18,30 @@ export const StickyScroll = ({
   const [activeCard, setActiveCard] = React.useState(0);
   const ref = useRef<any>(null);
   const { scrollYProgress } = useScroll({
-    // uncomment line 22 and comment line 23 if you DONT want the overflow container and want to have it change on the entire page scroll
-    // target: ref
     container: ref,
     offset: ["start start", "end start"],
   });
   const cardLength = content.length;
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    const cardsBreakpoints = content.map((_, index) => index / cardLength);
-    const closestBreakpointIndex = cardsBreakpoints.reduce(
-      (acc, breakpoint, index) => {
-        const distance = Math.abs(latest - breakpoint);
-        if (distance < Math.abs(latest - cardsBreakpoints[acc])) {
-          return index;
-        }
-        return acc;
-      },
-      0
+    // Trigger cards earlier - lower value = earlier trigger
+    const earlyTriggerFactor = 0.7; // Adjust between 0.5 (very early) to 1.0 (normal)
+    const adjustedProgress = latest / earlyTriggerFactor;
+    
+    const cardIndex = Math.min(
+      Math.floor(adjustedProgress * cardLength),
+      cardLength - 1
     );
-    setActiveCard(closestBreakpointIndex);
+    setActiveCard(cardIndex);
   });
 
-  const backgroundColors = [
-    "var(--slate-900)",
-    "var(--black)",
-    "var(--neutral-900)",
-  ];
-  const linearGradients = [
-    "linear-gradient(to bottom right, var(--cyan-500), var(--emerald-500))",
-    "linear-gradient(to bottom right, var(--pink-500), var(--indigo-500))",
-    "linear-gradient(to bottom right, var(--orange-500), var(--yellow-500))",
-  ];
   return (
     <motion.div
-      // animate={{
-      //   backgroundColor: backgroundColors[activeCard % backgroundColors.length],
-      // }}
-      className="h-[30rem] overflow-y-auto flex justify-center gap-8 relative rounded-md p-10 bg-popover border border-muted shadow-2xl"
+      className="h-[30rem] overflow-y-auto no-scrollbar flex justify-center gap-8 relative rounded-md p-10 bg-popover border border-muted shadow-2xl"
       ref={ref}
     >
       <div className="div relative flex lg:w-[50%]">
-        <div className="w-full">
+        <div className="w-3/4">
           {content.map((item, index) => (
             <div key={item.title + index} className="my-28">
               <motion.h2
@@ -73,7 +55,7 @@ export const StickyScroll = ({
               >
                 {item.title}
               </motion.h2>
-              <motion.p
+              <motion.span
                 initial={{
                   opacity: 0,
                 }}
@@ -82,19 +64,18 @@ export const StickyScroll = ({
                 }}
                 className="text-xl text-slate-300 mt-10"
               >
-                {item.description}
-              </motion.p>
+                <blockquote className="mt-6 border-l-2 pl-6 italic">
+                  &quot;{item.description}&quot;
+                </blockquote>  
+              </motion.span>
             </div>
           ))}
           <div className="h-40" />
         </div>
       </div>
       <motion.div
-        animate={{
-          background: linearGradients[activeCard % linearGradients.length],
-        }}
         className={cn(
-          "hidden lg:block h-full w-[50%] rounded-md bg-white sticky top-0 overflow-hidden ",
+          "hidden lg:block h-full w-1/3 rounded-md bg-white sticky top-0 overflow-hidden ",
           contentClassName
         )}
       >
