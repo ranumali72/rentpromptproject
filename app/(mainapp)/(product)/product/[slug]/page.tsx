@@ -194,7 +194,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
     fetchProductData(slug),
   ]);
   const { user } = userResponse;
-
   if (!product) return notFound();
 
   // Performance: Cached calculations
@@ -215,9 +214,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
     (product.user as any)?.profileImage ||
     "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
   const likes = product?.likesCount || 0;
-  const isInitiallyLiked =
-    product.likes?.some((like: any) => like.user?.id === user?.id) || false;
-  
+  const isInitiallyLiked = product.likes_user_id?.includes(user?.id) || false;
 
   return (
     <>
