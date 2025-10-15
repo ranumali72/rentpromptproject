@@ -124,7 +124,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
 
       </div>
       {/* Right side: user balance */}
-      <div className="flex-shrink-0 min-w-[170px] max-w-[300px]">
+      <div>
         {user?.id ? <UserBalance /> : <StaticUserBalance />}
       </div>
     </nav>

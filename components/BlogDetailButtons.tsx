@@ -74,7 +74,8 @@ const BlogDetailButtons = ({ user, userId, blogId,status}:BlogDetailButtonsProps
               - Admins (anytime)
               - Blog owner (only if status is not 'approved')
           */}
-          {(user.role === 'admin' || (user.id === userId && status !== 'approved')) && (
+         {(user.role === 'admin' && user.id === userId) || 
+ (user.role === 'user' && user.id === userId && status !== 'approved') && (
             <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
               <DialogTrigger asChild>
                 <Button
@@ -92,7 +93,7 @@ const BlogDetailButtons = ({ user, userId, blogId,status}:BlogDetailButtonsProps
                   >
                     <X size={15} />
                   </button>
-                  <h1 className="text-center font-bold py-2 text-lg md:text-2xl">
+                  <h1 className="text-center font-bold py-2 text-sm md:text-2xl">
                     Are you sure you want to delete this blog?
                   </h1>
                   <div className="flex justify-center gap-2 mt-3">
