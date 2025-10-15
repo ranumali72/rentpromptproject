@@ -6,24 +6,30 @@ import { AnimatePresence, motion, type MotionProps } from "framer-motion";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { Icons } from "../../Icons";
-import { Home, BarChart3, FolderOpen, Sparkles, ShoppingCart, LogOut } from "lucide-react";
+import {
+  Home,
+  BarChart3,
+  FolderOpen,
+  Sparkles,
+  ShoppingCart,
+  LogOut,
+} from "lucide-react";
 import { usePathname } from "next/navigation";
-
-
+import { useSidebarStore } from "@/lib/store/sidebarStore";
 
 // Define types for components with motion props
 type MotionDivProps = MotionProps & React.HTMLAttributes<HTMLDivElement>;
 type MotionSpanProps = MotionProps & React.HTMLAttributes<HTMLSpanElement>;
 
-const MotionDiv = motion.div as React.FC<MotionDivProps>
-const MotionSpan = motion.span as React.FC<MotionSpanProps>
+const MotionDiv = motion.div as React.FC<MotionDivProps>;
+const MotionSpan = motion.span as React.FC<MotionSpanProps>;
 
 interface Links {
   label: string | React.JSX.Element;
   href: string;
   icon: React.JSX.Element | React.ReactNode;
   target?: string; // Add optional target property
-  rel?: string;    // Add optional rel property for security
+  rel?: string; // Add optional rel property for security
 }
 
 interface SidebarContextProps {
@@ -32,7 +38,9 @@ interface SidebarContextProps {
   animate: boolean;
 }
 
-const SidebarContext = createContext<SidebarContextProps | undefined>(undefined);
+const SidebarContext = createContext<SidebarContextProps | undefined>(
+  undefined
+);
 
 export const useSidebar = () => {
   const context = useContext(SidebarContext);
@@ -109,13 +117,23 @@ export const DesktopSidebar = ({
         "hidden lg:flex py-6 flex-col bg-sidebar flex-shrink-0 h-screen sticky top-0 left-0 z-40 shadow-lg overflow-hidden sidebar-scroll-container w-fit",
         className
       )}
-      style={{ top: isDashboard ? '0px' : '80px', height: isDashboard ? '100vh' : 'calc(100vh - 80px)' }}
+      style={{
+        top: isDashboard ? "0px" : "80px",
+        height: isDashboard ? "100vh" : "calc(100vh - 80px)",
+      }}
       animate={{
-        width: (isDashboard && animate) ? (open ? "fit-content" : "60px") : "fit-content",
-        minWidth: (isDashboard && animate) ? (open ? "180px" : "60px") : "180px",
-        maxWidth: (isDashboard && animate) ? (open ? expandedMax : "60px") : expandedMax,
-        paddingLeft: (isDashboard && animate) ? (open ? "12px" : "8px") : "12px",
-        paddingRight: (isDashboard && animate) ? (open ? openRightPad : "8px") : openRightPad,
+        width:
+          isDashboard && animate
+            ? open
+              ? "fit-content"
+              : "60px"
+            : "fit-content",
+        minWidth: isDashboard && animate ? (open ? "180px" : "60px") : "180px",
+        maxWidth:
+          isDashboard && animate ? (open ? expandedMax : "60px") : expandedMax,
+        paddingLeft: isDashboard && animate ? (open ? "12px" : "8px") : "12px",
+        paddingRight:
+          isDashboard && animate ? (open ? openRightPad : "8px") : openRightPad,
       }}
       transition={{
         duration: 0.3,
@@ -130,22 +148,47 @@ export const DesktopSidebar = ({
   );
 };
 
-export const MobileSidebar = () => {
+export const MobileSidebar = ({ children }: { children?: React.ReactNode }) => {
+  const { open, setOpen } = useSidebar();
   // Render a slim, icon-only vertical stack on mobile with no background/box
   return (
     <>
-      <button
+      <AnimatePresence>
+        {open && (
+          <MotionDiv
+            className="lg:hidden fixed inset-0 z-50 bg-black/40"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {open && (
+          <MotionDiv
+            className="lg:hidden fixed top-0 left-0 h-full w-64 bg-sidebar z-50 shadow-lg flex flex-col py-6 overflow-y-auto"
+            initial={{ x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "-100%" }}
+            transition={{ duration: 0.3 }}
+          >
+            {children}
+          </MotionDiv>
+        )}
+      </AnimatePresence>
+      {/* <button
         className="lg:hidden fixed left-2 bottom-6 z-40 hover:opacity-80 transition-opacity"
         onClick={() => {
-          if (typeof window !== 'undefined') {
-            window.dispatchEvent(new CustomEvent('sidebar-mobile-logout'));
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("sidebar-mobile-logout"));
           }
         }}
         title="Logout"
         aria-label="Logout"
       >
         <LogOut className="h-6 w-6 text-destructive" />
-      </button>
+      </button> */}
     </>
   );
 };
@@ -161,9 +204,10 @@ export const SidebarLink = ({
   props?: LinkProps;
   onLogoutClick?: () => void;
 }) => {
+  const { setSidebar } = useSidebarStore();
   const { open, animate } = useSidebar();
 
-  const isExternal = link.target === '_blank';
+  const isExternal = link.target === "_blank";
 
   // Define the common class names for both link types
   const commonClasses = cn(
@@ -198,7 +242,7 @@ export const SidebarLink = ({
         <motion.span
           whileHover={{
             scale: 1.02,
-            transition: { duration: 0.2, ease: "easeOut" }
+            transition: { duration: 0.2, ease: "easeOut" },
           }}
           className="inline-block"
         >
@@ -221,6 +265,7 @@ export const SidebarLink = ({
           target={link.target}
           rel={link.rel}
           className={commonClasses}
+          onClick={() => setSidebar(false)}
         >
           {linkContent}
         </a>
@@ -231,6 +276,7 @@ export const SidebarLink = ({
           prefetch={true}
           className={commonClasses}
           onClick={(e) => {
+            setSidebar(false);
             if (onLogoutClick) {
               e.preventDefault();
               onLogoutClick();

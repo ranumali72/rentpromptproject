@@ -10,9 +10,11 @@ import { useUser } from "@/provider/User";
 import { useAuth } from "@/app/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { FaHouseUser } from "react-icons/fa";
+import { useSidebarStore } from "@/lib/store/sidebarStore";
 
 export function SidebarComponent() {
-  const [open, setOpen] = useState(false);
+  // const [open, setOpen] = useState(false);
+   const { isOpen, setSidebar } = useSidebarStore();
   const user = useUser();
   const { signOut } = useAuth();
   const router = useRouter();
@@ -91,7 +93,8 @@ export function SidebarComponent() {
   ];
 
   return (
-    <Sidebar open={open} setOpen={setOpen}>
+    
+    <Sidebar open={isOpen} setOpen={setSidebar}>
       <SidebarBody className="justify-between gap-10 bg-dash-foreground">
         <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
           <div className="flex flex-col gap-2">

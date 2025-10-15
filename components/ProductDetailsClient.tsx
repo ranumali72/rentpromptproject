@@ -19,6 +19,7 @@ import ImageSlider from "./ImageSlider";
 import ScrollAnimations from "./ScrollAnimations";
 import { getRelativeTime } from "@/lib/getRelativeTime";
 import { CheckCircleIcon } from "@heroicons/react/outline";
+import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 
 interface ProductDetailsClientProps {
   product: Product;
@@ -179,7 +180,7 @@ const ProductDetailsClient = ({
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       <div className="flex-1">
                         <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2 leading-tight line-clamp-2">
-                          {product?.name}
+                          {capitalizeFirstLetter(product?.name)}
                         </h1>
                         <div className="flex flex-row sm:flex-row sm:items-center gap-2 sm:gap-4 my-4 sm:mb-4 sm:mt-0">
                           <div className="flex items-center gap-2">

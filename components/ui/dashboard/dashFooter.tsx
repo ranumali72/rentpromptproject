@@ -4,7 +4,7 @@ import { Icons } from "../../Icons";
 
 const DashFooter = () => {
   return (
-    <footer className="border-t-2 border-t-dash-foreground">
+    <footer className="relatiev bottom-0 w-full border-t-2 border-t-dash-foreground">
       <div className="container flex flex-col md:flex-row items-center justify-between gap-2 px-4 md:px-8 py-2 mx-auto">
           <div className="pl-0 md:pt-0 items-center lg:items-start lg:justify-start justify-center">
             <Link
