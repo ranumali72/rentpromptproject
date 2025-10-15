@@ -13,7 +13,7 @@ export default function LayoutWrapper({
   user: any;
 }) {
   const pathname = usePathname();
-  const isAcademy = pathname.startsWith("/academy") || 
+  const isAcademy = pathname.startsWith("/ai-academy") || 
                     pathname.startsWith("/checkout/course") || 
                     pathname.startsWith("/checkout/workshop") ||
                     pathname.startsWith("/thank-you/course-success") || 

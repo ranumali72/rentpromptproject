@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 
 const stages = [
@@ -29,9 +31,12 @@ const StagesSection = () => (
       </h2>
       <div className="card-border-enhanced bg-card text-card-foreground rounded-2xl md:rounded-3xl flex flex-col md:flex-row items-stretch justify-between p-0 min-h-[420px] relative overflow-hidden">
         <img
-          src="/img/stages-group.png"
+          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/stages-group.png`}
           alt="Academy Stages Group"
           className="absolute left-0 top-0 w-full h-full object-cover z-[1] rounded-2xl md:rounded-3xl brightness-[0.85] grayscale-[0.2]"
+          onError={(e) => { 
+            (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/course_card-a7118f19d978.webp`;
+          }}
         />
         <div className="flex flex-col md:flex-row w-full z-[2] relative">
           {stages.map((stage, idx) => (

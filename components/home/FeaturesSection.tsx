@@ -53,18 +53,20 @@ const items = [
  
 export function BentoGridSecond() {
   return (
-    <BentoGrid className="max-w-4xl mt-48 mx-auto md:auto-rows-[20rem]">
-      {items.map((item, i) => (
-        <BentoGridItem
-          key={i}
-          bigNumber={item.bigNumber}
-          title={item.title}
-          description={item.description}
-          header={item.header}
-          className={item.className}
-        />
-      ))}
-    </BentoGrid>
+    <div className="px-4 sm:px-6">
+      <BentoGrid className="max-w-4xl mt-16 md:mt-48 mx-auto md:auto-rows-[20rem]">
+        {items.map((item, i) => (
+          <BentoGridItem
+            key={i}
+            bigNumber={item.bigNumber}
+            title={item.title}
+            description={item.description}
+            header={item.header}
+            className={item.className}
+          />
+        ))}
+      </BentoGrid>
+    </div>
   );
 }
 

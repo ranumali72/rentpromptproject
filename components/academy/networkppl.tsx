@@ -1,3 +1,4 @@
+"use client";
 
 import React from "react";
 
@@ -11,7 +12,7 @@ const people = [
     languages: "Spanish, English",
     consulting: true,
     linkedin: "#",
-    img: "/img/pilar-lazzati.png",
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/pilar-lazzati.png`,
   },
   {
     name: "Kit Webster",
@@ -22,7 +23,7 @@ const people = [
     languages: "English",
     consulting: true,
     linkedin: "#",
-    img: "/img/kit-webster.png",
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/kit-webster.png`,
   },
   {
     name: "Luis Lanca",
@@ -33,7 +34,7 @@ const people = [
     languages: "Protugese, English",
     consulting: true,
     linkedin: "#",
-    img: "/img/luis-lanca.png",
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/luis-lanca.png`,
   },
 ];
 
@@ -86,7 +87,7 @@ const NetworkSection = () => (
                 rel="noopener noreferrer"
                 className="card-title flex items-center gap-2 bg-card text-card-foreground border border-border rounded-lg px-5 py-2 font-semibold text-lg no-underline mt-2 transition-colors duration-200 hover:bg-primary hover:text-primary-foreground hover:border-primary"
               >
-                <img src="/img/linkedin-icon.png" alt="LinkedIn" className="w-[22px] h-[22px] rounded bg-white" />
+                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/linkedin-icon.png`} alt="LinkedIn" className="w-[22px] h-[22px] rounded bg-white" />
                 Connect
               </a>
             </div>

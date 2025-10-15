@@ -45,7 +45,7 @@ export const sendNewWorkshopAnnouncement = async (
       const htmlContent = newWorkshopAnnouncementTemplate({
         userName: user.user_name || user.first_name || "Workshop Enthusiast",
         workshopTitle: workshop.title,
-        workshopSlug: workshop.slug,
+        workshopId: workshop.id,
         shortDescription: workshop.shortDescription,
         startDate: workshop.schedule.startDate,
         duration: workshop.schedule.duration,
@@ -72,7 +72,7 @@ export const sendNewWorkshopAnnouncement = async (
             data: {
               user: user.id,
               message: `New workshop "${workshop.title}" is now available! Early bird pricing available.`,
-              link: `/academy/workshop/${workshop.slug}`,
+              link: `/ai-academy/workshop/${workshop.id}`,
             },
           });
         } catch (notifError) {
@@ -127,7 +127,7 @@ export const sendWorkshopEnrollmentConfirmation = async (
       userName,
       userEmail,
       workshopTitle: workshop.title,
-      workshopSlug: workshop.slug,
+      workshopId: workshop.id,
       enrollmentId: enrollment.enrollmentId,
       startDate: workshop.schedule.startDate,
       endDate: workshop.schedule.endDate,
@@ -157,7 +157,7 @@ export const sendWorkshopEnrollmentConfirmation = async (
           data: {
             user: enrollment.user,
             message: `Your enrollment for "${workshop.title}" has been confirmed! Check your email for details.`,
-            link: `/academy/workshop/${workshop.slug}`,
+            link: `/ai-academy/workshop/${workshop.id}`,
           },
         });
       } catch (notifError) {

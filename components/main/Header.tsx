@@ -135,8 +135,10 @@ const Navbar = ({ user }) => {
           </div>
         ) : (
           <div className="min-w-[64px] flex-shrink-0">
-            <NavLoginButtonWrapper />
-            <NavSignUpButtonWrapper />
+            <div className="flex gap-2">
+              <NavLoginButtonWrapper />
+              <NavSignUpButtonWrapper />
+            </div>
           </div>
         )}
 
@@ -252,7 +254,7 @@ const Navbar = ({ user }) => {
                 </Link>
               </li>
               <li>
-                <Link href="/academy" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link href="/ai-academy" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Icons.academyicon />
                   ACADEMY
                 </Link>
