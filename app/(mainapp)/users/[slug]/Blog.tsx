@@ -7,6 +7,7 @@ import { Newspaper } from "lucide-react";
 import { Media } from "@/server/payload-types";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 import { useRouter } from "next/navigation";
+import GlobalCard from "@/app/card";
 
 const bgColors = [
   "bg-custom-bg4",
@@ -72,85 +73,29 @@ const renderImage = (image: string | Media | undefined) => {
         <div className="sm:text-3xl text-lg font-medium">Blogs</div>
       </div>
       {blogs?.length !== 0 ? (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {blogsToShow.map((blog, index) => (
-            <CardContainer key={blog.id} className="inter-var">
-              <CardBody>
-                <article
-                  className={`flex flex-col justify-between border border-white hover:border-violet-500 rounded-2xl md:max-w-xl sm:w-sm ${
-                    bgColors[index % bgColors.length]
-                  } h-full min-h-[350px]`}
-                >
-                  <Link
-                    href={`/blog/${blog.slug}`}
-                    onMouseEnter={() => router.prefetch(`/blog/${blog.slug}`)}
-                  >
-                    <CardItem>
-                      <div className="flex flex-wrap px-6 py-4 justify-between md:space-x-2 sm:justify-between">
-                        <h1 className="text-sm text-indigo-800 font-bold">
-                          {" "}
-                          {new Date(blog.createdAt).toLocaleDateString(
-                            "en-US",
-                            {
-                              year: "numeric",
-                              month: "long",
-                              day: "numeric",
-                            }
-                          )}{" "}
-                        </h1>
-                        <Badge variant="category" className="rounded-lg">
-                          <span className="first-letter:uppercase">{blog.tags}</span>
-                        </Badge>
-                        {blog.isFeatured === true && (
-                          <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-                            <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-                              FEATURED
-                              <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </CardItem>
-                    <CardItem>
-                      <div
-                        className="relative w-full rounded-lg aspect-h-10 overflow-hidden flex flex-col justify-center
-                          sm:justify-between px-6 xl:aspect-h-10"
-                      >
-                        {blog.images &&
-                          blog.images.length > 0 &&
-                          renderImage(
-                            blog.images[0].image ||
-                              "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
-                          )}
-                      </div>
-                    </CardItem>
-                    <CardItem>
-                      <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 px-6 mt-4 capitalize">
-                        {`${blog.title.substring(0, 25)}...`}
-                      </div>
-                    </CardItem>
-                    <CardItem>
-                      <div className="font-semibold px-6 text-indigo-400 py-2">
-                        {/* </Button> */}
-                        <h2 className="font-normal text-sm text-indigo-600 first-letter:uppercase">{`${blog.content.substring(
-                          0,
-                          25
-                        )}...`}</h2>
-                      </div>
-                    </CardItem>
-                    <CardItem>
-                      <div className="py-4 text-right px-6">
-                        <p className="text-indigo-900 text-sm font-bold">
-                          Reading time: {blog.time} mins
-                        </p>
-                      </div>
-                    </CardItem>
-                  </Link>
-                </article>
-              </CardBody>
-            </CardContainer>
-          ))}
-        </div>
+        <div className="grid gap-4 md:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+        {blogsToShow?.map((blog) => (
+          <GlobalCard
+            key={blog.id}
+            id={blog.id}
+            showCostInfo={false}
+            name={blog.title}
+            description={blog.content.substring(0, 250) + "..."}
+            isBlog={true}
+            images={
+              blog.images?.[0]?.image?.sizes?.thumbnail?.url ||
+              blog.images?.[0]?.image?.url || placeholderImg
+            }
+            isFeatured={blog.isFeatured}
+            href={`/blog/${blog.slug}`}
+            createdAt={blog.createdAt}
+            time={blog.time}
+            tags={blog.tags?.split(",").map((tag) => tag.trim())}
+            category={blog.tags?.split(",")[0]}
+          />
+
+        ))}
+      </div>
       ) : (
         <p className="text-gray-200">No Blogs yet.</p>
       )}

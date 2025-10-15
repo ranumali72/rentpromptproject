@@ -58,7 +58,7 @@ export default function ProfilePage() {
             <div className="bg-background">
               <div className="w-full">
                 <div className="w-full">
-                  <div className="h-full px-4 py-14 md:py-6 lg:px-8">
+                  <div className="h-full py-14 md:py-6 lg:px-8">
                     <UserProfile user={user} />
                     <GeneralInfo user={user} />
                     <SocialMediaIcon user={user} />

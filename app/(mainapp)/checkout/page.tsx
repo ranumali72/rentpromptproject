@@ -462,7 +462,7 @@ const Checkout = () => {
   }) => {
 
     if (packageName === "Enterprice") {
-      router.push("/aboutus#about-us");
+      router.push("/aboutus#write-to-us");
     } else {
              if (type === 'workshop') {
          let orderId = existingOrderId;
