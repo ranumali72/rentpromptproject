@@ -1,14 +1,14 @@
 "use client"; 
 
 import { usePathname } from "next/navigation";
-import NavSigUpButton from "./NavSignUpButton";
+import NavSignUpButton from "./NavSignUpButton";
 
 const NavSignUpButtonWrapper = () => {
   const pathname = usePathname(); 
   if (pathname === "/sign-up" ) {
     return null; 
   }
-  return <NavSigUpButton/>;
+  return <NavSignUpButton/>;
 };
 
 export default NavSignUpButtonWrapper;

@@ -49,13 +49,13 @@ export const projects = [
 const CommunityHeroSec = () => {
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 md:pb-24">
-      <h2 className="text-3xl md:text-4xl font-medium text-[hsl(var(--foreground))] mb-10">
+      <h2 className="text-3xl md:text-4xl font-medium text-secondary-foreground mb-10">
         RentPrompts members are always first in line
       </h2>
       <div className="mx-auto z-10">
         <HoverEffect
           items={projects}
-          className="bg-[hsl(var(--card))] text-foreground shadow-md rounded-2xl gap-4 sm:gap-5 md:gap-6"
+          className="bg-[hsl(var(--card))] shadow-md rounded-2xl gap-4 sm:gap-5 md:gap-6"
         />
       </div>
     </div>
