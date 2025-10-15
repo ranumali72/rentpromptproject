@@ -17,6 +17,8 @@ import NavLoginButtonWrapper from "./NavLoginButtonWrapper";
 import { Button } from "../ui/button";
 import NavSignUpButton from "./NavSignUpButton";
 import NavSignUpButtonWrapper from "./NavSignUpButtonWrapper";
+import { NotificationProvider } from "@/app/context/NotificationContext";
+import NotificationBell from "../notification/NotificationBell";
 
 // Static data
 const arr = [ /* unchanged routes list */ ];
@@ -145,6 +147,14 @@ const Navbar = ({ user }) => {
         ) : (
           <X className="text-3xl cursor-pointer mr-4" onClick={() => setSearchOpen(false)} />
         )}
+        
+        {user?.id ? (
+    <NotificationProvider>
+      <div className="mr-4"> 
+        <NotificationBell />
+      </div>
+    </NotificationProvider>
+  ) : null}
 
         <Link href="/dashboard" className="mr-4">
         <Button variant="outline" size="lg" >          
@@ -235,7 +245,7 @@ const Navbar = ({ user }) => {
                 </Link>
               </li>
               <li>
-                <Link href="/academy" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link href="/ai-academy" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Icons.academyicon />
                   ACADEMY
                 </Link>

@@ -3,7 +3,7 @@
 import { Loader2, XCircle } from "lucide-react";
 import Image from "next/image";
 import { Button, buttonVariants } from "./ui/button";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -19,31 +19,38 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
   const [errorState, setError] = useState(false);
   const [data, setData] = useState<any>();
 
+  const hasFetched = useRef(false);
+
   useEffect(() => {
+    if (hasFetched.current) {
+      return;
+    }
+    hasFetched.current = true;
+
     const fetchData = async () => {
       setLoading(true);
+
       try {
         const data = await axios.post(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/verify-email/${token}`,
         );
         setData(data.data);
 
-        if(data.data.success){
-          toast.success("Email Verified and 25 Credits added to your account")
+        if (data.data.success) {
+          toast.success("Email Verified and 25 Credits added to your account");
           // router.push('/sign-in')
         }
       } catch (error: any) {
         setError(true);
-        toast.error("Verification Failed, Please try again")
+        toast.error("Verification Failed, Please try again");
         console.error(error.message);
+      } finally {
+        setLoading(false);
       }
-
-      setLoading(false);
     };
 
     fetchData();
-    
-  }, []);
+  }, [token]);
 
   const handleSignIn = async () => {
     const currentPath = window.location.pathname + window.location.search; // Include the search parameters

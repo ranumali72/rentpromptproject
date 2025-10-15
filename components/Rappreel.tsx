@@ -51,7 +51,7 @@ const RappReel = (props: RappReelProps) => {
         setError(null);
 
         const params = new URLSearchParams();
-        const validQuery = query && typeof query === 'object' ? query : {};
+        const validQuery = (query && typeof query === "object" ? query : {}) as any;
         if (validQuery.sort) params.append('sort', validQuery.sort);
         params.append('limit', validQuery.limit?.toString() ?? FALLBACK_LIMIT.toString());
         if (validQuery.page) params.append('page', validQuery.page.toString());
@@ -98,10 +98,21 @@ const RappReel = (props: RappReelProps) => {
         // Add other query parameters
         Object.entries(validQuery).forEach(([key, value]) => {
           if (
-            !['sort', 'limit', 'page', 'category', 'price', 'product_type', 'name', 'model', 'tags', 'generationType'].includes(key) &&
+            ![
+              "sort",
+              "limit",
+              "page",
+              "category",
+              "price",
+              "product_type",
+              "name",
+              "model",
+              "tags",
+              "generationType",
+            ].includes(key) &&
             value !== undefined &&
             value !== null &&
-            value !== ''
+            value !== ""
           ) {
             params.append(key, value.toString());
           }
@@ -169,7 +180,7 @@ const RappReel = (props: RappReelProps) => {
       <div className="mt-4">
         <div className="relative bg-background">
           <HorizontalScrollContainer
-            cardWidth={300}
+            cardWidth={320}
             gap={16}
             showGradients={true}
             autoScroll={true}
@@ -182,42 +193,49 @@ const RappReel = (props: RappReelProps) => {
               return (
                 <div
                   key={`rapp-placeholder-${i}`}
-                  className="flex-none w-[200px] min-w-[200px] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
+                  className="flex-none w-[calc(100vw-2rem)] min-w-[calc(100vw-2rem)] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
                 />
-              )
+              );
             }
 
             // Process rapp images
             const validUrls = rapp?.images
               ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
-              .filter(Boolean) as string[]
+              .filter(Boolean) as string[];
 
             // Process creator data
-            const creatorData = typeof rapp.creator === 'object' && rapp.creator
-              ? {
-                  user_name: rapp.creator.user_name,
-                  id: rapp.creator.id
-                }
-              : undefined
+            const creatorData =
+              typeof rapp.creator === "object" && rapp.creator
+                ? {
+                    user_name: rapp.creator.user_name,
+                    id: rapp.creator.id,
+                  }
+                : undefined;
 
             // Process tags data
-            const tagsData = rapp.tags?.map((tag: any) =>
-              typeof tag === 'string' ? tag : tag?.name || tag?.value
-            ).filter(Boolean) as string[]
+            const tagsData = rapp.tags
+              ?.map((tag: any) => (typeof tag === "string" ? tag : tag?.name || tag?.value))
+              .filter(Boolean) as string[];
+
+            const modelNameValue =
+              typeof rapp.model === "object" && rapp.model
+                ? rapp.model?.name
+                : (rapp as any).modelName ?? rapp.model ?? "";
 
             return (
-              <div key={`rapp-${i}`} className="flex-none w-[200px] min-w-[200px] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item">
+              <div
+                key={`rapp-${i}`}
+                className="flex-none w-[calc(0.7*(100vw-2rem))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item"
+              >
                 <GlobalCard
                   id={rapp.id}
                   name={rapp.name}
                   isProd={true}
                   description={rapp.description}
                   totalCost={rapp.totalCost}
-                  price={rapp.price}
                   images={validUrls}
                   modelType={rapp.modelType}
-                  // modelName={typeof rapp.model === 'object' ? rapp.model?.name : rapp.model || ""}
-                  modelName={rapp.modelName}
+                  modelName={modelNameValue}
                   isFeatured={rapp.isFeatured}
                   likes={rapp.likes?.length || 0}
                   likes_user_id={rapp?.likes?.map((likeUser: any) => likeUser?.user?.id) ?? []}
@@ -229,9 +247,11 @@ const RappReel = (props: RappReelProps) => {
                   tags={tagsData}
                   onClick={() => handleItemClick(rapp)}
                   className="h-full"
+                  useCompactBadgeLayout
+                  useLegacyMetaBadge
                 />
               </div>
-            )
+            );
           })}
           </HorizontalScrollContainer>
         </div>

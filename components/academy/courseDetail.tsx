@@ -118,7 +118,7 @@ const resolveCourseImageUrl = (course?: Course | null): string => {
     }
     if (typeof (course as any)?.image === 'string') return (course as any).image as string;
   } catch {}
-  return '/img/workshop-default.png';
+  return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
 };
 
 export default function CourseDetail({ params, initialCourse = null }: CourseDetailProps) {
@@ -261,7 +261,7 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
           <h1 className="text-3xl font-bold">Course Not Found</h1>
           <p className="text-muted-foreground">The course you're looking for doesn't exist.</p>
           <Button asChild>
-            <a href="/academy">Back to Academy</a>
+            <a href="/ai-academy">Back to Academy</a>
           </Button>
         </div>
       </div>
@@ -309,7 +309,9 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
               src={resolveCourseImageUrl(course)}
               alt={courseData.title}
               className="w-full h-full object-cover"
-              onError={(e) => { (e.target as HTMLImageElement).src = '/img/workshop-default.png'; }}
+              onError={(e) => { 
+                (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+              }}
             />
             {/* Gradient overlay for readability */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
@@ -361,7 +363,7 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
               <h3 className="text-2xl font-bold text-secondary-foreground">Workshop Schedule</h3>
               <div className="grid gap-4 md:grid-cols-2">
                 {course.workshopSchedules.map((workshop) => (
-                  <Card key={workshop.id} className="p-6">
+                  <Card key={workshop.id} className="p-6 min-h-0">
                     <CardContent className="space-y-4 p-0">
                       <div className="flex items-center justify-between">
                         <div>
@@ -438,7 +440,7 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
 
       <div className="min-h-screen bg-background">
         {/* Course Details Section */}
-        <div className="max-w-[1400px] mx-auto px-6 py-12 md:py-20 space-y-12 md:space-y-20">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 sm:py-12 md:py-20 space-y-8 sm:space-y-12 md:space-y-20">
           {/* Program Overview */}
           <section className="text-left space-y-6 md:space-y-8">
             <div className="space-y-3 md:space-y-4">
@@ -465,7 +467,7 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
               <div className="w-16 md:w-20 h-1 bg-green-500 rounded-full"></div>
             </div>
 
-            <Card className="border-0 bg-gradient-to-br from-card/80 to-card/40 shadow-lg">
+            <Card className="border-0 bg-gradient-to-br from-card/80 to-card/40 shadow-lg min-h-0">
               <CardContent className="p-6 md:p-10">
                 <div className="grid md:grid-cols-2 gap-6 md:gap-8 lg:gap-x-20">
                   {courseData.whatYouLearn.map((item, index) => (
@@ -496,7 +498,7 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
                 <div className="w-12 md:w-16 h-1 bg-accent/80 rounded-full"></div>
               </div>
 
-              <Card className="border-0 bg-card shadow-md">
+              <Card className="border-0 bg-card shadow-md min-h-0">
                 <CardContent className="p-6 md:p-8">
                   <div className="space-y-4 md:space-y-6">
                     {courseData.prerequisites.map((prereq, index) => (
@@ -526,7 +528,7 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
                 <div className="w-12 md:w-16 h-1 bg-primary rounded-full"></div>
               </div>
 
-              <Card className="border-0 bg-card shadow-lg hover:shadow-xl transition-shadow">
+              <Card className="border-0 bg-card shadow-lg hover:shadow-xl transition-shadow min-h-0">
                 <CardContent className="p-6 md:p-8">
                   <div className="space-y-4 md:space-y-6">
                     <div className="flex items-start gap-4 md:gap-6">
@@ -536,8 +538,7 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
                           alt={courseData.instructor.name}
                           className="w-12 h-12 md:w-16 md:h-16 rounded-xl object-cover shadow-lg"
                           onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = 'none';
-                            (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
+                            (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
                           }}
                         />
                       ) : null}

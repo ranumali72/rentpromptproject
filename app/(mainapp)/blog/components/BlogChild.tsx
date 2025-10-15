@@ -254,8 +254,7 @@ const BlogChild = () => {
   // Sort dropdown label
   const sortLabel = () => {
     switch (sortingString) {
-      case "likes":
-        return "Most liked";
+     
       case "isFeatured":
         return "Featured";
       case "createdAt":
@@ -408,14 +407,14 @@ const BlogChild = () => {
                     : section
                 ));
               }}>Featured</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => {
+              {/* <DropdownMenuItem onClick={() => {
                 setSortingString("likes");
                 setFilters(prev => prev.map(section =>
                   section.title === "Sort By"
                     ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "likes" })) }
                     : section
                 ));
-              }}>Most liked</DropdownMenuItem>
+              }}>Most liked</DropdownMenuItem> */}
               <DropdownMenuItem onClick={() => {
                 setSortingString("createdAt");
                 setFilters(prev => prev.map(section =>
@@ -438,8 +437,7 @@ const BlogChild = () => {
           </div>
         ) : filteredBlogs.length > 0 ? (
           // Show blogs when available
-          <div className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full px-6 sm:px-0">
-            {filteredBlogs.map((blog, index) => (
+<div className="grid grid-cols-1  gap-y-6 sm-gap-y-2 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-2 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full sm:px-0 px-0">            {filteredBlogs.map((blog, index) => (
                <GlobalCard
                   key={blog.id}
                   id={blog.id}
@@ -454,6 +452,7 @@ const BlogChild = () => {
                   time={blog.time}
                   tags={blog.tags?.split(",").map((tag) => tag.trim())}
                   category={blog.tags?.split(",")[0]}
+                  customButtonText="Read"
                 />
             ))}
           </div>
