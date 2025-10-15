@@ -117,7 +117,7 @@ const MusicGen = () => {
               images={model?.modelImage}
               modelType={model.type}
               organization={model.organization}
-              href={`/generate/audio/${model.id}`}
+              href={`/generate/audio/${model?.slug}`}
               price={model.cost}
             />
           ))}
