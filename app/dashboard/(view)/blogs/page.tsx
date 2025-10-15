@@ -54,7 +54,7 @@ async function AllBlogs() {
         buttonName="Add Blogs"
         buttonLink="/dashboard/create/blog"
       />
-      <div className="">
+      <div className="px-2 mb-4">
         <BlogList
           initialBlogs={initialBlogs}
           totalDocs={totalDocs}

@@ -179,9 +179,12 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                   <span className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
                     Featured insight
                   </span>
-                  <h1 className="heading-1 text-foreground capitalize">
-                    {blogData?.title}
+                   <h1 className="heading-1 text-foreground capitalize  hidden sm:block">
+                  {blogData?.title}
                   </h1>
+                  <h5 className="text-foreground capitalize  block sm:hidden text-lg font-semibold">
+                  {blogData?.title}
+                  </h5>
                   <p className="text-base leading-relaxed text-muted-foreground">
                     {blogSummary}
                   </p>
@@ -229,7 +232,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 
             {/* Right Side */}
             <aside className="lg:w-3/12 max-w-sm space-y-4">
-              <div className="rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
+              <div className="mt-10 rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
                 <h2 className="heading-2 mb-4 text-foreground">Quick facts</h2>
                 <div className="space-y-3 text-sm text-muted-foreground">
                   {publishedDate && (

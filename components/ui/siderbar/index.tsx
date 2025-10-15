@@ -108,9 +108,11 @@ export const DesktopSidebar = ({
   const { open, setOpen, animate } = useSidebar();
   const pathname = usePathname?.() as string | undefined;
   const isDashboard = pathname ? pathname.startsWith("/dashboard") : false;
-  const expandedMax = isDashboard ? "380px" : "220px";
+  const expandedMax = isDashboard ? "380px" : "180px";
   const openRightPad = isDashboard ? "28px" : "12px";
-  const enableAnimate = isDashboard ? animate : false;
+  const shouldAnimate = animate ?? true;
+  const collapsedWidth = "0px";
+  const expandedMin = "160px";
   return (
     <MotionDiv
       className={cn(

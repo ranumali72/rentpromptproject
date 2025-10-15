@@ -12,35 +12,37 @@ import LayoutWrapper from "@/components/main/LayoutWrapper";
 //import LayoutWrapper from "@/components/LayoutWrapper";
 <link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
 
-export const metadata: Metadata =
+const metadataBaseUrl =
   process.env.SERVER_ENV === "prod"
-    ? {
-        title: {
-          default: "One Stop Generative AI Marketplace | Rentprompts",
-          template: "%s | Rentprompts",
-        },
-        metadataBase: new URL("https://rentprompts.com"),
-        alternates: {
-          canonical: "/",
-        },
-        description:
-          "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
-        twitter: {
-          card: "summary_large_image",
-          title: "One Stop Generative AI Marketplace | Rentprompts",
-          description:
-            "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
-          creator: "https://rentprompts.com/",
-        },
-        verification: {
-          google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-        },
-        robots: {
-          index: true,
-          follow: true,
-        },
-      }
-    : null;
+    ? "https://rentprompts.com"
+    : process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+
+export const metadata: Metadata = {
+  title: {
+    default: "One Stop Generative AI Marketplace | Rentprompts",
+    template: "%s | Rentprompts",
+  },
+  metadataBase: new URL(metadataBaseUrl),
+  alternates: {
+    canonical: "/",
+  },
+  description:
+    "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
+  twitter: {
+    card: "summary_large_image",
+    title: "One Stop Generative AI Marketplace | Rentprompts",
+    description:
+      "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
+    creator: "https://rentprompts.com/",
+  },
+  verification: {
+    google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
 
 export default async function RootLayout({
   children,

@@ -31,7 +31,6 @@ export default async function DashboardLayout({
           </div>
         </Providers>
       </div>
-
       {/* <Toaster position="top-center" richColors /> */}
     </div>
   );

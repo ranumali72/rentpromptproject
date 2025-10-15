@@ -158,7 +158,7 @@ const CourseSection = () => {
       const url = normalize(thumbnail.url || thumbnail?.image?.url || '');
       if (url) return url;
     }
-    return '/img/course_card.png';
+    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/course_card-a7118f19d978.webp`;
   };
 
   // Long hero-style course card (workshop-style overlay for readability)
@@ -180,7 +180,9 @@ const CourseSection = () => {
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             loading={priority ? 'eager' : 'lazy'}
             fetchPriority={priority ? 'high' : 'low'}
-            onError={(e) => { (e.target as HTMLImageElement).src = '/img/course_card.png'; }}
+            onError={(e) => { 
+              (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/course_card-a7118f19d978.webp`;
+            }}
           />
 
           {/* Dark gradient for readability, lighter to reveal more of the image */}
@@ -213,7 +215,7 @@ const CourseSection = () => {
                 <span className="text-xs sm:text-sm md:text-base text-white/85">Multiple mentors from Google, Adobe & more</span>
               </div>
               <Link
-                href={`/academy/course/${course.id}`}
+                href={`/ai-academy/course/${course.id}`}
                 className="inline-flex items-center justify-center rounded-lg sm:rounded-xl bg-primary text-primary-foreground px-5 sm:px-6 md:px-8 py-2 sm:py-2.5 md:py-3 text-sm sm:text-base font-semibold hover:bg-primary/90 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 gap-2 w-full sm:w-auto"
               >
                 <span>View Course</span>
@@ -234,7 +236,7 @@ const CourseSection = () => {
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
           <div className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">FIND YOUR NEXT BIG STEP</div>
           <h2 className="heading-2 mb-6 sm:mb-8 text-secondary-foreground">Explore Courses</h2>
-          <div className="space-y-4 sm:space-y-6">
+          <div className="space-y-7 sm:space-y-9">
             {[0,1].map((i) => (
               <div key={i} className="rounded-2xl md:rounded-3xl border border-border bg-card overflow-hidden">
                 <div className="h-[20rem] sm:h-[24rem] md:h-[28rem] bg-muted animate-pulse" />
@@ -254,7 +256,7 @@ const CourseSection = () => {
 
         {/* Render exactly two long cards (featured or recent handled by API) */}
         {courses.length > 0 ? (
-          <div className="space-y-4 sm:space-y-6">
+          <div className="space-y-7 sm:space-y-9">
             {courses.slice(0, 2).map((c, idx) => (
               <LongCourseCard key={c.id} course={c} priority={idx === 0} />
             ))}

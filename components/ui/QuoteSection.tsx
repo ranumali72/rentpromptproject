@@ -12,7 +12,7 @@ const quotes = [
     ),
     author: "Mark Zuckerberg",
     title: "Founder, Meta",
-    img: "/img/mark-zuck-quote.png",
+    img: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%202-73c62c947720.webp",
     color: "#b39dfa",
     gradient: "linear-gradient(90deg, rgba(40,30,80,0.0) 0%, #5627FF 100%)",
     border: "2px solid #b39dfa",
@@ -25,7 +25,7 @@ const quotes = [
     ),
     author: "Sam Altman",
     title: "Founder, OpenAI",
-    img: "/img/sam-altman-quote.png",
+    img: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%201-3e73f4b15b9e.webp",
     color: "#b39dfa",
     gradient: "linear-gradient(90deg, rgba(40,80,30,0.0) 0%, #5627FF 100%)",
     border: "2px solid #b39dfa",
@@ -34,7 +34,7 @@ const quotes = [
     text: "AI is the most powerful technology force of our time. It's enabling breakthroughs in every industry, from healthcare to transportation to finance.",
     author: "Jensen Huang",
     title: "Founder, NVIDIA",
-    img: "/img/jensen-huang-quote.png",
+    img: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/3-1f8aeeef22a5.webp",
     color: "#b39dfa",
     gradient: "linear-gradient(90deg, rgba(40,80,30,0.0) 0%, #5627FF 100%)",
     border: "2px solid #b39dfa",
@@ -47,7 +47,7 @@ const quotes = [
     ),
     author: "Jensen Huang",
     title: "Founder, NVIDIA",
-    img: "/img/jensen-huang-quote.png",
+    img: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/3-1f8aeeef22a5.webp",
     color: "#b39dfa",
     gradient: "linear-gradient(90deg, rgba(40,80,30,0.0) 0%, #5627FF 100%)",
     border: "2px solid #b39dfa",
@@ -60,7 +60,7 @@ const quotes = [
     ),
     author: "Jensen Huang",
     title: "Founder, NVIDIA",
-    img: "/img/jensen-huang-quote.png",
+    img: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/3-1f8aeeef22a5.webp",
     color: "#b39dfa",
     gradient: "linear-gradient(90deg, rgba(40,80,30,0.0) 0%, #5627FF 100%)",
     border: "2px solid #b39dfa",
@@ -68,12 +68,12 @@ const quotes = [
   {
     text: (
       <>
-        Don’t wait for opportunities<br/>prepare for them.
+        Don't wait for opportunities<br/>prepare for them.
       </>
     ),
     author: "Jensen Huang",
     title: "Founder, NVIDIA",
-    img: "/img/jensen-huang-quote.png",
+    img: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/3-1f8aeeef22a5.webp",
     color: "#b39dfa",
     gradient: "linear-gradient(90deg, rgba(40,80,30,0.0) 0%, #5627FF 100%)",
     border: "2px solid #b39dfa",
@@ -86,7 +86,7 @@ const quotes = [
     ),
     author: "Jensen Huang",
     title: "Founder, NVIDIA",
-    img: "/img/jensen-huang-quote.png",
+    img: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/3-1f8aeeef22a5.webp",
     color: "#b39dfa",
     gradient: "linear-gradient(90deg, rgba(40,80,30,0.0) 0%, #5627FF 100%)",
     border: "2px solid #b39dfa",
@@ -110,8 +110,11 @@ const QuoteSection = () => {
       {/* Left: Quote */}
       <div className="flex flex-col justify-center px-6 py-8 md:px-14 md:py-14 flex-1 md:flex-[1.5]">
         <div className="heading-1 mb-6 md:mb-9 text-xl md:text-4xl lg:text-[2.6rem] leading-tight md:leading-[1.15] min-h-[80px] md:min-h-[120px] flex flex-col justify-center">
-          <span className="text-primary text-3xl md:text-5xl lg:text-[3.2rem] mr-2 md:mr-3 align-top">"</span>
-          <span className="inline">{quote.text}</span>
+          <p className="relative">
+            <span className="text-primary text-3xl md:text-5xl lg:text-[3.2rem] mr-1 md:mr-2">"</span>
+            {quote.text}
+            <span className="text-primary text-3xl md:text-5xl lg:text-[3.2rem] ml-1 md:ml-2">"</span>
+          </p>
         </div>
         <div className="mt-4 md:mt-6">
           <div className="card-title mb-1 text-lg md:text-xl">{quote.author}</div>

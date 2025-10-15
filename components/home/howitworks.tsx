@@ -2,7 +2,7 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import { useEffect, useRef } from "react";
-import { motion } from "motion/react";
+import { motion } from "framer-motion";
 import { IconBrandYoutubeFilled } from "@tabler/icons-react";
  
  
@@ -223,7 +223,7 @@ const AnimatedPath = (props
       <stop offset="100%" style={{ stopColor: '#0167D5', stopOpacity: 1 }}/>
     </linearGradient>
     </defs>
-    <path stroke="url(#strokeGradient)" stroke-width="0.5" fill="transparent">
+    <path stroke="url(#strokeGradient)" strokeWidth="0.5" fill="transparent">
       <animate
         attributeName="d"
         dur="1s"
