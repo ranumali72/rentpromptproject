@@ -29,7 +29,6 @@ async function AllProducts() {
   }
   // const payload = await getPayloadClient();
   const userId = user?.id;
-  const createdByEmail = user?.email;
   const limit = 10; // Items per page
   const page = 1; // Initial page
 

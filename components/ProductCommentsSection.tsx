@@ -62,6 +62,13 @@ const ProductCommentsSection = ({
     fetchComments();
   }, [productId]);
 
+  const sortedComments = [...comments].sort((a, b) => {
+    if (user?.id) {
+      if (a.user.id === user.id && b.user.id !== user.id) return -1;
+      if (a.user.id !== user.id && b.user.id === user.id) return 1;
+    }
+    return 0;
+  });
   const handleAddComment = async () => {
     if (!user?.id) {
       toast.error("Please log in to add a comment");
@@ -134,12 +141,12 @@ const ProductCommentsSection = ({
           body: JSON.stringify({ comment: newComment.trim() }),
         }
       );
-      console.log("response>>>", response);
       if (response.ok) {
         toast.success("Comment updated successfully!");
         setNewComment("");
         setIsEditing(false);
         setEditingComment(null);
+        setShowCommentForm(false);
         fetchComments();
         onAddReview?.();
       } else {
@@ -164,7 +171,7 @@ const ProductCommentsSection = ({
     <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
-          <MessageCircle className="h-6 w-6 text-primary" />
+          <MessageCircle className="h-6 w-6 text-primary hidden sm:inlin" />
           <h2 className="text-2xl font-bold text-foreground">
             Comments & Reviews
           </h2>
@@ -176,12 +183,12 @@ const ProductCommentsSection = ({
           {showCommentForm ? (
             <>
               <X className="h-4 w-4" />
-              Close Form
+              <span className="hidden sm:inline">Close</span>
             </>
           ) : (
             <>
               <Plus className="h-4 w-4" />
-              Add Review
+              <span className="hidden sm:inline">Add Review</span>
             </>
           )}
         </button>
@@ -231,17 +238,19 @@ const ProductCommentsSection = ({
 
       {/* Comments List */}
       <div className="space-y-4">
-        {comments.length === 0 ? (
+        {sortedComments.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
             <MessageCircle className="h-12 w-12 mx-auto mb-4 opacity-50" />
             <p>No comments yet. Be the first to share your thoughts!</p>
           </div>
         ) : (
-          comments.map((comment, index) => (
+          sortedComments.map((comment, index) => (
             <div key={index} className="flex gap-3 p-4 bg-accent/30 rounded-lg">
               <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
                 {comment.user.profileImage?.url ? (
                   <Image
+                    width={8}
+                    height={8}
                     src={comment.user.profileImage.url}
                     alt={comment.user.user_name || "User"}
                     className="w-full h-full rounded-full object-cover"

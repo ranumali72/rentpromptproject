@@ -5,8 +5,17 @@ import dynamic from "next/dynamic";
 import { Loader2, SlidersHorizontal, Sparkles } from "lucide-react";
 import GlobalCard from "@/app/card";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import FilterComponent, { type FilterSection } from "@/components/ui/filterComponent";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import FilterComponent, {
+  type FilterSection,
+} from "@/components/ui/filterComponent";
 
 const BlogSidebar = dynamic(() => import("@/components/BlogSidebar"), {
   ssr: false,
@@ -82,7 +91,6 @@ const BlogChild = () => {
     try {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getAllBlogs?page=${page}&limit=10`
-
       );
       if (!response.ok) throw new Error("Failed to load blogs");
 
@@ -94,8 +102,9 @@ const BlogChild = () => {
         // Remove duplicates when adding new blogs
         setBlogs((prev) => {
           const combined = [...prev, ...data.data];
-          const unique = combined.filter((blog, index, self) => 
-            index === self.findIndex(b => b.id === blog.id)
+          const unique = combined.filter(
+            (blog, index, self) =>
+              index === self.findIndex((b) => b.id === blog.id)
           );
           return unique;
         });
@@ -119,17 +128,17 @@ const BlogChild = () => {
 
   useEffect(() => {
     let filtered = blogs;
-    
+
     // Apply tag/category filter
     if (selectedTags && selectedTags !== "All Blogs") {
       filtered = filtered.filter((blog) => {
-        if (typeof blog.tags === 'string') {
+        if (typeof blog.tags === "string") {
           return blog.tags.toLowerCase().includes(selectedTags.toLowerCase());
         }
         return false;
       });
     }
-    
+
     // Apply search filter
     if (searchQuery) {
       const lowerCaseQuery = searchQuery.toLowerCase();
@@ -139,7 +148,7 @@ const BlogChild = () => {
           blog.content.toLowerCase().includes(lowerCaseQuery)
       );
     }
-    
+
     // Apply reading time filter
     if (readingTimeFilter && readingTimeFilter !== "all") {
       filtered = filtered.filter((blog) => {
@@ -161,14 +170,14 @@ const BlogChild = () => {
         return matches;
       });
     }
-    
+
     // Apply featured filter (this should be a filter, not just sorting)
     if (sortingString === "isFeatured") {
       filtered = filtered.filter((blog) => {
         return blog.isFeatured === true;
       });
     }
-    
+
     // Apply sorting (likes, createdAt) - these are actual sorting, not filtering
     if (sortingString && sortingString !== "isFeatured") {
       filtered = [...filtered].sort((a, b) => {
@@ -184,12 +193,12 @@ const BlogChild = () => {
         }
       });
     }
-    
+
     // Remove duplicates based on blog ID
-    const uniqueFiltered = filtered.filter((blog, index, self) => 
-      index === self.findIndex(b => b.id === blog.id)
+    const uniqueFiltered = filtered.filter(
+      (blog, index, self) => index === self.findIndex((b) => b.id === blog.id)
     );
-    
+
     setFilteredBlogs(uniqueFiltered);
   }, [selectedTags, searchQuery, blogs, sortingString, readingTimeFilter]);
 
@@ -203,31 +212,39 @@ const BlogChild = () => {
 
   // Marketplace-style filter handlers
   const handleClearFilters = () => {
-    setFilters(prevFilters => prevFilters.map(section => ({
-      ...section,
-      options: section.options.map(option => ({
-        ...option,
-        checked: option.value === "all"
+    setFilters((prevFilters) =>
+      prevFilters.map((section) => ({
+        ...section,
+        options: section.options.map((option) => ({
+          ...option,
+          checked: option.value === "all",
+        })),
       }))
-    })));
+    );
     setSelectedTags("");
     setSortingString("");
     setReadingTimeFilter("");
   };
 
-  const handleOptionChange = (sectionTitle: string, optionValue: string, checked: boolean) => {
-    setFilters(prevFilters => prevFilters.map(section => {
-      if (section.title === sectionTitle) {
-        return {
-          ...section,
-          options: section.options.map(option => ({
-            ...option,
-            checked: option.value === optionValue
-          }))
-        };
-      }
-      return section;
-    }));
+  const handleOptionChange = (
+    sectionTitle: string,
+    optionValue: string,
+    checked: boolean
+  ) => {
+    setFilters((prevFilters) =>
+      prevFilters.map((section) => {
+        if (section.title === sectionTitle) {
+          return {
+            ...section,
+            options: section.options.map((option) => ({
+              ...option,
+              checked: option.value === optionValue,
+            })),
+          };
+        }
+        return section;
+      })
+    );
 
     // Handle specific filter logic
     if (sectionTitle === "Blog Categories") {
@@ -254,7 +271,6 @@ const BlogChild = () => {
   // Sort dropdown label
   const sortLabel = () => {
     switch (sortingString) {
-     
       case "isFeatured":
         return "Featured";
       case "createdAt":
@@ -284,37 +300,36 @@ const BlogChild = () => {
     return () => observerRef.current?.disconnect();
   }, [hasMore, isFetching]);
 
-
   if (error) {
     return <div className="text-destructive">Error: {error}</div>;
   }
 
-   const SkeletonCard = () => (
+  const SkeletonCard = () => (
     <div className="rounded-2xl border border-border/50 bg-card/50 overflow-hidden relative">
       {/* Shimmer effect overlay */}
       <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-      
+
       {/* Image skeleton */}
       <div className="w-full h-48 bg-muted/20 animate-pulse" />
-      
+
       {/* Content skeleton */}
       <div className="p-4 space-y-3">
         {/* Category badge */}
         <div className="w-20 h-5 bg-muted/30 rounded-full animate-pulse" />
-        
+
         {/* Title */}
         <div className="space-y-2">
           <div className="h-5 bg-muted/30 rounded w-3/4 animate-pulse" />
           <div className="h-5 bg-muted/30 rounded w-1/2 animate-pulse" />
         </div>
-        
+
         {/* Description */}
         <div className="space-y-2 pt-2">
           <div className="h-3 bg-muted/20 rounded w-full animate-pulse" />
           <div className="h-3 bg-muted/20 rounded w-full animate-pulse" />
           <div className="h-3 bg-muted/20 rounded w-2/3 animate-pulse" />
         </div>
-        
+
         {/* Footer */}
         <div className="flex items-center justify-between pt-3">
           <div className="h-4 bg-muted/30 rounded w-24 animate-pulse" />
@@ -323,10 +338,6 @@ const BlogChild = () => {
       </div>
     </div>
   );
-
-
-
-  
 
   return (
     <div className="w-full mx-auto flex min-h-screen px-8 sm:px-4 md:px-6 lg:px-8">
@@ -384,29 +395,56 @@ const BlogChild = () => {
           {/* Sort dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="secondaryContrast" className="flex items-center gap-2">
+              <Button
+                variant="secondaryContrast"
+                className="flex items-center gap-2"
+              >
                 <Sparkles className="h-4 w-4" /> {sortLabel()}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
               <DropdownMenuLabel>Sort by</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => {
-                setSortingString("");
-                setFilters(prev => prev.map(section =>
-                  section.title === "Sort By"
-                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "all" })) }
-                    : section
-                ));
-              }}>Most relevant</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => {
-                setSortingString("isFeatured");
-                setFilters(prev => prev.map(section =>
-                  section.title === "Sort By"
-                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "isFeatured" })) }
-                    : section
-                ));
-              }}>Featured</DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setSortingString("");
+                  setFilters((prev) =>
+                    prev.map((section) =>
+                      section.title === "Sort By"
+                        ? {
+                            ...section,
+                            options: section.options.map((opt) => ({
+                              ...opt,
+                              checked: opt.value === "all",
+                            })),
+                          }
+                        : section
+                    )
+                  );
+                }}
+              >
+                Most relevant
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setSortingString("isFeatured");
+                  setFilters((prev) =>
+                    prev.map((section) =>
+                      section.title === "Sort By"
+                        ? {
+                            ...section,
+                            options: section.options.map((opt) => ({
+                              ...opt,
+                              checked: opt.value === "isFeatured",
+                            })),
+                          }
+                        : section
+                    )
+                  );
+                }}
+              >
+                Featured
+              </DropdownMenuItem>
               {/* <DropdownMenuItem onClick={() => {
                 setSortingString("likes");
                 setFilters(prev => prev.map(section =>
@@ -415,14 +453,26 @@ const BlogChild = () => {
                     : section
                 ));
               }}>Most liked</DropdownMenuItem> */}
-              <DropdownMenuItem onClick={() => {
-                setSortingString("createdAt");
-                setFilters(prev => prev.map(section =>
-                  section.title === "Sort By"
-                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "createdAt" })) }
-                    : section
-                ));
-              }}>Latest</DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setSortingString("createdAt");
+                  setFilters((prev) =>
+                    prev.map((section) =>
+                      section.title === "Sort By"
+                        ? {
+                            ...section,
+                            options: section.options.map((opt) => ({
+                              ...opt,
+                              checked: opt.value === "createdAt",
+                            })),
+                          }
+                        : section
+                    )
+                  );
+                }}
+              >
+                Latest
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -437,29 +487,33 @@ const BlogChild = () => {
           </div>
         ) : filteredBlogs.length > 0 ? (
           // Show blogs when available
-<div className="grid grid-cols-1  gap-y-6 sm-gap-y-2 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-2 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full sm:px-0 px-0">            {filteredBlogs.map((blog, index) => (
-               <GlobalCard
-                  key={blog.id}
-                  id={blog.id}
-                  showCostInfo={false}
-                  name={blog.title}
-                  description={blog.content.substring(0, 250) + "..."}
-                  isBlog={true}
-                  images={blog.images}
-                  isFeatured={blog.isFeatured}
-                  href={`/blog/${blog.slug}`}
-                  createdAt={blog.createdAt}
-                  time={blog.time}
-                  tags={blog.tags?.split(",").map((tag) => tag.trim())}
-                  category={blog.tags?.split(",")[0]}
-                  customButtonText="Read"
-                />
+          <div className="grid grid-cols-1  gap-y-6 sm-gap-y-2 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-2 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full sm:px-0 px-0">
+            {" "}
+            {filteredBlogs.map((blog, index) => (
+              <GlobalCard
+                key={blog.id}
+                id={blog.id}
+                showCostInfo={false}
+                name={blog.title}
+                description={blog.content.substring(0, 250) + "..."}
+                isBlog={true}
+                images={blog.images}
+                isFeatured={blog.isFeatured}
+                href={`/blog/${blog.slug}`}
+                createdAt={blog.createdAt}
+                time={blog.time}
+                tags={blog.tags?.split(",").map((tag) => tag.trim())}
+                category={blog.tags?.split(",")[0]}
+                customButtonText="Read"
+              />
             ))}
           </div>
         ) : (
           // Show "not found" only when initial load is done and no blogs match filters
           <div className="text-center py-24 text-muted-foreground">
-            {blogs.length === 0 ? "No blogs available" : "No blogs match your filters"}
+            {blogs.length === 0
+              ? "No blogs available"
+              : "No blogs match your filters"}
           </div>
         )}
 
@@ -471,7 +525,9 @@ const BlogChild = () => {
         )}
 
         {!hasMore && !isFetching && filteredBlogs.length > 0 && (
-          <div className="text-center py-4 text-muted-foreground">No more blogs</div>
+          <div className="text-center py-4 text-muted-foreground">
+            No more blogs
+          </div>
         )}
         <div id="load-more-trigger" className="h-10"></div>
       </main>

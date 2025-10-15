@@ -1,9 +1,10 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { SidebarComponent } from "@/components/main/sidebar";
 import HeaderItems from "@/components/main/header/headeritems";
 import FooterItems from "@/components/main/header/footeritems";
+import { SidebarComponent } from "./sidebar";
+// import { SidebarComponent } from "../ui/Dsidebar";
 
 export default function LayoutWrapper({
   children,
@@ -13,13 +14,14 @@ export default function LayoutWrapper({
   user: any;
 }) {
   const pathname = usePathname();
-  const isAcademy = pathname.startsWith("/ai-academy") || 
-                    pathname.startsWith("/checkout/course") || 
-                    pathname.startsWith("/checkout/workshop") ||
-                    pathname.startsWith("/thank-you/course-success") || 
-                    pathname.startsWith("/thank-you/workshop-success");
+  const isAcademy =
+    pathname.startsWith("/ai-academy") ||
+    pathname.startsWith("/checkout/course") ||
+    pathname.startsWith("/checkout/workshop") ||
+    pathname.startsWith("/thank-you/course-success") ||
+    pathname.startsWith("/thank-you/workshop-success");
   const isDashboard = pathname.startsWith("/dashboard");
-  
+
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Header */}

@@ -51,7 +51,6 @@ const ProductReel = (props: ProductReelProps) => {
     setHasInitiallyLoaded(false);
   }, [JSON.stringify(query), JSON.stringify(filters), sort]);
 
-
   useEffect(() => {
     const fetchProducts = async () => {
       setIsLoading(true);
@@ -121,7 +120,6 @@ const ProductReel = (props: ProductReelProps) => {
     fetchProducts();
   }, [page, JSON.stringify(query), JSON.stringify(filters), sort]);
 
- 
   useEffect(() => {
     if (!observerRef.current) return;
 
@@ -139,11 +137,9 @@ const ProductReel = (props: ProductReelProps) => {
     return () => observer.disconnect();
   }, [observerRef.current, hasNextPage, isLoading]);
 
-  
   const products = data?.items || [];
   const isCompactLayout =
     component === "rentplacePro" || component === "marketplace";
-
 
   let map: (Product | null)[] = [];
   if (products.length > 0) {
@@ -152,7 +148,6 @@ const ProductReel = (props: ProductReelProps) => {
     map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
   }
 
- 
   if (!isLoading && hasInitiallyLoaded && products.length === 0) {
     return (
       <div className="text-center text-white py-6">
@@ -168,7 +163,6 @@ const ProductReel = (props: ProductReelProps) => {
           isCompactLayout ? "md:py-0 py-0" : "md:py-14 py-10"
         } w-full max-w-full`}
       >
-   
         <div className="mb-6">
           {title && (
             <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">
@@ -180,8 +174,7 @@ const ProductReel = (props: ProductReelProps) => {
           )}
         </div>
 
-     
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full overflow-hidden sm:overflow-visible min-w-0 sm:px-0 place-items-center sm:place-items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full overflow-hidden sm:overflow-visible min-w-0 sm:px-0 place-items-center sm:place-items-start">
           {map.map((product, i) =>
             !product ? (
               <div
@@ -208,6 +201,9 @@ const ProductReel = (props: ProductReelProps) => {
                   rating={product.rating}
                   href={`/product/${product.slug}`}
                   user={user}
+                  buybtn={true}
+                  productUserId={product?.user_id}
+                  className="bg-card-responsive"
                 />
               </div>
             )
@@ -215,16 +211,13 @@ const ProductReel = (props: ProductReelProps) => {
         </div>
       </section>
 
-   
       {isLoading && page > 1 && (
         <div className="flex justify-center items-center py-6">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
       )}
 
-    
       {hasNextPage && !isLoading && <div ref={observerRef} className="h-10" />}
-
 
       {!hasNextPage && hasInitiallyLoaded && (
         <div className="flex justify-center items-center py-6 text-sm text-muted-foreground">

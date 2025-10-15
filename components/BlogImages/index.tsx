@@ -13,6 +13,7 @@ const BlogImages = ({image}:props) => {
         height="250"
         src= {image.image.url}
         alt="image"
+        fill
       />
     </div>
   )

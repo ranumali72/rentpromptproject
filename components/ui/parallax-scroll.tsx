@@ -49,8 +49,8 @@ return (
             <Image
               src={el.img}
               className="h-80 w-full object-cover object-center rounded-lg gap-10 !m-0 !p-0 transition-opacity duration-300 hover:opacity-100"
-              height="400"
-              width="400"
+             height={400}
+              width={400}
               alt="thumbnail"
             />
             <div className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black bg-opacity-75 transition-opacity duration-300 opacity-0 hover:opacity-100">
@@ -68,8 +68,8 @@ return (
             <Image
               src={el.img}
               className="h-80 w-full object-cover object-center rounded-lg gap-10 !m-0 !p-0 transition-opacity duration-300 hover:opacity-100"
-              height="400"
-              width="400"
+            height={400}
+              width={400}
               alt="thumbnail"
             />
             <div className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black bg-opacity-75 transition-opacity duration-300 opacity-0 hover:opacity-100">
@@ -87,8 +87,8 @@ return (
             <Image
               src={el.img}
               className="h-80 w-full object-cover object-center rounded-lg gap-10 !m-0 !p-0 transition-opacity duration-300 hover:opacity-100"
-              height="400"
-              width="400"
+            height={400}
+              width={400}
               alt="thumbnail"
             />
             <div className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black bg-opacity-75 transition-opacity duration-300 opacity-0 hover:opacity-100">
@@ -106,8 +106,8 @@ return (
             <Image
               src={el.img}
               className="h-80 w-full object-cover object-center rounded-lg gap-10 !m-0 !p-0 transition-opacity duration-300 hover:opacity-100"
-              height="400"
-              width="400"
+              height={400}
+              width={400}
               alt="thumbnail"
             />
             <div className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black bg-opacity-75 transition-opacity duration-300 opacity-0 hover:opacity-100">
@@ -127,8 +127,8 @@ return (
             <Image
               src={e.img}
               className="h-80 w-full object-cover object-center rounded-lg !m-0 !p-0 transition-opacity duration-300 hover:opacity-100"
-              height="400"
-              width="400"
+              height={400}
+              width={400}
               alt="thumbnail"
             />
             <div className="absolute top-2 right-2 bg-indigo-600 rounded p-1 cursor-pointer" onClick={() => handleInfoClick(i)}>

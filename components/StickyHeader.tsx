@@ -7,6 +7,7 @@ import ProductLikeButton from "./ProductLikeButton";
 import ProductShareButton from "./ProductShareButton";
 import BuyNowProductWrapper from "./BuyNowProductWrapper";
 import { Product, User } from "@/server/payload-types";
+import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 
 interface StickyHeaderProps {
   productName: string;
@@ -100,7 +101,7 @@ const StickyHeader = ({
             </div>
             <div className="min-w-0 flex-1">
               <h1 className="text-sm sm:text-lg font-semibold truncate text-foreground">
-                {productName}
+                    {capitalizeFirstLetter(productName)}
               </h1>
               <div className="flex items-center gap-2">
                 <span className="text-sm sm:text-xl font-bold text-white">

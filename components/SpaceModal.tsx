@@ -35,7 +35,7 @@ export const SpaceModal: React.FC<ModalProps> = ({
   return (
     <div>
       <Dialog open={isOpen} onOpenChange={onChange}>
-        <DialogContent>
+        <DialogContent >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{description}</DialogDescription>
