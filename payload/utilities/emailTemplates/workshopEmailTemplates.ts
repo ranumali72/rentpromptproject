@@ -1,7 +1,7 @@
 export const newWorkshopAnnouncementTemplate = ({
   userName,
   workshopTitle,
-  workshopSlug,
+  workshopId,
   shortDescription,
   startDate,
   duration,
@@ -14,7 +14,7 @@ export const newWorkshopAnnouncementTemplate = ({
 }: {
   userName: string;
   workshopTitle: string;
-  workshopSlug: string;
+  workshopId: string;
   shortDescription: string;
   startDate: string;
   duration: number;
@@ -100,7 +100,7 @@ export const newWorkshopAnnouncementTemplate = ({
 
           <!-- CTA Button -->
           <div style="text-align: center; margin: 32px 0;">
-            <a href="${baseUrl}/academy/workshop/${workshopSlug}" 
+            <a href="${baseUrl}/ai-academy/workshop/${workshopId}" 
                style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 16px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 16px; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);">
               🚀 Enroll Now
             </a>
@@ -136,7 +136,7 @@ export const workshopEnrollmentConfirmationTemplate = ({
   userName,
   userEmail,
   workshopTitle,
-  workshopSlug,
+  workshopId,
   enrollmentId,
   startDate,
   endDate,
@@ -153,7 +153,7 @@ export const workshopEnrollmentConfirmationTemplate = ({
   userName: string;
   userEmail: string;
   workshopTitle: string;
-  workshopSlug: string;
+  workshopId: string;
   enrollmentId: string;
   startDate: string;
   endDate: string;
@@ -366,7 +366,7 @@ export const workshopEnrollmentConfirmationTemplate = ({
 
           <!-- CTA Buttons -->
           <div style="text-align: center; margin: 32px 0;">
-            <a href="${baseUrl}/academy/workshop/${workshopSlug}" 
+            <a href="${baseUrl}/ai-academy/workshop/${workshopId}" 
                style="display: inline-block; background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0 8px 8px 0;">
               📖 View Workshop Details
             </a>

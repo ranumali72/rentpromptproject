@@ -7,7 +7,7 @@ import CardSwap, { Card } from "../main/cardSwap";
 
 const Why = () => {
   return (
-    <section className="py-24 mx-8 sm:mx-8 md:mx-16 lg:mx-32">
+    <section className="pt-12 pb-20 mx-6 sm:pt-16 sm:pb-24 sm:mx-8 md:pt-20 md:pb-28 md:mx-16 lg:mx-32">
       <div style={{ height: '400px', position: 'relative' }}>
             <div className="flex flex-col">
             <h2 className="text-4xl font-semibold">All your AI needs</h2>

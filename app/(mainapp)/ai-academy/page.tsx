@@ -56,13 +56,13 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
         "Learn Generative AI"
       ],
       alternates: {
-        canonical: "/academy",
+        canonical: "/ai-academy",
       },
       description: "Join RentPrompts Academy to explore a variety of courses on Generative AI, machine learning, and more. Learn from industry experts and advance your skills.",
       openGraph: {
         title: "Academy - Learn & Advance Your Skills | Rentprompts",
         description: "Explore cutting-edge courses on AI and Generative AI at RentPrompts Academy. Start learning today and advance your career.",
-        url: "/academy",
+        url: "/ai-academy",
         siteName: "Rentprompts Academy",
         images: [
           {
