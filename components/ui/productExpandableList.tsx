@@ -1,15 +1,17 @@
 "use client";
 import React, { useState } from "react";
-// import ProductListing from "../ProductListing"; // Commented out old component
-import GlobalCard from "@/app/card"; // New global card component
+import GlobalCard from "@/app/card";
 
 const ProductExpandableList = ({ items, user }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const itemsToShow = isExpanded ? items : items.slice(0, 3);
 
+  console.log("productCount>>>>>>>>>>>>", items.length);
+  
+
   return (
     <div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {itemsToShow.map((item, i) => {
           if (!item) return null
 
@@ -23,6 +25,7 @@ const ProductExpandableList = ({ items, user }) => {
               key={`product-${i}`}
               id={item.id}
               name={item.name}
+              isProd={true}
               description={item.description}
               price={item.price}
               images={validUrls}
@@ -31,7 +34,7 @@ const ProductExpandableList = ({ items, user }) => {
               productCategory={item.productCategory}
               isFeatured={item.isFeatured}
               likes={item.likes?.length || 0}
-              likes_user_id={item.likes?.map((like: any) => like.user) || []}
+              likes_user_id={item?.likes?.map((likeUser: any) => likeUser?.user?.id) ?? []}
               rating={item.rating}
               href={`/product/${item.slug}`}
               user={user}

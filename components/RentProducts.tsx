@@ -91,12 +91,12 @@ const RentProduct = (props: ProductReelProps) => {
                   description={product.description}
                   price={product.price}
                   images={validUrls}
-                  category={product.category}
+                  category={product.productCategory}
                   listingCategory={product.listingCategory}
                   productCategory={product.productCategory}
                   isFeatured={product.isFeatured}
                   likes={product.likes?.length || 0}
-                  likes_user_id={product.likes?.map((like: any) => like.user) || []}
+                  likes_user_id={product?.likes?.map((likeUser: any) => likeUser?.user?.id) ?? []}
                   rating={product.rating}
                   href={`/product/${product.slug}`}
                   user={undefined}
