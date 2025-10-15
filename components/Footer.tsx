@@ -336,7 +336,7 @@ const Footer = () => {
                 </Link>
                 <Link prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground text-center"
-                  href="/academy"
+                  href="/ai-academy"
                 >
                   Resource
                 </Link>
