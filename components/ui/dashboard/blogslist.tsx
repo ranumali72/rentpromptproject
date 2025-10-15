@@ -142,7 +142,7 @@ const BlogItem = React.memo<{
       </div>
 
       {/* Right Content Section */}
-      <div className="md:w-3/4 p-6 flex flex-col gap-3 text-card-foreground">
+      <div className="md:w-3/4 p-0 sm:p-5 flex flex-col gap-3 text-card-foreground">
         <div className="flex justify-between items-center text-xs text-muted-foreground">
           <div>{formattedDate}</div>
           <div className="flex gap-2 items-center">

@@ -80,7 +80,8 @@ const ProductShareButton = ({ productName, productUrl, productImage }: ProductSh
                 onClick={handleTwitterShare}
                 className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-accent rounded transition-colors"
               >
-                <Twitter className="h-4 w-4 text-blue-400" />
+                {/* <Twitter className="h-4 w-4 text-blue-400" /> */}
+                <X className="h-4 w-4 text-white" />
                 <span className="text-sm">Share on Twitter</span>
               </button>
               

@@ -11,6 +11,7 @@ interface HorizontalScrollContainerProps {
   autoScroll?: boolean; // Enable continuous marquee-style auto scroll
   autoScrollSpeed?: number; // Pixels per frame at ~60fps
   pauseOnHover?: boolean; // Pause auto scroll on hover
+   infiniteScroll?: boolean;
 }
 
 const HorizontalScrollContainer = ({
@@ -22,6 +23,7 @@ const HorizontalScrollContainer = ({
   autoScroll = false,
   autoScrollSpeed = 0.8,
   pauseOnHover = true,
+  infiniteScroll= false
 }: HorizontalScrollContainerProps) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -116,6 +118,8 @@ const HorizontalScrollContainer = ({
     return () => cancelAnimationFrame(raf);
   }, [autoScroll, autoScrollSpeed, pauseOnHover, isPaused, children]);
 
+
+
   return (
     <div className={`relative ${className}`}>
 
@@ -160,6 +164,7 @@ const HorizontalScrollContainer = ({
             style={{ gap: `${gap}px` }}
           >
             {children}
+             {infiniteScroll && children}
           </div>
         </div>
       </div>

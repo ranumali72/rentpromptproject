@@ -262,8 +262,8 @@ const EditImage = ({ user }: EditImageProps) => {
               </label>
 
               <Image
-                width="87"
-                height="87"
+                width={87}
+                height={87}
                 className="h-full w-full rounded-full object-cover"
                 src={profileImagePreview ?? profileImage}
                 alt="Profile Image"

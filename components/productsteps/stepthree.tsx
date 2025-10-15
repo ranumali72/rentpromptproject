@@ -273,7 +273,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
           <Select
             options={productCategories}
-            className="w-full"
+            className="w-full rounded-lg"
             getOptionLabel={(e) => e.label}
             getOptionValue={(e) => String(e.id)}
             value={productCategory}
@@ -285,6 +285,8 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
                 backgroundColor: "hsl(var(--card))",
                 color: "hsl(var(--card-foreground))",
                 borderColor: "hsl(var(--border))",
+                borderRadius: "50px",
+                height: "2.5rem",
                 boxShadow: state.isFocused
                   ? "0 0 0 1px hsl(var(--ring))"
                   : base.boxShadow,

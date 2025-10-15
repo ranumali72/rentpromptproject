@@ -18,20 +18,21 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
   const response = await getServerSideUser(nextCookies);
 
   const { user } = response;
-
+  const token = nextCookies.get("payload-token");
   const purchaseResponse = await fetch(
     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/getPurchaseById/${purchaseId}`,
     {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${token.value}`,
       },
       credentials: "include",
     }
   );
   const purchases = purchaseResponse.ok ? await purchaseResponse.json() : [];
-
-  const purchase = purchases.data;
+  const purchase = purchases?.purchase;
+  
   const productResponse = await fetch(
     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/productfile/${purchase?.product.id}`,
     {
