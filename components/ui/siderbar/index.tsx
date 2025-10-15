@@ -179,7 +179,7 @@ export const MobileSidebar = ({ children }: { children?: React.ReactNode }) => {
           </MotionDiv>
         )}
       </AnimatePresence>
-      {/* <button
+      <button
         className="lg:hidden fixed left-2 bottom-6 z-40 hover:opacity-80 transition-opacity"
         onClick={() => {
           if (typeof window !== "undefined") {
@@ -190,7 +190,7 @@ export const MobileSidebar = ({ children }: { children?: React.ReactNode }) => {
         aria-label="Logout"
       >
         <LogOut className="h-6 w-6 text-destructive" />
-      </button> */}
+      </button>
     </>
   );
 };

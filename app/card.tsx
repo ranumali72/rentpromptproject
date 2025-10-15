@@ -552,8 +552,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
                       ₹{finalPrice}
                     </span>
-                  ) : (  
-                  <span className="inline-flex items-center gap-2 rounded text-sm font-bold ">
+                  ) : (
+                    <span className="inline-flex items-center gap-2 rounded text-sm font-bold ">
                       <Image
                         src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         // src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
