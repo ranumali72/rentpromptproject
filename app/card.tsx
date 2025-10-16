@@ -72,6 +72,7 @@ interface GlobalCardProps {
   onLikeClick?: (id: string) => void;
   onClick?: () => void;
   customButtonText?: string;
+  profilecard?: boolean;
 }
 
 const GlobalCard: React.FC<GlobalCardProps> = ({
@@ -110,6 +111,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   onClick,
   customButtonText,
   buybtn,
+  profilecard,
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
@@ -341,7 +343,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       e.preventDefault();
                       e.stopPropagation();
                     }}
-                    className="absolute top-2 right-2 w-12 h-12 md:w-7 md:h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 z-50 "
+                    className={`absolute top-2 right-2 w-12 h-12 ${profilecard ? 'md:w-7 md:h-7' : 'sm:w-7 sm:h-7'} backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 z-50`}
                   >
                     <span className="font-bold text-md sm:text-sm ">i</span>
                   </button>
@@ -508,7 +510,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               )}
             </div>
             <Badge
-              className="absolute top-12 left-11 md:top-2 md:left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
+              className={`absolute ${profilecard ? 'top-12 left-11 md:top-2 md:left-2' : 'top-4 left-4 sm:top-2 sm:left-2'} z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
               variant="secondary"
             >
               {modelType || categoryLabel || "General"}
