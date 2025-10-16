@@ -42,13 +42,14 @@ interface Course {
   instructor?: {
     name: string;
     bio?: string;
-    image?: string;
+    image?: string | { url?: string };  // Can be string or object
   };
   attachment?: any[];
   time?: string;
   type?: string[];
   isFeatured?: boolean;
   image?: string;
+  thumbnail?: string | { url?: string };  // Add thumbnail field
   whatYouWillLearn?: { point: string }[];
   prerequisites?: { point: string }[];
   isWorkshop?: boolean;
@@ -137,8 +138,8 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
     try {
       setLoading(true);
       
-      // Use unified backend endpoint: /api/courses/:courseId (supports both ID and slug)
-      const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/${params.courseId}`;
+      // Use unified backend public endpoint: /api/courses/public/:courseId (supports both ID and slug)
+      const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${params.courseId}`;
       const response = await fetch(apiUrl);
       
       if (!response.ok) {
@@ -295,7 +296,11 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
         : course.instructor?.bio 
           ? String(course.instructor.bio) 
           : fallbackData.instructor.background,
-      image: course.instructor?.image
+      image: typeof course.instructor?.image === 'object' && course.instructor?.image?.url 
+        ? course.instructor.image.url 
+        : typeof course.instructor?.image === 'string' 
+        ? course.instructor.image 
+        : undefined
     }
   };
 
@@ -532,7 +537,7 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
                 <CardContent className="p-6 md:p-8">
                   <div className="space-y-4 md:space-y-6">
                     <div className="flex items-start gap-4 md:gap-6">
-                      {courseData.instructor.image && typeof courseData.instructor.image === 'string' ? (
+                      {courseData.instructor.image ? (
                         <img 
                           src={courseData.instructor.image} 
                           alt={courseData.instructor.name}
@@ -542,7 +547,7 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
                           }}
                         />
                       ) : null}
-                      <div className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-xl flex items-center justify-center shadow-lg ${courseData.instructor.image && typeof courseData.instructor.image === 'string' ? 'hidden' : ''}`}>
+                      <div className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-xl flex items-center justify-center shadow-lg ${courseData.instructor.image ? 'hidden' : ''}`}>
                         <Users className="w-6 h-6 md:w-8 md:h-8 text-secondary-foreground" />
                       </div>
                       <div className="space-y-1 md:space-y-2">

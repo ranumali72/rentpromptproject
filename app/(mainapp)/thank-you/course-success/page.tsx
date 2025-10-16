@@ -88,7 +88,7 @@ export default function CourseSuccessPage() {
       }
       
       try {
-        const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/${courseIdParam}`;
+        const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${courseIdParam}`;
         const response = await fetch(apiUrl);
         
         if (!response.ok) {

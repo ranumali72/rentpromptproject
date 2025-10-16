@@ -11,7 +11,7 @@ import EnrollModal from './enroll-modal';
 
 interface WorkshopDetailProps {
   params: {
-    workshopId: string;
+    slug: string;
   };
   initialWorkshop?: Workshop | null;
 }
@@ -23,17 +23,17 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   const [isDownloadingBrochure, setIsDownloadingBrochure] = useState(false);
 
   useEffect(() => {
-    // Only fetch if we don't have initial data or if the workshop ID changes
-    if (!initialWorkshop || (workshop && workshop.id !== params.workshopId)) {
+    // Only fetch if we don't have initial data or if the workshop slug changes
+    if (!initialWorkshop || (workshop && workshop.slug !== params.slug)) {
       fetchWorkshopDetails();
     }
-  }, [params.workshopId, initialWorkshop]);
+  }, [params.slug, initialWorkshop]);
 
   const fetchWorkshopDetails = async () => {
     try {
       setLoading(true);
       
-      const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshops/${params.workshopId}`;
+      const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${params.slug}`;
       const response = await fetch(apiUrl);
       
       if (!response.ok) {

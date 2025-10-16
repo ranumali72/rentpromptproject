@@ -110,13 +110,13 @@ const WorkshopSuccessPage = () => {
     }
   }, [tx, status, orderId]);
 
-  // Fetch workshop details from order or workshopId
+  // Fetch workshop details from workshopId parameter
   useEffect(() => {
     const fetchWorkshop = async () => {
       try {
-        // First try to get workshop from workshopId parameter
+        // Get workshop from workshopId parameter
         if (workshopIdParam) {
-          const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshops/${workshopIdParam}`;
+          const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/${workshopIdParam}`;
           const response = await fetch(apiUrl);
           
           if (response.ok) {
@@ -125,33 +125,6 @@ const WorkshopSuccessPage = () => {
             
             if (workshopData && workshopData.id) {
               setWorkshop(workshopData);
-              setLoadingWorkshop(false);
-              return;
-            }
-          }
-        }
-        
-        // If no workshopId or fetch failed, try to get workshop from order
-        if (orderId) {
-          const orderApiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/orders/${orderId}`;
-          const orderResponse = await fetch(orderApiUrl);
-          
-          if (orderResponse.ok) {
-            const orderData = await orderResponse.json();
-            const workshopId = orderData.workshop?.id || orderData.workshop;
-            
-            if (workshopId) {
-              const workshopApiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshops/${workshopId}`;
-              const workshopResponse = await fetch(workshopApiUrl);
-              
-              if (workshopResponse.ok) {
-                const workshopData = await workshopResponse.json();
-                const workshop = workshopData.success ? workshopData.data : workshopData;
-                
-                if (workshop && workshop.id) {
-                  setWorkshop(workshop);
-                }
-              }
             }
           }
         }
@@ -162,8 +135,12 @@ const WorkshopSuccessPage = () => {
       }
     };
     
-    fetchWorkshop();
-  }, [workshopIdParam, orderId]);
+    if (workshopIdParam) {
+      fetchWorkshop();
+    } else {
+      setLoadingWorkshop(false);
+    }
+  }, [workshopIdParam]);
 
   const workshopTitle = useMemo(() => {
     return workshop?.title || workshopTitleParam || 'Workshop';
