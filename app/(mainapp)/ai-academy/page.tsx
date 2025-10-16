@@ -13,6 +13,7 @@ import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
 import Lightning from "@/components/academy/lighting";
 import Forbusiness from "@/components/academy/ForBusiness";
+import AcademyCta from "@/components/academy/AcademyCta";
 
 // const ListItem = React.forwardRef<
 //   React.ElementRef<"a">,
@@ -113,6 +114,7 @@ const AcademyPage = async () => {
       <QuoteSection />
       <TestimonialsSection />
       <Forbusiness />
+      <AcademyCta />
       <AcademyFooter />
       
     </>

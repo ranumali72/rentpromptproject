@@ -68,11 +68,12 @@ export default function AcademyNavbar() {
   };
 
   return (
+    
     <nav
       className="fixed top-6 left-1/2 transform -translate-x-1/2
-                 bg-muted backdrop-blur-md border border-gray-800
-                 rounded-2xl px-6 py-4 z-50 
-                 w-[1400px] max-w-[95%]"
+                 backdrop-blur-md rounded-[2.5rem] border border-border
+                  px-6 py-4 z-50 
+                 w-[1400px] max-w-[98%]"
     >
       <div className="flex items-center justify-between text-white font-medium w-full">
         
@@ -99,6 +100,7 @@ export default function AcademyNavbar() {
                         className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1"
                       >
                         For Business
+                        <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
                       </Button>
                   </Link>
           <button
@@ -133,6 +135,7 @@ export default function AcademyNavbar() {
             onClick={() => setMobileMenuOpen(false)}
           >
             For Business
+            <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
           </Link>
           {/* <Link 
             href="/alumni" 
@@ -341,5 +344,6 @@ export default function AcademyNavbar() {
         </div>
       )}
     </nav>
+   
   );
 }

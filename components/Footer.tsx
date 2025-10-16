@@ -6,9 +6,9 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
   return (
     <footer className="">
-      <div className="max-w-screen-xl px-4 py-16  mx-auto sm:px-6 lg:px-8 bg-background border-t-2 border-t-border mt-16 flex flex-col gap-8">
-        <div className="flex flex-col gap-8 lg:grid lg:grid-cols-3">
-          <div className="pl-0 lg:pl-12 items-center lg:items-start lg:justify-start justify-center">
+      <div className="max-w-screen-xl px-4 py-16  mx-auto sm:px-6 lg:px-8 bg-background flex flex-col gap-8">
+        <div className="flex flex-col lg:flex-row gap-8 ">
+          <div className="pl-0 lg:pl-12 items-center grid-col-2 lg:items-start lg:justify-start justify-center">
             <Link
               href="/"
               className="flex lg:items-start items-center lg:justify-start justify-center lg:ml-0"
@@ -134,259 +134,113 @@ const Footer = () => {
                © {currentYear} CREX RentPrompts Pvt Ltd. All rights reserved.
             </p> */}
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-8 lg:col-span-2">
+          <div className="grid grid-cols-2 justify-items-center md:grid-cols-3 gap-4 w-full sm:gap-8 lg:col-span-2">
             <div className="">
-              <p className="font-medium text-center text-secondary-foreground">
+              <p className="font-medium text-secondary-foreground">
                 Models
               </p>
-              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary items-center justify-center">
+              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary justify-center">
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
                   href="/generate/text?search=GPT-4o"
                 >
                   GPT-4o
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/text?search=GPT-4o Mini"
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
+                  href="/generate/video?search=wan-2-2-t2v-480p-fast"
                 >
-                  GPT-4o Mini
+                  Wan2.2
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/text?search=Claude"
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
+                  href="/generate/image?search=nano-banana"
                 >
-                  Claude 3.5 Sonnet
+                  Nano banana
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
                   href="/generate/text?search=Gemini"
                 >
-                  Gemini Pro
+                  Gemini 2.5 Pro
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/text?search=Llama"
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
+                  href="/generate/video?search=veo-3"
                 >
-                  Llama 3.2
+                  Veo 3
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/text?search=Mistral"
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
+                  href="/generate/image?search=flux-kontext"
                 >
-                  Mistral Large
+                  Flux Kontext
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
                   href="/generate"
                 >
                   Explore more
                 </Link>
               </nav>
             </div>
-            {/* <div>
-              <p className="font-medium text-center text-secondary-foreground">Image Models</p>
-              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary items-center justify-center">
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/image?search=DALL-E"
-                >
-                  DALL-E 3
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/image?search=Midjourney"
-                >
-                  Midjourney
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/image?search=Stable Diffusion"
-                >
-                  Stable Diffusion
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/image?search=Leonardo"
-                >
-                  Leonardo AI
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/image?search=Flux"
-                >
-                  Flux
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/image?search=Ideogram"
-                >
-                  Ideogram
-                </Link>
-              </nav>
-            </div> */}
-            {/* <div>
-              <p className="font-medium text-center text-secondary-foreground">Video Models</p>
-              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary items-center justify-center">
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/video?search=Runway"
-                >
-                  Runway ML
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/video?search=Pika"
-                >
-                  Pika Labs
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/video?search=Stable Video"
-                >
-                  Stable Video
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/video?search=Luma"
-                >
-                  Luma AI
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/video?search=Sora"
-                >
-                  Sora
-                </Link>
-              </nav>
-            </div> */}
-            {/* <div>
-              <p className="font-medium text-center text-secondary-foreground">Audio Models</p>
-              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary items-center justify-center">
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/audio?search=ElevenLabs"
-                >
-                  ElevenLabs
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/audio?search=Murf"
-                >
-                  Murf AI
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/audio?search=Suno"
-                >
-                  Suno AI
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/audio?search=Udio"
-                >
-                  Udio
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/audio?search=Whisper"
-                >
-                  Whisper
-                </Link>
-              </nav>
-            </div> */}
-            {/* <div>
-              <p className="font-medium text-center text-secondary-foreground">Vision Models</p>
-              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary items-center justify-center">
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/text?search=GPT-4V"
-                >
-                  GPT-4V
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/text?search=Claude Vision"
-                >
-                  Claude 3.5 Vision
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/text?search=Gemini Vision"
-                >
-                  Gemini Vision
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/text?search=LLaVA"
-                >
-                  LLaVA
-                </Link>
-                <Link prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/generate/text?search=Qwen"
-                >
-                  Qwen-VL
-                </Link>
-              </nav>
-            </div> */}
             <div>
-              <p className="font-medium text-center text-secondary-foreground">
+              <p className="font-medium text-secondary-foreground">
                 MarketPlace
               </p>
-              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary items-center justify-center">
+              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary justify-center">
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground "
                   href="/marketplace"
                 >
-                  Best AI prompts
+                  Best prompts
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground"
                   href="/marketplace"
                 >
-                  Art & Illustration prompts
+                  AI Art Apps
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground"
                   href="/marketplace"
                 >
-                  Logo & Icon prompts
+                  Veo3 prompts
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground "
                   href="/marketplace"
                 >
-                  Graphic & Design Prompts
+                  Sora 2 prompts
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground"
                   href="/marketplace"
                 >
-                  Marketing & Business prompts
+                  Marketing Agents
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground "
                   href="marketplace"
                 >
                   Photography prompts
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground"
                   href="/marketplace"
                 >
                   Explore more
@@ -394,48 +248,48 @@ const Footer = () => {
               </nav>
             </div>
             <div>
-              <p className="font-medium text-center text-secondary-foreground">
+              <p className="font-medium text-secondary-foreground">
                 Learn More
               </p>
-              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary items-center justify-center">
+              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary justify-center">
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground "
                   href="/pricing"
                 >
                   Pricing & Plans
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground "
                   href="/termsandconditions"
                 >
                   Terms
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground "
                   href="/privacypolicy"
                 >
                   Privacy
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground "
                   href="/blog"
                 >
                   Blog
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground "
                   href="/ai-academy"
                 >
                   Resource
                 </Link>
                 <Link
                   prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground text-center"
+                  className="text-muted-foreground hover:text-secondary-foreground "
                   href="/aboutus#write-to-us"
                 >
                   Contact Us
@@ -444,9 +298,9 @@ const Footer = () => {
             </div>
           </div>
         </div>
-        <div className="pl-0 lg:pl-12 border-border/40 flex flex-col items-center justify-between gap-4 border-t pt-8 sm:flex-row">
-          <p className="text-muted-foreground text-xs">
-            © 2025 CREX RentPrompts Pvt Ltd. All rights reserved.
+        <div className="pl-0 lg:pl-12 border-border/40 flex flex-col justify-center lg:justify-start gap-4 border-t pt-8 sm:flex-row">
+          <p className="text-muted-foreground text-center text-xs">
+            ©2025 CREX RentPrompts Pvt Ltd. All rights reserved.
           </p>
         </div>
       </div>
