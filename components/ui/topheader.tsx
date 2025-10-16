@@ -120,7 +120,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
           </p>
           {buttonLink && (
             <Link prefetch={true} href={buttonLink} className="flex-shrink-0">
-              <Plus className="bg-gradient-to-r mt-1 from-[hsl(var(--accent))] to-[hsl(var(--primary))] h-8 w-8 p-2 rounded-full text-2xl text-[hsl(var(--primary-foreground))] transition-colors relative z-10 duration-300" />
+              <Plus className="bg-primary text-primary-foreground hover:bg-primary/80 font-semibold h-8 w-8 p-2 rounded-full text-2xl text-[hsl(var(--primary-foreground))] transition-colors relative z-10 duration-300" />
             </Link>
           )}
         </div>

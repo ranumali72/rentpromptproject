@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 
 import ProductLikeButton from "./ProductLikeButton";
@@ -37,11 +37,10 @@ const StickyHeader = ({
   user,
 }: StickyHeaderProps) => {
   const [isSticky, setIsSticky] = useState(false);
-  const [lastScrollY, setLastScrollY] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
   const [likes, setLikes] = useState(initialLikes);
   const [liked, setLiked] = useState(isInitiallyLiked);
-
+ const lastScrollYRef = useRef(0);
   const buyer = user ?? null;
   const ownerId =
     typeof product?.user === "object" && product?.user ? product.user.id : null;
@@ -49,30 +48,35 @@ const StickyHeader = ({
   const displayPrice =
     typeof product?.price === "number" ? product.price : productPrice;
 
+ 
+
   useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      setIsSticky(currentScrollY > 60);
+        const scrollingDown = currentScrollY > lastScrollYRef.current;
+      setIsScrolled(scrollingDown && currentScrollY > 100);
+      // setLastScrollY(currentScrollY);
+      lastScrollYRef.current = currentScrollY;
+    };
+
+   window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+   useEffect(() => {
     setLikes(initialLikes);
   }, [initialLikes]);
 
   useEffect(() => {
     setLiked(isInitiallyLiked);
   }, [isInitiallyLiked]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      setIsSticky(currentScrollY > 60);
-      setIsScrolled(currentScrollY > lastScrollY && currentScrollY > 100);
-      setLastScrollY(currentScrollY);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
-
   if (!isSticky) return null;
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50 bg-[hsl(var(--background))] backdrop-blur-md">
+    <header className="fixed inset-x-0 bottom-0 z-50 w-full bg-[hsl(var(--background))] backdrop-blur-md md:top-0 md:bottom-auto">
       <div
         className={`${
           isScrolled ? "md:py-3 py-2" : "md:py-4 py-3"
@@ -80,7 +84,9 @@ const StickyHeader = ({
         bg-[hsl(var(--background))]/95 text-[hsl(var(--foreground))]
         border-b border-[hsl(var(--border))]
         relative transition-all duration-300
-        rounded-b-[var(--radius)] w-full`}
+        rounded-b-[var(--radius)] w-full
+        md:border-b md:border-t-0 md:rounded-t-none md:rounded-b-[var(--radius)]
+        `}
       >
         {/* Right side - Desktop & Mobile combined */}
         <div className="flex items-center justify-between gap-3 w-full min-h-[56px] sm:min-h-[64px]">
