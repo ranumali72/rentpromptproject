@@ -174,7 +174,7 @@ const ProductReel = (props: ProductReelProps) => {
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full overflow-hidden sm:overflow-visible min-w-0 sm:px-0 place-items-center sm:place-items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full overflow-hidden sm:overflow-visible min-w-0 sm:px-0 place-items-center sm:place-items-start">
           {map.map((product, i) =>
             !product ? (
               <div

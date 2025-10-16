@@ -55,7 +55,7 @@ const ImageSlider = ({
   }, [swiper, selectedIndex, urls]);
 
   const activeStyles =
-    "active:scale-[0.97] grid opacity-100 hover:scale-105 absolute top-1/2 -translate-y-1/2 aspect-square h-8 w-8 z-50 place-items-center rounded-full border-2 bg-white/[0.4] border-zinc-300/[0.4] ";
+    "active:scale-[0.97] grid opacity-100 hover:scale-105 absolute top-1/2 -translate-y-1/2 aspect-square w-8 h-[3.2rem] sm:h-8 sm:w-8 z-50 place-items-center rounded-full border-2 bg-white/[0.4] border-zinc-300/[0.4] ";
   const inactiveStyles = "hidden text-gray-400";
 
   return (
@@ -75,7 +75,8 @@ const ImageSlider = ({
           }}
           className={cn(activeStyles, "right-3 transition", {
             [inactiveStyles]: slideConfig.isEnd,
-            "hover:bg-primary-300 text-primary-800 opacity-100": !slideConfig.isEnd,
+            "hover:bg-primary-300 text-primary-800 opacity-100":
+              !slideConfig.isEnd,
           })}
           aria-label="next image"
         >
@@ -89,7 +90,8 @@ const ImageSlider = ({
           }}
           className={cn(activeStyles, "left-3 transition", {
             [inactiveStyles]: slideConfig.isBeginning,
-            "hover:bg-primary-300 text-primary-800 opacity-100": !slideConfig.isBeginning,
+            "hover:bg-primary-300 text-primary-800 opacity-100":
+              !slideConfig.isBeginning,
           })}
           aria-label="previous image"
         >
@@ -117,7 +119,11 @@ const ImageSlider = ({
           <>
             {urls.map((url, i) => (
               <SwiperSlide key={i} className="-z-10 relative h-full w-full">
-                            <img className='-z-10 h-full w-full object-cover object-center' src={url} alt='Product image'/>
+                <img
+                  className="-z-10 h-full w-full object-cover object-center"
+                  src={url}
+                  alt="Product image"
+                />
                 {/* <Image
                   //loader={( url) => `https://dev.rentprompts.com/${url}`}
                   fill
@@ -150,4 +156,3 @@ const ImageSlider = ({
 };
 
 export default ImageSlider;
-

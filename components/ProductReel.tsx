@@ -16,12 +16,14 @@ interface ProductReelProps {
   filters?: { [key: string]: string[] };
   query: TQueryValidator;
   user: User;
+  mobileSingleCard?: boolean;
 }
 
 const FALLBACK_LIMIT = 8; // Show 8 products for landing page
 
 const ProductReel = (props: ProductReelProps) => {
-  const { title, subtitle, href, query, filters, user } = props;
+  const { title, subtitle, href, query, filters, user, mobileSingleCard } =
+    props;
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(true); // Start with true to prevent flash
   const [error, setError] = useState(null);
@@ -121,7 +123,7 @@ const ProductReel = (props: ProductReelProps) => {
 
   return (
     <section className="py-8 sm:py-16 md:py-20">
-      <div className="mb-6 sm:mb-8 mx-8">
+      <div className="mb-6 sm:mb-8 mx-2 sm:mx-8">
         <PageHeader
           title={title}
           subtitle={subtitle}
@@ -149,7 +151,7 @@ const ProductReel = (props: ProductReelProps) => {
                 return (
                   <div
                     key={`product-placeholder-${i}`}
-                    className="flex-none w-[calc(0.7*(100vw-2rem))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
+                    className="flex-none w-[calc((100vw-2rem)/2)] min-w-[calc((100vw-2rem)/2)] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item justify-center"
                   />
                 );
               }
@@ -175,7 +177,12 @@ const ProductReel = (props: ProductReelProps) => {
               return (
                 <div
                   key={`product-${i}`}
-                  className="flex-none w-[calc(0.7*(100vw-2rem))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item"
+                  // className="flex-none w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item overflow-hidden"
+                  className={`flex-none ${
+                    mobileSingleCard
+                      ? "w-[calc(100vw-2rem)] min-w-[calc(100vw-2rem)]" // 👈 1 full card per view
+                      : "w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))]" // default multiple cards
+                  } sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item overflow-hidden`}
                 >
                   <GlobalCard
                     id={product.id}
@@ -194,10 +201,11 @@ const ProductReel = (props: ProductReelProps) => {
                     user={user}
                     creator={creatorData}
                     createdAt={product.createdAt}
-                    productUserId={product?.id}
+                    productUserId={product?.user_id}
                     buybtn={true}
                     tags={tagsData}
                     className="h-full"
+                    cardClass="justify-center"
                     useCompactBadgeLayout
                     useLegacyMetaBadge
                   />
