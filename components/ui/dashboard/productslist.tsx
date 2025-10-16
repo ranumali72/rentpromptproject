@@ -112,16 +112,16 @@ const ProductCard = memo(
 
     return (
       <article
-        className="md:flex items-center bg-card border card-border rounded-lg shadow-md overflow-hidden md:h-60 cursor-pointer"
+        className="flex flex-col md:flex-row items-stretch bg-card border card-border rounded-lg shadow-md overflow-hidden md:h-60 cursor-pointer w-full"
         onClick={handleClick}
       >
         {/* Left Image Section */}
-        <div className="md:w-1/4">
+        <div className="w-full md:w-1/4 h-48 md:h-auto flex-shrink-0">
           <ImageSlider urls={imageUrls} onArrowClick={onArrowClick} />
         </div>
 
         {/* Right Content Section */}
-        <div className="md:w-3/4 p-0 sm:p-5 text-card-foreground">
+        <div className="md:w-3/4 p-0 p-2 sm:p-5 text-card-foreground flex flex-col justify-between">
           <div className="flex justify-between items-center text-xs text-muted-foreground mb-1">
             <span>{formattedDate}</span>
 
@@ -174,10 +174,10 @@ const ProductCard = memo(
           </div>
 
           {/* Name & Description */}
-          <h2 className="text-lg font-semibold mb-2 break-words capitalize">
+          <h2 className="text-lg font-semibold mb-2 break-words capitalize leading-snug text-ellipsis overflow-hidden">
             {truncatedName}
           </h2>
-          <p className="text-sm text-muted-foreground mb-4 break-words whitespace-pre-wrap">
+          <p className="text-sm text-muted-foreground mb-4 break-words whitespace-pre-wrap leading-relaxed text-ellipsis overflow-hidden">
             {truncatedDescription}
           </p>
 
@@ -309,7 +309,7 @@ const ProductsList = ({
   );
 
   return (
-    <div className="relative overflow-x-hidden px-5 md:px-0">
+    <div className="relative overflow-x-hidden px-5 sm:px-6">
       {initialProducts.length === 0 ? (
         emptyState
       ) : (

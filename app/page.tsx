@@ -171,6 +171,7 @@ const Home = async () => {
             title="Trending Products"
             subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
             user={user}
+            mobileSingleCard
           />
         </div>
       </div>

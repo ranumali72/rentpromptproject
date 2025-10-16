@@ -41,19 +41,17 @@ const UserBalance = () => {
   }, [coinBalance]);
 
   return (
-    <Link prefetch={true} href="/pricing?openModal=true" className="cursor-pointer">
-
-<Button
-  className={cn(
-    "flex items-center text-lg font-semibold text-white pl-2.5 pr-2.5 py-1.5 rounded-xl max-w-[190px] overflow-hidden"
-  )}
->
-
-
-
-
+    <Link
+      prefetch={true}
+      href="/pricing?openModal=true"
+      className="cursor-pointer"
+    >
+      <Button
+        className={cn(
+          "flex items-center text-lg font-semibold text-white pl-2.5 pr-2.5 py-1.5 rounded-xl max-w-[190px] overflow-hidden"
+        )}
+      >
         <div className="flex items-center gap-2">
-
           {/* Coin Image with animation */}
           <div className="flex flex-row items-center px-0 gap-[4px]">
 

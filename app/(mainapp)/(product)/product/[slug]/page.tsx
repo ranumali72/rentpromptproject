@@ -241,6 +241,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               title="Similar products"
               subtitle={`Browse similar products just like '${product.name}'`}
               user={user}
+              mobileSingleCard
             />
           </Container>
         </div>

@@ -329,9 +329,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           {/* Image Container - 75% of card height */}
           <Card
             key={id}
-            className="grid 
+            className={`grid 
               Styles
-              border-1 grid-rows-[auto_auto_1fr_auto]"
+              border-1 grid-rows-[auto_auto_1fr_auto]`}
           >
             <div className="relative h-48 sm:h-60 overflow-hidden">
               <Tooltip>
@@ -341,7 +341,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       e.preventDefault();
                       e.stopPropagation();
                     }}
-                    className="absolute top-2 right-2  w-12 h-12 sm:w-7 sm:h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 z-50 "
+                    className="absolute top-2 right-2 w-12 h-12 md:w-7 md:h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 z-50 "
                   >
                     <span className="font-bold text-md sm:text-sm ">i</span>
                   </button>
@@ -508,7 +508,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               )}
             </div>
             <Badge
-              className="absolute top-4 left-4 sm:top-2 sm:left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
+              className="absolute top-12 left-11 md:top-2 md:left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
               variant="secondary"
             >
               {modelType || categoryLabel || "General"}
@@ -538,7 +538,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 {name}
               </h3>
             </CardContent>
-            <CardFooter className="flex justify-between">
+            <CardFooter className="flex justify-between gap-2">
               {showCostInfo && (
                 <Badge
                   className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
@@ -551,7 +551,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       ₹{finalPrice}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-2 rounded text-sm font-bold ">
+                    <span className="inline-flex justify-center items-center gap-2 rounded text-sm font-bold ">
                       <Image
                         src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         // src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
@@ -571,15 +571,16 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 <>
                   {productUserId && productUserId === user?.id ? (
                     <Badge
-                      className="min-w-[110px] px-3.5 py-1.5 text-[10px] group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-[var(--radius)] border border-border bg-gradient-to-r from-primary via-primary to-secondary text-primary-foreground font-semibold uppercase tracking-wide shadow-lg transition duration-300 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
-      "
-                      variant="outline"
+                      className="px-3 py-1 text-sm font-medium shadow-sm"
+                      variant="default"
                     >
-                      <Eye size={16} />
+                      <span className="text-ring mr-1">
+                        <Eye size={16} />
+                      </span>
                       <span className="relative z-10 flex items-center gap-2">
                         View
                       </span>
-                      <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                      {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
                     </Badge>
                   ) : (
                     <div onClick={(e) => e.stopPropagation()}>

@@ -1,4 +1,3 @@
-
 import dynamic from "next/dynamic";
 import { Each } from "@/components/each";
 import { cookies } from "next/headers";
@@ -14,22 +13,48 @@ const TopHeader = dynamic(() => import("@/components/ui/topheader"), {
 
 const EarningCard = dynamic(() => import("@/components/ui/earingcard"), {
   ssr: false,
-  loading: () => <div className="mt-5 md:mt-16 bg-gray-400 p-8 py-16 rounded animate-pulse"></div>,
+  loading: () => (
+    <div className="mt-5 md:mt-16 bg-gray-400 p-8 py-16 rounded animate-pulse"></div>
+  ),
 });
 
-const DashboardCard = dynamic(() =>
-  import("@/components/ui/dashboardcard").then((mod) => mod.DashboardCard), {
-  ssr: false,
-  loading: () => <div className="bg-indigo-800 p-4 rounded">Loading Card...</div>,
-});
+const DashboardCard = dynamic(
+  () =>
+    import("@/components/ui/dashboardcard").then((mod) => mod.DashboardCard),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="bg-indigo-800 p-4 rounded">Loading Card...</div>
+    ),
+  }
+);
 
-
-const DataCardsWrapper = dynamic(() => import("@/components/ui/dashboard/datatable"), {
-  ssr: false,
-  loading: () => <div className="text-white">Loading Data Table...</div>,
-});
+const DataCardsWrapper = dynamic(
+  () => import("@/components/ui/dashboard/datatable"),
+  {
+    ssr: false,
+    loading: () => <div className="text-white">Loading Data Table...</div>,
+  }
+);
 
 const CardData = [
+  {
+    title: "Create AI Apps",
+    description:
+      "Create an AI App to generate anything from text, to image, to video.",
+    Icon: "Speaker",
+    href: "https://rentprompts.ai/dashboard/ai-app/create/public",
+    target: "_blank",
+    disabled: false,
+  },
+  {
+    title: "Create Bounty",
+    description: "Set up bounties and reward users for contributions.",
+    Icon: "Speaker",
+    href: "https://rentprompts.ai/dashboard/bounty/create",
+    target: "_blank",
+    disabled: false,
+  },
   {
     title: "Create Product",
     description: "Easily create and manage your products.",
@@ -44,23 +69,6 @@ const CardData = [
     href: "/dashboard/create/blog",
     disabled: false,
   },
-  {
-    title: "Create AI Apps",
-    description: "Create an AI App to generate anything from text, to image, to video.",
-    Icon: "Speaker",
-    href: "https://rentprompts.ai/dashboard/ai-app/create/public",
-    target: "_blank",
-    disabled: false,
-  },
-  {
-    title: "Create Bounty",
-    description: "Set up bounties and reward users for contributions.",
-    Icon: "Speaker",
-    href: "https://rentprompts.ai/dashboard/bounty/create",
-    target: "_blank",
-    disabled: false,
-  },
-  
 ];
 
 export default async function Dashboard() {
@@ -120,12 +128,16 @@ function DashboardContent({ user }: { user: any }) {
 
         <div className="mt-10">
           <div className="h-full px-4 py-2 md:px-6">
-            <h3 className="text-base md:text-3xl font-bold text-[hsl(var(--card-foreground))]">Getting Started</h3>
+            <h3 className="text-base md:text-3xl font-bold text-[hsl(var(--card-foreground))]">
+              Getting Started
+            </h3>
             <div className="grid grid-cols-1 w-full md:grid-cols-2 lg:grid-cols-4 gap-6 mt-5">
               <Each
                 of={CardData}
                 render={(item, index) => {
-                  const CardContent = <DashboardCard key={index} items={item} />;
+                  const CardContent = (
+                    <DashboardCard key={index} items={item} />
+                  );
 
                   if (item.disabled) return CardContent;
 
@@ -154,7 +166,9 @@ function DashboardContent({ user }: { user: any }) {
         </div>
 
         <div className="py-4">
-          <Suspense fallback={<div className="text-white">Loading your content...</div>}>
+          <Suspense
+            fallback={<div className="text-white">Loading your content...</div>}
+          >
             <DataCardsWrapper userId={user?.id} />
           </Suspense>
         </div>

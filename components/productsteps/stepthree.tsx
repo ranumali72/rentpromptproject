@@ -373,7 +373,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           {formData.images.length > 0 && (
             <div className="mt-3 grid grid-cols-4 gap-2">
               {formData.images.map((img, index) => (
-                <div key={index} className="relative">
+                <div key={index} className="relative rounded-lg overflow-hidden border border-muted shadow-sm">
                   <img
                     src={img?.url || img?.image}
                     alt="Uploaded"

@@ -52,7 +52,7 @@ const ProductShareButton = ({ productName, productUrl, productImage }: ProductSh
             className="fixed inset-0 z-40" 
             onClick={() => setIsOpen(false)}
           />
-          <div className="absolute right-0 top-full mt-2 w-48 bg-card border border-border rounded-lg shadow-lg z-50 p-2">
+          <div className="absolute right-0 top-full mt-2 w-max sm:w-48 bg-card border border-border rounded-lg shadow-lg z-50 p-2">
             <div className="flex items-center justify-between p-2 border-b border-border mb-2">
               <span className="text-sm font-medium">Share this product</span>
               <button 
