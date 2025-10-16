@@ -71,7 +71,7 @@ const UserBalance = () => {
 <span
   className={cn(
   "text-lg md:text-xl font-bold flex items-center truncate max-w-[110px] transition-transform duration-500 ease-in-out",
-  "bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--primary))] bg-clip-text text-transparent",
+  "bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--primary))] bg-clip-text text-white",
   animate && "animate-glow"
 )}
 >

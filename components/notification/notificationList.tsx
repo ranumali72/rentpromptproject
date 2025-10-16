@@ -39,7 +39,7 @@ const NotificationList = ({
               alt="Sender"
               width={40}
               height={40}
-              className="w-10 h-10 rounded-full object-cover border border-white"
+              className="w-10 h-10 rounded-full object-cover card-border"
             />
 
             {/* Green dot (top-right corner) */}
@@ -59,12 +59,12 @@ const NotificationList = ({
             alt="Sender"
             width={40}
             height={40}
-            className="w-10 h-10 rounded-full object-cover border border-white"
+            className="w-10 h-10 rounded-full object-cover border card-border"
           />
 
           {/* Green dot (top-right corner) */}
           {!notif.read && (
-            <span className="absolute top-0 right-0 h-3 w-3 bg-green-400 border-2 border-white rounded-full animate-pulse" />
+            <span className="absolute top-0 right-0 h-3 w-3 bg-green-400 border-2 card-border rounded-full animate-pulse" />
           )}
         </div>
       )}
@@ -77,7 +77,7 @@ const NotificationList = ({
         <div className="flex-grow">
           <div
             className={`text-sm font-medium line-clamp-3 ${
-              notif?.read ? "text-white" : "text-white"
+              notif?.read ? "text-muted-foreground" : "text-muted-foreground"
             }`}
           >
             {/* {notif?.sender?.userName && (
@@ -99,7 +99,7 @@ const NotificationList = ({
           </div>
           <div
             className={`text-xs mt-1 ${
-              notif?.read ? "text-indigo-600" : "text-indigo-200"
+              notif?.read ? "text-indigo-600" : "text-white"
             }`}
           >
             {new Date(notif.createdAt).toLocaleString()}

@@ -79,10 +79,10 @@ const App = () => {
       <section className="w-full rounded-md overflow-hidden">
         <Suspense fallback={<div className="h-96 w-full bg-gray-200 animate-pulse" />}>
           <DynamicSquareBackground
-            buttonHref="https://discord.gg/kPkYbzMvN3"
-            buttonHref1="/dashboard/create/blog"
-            buttonText="JOIN DISCORD"
-            buttonText1="CREATE BLOG"
+            buttonHref="/dashboard/create/blog"
+            buttonHref1="https://discord.gg/kPkYbzMvN3"
+            buttonText="CREATE BLOG"
+            buttonText1="JOIN DISCORD"
             description="Explore Blogs for expert insights on AI applications, prompt optimization, and the latest trends in Artificial Intelligence!"
             tag="Blogs"
             title="Learn, grow and share with RentPrompts Blog and Stay ahead in the AI revolution"

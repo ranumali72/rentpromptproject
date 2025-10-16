@@ -3,7 +3,7 @@
 "use client";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import { Globe, LayoutDashboard, Menu, Search, X, Home, BarChart3, FolderOpen } from "lucide-react";
+import { Globe, LayoutDashboard, Menu, Search, X, Home, BarChart3, FolderOpen, BellRing } from "lucide-react";
 import SearchWrapper from "../SearchWrapper";
 import UserBalance from "../UserBalance";
 import { FaExternalLinkAlt } from 'react-icons/fa';
@@ -212,12 +212,7 @@ const Navbar = ({ user }) => {
                   DASHBOARD
                 </Link>
               </li>
-              <li>
-                <Link href="/dashboard/my-assets" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                  <FolderOpen />
-                  MY ASSETS
-                </Link>
-              </li>
+             
 
               {/* Get Started group from sidebar */}
               <li>
@@ -254,6 +249,18 @@ const Navbar = ({ user }) => {
                 <Link href="/blog" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Icons.blogicon />
                   BLOGS
+                </Link>
+              </li>
+               <li>
+                <Link href="/dashboard/my-assets" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <FolderOpen />
+                  MY ASSETS
+                </Link>
+              </li>
+              <li>
+                <Link href="/notifications" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                 <BellRing  />
+                  NOTIFICATION
                 </Link>
               </li>
               <li>

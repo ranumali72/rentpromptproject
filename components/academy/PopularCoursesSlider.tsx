@@ -25,17 +25,52 @@ interface Course {
 export default function PopularCoursesSlider({ excludeId }: { excludeId?: string }) {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+  const [isClient, setIsClient] = useState<boolean>(false);
+
+  // Detect mobile screen size with debounce for smooth transitions
+  useEffect(() => {
+    setIsClient(true); // Mark as client-side rendered
+    
+    let resizeTimer: NodeJS.Timeout;
+    const checkMobile = () => {
+      // Clear previous timer
+      clearTimeout(resizeTimer);
+      
+      // Debounce resize events for smooth transitions
+      resizeTimer = setTimeout(() => {
+        const newIsMobile = window.innerWidth < 768; // md breakpoint
+        
+        // If screen size category changed, force re-render to reset animations
+        if (newIsMobile !== isMobile) {
+          setIsMobile(newIsMobile);
+          // Force re-mount of slider by toggling loading state briefly
+          setLoading(true);
+          setTimeout(() => setLoading(false), 50);
+        }
+      }, 150); // 150ms debounce
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => {
+      clearTimeout(resizeTimer);
+      window.removeEventListener('resize', checkMobile);
+    };
+  }, [isMobile]);
 
   useEffect(() => {
     const fetchPopular = async () => {
       try {
-        // Fetch ALL approved courses with depth=1 to get image data
-        const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses?where[status][equals]=approved&limit=100&depth=1`;
+        // Use our custom public endpoint which returns full objects with depth=2
+        const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public`;
         const res = await fetch(url);
         if (!res.ok) throw new Error(await res.text());
-        const data = await res.json();
-        const docs: Course[] = data?.docs || [];
-        setCourses(docs);
+        const response = await res.json();
+        // Our custom endpoint returns { data: [...] } not { docs: [...] }
+        const coursesData: Course[] = response?.data || [];
+        setCourses(coursesData);
       } catch (e) {
         console.error('Error fetching popular courses:', e);
         setCourses([]);
@@ -69,34 +104,60 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
     return list;
   }, [sorted, excludeId]);
 
-  // Prepare courses for display based on count
+  // Prepare courses for display based on count and screen size
   const { marqueeCourses, shouldAutoScroll } = useMemo(() => {
     if (displayCourses.length === 0) return { marqueeCourses: [] as Course[], shouldAutoScroll: false };
     
-    // If we have 1-3 courses, show them without auto-scroll (no duplication)
-    if (displayCourses.length <= 3) {
+    // If we have only 1 course, show it without auto-scroll
+    if (displayCourses.length === 1) {
       return { marqueeCourses: displayCourses, shouldAutoScroll: false };
     }
     
-    // If we have 4+ courses, duplicate for seamless infinite loop
-    // This creates: 1,2,3...10, 1,2,3...10 pattern
-    return { marqueeCourses: [...displayCourses, ...displayCourses], shouldAutoScroll: true };
-  }, [displayCourses]);
+    // Mobile: Enable auto-scroll for 2+ courses
+    if (isMobile && displayCourses.length >= 2) {
+      return { marqueeCourses: [...displayCourses, ...displayCourses], shouldAutoScroll: true };
+    }
+    
+    // Desktop: Only enable auto-scroll for 4+ courses
+    if (!isMobile && displayCourses.length >= 4) {
+      return { marqueeCourses: [...displayCourses, ...displayCourses], shouldAutoScroll: true };
+    }
+    
+    // Otherwise, show courses without auto-scroll (no duplication)
+    return { marqueeCourses: displayCourses, shouldAutoScroll: false };
+  }, [displayCourses, isMobile]);
 
+  // Show loading state or hide if no courses
   if (loading || marqueeCourses.length === 0) {
     return null;
   }
 
+  // Prevent hydration mismatch - wait for client-side render
+  if (!isClient) {
+    return (
+      <div className="w-full overflow-hidden py-2">
+        <div className="flex gap-4 px-4">
+          {/* Skeleton loader */}
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="flex-none w-[280px] h-[400px] bg-muted/20 rounded-lg animate-pulse" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full overflow-hidden">
+    <div className="w-full overflow-hidden transition-all duration-300">
       <HorizontalScrollContainer
+        key={`slider-${isMobile ? 'mobile' : 'desktop'}-${shouldAutoScroll}`} // Force re-mount on mode change
         className="py-2"
-        cardWidth={280} // Smaller width for mobile
+        cardWidth={isMobile ? 280 : 320} // Responsive width based on screen size
         gap={16}
         autoScroll={shouldAutoScroll}
-        autoScrollSpeed={0.6}
+        autoScrollSpeed={0.5} // Slower speed for better mobile experience
         pauseOnHover
-        showGradients={false}
+        showGradients={true} // Enable gradients for better visual feedback
+        infiniteScroll={shouldAutoScroll} // Enable infinite scroll when auto-scrolling
       >
         {marqueeCourses.map((c, idx) => {
           // Process course images - prioritize thumbnail, then image, then attachment
@@ -144,16 +205,25 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
           const categoryBadge = courseTags.length > 0 ? courseTags[0] : "Course";
 
           return (
-            <div key={`${c.id}-${idx}`} className="flex-none w-[280px] min-w-[280px] horizontal-scroll-item">
+            <div 
+              key={`${c.id}-${idx}`} 
+              className="flex-none horizontal-scroll-item"
+              style={{ 
+                width: isMobile ? '280px' : '320px',
+                minWidth: isMobile ? '280px' : '320px',
+                flexShrink: 0
+              }}
+            >
               <GlobalCard
                 id={c.id}
                 isProd={false}
+                isWorkshop={true}
                 name={c.title}
                 description={c.shortDescription || ""}
                 price={c.isFree ? 0 : c.cost}
                 images={validUrls}
                 isFeatured={c.isFeatured}
-                href={`/ai-academy/course/${c.id}`}
+                href={`/ai-academy/course/${c.slug || c.id}`}
                 creator={{
                   user_name: c.instructor?.name || "RentPrompts Academy",
                   id: ""
