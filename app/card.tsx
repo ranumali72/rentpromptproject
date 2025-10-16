@@ -32,6 +32,7 @@ interface GlobalCardProps {
   isModel?: boolean;
   isProd?: boolean;
   isWorkshop?: boolean;
+  isAiApp?: boolean;
   showCostInfo?: boolean;
 
   // Product-specific fields
@@ -81,6 +82,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   isModel = false,
   isProd = false,
   isWorkshop = false,
+  isAiApp = false,
   showCostInfo = true,
   price = 0,
   category,
@@ -123,7 +125,22 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     totalCost !== undefined;
 
   // Calculate final price
-  const finalPrice = isAIApp ? (totalCost || 0) + (price || 0) : price || 0;
+  const sanitizeNumeric = (value: number | string | null | undefined) => {
+    if (typeof value === "number") {
+      return Number.isFinite(value) ? value : 0;
+    }
+    if (typeof value === "string") {
+      const parsed = parseFloat(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+    return 0;
+  };
+
+  const resolvedPrice = sanitizeNumeric(price);
+  const resolvedTotalCost = sanitizeNumeric(totalCost);
+  const finalPrice = isAIApp
+    ? resolvedTotalCost + resolvedPrice
+    : resolvedPrice;
 
   // Get category label
   const categoryLabel = Array.isArray(productCategory)
@@ -165,7 +182,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       // Determine the correct API endpoint
       const endpoint = isProduct
         ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/likes/${id}`;
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${id}`;
 
       const result = await fetch(endpoint, {
         method: "GET",
@@ -338,9 +355,15 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       e.preventDefault();
                       e.stopPropagation();
                     }}
-                    className="absolute top-2 right-2 z-10 w-7 h-7 backdrop-blur-sm rounded-full transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 z-50 "
+                    className={cn(
+                      "absolute top-2 right-2 z-10 inline-flex items-center justify-center rounded-full p-0 backdrop-blur-sm transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 z-50 flex-shrink-0",
+                      isAiApp ? "w-7 h-7 min-w-[24px] min-h-[24px] sm:w-7 sm:h-7" : "w-7 h-7"
+                    )}
                   >
-                    <span className="font-bold text-xs sm:text-sm ">i</span>
+                    <span className={cn(
+                      "font-bold leading-none",
+                      isAiApp ? "text-[13px] sm:text-xs md:text-sm" : "text-xs sm:text-sm"
+                    )}>i</span>
                   </button>
                 </TooltipTrigger>
                 <TooltipContent
@@ -459,9 +482,19 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   />
                   {rating && rating > 0 && (
                     <Badge
-                     className="absolute bottom-1 right-2 flex items-center gap-1 px-2 text-sm font-medium "
+                     className={cn(
+                      "absolute bottom-1 right-2 flex items-center gap-0.5 font-medium",
+                      isAiApp
+                        ? "text-[12px] px-1 py-0 leading-[0.35] sm:text-sm sm:px-2 sm:py-0.5 sm:leading-normal"
+                        : "px-2 text-sm"
+                    )}
                       variant="secondary">
-                    <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                    <Star
+                      className={cn(
+                        "fill-yellow-400 text-yellow-400",
+                        isAiApp ? "w-2.5 h-2.5 sm:w-3 sm:h-3" : "w-3 h-3"
+                      )}
+                    />
                     <span className="font-medium text-white text-xs">
                         {rating.toFixed(1)}
                     </span>
@@ -547,7 +580,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         height={14}
                       />
                       {finalPrice % 1 !== 0 &&
-                      finalPrice.toString().split(".")[1].length > 5
+                      finalPrice.toString().split(".")[1]?.length > 5
                         ? finalPrice.toFixed(5)
                         : finalPrice}
                     </span>)}

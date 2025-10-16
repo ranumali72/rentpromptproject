@@ -231,6 +231,7 @@ const RappReel = (props: RappReelProps) => {
                   id={rapp.id}
                   name={rapp.name}
                   isProd={true}
+                  isAiApp={true}
                   description={rapp.description}
                   totalCost={rapp.totalCost}
                   images={validUrls}
