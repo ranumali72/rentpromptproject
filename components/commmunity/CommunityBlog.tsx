@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { CardContainer } from "@/components/ui/3d-card";
-
+import { Button } from "@/components/ui/button";
 import GlobalCard from "@/app/card";
 import { useRouter } from "next/navigation";
 
@@ -35,18 +35,13 @@ const CommunityBlog = () => {
   return (
     <div className="pb-12 md:pb-24 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between mb-10">
-        <h2 className="text-3xl md:text-4xl font-medium text-[hsl(var(--foreground))]">
+        <h2 className="text-3xl md:text-4xl font-medium text-secondary-foreground">
           Featured Blogs
         </h2>
         <Link prefetch href="/blog">
-          <button
-            className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] 
-             text-[hsl(var(--primary-foreground))] font-semibold 
-             py-2 px-4 rounded-full text-sm md:text-md 
-             transition-transform transform hover:scale-105 hover:brightness-110 shadow-md"
-          >
+          <Button variant="default" className="rounded-full text-sm md:text-md">
             READ MORE →
-          </button>
+          </Button>
         </Link>
       </div>
 

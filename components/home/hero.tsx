@@ -24,7 +24,7 @@ export default function Hero() {
        Rentprompts is the <em>easiest</em> way to make money online. Your next go-to marketplace where anyone can run and sell globally.
       </p>
     </div>
-    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+   <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
       
       <Link prefetch={true} href="/marketplace">
         <Button
@@ -32,8 +32,9 @@ export default function Hero() {
               className=" transition-all duration-200 ease-in-out transform hover:-translate-y-1"
             >
               Explore Marketplace
+               <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
             </Button>
-      </Link>
+      </Link> 
       <Link href={"/sign-in"}>
             <Button
             variant="gradient"

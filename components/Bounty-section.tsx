@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Target } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export const BountySection = () => {
   const [bounties, setBounties] = useState([]);
@@ -37,18 +38,13 @@ export const BountySection = () => {
   return (
     <div className="pb-12 md:pb-24 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
      <div className="flex items-center justify-between mb-10">
-        <h2 className="text-3xl md:text-4xl font-medium text-[hsl(var(--foreground))]">
+        <h2 className="text-3xl md:text-4xl font-medium text-secondary-foreground">
           Bounties
         </h2> 
         <Link prefetch={false} href="https://rentprompts.ai/bounties" target="_blank" rel="noreferrer">
-        <button
-            className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] 
-             text-[hsl(var(--primary-foreground))] font-semibold 
-             py-2 px-4 rounded-full text-sm md:text-md 
-             transition-transform transform hover:scale-105 hover:brightness-110 shadow-md"
-          >
+          <Button variant="default" className="rounded-full text-sm md:text-md">
             READ MORE →
-          </button>
+          </Button>
         </Link>
       </div>
 
@@ -112,7 +108,7 @@ export const BountySection = () => {
                         </button>
                       </div>
 
-                      <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-2 leading-tight line-clamp-2 capitalize text-balance">
+                      <h3 className="text-lg sm:text-xl font-semibold text-secondary-foreground mb-2 leading-tight line-clamp-2 capitalize text-balance">
                         {bounty.title.length > 25
                           ? `${bounty.title.substring(0, 30)}...`
                           : bounty.title}

@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { Icons } from "@/components/Icons";
 import { Wrench, GraduationCap, Star, BookOpen, Menu, X, ChevronDown } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "../ui/button";
 
 interface Workshop {
   id: string;
@@ -84,18 +85,25 @@ export default function AcademyNavbar() {
         </Link>
 
         {/* Desktop Links */}
-        <div className="hidden lg:flex items-center gap-8">
-          <Link href="/business" className="hover:text-secondary-foreground transition-colors">For Business</Link>
-          <Link href="/alumni" className="hover:text-secondary-foreground transition-colors">Alumni</Link>
-          <Link href="/newsletter" className="hover:text-secondary-foreground transition-colors">Newsletter</Link>
-          <Link href="/contact" className="hover:text-secondary-foreground transition-colors">Contact Us</Link>
-        </div>
+
+        {/* <div className="hidden lg:flex items-center gap-8">
+          <Link href="#business" className="hover:text-secondary-foreground transition-colors">For Business</Link>
+        </div> */}
 
         {/* Desktop Explore Dropdown */}
-        <div className="hidden lg:block relative">
+        <div className="hidden lg:flex gap-4 relative">
+          <Link href={"#business"}>
+                      <Button
+                      variant="outline"
+                      size="lg"
+                        className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1"
+                      >
+                        For Business
+                      </Button>
+                  </Link>
           <button
             onClick={() => setOpen(!open)}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-5 py-2 rounded-full transition shrink-0 flex items-center gap-2"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-5 rounded-full transition shrink-0 flex items-center gap-2"
           >
             Explore
             <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -120,13 +128,13 @@ export default function AcademyNavbar() {
       {mobileMenuOpen && (
         <div className="lg:hidden mt-4 w-full rounded-xl bg-secondary p-4 space-y-3">
           <Link 
-            href="/business" 
+            href="#business" 
             className="block py-2 px-4 hover:bg-accent rounded-lg transition-colors"
             onClick={() => setMobileMenuOpen(false)}
           >
             For Business
           </Link>
-          <Link 
+          {/* <Link 
             href="/alumni" 
             className="block py-2 px-4 hover:bg-accent rounded-lg transition-colors"
             onClick={() => setMobileMenuOpen(false)}
@@ -146,7 +154,7 @@ export default function AcademyNavbar() {
             onClick={() => setMobileMenuOpen(false)}
           >
             Contact Us
-          </Link>
+          </Link> */}
           <div className="space-y-2 pt-2 border-t border-border">
             <Link
               href="#courses"

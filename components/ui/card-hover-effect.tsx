@@ -62,16 +62,18 @@ export const HoverEffect = ({
 
       {activeItem && (
         <DialogContent className="space-y-4">
-          <DialogTitle className="text-xl font-semibold text-foreground">
-            {activeItem.title}
-          </DialogTitle>
-          <button
-            type="button"
-            onClick={() => handleDialogChange(false)}
-            className="absolute right-4 top-4 rounded-sm p-1 opacity-70 ring-offset-background transition-opacity hover:opacity-100"
-          >
-            <X size={16} />
-          </button>
+          <div className="flex items-center justify-between gap-4">
+            <DialogTitle className="text-xl font-semibold text-foreground flex-1 pr-6">
+              {activeItem.title}
+            </DialogTitle>
+            <button
+              type="button"
+              onClick={() => handleDialogChange(false)}
+              className="flex-shrink-0 rounded-sm p-1 opacity-70 transition-opacity hover:opacity-100 focus:outline-none"
+            >
+              <X size={16} />
+            </button>
+          </div>
           <DialogDescription className="text-base leading-relaxed text-muted-foreground">
             {activeItem.content}
           </DialogDescription>
@@ -155,7 +157,7 @@ export const CardTitle = ({
   return (
     <h4
       className={cn(
-        "text-left text-lg font-semibold tracking-wide text-foreground sm:text-xl",
+        "text-left text-lg font-semibold tracking-wide text-secondary-foreground sm:text-xl",
         className
       )}
     >
