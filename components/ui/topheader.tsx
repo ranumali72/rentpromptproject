@@ -7,7 +7,7 @@ import dynamic from "next/dynamic";
 
 import UserBalance from "../UserBalance";
 import StaticUserBalance from "../main/header/staticpricing";
-import { useSidebarStore } from "@/lib/store/sidebarStore";
+
 
 // Lazy load balance components since they're not critical for initial render
 // const UserBalance = dynamic(() => import("../UserBalance"), {
@@ -33,7 +33,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
   title,
   user,
 }) => {
-  const { toggleSidebar } = useSidebarStore();
+
   const pathname = usePathname();
   // const pathSegments = pathname.split("/").filter((segment) => segment !== "");
 
@@ -69,7 +69,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
   }, [lastSegment]);
 
   return (
-    <nav className="sticky top-4 z-40 m-4 flex flex-row flex-wrap items-center justify-between rounded-xl p-2 backdrop-blur-xl bg-muted-foreground/20 px-3 sm:px-4">
+<nav className="sticky top-0 z-40 m-4 flex flex-row flex-wrap items-center justify-between rounded-xl p-2 backdrop-blur-xl bg-muted-foreground/20 px-3 sm:px-4 md:top-4"> 
       <div>
         <div className="flex flex-wrap items-center gap-3 min-w-0 ">
           <div className="flex flex-wrap items-center text-sm text-muted-foreground">
@@ -130,12 +130,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
       <div className="flex-shrink-0">
         {user?.id ? <UserBalance /> : <StaticUserBalance />}
       </div>
-      <button
-        onClick={toggleSidebar}
-        className="p-2 rounded-lg hover:bg-muted/50 md:hidden"
-      >
-        <Menu className="h-6 w-6 text-foreground" />
-      </button>
+      
     </nav>
   );
 };

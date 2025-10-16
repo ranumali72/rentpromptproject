@@ -17,21 +17,25 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="h-screen w-full bg-background flex">
-      <div className="flex h-full w-full">
-        <SidebarComponent />
+    <div className='fixed h-screen w-full bg-dash no-scrollbar overflow-hidden' >
+        <div
+          className=
+            "flex flex-col lg:flex-row w-full overflow-hidden overflow-x: hidden;"
+        >
 
-        {/* Main content */}
-        <Providers>
-          <div className="flex flex-col h-screen w-full">
-            <div className="flex-1 overflow-y-auto no-scrollbar">
-              {children}
+          <SidebarComponent/>
+          <Providers>
+            <div className="flex w-full h-[calc(100vh-64px)] lg:h-screen justify-between no-scrollbar flex-col overflow-y-auto whitespace-nowrap">
+                <div>
+                {children}
+                </div>
+              <DashFooter/>
+
             </div>
-            <DashFooter />
-          </div>
-        </Providers>
+          </Providers>
+
+          {/* <Toaster position="top-center" richColors /> */}
+        </div>
       </div>
-      {/* <Toaster position="top-center" richColors /> */}
-    </div>
   );
 }
