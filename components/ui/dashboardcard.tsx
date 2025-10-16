@@ -24,7 +24,7 @@ export const DashboardCard = ({ items }) => {
         </p>
       </div>
       <div className="">
-        <Plus className="bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--primary))] h-12 w-12 p-2 rounded-full text-2xl text-[hsl(var(--primary-foreground))] group-hover:text-[hsl(var(--primary-foreground))] transition-colors relative z-10 duration-300" />
+        <Plus className="bg-primary text-primary-foreground hover:bg-primary/80 font-semibold h-12 w-12 p-2 rounded-full text-2xl text-[hsl(var(--primary-foreground))] group-hover:text-[hsl(var(--primary-foreground))] transition-colors relative z-10 duration-300" />
       </div>
     </Link>
   );

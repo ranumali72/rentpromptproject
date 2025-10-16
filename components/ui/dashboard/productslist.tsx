@@ -309,7 +309,7 @@ const ProductsList = ({
   );
 
   return (
-    <div className="relative overflow-x-hidden px-5 md:px-0">
+    <div className="relative overflow-x-hidden px-5 sm:px-6">
       {initialProducts.length === 0 ? (
         emptyState
       ) : (

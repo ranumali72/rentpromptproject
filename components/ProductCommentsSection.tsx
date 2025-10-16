@@ -171,10 +171,8 @@ const ProductCommentsSection = ({
     <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
-          <MessageCircle className="h-6 w-6 text-primary hidden sm:inline" />
-          <h2 className="text-2xl font-bold text-foreground">
-            Comments & Reviews
-          </h2>
+          <MessageCircle className="h-6 w-6 text-primary" />
+          <h2 className="text-2xl font-bold text-foreground">Reviews</h2>
         </div>
         <button
           onClick={handleAddReviewClick}
@@ -188,7 +186,7 @@ const ProductCommentsSection = ({
           ) : (
             <>
               <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Add Review</span>
+              <span className="hidden sm:inline">Add Reviews</span>
             </>
           )}
         </button>
@@ -209,23 +207,23 @@ const ProductCommentsSection = ({
                 className="w-full p-3 bg-background border border-border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
                 rows={3}
               />
-              <div className="flex gap-2 mt-3">
+              <div className="flex items-center gap-2 mt-3">
                 <button
                   onClick={isEditing ? handleUpdateComment : handleAddComment}
                   disabled={loading || !newComment.trim()}
-                  className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold whitespace-nowrap"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold whitespace-nowrap"
                 >
                   <Send className="h-4 w-4" />
                   {loading
                     ? "Posting..."
                     : isEditing
-                    ? "Update Review"
-                    : "Add Review"}
+                    ? "Update"
+                    : "Submit"}
                 </button>
                 {isEditing && (
                   <button
                     onClick={handleCancelEdit}
-                    className="whitespace-nowrap px-4 py-3 bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors"
+                    className="whitespace-nowrap px-5 py-2.5 bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors"
                   >
                     Cancel
                   </button>
@@ -245,8 +243,8 @@ const ProductCommentsSection = ({
           </div>
         ) : (
           sortedComments.map((comment, index) => (
-            <div key={index} className="flex gap-3 p-4 bg-accent/30 rounded-lg">
-              <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+            <div key={index} className="flex items-start gap-3 p-4 bg-accent/30 rounded-lg">
+              <div className="flex-shrink-0 w-10 h-10 sm:w-8 sm:h-8 bg-primary rounded-full flex items-center justify-center">
                 {comment.user.profileImage?.url ? (
                   <Image
                     width={8}
@@ -259,8 +257,8 @@ const ProductCommentsSection = ({
                   <User className="h-4 w-4 text-primary-foreground" />
                 )}
               </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-2">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center  items-center justify-between flex-wrap gap-1 mb-2">
                   <h4 className="font-semibold text-foreground">
                     {comment.user.user_name ||
                       comment.user.email?.split("@")[0] ||

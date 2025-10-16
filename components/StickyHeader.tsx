@@ -83,9 +83,9 @@ const StickyHeader = ({
         rounded-b-[var(--radius)] w-full`}
       >
         {/* Right side - Desktop & Mobile combined */}
-        <div className="flex items-center justify-between w-full min-h-[56px] sm:min-h-[64px]">
+        <div className="flex items-center justify-between gap-3 w-full min-h-[56px] sm:min-h-[64px]">
           <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
-            <div className="relative flex-shrink-0 w-8 h-8 sm:w-12 sm:h-12 bg-accent rounded-lg overflow-hidden">
+            <div className="relative flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 bg-accent rounded-lg overflow-hidden">
               {productImage && (
                 <Image
                   src={
@@ -123,7 +123,7 @@ const StickyHeader = ({
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2 flex-shrink-0">
             <ProductLikeButton
               productId={productId}
               initialLikes={likes}
@@ -141,7 +141,7 @@ const StickyHeader = ({
               productImage={productImage}
             />
             {product && !isOwner ? (
-              <div className="min-w-[120px]">
+              <div className="min-w-[120px] hidden sm:flex">
                 <BuyNowProductWrapper
                   product={product}
                   user={buyer ?? null}
