@@ -9,7 +9,7 @@ import TestimonialsSection from "@/components/academy/testimonials";
 export default async function CoursePage({ params }: { params: { courseId: string } }) {
   try {
     const courseId = params.courseId;
-    const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/${courseId}`;
+    const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${courseId}`;
     const res = await fetch(apiUrl, { next: { revalidate: 60 } });
     
     if (!res.ok) {

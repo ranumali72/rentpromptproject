@@ -7,10 +7,12 @@ import MoreWorkshops from "@/components/academy/MoreWorkshops";
 import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
 import TestimonialsSection from "@/components/academy/testimonials";
 
-export default async function WorkshopPage({ params }: { params: { workshopId: string } }) {
+export default async function WorkshopPage({ params }: { params: { slug: string } }) {
   try {
-    const workshopId = params.workshopId;
-    const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/${workshopId}`;
+    const slug = params.slug;
+    // Use slug-based endpoint from our custom public API
+    const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${slug}`;
+    
     const res = await fetch(apiUrl, { next: { revalidate: 60 } });
     
     if (!res.ok) {
@@ -18,6 +20,7 @@ export default async function WorkshopPage({ params }: { params: { workshopId: s
     }
     
     const data = await res.json();
+    
     const workshop = data.success ? data.data : data;
     if (!workshop?.id) {
       return notFound();
@@ -31,7 +34,7 @@ export default async function WorkshopPage({ params }: { params: { workshopId: s
         <Loader />
 
         {/* Workshop content */}
-        <WorkshopDetail initialWorkshop={workshop} params={{ workshopId }} />
+        <WorkshopDetail initialWorkshop={workshop} params={{ slug }} />
 
         {/* More Workshops section */}
         <MoreWorkshops currentWorkshopId={workshop.id} limit={4} />

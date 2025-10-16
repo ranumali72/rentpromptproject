@@ -38,6 +38,10 @@ export const WorkshopCard: React.FC<WorkshopCardProps> = ({ workshop, featured =
       if (typeof workshop.thumbnail === 'object' && 'url' in workshop.thumbnail) {
         return workshop.thumbnail.url || '';
       }
+      // Handle if thumbnail is just a string URL
+      if (typeof workshop.thumbnail === 'string') {
+        return workshop.thumbnail;
+      }
     }
     // Fallback image
     return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
@@ -75,7 +79,7 @@ export const WorkshopCard: React.FC<WorkshopCardProps> = ({ workshop, featured =
       images={validImages}
       isFeatured={workshop.isFeatured || featured}
       isWorkshop={true}
-      href={`/ai-academy/workshop/${workshop.id}`}
+      href={`/ai-academy/workshop/${workshop.slug || workshop.id}`}
       creator={{
         user_name: getInstructorName(),
         id: ""
