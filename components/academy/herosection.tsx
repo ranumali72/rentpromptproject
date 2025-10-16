@@ -21,8 +21,8 @@ const HeroSection = () => {
         <div className="flex flex-col md:flex-row items-start justify-start gap-10 w-full">
           <div className="flex-1 flex flex-col items-start justify-center">
             <div className="w-full max-w-2xl flex flex-col items-start justify-center py-12 md:py-20 gap-4">
-              <h1 className="heading-1 text-left text-secondary-foreground">
-                Break Barriers. <br/>Become Billionaires.
+              <h1 className="heading-1 text-left text-[2rem] md:text-6xl lg:text-7xl text-secondary-foreground">
+                Break Barriers. <br/>Become Billionaire.
               </h1>
               <h2 className="text-xl md:text-2xl font-semibold mb-4 md:mb-6 animate-fadeIn text-left text-white">
                 Stop Learning About AI. Start Building with AI
