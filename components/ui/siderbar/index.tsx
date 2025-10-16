@@ -150,48 +150,58 @@ export const DesktopSidebar = ({
   );
 };
 
-export const MobileSidebar = ({ children }: { children?: React.ReactNode }) => {
+export const MobileSidebar = ({
+  className,
+  children,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) => {
   const { open, setOpen } = useSidebar();
-  // Render a slim, icon-only vertical stack on mobile with no background/box
   return (
-    <>
+    <div
+      className={cn(
+        "h-16 px-8 py-4 flex flex-row lg:hidden items-center justify-between bg-black/[0.4] backdrop-blur-md w-full z-50",
+        className
+      )}
+      {...props}
+    >
+      <div className="flex justify-between items-center z-20 w-full">
+      <Link prefetch={true} href="/" className="flex">
+                      <Icons.betalogo className="h-8 w-auto fill-primary" />
+                      {/* <h1 className="text-xl ml-2 italic font-semibold">
+                        RENTPROMPTS
+                      </h1> */}
+                    </Link>
+        <IconMenu2
+          className="text-white dark:text-neutral-200"
+          onClick={() => setOpen(!open)}
+        />
+      </div>
       <AnimatePresence>
         {open && (
           <MotionDiv
-            className="lg:hidden fixed inset-0 z-50 bg-black/40"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setOpen(false)}
-          />
-        )}
-      </AnimatePresence>
-      <AnimatePresence>
-        {open && (
-          <MotionDiv
-            className="lg:hidden fixed top-0 left-0 h-full w-64 bg-sidebar z-50 shadow-lg flex flex-col py-6 overflow-y-auto"
-            initial={{ x: "-100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "-100%" }}
-            transition={{ duration: 0.3 }}
+            initial={{ x: "-100%", opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: "-100%", opacity: 0 }}
+            transition={{
+              duration: 0.3,
+              ease: "easeInOut",
+            }}
+           className={cn(
+  "fixed h-screen w-full inset-0 bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto whitespace-nowrap no-scrollbar p-10 flex flex-col justify-between",
+ 
+)}
           >
+            <div
+              className="absolute right-10 top-4 z-50 text-white dark:text-neutral-200"
+              onClick={() => setOpen(!open)}
+            >
+              <IconX />
+            </div>
             {children}
           </MotionDiv>
         )}
       </AnimatePresence>
-      <button
-        className="lg:hidden fixed left-2 bottom-6 z-40 hover:opacity-80 transition-opacity"
-        onClick={() => {
-          if (typeof window !== "undefined") {
-            window.dispatchEvent(new CustomEvent("sidebar-mobile-logout"));
-          }
-        }}
-        title="Logout"
-        aria-label="Logout"
-      >
-        <LogOut className="h-6 w-6 text-destructive" />
-      </button>
-    </>
+    </div>
   );
 };
 
