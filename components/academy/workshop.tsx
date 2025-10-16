@@ -26,14 +26,15 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
           ...(showFeaturedOnly && { featured: 'true' }),
         });
         
-        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops?${params}&depth=1`);
+        // Use our custom public endpoint with query parameters
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?${params.toString()}`);
         
         if (!response.ok) {
           throw new Error('Failed to fetch workshops');
         }
         
         const data = await response.json();
-        const allWorkshops = data.docs || [];
+        const allWorkshops = data.docs || data.data || [];
         
         // Filter workshops to only show those with open registration
         const openWorkshops = allWorkshops.filter(workshop => {
@@ -59,7 +60,8 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
           return isBeforeDeadline && hasSpots && isUpcoming;
         });
         
-        setWorkshops(openWorkshops);
+        // Ensure we only show the specified limit
+        setWorkshops(openWorkshops.slice(0, limit));
       } catch (err) {
         console.error('Error fetching workshops:', err);
         setError(err instanceof Error ? err.message : 'Failed to load workshops');
