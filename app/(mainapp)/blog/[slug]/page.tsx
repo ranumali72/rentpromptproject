@@ -155,12 +155,14 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
           <div className="w-full flex flex-col lg:flex-row gap-6">
             {/* Left Side */}
             <div className="lg:w-9/12 space-y-10">
-              <div className="md:flex md:flex-wrap justify-between items-center">
-                <Link prefetch href="/blog" className="absolute -left-32 top-0">
-                  <button className="text-primary-foreground px-2 bg-primary py-2 my-2 rounded-lg shadow shadow-md">
-                    <div className="flex items-center text-md font-bold">
-                      <ArrowLeft />
-                    </div>
+              <div className="self-start ">
+                <Link prefetch href="/blog">
+                  <button
+                    className="card-border-enhanced  text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
+                    style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
+                    aria-label="Back"
+                  >
+                    <ArrowLeft className="w-5 h-5" />
                   </button>
                 </Link>
               </div>
@@ -232,7 +234,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 
             {/* Right Side */}
             <aside className="lg:w-3/12 max-w-sm space-y-4">
-              <div className="mt-10 rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
+              <div className="mt-20 rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
                 <h2 className="heading-2 mb-4 text-foreground">Quick facts</h2>
                 <div className="space-y-3 text-sm text-muted-foreground">
                   {publishedDate && (
