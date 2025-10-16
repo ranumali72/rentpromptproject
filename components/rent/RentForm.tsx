@@ -130,7 +130,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       }
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchases/purchaseRapps`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchases/deduct-joules`,
         {
           method: "POST",
           credentials: "include",
