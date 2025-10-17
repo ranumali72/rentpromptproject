@@ -15,10 +15,11 @@ const Course = ({ courses, user }) => {
 
   return (
     <>
-      <div className="flex gap-2 items-center mt-5 text-neo-foreground">
+      <div className="flex gap-2 items-center">
         <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
         <div className="sm:text-3xl text-2xl font-medium">Courses</div>
       </div>
+      <div>
       {courses?.length !== 0 ? (
         <div className="w-full grid grid-cols-1 sm:grid-cols-1  sm:gap-x-6 md:grid-cols-2 lg:grid-cols-2 md:gap-y-6 lg:gap-x-8">
           {coursesToShow.map((course: any, index: any) => (
@@ -135,6 +136,7 @@ const Course = ({ courses, user }) => {
           <div className="flex-grow border-t border-gray-300"></div>
         </div>
       )}
+      </div>
     </>
   );
 };

@@ -67,11 +67,12 @@ const renderImage = (image: string | Media | undefined) => {
 
   return (
     <>
-      <div className="flex gap-2 items-center mt-5 text-neo-foreground">
+      <div className="flex gap-2 items-center">
         {/* <Rocket className="w-5 h-5 sm:w-6 sm:h-6" /> */}
         <Newspaper className="w-5 h-5 sm:w-6 sm:h-6" />
         <div className="sm:text-3xl text-lg font-medium">Blogs</div>
       </div>
+      <div>
       {blogs?.length !== 0 ? (
         <div className="grid gap-4 md:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
         {blogsToShow?.map((blog) => (
@@ -92,6 +93,7 @@ const renderImage = (image: string | Media | undefined) => {
             time={blog.time}
             tags={blog.tags?.split(",").map((tag) => tag.trim())}
             category={blog.tags?.split(",")[0]}
+            profilecard={true}
           />
 
         ))}
@@ -112,6 +114,7 @@ const renderImage = (image: string | Media | undefined) => {
           <div className="flex-grow border-t border-gray-300"></div>
         </div>
       )}
+      </div>
     </>
   );
 };
