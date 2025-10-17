@@ -180,7 +180,7 @@ const ProductDetailsClient = ({
                 <div className="lg:w-1/2 w-full space-y-6">
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div className="flex-1">
-                      <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 leading-tight line-clamp-2 text-[hsl(var(--card-foreground))]">
+                      <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 text-[hsl(var(--card-foreground))]">
                         {capitalizeFirstLetter(product?.name)}
                       </h1>
                       <div className="flex flex-row sm:flex-row sm:items-center gap-2 sm:gap-4 my-4 sm:mb-4 sm:mt-0">
@@ -361,9 +361,9 @@ const ProductDetailsClient = ({
               </ScrollAnimations>
 
               {/* FAQ */}
-              <ScrollAnimations animation="slideUp" delay={500}>
+              {/* <ScrollAnimations animation="slideUp" delay={500}>
                 <FAQSection />
-              </ScrollAnimations>
+              </ScrollAnimations> */}
             </div>
 
             {/* Right Column - Sidebar */}
