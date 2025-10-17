@@ -151,11 +151,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
     <>
       <Loader />
       <div className="w-full relative mx-auto justify-center mt-20 px-4">
-        <TracingBeam className="w-full">
-          <div className="w-full flex flex-col lg:flex-row gap-6">
-            {/* Left Side */}
-            <div className="lg:w-9/12 space-y-10">
-              <div className="self-start ">
+        <div className=" mt-3 ">
                 <Link prefetch href="/blog">
                   <button
                     className="card-border-enhanced  text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
@@ -166,8 +162,13 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                   </button>
                 </Link>
               </div>
+        <TracingBeam className="w-full">
+          <div className="w-full flex flex-col lg:flex-row gap-6">
+            {/* Left Side */}
+            <div className="lg:w-9/12 space-y-10">
+              
 
-              <div className="text-muted-foreground">
+              <div className="mt-10 text-muted-foreground">
                 <img
                   alt={blogData?.title ?? "Blog cover image"}
                   src={heroImage}
@@ -234,7 +235,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 
             {/* Right Side */}
             <aside className="lg:w-3/12 max-w-sm space-y-4">
-              <div className="mt-20 rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
+              <div className="mt-10 rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
                 <h2 className="heading-2 mb-4 text-foreground">Quick facts</h2>
                 <div className="space-y-3 text-sm text-muted-foreground">
                   {publishedDate && (
