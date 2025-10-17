@@ -3,7 +3,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import ImageSlider from "@/components/ImageSlider";
 import DescriptionToggle from "@/components/DescriptionToggle";
 import StarRating from "@/components/RatingStar";
@@ -13,7 +13,7 @@ import AiAppCommentsSection from "@/components/AiAppCommentsSection";
 import LikeButton from "@/components/RappLikeButton";
 import RentForm from "@/components/rent/RentForm";
 import AiAppShareButton from "@/components/AiAppShareButton";
-import AiAppWishlistButton from "@/components/AiAppWishlistButton";
+// import AiAppWishlistButton from "@/components/AiAppWishlistButton";
 import AiAppStickyHeader from "@/components/AiAppStickyHeader";
 
 interface AiAppDetailsClientProps {
@@ -90,12 +90,14 @@ const AiAppDetailsClient = ({
   }, [creator, rapp.creatorProfile]);
 
   const creatorDisplayName = creator?.user_name ?? creator?.name ?? rapp.creatorName ?? "Creator";
-  const creatorBio =
+  const creatorBioDescription =
+    rapp.creatorAbout ??
     creator?.bio ??
     creator?.description ??
-    creator?.genInfo?.profession ??
-    creator?.genInfo?.skills ??
-    "This creator hasn’t shared additional details yet.";
+    creator?.about ??
+    null;
+
+  const creatorDetailsAvailable = Boolean(creatorBioDescription?.trim());
 
   const creatorSlug = creator?.user_name ?? creator?.slug ?? rapp.creatorName ?? null;
   const creatorProfilePath = creatorSlug ? `/users/${creatorSlug}` : null;
@@ -166,13 +168,20 @@ const AiAppDetailsClient = ({
         isInitiallyLiked={liked}
         userId={user?.id ?? null}
         onLikeChange={handleLikeChange}
-        onTryNow={handleTryNowClick}
       />
       <div className="bg-card border-b border-border">
         <div className="mx-auto max-w-7xl px-4 py-8 md:py-10 lg:px-8">
           <ScrollAnimations animation="slideUp" delay={100}>
             <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-              <div className="w-full lg:w-1/2">
+              <div className="relative w-full pb-4 lg:w-1/2">
+                <Link
+                  prefetch={true}
+                  href="/marketplace"
+                  className="absolute left-5 -top-10 -translate-x-1/2 z-20 inline-flex h-8 items-center justify-center rounded-full bg-primary px-4 text-primary-foreground shadow-lg transition hover:bg-primary/80"
+                  aria-label="Back to AI Apps"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                </Link>
                 <div className="overflow-hidden rounded-2xl bg-accent shadow-lg">
                   <div className="h-[320px] sm:h-[420px]">
                     <ImageSlider urls={validUrls} selectedIndex={selectedImageIndex} onArrowClick={() => {}} />
@@ -287,7 +296,7 @@ const AiAppDetailsClient = ({
                         appUrl={`${process.env.NEXT_PUBLIC_SITE_URL ?? process.env.PAYLOAD_PUBLIC_SITE_URL ?? "https://rentprompts.ai"}/ai-apps/${rapp.slug}`}
                         appImage={validUrls?.[0]}
                       />
-                      <div className="sm:hidden">
+                      {/* <div className="sm:hidden">
                         <AiAppWishlistButton
                           appId={rapp.id}
                           userId={user?.id ?? null}
@@ -302,7 +311,7 @@ const AiAppDetailsClient = ({
                           initialWishlisted={false}
                           size="md"
                         />
-                      </div>
+                      </div> */}
                     </div>
                   </div>
 
@@ -382,7 +391,7 @@ const AiAppDetailsClient = ({
               />
             </ScrollAnimations>
 
-            <ScrollAnimations animation="slideUp" delay={350}>
+            {/* <ScrollAnimations animation="slideUp" delay={350}>
               <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
                 <h2 className="text-2xl font-semibold text-foreground">FAQ</h2>
                 {faqItems.length > 0 ? (
@@ -404,7 +413,7 @@ const AiAppDetailsClient = ({
                   <p className="mt-4 text-sm text-muted-foreground">No FAQs have been added for this app yet.</p>
                 )}
               </div>
-            </ScrollAnimations>
+            </ScrollAnimations> */}
           </div>
 
           <div className="space-y-6">
@@ -458,7 +467,7 @@ const AiAppDetailsClient = ({
                       <Link
                         prefetch={true}
                         href={creatorProfilePath}
-                        className="text-sm text-primary hover:underline"
+                        className="text-sm text-primary transition-colors hover:text-primary/80"
                       >
                         View creator profile
                       </Link>
@@ -466,9 +475,13 @@ const AiAppDetailsClient = ({
                   </div>
                 </div>
 
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {creatorBio}
-                </p>
+                <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
+                  {creatorBioDescription && creatorBioDescription.trim().length > 0 ? (
+                    <p>{creatorBioDescription}</p>
+                  ) : (
+                    <p>This creator hasn’t shared additional details yet.</p>
+                  )}
+                </div>
 
                 <div className="space-y-3">
                   <h4 className="text-sm font-semibold text-foreground uppercase tracking-wide">
@@ -476,24 +489,44 @@ const AiAppDetailsClient = ({
                   </h4>
                   {creatorApps.length > 0 ? (
                     <ul className="space-y-2">
-                      {creatorApps.map((app) => (
-                        <li key={app.id}>
-                          {app.slug ? (
-                            <Link
-                              prefetch={true}
-                              href={`/ai-apps/${app.slug}`}
-                              className="flex items-center justify-between rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-sm text-muted-foreground transition hover:border-primary/60 hover:text-foreground md:border md:border-border/40"
-                            >
-                              <span className="truncate">{app.name}</span>
-                              <span className="text-xs text-primary">View</span>
-                            </Link>
-                          ) : (
-                            <div className="rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-sm text-muted-foreground md:border md:border-border/40">
-                              {app.name}
+                      {creatorApps.map((app) => {
+                        const thumbnailSrc =
+                          app.thumbnail ??
+                          `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
+
+                        const content = (
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="relative h-9 w-9 flex-shrink-0 overflow-hidden rounded-md border border-border/80 bg-background/40">
+                              <Image
+                                src={thumbnailSrc}
+                                alt={`${app.name} thumbnail`}
+                                fill
+                                sizes="36px"
+                                className="object-cover"
+                              />
                             </div>
-                          )}
-                        </li>
-                      ))}
+                            <span className="truncate text-sm">{app.name}</span>
+                          </div>
+                        );
+
+                        return (
+                          <li key={app.id}>
+                            {app.slug ? (
+                              <Link
+                                prefetch={true}
+                                href={`/ai-apps/${app.slug}`}
+                                className="flex items-center rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-muted-foreground transition hover:border-primary/60 hover:text-foreground md:border md:border-border/40"
+                              >
+                                {content}
+                              </Link>
+                            ) : (
+                              <div className="flex items-center rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-muted-foreground md:border md:border-border/40">
+                                {content}
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
                   ) : (
                     <p className="text-xs text-muted-foreground">

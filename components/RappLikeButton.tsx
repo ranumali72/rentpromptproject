@@ -114,7 +114,7 @@ const LikeButton = ({
     <button
       type="button"
       onClick={handleLikeClick}
-      className={`inline-flex items-center gap-2 rounded-full border border-border/40 bg-transparent px-4 py-2 sm:px-3 sm:py-1.5 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+      className={`inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-4 py-2 sm:px-3 sm:py-1.5 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
         loading ? "opacity-70" : ""
       }`}
       aria-pressed={isLike}
