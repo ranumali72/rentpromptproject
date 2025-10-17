@@ -360,23 +360,23 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       e.preventDefault();
                       e.stopPropagation();
                     }}
-                   className={cn(
-  "absolute top-2 right-2 z-50 inline-flex items-center justify-center rounded-full p-0 backdrop-blur-sm transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 flex-shrink-0",
-  // isAiApp
-     "w-7 h-7 min-w-[24px] min-h-[24px] sm:w-7 sm:h-7"
-    // : profilecard
-    // ? "md:w-7 md:h-7"
-    // : "sm:w-7 sm:h-7"
-)}
->
-  <span
-    className={cn(
-      "font-bold leading-none",
-      "text-[13px] sm:text-xs md:text-sm"
-    )}
-  >
-    i
-  </span>
+                    className={cn(
+                      "absolute top-2 right-2 z-50 inline-flex items-center justify-center rounded-full p-0 backdrop-blur-sm transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 flex-shrink-0",
+                      // isAiApp
+                      "w-7 h-7 min-w-[24px] min-h-[24px] sm:w-7 sm:h-7"
+                      // : profilecard
+                      // ? "md:w-7 md:h-7"
+                      // : "sm:w-7 sm:h-7"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "font-bold leading-none",
+                        "text-[13px] sm:text-xs md:text-sm"
+                      )}
+                    >
+                      i
+                    </span>
                   </button>
                 </TooltipTrigger>
                 <TooltipContent
@@ -485,32 +485,33 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   </div>
                 </TooltipContent>
               </Tooltip>
-                  <Image
-                    src={currentImage || "./placeholder.svg"}
-                    alt={name}
-                    fill
-                    className="object-cover rounded-3xl"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  />
-                  {rating && rating > 0 && (
-                    <Badge
-                     className={cn(
-                      "absolute bottom-1 right-2 flex items-center gap-0.5 font-medium",
-                      isAiApp
-                        ? "text-[12px] px-1 py-0 leading-[0.35] sm:text-sm sm:px-2 sm:py-0.5 sm:leading-normal"
-                        : "px-2 text-sm"
+              <Image
+                src={currentImage || "./placeholder.svg"}
+                alt={name}
+                fill
+                className="object-cover rounded-3xl"
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              />
+              {rating && rating > 0 ? (
+                <Badge
+                  className={cn(
+                    "absolute bottom-1 right-2 flex items-center gap-0.5 font-medium",
+                    isAiApp
+                      ? "text-[12px] px-1 py-0 leading-[0.35] sm:text-sm sm:px-2 sm:py-0.5 sm:leading-normal"
+                      : "px-2 text-sm"
+                  )}
+                  variant="secondary"
+                >
+                  <Star
+                    className={cn(
+                      "fill-yellow-400 text-yellow-400",
+                      isAiApp ? "w-2.5 h-2.5 sm:w-3 sm:h-3" : "w-3 h-3"
                     )}
-                      variant="secondary">
-                    <Star
-                      className={cn(
-                        "fill-yellow-400 text-yellow-400",
-                        isAiApp ? "w-2.5 h-2.5 sm:w-3 sm:h-3" : "w-3 h-3"
-                      )}
-                    />
-                    <span className="font-medium text-white text-xs">
-                        {rating.toFixed(1)}
-                    </span>
-                    {isProd && (
+                  />
+                  <span className="font-medium text-white text-xs">
+                    {rating.toFixed(1)}
+                  </span>
+                  {isProd && (
                     <button
                       onClick={handleLike}
                       disabled={loading}
@@ -528,9 +529,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         {likeCount}
                       </span>
                     </button>
-                    )}
-                  </Badge>
                   )}
+                </Badge>
+              ) : (
+                ""
+              )}
 
               {isBlog && createdAt && (
                 <Badge
@@ -549,7 +552,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               )}
             </div>
             <Badge
-              className={`absolute ${profilecard ? 'top-12 left-11 md:top-2 md:left-2' : 'top-4 left-4 sm:top-2 sm:left-2'} z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
+              className={`absolute ${
+                profilecard
+                  ? "top-12 left-11 md:top-2 md:left-2"
+                  : "top-4 left-4 sm:top-2 sm:left-2"
+              } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
               variant="secondary"
             >
               {modelType || categoryLabel || "General"}

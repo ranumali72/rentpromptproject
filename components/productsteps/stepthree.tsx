@@ -406,11 +406,11 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               ))}
             </div>
           )}
-          <div className="flex items-center mt-2">
+          <div className="flex items-center mt-2 gap-2">
             {loading && (
               <span className="loader border-2 mr-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
             )}
-            <p className="text-sm text-[hsl(var(--muted-foreground))]  ">
+            <p className="text-sm text-[hsl(var(--muted-foreground))] break-words">
               You can upload up to 4 images max. Your first image will be your
               thumbnail image and else your output image.
             </p>
@@ -508,7 +508,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
                   }
                 >
                   <span className="p-1">
-                  <X size={10} className="h-full w-full" />
+                    <X size={10} className="h-full w-full" />
                   </span>
                 </div>
               </div>

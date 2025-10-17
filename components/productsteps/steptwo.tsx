@@ -247,7 +247,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
                 id: index,
                 name: model,
               }))}
-              className="w-full text-sm sm:text-base"
+              className="w-full text-sm sm:text-base rounded-lg"
               getOptionLabel={(e) => e.name}
               getOptionValue={(e) => String(e.id)}
               value={generationModel}
@@ -259,6 +259,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
                   backgroundColor: "hsl(var(--card))",
                   color: "hsl(var(--card-foreground))",
                   borderColor: "hsl(var(--border))",
+                  borderRadius: "50px",
                   boxShadow: state.isFocused
                     ? "0 0 0 1px hsl(var(--ring))"
                     : base.boxShadow,
