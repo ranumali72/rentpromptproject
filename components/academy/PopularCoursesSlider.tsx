@@ -230,7 +230,7 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
                 }}
                 createdAt={c.createdAt}
                 showCostInfo={true}
-                customButtonText="Enroll"
+                customButtonText="Buy"
                 tags={courseTags}
                 category={categoryBadge}
                 className="h-full"
