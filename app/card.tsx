@@ -528,9 +528,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         {likeCount}
                       </span>
                     </button>
+                    )}
+                  </Badge>
                   )}
-                </Badge>
-              ) : null}
 
               {isBlog && createdAt && (
                 <Badge
