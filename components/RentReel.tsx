@@ -340,6 +340,7 @@ const RentReel: React.FC<RentReelProps> = ({
                         // key={`rapp-${i}`}
                         id={rentProduct.id}
                         isProd={true}
+                        isAiApp={true}
                         name={rentProduct.name}
                         description={rentProduct.description}
                         totalCost={rentProduct.totalCost}

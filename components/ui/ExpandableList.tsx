@@ -35,6 +35,7 @@ const ExpandableList = ({ items, user }) => {
                   id={item.id}
                   name={item.name}
                   isProd={true}
+                  isAiApp={true}
                   description={item.description}
                   totalCost={item.totalCost}
                   price={item.price}

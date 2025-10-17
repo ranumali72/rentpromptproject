@@ -130,7 +130,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       }
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchases/purchaseRapps`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchases/deduct-joules`,
         {
           method: "POST",
           credentials: "include",
@@ -580,7 +580,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     <div className="space-y-6 p-4 sm:p-6 min-h-[530px]">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] min-h-[510px] items-stretch">
         <form
-          className="flex h-full flex-col gap-6 rounded-2xl border-2 border-border bg-card/50 p-4 sm:p-6 shadow-sm backdrop-blur md:border md:border-border/60"
+          className="
+          flex flex-col gap-6 rounded-2xl border border-border
+          bg-card p-6 shadow-sm
+          transition-none
+          cursor-default
+          [transform:translateZ(0)]
+          will-change:transform
+        "
           onSubmit={handleOnSubmit}
         >
           <div className="flex items-start justify-between gap-4">
