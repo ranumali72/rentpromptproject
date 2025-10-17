@@ -490,7 +490,7 @@ return (
           </div>
         )}
 
-        {/* Pay Now → Rupees + Dollars */}
+        {/* Pay Now → Dollars + Rupees */}
         <button
           onClick={handlePay}
           disabled={!customAmount || isNaN(parseInt(customAmount, 10)) || parseInt(customAmount, 10) < 10}
@@ -498,14 +498,14 @@ return (
         >
           Pay Now&nbsp;
           <span className="font-bold">
-            ₹{formatIndianNumber(customAmount || "0")}
-          </span>
-          <span className="mx-1 font-bold">/</span>
-          <span className="font-bold">
             $
             {customAmount
               ? (parseInt(customAmount, 10) * conversionRate).toFixed(2)
               : "0.00"}
+          </span>
+          <span className="mx-1 font-bold">/</span>
+          <span className="font-bold">
+            ₹{formatIndianNumber(customAmount || "0")}
           </span>
         </button>
         {customAmount && parseInt(customAmount, 10) < 10 && (

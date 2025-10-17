@@ -188,7 +188,7 @@ const token = nextCookies.get("payload-token")
                   { label: "Payment Status", value: order.status },
                   { label: "Payment Method", value: order.paymentMethod },
                   { label: "Base Price", value: `₹${order.totalBasePrice}` },
-                  { label: "Payment Gateway Charge (2%)", value: `₹${(order.totalBasePrice * 0.02).toFixed(2)}` },
+                  { label: "Payment Gateway Charge", value: `₹${(order.totalBasePrice * 0.02).toFixed(2)}` },
                   { label: "Tax", value: `₹${order.tax.toFixed(2)}` },
                   { label: "Total Price", value: `₹${order.total.toFixed(2)}` },
                 ].map((item, index) => (
