@@ -108,7 +108,7 @@ export function QuerieForm() {
   };
 
   return (
-    <div className="w-full md:w-1/2 mx-auto rounded-sm pt-10 px-4 md:p-8 bg-card border-2 border-border/80 hover:border-border min-h-[550px] lg:min-h-[500px]">
+    <div className="w-full md:w-1/2 mx-auto rounded-sm pt-10 px-4 md:p-5 bg-card border-2 border-border/80 hover:border-border md:min-h-[468px] lg:min-h-[472px]">
       <h2 className="mb-4 text-secondary-foreground text-3xl lg:text-4xl font-bold tracking-tight">
         Write to us
       </h2>

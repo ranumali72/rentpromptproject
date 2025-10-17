@@ -27,7 +27,7 @@ function OurProgress() {
   
         <h3 className="text-3xl font-bold mb-8 text-center">Our Progress</h3>
 
-        <div className="relative flex flex-col md:grid md:grid-cols-9 mx-auto p-2 text-blue-50 pt-6">
+        <div className="relative flex flex-col md:grid md:grid-cols-9 mx-auto p-4 text-blue-50 pt-6">
           {timelineData.map((item, index) => (
             <div key={index} className="flex md:contents">
               {/* For larger screens (md and up) */}
@@ -45,7 +45,7 @@ function OurProgress() {
                     <p className="text-base">{item.description}</p>
                   </div>
                   {/* Line */}
-                  <div className="col-start-5 col-end-6 mx-auto relative">
+                  <div className="col-start-5 col-end-6 mx-auto relative hidden sm:block">
                     <div className="h-full w-6 flex items-center justify-center">
                       <div className="h-full w-1 bg-gray-300 pointer-events-none"></div>
                     </div>
@@ -64,7 +64,7 @@ function OurProgress() {
               ) : (
                 <>
                   {/* Line */}
-                  <div className=" col-start-5 col-end-6 mx-auto relative">
+                  <div className=" col-start-5 col-end-6 mx-auto relative hidden sm:block">
                     <div className="h-full w-6 flex items-center justify-center">
                       <div className="h-full w-1 bg-gray-300 pointer-events-none"></div>
                     </div>
