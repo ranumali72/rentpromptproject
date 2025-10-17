@@ -62,6 +62,13 @@ const ProductCommentsSection = ({
     fetchComments();
   }, [productId]);
 
+  const sortedComments = [...comments].sort((a, b) => {
+    if (user?.id) {
+      if (a.user.id === user.id && b.user.id !== user.id) return -1;
+      if (a.user.id !== user.id && b.user.id === user.id) return 1;
+    }
+    return 0;
+  });
   const handleAddComment = async () => {
     if (!user?.id) {
       toast.error("Please log in to add a comment");
@@ -134,12 +141,12 @@ const ProductCommentsSection = ({
           body: JSON.stringify({ comment: newComment.trim() }),
         }
       );
-      console.log("response>>>", response);
       if (response.ok) {
         toast.success("Comment updated successfully!");
         setNewComment("");
         setIsEditing(false);
         setEditingComment(null);
+        setShowCommentForm(false);
         fetchComments();
         onAddReview?.();
       } else {
@@ -165,9 +172,7 @@ const ProductCommentsSection = ({
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <MessageCircle className="h-6 w-6 text-primary" />
-          <h2 className="text-2xl font-bold text-foreground">
-            Comments & Reviews
-          </h2>
+          <h2 className="text-2xl font-bold text-foreground">Reviews</h2>
         </div>
         <button
           onClick={handleAddReviewClick}
@@ -176,12 +181,12 @@ const ProductCommentsSection = ({
           {showCommentForm ? (
             <>
               <X className="h-4 w-4" />
-              Close Form
+              <span className="hidden sm:inline">Close</span>
             </>
           ) : (
             <>
               <Plus className="h-4 w-4" />
-              Add Review
+              <span className="hidden sm:inline">Add Reviews</span>
             </>
           )}
         </button>
@@ -190,7 +195,7 @@ const ProductCommentsSection = ({
       {/* Add Comment Form */}
       {user && showCommentForm && (
         <div className="mb-6 p-4 bg-accent/50 rounded-lg">
-          <div className="flex gap-3">
+          <div className="flex gap-2 sm:gap-3">
             <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
               <User className="h-4 w-4 text-primary-foreground" />
             </div>
@@ -202,23 +207,23 @@ const ProductCommentsSection = ({
                 className="w-full p-3 bg-background border border-border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
                 rows={3}
               />
-              <div className="flex gap-2 mt-3">
+              <div className="flex items-center gap-2 mt-3">
                 <button
                   onClick={isEditing ? handleUpdateComment : handleAddComment}
                   disabled={loading || !newComment.trim()}
-                  className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold whitespace-nowrap"
                 >
                   <Send className="h-4 w-4" />
                   {loading
                     ? "Posting..."
                     : isEditing
-                    ? "Update Review"
-                    : "Add Review"}
+                    ? "Update"
+                    : "Submit"}
                 </button>
                 {isEditing && (
                   <button
                     onClick={handleCancelEdit}
-                    className="px-4 py-3 bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors"
+                    className="whitespace-nowrap px-5 py-2.5 bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors"
                   >
                     Cancel
                   </button>
@@ -231,17 +236,19 @@ const ProductCommentsSection = ({
 
       {/* Comments List */}
       <div className="space-y-4">
-        {comments.length === 0 ? (
+        {sortedComments.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
             <MessageCircle className="h-12 w-12 mx-auto mb-4 opacity-50" />
             <p>No comments yet. Be the first to share your thoughts!</p>
           </div>
         ) : (
-          comments.map((comment, index) => (
-            <div key={index} className="flex gap-3 p-4 bg-accent/30 rounded-lg">
-              <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+          sortedComments.map((comment, index) => (
+            <div key={index} className="flex items-start gap-3 p-4 bg-accent/30 rounded-lg">
+              <div className="flex-shrink-0 w-10 h-10 sm:w-8 sm:h-8 bg-primary rounded-full flex items-center justify-center">
                 {comment.user.profileImage?.url ? (
                   <Image
+                    width={8}
+                    height={8}
                     src={comment.user.profileImage.url}
                     alt={comment.user.user_name || "User"}
                     className="w-full h-full rounded-full object-cover"
@@ -250,8 +257,8 @@ const ProductCommentsSection = ({
                   <User className="h-4 w-4 text-primary-foreground" />
                 )}
               </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-2">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center  items-center justify-between flex-wrap gap-1 mb-2">
                   <h4 className="font-semibold text-foreground">
                     {comment.user.user_name ||
                       comment.user.email?.split("@")[0] ||

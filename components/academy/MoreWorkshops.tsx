@@ -22,8 +22,8 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
       try {
         setLoading(true);
         
-        // Fetch workshops using the correct endpoint
-        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops?status=published&limit=${limit + 1}&depth=1`);
+        // Use our custom public endpoint with filters
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?status=published&limit=${limit + 1}`);
         
         if (!response.ok) {
           throw new Error('Failed to fetch workshops');
@@ -35,8 +35,8 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
         let workshops = [];
         if (data.docs && Array.isArray(data.docs)) {
           workshops = data.docs;
-        } else {
-          console.warn('Unexpected workshops API response format:', data);
+        } else if (data.data && Array.isArray(data.data)) {
+          workshops = data.data;
         }
         
         // Filter to show other published workshops (excluding current one)
@@ -145,7 +145,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
               </p>
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
                 <a 
-                  href="/academy" 
+                  href="/ai-academy" 
                   className="px-5 sm:px-6 py-2.5 sm:py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm sm:text-base"
                 >
                   Browse Academy

@@ -54,6 +54,7 @@ const ProductCard = memo(
     onProductClick: (slug: string) => void;
     onDeleteSuccess?: (id: string) => void;
   }) => {
+    const [isOpen, setIsOpen] = useState(false);
     // Memoize computed values
     const formattedDate = useMemo(() => {
       return new Date(product.createdAt).toLocaleDateString("en-US", {
@@ -104,18 +105,23 @@ const ProductCard = memo(
       [product.adminReview, onBellClick]
     );
 
+    const OpenThreeDots = (e) => {
+      e.stopPropagation();
+      setIsOpen((prev) => !prev); // toggle true/false
+    };
+
     return (
       <article
-        className="md:flex items-center bg-card border card-border rounded-lg shadow-md overflow-hidden md:h-60 md:mx-6 cursor-pointer"
+        className="flex flex-col md:flex-row items-stretch bg-card border card-border rounded-lg shadow-md overflow-hidden md:h-60 cursor-pointer w-full"
         onClick={handleClick}
       >
         {/* Left Image Section */}
-        <div className="md:w-1/4">
+        <div className="w-full md:w-1/4 h-48 md:h-auto flex-shrink-0">
           <ImageSlider urls={imageUrls} onArrowClick={onArrowClick} />
         </div>
 
         {/* Right Content Section */}
-        <div className="md:w-3/4 p-5 text-card-foreground">
+        <div className="md:w-3/4 p-0 p-2 sm:p-5 text-card-foreground flex flex-col justify-between">
           <div className="flex justify-between items-center text-xs text-muted-foreground mb-1">
             <span>{formattedDate}</span>
 
@@ -124,33 +130,35 @@ const ProductCard = memo(
               <div className="relative group">
                 <button
                   className="p-2 text-card-foreground hover:bg-accent/40 rounded-full focus:outline-none"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => OpenThreeDots(e)}
                 >
                   <DotsHorizontalIcon className="h-5 w-5 text-muted-foreground" />
                 </button>
-                <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-popover text-popover-foreground rounded-lg shadow-lg z-20 border border-border">
-                  <Link
-                    prefetch
-                    href={`/dashboard/create/product?Id=${product.id}`}
-                    className="flex items-center p-2 hover:bg-accent/30 rounded-t-lg"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <Pencil className="text-muted-foreground h-4 w-4 mr-2" />
-                    Edit
-                  </Link>
-
-                  <div className="flex items-center space-x-2 hover:bg-accent/30 rounded-b-lg">
-                    {/* <Trash className="text-gray-400 h-4" />  */}
-                    <ActionBtn
-                      slug={product.id}
-                      collectionName="products"
-                      pageName="product"
-                      className="flex gap-2 items-center .prevent-navigation w-full p-2"
+                {isOpen && (
+                  <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-popover text-popover-foreground rounded-lg shadow-lg z-20 border border-border">
+                    <Link
+                      prefetch
+                      href={`/dashboard/create/product?Id=${product.id}`}
+                      className="flex items-center p-2 hover:bg-accent/30 rounded-t-lg"
                       onClick={(e) => e.stopPropagation()}
-                      onDeleteSuccess={() => onDeleteSuccess(product.id)}
-                    />
+                    >
+                      <Pencil className="text-muted-foreground h-4 w-4 mr-2" />
+                      Edit
+                    </Link>
+
+                    <div className="flex items-center space-x-2 hover:bg-accent/30 rounded-b-lg">
+                      {/* <Trash className="text-gray-400 h-4" />  */}
+                      <ActionBtn
+                        slug={product.id}
+                        collectionName="products"
+                        pageName="product"
+                        className="flex gap-2 items-center .prevent-navigation w-full p-2"
+                        onClick={(e) => e.stopPropagation()}
+                        onDeleteSuccess={() => onDeleteSuccess(product.id)}
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
               {/* Admin Review Notification */}
               {product.adminReview && (
@@ -166,17 +174,17 @@ const ProductCard = memo(
           </div>
 
           {/* Name & Description */}
-          <h2 className="text-lg font-semibold mb-2 break-words capitalize">
+          <h2 className="text-lg font-semibold mb-2 break-words capitalize leading-snug text-ellipsis overflow-hidden">
             {truncatedName}
           </h2>
-          <p className="text-sm text-muted-foreground mb-4 break-words whitespace-pre-wrap">
+          <p className="text-sm text-muted-foreground mb-4 break-words whitespace-pre-wrap leading-relaxed text-ellipsis overflow-hidden">
             {truncatedDescription}
           </p>
 
           {/* Category, Price & Status */}
           <div className="flex justify-between items-center gap-4 text-base font-medium text-muted-foreground">
             <div className="flex items-center gap-3">
-              <Badge className="bg-secondary text-secondary-foreground flex items-center gap-1 py-0.5 px-2 rounded-lg">
+              <Badge className="text-lg bg-secondary text-secondary-foreground flex items-center gap-1 py-0.5 px-2 rounded-lg">
                 <Image
                   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                   alt="Coin"
@@ -301,7 +309,7 @@ const ProductsList = ({
   );
 
   return (
-    <div className="relative overflow-x-hidden px-4 md:px-0">
+    <div className="relative overflow-x-hidden px-5 sm:px-6">
       {initialProducts.length === 0 ? (
         emptyState
       ) : (

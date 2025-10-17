@@ -14,7 +14,7 @@ import Link from "next/link";
 export function GlowingEffectDemo() {
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 md:pb-24">
-      <h2 className="text-3xl md:text-4xl font-medium text-[hsl(var(--foreground))] mb-10">
+      <h2 className="text-3xl md:text-4xl font-medium text-secondary-foreground mb-10">
         Connect With Community
       </h2>
       <ul className="grid grid-cols-1 grid-rows-none gap-5 sm:gap-6 md:gap-8 md:grid-cols-12 max-sm:max-h-fit md:grid-rows-3 lg:gap-8 xl:max-h-[34rem] xl:grid-rows-2 justify-self-center">
@@ -23,7 +23,7 @@ export function GlowingEffectDemo() {
           icon={<Award className="h-10 w-10 text-foreground" />}
           title="Bounties"
           description="Explore rewarding opportunities and incentives through our diverse array of bounties."
-          href="/bounties"
+          href="https://rentprompts.ai/bounties"
         />
 
         <GridItem
@@ -39,7 +39,7 @@ export function GlowingEffectDemo() {
           icon={<GraduationCap className="h-10 w-10 text-foreground" />}
           title="Academy"
           description="Empowering learners with comprehensive courses and expert guidance to unlock their full potential."
-          href="/academy"
+          href="/ai-academy"
         />
 
         <GridItem

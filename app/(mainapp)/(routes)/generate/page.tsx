@@ -28,7 +28,7 @@ export const metadata: Metadata =
           "Creative AI solutions",
           "AI lab for creators",
           "Effortless AI content",
-          "Advanced generative tools"
+          "Advanced generative tools",
         ],
         openGraph: {
           title: "Generate Text, Images, Audio & Video | Rentprompts",
@@ -54,24 +54,24 @@ export default function GeneratePage() {
       <Loader />
       <Container>
         <div className="w-full mx-auto rounded-md overflow-hidden">
-                <DynamicSquareBackground
-                buttonHref="#"
-                buttonHref1="#"
-                buttonText=""
-                buttonText1=""
-                description="Your all-in-one AI playground—create text, images, audio, and videos effortlessly with top AI Models, no limits, no subscriptions!"
-                tag="AI playground"
-                title="Generate"
-                image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/generate_banner.webp`}
-                image1=""
-                />
+          <DynamicSquareBackground
+            buttonHref="#"
+            buttonHref1="#"
+            buttonText=""
+            buttonText1=""
+            description="Your all-in-one AI playground—create text, images, audio, and videos effortlessly with top AI Models, no limits, no subscriptions!"
+            tag="AI playground"
+            title="Generate"
+            image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/generate_banner.webp`}
+            image1=""
+          />
         </div>
 
         <div className="mt-8">
-        <SolidBento/>
+          <SolidBento />
         </div>
-        <HeroBoxes/>
-        </Container>
+        <HeroBoxes />
+      </Container>
     </>
   );
 }

@@ -52,7 +52,7 @@ export default function DynamicSquareBackground({
                 <Heading
                   level={1}
                   variant="default"
-                  className="text-white text-left ml-0"
+                  className="text-secondary-foreground text-left ml-0"
                 >
                   {title}
                 </Heading>

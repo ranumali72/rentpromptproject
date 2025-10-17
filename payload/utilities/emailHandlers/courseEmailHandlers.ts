@@ -157,7 +157,7 @@ export const sendCoursePaymentReminder = async (
               <p><strong>Amount Due:</strong> ₹${order.total}</p>
               
               <div style="text-align: center;">
-                <a href="${process.env.NEXT_PUBLIC_SERVER_URL}/academy/checkout/${order.id}" class="button">Complete Payment</a>
+                <a href="${process.env.NEXT_PUBLIC_SERVER_URL}/ai-academy/checkout/${order.id}" class="button">Complete Payment</a>
               </div>
               
               <p>If you have any questions, please contact our support team.</p>

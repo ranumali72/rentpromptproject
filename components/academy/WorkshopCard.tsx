@@ -38,9 +38,13 @@ export const WorkshopCard: React.FC<WorkshopCardProps> = ({ workshop, featured =
       if (typeof workshop.thumbnail === 'object' && 'url' in workshop.thumbnail) {
         return workshop.thumbnail.url || '';
       }
+      // Handle if thumbnail is just a string URL
+      if (typeof workshop.thumbnail === 'string') {
+        return workshop.thumbnail;
+      }
     }
     // Fallback image
-    return '/img/workshop-default.png';
+    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
   };
 
   const formatPrice = (): number => {
@@ -74,7 +78,8 @@ export const WorkshopCard: React.FC<WorkshopCardProps> = ({ workshop, featured =
       price={formatPrice()}
       images={validImages}
       isFeatured={workshop.isFeatured || featured}
-      href={`/academy/workshop/${workshop.id}`}
+      isWorkshop={true}
+      href={`/ai-academy/workshop/${workshop.slug || workshop.id}`}
       creator={{
         user_name: getInstructorName(),
         id: ""

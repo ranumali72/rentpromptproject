@@ -64,8 +64,9 @@ const BlogItem = React.memo<{
   data: Blog;
   onBellClick: (e: React.MouseEvent, review: string | undefined) => void;
   onNavigate: (slug: string) => void;
+  onDelete?: (deletedBlogId: string) => void;
   role?: string;
-}>(({ data, onBellClick, onNavigate, role }) => {
+}>(({ data, onBellClick, onNavigate, onDelete , role }) => {
   const router = useRouter();
   const [imgSrc, setImgSrc] = useState(
     data.images?.[0]?.image?.url?.trim() ||
@@ -141,7 +142,7 @@ const BlogItem = React.memo<{
       </div>
 
       {/* Right Content Section */}
-      <div className="md:w-3/4 p-6 flex flex-col gap-3 text-card-foreground">
+      <div className="md:w-3/4 p-0 sm:p-5 flex flex-col gap-3 text-card-foreground">
         <div className="flex justify-between items-center text-xs text-muted-foreground">
           <div>{formattedDate}</div>
           <div className="flex gap-2 items-center">
@@ -169,6 +170,7 @@ const BlogItem = React.memo<{
                       collectionName="blogs"
                       className="flex items-center gap-2 p-2 prevent-navigation w-full"
                       onClick={(e) => e.stopPropagation()}
+                       onDeleteSuccess={() => onDelete?.(data.id)}
                     />
                   )}
                 </div>
@@ -229,6 +231,10 @@ const BlogList: React.FC<BlogListProps> = ({
   const [blogsData, setBlogsData] = useState(initialBlogs);
   const [adminReview, setAdminReview] = useState<string | null>(null);
   const router = useRouter();
+
+   const handleBlogDelete = useCallback((deletedBlogId: string) => {
+    setBlogsData(prev => prev.filter(blog => blog.id !== deletedBlogId));
+  }, []);
 
   useEffect(() => {
     if (initialBlogs.length > 0) {
@@ -298,13 +304,14 @@ const BlogList: React.FC<BlogListProps> = ({
         onBellClick={handleBellClick}
         onNavigate={handleNavigate}
         role={role}
+        onDelete={handleBlogDelete}
       />
     ),
     [handleBellClick, handleNavigate, role]
   );
 
   return (
-    <div className="relative overflow-x-hidden px-4 md:px-0">
+    <div className="relative overflow-x-hidden ">
       {blogsData.length === 0 ? (
         <CreateNew
           messg="No blogs available. Create your first blog!"

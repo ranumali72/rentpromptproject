@@ -83,7 +83,7 @@ const Video = () => {
                 images={model.modelImage}
                 modelType={model.type}
                 organization={model.organization}
-                href={`/generate/video/${model.id}`}
+                href={`/generate/video/${model?.slug}`}
                 totalCost={model.cost}
               />
               ))}

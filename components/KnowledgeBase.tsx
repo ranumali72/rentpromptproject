@@ -226,7 +226,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
  
   "What happens if someone misuses my prompt?": {
     text: "Report any misuse via filling the form.",
-    link: "https://rentprompts.com/aboutus?from=%2Faboutus",
+    link: "https://rentprompts.com/aboutus#write-to-us?from=%2Faboutus",
     linkText: "Contact Us",
     alternateQuestions: [],
   },
@@ -354,7 +354,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
   // Learning & Development
   "What type of academy courses are available on RentPrompts.": {
     text: "We offer courses for students, professionals, businesses, and educators. Visit our academy page to view the detailed information.",
-    link: "https://rentprompts.com/academy",
+    link: "https://rentprompts.com/ai-academy",
     linkText: "Academy",
     alternateQuestions: [
       "academy courses",
@@ -362,7 +362,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
   },
    "How can I enroll in a course?": {
     text: "To enroll in a courses:\n• Go to the **academy** page.\n• Choose a course.\n• Click on the **Join** button.\n\nFill the required informtion to join.",
-    link: "https://rentprompts.com/academy",
+    link: "https://rentprompts.com/ai-academy",
     linkText: "Academy",
     alternateQuestions: [],
   },

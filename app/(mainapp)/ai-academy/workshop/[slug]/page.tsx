@@ -1,15 +1,18 @@
 import { notFound } from 'next/navigation';
-import CourseDetail from "@/components/academy/courseDetail";
+import WorkshopDetail from "@/components/academy/workshop-detail";
 import Loader from "@/components/Loader";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
+import MoreWorkshops from "@/components/academy/MoreWorkshops";
 import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
 import TestimonialsSection from "@/components/academy/testimonials";
 
-export default async function CoursePage({ params }: { params: { courseId: string } }) {
+export default async function WorkshopPage({ params }: { params: { slug: string } }) {
   try {
-    const courseId = params.courseId;
-    const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/${courseId}`;
+    const slug = params.slug;
+    // Use slug-based endpoint from our custom public API
+    const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${slug}`;
+    
     const res = await fetch(apiUrl, { next: { revalidate: 60 } });
     
     if (!res.ok) {
@@ -17,10 +20,12 @@ export default async function CoursePage({ params }: { params: { courseId: strin
     }
     
     const data = await res.json();
-    const course = data.success ? data.data : data;
-    if (!course?.id) {
+    
+    const workshop = data.success ? data.data : data;
+    if (!workshop?.id) {
       return notFound();
     }
+    
     return (
       <>
         {/* Academy header */}
@@ -28,15 +33,18 @@ export default async function CoursePage({ params }: { params: { courseId: strin
         {/* Global loader overlay */}
         <Loader />
 
-        {/* Course content */}
-        <CourseDetail initialCourse={course} params={{ courseId }} />
+        {/* Workshop content */}
+        <WorkshopDetail initialWorkshop={workshop} params={{ slug }} />
+
+        {/* More Workshops section */}
+        <MoreWorkshops currentWorkshopId={workshop.id} limit={4} />
 
         {/* Popular Courses section */}
         <section id="courses" className="bg-background py-16 px-4">
           <div className="max-w-[1400px] mx-auto px-8 space-y-4">
             <h2 className="heading-2 text-secondary-foreground">Popular Courses</h2>
-            <p className="text-lg text-muted-foreground mb-6">Explore other top courses our learners love.</p>
-            <PopularCoursesSlider excludeId={course.id} />
+            <p className="text-lg text-muted-foreground mb-6">Explore top courses our learners love.</p>
+            <PopularCoursesSlider />
           </div>
         </section>
 
@@ -48,7 +56,7 @@ export default async function CoursePage({ params }: { params: { courseId: strin
       </>
     );
   } catch (error) {
-    console.error('Error in CoursePage:', error);
+    console.error('Error in WorkshopPage:', error);
     return notFound();
   }
 }

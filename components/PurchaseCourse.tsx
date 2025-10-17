@@ -125,7 +125,7 @@ const PurchasesPage = ({ user, purchases }: any) => {
               {/* Continue Shopping */}
               <div className="mt-8 text-right px-4 md:px-8">
                 <Link
-                  href="/academy"
+                  href="/ai-academy"
                   className="text-sm font-medium text-primary hover:text-primary/90 transition"
                 >
                   Continue Shopping →

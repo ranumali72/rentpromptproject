@@ -9,6 +9,7 @@ import {
   BarChartBig,
 } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 const cardsData = [
   {
@@ -54,15 +55,13 @@ const CommunityAcademy = () => {
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 md:pb-24 text-foreground">
       {/* Header */}
       <div className="flex flex-row items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-12">
-        <h2 className="text-3xl md:text-4xl font-medium text-[hsl(var(--foreground))]">
+        <h2 className="text-3xl md:text-4xl font-medium text-secondary-foreground">
           Academy
         </h2>
-        <Link prefetch href="/academy" className="shrink-0">
-          <button
-            className="bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-[hsl(var(--primary-foreground))] font-semibold py-2 px-4 rounded-full text-sm md:text-md transition-transform transform hover:scale-105 hover:brightness-110 shadow-md"
-          >
+        <Link prefetch href="/ai-academy" className="shrink-0">
+          <Button variant="default" className="rounded-full text-sm md:text-md">
             VIEW MORE →
-          </button>
+          </Button>
         </Link>
       </div>
 
@@ -79,7 +78,7 @@ const CommunityAcademy = () => {
                 <div className="grid h-20 w-20 place-items-center p-2 rounded-full bg-[hsl(var(--muted))] transition-all duration-300 group-hover:bg-[hsl(var(--primary))]">
                   <div className="text-foreground">{card.icon}</div>
                 </div>
-                <div className="mt-2 font-bold text-center text-foreground text-xl font-dmserif">
+                <div className="mt-2 font-bold text-center text-secondary-foreground text-xl font-dmserif">
                   {card.content}
                 </div>
                 <div className="space-y-6 pt-2 text-center leading-7 text-[hsl(var(--muted-foreground))] transition-all duration-300 group-hover:text-[hsl(var(--foreground))]">
@@ -88,7 +87,7 @@ const CommunityAcademy = () => {
                 <div className="pt-6 text-base font-semibold">
                   <Link
                     prefetch
-                    href="/academy"
+                    href="/ai-academy"
                     className="text-[hsl(var(--primary))] transition-all duration-300 group-hover:text-foreground"
                   >
                     See more →

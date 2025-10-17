@@ -21,6 +21,10 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "testassets.rentprompts.com", // Your Cloudflare bucket
+      },
+      {
+        protocol: "https",
         hostname: "**",
       },
       {
@@ -29,7 +33,7 @@ const nextConfig = {
       },
     ],
 
-    unoptimized: true,
+    // unoptimized: true,
     // domains: ['api.dicebear.com'],
     // dangerouslyAllowSVG: true,
     // contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",

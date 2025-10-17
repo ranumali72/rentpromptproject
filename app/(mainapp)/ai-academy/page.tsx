@@ -7,12 +7,13 @@ import HeroSection from "@/components/academy/herosection";
 import StagesSection from "@/components/academy/stages";
 import CourseSection from "@/components/academy/course";
 import WorkshopSection from "@/components/academy/workshop";
-import QuoteSection from "@/components/ui/QuoteSection";
-import NetworkSection from "@/components/academy/networkppl";
-import NewsletterSection from "@/components/ui/newsletter";
+import { QuoteSection }from "@/components/academy/QuoteSection";
 import TestimonialsSection from "@/components/academy/testimonials";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
+import Lightning from "@/components/academy/lighting";
+import Forbusiness from "@/components/academy/ForBusiness";
+import AcademyCta from "@/components/academy/AcademyCta";
 
 // const ListItem = React.forwardRef<
 //   React.ElementRef<"a">,
@@ -56,13 +57,13 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
         "Learn Generative AI"
       ],
       alternates: {
-        canonical: "/academy",
+        canonical: "/ai-academy",
       },
       description: "Join RentPrompts Academy to explore a variety of courses on Generative AI, machine learning, and more. Learn from industry experts and advance your skills.",
       openGraph: {
         title: "Academy - Learn & Advance Your Skills | Rentprompts",
         description: "Explore cutting-edge courses on AI and Generative AI at RentPrompts Academy. Start learning today and advance your career.",
-        url: "/academy",
+        url: "/ai-academy",
         siteName: "Rentprompts Academy",
         images: [
           {
@@ -94,16 +95,28 @@ const AcademyPage = async () => {
   return (
     <>
       <AcademyNavbar />
-      <Loader />
+      <div style={{ width: '100%', height: '100vh', position: 'absolute',}} className="bg-transparent right-0">
+      <Lightning
+        hue={260}
+        xOffset={-0.5}
+        speed={1}
+        intensity={1}
+        size={1}
+      />
+      <div className="absolute bottom-0 z-40 inset-x-0 h-8 bg-gradient-to-t from-background via-background to-transparent w-full pointer-events-none" />
+    </div>
+
+      {/* <Loader /> */}
       <HeroSection />
       <StagesSection />
       <CourseSection />
       <WorkshopSection />
       <QuoteSection />
-      {/* <NetworkSection />  */}
-      <NewsletterSection />
       <TestimonialsSection />
+      <Forbusiness />
+      <AcademyCta />
       <AcademyFooter />
+      
     </>
   );
 };

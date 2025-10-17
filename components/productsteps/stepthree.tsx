@@ -14,6 +14,7 @@ import {
   handleRemoveFile,
   handleUploadFile,
 } from "@/app/utils/fileuploadhelper";
+import { X } from "lucide-react";
 type ValidationErrors = {
   images?: string;
   affiliated_with?: string;
@@ -273,7 +274,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
           <Select
             options={productCategories}
-            className="w-full"
+            className="w-full rounded-lg"
             getOptionLabel={(e) => e.label}
             getOptionValue={(e) => String(e.id)}
             value={productCategory}
@@ -285,6 +286,8 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
                 backgroundColor: "hsl(var(--card))",
                 color: "hsl(var(--card-foreground))",
                 borderColor: "hsl(var(--border))",
+                borderRadius: "50px",
+                height: "2.5rem",
                 boxShadow: state.isFocused
                   ? "0 0 0 1px hsl(var(--ring))"
                   : base.boxShadow,
@@ -369,21 +372,36 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
           {/* Image Preview */}
           {formData.images.length > 0 && (
-            <div className="mt-3 grid grid-cols-4 gap-2">
+            <div className="mt-3 flex gap-2 overflow-x-auto scrollbar-hide">
               {formData.images.map((img, index) => (
-                <div key={index} className="relative">
-                  <img
-                    src={img?.url || img?.image}
-                    alt="Uploaded"
-                    className="w-full h-20 object-cover rounded-lg"
-                    loading="lazy"
-                  />
-                  <button
+                <div
+                  key={index}
+                  className="relative rounded-lg overflow-hidden border border-muted shadow-sm flex-none"
+                >
+                  <div className=" w-32 h-32">
+                    <img
+                      src={img?.url || img?.image}
+                      alt="Uploaded"
+                      className="w-full h-full object-cover rounded-lg"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div
+                    className="
+            absolute top-1 right-1
+            flex items-center justify-center
+          w-7 h-7
+            bg-red-500 text-white
+            rounded-full
+            hover:scale-110 transition-transform duration-200 hover:bg-red-700
+            shadow
+          "
                     onClick={() => removeImages(index)}
-                    className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full text-xs hover:scale-110 transition-transform duration-200 hover:bg-red-700"
                   >
-                    ✖
-                  </button>
+                    <span className="p-1">
+                      <X size={10} className="h-full w-full" />
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -472,13 +490,13 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
                   />
                 </Link>
 
-                <button
+                <div
                   className="
     absolute top-0 right-0 
     translate-x-1/3 -translate-y-1/3
     bg-red-500 hover:bg-red-600 
     text-white rounded-full 
-    w-4 h-4 sm:w-5 sm:h-5 
+     w-7 h-7 sm:w-5 sm:h-5 
     flex items-center justify-center 
     text-[10px] sm:text-[12px] 
     shadow-md transition"
@@ -489,8 +507,10 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
                     })
                   }
                 >
-                  ✖
-                </button>
+                  <span className="p-1">
+                  <X size={10} className="h-full w-full" />
+                  </span>
+                </div>
               </div>
               <Link href={formData?.product_files?.url} target="_blank">
                 <p className="text-gray-500">

@@ -13,6 +13,7 @@ import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
 import { set } from "zod";
+import { fetchModelBySlug } from "@/services/models/modelServices";
 
 interface Model {
   settings: any;
@@ -39,7 +40,7 @@ const ModelDetails = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const type = "video";
-  const { id } = useParams();
+  const { slug } = useParams();
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
@@ -52,16 +53,12 @@ const ModelDetails = () => {
 
   const setCoinBalance = useSetCoinBalance();
 
-  useEffect(() => {
-    if (!id) return;
+ useEffect(() => {
+    if (!slug) return;
     const fetchModel = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getModelById/${id}`);
-        if (!res.ok) {
-          throw new Error("Model not found");
-        }
-        const data = await res.json();
+        const data = await fetchModelBySlug(slug);
         setModel(data.data);
         const initialSettings = getInitialSettings(
           data.data.settings.replicatevideosettings
@@ -75,7 +72,7 @@ const ModelDetails = () => {
       }
     };
     fetchModel();
-  }, [id, type]);
+  }, [slug, type]);
 
   const getInitialSettings = (settings) => {
     const initialSettings = {};
@@ -100,7 +97,7 @@ const ModelDetails = () => {
       const formObject = Object.fromEntries(formData.entries());
       // console.log("modelSettings",modelSettings)
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${model?.id}`,
         { obj: formObject, settings: modelSettings, url: base64Image }, { withCredentials: true}
       );
 
@@ -136,7 +133,7 @@ const ModelDetails = () => {
           },
           credentials: 'include',
           body: JSON.stringify({
-            modelId: id,
+            modelId: model?.id,
           }),
         }
       );

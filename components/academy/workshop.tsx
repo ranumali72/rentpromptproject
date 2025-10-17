@@ -26,14 +26,15 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
           ...(showFeaturedOnly && { featured: 'true' }),
         });
         
-        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops?${params}&depth=1`);
+        // Use our custom public endpoint with query parameters
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?${params.toString()}`);
         
         if (!response.ok) {
           throw new Error('Failed to fetch workshops');
         }
         
         const data = await response.json();
-        const allWorkshops = data.docs || [];
+        const allWorkshops = data.docs || data.data || [];
         
         // Filter workshops to only show those with open registration
         const openWorkshops = allWorkshops.filter(workshop => {
@@ -59,7 +60,8 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
           return isBeforeDeadline && hasSpots && isUpcoming;
         });
         
-        setWorkshops(openWorkshops);
+        // Ensure we only show the specified limit
+        setWorkshops(openWorkshops.slice(0, limit));
       } catch (err) {
         console.error('Error fetching workshops:', err);
         setError(err instanceof Error ? err.message : 'Failed to load workshops');
@@ -76,10 +78,10 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
       <section id="workshops" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
           <div className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">
-            HANDS-ON LEARNING
+            INTERACTIVE SESSIONS
           </div>
           <h2 className="heading-2 mb-2 text-secondary-foreground">
-            Workshops
+            Workshops / Events
           </h2>
           <div className="text-base sm:text-lg text-muted-foreground mb-6 sm:mb-8 font-normal">
             Interactive AI sessions for hands-on tool mastery and applications.
@@ -104,13 +106,13 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
       <section id="workshops" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
           <div className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">
-            HANDS-ON LEARNING
+            INTERACTIVE SESSIONS
           </div>
           <h2 className="heading-2 mb-2 text-secondary-foreground">
-            Workshops
+            Workshops / Events
           </h2>
           <div className="text-base sm:text-lg text-muted-foreground mb-6 sm:mb-8 font-normal">
-            Interactive AI sessions for hands-on tool mastery and applications.
+            Interactive AI sessions and events for hands-on tool mastery and collaboration.
           </div>
           
           <div className="text-center py-8 sm:py-12">

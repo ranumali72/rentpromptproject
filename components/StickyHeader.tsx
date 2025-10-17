@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 
 import ProductLikeButton from "./ProductLikeButton";
 import ProductShareButton from "./ProductShareButton";
 import BuyNowProductWrapper from "./BuyNowProductWrapper";
 import { Product, User } from "@/server/payload-types";
+import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 
 interface StickyHeaderProps {
   productName: string;
@@ -36,11 +37,10 @@ const StickyHeader = ({
   user,
 }: StickyHeaderProps) => {
   const [isSticky, setIsSticky] = useState(false);
-  const [lastScrollY, setLastScrollY] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
   const [likes, setLikes] = useState(initialLikes);
   const [liked, setLiked] = useState(isInitiallyLiked);
-
+ const lastScrollYRef = useRef(0);
   const buyer = user ?? null;
   const ownerId =
     typeof product?.user === "object" && product?.user ? product.user.id : null;
@@ -48,30 +48,35 @@ const StickyHeader = ({
   const displayPrice =
     typeof product?.price === "number" ? product.price : productPrice;
 
+ 
+
   useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      setIsSticky(currentScrollY > 60);
+        const scrollingDown = currentScrollY > lastScrollYRef.current;
+      setIsScrolled(scrollingDown && currentScrollY > 100);
+      // setLastScrollY(currentScrollY);
+      lastScrollYRef.current = currentScrollY;
+    };
+
+   window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+   useEffect(() => {
     setLikes(initialLikes);
   }, [initialLikes]);
 
   useEffect(() => {
     setLiked(isInitiallyLiked);
   }, [isInitiallyLiked]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      setIsSticky(currentScrollY > 60);
-      setIsScrolled(currentScrollY > lastScrollY && currentScrollY > 100);
-      setLastScrollY(currentScrollY);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
-
   if (!isSticky) return null;
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50 bg-[hsl(var(--background))] backdrop-blur-md">
+    <header className="fixed inset-x-0 bottom-0 z-50 w-full bg-[hsl(var(--background))] backdrop-blur-md md:top-0 md:bottom-auto">
       <div
         className={`${
           isScrolled ? "md:py-3 py-2" : "md:py-4 py-3"
@@ -79,12 +84,14 @@ const StickyHeader = ({
         bg-[hsl(var(--background))]/95 text-[hsl(var(--foreground))]
         border-b border-[hsl(var(--border))]
         relative transition-all duration-300
-        rounded-b-[var(--radius)] w-full`}
+        rounded-b-[var(--radius)] w-full
+        md:border-b md:border-t-0 md:rounded-t-none md:rounded-b-[var(--radius)]
+        `}
       >
         {/* Right side - Desktop & Mobile combined */}
-        <div className="flex items-center justify-between w-full min-h-[56px] sm:min-h-[64px]">
+        <div className="flex items-center justify-between gap-3 w-full min-h-[56px] sm:min-h-[64px]">
           <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
-            <div className="relative flex-shrink-0 w-8 h-8 sm:w-12 sm:h-12 bg-accent rounded-lg overflow-hidden">
+            <div className="relative flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 bg-accent rounded-lg overflow-hidden">
               {productImage && (
                 <Image
                   src={
@@ -100,7 +107,7 @@ const StickyHeader = ({
             </div>
             <div className="min-w-0 flex-1">
               <h1 className="text-sm sm:text-lg font-semibold truncate text-foreground">
-                {productName}
+                    {capitalizeFirstLetter(productName)}
               </h1>
               <div className="flex items-center gap-2">
                 <span className="text-sm sm:text-xl font-bold text-white">
@@ -122,7 +129,7 @@ const StickyHeader = ({
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2 flex-shrink-0">
             <ProductLikeButton
               productId={productId}
               initialLikes={likes}
@@ -140,7 +147,7 @@ const StickyHeader = ({
               productImage={productImage}
             />
             {product && !isOwner ? (
-              <div className="min-w-[120px]">
+              <div className="min-w-[120px] hidden sm:flex">
                 <BuyNowProductWrapper
                   product={product}
                   user={buyer ?? null}

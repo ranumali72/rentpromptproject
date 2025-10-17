@@ -39,20 +39,49 @@ export function SidebarComponent() {
   };
 
   const toggleSidebar = () => setOpen((prev) => !prev);
-
-  const links = useMemo(
-    () => [
-      { label: "Community", href: "/community", icon: <Users className="h-4 w-4" /> },
-      { label: "Bounty", href: "/bounties", icon: <Trophy className="h-4 w-4" /> },
-      { label: "Marketplace", href: "/marketplace", icon: <ShoppingCart className="h-4 w-4" /> },
-      { label: "Generate", href: "/generate", icon: <Sparkles className="h-4 w-4" /> },
-      { label: "Academy", href: "/academy", icon: <GraduationCap className="h-4 w-4" /> },
-      { label: "Blogs", href: "/blog", icon: <BookOpen className="h-4 w-4" /> },
-      { label: "Pricing", href: "/pricing", icon: <CircleDollarSign className="h-4 w-4" /> },
-      { label: "About", href: "/aboutus", icon: <Tent className="h-4 w-4" /> },
-    ],
-    []
-  );
+  
+  const links = useMemo(() => [
+    {
+      label: "Community",
+      href: "/community",
+      icon: <Users className="h-4 w-4" />,
+    },
+    {
+      label: "Bounty",
+      href: "https://rentprompts.ai/bounties",
+      icon: <Trophy className="h-4 w-4" />,
+    },
+    {
+      label: "Marketplace",
+      href: "/marketplace",
+      icon: <ShoppingCart className="h-4 w-4" />,
+    },
+    {
+      label: "Generate",
+      href: "/generate",
+      icon: <Sparkles className="h-4 w-4" />,
+    },
+    {
+      label: "Academy",
+      href: "/ai-academy",
+      icon: <GraduationCap className="h-4 w-4" />,
+    },
+    {
+      label: "Blogs",
+      href: "/blog",
+      icon: <BookOpen className="h-4 w-4" />,
+    },
+    {
+      label: "Pricing",
+      href: "/pricing",
+      icon: <CircleDollarSign className="h-4 w-4" />,
+    },
+    {
+      label: "About",
+      href: "/aboutus#write-to-us",
+      icon: <Tent className="h-4 w-4" />,
+    },
+  ], []);
 
   const studioLink = {
     label: (
@@ -87,56 +116,55 @@ export function SidebarComponent() {
       >
         {open && (
           <Sidebar open={open} setOpen={setOpen}>
-           <SidebarBody className="flex flex-col h-full bg-sidebar/80 backdrop-blur-sm">
-  {/* Scrollable links */}
-  <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-sidebar-border scrollbar-track-transparent mt-24 md:mt-32 lg:mt-24 px-2">
-    <div className="flex flex-col gap-1 relative w-full max-w-[210px] mx-auto">
-      {/* Hover line indicator */}
-      <div
-        className="absolute -left-1 w-0.5 bg-foreground transition-all duration-300 ease-out rounded-full z-20"
-        style={{
-          height: "40px",
-          transform: `translateY(${
-            hoveredIndex !== null
-              ? hoveredIndex * 44
-              : links.findIndex((l) => pathname === l.href) * 44
-          }px)`,
-          opacity:
-            hoveredIndex !== null ||
-            links.some((l) => pathname === l.href)
-              ? 1
-              : 0,
-        }}
-      ></div>
+            <SidebarBody className="flex flex-col h-full bg-sidebar/80 backdrop-blur-sm">
+              {/* Scrollable links */}
+              <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-sidebar-border scrollbar-track-transparent mt-24 md:mt-32 lg:mt-24 px-2">
+                <div className="flex flex-col gap-1 relative w-full max-w-[210px] mx-auto">
+                  {/* Hover line indicator */}
+                  <div
+                    className="absolute -left-1 w-0.5 bg-foreground transition-all duration-300 ease-out rounded-full z-20"
+                    style={{
+                      height: "40px",
+                      transform: `translateY(${
+                        hoveredIndex !== null
+                          ? hoveredIndex * 44
+                          : links.findIndex((l) => pathname === l.href) * 44
+                      }px)`,
+                      opacity:
+                        hoveredIndex !== null ||
+                        links.some((l) => pathname === l.href)
+                          ? 1
+                          : 0,
+                    }}
+                  ></div>
 
-      {links.map((link, idx) => (
-        <div
-          key={idx}
-          onMouseEnter={() => setHoveredIndex(idx)}
-          onMouseLeave={() => setHoveredIndex(null)}
-        >
-          <SidebarLink
-            link={link}
-            className={`py-2.5 text-sm relative z-10 transition-all duration-200 ${
-              pathname === link.href
-                ? "text-secondary-foreground font-medium bg-sidebar-primary/10 rounded-md"
-                : "text-sidebar-foreground hover:text-sidebar-primary"
-            }`}
-          />
-        </div>
-      ))}
-    </div>
-  </div>
+                  {links.map((link, idx) => (
+                    <div
+                      key={idx}
+                      onMouseEnter={() => setHoveredIndex(idx)}
+                      onMouseLeave={() => setHoveredIndex(null)}
+                    >
+                      <SidebarLink
+                        link={link}
+                        className={`py-2.5 text-sm relative z-10 transition-all duration-200 ${
+                          pathname === link.href
+                            ? "text-secondary-foreground font-medium bg-sidebar-primary/10 rounded-md"
+                            : "text-sidebar-foreground hover:text-sidebar-primary"
+                        }`}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-  {/* Fixed AI Studio Button — always visible */}
-  <div className="flex-shrink-0 border-t border-sidebar-border/20 bg-sidebar/90 backdrop-blur-sm px-3.5 py-1 mt-16">
-    <SidebarLink
-      link={studioLink}
-      className="py-2 text-sm text-sidebar-foreground hover:text-sidebar-primary transition-colors duration-200"
-    />
-  </div>
-</SidebarBody>
-
+              {/* Fixed AI Studio Button — always visible */}
+              <div className="flex-shrink-0 border-t border-sidebar-border/20 bg-sidebar/90 backdrop-blur-sm px-3.5 py-1 mt-16">
+                <SidebarLink
+                  link={studioLink}
+                  className="py-2 text-sm text-sidebar-foreground hover:text-sidebar-primary transition-colors duration-200"
+                />
+              </div>
+            </SidebarBody>
           </Sidebar>
         )}
       </div>

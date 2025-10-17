@@ -427,7 +427,14 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
   const handleOptionChange = useCallback(
     (sectionKey: string, optionValue: string, isChecked: boolean) => {
-      console.log("sectionKey",sectionKey,"optionValue",optionValue,"isChecked",isChecked)
+      console.log(
+        "sectionKey",
+        sectionKey,
+        "optionValue",
+        optionValue,
+        "isChecked",
+        isChecked
+      );
       // Optimistically update local filter state for instant visual feedback
       setFilters((prevFilters) =>
         prevFilters.map((section) => {
@@ -851,6 +858,42 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
         <main className="flex-1">
           {/* Toolbar: All Filters and Sort dropdown */}
+          <div className="flex flex-row gap-2 lg:items-center mt-3 sm:mt-0">
+            {/* Search bar */}
+            {/* <div className="w-full md:w-[50%] md:-mt-6 py-4">
+              <SearchBar
+                mainheader={false}
+                onSearch={handleSearch}
+                query={searchQuery}
+              />
+            </div> */}
+
+            {/* Mobile AI Apps / Products Toggle Buttons */}
+            <div className="block lg:hidden my-2">
+              <div className="flex items-center gap-3">
+                <Button
+                  variant={`${
+                    selectedView === "rapps" ? "secondary" : "secondaryContrast"
+                  }`}
+                  className="rounded-lg py-2 px-4 text-center text-sm"
+                  onClick={() => handleViewChange("rapps")}
+                >
+                  AI Apps
+                </Button>
+                <Button
+                  variant={`${
+                    selectedView === "products"
+                      ? "secondary"
+                      : "secondaryContrast"
+                  }`}
+                  className="rounded-lg py-2 px-4 text-center text-sm"
+                  onClick={() => handleViewChange("products")}
+                >
+                  Products
+                </Button>
+              </div>
+            </div>
+          </div>
           <div className="w-full flex items-center justify-between py-2">
             <div className="flex items-center gap-2">
               <Button
@@ -923,48 +966,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             </DropdownMenu>
           </div>
 
-          <div className="flex flex-row gap-2 lg:items-center">
-            {/* Search bar */}
-            {/* <div className="w-full md:w-[50%] md:-mt-6 py-4">
-              <SearchBar
-                mainheader={false}
-                onSearch={handleSearch}
-                query={searchQuery}
-              />
-            </div> */}
-
-            <div className="hidden md:hidden lg:block">
-              <div className="flex gap-2">
-                {/* moved AI Apps / Products inline next to All Filters in the toolbar above for lg+; keeping this block minimal */}
-              </div>
-            </div>
-
-            {/* Mobile AI Apps / Products Toggle Buttons */}
-            <div className="block lg:hidden mt-3">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant={`${
-                    selectedView === "rapps" ? "secondary" : "secondaryContrast"
-                  }`}
-                  className="rounded-lg py-2 px-4 text-center text-sm"
-                  onClick={() => handleViewChange("rapps")}
-                >
-                  AI Apps
-                </Button>
-                <Button
-                  variant={`${
-                    selectedView === "products"
-                      ? "secondary"
-                      : "secondaryContrast"
-                  }`}
-                  className="rounded-lg py-2 px-4 text-center text-sm"
-                  onClick={() => handleViewChange("products")}
-                >
-                  Products
-                </Button>
-              </div>
-            </div>
-          </div>
           {displayProducts ? (
             <ProductReelExplore
               query={{}}

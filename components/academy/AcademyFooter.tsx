@@ -21,7 +21,7 @@ const AcademyFooter = () => {
         <div className="flex flex-col gap-6 sm:gap-8 lg:grid lg:grid-cols-3">
           <div className="pl-0 lg:pl-12 items-center lg:items-start lg:justify-start justify-center">
             <Link
-              href="/academy"
+              href="/ai-academy"
               className="flex lg:items-start items-center lg:justify-start justify-center lg:ml-0"
             >
               <Icons.fulllogo className="h-12 w-auto fill-primary" />
@@ -135,13 +135,13 @@ const AcademyFooter = () => {
                 </a>
                 <Link prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/academy/fellowships"
+                  href="/ai-academy/fellowships"
                 >
                   Fellowships
                 </Link>
                 <Link prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/academy/certifications"
+                  href="/ai-academy/certifications"
                 >
                   Certifications
                 </Link>
@@ -171,7 +171,7 @@ const AcademyFooter = () => {
                 </Link>
                 <Link prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground text-center transition-colors"
-                  href="/academy/alumni"
+                  href="/ai-academy/alumni"
                 >
                   Alumni Network
                 </Link>

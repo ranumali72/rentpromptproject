@@ -110,13 +110,13 @@ const WorkshopSuccessPage = () => {
     }
   }, [tx, status, orderId]);
 
-  // Fetch workshop details from order or workshopId
+  // Fetch workshop details from workshopId parameter
   useEffect(() => {
     const fetchWorkshop = async () => {
       try {
-        // First try to get workshop from workshopId parameter
+        // Get workshop from workshopId parameter
         if (workshopIdParam) {
-          const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshops/${workshopIdParam}`;
+          const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/${workshopIdParam}`;
           const response = await fetch(apiUrl);
           
           if (response.ok) {
@@ -125,33 +125,6 @@ const WorkshopSuccessPage = () => {
             
             if (workshopData && workshopData.id) {
               setWorkshop(workshopData);
-              setLoadingWorkshop(false);
-              return;
-            }
-          }
-        }
-        
-        // If no workshopId or fetch failed, try to get workshop from order
-        if (orderId) {
-          const orderApiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/orders/${orderId}`;
-          const orderResponse = await fetch(orderApiUrl);
-          
-          if (orderResponse.ok) {
-            const orderData = await orderResponse.json();
-            const workshopId = orderData.workshop?.id || orderData.workshop;
-            
-            if (workshopId) {
-              const workshopApiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshops/${workshopId}`;
-              const workshopResponse = await fetch(workshopApiUrl);
-              
-              if (workshopResponse.ok) {
-                const workshopData = await workshopResponse.json();
-                const workshop = workshopData.success ? workshopData.data : workshopData;
-                
-                if (workshop && workshop.id) {
-                  setWorkshop(workshop);
-                }
-              }
             }
           }
         }
@@ -162,8 +135,12 @@ const WorkshopSuccessPage = () => {
       }
     };
     
-    fetchWorkshop();
-  }, [workshopIdParam, orderId]);
+    if (workshopIdParam) {
+      fetchWorkshop();
+    } else {
+      setLoadingWorkshop(false);
+    }
+  }, [workshopIdParam]);
 
   const workshopTitle = useMemo(() => {
     return workshop?.title || workshopTitleParam || 'Workshop';
@@ -230,7 +207,7 @@ const WorkshopSuccessPage = () => {
               )}
             </div>
             <h1 className={`text-2xl md:text-3xl font-bold ${
-              status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-foreground'
+              status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-secondary-foreground'
             }`}>
               {headerTitle}
             </h1>
@@ -265,10 +242,10 @@ const WorkshopSuccessPage = () => {
               </div>
             )}
             
-            <div className="p-5 space-y-4">
+            <div className="p-4 sm:p-5 space-y-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
-                  <h2 className="text-lg font-semibold text-foreground mb-2">
+                  <h2 className="text-lg font-semibold text-secondary-foreground mb-2">
                     {workshopTitle}
                   </h2>
                   
@@ -282,9 +259,12 @@ const WorkshopSuccessPage = () => {
                   )}
 
                   {finalOrderId && (
-                    <p className="text-sm text-muted-foreground">
-                      Order ID: <span className="font-medium text-foreground">{finalOrderId}</span>
-                    </p>
+                    <div className="text-sm text-muted-foreground mt-2 space-y-1">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-1">
+                        <span>Order ID:</span>
+                        <span className="font-medium text-foreground break-all">{finalOrderId}</span>
+                      </div>
+                    </div>
                   )}
                 </div>
 
@@ -421,14 +401,14 @@ const WorkshopSuccessPage = () => {
           )}
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
             {status === 'error' ? (
               <>
                 <Link
                   href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 bg-gradient-to-r from-red-600 to-red-700 text-white px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:from-red-700 hover:to-red-800 transition-all shadow-lg shadow-red-500/20 flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto sm:min-w-[200px] bg-gradient-to-r from-red-600 to-red-700 text-white px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:from-red-700 hover:to-red-800 transition-all shadow-lg shadow-red-500/20 flex items-center justify-center gap-2"
                 >
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
@@ -437,8 +417,8 @@ const WorkshopSuccessPage = () => {
                   Contact Support
                 </Link>
                 <Link
-                  href="/academy#workshops"
-                  className="flex-1 bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
+                  href="/ai-academy#workshops"
+                  className="w-full sm:w-auto sm:min-w-[200px] bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
                 >
                   Try Again
                 </Link>
@@ -446,14 +426,14 @@ const WorkshopSuccessPage = () => {
             ) : (
               <>
                 <Link
-                  href="/academy#workshops"
-                  className="flex-1 bg-primary text-primary-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20"
+                  href="/ai-academy#workshops"
+                  className="w-full sm:w-auto sm:min-w-[200px] bg-primary text-primary-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20"
                 >
                   Browse More Workshops
                 </Link>
                 <Link
-                  href="/academy"
-                  className="flex-1 bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
+                  href="/ai-academy"
+                  className="w-full sm:w-auto sm:min-w-[200px] bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
                 >
                   Go to Home
                 </Link>

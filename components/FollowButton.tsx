@@ -18,8 +18,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
   followers,
   following,
 }) => {
-  const [loggedInUser, setLoggedInUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(false);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followersCount, setFollowersCount] = useState(followers);
   const [followingCount, setFollowingCount] = useState(following);
@@ -62,24 +61,21 @@ const FollowButton: React.FC<FollowButtonProps> = ({
     const fetchFollowers = () => {
       if (!loginUser) {
         setIsFollowing(false);
-        setLoading(false);
+        return;
       }
 
       const followers = userPortfolio?.followers?.map(
         (followedUser: any) => followedUser?.user?.id
       );
       setIsFollowing(followers?.includes(loginUser?.id));
-      setLoading(false);
+      // setLoading(false);
     };
 
     fetchFollowers();
   }, [userId]);
 
   const handleFollow = async () => {
-    if (!loginUser) {
-      toast.error("You are not logged in.");
-      return;
-    }
+    if (!loginUser) return toast.error("You are not logged in.");
 
     setLoading(true);
     
@@ -121,7 +117,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
         </div>
         <button
           onClick={handleFollow}
-          className="w-max h-max bg-muted-foreground cursor-pointer hover:bg-indigo-500 px-2 py-[1px] rounded-lg text-muted text-lg font-medium"
+          className="w-max bg-muted-foreground cursor-pointer hover:bg-indigo-500 !min-h-0 py-1 md:py-[1px] px-2 rounded-lg text-muted text-lg font-medium"
         >
           {loading ? (
             <div>{isFollowing ? <span className="flex items-center">Unfollow <Loader2 className="ml-2 h-4 w-4 spin-animation"/></span> : <span className="flex items-center">Follow <Loader2 className="ml-2 h-4 w-4 spin-animation"/></span>}</div>
