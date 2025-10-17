@@ -20,6 +20,7 @@ import { ChevronLeft, ChevronRight, Cross } from "lucide-react";
 import { Cross1Icon } from "@radix-ui/react-icons";
 import { StoragePurchaseModal } from "@/components/StoragePurchaseModal";
 import ConfirmationModal from "@/components/ui/dashboard/confirmdelete";
+import { Badge } from "@/components/ui/badge";
 
 
 interface SavedItems {
@@ -246,13 +247,14 @@ export default function SavedImagesPage() {
             </div>
             Storage: {usedMB.toFixed(1)}/{limitMB} MB
           </div>
-          <Button
+          <Badge
+            className="px-4 py-1.5 text-sm font-medium shadow-sm"
+            variant="default"
             onClick={() => setShowPurchaseModal(true)}
-            size="sm"
-            className="h-8 px-3 text-xs bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white"
+            role="button"
           >
-            Purchase Storage
-          </Button>
+             Purchase Storage
+          </Badge>
         </div>
 
         <StoragePurchaseModal

@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { ShoppingCartIcon } from "@heroicons/react/outline";
 
-type BuyNowButtonSize = "lg" | "md" | "sm";
+type BuyNowButtonSize = "lg" | "md" | "sm" | "fit";
 
 interface BuyNowProductsProps {
   product: Partial<Product> | Product;
@@ -39,7 +39,8 @@ interface User {
 const SIZE_CLASS_MAP: Record<BuyNowButtonSize, string> = {
   lg: "min-w-[270px] px-4.5 py-2.5 text-xs sm:text-sm",
   md: "min-w-[125px] px-4 py-2 text-[11px] sm:text-xs",
-  sm: "min-w-[110px] px-4 sm:py-1.5 text-[10px]",
+  sm: "min-w-[110px] px-3 sm:px-4 sm:py-1.5 text-[10px]",
+  fit: "w-full px-3 sm:py-1 text-[10px] h-[35px]",
 };
 
 const BuyNowProducts = ({

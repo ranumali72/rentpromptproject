@@ -43,7 +43,7 @@ const Footer = () => {
               </Link>
               <Link
                 className="text-muted-foreground hover:text-secondary-foreground"
-                href="https://discord.gg/kPkYbzMvN3"
+                href="https://www.threads.com/rentprompts/"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -59,7 +59,7 @@ const Footer = () => {
               </Link>
                <Link
                 className="text-muted-foreground hover:text-secondary-foreground"
-                href="https://discord.gg/kPkYbzMvN3"
+                href="https://www.reddit.com/r/RentPrompts/"
                 target="_blank"
                 rel="noreferrer"
               >

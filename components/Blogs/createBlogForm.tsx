@@ -1019,7 +1019,7 @@ const htmlToPayloadRichText = (htmlString: string): any => {
                   <div className="mb-5">
                     <label
                       htmlFor="image"
-                      className="block text-sm font-medium mb-1"
+                      className="block text-card-foreground text-sm font-medium mb-1"
                     >
                       Upload Blog Image <span className="text-red-500">*</span>
                     </label>
@@ -1068,7 +1068,7 @@ const htmlToPayloadRichText = (htmlString: string): any => {
 
                 <label
                   htmlFor=""
-                  className="block text-sm font-medium mt-10 mb-1"
+                  className="block text-sm text-card-foreground  font-medium mt-10 mb-1"
                 >
                   Choose a tag <span className="text-red-500">*</span>
                 </label>
@@ -1093,7 +1093,7 @@ const htmlToPayloadRichText = (htmlString: string): any => {
                 </p>
 
                 <div className="mt-10 mb-6">
-                  <label className="block text-sm font-medium mb-1">
+                  <label className="block text-sm text-card-foreground font-medium mb-1">
                     Reading Time (in minutes){" "}
                     <span className="text-red-500">*</span>
                   </label>
