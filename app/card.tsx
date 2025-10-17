@@ -492,7 +492,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     className="object-cover rounded-3xl"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
-                  {rating && rating > 0 && (
+                  {rating && rating > 0 ? (
                     <Badge
                      className={cn(
                       "absolute bottom-1 right-2 flex items-center gap-0.5 font-medium",
@@ -530,7 +530,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     </button>
                     )}
                   </Badge>
-                  )}
+                  ):""}
 
               {isBlog && createdAt && (
                 <Badge

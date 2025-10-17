@@ -216,7 +216,7 @@ const ProductDetailsClient = ({
                     </div>
                   </div>
 
-                  <div className="flex flex-row sm:flex-row items-center gap-3 my-2">
+                  <div className="flex flex-row sm:flex-row items-center gap-3 my-2 sm:my-0 justify-between">
                     <div className="flex items-center gap-1">
                       <span className="text-3xl sm:text-4xl font-bold text-white">
                         {Number(product?.price ?? 0) === 0
@@ -231,16 +231,32 @@ const ProductDetailsClient = ({
                           height={32}
                         />
                       )}
+                      {!isOwner && (
+                        <div className="block sm:hidden max-w-xs">
+                          <BuyNowProductWrapper
+                            product={product}
+                            user={user}
+                            size="md"
+                          />
+                        </div>
+                      )}
                     </div>
-                    {!isOwner && (
-                      <div className="block sm:hidden pt-2 max-w-xs">
-                        <BuyNowProductWrapper
-                          product={product}
-                          user={user}
-                          size="md"
-                        />
-                      </div>
-                    )}
+
+                    <div className="block sm:hidden max-350-hidden flex items-center gap-2">
+                      <ProductLikeButton
+                        productId={product.id}
+                        initialLikes={likeCount}
+                        isInitiallyLiked={isLiked}
+                        userId={user?.id ?? null}
+                        onLikeChange={handleLikeChange}
+                      />
+                      <ProductShareButton
+                        productName={product?.name}
+                        productUrl={`${process.env.NEXT_PUBLIC_SITE_URL}/product/${product?.slug}`}
+                        productImage={validUrls[0]}
+                      />
+                      {/* <ProductWishlistButton productId={product.id} userId={user?.id ?? null} /> */}
+                    </div>
                   </div>
 
                   <div className="hidden sm:flex flex items-center justify-between">
@@ -372,7 +388,7 @@ const ProductDetailsClient = ({
               <ScrollAnimations
                 animation="slideLeft"
                 delay={200}
-                className="hidden sm:block"
+                className="hidden lg:block"
               >
                 <div className=" bg-card rounded-lg border border-border p-6 sticky top-6 shadow-lg hover:shadow-xl transition-shadow">
                   <div className="text-center space-y-4">
@@ -390,19 +406,17 @@ const ProductDetailsClient = ({
                           />
                         </div>
                       )}
-                    </div>
-
-                    {product?.user &&
-                      typeof product?.user === "object" &&
-                      product?.user.id !== user?.id && (
-                        <div className="w-full flex justify-center">
+                      {product?.user &&
+                        typeof product?.user === "object" &&
+                        product?.user.id !== user?.id && (
                           <BuyNowProductWrapper
                             product={product}
                             user={user}
-                            size="lg"
+                            size="md"
+                            className="w-[100%] sm:w-auto"
                           />
-                        </div>
-                      )}
+                        )}
+                    </div>
 
                     <div className="text-sm text-start text-muted-foreground space-y-1">
                       <p className="flex gap-2">
