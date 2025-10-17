@@ -205,6 +205,8 @@ const ProductReel = (props: ProductReelProps) => {
                     buybtn={true}
                     tags={tagsData}
                     className="h-full"
+                    profilecard={true} 
+                    isAiApp={true}
                     useCompactBadgeLayout
                     useLegacyMetaBadge
                   />
