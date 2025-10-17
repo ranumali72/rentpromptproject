@@ -209,22 +209,22 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     try {
       const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
         axios.get(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category/category-data`
         ),
         axios.get(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/tags?limit=0`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/tags/tag-data`
         ),
         axios.get(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/get-model-name`
         ),
       ]);
 
-      const categories = categoryResponse.data.docs.map((category: any) => ({
+      const categories = categoryResponse.data.result.docs.map((category: any) => ({
         label: category.label,
         value: category.value,
         checked: false,
       }));
-      const tags = tagResponse.data.docs.map((tag: any) => ({
+      const tags = tagResponse.data.result.docs.map((tag: any) => ({
         label: tag.label,
         value: tag.value,
         checked: false,

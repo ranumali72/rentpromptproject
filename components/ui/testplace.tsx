@@ -144,20 +144,20 @@ const TestPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const fetchCategoriesAndTagsAndModels = useCallback(async () => {
     try {
       const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
-        axios.get(`/api/category?limit=0`),
-        axios.get(`/api/tags?limit=0`),
+        axios.get(`/api/category/category-data`),
+        axios.get(`/api/tags/tag-data`),
         axios.get(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/models/get-model-name`
         ),
       ]);
 
-      const categories = categoryResponse.data.docs.map((category) => ({
+      const categories = categoryResponse.data.result.docs.map((category) => ({
         label: category.label,
         value: category.value,
         checked: false,
       }));
 
-      const tags = tagResponse.data.docs.map((tag) => ({
+      const tags = tagResponse.data.result.docs.map((tag) => ({
         label: tag.label,
         value: tag.value,
         checked: false,
