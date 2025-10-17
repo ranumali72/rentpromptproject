@@ -362,17 +362,17 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     }}
                    className={cn(
   "absolute top-2 right-2 z-50 inline-flex items-center justify-center rounded-full p-0 backdrop-blur-sm transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 flex-shrink-0",
-  isAiApp
-    ? "w-7 h-7 min-w-[24px] min-h-[24px] sm:w-7 sm:h-7"
-    : profilecard
-    ? "md:w-7 md:h-7"
-    : "sm:w-7 sm:h-7"
+  // isAiApp
+     "w-7 h-7 min-w-[24px] min-h-[24px] sm:w-7 sm:h-7"
+    // : profilecard
+    // ? "md:w-7 md:h-7"
+    // : "sm:w-7 sm:h-7"
 )}
 >
   <span
     className={cn(
       "font-bold leading-none",
-      isAiApp ? "text-[13px] sm:text-xs md:text-sm" : "text-md sm:text-sm"
+      "text-[13px] sm:text-xs md:text-sm"
     )}
   >
     i

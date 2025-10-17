@@ -86,7 +86,7 @@ export const WorkshopCard: React.FC<WorkshopCardProps> = ({ workshop, featured =
       }}
       createdAt={workshop.createdAt}
       showCostInfo={true}
-      customButtonText="Buy"
+      customButtonText="Enroll"
       category={getCategoryName()}
       className={size === 'large' ? 'h-full' : ''}
     />
