@@ -34,21 +34,21 @@ const Navbar = ({ user }) => {
   const coinBalance = user?.coinBalance ?? 0;
 
   // Fetch categories
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await fetch("/api/category?limit=0");
-        const data = await response.json();
-        setCategories(data.docs);
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  // useEffect(() => {
+  //   const fetchCategories = async () => {
+  //     try {
+  //       const response = await fetch("/api/category?limit=0");
+  //       const data = await response.json();
+  //       setCategories(data.docs);
+  //     } catch (error) {
+  //       console.error("Error fetching categories:", error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
 
-    fetchCategories();
-  }, []);
+  //   fetchCategories();
+  // }, []);
 
   useEffect(() => {
   const handleResize = () => {

@@ -237,13 +237,13 @@ export function Testimonials() {
     const backendUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001';
     console.log("Expected backend URL:", backendUrl);
     
-    fetch(`${backendUrl}/health`)
-      .then(response => {
-        console.log("Backend health check response:", response.status);
-      })
-      .catch(error => {
-        console.error("Backend connection failed:", error.message);
-      });
+  //   fetch(`${backendUrl}/health`)
+  //     .then(response => {
+  //       console.log("Backend health check response:", response.status);
+  //     })
+  //     .catch(error => {
+  //       console.error("Backend connection failed:", error.message);
+  //     });
   }, []);
 
   return (

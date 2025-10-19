@@ -42,10 +42,38 @@ export default async function handler(
       `payload-token=${data.token}; Path=/; HttpOnly; ${isProd ? "Secure; SameSite=None; Domain=.rentprompts.com;" : "SameSite=Lax;"} Max-Age=${60 * 60 * 24 * 3}`
     );
 
+    const user = data.user;
+    
+    const profileImage = (user?.profileImage as { url?: string })?.url;
+    const coverImage = (user?.coverImage as { url?: string })?.url;
+
+   // Extract social media links 
+  const socialMediaLinks = {
+    facebook: (user?.socialMediaLinks as { facebook?: string })?.facebook ?? null,
+    instagram: (user?.socialMediaLinks as { instagram?: string })?.instagram ?? null,
+    twitter: (user?.socialMediaLinks as { twitter?: string })?.twitter ?? null,
+    github: (user?.socialMediaLinks as { github?: string })?.github ?? null,
+    discord: (user?.socialMediaLinks as { discord?: string })?.discord ?? null
+  };
+
+    const userData = {
+      id : user.id,
+      name: user.user_name,
+      coinBalance : user.coinBalance ,
+      storageLimitMB: user.assetStorageLimitMB || 30,
+      email :  user?.email ,
+      role: user?.role ,
+      profileImage ,
+      coverImage ,
+      genInfo : user?.genInfo ,
+      socialMediaLinks ,
+      productFiles: user.product_files,    
+    }
+
     return res.status(200).json({
       success: true,
       message: "Signed in successfully",
-      data: data.user.id,
+      data: userData,
     });
   } catch (error) {
     console.error("Login error:", error);
