@@ -1,6 +1,5 @@
 import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
-import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { Metadata } from "next";
 import { cookies } from "next/headers";

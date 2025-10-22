@@ -5,6 +5,7 @@ import fetchUser from "./fetchUser";
 import Loader from "@/components/Loader";
 
 const RentPlace = dynamic(() => import("@/components/ui/rentplace"), {
+  ssr: false
 });
 
 export const metadata: Metadata = {
