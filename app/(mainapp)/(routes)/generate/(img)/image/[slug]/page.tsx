@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
@@ -10,12 +9,18 @@ import { ArrowLeft, Copy, Zap } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
 import ImageUploader from "@/components/ui/ImageUploader";
-import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
 import { fetchModelBySlug } from "@/services/models/modelServices";
+import dynamic from "next/dynamic";
+const ReactMarkdown = dynamic(() => import("react-markdown"), {
+  ssr: false,
+});
+const ImageWithAspectRatio = dynamic(() => import("@/components/ImageWithAspectRatio"), {
+  ssr: false,
+});
 
 export interface Model {
   id: string;
