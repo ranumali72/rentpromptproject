@@ -58,7 +58,7 @@ export default function AcademyCta() {
             </Button>
           </Link>
           
-          <Link href="#courses" className="w-full sm:w-auto">
+          <Link href="/aboutus#write-to-us" className="w-full sm:w-auto">
             <Button
               variant="outline"
               size="lg"

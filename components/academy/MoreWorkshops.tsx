@@ -23,7 +23,15 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
         setLoading(true);
         
         // Use our custom public endpoint with filters
-        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?status=published&limit=${limit + 1}`);
+        // Backend now handles filtering - no client-side filtering needed
+        const params = new URLSearchParams({
+          status: 'published',
+          upcoming: 'true',
+          hasSpots: 'true',
+          limit: limit.toString(),
+        });
+        
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?${params.toString()}`);
         
         if (!response.ok) {
           throw new Error('Failed to fetch workshops');
@@ -39,32 +47,15 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
           workshops = data.data;
         }
         
-        // Filter to show other published workshops (excluding current one)
+        // Only filter out current workshop (can't do this in backend)
         const otherWorkshops = workshops.filter(workshop => {
-          // Only show published workshops
-          if (workshop.status !== 'published') {
-            return false;
-          }
-          
-          // Exclude current workshop if provided (by ID)
           if (currentWorkshopId && workshop.id === currentWorkshopId) {
             return false;
           }
-          
           return true;
         });
         
-        // Sort by popularity (totalEnrollments) in descending order
-        const sortedWorkshops = otherWorkshops.sort((a, b) => {
-          const enrollmentsA = a.totalEnrollments || 0;
-          const enrollmentsB = b.totalEnrollments || 0;
-          return enrollmentsB - enrollmentsA;
-        });
-        
-        // Get the top workshops based on limit
-        const finalWorkshops = sortedWorkshops.slice(0, limit);
-        
-        setWorkshops(finalWorkshops as Workshop[]);
+        setWorkshops(otherWorkshops as Workshop[]);
       } catch (err) {
         console.error('Error fetching other workshops:', err);
         setError(err instanceof Error ? err.message : 'Failed to load other workshops');

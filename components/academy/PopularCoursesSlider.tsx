@@ -223,7 +223,7 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
                 price={c.isFree ? 0 : c.cost}
                 images={validUrls}
                 isFeatured={c.isFeatured}
-                href={`/ai-academy/course/${c.slug || c.id}`}
+                href={`/ai-academy/course/${c.slug}`}
                 creator={{
                   user_name: c.instructor?.name || "RentPrompts Academy",
                   id: ""

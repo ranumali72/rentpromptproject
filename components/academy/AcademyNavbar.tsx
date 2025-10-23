@@ -18,6 +18,7 @@ interface Course {
   title: string;
   slug?: string;
   isFree?: boolean;
+  cost?: number;
   isFeatured?: boolean;
   status?: string;
 }
@@ -40,26 +41,35 @@ export default function AcademyNavbar() {
     try {
       setLoading(true);
       
-      // Fetch recent workshops from our custom public endpoint with filters
-      const workshopsRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?status=published&limit=2`);
+      // Fetch all data in parallel for better performance
+      const [workshopsRes, freeCoursesRes, paidCoursesRes] = await Promise.all([
+        // Fetch ONLY upcoming published workshops (not outdated)
+        fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?status=published&upcoming=true&hasSpots=true&limit=2`),
+        // Fetch free courses (isFree=true)
+        fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public?isFree=true&limit=2`),
+        // Fetch featured paid courses (featured=true, get more to filter)
+        fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public?featured=true&limit=10`),
+      ]);
+
+      // Process workshops
       if (workshopsRes.ok) {
         const workshopsData = await workshopsRes.json();
         setWorkshops(workshopsData.data || []);
       }
 
-      // Fetch free courses with filters
-      const freeCoursesRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public?isFree=true&limit=2`);
+      // Process free courses
       if (freeCoursesRes.ok) {
         const freeData = await freeCoursesRes.json();
         setFreeCourses(freeData.data || []);
       }
 
-      // Fetch featured paid courses with filters
-      const paidCoursesRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public?featured=true&limit=2`);
+      // Process featured paid courses - filter out free courses and take only 2
       if (paidCoursesRes.ok) {
         const paidData = await paidCoursesRes.json();
-        // Filter out free courses from featured
-        const paid = (paidData.data || []).filter((c: Course) => !c.isFree);
+        // Filter: featured=true AND isFree=false (paid only)
+        const paid = (paidData.data || [])
+          .filter((c: Course) => !c.isFree && c.cost > 0)
+          .slice(0, 2); // Take only 2 paid courses
         setPaidCourses(paid);
       }
     } catch (error) {
@@ -282,7 +292,7 @@ export default function AcademyNavbar() {
                     freeCourses.slice(0, 2).map((course) => (
                       <Link
                         key={course.id}
-                        href={`/ai-academy/course/${course.slug || course.id}`}
+                        href={`/ai-academy/course/${course.slug}`}
                         className="block w-full text-left bg-primary hover:bg-primary/90 text-primary-foreground p-3 rounded-lg transition-colors text-sm font-medium truncate"
                         onClick={() => setOpen(false)}
                         title={course.title}
@@ -319,7 +329,7 @@ export default function AcademyNavbar() {
                     paidCourses.slice(0, 2).map((course) => (
                       <Link
                         key={course.id}
-                        href={`/ai-academy/course/${course.slug || course.id}`}
+                        href={`/ai-academy/course/${course.slug}`}
                         className="block w-full text-left bg-primary hover:bg-primary/90 text-primary-foreground p-3 rounded-lg transition-colors text-sm font-medium truncate"
                         onClick={() => setOpen(false)}
                         title={course.title}

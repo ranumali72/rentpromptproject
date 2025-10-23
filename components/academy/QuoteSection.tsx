@@ -56,8 +56,10 @@ const content = [
 
 export function QuoteSection() {
   return (
-    <div className="w-full overflow-hidden py-4">
-      <StickyScroll content={content} />
+    <div className="w-full overflow-hidden py-4 flex justify-center">
+      <div className="max-w-[1400px] w-full px-4 sm:px-6">
+        <StickyScroll content={content} />
+      </div>
     </div>
   );
 }

@@ -79,7 +79,7 @@ export const WorkshopCard: React.FC<WorkshopCardProps> = ({ workshop, featured =
       images={validImages}
       isFeatured={workshop.isFeatured || featured}
       isWorkshop={true}
-      href={`/ai-academy/workshop/${workshop.slug || workshop.id}`}
+      href={`/ai-academy/workshop/${workshop.slug}`}
       creator={{
         user_name: getInstructorName(),
         id: ""

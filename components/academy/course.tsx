@@ -41,8 +41,10 @@ const MENTOR_AVATARS = [
 const CourseSection = () => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     fetchCourses();
   }, []);
 
@@ -155,7 +157,7 @@ const CourseSection = () => {
       const url = normalize(thumbnail.url || thumbnail?.image?.url || '');
       if (url) return url;
     }
-    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/course_card-a7118f19d978.webp`;
+    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/card_bgggg-0054de2b8be6.webp`;
   };
 
   // Long hero-style course card (with default R2 image background)
@@ -165,7 +167,7 @@ const CourseSection = () => {
       ? getDescriptionText(course.shortDescription, 150)
       : getDescriptionText(course.description, 150);
     const duration = formatDuration(course.time);
-    const defaultImage = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/course_card-a7118f19d978.webp`;
+    const defaultImage = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/card_bgggg-0054de2b8be6.webp`;
 
     return (
       <div className="group relative bg-card rounded-2xl md:rounded-3xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 border border-border">
@@ -208,7 +210,7 @@ const CourseSection = () => {
                 <span className="text-xs sm:text-sm md:text-base text-white/85">Multiple mentors from Google, Adobe & more</span>
               </div>
               <Link
-                href={`/ai-academy/course/${course.slug || course.id}`}
+                href={`/ai-academy/course/${course.slug}`}
                 className="inline-flex items-center justify-center rounded-lg sm:rounded-xl bg-primary text-primary-foreground px-5 sm:px-6 md:px-8 py-2 sm:py-2.5 md:py-3 text-sm sm:text-base font-semibold hover:bg-primary/90 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 gap-2 w-full sm:w-auto"
               >
                 <span>View Course</span>
@@ -224,7 +226,8 @@ const CourseSection = () => {
     );
   };
 
-  if (loading) {
+  // Prevent hydration mismatch by not rendering loading state on server
+  if (!mounted || loading) {
     return (
       <section id="courses" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
