@@ -15,18 +15,23 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
   const [workshops, setWorkshops] = useState<Workshop[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     const fetchWorkshops = async () => {
       try {
         setLoading(true);
         const params = new URLSearchParams({
           status: 'published',
+          upcoming: 'true', // Only upcoming workshops
+          hasSpots: 'true', // Only workshops with available spots
           limit: limit.toString(),
           ...(showFeaturedOnly && { featured: 'true' }),
         });
         
         // Use our custom public endpoint with query parameters
+        // Backend now handles all filtering - no client-side filtering needed
         const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?${params.toString()}`);
         
         if (!response.ok) {
@@ -34,34 +39,10 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
         }
         
         const data = await response.json();
-        const allWorkshops = data.docs || data.data || [];
+        const workshops = data.docs || data.data || [];
         
-        // Filter workshops to only show those with open registration
-        const openWorkshops = allWorkshops.filter(workshop => {
-          // Only show published workshops
-          if (workshop.status !== 'published') return false;
-          
-          // Check if registration is open (from API response or calculate based on dates)
-          const now = new Date();
-          const registrationDeadline = workshop.registrationDeadline 
-            ? new Date(workshop.registrationDeadline) 
-            : workshop.schedule?.startDate ? new Date(workshop.schedule.startDate) : null;
-          
-          // If we have explicit registrationOpen field, use it
-          if (workshop.registrationOpen !== undefined) {
-            return workshop.registrationOpen;
-          }
-          
-          // Otherwise calculate based on dates and capacity
-          const isBeforeDeadline = !registrationDeadline || now < registrationDeadline;
-          const hasSpots = !workshop.capacity?.isFull;
-          const isUpcoming = workshop.schedule?.startDate ? now < new Date(workshop.schedule.startDate) : true;
-          
-          return isBeforeDeadline && hasSpots && isUpcoming;
-        });
-        
-        // Ensure we only show the specified limit
-        setWorkshops(openWorkshops.slice(0, limit));
+        // Backend already filtered, just set the data
+        setWorkshops(workshops);
       } catch (err) {
         console.error('Error fetching workshops:', err);
         setError(err instanceof Error ? err.message : 'Failed to load workshops');
@@ -73,7 +54,8 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
     fetchWorkshops();
   }, [limit, showFeaturedOnly]);
 
-  if (loading) {
+  // Prevent hydration mismatch by not rendering loading state on server
+  if (!mounted || loading) {
     return (
       <section id="workshops" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">

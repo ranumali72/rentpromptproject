@@ -30,19 +30,13 @@ interface Course {
   image?: string;
 }
 
-// Mock mentor avatars for: "Multiple mentors from Google, Adobe & more"
-const MENTOR_AVATARS = [
-  `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/png/avatar/1.png`,
-  `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/png/avatar/2.png`,
-  `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/png/avatar/3.png`,
-  `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/png/avatar/4.png`,
-];
-
 const CourseSection = () => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     fetchCourses();
   }, []);
 
@@ -155,7 +149,7 @@ const CourseSection = () => {
       const url = normalize(thumbnail.url || thumbnail?.image?.url || '');
       if (url) return url;
     }
-    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/course_card-a7118f19d978.webp`;
+    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/card_bgggg-0054de2b8be6.webp`;
   };
 
   // Long hero-style course card (with default R2 image background)
@@ -165,12 +159,12 @@ const CourseSection = () => {
       ? getDescriptionText(course.shortDescription, 150)
       : getDescriptionText(course.description, 150);
     const duration = formatDuration(course.time);
-    const defaultImage = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/course_card-a7118f19d978.webp`;
+    const defaultImage = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/card_bgggg-0054de2b8be6.webp`;
 
     return (
       <div className="group relative bg-card rounded-2xl md:rounded-3xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 border border-border">
         {/* Background Image with Overlay */}
-        <div className="relative overflow-hidden h-[20rem] sm:h-[24rem] md:h-[28rem]">
+        <div className="relative overflow-hidden h-[18rem] sm:h-[22rem] md:h-[26rem]">
           <img
             src={defaultImage}
             alt={course.title}
@@ -183,9 +177,10 @@ const CourseSection = () => {
         {/* Top Badges - Absolute Position */}
         <div className="absolute top-3 left-3 md:top-4 md:left-4 flex items-center gap-2 z-10">
           {course.isFeatured && (
-            <span className="px-2 py-0.5 md:px-2.5 md:py-1 bg-yellow-500 text-white text-xs font-semibold rounded-full">
-              Featured
-            </span>
+            <div className="relative bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-white text-xs md:text-sm font-extrabold px-3 py-1 md:px-3.5 md:py-1.5 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+              FEATURED
+              <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+            </div>
           )}
           <span className="px-2 py-0.5 md:px-2.5 md:py-1 bg-white/20 backdrop-blur-sm text-white text-xs font-semibold rounded-full flex items-center gap-1">
             <Clock className="w-3 h-3 md:w-4 md:h-4" /> {duration}
@@ -193,22 +188,15 @@ const CourseSection = () => {
         </div>
 
         {/* Content Container - Bottom Aligned */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 md:p-10">
-          <div>
-            <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-2 sm:mb-3 md:mb-4 leading-tight line-clamp-2">{course.title}</h3>
-            <p className="text-white/85 text-sm sm:text-base md:text-lg mb-4 sm:mb-5 md:mb-6 line-clamp-2 md:line-clamp-3">{description}</p>
-
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
-              <div className="flex items-center gap-2">
-                <div className="flex -space-x-2 sm:-space-x-3">
-                  {MENTOR_AVATARS.slice(0,4).map((src, idx) => (
-                    <img key={idx} src={src} alt="mentor" className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-full border-2 border-white object-cover" />
-                  ))}
-                </div>
-                <span className="text-xs sm:text-sm md:text-base text-white/85">Multiple mentors from Google, Adobe & more</span>
+        <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-4 md:p-5 lg:p-6">
+          <div className="space-y-3 sm:space-y-3.5 md:space-y-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3 sm:gap-4">
+              <div className="flex-1">
+                <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-secondary-foreground leading-tight line-clamp-2 mb-2 sm:mb-3">{course.title}</h3>
+                <p className="text-white/90 text-sm sm:text-base md:text-lg line-clamp-2 md:line-clamp-3">{description}</p>
               </div>
               <Link
-                href={`/ai-academy/course/${course.slug || course.id}`}
+                href={`/ai-academy/course/${course.slug}`}
                 className="inline-flex items-center justify-center rounded-lg sm:rounded-xl bg-primary text-primary-foreground px-5 sm:px-6 md:px-8 py-2 sm:py-2.5 md:py-3 text-sm sm:text-base font-semibold hover:bg-primary/90 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 gap-2 w-full sm:w-auto"
               >
                 <span>View Course</span>
@@ -224,7 +212,8 @@ const CourseSection = () => {
     );
   };
 
-  if (loading) {
+  // Prevent hydration mismatch by not rendering loading state on server
+  if (!mounted || loading) {
     return (
       <section id="courses" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">

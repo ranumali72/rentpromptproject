@@ -31,7 +31,7 @@ interface CourseCardProps {
 export default function CourseCard({ course, index }: CourseCardProps) {
   const imageUrl = course.image || course.thumbnail?.url || `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
   return (
-    <Link href={`/ai-academy/course/${course.slug || course.id}`} className="block">
+    <Link href={`/ai-academy/course/${course.slug}`} className="block">
       <Card className="relative bg-card cursor-pointer border-2 border-border/80 rounded-2xl overflow-hidden group hover:border-border transition-colors duration-300">
         {/* Number Badge */}
         <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10">

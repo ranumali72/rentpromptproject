@@ -132,7 +132,7 @@ const Masonry: React.FC<MasonryProps> = ({
   hoverScale = 1.02,
   blurToFocus = true,
 }) => {
-  const columns = useMedia(["(min-width:1500px)", "(min-width:1000px)", "(min-width:600px)"], [4, 3, 2], 2);
+  const columns = useMedia(["(min-width:1500px)", "(min-width:1024px)", "(min-width:768px)", "(min-width:640px)"], [4, 3, 2, 1], 1);
   const [containerRef, { width }] = useMeasure<HTMLDivElement>();
 
   const [itemHeights, setItemHeights] = useState<{ [key: string]: number }>({});
@@ -168,7 +168,7 @@ const Masonry: React.FC<MasonryProps> = ({
   const grid = useMemo<GridItem[]>(() => {
     if (!width || Object.keys(itemHeights).length === 0) return [];
     const colHeights = new Array(columns).fill(0);
-    const gap = 16;
+    const gap = columns === 1 ? 12 : 16;
     const totalGaps = (columns - 1) * gap;
     const columnWidth = (width - totalGaps) / columns;
 
@@ -264,15 +264,15 @@ const Masonry: React.FC<MasonryProps> = ({
             ref={(el) => {
               measureRefs.current[item.id] = el;
             }}
-            className="bg-white rounded-xl shadow-lg p-6 mb-4 border border-border"
+            className="bg-white rounded-xl shadow-lg p-4 sm:p-6 mb-4 border border-border"
           >
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-lg">
+            <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-base sm:text-lg flex-shrink-0">
                 {item.name.charAt(0)}
               </div>
-              <div>
-                <h3 className="font-bold text-gray-900 text-sm">{item.name}</h3>
-                <div className="flex gap-0.5 mt-1">
+              <div className="min-w-0">
+                <h3 className="font-bold text-gray-900 text-xs sm:text-sm">{item.name}</h3>
+                <div className="flex gap-0.5 mt-0.5 sm:mt-1">
                   {[...Array(5)].map((_, i) => (
                     <span key={i} className="text-primary text-xs">
                       ★
@@ -281,7 +281,7 @@ const Masonry: React.FC<MasonryProps> = ({
                 </div>
               </div>
             </div>
-            <p className="text-gray-700 text-sm leading-relaxed">{item.text}</p>
+            <p className="text-gray-700 text-xs sm:text-sm leading-relaxed">{item.text}</p>
           </div>
         ))}
       </div>
@@ -296,14 +296,14 @@ const Masonry: React.FC<MasonryProps> = ({
           onMouseEnter={() => handleMouseEnter(item.id)}
           onMouseLeave={() => handleMouseLeave(item.id)}
         >
-          <div className="bg-white rounded-xl shadow-lg p-6 h-full border border-border hover:shadow-xl transition-shadow cursor-pointer">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+          <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 h-full border border-border hover:shadow-xl transition-shadow cursor-pointer">
+            <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-base sm:text-lg flex-shrink-0">
                 {item.name.charAt(0)}
               </div>
               <div className="min-w-0">
-                <h3 className="font-bold text-gray-900 text-sm truncate">{item.name}</h3>
-                <div className="flex gap-0.5 mt-1">
+                <h3 className="font-bold text-gray-900 text-xs sm:text-sm truncate">{item.name}</h3>
+                <div className="flex gap-0.5 mt-0.5 sm:mt-1">
                   {[...Array(5)].map((_, i) => (
                     <span key={i} className="text-primary text-xs">
                       ★
@@ -312,7 +312,7 @@ const Masonry: React.FC<MasonryProps> = ({
                 </div>
               </div>
             </div>
-            <p className="text-gray-700 text-sm leading-relaxed">{item.text}</p>
+            <p className="text-gray-700 text-xs sm:text-sm leading-relaxed">{item.text}</p>
           </div>
         </div>
       ))}
@@ -321,11 +321,11 @@ const Masonry: React.FC<MasonryProps> = ({
 };
 
 const TestimonialsSection = () => (
-  <section className="w-full py-16 pb-24">
-    <div className="max-w-[1400px] mx-auto px-6">
-      <div className="text-primary font-semibold text-sm mb-2 tracking-wide uppercase">HEAR IT FROM THEM</div>
-      <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 mb-12">
-        <h2 className="text-4xl md:text-5xl font-bold text-gray-900">Ambitious People 🩵 Us</h2>
+  <section className="w-full py-12 sm:py-16 pb-16 sm:pb-24">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+      <div className="text-primary font-semibold text-xs sm:text-sm mb-2 tracking-wide uppercase">HEAR IT FROM THEM</div>
+      <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 mb-8 sm:mb-12">
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900">Ambitious People 🩵 Us</h2>
       </div>
       <Masonry
         items={testimonials}
