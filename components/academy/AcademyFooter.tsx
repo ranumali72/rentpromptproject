@@ -2,18 +2,13 @@
 
 import Link from "next/link";
 import React from "react";
+import { usePathname } from "next/navigation";
 import { Icons } from "@/components/Icons";
 
 const AcademyFooter = () => {
   const currentYear = new Date().getFullYear();
-  
-  const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
-    e.preventDefault();
-    const element = document.querySelector(targetId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
+  const pathname = usePathname();
+  const isMainPage = pathname === '/ai-academy';
   
   return (
     <footer className="">
@@ -143,20 +138,18 @@ const AcademyFooter = () => {
             <div className="col-start-1 text-center md:text-center">
               <p className="font-medium text-secondary-foreground">Learning</p>
               <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary justify-center">
-                <a
-                  className="text-muted-foreground hover:text-secondary-foreground transition-colors cursor-pointer"
-                  href="#courses"
-                  onClick={(e) => handleSmoothScroll(e, '#courses')}
+                <Link
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
+                  href={isMainPage ? "#courses" : "/ai-academy#courses"}
                 >
                   Courses
-                </a>
-                <a
-                  className="text-muted-foreground hover:text-secondary-foreground transition-colors cursor-pointer"
-                  href="#workshops"
-                  onClick={(e) => handleSmoothScroll(e, '#workshops')}
+                </Link>
+                <Link
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
+                  href={isMainPage ? "#workshops" : "/ai-academy#workshops"}
                 >
                   Workshops
-                </a>
+                </Link>
                 <Link prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"
                   href="/blog"
@@ -174,13 +167,12 @@ const AcademyFooter = () => {
                 >
                   About Us
                 </Link>
-                <a
-                  className="text-muted-foreground hover:text-secondary-foreground transition-colors cursor-pointer"
-                  href="#business"
-                  onClick={(e) => handleSmoothScroll(e, '#business')}
+                <Link
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
+                  href={isMainPage ? "#business" : "/ai-academy#business"}
                 >
                   For Business
-                </a>
+                </Link>
                 <Link prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"
                   href="/aboutus#write-to-us"

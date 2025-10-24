@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import { Wrench, GraduationCap, Star, BookOpen, Menu, X, ChevronDown } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,6 +31,8 @@ export default function AcademyNavbar() {
   const [freeCourses, setFreeCourses] = useState<Course[]>([]);
   const [paidCourses, setPaidCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(false);
+  const pathname = usePathname();
+  const isMainPage = pathname === '/ai-academy';
 
   useEffect(() => {
     if (open && workshops.length === 0 && freeCourses.length === 0 && paidCourses.length === 0) {
@@ -105,7 +108,7 @@ export default function AcademyNavbar() {
 
         {/* Desktop Explore Dropdown */}
         <div className="hidden lg:flex gap-4 relative">
-          <Link href={"#business"}>
+          <Link href={isMainPage ? "#business" : "/ai-academy#business"}>
                       <Button
                       variant="outline"
                       size="lg"
@@ -142,7 +145,7 @@ export default function AcademyNavbar() {
       {mobileMenuOpen && (
         <div className="lg:hidden mt-4 w-full rounded-xl bg-secondary p-4 space-y-3">
           <Link 
-            href="#business" 
+            href={isMainPage ? "#business" : "/ai-academy#business"} 
             className="block py-2 px-4 hover:bg-accent rounded-lg transition-colors"
             onClick={() => setMobileMenuOpen(false)}
           >
@@ -172,7 +175,7 @@ export default function AcademyNavbar() {
           </Link> */}
           <div className="space-y-2 pt-2 border-t border-border">
             <Link
-              href="#courses"
+              href={isMainPage ? "#courses" : "/ai-academy#courses"}
               className="flex items-center gap-2 py-2 px-4 hover:bg-accent rounded-lg transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
@@ -180,7 +183,7 @@ export default function AcademyNavbar() {
               Courses
             </Link>
             <Link
-              href="#workshops"
+              href={isMainPage ? "#workshops" : "/ai-academy#workshops"}
               className="flex items-center gap-2 py-2 px-4 hover:bg-accent rounded-lg transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
@@ -267,11 +270,11 @@ export default function AcademyNavbar() {
                     <div className="bg-accent/50 p-4 rounded-lg border border-border">
                       <p className="text-sm text-foreground mb-3">No workshops available right now</p>
                       <Link
-                        href="#newsletter"
+                        href={isMainPage ? "#courses" : "/ai-academy#courses"}
                         className="block w-full text-center bg-primary hover:bg-primary/90 text-primary-foreground px-3 py-2 rounded-lg transition-colors text-sm font-medium"
                         onClick={() => setOpen(false)}
                       >
-                        Subscribe for Updates
+                        Explore Courses
                       </Link>
                     </div>
                   )}
