@@ -58,16 +58,31 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
   const rappsPurchasesCount = rapp?.purchases?.length;
 
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setImageFile(e.target.files?.[0] || null);
-    const file = e.target.files?.[0];
-    if (file) {
+  const convertFileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onloadend = () => {
-        const ImageUrl = reader.result as string;
-        setBase64Image(ImageUrl);
-      };
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = (error) => reject(error);
       reader.readAsDataURL(file);
+    });
+  };
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setImageFile(file);
+
+    if (file) {
+      convertFileToBase64(file)
+        .then((imageUrl) => {
+          setBase64Image(imageUrl);
+        })
+        .catch((error) => {
+          console.error("Failed to convert image", error);
+          toast.error("Unable to read image. Please try another file.");
+          setBase64Image(null);
+        });
+    } else {
+      setBase64Image(null);
     }
   };
 
@@ -99,14 +114,36 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       const formObject: Record<string, any> = Object.fromEntries(
         formData.entries()
       );
-     
+
+      let imagePayload = base64Image;
+      if (imageFile && !imagePayload) {
+        try {
+          imagePayload = await convertFileToBase64(imageFile);
+          setBase64Image(imagePayload);
+        } catch (conversionError) {
+          console.error("Image conversion failed", conversionError);
+          toast.error("Failed to process image. Please try again.");
+          setSpinLoading(false);
+          return;
+        }
+      }
+
+      const isImageRequired = Boolean(rapp.imageinput && !(rapp.imageinputopt ?? false));
+      if (isImageRequired && !imagePayload) {
+        toast.error("Image is required for this app. Please upload an image.");
+        setSpinLoading(false);
+        return;
+      }
+
+      const payload = {
+        credentials: "include",
+        obj: formObject,
+        ...(imagePayload ? { url: imagePayload } : {}),
+      };
+
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/run/${rapp.id}`,
-        {
-          credentials: "include",
-          obj: formObject,
-          url: base64Image,
-        }
+        payload
       );
       
       if (runResponse.success === false) {
@@ -582,7 +619,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         <form
           className="
           flex flex-col gap-6 rounded-2xl border border-border
-          bg-card p-6 shadow-sm
+          bg-background p-6
           transition-none
           cursor-default
           [transform:translateZ(0)]
@@ -860,12 +897,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             )}
           </div>
 
-          {rapp.imageinput ? (
+          {(rapp.imageinput || rapp.imageinputopt) ? (
             <div className="space-y-2">
               <Label className="block text-sm font-semibold text-foreground">Image</Label>
               <Input
                 type="file"
-                required={true}
+                required={Boolean(rapp.imageinput && !(rapp.imageinputopt ?? false))}
                 name={"image"}
                 accept="image/*"
                 onChange={handleImageFileChange}
