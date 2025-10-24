@@ -32,8 +32,8 @@ export default async function CoursePage({ params }: { params: { slug: string } 
         <CourseDetail initialCourse={course} params={{ courseId: slug }} />
 
         {/* Popular Courses section */}
-        <section id="courses" className="bg-background py-16 px-4">
-          <div className="max-w-[1400px] mx-auto px-8 space-y-4">
+        <section id="courses" className="bg-background py-16">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 space-y-4">
             <h2 className="heading-2 text-secondary-foreground">Popular Courses</h2>
             <p className="text-lg text-muted-foreground mb-6">Explore other top courses our learners love.</p>
             <PopularCoursesSlider excludeId={course.id} />
