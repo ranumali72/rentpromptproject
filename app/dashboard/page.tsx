@@ -39,6 +39,20 @@ const DataCardsWrapper = dynamic(
 
 const CardData = [
   {
+    title: "Create Product",
+    description: "Easily create and manage your products.",
+    Icon: "Speaker",
+    href: "/dashboard/create/product",
+    disabled: false,
+  },
+  {
+    title: "Create Blog",
+    description: "Share your thoughts by creating engaging blogs.",
+    Icon: "Speaker",
+    href: "/dashboard/create/blog",
+    disabled: false,
+  },
+  {
     title: "Create AI Apps",
     description:
       "Create an AI App to generate anything from text, to image, to video.",
@@ -53,20 +67,6 @@ const CardData = [
     Icon: "Speaker",
     href: "https://rentprompts.ai/dashboard/bounty/create",
     target: "_blank",
-    disabled: false,
-  },
-  {
-    title: "Create Product",
-    description: "Easily create and manage your products.",
-    Icon: "Speaker",
-    href: "/dashboard/create/product",
-    disabled: false,
-  },
-  {
-    title: "Create Blog",
-    description: "Share your thoughts by creating engaging blogs.",
-    Icon: "Speaker",
-    href: "/dashboard/create/blog",
     disabled: false,
   },
 ];

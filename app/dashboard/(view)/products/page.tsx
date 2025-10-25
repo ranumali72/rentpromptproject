@@ -1,7 +1,3 @@
-// const ProductsList = dynamic(() => import("@/components/ui/dashboard/productslist"), {
-//   ssr: false // If component doesn't need SSR
-// });
-
 import Productslist from "@/components/ui/dashboard/productslist";
 import TopHeader from "@/components/ui/topheader";
 import { getServerSideUser } from "@/lib/payload-utils";
@@ -12,6 +8,7 @@ import { redirect } from "next/navigation";
 import React from "react";
 import { toast } from "sonner";
 // import ProductsList from "./productlistor";
+
 
 async function AllProducts() {
   const nextCookies = cookies();

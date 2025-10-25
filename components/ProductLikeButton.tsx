@@ -72,10 +72,10 @@ const LikeButton = ({
     >
       <Heart
         className={`h-4 w-4 sm:h-6 sm:w-6 ${
-          isLike ? "fill-red-600 text-red-600" : ""
+          isLike ? "fill-red-500 text-red-500" : "text-muted-foreground"
         } ${loading ? "animate-pulse" : ""}`}
       />
-      <p className="text-sm sm:text-base md:text-xl font-bold">{likes}</p>
+      <p className="text-base font-semibold text-foreground sm:text-sm">{likes}</p>
     </div>
   );
 };

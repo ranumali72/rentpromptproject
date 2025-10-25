@@ -7,13 +7,42 @@ import { BellRing, Pencil } from "lucide-react";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
-import ActionBtn from "./actionbtn";
-import CreateNew from "./createnew";
-import InfiniteScrollList from "./InfiniteScrollList";
-import { SpaceModal } from "@/components/SpaceModal";
-import ImageSlider from "@/components/ImageSlider";
+// import ActionBtn from "./actionbtn";
+// import CreateNew from "./createnew";
+// import ImageSlider from "@/components/ImageSlider";
+import dynamic from "next/dynamic";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { getStatusColorClass } from "@/lib/utils";
+
+const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
+  ssr: false,
+});
+// const SpaceModal = dynamic(() => import("@/components/SpaceModal"), { ssr: false });
+const ActionBtn = dynamic(() => import("./actionbtn"), {
+  loading: () => <div className="w-16 h-8  animate-pulse rounded" />,
+  ssr: false,
+});
+
+const CreateNew = dynamic(() => import("./createnew"), {
+  loading: () => <div className="w-full h-32  animate-pulse rounded" />,
+  ssr: false,
+});
+
+const InfiniteScrollList = dynamic(() => import("./InfiniteScrollList"), {
+  loading: () => <div className="w-full h-64  animate-pulse rounded" />,
+  ssr: false,
+});
+
+const SpaceModal = dynamic(
+  () =>
+    import("@/components/SpaceModal").then((mod) => ({
+      default: mod.SpaceModal,
+    })),
+  {
+    loading: () => <div className="w-full h-20  animate-pulse rounded" />,
+    ssr: false,
+  }
+);
 
 // Types for better performance and type safety
 interface Product {

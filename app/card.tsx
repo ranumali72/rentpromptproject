@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Eye, Heart, Star } from "lucide-react";
+import { Compass, Eye, Flame, Heart, Star } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
@@ -328,7 +328,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         ref={cardRef}
         className={cn(
           "group relative overflow-hidden rounded-md transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0 sm:max-w-none",
-          profilecard ? '' : 'bg-card',
+          profilecard ? "" : "bg-card",
           // Force mobile constraints
           "max-w-[calc(100vw-2rem)] sm:max-w-none",
           // Default border for non-featured cards
@@ -555,7 +555,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             <Badge
               className={`absolute ${
                 profilecard
-                  ? "top-12 left-11 md:top-2 md:left-2"
+                  ? "top-8 left-7 md:top-2 md:left-2"
                   : "top-4 left-4 sm:top-2 sm:left-2"
               } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
               variant="secondary"
@@ -633,12 +633,18 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     </Badge>
                   ) : (
                     <div onClick={(e) => e.stopPropagation()}>
-                      <BuyNowProductWrapper
-                        product={{ id, price }}
-                        user={user}
-                        size="sm"
-                        icon={true}
-                      />
+                      <Badge
+                        className="px-3 py-1 text-sm font-medium shadow-sm"
+                        variant="default"
+                      >
+                        <span className="text-ring mr-1">
+                          <Compass size={16} />
+                        </span>
+                        <span className="relative z-10 flex items-center gap-2">
+                          Explore
+                        </span>
+                        {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
+                      </Badge>
                     </div>
                   )}
                 </>

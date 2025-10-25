@@ -87,15 +87,15 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
   const closeModal = () => setIsModalOpen(false);
   return (
     <>
-      <div className="rounded-lg max-w-4xl  mx-auto text-white">
+      <div className="rounded-lg max-w-full mx-auto text-white">
         <div className="mb-6">
           <h2 className="text-2xl md:text-3xl font-bold text-[hsl(var(--card-foreground))]">
             Choose Product Type
           </h2>
-          <p className="text-sm md:text-base text-[hsl(var(--muted-foreground))] mt-1 break-words whitespace-pre-wrap">
+          {/* <p className="text-sm md:text-base text-[hsl(var(--muted-foreground))] mt-1 break-words whitespace-pre-wrap">
             Select what you’re selling: Prompts or Assets. More types coming
             soon.
-          </p>
+          </p> */}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10 mb-6">
@@ -108,7 +108,7 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
                 className={[
                   "relative flex flex-col items-center justify-center p-5 rounded-xl transition-all duration-300 border",
                   "bg-[hsl(var(--card))] border-[hsl(var(--border))]",
-                      "overflow-hidden w-full h-full max-w-full",
+                  "overflow-hidden w-full h-full max-w-full",
                   isDisabled
                     ? "cursor-not-allowed opacity-60"
                     : "cursor-pointer hover:scale-105 hover:shadow-lg",

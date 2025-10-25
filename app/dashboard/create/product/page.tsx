@@ -2,13 +2,38 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import dynamic from "next/dynamic";
 import TopHeader from "@/components/ui/topheader";
 import StepNavigation from "../../../../components/ui/dashboard/StepNavigation";
-import { Step1 } from "@/components/productsteps/stepfirst";
-import { Step2 } from "@/components/productsteps/steptwo";
-import { Step3 } from "@/components/productsteps/stepthree";
-import { Step4 } from "@/components/productsteps/stepfour";
+// import { Step1 } from "@/components/productsteps/stepfirst";
+// import { Step2 } from "@/components/productsteps/steptwo";
+// import { Step3 } from "@/components/productsteps/stepthree";
+// import { Step4 } from "@/components/productsteps/stepfour";
 import { toast } from "sonner";
+const Step1 = dynamic(
+  () => import("@/components/productsteps/stepfirst").then((mod) => mod.Step1),
+  {
+    ssr: false,
+  }
+);
+const Step2 = dynamic(
+  () => import("@/components/productsteps/steptwo").then((mod) => mod.Step2),
+  {
+    ssr: false,
+  }
+);
+const Step3 = dynamic(
+  () => import("@/components/productsteps/stepthree").then((mod) => mod.Step3),
+  {
+    ssr: false,
+  }
+);
+const Step4 = dynamic(
+  () => import("@/components/productsteps/stepfour").then((mod) => mod.Step4),
+  {
+    ssr: false,
+  }
+);
 
 export default function MultiStepForm() {
   const router = useRouter();
@@ -178,7 +203,7 @@ export default function MultiStepForm() {
 
       <div className="flex flex-col items-center pt-2 pb-0 bg-dash-foreground rounded-lg md:mx-6 md:mt-6 mb-">
         <StepNavigation step={step} totalSteps={totalSteps} />
-        <div className="w-full max-w-full sm:max-w-2xl md:max-w-3xl px-6 sm:px-6 py-4 sm:py-6 break-words whitespace-pre-wrap">
+        <div className="w-full max-w-full sm:max-w-3xl md:max-w-4xl px-6 sm:px-6 py-4 sm:py-6 break-words whitespace-pre-wrap">
           {step === 1 && (
             <Step1
               nextStep={nextStep}
