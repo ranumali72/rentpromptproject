@@ -19,10 +19,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     });
 
     // ✅ Set cookie
-    const isProd = process.env.SERVER_ENV === "production";
+    const isProd = process.env.NODE_ENV === "production";
 
 res.setHeader("Set-Cookie",
-  `payload-token=; Path=/; HttpOnly; ${isProd ? "Secure; SameSite=None;" : "SameSite=Lax;"} Max-Age=${60 * 60 * 24 * 3}`
+  `payload-token=; Path=/; HttpOnly; ${isProd ? "Secure; SameSite=None; Domain=.rentprompts.com;" : "SameSite=Lax;"} Max-Age=${60 * 60 * 24 * 3}`
 );
 
 
