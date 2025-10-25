@@ -3,8 +3,9 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
 import debounce from "lodash.debounce";
 import axios from "axios";
-import { PencilIcon } from "lucide-react";
+import { PencilIcon, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { Button } from "../button";
 
 interface NameAndDetailProps {
   user: any;
@@ -172,12 +173,15 @@ const NameAndDetail = ({user}:NameAndDetailProps) => {
                       className="border border-gray-300 px-2 py-1 rounded text-indigo-900"
                       autoFocus
                     />
-                    <button
+                    <Button
                       type="submit"
                       className="ml-2 text-white bg-blue-500 px-3 py-1 rounded"
                     >
-                      {fnLoading ? 'Saving...' : 'Save'}
-                    </button>
+                      {fnLoading ? 
+                      <>
+                        Saving <Loader2 className="ml-1 h-4 w-4 spin-animation" />
+                      </> : 'Save'}
+                    </Button>
                   </div>
                   <div className="min-h-[20px]">
                     {loading && (

@@ -95,23 +95,8 @@ const Course = ({ courses, user }) => {
                               : course.description
                           }`}
                         </h4>
-                        {/* <div className=" flex justify-end gap-5 z-10"> */}
-                        {/* <button
-                          className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 items-center gap-1 hidden md:flex"
-                          onClick={(e) => handleBuyNow(course, e)}
-                        >
-                          <Download /> Download
-                        </button> */}
-                        {/* </div> */}
                       </div>
                       <div>
-                        {/* <button
-                        className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 flex items-center gap-1
-                  md:hidden mt-2"
-                        onClick={(e) => handleBuyNow(course, e)}
-                      >
-                        <Download /> Download
-                      </button> */}
                       </div>
                     </div>
                   </div>

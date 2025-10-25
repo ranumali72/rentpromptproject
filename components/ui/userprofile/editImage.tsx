@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
-import { PencilIcon } from "lucide-react";
+import { PencilIcon, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { Button } from "../button";
 import { useFetchCoinBalance } from "@/lib/userStore";
@@ -94,10 +94,7 @@ const EditImage = ({ user }: EditImageProps) => {
     }
   };
 
-  const handleOnSubmitImage: SubmitHandler<FormData> = async (
-    formData,
-    event
-  ) => {
+  const handleOnSubmitImage: SubmitHandler<FormData> = async ( formData ) => {
     if (!user) {
       toast.error("Please login to use this space");
       return;
@@ -277,7 +274,10 @@ const EditImage = ({ user }: EditImageProps) => {
                 type="submit"
                 className="text-[#1e1b4b] text-[12px] !min-h-0 !h-8 px-2"
               >
-                {spinLoading ? "Updating Image..." : "Update Image"}
+                {spinLoading ? 
+                  <>
+                    Updating <Loader2 className="ml-1 h-4 w-4 spin-animation" />
+                  </> : "Update Image"}
               </Button>
             </div>
           )}
