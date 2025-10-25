@@ -353,9 +353,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           {/* Image Container - 75% of card height */}
           <Card
             key={id}
-            className={`grid 
-              Styles
-              border-1 grid-rows-[auto_auto_1fr_auto]`}
+            className={cn(
+              "grid border-1 grid-rows-[auto_auto_1fr_auto]",
+              isWorkshop && "min-h-[396px]"
+            )}
           >
             <div className="relative h-48 sm:h-60 overflow-hidden">
               <Tooltip>
