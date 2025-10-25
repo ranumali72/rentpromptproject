@@ -2,6 +2,7 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import Loader from "@/components/Loader";
 import PurchaseProduct from "@/components/PurchaseProduct";
+import PurchaseCourse from "@/components/PurchaseCourse";
 
 interface PageProps {
   searchParams: {
@@ -12,51 +13,98 @@ interface PageProps {
 const PurchasesPage = async ({ searchParams }: PageProps) => {
   const nextCookies = cookies();
   const response = await getServerSideUser(nextCookies);
-  const token = nextCookies.get("payload-token")
+  const token = nextCookies.get("payload-token");
   const { user } = response;
 
-  const productResponse = await fetch(
-     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/getUserPurchases?purchaseType=assets`,
-  {
-    method: "GET",
-    credentials: 'include', // Cookies ke liye
-    headers: {
-      "Content-Type": "application/json",
-      'Authorization': `Bearer ${token?.value}`,
-    },
+  // Get page and type from searchParams
+  const page = searchParams.page ? parseInt(searchParams.page as string) : 1;
+  const purchaseType = (searchParams.type as string) || "assets"; // Default to assets
+  const limit = 10;
+
+  let purchasesData = {
+    data: [],
+    totalDocs: 0,
+    totalPages: 0,
+    page: 1,
+    hasNextPage: false,
+    hasPrevPage: false
+  };
+
+  let purchasesCourse = [];
+
+  // Fetch data based on purchase type
+  if (purchaseType === "assets") {
+    const productResponse = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/getUserPurchases?purchaseType=assets&page=${page}&limit=${limit}`,
+      {
+        method: "GET",
+        credentials: 'include',
+        headers: {
+          "Content-Type": "application/json",
+          'Authorization': `Bearer ${token?.value}`,
+        },
+        next: { revalidate: 60 }
+      }
+    );
+
+    if (productResponse.ok) {
+      purchasesData = await productResponse.json();
+    }
+  } else if (purchaseType === "course") {
+    const courseResponse = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases?where[user][equals]=${user.id}&where[purchaseType][equals]=course&depth=1`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    if (courseResponse.ok) {
+      const courseData = await courseResponse.json();
+      purchasesCourse = courseData.docs || [];
+    }
   }
-);
-
-// console.log("productResponse", productResponse);
-
-const json = await productResponse.json();
-const purchasesProduct = productResponse.ok ? json.data : [];
-
-
-   
-  // Fetch course purchases
-  // const courseResponse = await fetch(
-  //   `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases?where[user][equals]=${user.id}&where[purchaseType][equals]=course&depth=1`,
-  //   {
-  //     method: "GET",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //     },
-  //   }
-  // );
-
-  // const purchasesCourse = courseResponse.ok
-  //   ? (await courseResponse.json()).docs
-  //   : [];
 
   return (
     <>
       <Loader />
-      <div className="md:container pt-12">
-        {/* Product purchase component */}
-        <PurchaseProduct user={user} purchases={purchasesProduct} />
-        {/* Course purchase component */}
-        {/* <PurchaseCourse user={user} purchases={purchasesCourse} /> */}
+      <div className="md:container pt-12 mt-10">
+        {/* Toggle Buttons */}
+        <div className="flex space-x-4 mb-6 border-b pb-4">
+          <a
+            href="/purchases?type=assets"
+            className={`px-6 py-2 rounded-lg font-medium transition-colors ${
+              purchaseType === "assets" 
+                ? "bg-blue-600 text-white" 
+                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+            }`}
+          >
+            Product Purchases
+          </a>
+          <a
+            href="/purchases?type=course"
+            className={`px-6 py-2 rounded-lg font-medium transition-colors ${
+              purchaseType === "course" 
+                ? "bg-blue-600 text-white" 
+                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+            }`}
+          >
+            Course Purchases
+          </a>
+        </div>
+
+        {/* Conditional Rendering based on purchase type */}
+        {purchaseType === "assets" ? (
+          <PurchaseProduct 
+            user={user} 
+            initialPurchases={purchasesData.data}
+            initialPagination={purchasesData}
+          />
+        ) : (
+          <PurchaseCourse user={user} purchases={purchasesCourse} />
+        )}
       </div>
     </>
   );
