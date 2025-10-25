@@ -3,7 +3,7 @@
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Product, User } from "@/server/payload-types";
 import GlobalCard from "@/app/card";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { Loader2 } from "lucide-react";
 
@@ -42,6 +42,13 @@ const ProductReel = (props: ProductReelProps) => {
   const [hasInitiallyLoaded, setHasInitiallyLoaded] = useState(false);
 
   const observerRef = useRef<HTMLDivElement | null>(null);
+  const normalizedFilters = useMemo(() => {
+    const copy: { [key: string]: string[] } = {};
+    Object.entries(filters).forEach(([key, values]) => {
+      copy[key] = Array.isArray(values) ? values.filter(Boolean) : [];
+    });
+    return copy;
+  }, [filters]);
 
   useEffect(() => {
     setPage(1);
@@ -49,9 +56,13 @@ const ProductReel = (props: ProductReelProps) => {
     setError(null);
     setHasNextPage(false);
     setHasInitiallyLoaded(false);
-  }, [JSON.stringify(query), JSON.stringify(filters), sort]);
+
+    setIsLoading(true);
+  }, [JSON.stringify(query), JSON.stringify(normalizedFilters), sort]);
 
   useEffect(() => {
+    const controller = new AbortController(); // 👈 used to cancel old fetch
+    const signal = controller.signal;
     const fetchProducts = async () => {
       setIsLoading(true);
       try {
@@ -93,8 +104,9 @@ const ProductReel = (props: ProductReelProps) => {
 
         const result = await axios.get(url, {
           headers: { "Content-Type": "application/json" },
+          signal,
         });
-
+        if (signal.aborted) return;
         const newItems = result.data?.items ?? [];
         const nextPage = result.data?.nextPage ?? null;
         setHasNextPage(Boolean(nextPage));
@@ -109,6 +121,7 @@ const ProductReel = (props: ProductReelProps) => {
           return { items: uniqueItems };
         });
       } catch (err: any) {
+        if (axios.isCancel(err) || signal.aborted) return;
         console.error("Error fetching products:", err);
         setError(err?.message ?? "Failed to fetch products");
       } finally {
@@ -118,6 +131,7 @@ const ProductReel = (props: ProductReelProps) => {
     };
 
     fetchProducts();
+    return () => controller.abort();
   }, [page, JSON.stringify(query), JSON.stringify(filters), sort]);
 
   useEffect(() => {
@@ -138,6 +152,17 @@ const ProductReel = (props: ProductReelProps) => {
   }, [observerRef.current, hasNextPage, isLoading]);
 
   const products = data?.items || [];
+  const placeholders = Array.from({
+    length: query.limit ?? FALLBACK_LIMIT,
+  }).map((_, i) => i);
+
+  // Decide what to render: shimmer on first load, products otherwise
+  const isFirstLoad = isLoading && page === 1;
+  const productsToRender = isFirstLoad
+    ? new Array(query.limit ?? FALLBACK_LIMIT).fill(null)
+    : data?.items ?? [];
+
+    
   const isCompactLayout =
     component === "rentplacePro" || component === "marketplace";
 
@@ -148,7 +173,7 @@ const ProductReel = (props: ProductReelProps) => {
     map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
   }
 
-  if (!isLoading && hasInitiallyLoaded && products.length === 0) {
+  if (!isLoading && hasInitiallyLoaded && productsToRender.length === 0) {
     return (
       <div className="text-center text-white py-6">
         No items available, try another filter.
@@ -175,28 +200,30 @@ const ProductReel = (props: ProductReelProps) => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full min-w-0 sm:px-0 place-items-center sm:place-items-start">
-          {map.map((product, i) =>
+          {productsToRender.map((product, i) =>
             !product ? (
+              // Shimmer placeholder
               <div
                 key={`placeholder-${i}`}
                 className="h-[350px] w-full bg-secondary/20 animate-pulse rounded-lg"
               />
             ) : (
+              // Actual product card
               <div key={product.id} className="w-full min-w-0 flex-shrink-0">
                 <GlobalCard
-                  id={product.id}
+                  id={product?.id}
                   isProd={true}
-                  name={product.name}
-                  description={product.description}
-                  price={product.price}
+                  name={product?.name}
+                  description={product?.description}
+                  price={product?.price}
                   images={product?.images}
-                  listingCategory={product.listingCategory}
-                  productCategory={product.productCategory}
-                  isFeatured={product.isFeatured}
+                  listingCategory={product?.listingCategory}
+                  productCategory={product?.productCategory}
+                  isFeatured={product?.isFeatured}
                   likes={product?.likes_length}
                   likes_user_id={product?.likes_user_id}
-                  rating={product.rating}
-                  href={`/product/${product.slug}`}
+                  rating={product?.rating}
+                  href={`/product/${product?.slug}`}
                   user={user}
                   buybtn={true}
                   profilecard={true}
@@ -217,7 +244,7 @@ const ProductReel = (props: ProductReelProps) => {
 
       {hasNextPage && !isLoading && <div ref={observerRef} className="h-10" />}
 
-      {!hasNextPage && hasInitiallyLoaded && (
+      {!hasNextPage && hasInitiallyLoaded && productsToRender.length && (
         <div className="flex justify-center items-center py-6 text-sm text-muted-foreground">
           No more products to load.
         </div>
