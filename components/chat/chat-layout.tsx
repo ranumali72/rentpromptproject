@@ -260,7 +260,7 @@ export function ChatLayout({
   onLayout={(sizes: number[]) => {
     document.cookie = `react-resizable-panels:layout=${JSON.stringify(sizes)}`;
   }}
-  className="h-full max-h-[660px] rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] items-stretch mt-36 md:mt-16"
+  className="h-full max-h-[660px] rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] items-stretch  md:mt-16"
 >
   <ResizablePanel
     defaultSize={defaultLayout[0]}
