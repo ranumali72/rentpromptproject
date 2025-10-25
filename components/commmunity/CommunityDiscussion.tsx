@@ -40,9 +40,9 @@ const CommunityDiscussion = () => {
       >
         <h2 className="text-3xl md:text-4xl font-medium text-secondary-foreground">
           Discussion
-        </div>
+        </h2>
         <Link href="https://discord.gg/kPkYbzMvN3" target="_blank">
-          <button className="w-full sm:w-auto bg-primary text-[hsl(var(--primary-foreground))] font-semibold py-2.5 px-5 rounded-full text-sm md:text-lg hover:scale-105 transition-transform">
+          <Button className="w-full sm:w-auto bg-primary text-[hsl(var(--primary-foreground))] font-semibold py-2.5 px-5 rounded-full text-sm md:text-lg hover:scale-105 transition-transform">
             Start a discussion →
           </Button>
         </Link>

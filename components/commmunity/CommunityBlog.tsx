@@ -39,7 +39,7 @@ const CommunityBlog = () => {
           Featured Blogs
         </h2>
         <Link prefetch href="/blog">
-          <button
+          <Button
             className="bg-primary
              text-[hsl(var(--primary-foreground))] font-semibold 
              py-2.5 px-4 rounded-full text-sm md:text-lg 
