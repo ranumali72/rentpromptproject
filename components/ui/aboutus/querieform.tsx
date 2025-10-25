@@ -1,7 +1,6 @@
 "use client";
 import React, { useState } from "react";
 import { toast } from "sonner";
-import { Label } from "../label";
 import { Textarea } from "../textarea";
 import { Input } from "../input";
 import { Button } from "../button";
@@ -21,7 +20,6 @@ export function QuerieForm() {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [errors, setErrors] = useState<Partial<FormData>>({});
   const [isLoading, setIsLoading] = useState(false);
-  const [isPrivacyChecked, setIsPrivacyChecked] = useState(false);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -39,10 +37,6 @@ export function QuerieForm() {
     }));
   };
 
-  const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsPrivacyChecked(e.target.checked);
-  };
-
   const validateForm = () => {
     const fieldErrors: Partial<FormData> = {};
     if (!formData.username) {
@@ -54,9 +48,6 @@ export function QuerieForm() {
     if (!formData.query) {
       fieldErrors.query = "Query is required.";
     }
-    // if (!isPrivacyChecked) {
-    //   toast.error("You must agree to the privacy policy.");
-    // }
 
     setErrors(fieldErrors);
     return Object.keys(fieldErrors).length === 0; 
@@ -112,7 +103,6 @@ export function QuerieForm() {
       <h2 className="mb-4 text-secondary-foreground text-3xl lg:text-4xl font-bold tracking-tight">
         Write to us
       </h2>
-
      
       <form
         className="rounded-lg text-secondary-foreground w-full mx-auto "
@@ -175,31 +165,6 @@ export function QuerieForm() {
         </div>
 
         <div className="mb-4 mb-md-0 mt-4 flex flex-col items-start space-y-2 md:flex-row md:items-center md:space-x-2 md:space-y-0">
-          {/* Checkbox with equal width */}
-          {/* <div className="w-full md:w-1/3 flex items-center">
-            <Input
-              id="privacyPolicy"
-              name="privacyPolicy"
-              type="checkbox"
-              checked={isPrivacyChecked} 
-              onChange={handleCheckboxChange}
-              className="w-4 h-4 text-green-400 bg-transparent border border-white rounded focus:ring-0 focus:outline-none"
-            />
-            <label
-              htmlFor="privacyPolicy"
-              className="text-sm text-gray-300 ml-2"
-            >
-              I agree to the{" "}
-              <a href="/privacypolicy" className="text-white-400 font-bold	">
-                privacy policy
-              </a>
-            </label>
-          </div> */}
-
-          {/* Spacer div for alignment */}
-
-
-          {/* Button with equal width */}
           <Button
             className=" w-full "
             type="submit"
@@ -217,14 +182,3 @@ export function QuerieForm() {
     </div>
   );
 }
-
-const LabelInputContainer: React.FC<{
-  children: React.ReactNode;
-  className?: string;
-}> = ({ children, className }) => {
-  return (
-    <div className={`flex flex-col space-y-2 w-full ${className}`}>
-      {children}
-    </div>
-  );
-};
