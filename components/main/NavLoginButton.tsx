@@ -16,7 +16,7 @@ const NavLoginButton = () => {
   };
 
   return (
-    <Button variant="gradient" onClick={handleLoginClick} className="h-7 px-2 text-xs lg:h-11 lg:px-6 lg:text-sm"
+    <Button variant="gradient" onClick={handleLoginClick} className="px-4 lg:px-6 lg:text-sm"
     >
       Login
     </Button>

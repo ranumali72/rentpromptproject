@@ -33,22 +33,6 @@ const Navbar = ({ user }) => {
 
   const coinBalance = user?.coinBalance ?? 0;
 
-  // Fetch categories
-  // useEffect(() => {
-  //   const fetchCategories = async () => {
-  //     try {
-  //       const response = await fetch("/api/category?limit=0");
-  //       const data = await response.json();
-  //       setCategories(data.docs);
-  //     } catch (error) {
-  //       console.error("Error fetching categories:", error);
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-
-  //   fetchCategories();
-  // }, []);
 
   useEffect(() => {
   const handleResize = () => {
@@ -158,26 +142,8 @@ const Navbar = ({ user }) => {
             Sell
         </Button>
         </Link>
-
-        {pathname === "/sign-in" && !user?.id && (
-          <div className="mr-4">
-            <NavSignUpButton />
-          </div>
-        )}
         
         <AccountDropdown4 user={user} />
- 
-        {/* <button className="hidden lg:flex items-center justify-center gap-2
-          bg-gradient-to-r from-primary to-ring text-primary-foreground
-          font-semibold text-xs lg:text-sm px-2 lg:px-3 h-8 lg:h-9 rounded-[var(--radius)]
-          border border-border transition-all duration-200 hover:brightness-110 relative overflow-hidden">
-          <Link href="/dashboard" className="flex items-center z-10">
-            <span className="z-10">Sell</span>
-          </Link>
-          <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent
-            opacity-0 group-hover:opacity-100 transition-opacity duration-500
-            blur-sm animate-shimmer pointer-events-none" />
-        </button> */}
       </div>
     </div>
   </div>
