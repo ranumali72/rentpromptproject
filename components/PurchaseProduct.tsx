@@ -7,49 +7,63 @@ import { Purchase } from "@/server/payload-types";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 import { Loader2, Calendar, Tag, Download, ExternalLink } from "lucide-react";
+import Image from "next/image";
+interface PurchaseProductProps {
+  user: any;
+  initialPurchases: any[];
+  initialPagination: {
+    totalDocs: number;
+    totalPages: number;
+    page: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+  };
+}
 
-const PurchaseProduct = ({ user, purchases }: any) => {
+const PurchaseProduct = ({ user, initialPurchases, initialPagination }: PurchaseProductProps) => {
   const [showAlldescription, setShowAllDescription] = useState(null);
-  const [displayedPurchases, setDisplayedPurchases] = useState<any[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [purchases, setPurchases] = useState<any[]>(initialPurchases);
+  const [pagination, setPagination] = useState(initialPagination);
   const [isLoading, setIsLoading] = useState(false);
-  
-  const itemsPerPage = 10;
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
-  // Load initial purchases
-  useEffect(() => {
-    if (purchases && purchases.length > 0) {
-      const initialPurchases = purchases.slice(0, itemsPerPage);
-      setDisplayedPurchases(initialPurchases);
+  // Load more purchases
+  const loadMorePurchases = useCallback(async () => {
+    if (isLoadingMore || !pagination.hasNextPage) return;
+    
+    setIsLoadingMore(true);
+    const nextPage = pagination.page + 1;
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/getUserPurchases?purchaseType=assets&page=${nextPage}&limit=10`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: 'include',
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        setPurchases(prev => [...prev, ...data.data]);
+        setPagination(data);
+      }
+    } catch (error) {
+      console.error("Error loading more purchases:", error);
+    } finally {
+      setIsLoadingMore(false);
     }
-  }, [purchases]);
-
-  // Load more purchases for infinite scroll
-  const loadMorePurchases = useCallback(() => {
-    if (isLoading) return;
-    
-    setIsLoading(true);
-    const nextPage = currentPage + 1;
-    const startIndex = 0;
-    const endIndex = nextPage * itemsPerPage;
-    
-    setTimeout(() => {
-      const newPurchases = purchases.slice(startIndex, endIndex);
-      setDisplayedPurchases(newPurchases);
-      setCurrentPage(nextPage);
-      setIsLoading(false);
-    }, 300);
-  }, [currentPage, purchases, isLoading]);
+  }, [pagination, isLoadingMore]);
 
   // Infinite scroll observer
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && !isLoading) {
-          const totalLoaded = currentPage * itemsPerPage;
-          if (totalLoaded < purchases.length) {
-            loadMorePurchases();
-          }
+        if (entries[0].isIntersecting && !isLoadingMore && pagination.hasNextPage) {
+          loadMorePurchases();
         }
       },
       { threshold: 0.1 }
@@ -65,7 +79,7 @@ const PurchaseProduct = ({ user, purchases }: any) => {
         observer.unobserve(loadMoreTrigger);
       }
     };
-  }, [currentPage, isLoading, purchases?.length, loadMorePurchases]);
+  }, [loadMorePurchases, isLoadingMore, pagination.hasNextPage]);
 
   const handleCardClick = (purchase: Purchase) => {
     setShowAllDescription(purchase);
@@ -86,29 +100,23 @@ const PurchaseProduct = ({ user, purchases }: any) => {
     }).format(amount);
   };
 
-  const truncateId = (id: string) => {
-    return `${id.substring(0, 8)}...${id.substring(id.length - 6)}`;
-  };
-
-  const hasMorePurchases = displayedPurchases.length < (purchases?.length || 0);
-
   return (
     <>
       <Loader />
-      <div className="mx-auto lg:px-6 pt-12">
+      <div className="mx-auto">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4  mb-0 md:mb-4">
           <div>
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-left text-foreground">
               Product Purchases
             </h1>
             <p className="text-muted-foreground mt-2">
-             Total Purchases : {purchases?.length || 0} 
+              Total Purchases: {pagination.totalDocs} 
             </p>
           </div>
         </div>
 
-        {!purchases || purchases.length === 0 ? (
+        {purchases.length === 0 ? (
           <div className="text-center mt-20 mb-20 text-muted-foreground">
             <div className="flex flex-col items-center gap-4">
               <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center">
@@ -124,132 +132,139 @@ const PurchaseProduct = ({ user, purchases }: any) => {
             </div>
           </div>
         ) : (
-         <>
-  {/* Products Grid */}
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 py-4 sm:py-6">
-    {displayedPurchases.map((purchase: any) => (
-      <div
-        key={purchase.id}
-        className="bg-card border border-border p-4 sm:p-6 rounded-lg 
-                   shadow-sm hover:shadow-md cursor-pointer 
-                   transition-all duration-300 h-full flex flex-col
-                   hover:border-primary/30"
-        onClick={() => handleCardClick(purchase)}
-      >
-        <div className="space-y-3 sm:space-y-4 text-foreground flex-1">
-          {/* Product Name - First for better hierarchy */}
-          <div>
-            <p className="text-sm font-semibold text-secondary-foreground mb-1">
-              Product
-            </p>
-            <p className="text-base sm:text-lg font-medium line-clamp-2">
-              {purchase?.product?.name}
-            </p>
-          </div>
+          <>
+            {/* Products Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 py-4 sm:py-6">
+              {purchases.map((purchase: any) => (
+                <div
+                  key={purchase.id}
+                  className="bg-card border border-border p-4 sm:p-6 rounded-lg 
+                           shadow-sm hover:shadow-md cursor-pointer 
+                           transition-all duration-300 h-full flex flex-col
+                           hover:border-primary/30"
+                  onClick={() => handleCardClick(purchase)}
+                >
+                  <div className="space-y-3 sm:space-y-4 text-foreground flex-1">
+                    {/* Product Name */}
+                    <div>
+                      <p className="text-sm font-semibold text-secondary-foreground mb-1">
+                        Product
+                      </p>
+                      <p className="text-base sm:text-lg font-medium line-clamp-2">
+                        {purchase?.product?.name}
+                      </p>
+                    </div>
 
-          {/* Purchase Details - Compact layout */}
-          <div className="space-y-2">
-            {/* Purchase ID */}
-            <div>
-              <p className="text-xs font-semibold text-secondary-foreground mb-1">
-                Purchase ID
-              </p>
-              <p className="text-xs font-mono bg-muted/50 px-2 py-1 rounded truncate">
-                {purchase.id.substring(0, 16)}...
-              </p>
+                    {/* Purchase Details */}
+                    <div className="space-y-2">
+                      <div>
+                        <p className="text-xs font-semibold text-secondary-foreground mb-1">
+                          Purchase ID
+                        </p>
+                        <p className="text-xs font-mono bg-muted/50 px-2 py-1 rounded truncate">
+                          {purchase.id.substring(0, 16)}...
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                          <p className="text-xs font-semibold text-secondary-foreground mb-1">
+                            Date
+                          </p>
+                          <p className="text-xs sm:text-sm text-muted-foreground">
+                            {formatDate(purchase.createdAt)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-secondary-foreground mb-1">
+                            Price
+                          </p>
+                          <p className="text-xs sm:text-sm text-muted-foreground font-semibold text-green-600">
+                            
+                            <span className="text-gray-300">
+                         {purchase.product.price}
+                      </span>
+                             <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                            alt="Coin"
+                            width={23}
+                           height={23}
+                           />
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Download Button */}
+                    <div 
+                      className="pt-2 sm:pt-3 mt-auto"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <DownloadButton
+                        productFiles={purchase.product.product_files}
+                        product={purchase.product}
+                        userId={user.id}
+                        type="product"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
 
-            {/* Date and Price in row */}
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <div>
-                <p className="text-xs font-semibold text-secondary-foreground mb-1">
-                  Date
-                </p>
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  {formatDate(purchase.createdAt)}
-                </p>
+            {/* Load More Section */}
+            {pagination.hasNextPage && (
+              <div id="load-more-trigger" className="flex justify-center items-center py-6 sm:py-8">
+                <div className="flex flex-col items-center gap-3 sm:gap-4">
+                  {isLoadingMore && (
+                    <div className="flex items-center gap-2 text-muted-foreground text-sm sm:text-base">
+                      <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
+                      Loading more purchases...
+                    </div>
+                  )}
+                  {!isLoadingMore && (
+                    <Button
+                      variant="outline"
+                      onClick={loadMorePurchases}
+                      className="text-sm px-4 py-2 h-auto"
+                    >
+                      Load More ({purchases.length} of {pagination.totalDocs})
+                    </Button>
+                  )}
+                </div>
               </div>
-              <div>
-                <p className="text-xs font-semibold text-secondary-foreground mb-1">
-                  Price
-                </p>
-                <p className="text-xs sm:text-sm text-muted-foreground font-semibold text-green-600">
-                  {formatPrice(purchase.product.price || 0)}
-                </p>
-              </div>
-            </div>
-          </div>
+            )}
 
-          {/* Download Button */}
-          <div 
-            className="pt-2 sm:pt-3 mt-auto"
-            onClick={(e) => e.stopPropagation()}
+            {/* All loaded message */}
+            {!pagination.hasNextPage && purchases.length > 0 && (
+              <div className="text-center py-6 sm:py-8 text-muted-foreground text-sm sm:text-base">
+                <div className="flex flex-col items-center gap-2">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center">
+                    <span className="text-sm sm:text-base">✓</span>
+                  </div>
+                  <p>All purchases loaded</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground/70">
+                    Showing {purchases.length} of {pagination.totalDocs} purchases
+                  </p>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* Continue shopping */}
+        <div className="mt-6 sm:mt-8 text-center sm:text-right px-4 sm:px-0">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 sm:gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
           >
-            <DownloadButton
-              productFiles={purchase.product.product_files}
-              product={purchase.product}
-              userId={user.id}
-              type="product"
-            />
-          </div>
+            Continue Shopping
+            <span className="text-base">→</span>
+          </Link>
         </div>
       </div>
-    ))}
-  </div>
 
-  {/* Infinite Scroll Loader */}
-  {hasMorePurchases && (
-    <div id="load-more-trigger" className="flex justify-center items-center py-6 sm:py-8">
-      <div className="flex flex-col items-center gap-3 sm:gap-4">
-        {isLoading && (
-          <div className="flex items-center gap-2 text-muted-foreground text-sm sm:text-base">
-            <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
-            Loading more purchases...
-          </div>
-        )}
-        {!isLoading && (
-          <Button
-            variant="outline"
-            onClick={loadMorePurchases}
-            className="text-sm px-4 py-2 h-auto"
-          >
-            Load More
-          </Button>
-        )}
-      </div>
-    </div>
-  )}
-
-  {/* Show message when all purchases are loaded */}
-  {!hasMorePurchases && displayedPurchases.length > 0 && (
-    <div className="text-center py-6 sm:py-8 text-muted-foreground text-sm sm:text-base">
-      <div className="flex flex-col items-center gap-2">
-        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center">
-          <span className="text-sm sm:text-base">✓</span>
-        </div>
-        <p>All purchases loaded</p>
-        <p className="text-xs sm:text-sm text-muted-foreground/70">
-          {displayedPurchases.length} purchases total
-        </p>
-      </div>
-    </div>
-  )}
-
-  {/* Continue shopping */}
-  <div className="mt-6 sm:mt-8 text-center sm:text-right px-4 sm:px-0">
-    <Link
-      href="/"
-      className="inline-flex items-center gap-1 sm:gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
-    >
-      Continue Shopping
-      <span className="text-base">→</span>
-    </Link>
-  </div>
-</>
-        )}
-      </div>
-
-      {/* Modal */}
+      {/* Modal - keep your existing modal code */}
       {showAlldescription && (
         <SpaceModal
           title="Purchase Details"
@@ -259,7 +274,7 @@ const PurchaseProduct = ({ user, purchases }: any) => {
             setShowAllDescription(null);
           }}
         >
-          <div className="space-y-6 py-2 pb-4 text-foreground">
+           <div className="space-y-6 py-2 pb-4 text-foreground">
             <div>
               <h3 className="text-2xl font-bold text-foreground">
                 {showAlldescription?.product?.name}

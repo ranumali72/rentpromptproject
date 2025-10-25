@@ -34,7 +34,6 @@ type Tags =
 
 const BlogChild = () => {
   const [blogs, setBlogs] = useState<any[]>([]);
-  const [filteredBlogs, setFilteredBlogs] = useState<any[]>([]);
   const [selectedTags, setSelectedTags] = useState<Tags>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [initialLoading, setInitialLoading] = useState(true); // NEW: For first load
@@ -56,8 +55,7 @@ const BlogChild = () => {
       options: [
         { label: "All", value: "all", checked: true },
         { label: "Featured", value: "isFeatured", checked: false },
-        { label: "Most Popular", value: "likes", checked: false },
-        { label: "Latest", value: "createdAt", checked: false },
+        
       ],
     },
     {
@@ -83,124 +81,83 @@ const BlogChild = () => {
     },
   ]);
 
-  const fetchBlogs = async () => {
-    if (isFetching || !hasMore) return;
+  // Build query string for API
+  const buildQueryString = () => {
+    const params = new URLSearchParams();
+    params.append("page", page.toString());
+    params.append("limit", "10");
+
+    if (searchQuery) params.append("search", searchQuery);
+    if (selectedTags && selectedTags !== "All Blogs") params.append("category", selectedTags);
+    if (readingTimeFilter && readingTimeFilter !== "all") params.append("readingTime", readingTimeFilter);
+    if (sortingString && sortingString !== "all") {
+      if (sortingString === "isFeatured") {
+        params.append("featured", "true");
+      } else {
+        params.append("sortBy", sortingString);
+      }
+    }
+
+    return params.toString();
+  };
+
+  const fetchBlogs = async (resetBlogs = false) => {
+    if (isFetching || (!hasMore && !resetBlogs)) return;
 
     setIsFetching(true);
 
     try {
+      const queryString = buildQueryString();
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getAllBlogs?page=${page}&limit=10`
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getAllBlogs?${queryString}`
       );
+      
       if (!response.ok) throw new Error("Failed to load blogs");
 
       const data = await response.json();
 
-      if (data.data.length === 0) {
-        setHasMore(false);
+      if (resetBlogs) {
+        // When filters change, reset the blog list
+        setBlogs(data.data);
+        setHasMore(data.pagination?.hasNextPage ?? false);
       } else {
-        // Remove duplicates when adding new blogs
-        setBlogs((prev) => {
-          const combined = [...prev, ...data.data];
-          const unique = combined.filter(
-            (blog, index, self) =>
-              index === self.findIndex((b) => b.id === blog.id)
-          );
-          return unique;
-        });
-        // Don't directly update filteredBlogs here - let the useEffect handle filtering
-
-        if (data.data.length < 10) {
+        // For pagination, append new blogs
+        if (data.data.length === 0) {
           setHasMore(false);
+        } else {
+          setBlogs((prev) => {
+            const combined = [...prev, ...data.data];
+            // Remove duplicates
+            const unique = combined.filter(
+              (blog, index, self) =>
+                index === self.findIndex((b) => b.id === blog.id)
+            );
+            return unique;
+          });
+          setHasMore(data.pagination?.hasNextPage ?? false);
         }
       }
     } catch (err) {
       setError("Failed to load blogs");
+      console.error(err);
     } finally {
-      setInitialLoading(false); // CHANGED: Set initial loading to false
+      setInitialLoading(false);
       setIsFetching(false);
     }
   };
 
+  // Fetch blogs on page change
   useEffect(() => {
     fetchBlogs();
   }, [page]);
 
+  // Reset and fetch when filters change
   useEffect(() => {
-    let filtered = blogs;
-
-    // Apply tag/category filter
-    if (selectedTags && selectedTags !== "All Blogs") {
-      filtered = filtered.filter((blog) => {
-        if (typeof blog.tags === "string") {
-          return blog.tags.toLowerCase().includes(selectedTags.toLowerCase());
-        }
-        return false;
-      });
-    }
-
-    // Apply search filter
-    if (searchQuery) {
-      const lowerCaseQuery = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (blog) =>
-          blog.title.toLowerCase().includes(lowerCaseQuery) ||
-          blog.content.toLowerCase().includes(lowerCaseQuery)
-      );
-    }
-
-    // Apply reading time filter
-    if (readingTimeFilter && readingTimeFilter !== "all") {
-      filtered = filtered.filter((blog) => {
-        const readingTime = parseInt(blog.time) || 0;
-        let matches = false;
-        switch (readingTimeFilter) {
-          case "quick":
-            matches = readingTime < 5;
-            break;
-          case "medium":
-            matches = readingTime >= 5 && readingTime <= 10;
-            break;
-          case "long":
-            matches = readingTime > 10;
-            break;
-          default:
-            matches = true;
-        }
-        return matches;
-      });
-    }
-
-    // Apply featured filter (this should be a filter, not just sorting)
-    if (sortingString === "isFeatured") {
-      filtered = filtered.filter((blog) => {
-        return blog.isFeatured === true;
-      });
-    }
-
-    // Apply sorting (likes, createdAt) - these are actual sorting, not filtering
-    if (sortingString && sortingString !== "isFeatured") {
-      filtered = [...filtered].sort((a, b) => {
-        switch (sortingString) {
-          case "likes":
-            return (b.likes || 0) - (a.likes || 0);
-          case "createdAt":
-            const dateA = new Date(a.createdAt).getTime();
-            const dateB = new Date(b.createdAt).getTime();
-            return dateB - dateA; // Latest first (descending order)
-          default:
-            return 0;
-        }
-      });
-    }
-
-    // Remove duplicates based on blog ID
-    const uniqueFiltered = filtered.filter(
-      (blog, index, self) => index === self.findIndex((b) => b.id === blog.id)
-    );
-
-    setFilteredBlogs(uniqueFiltered);
-  }, [selectedTags, searchQuery, blogs, sortingString, readingTimeFilter]);
+    // Reset to page 1 and fetch with new filters
+    setPage(1);
+    setHasMore(true);
+    fetchBlogs(true);
+  }, [selectedTags, searchQuery, sortingString, readingTimeFilter]);
 
   const handleFilter = (tag: Tags) => {
     setSelectedTags(tag);
@@ -248,23 +205,11 @@ const BlogChild = () => {
 
     // Handle specific filter logic
     if (sectionTitle === "Blog Categories") {
-      if (optionValue !== "all") {
-        console.log("Setting selectedTags to:", optionValue);
-        setSelectedTags(optionValue as Tags);
-      } else {
-        console.log("Clearing selectedTags");
-        setSelectedTags("");
-      }
+      setSelectedTags(optionValue === "all" ? "" : (optionValue as Tags));
     } else if (sectionTitle === "Sort By") {
       setSortingString(optionValue === "all" ? "" : optionValue);
     } else if (sectionTitle === "Reading Time") {
-      if (optionValue !== "all") {
-        console.log("Setting reading time filter to:", optionValue);
-        setReadingTimeFilter(optionValue);
-      } else {
-        console.log("Clearing reading time filter");
-        setReadingTimeFilter("");
-      }
+      setReadingTimeFilter(optionValue === "all" ? "" : optionValue);
     }
   };
 
@@ -445,14 +390,6 @@ const BlogChild = () => {
               >
                 Featured
               </DropdownMenuItem>
-              {/* <DropdownMenuItem onClick={() => {
-                setSortingString("likes");
-                setFilters(prev => prev.map(section =>
-                  section.title === "Sort By"
-                    ? { ...section, options: section.options.map(opt => ({ ...opt, checked: opt.value === "likes" })) }
-                    : section
-                ));
-              }}>Most liked</DropdownMenuItem> */}
               <DropdownMenuItem
                 onClick={() => {
                   setSortingString("createdAt");
@@ -485,11 +422,9 @@ const BlogChild = () => {
               <SkeletonCard key={index} />
             ))}
           </div>
-        ) : filteredBlogs.length > 0 ? (
-          // Show blogs when available
-          <div className="grid grid-cols-1  gap-y-6 sm-gap-y-2 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-2 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full sm:px-0 px-0">
-            {" "}
-            {filteredBlogs.map((blog, index) => (
+        ) : blogs.length > 0 ? (
+          <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-2 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full sm:px-0 px-0">
+            {blogs.map((blog) => (
               <GlobalCard
                 key={blog.id}
                 id={blog.id}
@@ -511,9 +446,7 @@ const BlogChild = () => {
         ) : (
           // Show "not found" only when initial load is done and no blogs match filters
           <div className="text-center py-24 text-muted-foreground">
-            {blogs.length === 0
-              ? "No blogs available"
-              : "No blogs match your filters"}
+            No blogs match your filters
           </div>
         )}
 
@@ -524,7 +457,7 @@ const BlogChild = () => {
           </div>
         )}
 
-        {!hasMore && !isFetching && filteredBlogs.length > 0 && (
+        {!hasMore && !isFetching && blogs.length > 0 && (
           <div className="text-center py-4 text-muted-foreground">
             No more blogs
           </div>
