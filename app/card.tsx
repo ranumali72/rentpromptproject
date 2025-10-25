@@ -535,7 +535,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       </span>
                     </button>
                   )}
-                </Badge>
+                </Badge>): (""
               ) }
 
               {isBlog && createdAt && (
