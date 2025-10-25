@@ -10,19 +10,19 @@ import { Button } from "@/components/ui/button";
 const cardsData = [
   {
     icon: <Users size={50} className="text-[hsl(var(--muted-foreground))]" />,
-    number: 2000,
+    number: 30000,
     suffix: "+",
     description: "Active Members",
   },
   {
     icon: <PenLine size={50} className="text-[hsl(var(--muted-foreground))]" />,
-    number: 3500,
+    number: 500,
     suffix: "+",
-    description: "Posts",
+    description: "Projects",
   },
   {
     icon: <HeartHandshake size={50} className="text-[hsl(var(--muted-foreground))]" />,
-    number: 20,
+    number: 100,
     suffix: "+",
     description: "Partners",
   },
@@ -40,9 +40,9 @@ const CommunityDiscussion = () => {
       >
         <h2 className="text-3xl md:text-4xl font-medium text-secondary-foreground">
           Discussion
-        </h2>
-        <Link href="https://discord.gg/kPkYbzMvN3" target="_blank" className="shrink-0">
-          <Button variant="default" className="rounded-full text-sm md:text-md">
+        </div>
+        <Link href="https://discord.gg/kPkYbzMvN3" target="_blank">
+          <button className="w-full sm:w-auto bg-primary text-[hsl(var(--primary-foreground))] font-semibold py-2.5 px-5 rounded-full text-sm md:text-lg hover:scale-105 transition-transform">
             Start a discussion →
           </Button>
         </Link>
