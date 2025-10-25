@@ -176,18 +176,21 @@ const AiAppDetailsClient = ({
         onTryNow={handleTryNowClick}
       />
       <div className="bg-card border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 py-8 md:py-10 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 py-8 md:py-10 lg:pl-14 lg:pr-8">
           <ScrollAnimations animation="slideUp" delay={100}>
             <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
               <div className="relative w-full pb-4 lg:w-1/2">
-                <Link
-                  prefetch={true}
-                  href="/marketplace"
-                  className="absolute left-5 -top-10 -translate-x-1/2 z-20 inline-flex h-8 items-center justify-center rounded-full bg-primary px-4 text-primary-foreground shadow-lg transition hover:bg-primary/80"
-                  aria-label="Back to AI Apps"
-                >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                </Link>
+                <div className="mb-1.5 -mt-10 flex justify-start">
+                  <Link prefetch={true} href="/marketplace">
+                    <button
+                      className="card-border-enhanced text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200"
+                      style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
+                      aria-label="Back to AI Apps"
+                    >
+                      <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  </Link>
+                </div>
                 <div className="overflow-hidden rounded-2xl bg-accent shadow-lg">
                   <div className="h-[320px] sm:h-[420px]">
                     <ImageSlider urls={validUrls} selectedIndex={selectedImageIndex} onArrowClick={() => {}} />
@@ -273,9 +276,9 @@ const AiAppDetailsClient = ({
                 </div>
 
                 <div className="flex flex-col gap-4">
-                  <div className="flex w-full flex-wrap items-center gap-3 sm:flex-nowrap sm:justify-between">
-                    <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:flex-nowrap">
-                      <div className="flex items-center gap-3">
+                  <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:flex-nowrap">
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <div className="flex items-center gap-1">
                         <span className="text-3xl sm:text-4xl font-bold text-white">
                           {totalPrice === 0 ? "FREE" : totalPrice}
                         </span>
@@ -292,14 +295,14 @@ const AiAppDetailsClient = ({
                       <button
                         type="button"
                         onClick={handleTryNowClick}
-                        className="group relative inline-flex w-full sm:w-auto items-center justify-center rounded-[var(--radius)] bg-gradient-to-tr from-violet-500 to-primary to-40% px-5 py-2 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        className="group relative inline-flex w-auto items-center justify-center rounded-[var(--radius)] bg-gradient-to-tr from-violet-500 to-primary to-40% px-5 py-2 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                       >
                         <span className="relative z-10">Try Now</span>
                         <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-white/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                       </button>
                     </div>
 
-                    <div className="ml-auto flex flex-wrap items-center gap-2 sm:ml-0 sm:flex-nowrap sm:justify-end sm:gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3">
                       <LikeButton
                         productId={rapp.id}
                         userId={user?.id ?? null}
@@ -366,7 +369,7 @@ const AiAppDetailsClient = ({
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 lg:pl-14 lg:pr-8">
         <ScrollAnimations animation="slideUp" delay={250}>
           <div className="space-y-6">
             <div

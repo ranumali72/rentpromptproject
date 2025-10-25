@@ -613,15 +613,34 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     setIsModalOpen(false);
   }
 
+  // Add a style tag to ensure consistent cursor behavior
+  React.useEffect(() => {
+    const style = document.createElement('style');
+    style.textContent = `
+      .input-cursor-fix * {
+        cursor: text !important;
+      }
+      .input-cursor-fix input,
+      .input-cursor-fix textarea {
+        caret-color: auto !important;
+      }
+    `;
+    document.head.appendChild(style);
+    
+    // Cleanup function that doesn't return the removed node
+    return () => {
+      document.head.removeChild(style);
+    };
+  }, []);
+
   return (
-    <div className="space-y-6 p-4 sm:p-6 min-h-[530px]">
+    <div className="space-y-6 p-4 sm:p-6 min-h-[530px] input-cursor-fix">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] min-h-[510px] items-stretch">
         <form
           className="
           flex flex-col gap-6 rounded-2xl border border-border
           bg-background p-6
           transition-none
-          cursor-default
           [transform:translateZ(0)]
           will-change:transform
         "
@@ -1075,17 +1094,21 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
               </div>
             ) : (
               <div className="flex h-full min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-border/60 bg-background/40 px-6 py-12 text-center">
-                <Sparkles className="h-10 w-10 text-primary" />
-                <p className="mt-3 text-base font-semibold text-foreground">Output will be displayed here</p>
+                <Sparkles 
+                  className={`h-10 w-10 text-primary ${spinLoading ? 'animate-spin' : ''}`}
+                  style={spinLoading ? { animationDuration: '1.5s' } : {}}
+                />
+                <p className="mt-3 text-base font-semibold text-foreground">
+                  {spinLoading ? 'Generating output...' : 'Output will be displayed here'}
+                </p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Fill in the inputs on the left and hit Generate to preview the results.
+                  {spinLoading ? 'Please wait while we process your request...' : 'Fill in the inputs on the left and hit Generate to preview the results.'}
                 </p>
               </div>
             )}
           </div>
         </div>
       </div>
-
       <RentModal isOpen={isModalOpen} onClose={closeModal}>
         <img
           src={output}
