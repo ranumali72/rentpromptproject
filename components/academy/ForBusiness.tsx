@@ -38,7 +38,7 @@ const Forbusiness: React.FC = () => {
   return (
     <section id="business" className="w-full bg-transparent py-16 md:px-8 px-6">
       {/* Header Section */}
-      <div className=" max-w-[1400px] flex flex-col md:flex-row md:justify-between md:items-center gap-6">
+      <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row md:justify-between md:items-center gap-6">
         <div>
           <h2 className="text-4xl md:text-6xl font-semibold leading-tight">
             Upgrade your Team;<br className="hidden md:block" /> Upscale your Business
@@ -51,15 +51,18 @@ const Forbusiness: React.FC = () => {
             <Button
                       variant="outline"
                       size="lg"
+                      asChild
                         className="inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1"
                       >
-                        Upgrade Your Team
-                        <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+                        <a href="mailto:business@rentprompts.com">
+                          Upgrade Your Team
+                          <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+                        </a>
                       </Button>
       </div>
 
       {/* Features Section */}
-      <div className=" mx-auto mt-16">
+      <div className="max-w-[1400px] mx-auto mt-16">
         <h3 className="text-xl font-semibold mb-8">Why learn with Rentprompts?</h3>
 
         <div className="grid sm:grid-cols-2 gap-10">

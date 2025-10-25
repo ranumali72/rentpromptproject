@@ -6,10 +6,10 @@ import AcademyFooter from "@/components/academy/AcademyFooter";
 import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
 import TestimonialsSection from "@/components/academy/testimonials";
 
-export default async function CoursePage({ params }: { params: { courseId: string } }) {
+export default async function CoursePage({ params }: { params: { slug: string } }) {
   try {
-    const courseId = params.courseId;
-    const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${courseId}`;
+    const slug = params.slug;
+    const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${slug}`;
     const res = await fetch(apiUrl, { next: { revalidate: 60 } });
     
     if (!res.ok) {
@@ -29,11 +29,11 @@ export default async function CoursePage({ params }: { params: { courseId: strin
         <Loader />
 
         {/* Course content */}
-        <CourseDetail initialCourse={course} params={{ courseId }} />
+        <CourseDetail initialCourse={course} params={{ courseId: slug }} />
 
         {/* Popular Courses section */}
-        <section id="courses" className="bg-background py-16 px-4">
-          <div className="max-w-[1400px] mx-auto px-8 space-y-4">
+        <section id="courses" className="bg-background py-16">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 space-y-4">
             <h2 className="heading-2 text-secondary-foreground">Popular Courses</h2>
             <p className="text-lg text-muted-foreground mb-6">Explore other top courses our learners love.</p>
             <PopularCoursesSlider excludeId={course.id} />

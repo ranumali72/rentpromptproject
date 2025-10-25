@@ -5,31 +5,23 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
-import ReactMarkdown from "react-markdown";
-import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
-import { Copy, Download, Pencil, Zap, Save, Share2, Sparkles } from "lucide-react";
+import { Copy, Download, Pencil, Zap, Save, Share2, Sparkles, FileText } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { User } from "@/server/payload-types";
 import RentModal from "./RentModal";
-import Link from "next/link";
-import { jsPDF } from "jspdf";
-import html2pdf from "html2pdf.js";
-import showdown from "showdown";
-import { saveAs } from "file-saver";
-// import { Document, Packer, Paragraph, TextRun } from "docx";
-import { GrDocumentPdf } from "react-icons/gr";
-import { SpaceModal } from "@/components/SpaceModal";
-import { FaRegFileWord } from "react-icons/fa";
-import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
-// import { Textarea } from "../ui/textarea";
 import { UpdatedTextArea } from "../ui/updatedTextArea";
 import { useSetCoinBalance } from "@/lib/userStore";
-import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
+import dynamic from "next/dynamic";
+const ReactMarkdown = dynamic(() => import("react-markdown"), {
+  ssr: false,
+});
+const ImageWithAspectRatio = dynamic(() => import("@/components/ImageWithAspectRatio"), {
+  ssr: false,
+});
 
 interface RentFormProps {
   rapp: any;
@@ -292,7 +284,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
 
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async() => {
+    const html2pdf = (await import("html2pdf.js")).default;
+    const showdown = (await import("showdown")).default;
     if (!output) return;
 
     const converter = new showdown.Converter();
@@ -367,7 +361,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
 
 
-  const handleDownloadWord = () => {
+  const handleDownloadWord = async() => {
+    const showdown = (await import("showdown")).default;
+    const { saveAs } = await import("file-saver");
 
     const converter = new showdown.Converter();
     const html = converter.makeHtml(output); // output is your Markdown string
@@ -991,7 +987,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-foreground transition hover:bg-background/70"
                               onClick={handleDownloadPdf}
                             >
-                              <GrDocumentPdf className="h-4 w-4" />
+                              <FileText className="h-4 w-4" />
                               Download PDF
                             </button>
                             <button
@@ -999,7 +995,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               className="mt-1 flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-foreground transition hover:bg-background/70"
                               onClick={handleDownloadWord}
                             >
-                              <FaRegFileWord className="h-4 w-4" />
+                              <Download className="h-4 w-4" />
                               Download Word
                             </button>
                           </div>

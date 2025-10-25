@@ -172,11 +172,11 @@ const ProductCommentsSection = ({
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <MessageCircle className="h-6 w-6 text-primary" />
-          <h2 className="text-2xl font-bold text-foreground">Reviews</h2>
+          <h2 className="text-xl font-bold text-foreground">Reviews</h2>
         </div>
         <button
           onClick={handleAddReviewClick}
-          className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
         >
           {showCommentForm ? (
             <>
@@ -214,11 +214,7 @@ const ProductCommentsSection = ({
                   className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold whitespace-nowrap"
                 >
                   <Send className="h-4 w-4" />
-                  {loading
-                    ? "Posting..."
-                    : isEditing
-                    ? "Update"
-                    : "Submit"}
+                  {loading ? "Posting..." : isEditing ? "Update" : "Submit"}
                 </button>
                 {isEditing && (
                   <button
@@ -243,7 +239,10 @@ const ProductCommentsSection = ({
           </div>
         ) : (
           sortedComments.map((comment, index) => (
-            <div key={index} className="flex items-start gap-3 p-4 bg-accent/30 rounded-lg">
+            <div
+              key={index}
+              className="flex items-start gap-3 p-4 bg-accent/30 rounded-lg"
+            >
               <div className="flex-shrink-0 w-10 h-10 sm:w-8 sm:h-8 bg-primary rounded-full flex items-center justify-center">
                 {comment.user.profileImage?.url ? (
                   <Image

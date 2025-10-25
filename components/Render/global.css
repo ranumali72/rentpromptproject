@@ -77,3 +77,9 @@ body {
     padding: 0px !important;
   }
 }
+
+@media screen and (max-width: 350px) {
+  .max-350-hidden {
+    display: none !important;
+  }
+}

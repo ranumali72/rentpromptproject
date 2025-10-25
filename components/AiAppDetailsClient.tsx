@@ -4,17 +4,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check } from "lucide-react";
-import ImageSlider from "@/components/ImageSlider";
 import DescriptionToggle from "@/components/DescriptionToggle";
 import StarRating from "@/components/RatingStar";
 import ScrollAnimations from "@/components/ScrollAnimations";
 import { cn } from "@/lib/utils";
 import AiAppCommentsSection from "@/components/AiAppCommentsSection";
 import LikeButton from "@/components/RappLikeButton";
-import RentForm from "@/components/rent/RentForm";
 import AiAppShareButton from "@/components/AiAppShareButton";
 // import AiAppWishlistButton from "@/components/AiAppWishlistButton";
 import AiAppStickyHeader from "@/components/AiAppStickyHeader";
+import dynamic from "next/dynamic";
+const RentForm = dynamic(() => import("@/components/rent/RentForm"), {
+  ssr: false,
+});
+const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
+  ssr: false,
+});
 
 interface AiAppDetailsClientProps {
   rapp: any;

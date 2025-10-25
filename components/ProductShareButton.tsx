@@ -10,7 +10,11 @@ interface ProductShareButtonProps {
   productImage?: string;
 }
 
-const ProductShareButton = ({ productName, productUrl, productImage }: ProductShareButtonProps) => {
+const ProductShareButton = ({
+  productName,
+  productUrl,
+  productImage,
+}: ProductShareButtonProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -27,13 +31,17 @@ const ProductShareButton = ({ productName, productUrl, productImage }: ProductSh
 
   const handleTwitterShare = () => {
     const text = `Check out this amazing product: ${productName}`;
-    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(productUrl)}`;
-    window.open(twitterUrl, '_blank', 'width=600,height=400');
+    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+      text
+    )}&url=${encodeURIComponent(productUrl)}`;
+    window.open(twitterUrl, "_blank", "width=600,height=400");
   };
 
   const handleFacebookShare = () => {
-    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(productUrl)}`;
-    window.open(facebookUrl, '_blank', 'width=600,height=400');
+    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+      productUrl
+    )}`;
+    window.open(facebookUrl, "_blank", "width=600,height=400");
   };
 
   return (
@@ -48,21 +56,21 @@ const ProductShareButton = ({ productName, productUrl, productImage }: ProductSh
 
       {isOpen && (
         <>
-          <div 
-            className="fixed inset-0 z-40" 
+          <div
+            className="fixed inset-0 z-40"
             onClick={() => setIsOpen(false)}
           />
           <div className="absolute right-0 top-full mt-2 w-max sm:w-48 bg-card border border-border rounded-lg shadow-lg z-50 p-2">
-            <div className="flex items-center justify-between p-2 border-b border-border mb-2">
+            <div className="flex items-center justify-between p-2 border-b border-border mb-2 font-bold">
               <span className="text-sm font-medium">Share this product</span>
-              <button 
+              <button
                 onClick={() => setIsOpen(false)}
                 className="p-1 hover:bg-accent rounded"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            
+
             <div className="space-y-1">
               <button
                 onClick={handleCopyLink}
@@ -73,9 +81,11 @@ const ProductShareButton = ({ productName, productUrl, productImage }: ProductSh
                 ) : (
                   <Copy className="h-4 w-4" />
                 )}
-                <span className="text-sm">{copied ? "Copied!" : "Copy link"}</span>
+                <span className="text-sm">
+                  {copied ? "Copied!" : "Copy link"}
+                </span>
               </button>
-              
+
               <button
                 onClick={handleTwitterShare}
                 className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-accent rounded transition-colors"
@@ -84,7 +94,7 @@ const ProductShareButton = ({ productName, productUrl, productImage }: ProductSh
                 <X className="h-4 w-4 text-white" />
                 <span className="text-sm">Share on Twitter</span>
               </button>
-              
+
               <button
                 onClick={handleFacebookShare}
                 className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-accent rounded transition-colors"

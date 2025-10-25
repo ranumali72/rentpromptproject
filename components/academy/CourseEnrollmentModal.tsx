@@ -1,13 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
-import { validateCustomerDetails } from "@/lib/academy-validation";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
+// Zod validator for course enrollment
+const CourseEnrollValidator = z.object({
+  name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
+  email: z.string().email({ message: 'Invalid email address' }),
+  phone: z.string().regex(/^\d{10}$/, { message: 'Phone number must be exactly 10 digits' }),
+});
+
+type TCourseEnrollValidator = z.infer<typeof CourseEnrollValidator>;
 
 interface CourseEnrollmentModalProps {
   isOpen: boolean;
@@ -28,41 +40,27 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
   course,
   onSuccess,
 }) => {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-  });
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const showToast = (message: string, type: 'success' | 'error' = 'error') => {
-    // Ensure message is always a string
-    const safeMessage = typeof message === 'string' ? message : JSON.stringify(message);
-    alert(`${type.toUpperCase()}: ${safeMessage}`);
-  };
+  
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm<TCourseEnrollValidator>({
+    resolver: zodResolver(CourseEnrollValidator),
+  });
 
-  // Using centralized validation from academy-validation.ts
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    // Validate customer details using the guidelines
-    const validation = validateCustomerDetails({
-      name: formData.name,
-      email: formData.email,
-      phone: formData.phone
-    });
-    
-    if (!validation.isValid) {
-      const errorMessage = Array.isArray(validation.errors) 
-        ? validation.errors.join('\n') 
-        : typeof validation.errors === 'string' 
-        ? validation.errors 
-        : 'Validation failed';
-      showToast(errorMessage, 'error');
-      return;
+  useEffect(() => {
+    if (isOpen) {
+      reset();
     }
+  }, [isOpen, reset]);
 
+  const onSubmit = async (formData: TCourseEnrollValidator) => {
+    setLoading(true);
+    
     const cleanPhone = formData.phone.replace(/\D/g, "");
 
     const isPaidCourse = !course.isFree && (course.cost ?? 0) > 0;
@@ -79,14 +77,13 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
 
       onClose();
       router.push(`/checkout/course?${params.toString()}`);
+      setLoading(false);
       return;
     }
 
-    setLoading(true);
-
     try {
       // Create course order for free course
-      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-course-order/${course.id}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/create-course-order/${course.id}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -104,20 +101,30 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
         const errorMsg = typeof data.error === 'string' 
           ? data.error 
           : data.message || "Failed to create order";
+        toast.error(errorMsg);
         throw new Error(errorMsg);
       }
 
       if (course.isFree || (course.cost ?? 0) === 0) {
         // Free course - PDF sent via email, redirect to success page
+        toast.success('Enrollment successful! Course materials sent to your email.');
         const coverUrl = encodeURIComponent(`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`); // Default image
         const titleParam = encodeURIComponent(course.title || 'Course');
         const nextUrl = `/thank-you/course-success?orderId=${data.order?.id}&title=${titleParam}&cover=${coverUrl}${formData.email ? `&email=${encodeURIComponent(formData.email)}` : ''}`;
-        window.location.href = nextUrl;
+        
+        // Close modal before redirect
+        onClose();
+        
+        // Small delay to show toast before redirect
+        setTimeout(() => {
+          window.location.href = nextUrl;
+        }, 500);
         return;
       }
     } catch (error) {
       console.error("Enrollment error:", error);
-      showToast(error instanceof Error ? error.message : "Failed to process enrollment", 'error');
+      const errorMessage = error instanceof Error ? error.message : "Failed to process enrollment";
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -145,18 +152,19 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
           </DialogDescription>
         </DialogHeader>
         
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">Full Name *</Label>
             <Input
               id="name"
               type="text"
               placeholder="Enter your full name"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              required
+              {...register("name")}
               disabled={loading}
             />
+            {errors.name && (
+              <p className="text-sm text-red-500">{errors.name.message}</p>
+            )}
           </div>
           
           <div className="space-y-2">
@@ -165,11 +173,12 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
               id="email"
               type="email"
               placeholder="Enter your email"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              required
+              {...register("email")}
               disabled={loading}
             />
+            {errors.email && (
+              <p className="text-sm text-red-500">{errors.email.message}</p>
+            )}
           </div>
           
           <div className="space-y-2">
@@ -178,12 +187,13 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
               id="phone"
               type="tel"
               placeholder="Enter 10-digit phone number"
-              value={formData.phone}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-              required
+              {...register("phone")}
               disabled={loading}
               maxLength={10}
             />
+            {errors.phone && (
+              <p className="text-sm text-red-500">{errors.phone.message}</p>
+            )}
           </div>
 
           <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">

@@ -18,9 +18,9 @@ import { BountySection } from "@/components/Bounty-section";
 const CommunityBlog = dynamic(() => import("@/components/commmunity/CommunityBlog"), {
   loading: () => <Loader />,
 });
-const CommunityAcademy = dynamic(() => import("@/components/commmunity/CommunityAcademy"), {
-  loading: () => <Loader />,
-});
+// const CommunityAcademy = dynamic(() => import("@/components/commmunity/CommunityAcademy"), {
+//   loading: () => <Loader />,
+// });
 const CommunityDiscussion = dynamic(() => import("@/components/commmunity/CommunityDiscussion"), {
   loading: () => <Loader />,
 });
@@ -143,7 +143,7 @@ const Page = async () => {
       <div className="my-16"><CommunityBlog /></div>
 
       {/*-------------------------Academy Section-----------------------*/}
-      <div className="my-16"><CommunityAcademy /></div>
+      {/* <div className="my-16"><CommunityAcademy /></div> */}
 
       {/*-------------------------Events Section------------------------*/}
       {/* <CommunityEvents /> */}

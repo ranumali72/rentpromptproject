@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import { Wrench, GraduationCap, Star, BookOpen, Menu, X, ChevronDown } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,6 +19,7 @@ interface Course {
   title: string;
   slug?: string;
   isFree?: boolean;
+  cost?: number;
   isFeatured?: boolean;
   status?: string;
 }
@@ -29,6 +31,11 @@ export default function AcademyNavbar() {
   const [freeCourses, setFreeCourses] = useState<Course[]>([]);
   const [paidCourses, setPaidCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(false);
+  const pathname = usePathname();
+  const isMainPage = pathname === '/ai-academy';
+  const navRef = useRef<HTMLElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (open && workshops.length === 0 && freeCourses.length === 0 && paidCourses.length === 0) {
@@ -36,30 +43,60 @@ export default function AcademyNavbar() {
     }
   }, [open]);
 
+  // Close dropdown when clicking outside the entire navbar
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      const clickedInsideNavbar = navRef.current?.contains(target);
+      
+      // Only close if clicked outside the entire navbar
+      if (!clickedInsideNavbar) {
+        setOpen(false);
+      }
+    };
+
+    if (open) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [open]);
+
   const fetchMenuData = async () => {
     try {
       setLoading(true);
       
-      // Fetch recent workshops from our custom public endpoint with filters
-      const workshopsRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?status=published&limit=2`);
+      // Fetch all data in parallel for better performance
+      const [workshopsRes, freeCoursesRes, paidCoursesRes] = await Promise.all([
+        // Fetch ONLY upcoming published workshops (not outdated)
+        fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?status=published&upcoming=true&hasSpots=true&limit=2`),
+        // Fetch free courses (isFree=true)
+        fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public?isFree=true&limit=2`),
+        // Fetch featured paid courses (featured=true, get more to filter)
+        fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public?featured=true&limit=10`),
+      ]);
+
+      // Process workshops
       if (workshopsRes.ok) {
         const workshopsData = await workshopsRes.json();
         setWorkshops(workshopsData.data || []);
       }
 
-      // Fetch free courses with filters
-      const freeCoursesRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public?isFree=true&limit=2`);
+      // Process free courses
       if (freeCoursesRes.ok) {
         const freeData = await freeCoursesRes.json();
         setFreeCourses(freeData.data || []);
       }
 
-      // Fetch featured paid courses with filters
-      const paidCoursesRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public?featured=true&limit=2`);
+      // Process featured paid courses - filter out free courses and take only 2
       if (paidCoursesRes.ok) {
         const paidData = await paidCoursesRes.json();
-        // Filter out free courses from featured
-        const paid = (paidData.data || []).filter((c: Course) => !c.isFree);
+        // Filter: featured=true AND isFree=false (paid only)
+        const paid = (paidData.data || [])
+          .filter((c: Course) => !c.isFree && c.cost > 0)
+          .slice(0, 2); // Take only 2 paid courses
         setPaidCourses(paid);
       }
     } catch (error) {
@@ -72,6 +109,8 @@ export default function AcademyNavbar() {
   return (
     
     <nav
+      ref={navRef}
+      onMouseLeave={() => setOpen(false)}
       className="fixed top-6 left-1/2 transform -translate-x-1/2
                  backdrop-blur-md rounded-[2.5rem] border border-border
                   px-6 py-4 z-50 
@@ -95,7 +134,7 @@ export default function AcademyNavbar() {
 
         {/* Desktop Explore Dropdown */}
         <div className="hidden lg:flex gap-4 relative">
-          <Link href={"#business"}>
+          <Link href={isMainPage ? "#business" : "/ai-academy#business"}>
                       <Button
                       variant="outline"
                       size="lg"
@@ -106,7 +145,9 @@ export default function AcademyNavbar() {
                       </Button>
                   </Link>
           <button
+            ref={buttonRef}
             onClick={() => setOpen(!open)}
+            onMouseEnter={() => setOpen(true)}
             className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-5 rounded-full transition shrink-0 flex items-center gap-2"
           >
             Explore
@@ -132,7 +173,7 @@ export default function AcademyNavbar() {
       {mobileMenuOpen && (
         <div className="lg:hidden mt-4 w-full rounded-xl bg-secondary p-4 space-y-3">
           <Link 
-            href="#business" 
+            href={isMainPage ? "#business" : "/ai-academy#business"} 
             className="block py-2 px-4 hover:bg-accent rounded-lg transition-colors"
             onClick={() => setMobileMenuOpen(false)}
           >
@@ -162,7 +203,7 @@ export default function AcademyNavbar() {
           </Link> */}
           <div className="space-y-2 pt-2 border-t border-border">
             <Link
-              href="#courses"
+              href={isMainPage ? "#courses" : "/ai-academy#courses"}
               className="flex items-center gap-2 py-2 px-4 hover:bg-accent rounded-lg transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
@@ -170,7 +211,7 @@ export default function AcademyNavbar() {
               Courses
             </Link>
             <Link
-              href="#workshops"
+              href={isMainPage ? "#workshops" : "/ai-academy#workshops"}
               className="flex items-center gap-2 py-2 px-4 hover:bg-accent rounded-lg transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
@@ -183,7 +224,10 @@ export default function AcademyNavbar() {
 
       {/* Mega Menu Panel - Desktop Only */}
       {open && (
-        <div className="hidden lg:block mt-4 w-full rounded-xl bg-muted p-4 md:p-6">
+        <div 
+          ref={dropdownRef}
+          className="hidden lg:block mt-4 w-full rounded-xl bg-muted p-4 md:p-6"
+        >
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
               {/* Skeleton for Recent Workshops */}
@@ -257,11 +301,11 @@ export default function AcademyNavbar() {
                     <div className="bg-accent/50 p-4 rounded-lg border border-border">
                       <p className="text-sm text-foreground mb-3">No workshops available right now</p>
                       <Link
-                        href="#newsletter"
+                        href={isMainPage ? "#courses" : "/ai-academy#courses"}
                         className="block w-full text-center bg-primary hover:bg-primary/90 text-primary-foreground px-3 py-2 rounded-lg transition-colors text-sm font-medium"
                         onClick={() => setOpen(false)}
                       >
-                        Subscribe for Updates
+                        Explore Courses
                       </Link>
                     </div>
                   )}
@@ -282,7 +326,7 @@ export default function AcademyNavbar() {
                     freeCourses.slice(0, 2).map((course) => (
                       <Link
                         key={course.id}
-                        href={`/ai-academy/course/${course.slug || course.id}`}
+                        href={`/ai-academy/course/${course.slug}`}
                         className="block w-full text-left bg-primary hover:bg-primary/90 text-primary-foreground p-3 rounded-lg transition-colors text-sm font-medium truncate"
                         onClick={() => setOpen(false)}
                         title={course.title}
@@ -319,7 +363,7 @@ export default function AcademyNavbar() {
                     paidCourses.slice(0, 2).map((course) => (
                       <Link
                         key={course.id}
-                        href={`/ai-academy/course/${course.slug || course.id}`}
+                        href={`/ai-academy/course/${course.slug}`}
                         className="block w-full text-left bg-primary hover:bg-primary/90 text-primary-foreground p-3 rounded-lg transition-colors text-sm font-medium truncate"
                         onClick={() => setOpen(false)}
                         title={course.title}

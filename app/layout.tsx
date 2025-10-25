@@ -9,6 +9,7 @@ import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
 import LayoutWrapper from "@/components/main/LayoutWrapper";
+import TopLoadingBar from "@/components/topLoadingBar";
 //import LayoutWrapper from "@/components/LayoutWrapper";
 <link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
 
@@ -56,6 +57,7 @@ export default async function RootLayout({
   return (
     <html lang="en" className="no-scrollbar">
       <body className={cabin.className}>
+        <TopLoadingBar />
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
           <Providers>
             <LayoutWrapper user={user}>

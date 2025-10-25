@@ -150,7 +150,7 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
     <div className="w-full overflow-hidden transition-all duration-300">
       <HorizontalScrollContainer
         key={`slider-${isMobile ? 'mobile' : 'desktop'}-${shouldAutoScroll}`} // Force re-mount on mode change
-        className="py-2"
+        className="py-2 px-4 sm:px-6 md:px-0" // Add horizontal padding on mobile/tablet
         cardWidth={isMobile ? 280 : 320} // Responsive width based on screen size
         gap={16}
         autoScroll={shouldAutoScroll}
@@ -223,14 +223,14 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
                 price={c.isFree ? 0 : c.cost}
                 images={validUrls}
                 isFeatured={c.isFeatured}
-                href={`/ai-academy/course/${c.slug || c.id}`}
+                href={`/ai-academy/course/${c.slug}`}
                 creator={{
                   user_name: c.instructor?.name || "RentPrompts Academy",
                   id: ""
                 }}
                 createdAt={c.createdAt}
                 showCostInfo={true}
-                customButtonText="Enroll"
+                customButtonText="Buy"
                 tags={courseTags}
                 category={categoryBadge}
                 className="h-full"

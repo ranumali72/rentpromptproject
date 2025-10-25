@@ -40,8 +40,8 @@ export default async function WorkshopPage({ params }: { params: { slug: string 
         <MoreWorkshops currentWorkshopId={workshop.id} limit={4} />
 
         {/* Popular Courses section */}
-        <section id="courses" className="bg-background py-16 px-4">
-          <div className="max-w-[1400px] mx-auto px-8 space-y-4">
+        <section id="courses" className="bg-background py-16">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 space-y-4">
             <h2 className="heading-2 text-secondary-foreground">Popular Courses</h2>
             <p className="text-lg text-muted-foreground mb-6">Explore top courses our learners love.</p>
             <PopularCoursesSlider />

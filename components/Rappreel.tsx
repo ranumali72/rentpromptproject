@@ -17,12 +17,13 @@ interface RappReelProps {
   query: TQueryValidator;
   user: User;
   description?: string;
+  mobileSingleCard?: boolean;
 }
 
 const FALLBACK_LIMIT = 4;
 
 const RappReel = (props: RappReelProps) => {
-  const { title, subtitle, href, query, user, description } = props;
+  const { title, subtitle, href, query, user, description,mobileSingleCard } = props;
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -241,7 +242,13 @@ const RappReel = (props: RappReelProps) => {
             return (
               <div
                 key={`rapp-${i}`}
-                className="flex-none w-[calc(0.7*(100vw-2rem))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item"
+                // className="flex-none w-[calc(0.7*(100vw-2rem))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item"
+              className={`flex-none ${
+                    mobileSingleCard
+                      ? "w-[calc(100vw-2rem)] min-w-[calc(100vw-2rem)]" // 👈 1 full card per view
+                      : "w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))]" // default multiple cards
+                  } sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item `}
+              
               >
                 <GlobalCard
                   id={rapp.id}

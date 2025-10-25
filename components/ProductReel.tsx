@@ -182,7 +182,7 @@ const ProductReel = (props: ProductReelProps) => {
                     mobileSingleCard
                       ? "w-[calc(100vw-2rem)] min-w-[calc(100vw-2rem)]" // 👈 1 full card per view
                       : "w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))]" // default multiple cards
-                  } sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item overflow-hidden`}
+                  } sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item`}
                 >
                   <GlobalCard
                     id={product.id}
@@ -205,6 +205,8 @@ const ProductReel = (props: ProductReelProps) => {
                     buybtn={true}
                     tags={tagsData}
                     className="h-full"
+                    profilecard={true} 
+                    isAiApp={true}
                     useCompactBadgeLayout
                     useLegacyMetaBadge
                   />
