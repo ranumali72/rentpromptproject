@@ -74,6 +74,10 @@ interface GlobalCardProps {
   onClick?: () => void;
   customButtonText?: string;
   profilecard?: boolean;
+
+  // Layout flags (legacy support)
+  useCompactBadgeLayout?: boolean;
+  useLegacyMetaBadge?: boolean;
 }
 
 const GlobalCard: React.FC<GlobalCardProps> = ({
@@ -531,10 +535,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       </span>
                     </button>
                   )}
-                </Badge>
-              ) : (
-                ""
-              )}
+                </Badge>): (""
+              ) }
 
               {isBlog && createdAt && (
                 <Badge
