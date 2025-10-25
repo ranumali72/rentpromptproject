@@ -238,7 +238,7 @@ const Navbar = ({ user }) => {
 
               {/* About Us - Always visible */}
               <li>
-                <Link href="/aboutus#write-to-us" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link href="/aboutus" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Globe />
                   ABOUT US
                 </Link>
