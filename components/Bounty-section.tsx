@@ -42,7 +42,7 @@ export const BountySection = () => {
           Bounties
         </h2> 
         <Link prefetch={false} href="https://rentprompts.ai/bounties" target="_blank" rel="noreferrer">
-          <button className="w-full sm:w-auto bg-primary  text-white font-semibold py-2.5 px-5 rounded-full text-sm sm:text-base md:text-lg transition-transform hover:scale-105">
+          <Button className="w-full sm:w-auto bg-primary  text-white font-semibold py-2.5 px-5 rounded-full text-sm sm:text-base md:text-lg transition-transform hover:scale-105">
             READ MORE →
           </Button>
         </Link>
