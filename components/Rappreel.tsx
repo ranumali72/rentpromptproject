@@ -271,6 +271,8 @@ const RappReel = (props: RappReelProps) => {
                   tags={tagsData}
                   onClick={() => handleItemClick(rapp)}
                   className="h-full"
+                     profilecard={true} 
+                    isAiApp={true}
                   useCompactBadgeLayout
                   useLegacyMetaBadge
                 />

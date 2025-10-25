@@ -46,7 +46,6 @@ const page = async ({ params }: PageProps) => {
   const { user } = await getServerSideUser(nextCookies);
 
   const { slug } = params;
-
   const decodedSlug = decodeURIComponent(slug);
 
   const userDetails = await fetchData(
@@ -114,7 +113,6 @@ const page = async ({ params }: PageProps) => {
   }
 
   const userImage = portfolioUser?.profileImage?.url;
-  const userCoverImage = portfolioUser?.coverImage?.url;
   const followers = (portfolioUser?.followers as string[])?.length ?? 0;
   const following = (portfolioUser?.following as string[])?.length ?? 0;
   const likes = (portfolioUser?.likes as string[])?.length ?? 0;

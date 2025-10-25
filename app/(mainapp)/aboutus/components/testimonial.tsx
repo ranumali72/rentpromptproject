@@ -6,6 +6,7 @@ interface Client {
   name: string;
   logoUrl: string;
 }
+
 const clients: Client[] = [
   {
     name: 'Alphanexis LLC',

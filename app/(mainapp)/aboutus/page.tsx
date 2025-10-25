@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { Suspense, lazy } from "react";
 import { HeroGeometric } from "@/components/ui/aboutus/aboutBg/shape-landing-hero";
 import AboutUsQueries from "@/components/ui/aboutus/aboutusqueries";
 import TimelineDemo from "@/components/ui/aboutus/horizontal";
