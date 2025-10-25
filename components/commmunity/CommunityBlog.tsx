@@ -54,10 +54,8 @@ const CommunityBlog = () => {
             name={blog.title}
             description={blog.content.substring(0, 250) + "..."}
             isBlog={true}
-            images={
-              blog.images?.[0]?.image?.sizes?.thumbnail?.url ||
-              blog.images?.[0]?.image?.url 
-            }
+            images={blog.images}
+            
             isFeatured={blog.isFeatured}
             href={`/blog/${blog.slug}`}
             createdAt={blog.createdAt}
