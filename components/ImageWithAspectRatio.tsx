@@ -110,14 +110,28 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
   }, [isOpen, imageSrc]);
 
   return (
-    <div className="">
+    <div className="relative">
       <div className="flex flex-col items-center mb-4">
-        <img
-          src={editedImage || imageSrc || fallbackImage}
-          alt="Preview"
-          className="border rounded shadow-lg w-[500px] h-auto"
-          loading="lazy"
-        />
+        <div className="relative group">
+          <img
+            src={editedImage || imageSrc || fallbackImage}
+            alt="Preview"
+            className="border rounded shadow-lg w-[500px] h-auto"
+            loading="lazy"
+          />
+          {/* Mobile Edit Button - Only visible on mobile */}
+          <button
+            onClick={openModal}
+            type="button"
+            className="absolute top-2 right-2 md:hidden bg-primary text-white hover:bg-primary/90 rounded-full p-2 shadow-md transition-all duration-200 flex items-center justify-center"
+            aria-label="Edit Image"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+            </svg>
+          </button>
+        </div>
+        {/* Desktop Edit Button - Only visible on md and up */}
         <button
           onClick={openModal}
           type="button"
@@ -129,19 +143,15 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
 
       {isOpen && (
         <div
-          className="fixed top-0 left-0 w-full h-full bg-primary bg-opacity-70 z-50 flex items-center justify-center"
+          className="fixed top-0 left-0 w-full h-200 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto"
           onClick={closeModal}
         >
           <div
-            className="fixed top-0 left-0 w-full h-full bg-primary bg-opacity-70 z-50 flex items-center justify-center"
-            onClick={closeModal}
+            className="relative w-full max-w-7xl h-[600px] md:h-[700px] lg:h-[750px] rounded-2xl border border-gray-600/30 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm shadow-2xl flex flex-col overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            onClick={(e) => e.stopPropagation()}
           >
-            <div
-              className="relative w-full h-full rounded-2xl border-2 border-primary  p-4 shadow-lg flex flex-col overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
-            >
               {/* Responsive Header (Visible on sm and md, Hidden on lg) */}
-              <div className="flex justify-between items-center bg-indigo-600 p-2 rounded-t-lg shadow-md md:hidden">
+              <div className="flex justify-between items-center bg-gray-800/50 backdrop-blur-sm p-2 rounded-t-lg shadow-md md:hidden">
                 {/* "Edit Image" Label */}
                 <div className="text-white text-sm font-medium p-2">Edit Image</div>
 
@@ -149,7 +159,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
                 <div className="flex items-center">
                   <button
                     onClick={handleSaveAndDownload}
-                    className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80"
+                    className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow transition hover:bg-primary/80 whitespace-nowrap"
                   >
                     Save & Download
                   </button>
@@ -177,7 +187,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
               {/* Save & Download Button (Visible on lg) */}
               <button
                 onClick={handleSaveAndDownload}
-                className="absolute top-8 right-20 hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80 md:block"
+                className="absolute top-4 right-20 z-10 hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80 md:block"
               >
                 Save & Download
               </button>
@@ -185,7 +195,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
               {/* Cross Button (Visible on lg) */}
               <button
                 onClick={closeModal}
-                className="absolute top-10 right-8 hidden rounded-full bg-primary p-2 text-white shadow-lg transition hover:bg-primary/80 md:block"
+                className="absolute top-4 right-4 z-10 hidden rounded-full bg-red-500 hover:bg-red-600 p-2 text-white shadow-lg transition md:block"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -203,7 +213,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
               </button>
 
               {/* Image Editor Container */}
-              <div className="w-full h-full">
+              <div className="w-full h-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] overflow-auto">
                 {isLoading ? (
                   <div className="flex items-center justify-center h-full">
                     <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-indigo-500"></div>
@@ -237,7 +247,6 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
                   />
                 )}
               </div>
-            </div>
           </div>
         </div>
       )}

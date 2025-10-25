@@ -37,7 +37,7 @@ const Pricing: React.FC = () => {
   const [topUp, setTopUp] = useState<TopUp[]>([]);
   const router = useRouter();
   const [customAmount, setCustomAmount] = useState("");
-  const conversionRate = 0.012;
+  const conversionRate = 1 / 85;
 
   // ------------------- Fetching the plans and top-up details --------------
   useEffect(() => {

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import { Wrench, GraduationCap, Star, BookOpen, Menu, X, ChevronDown } from "lucide-react";
@@ -33,11 +33,35 @@ export default function AcademyNavbar() {
   const [loading, setLoading] = useState(false);
   const pathname = usePathname();
   const isMainPage = pathname === '/ai-academy';
+  const navRef = useRef<HTMLElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (open && workshops.length === 0 && freeCourses.length === 0 && paidCourses.length === 0) {
       fetchMenuData();
     }
+  }, [open]);
+
+  // Close dropdown when clicking outside the entire navbar
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      const clickedInsideNavbar = navRef.current?.contains(target);
+      
+      // Only close if clicked outside the entire navbar
+      if (!clickedInsideNavbar) {
+        setOpen(false);
+      }
+    };
+
+    if (open) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
   }, [open]);
 
   const fetchMenuData = async () => {
@@ -85,6 +109,8 @@ export default function AcademyNavbar() {
   return (
     
     <nav
+      ref={navRef}
+      onMouseLeave={() => setOpen(false)}
       className="fixed top-6 left-1/2 transform -translate-x-1/2
                  backdrop-blur-md rounded-[2.5rem] border border-border
                   px-6 py-4 z-50 
@@ -119,7 +145,9 @@ export default function AcademyNavbar() {
                       </Button>
                   </Link>
           <button
+            ref={buttonRef}
             onClick={() => setOpen(!open)}
+            onMouseEnter={() => setOpen(true)}
             className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-5 rounded-full transition shrink-0 flex items-center gap-2"
           >
             Explore
@@ -196,7 +224,10 @@ export default function AcademyNavbar() {
 
       {/* Mega Menu Panel - Desktop Only */}
       {open && (
-        <div className="hidden lg:block mt-4 w-full rounded-xl bg-muted p-4 md:p-6">
+        <div 
+          ref={dropdownRef}
+          className="hidden lg:block mt-4 w-full rounded-xl bg-muted p-4 md:p-6"
+        >
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
               {/* Skeleton for Recent Workshops */}
