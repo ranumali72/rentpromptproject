@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { IconBrandYoutubeFilled } from "@tabler/icons-react";
+import { BrainCircuit, DatabaseZap, HandCoins, Sparkles, SwatchBook } from "lucide-react";
+import DisplayCards from "../main/display-card";
  
  
 export function HowSection() {
@@ -48,7 +50,7 @@ export function HowSection() {
       </div>
  
       <div className="relative ">
-        <div className="grid grid-cols-1 lg:grid-cols-6 mt-12 xl:border rounded-md dark:border-neutral-800">
+        <div className="grid grid-cols-1 lg:grid-cols-6 mt-6 lg:mt-12 xl:border rounded-md dark:border-neutral-800">
           {features.map((feature) => (
             <FeatureCard key={feature.title} className={feature.className}>
               <FeatureTitle>{feature.title}</FeatureTitle>
@@ -97,12 +99,56 @@ const FeatureDescription = ({ children }: { children?: React.ReactNode }) => {
     </p>
   );
 };
+
+
+const defaultCards = [
+  {
+    icon: <DatabaseZap className="size-4 text-blue-300" />,
+    title: "Datasets",
+    description: "labeled data for model training.",
+    date: "2 days ago",
+    iconClassName: "text-blue-500",
+    titleClassName: "text-blue-500",
+    className:
+      "[grid-area:stack] -translate-x-12 -translate-y-10 hover:-translate-y-20 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-border before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-background/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration-700 hover:grayscale-0 before:left-0 before:top-0",
+  },
+  {
+    icon: <BrainCircuit className="size-4 text-blue-300" />,
+    title: "Models",
+    description: "Pre-trained Al models.",
+    date: "Today",
+    iconClassName: "text-blue-500",
+    titleClassName: "text-blue-500",
+    className:
+      "[grid-area:stack] hover:-translate-y-10 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-border before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-background/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration-700 hover:grayscale-0 before:left-0 before:top-0",
+  },
+  {
+    icon: <SwatchBook className="size-4 text-blue-300" />,
+    title: "Assets",
+    description: "Stock Media, Courses, Bundles and templates.",
+    date: "Today",
+    iconClassName: "text-blue-500",
+    titleClassName: "text-blue-500",
+    className:
+      "[grid-area:stack] translate-x-12 translate-y-10 hover:-translate-y-1 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-border before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-background/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration-700 hover:grayscale-0 before:left-0 before:top-0",
+  },
+  {
+    icon: <Sparkles className="size-4 text-blue-300" />,
+    title: "Prompts",
+    description: "Al-ready prompts for text, image, video",
+    date: "Today",
+    iconClassName: "text-blue-500",
+    titleClassName: "text-blue-500",
+    className:
+      "[grid-area:stack] translate-x-24 translate-y-20 hover:translate-y-10",
+  },
+];
  
 export const SkeletonOne = () => {
   return (
     <div className="relative flex py-8 gap-10 h-full">
       <div className="w-full mx-auto bg-white dark:bg-neutral-900 shadow-2xl group h-full">
-        <div className="flex flex-1 w-full h-full flex-col space-y-2  ">
+        {/* <div className="flex flex-1 w-full h-full flex-col space-y-2  ">
           <img
             src="https://screenshot-2025-10-05-at-11-17-35-am.tiiny.site/Screenshot-2025-10-05-at-11-17-35-AM.png"
             alt="header"
@@ -110,11 +156,12 @@ export const SkeletonOne = () => {
             height={800}
             className="h-full w-full brightness-200 aspect-square object-cover object-[5%_75%] rounded-sm"
           />
-        </div>
+        </div> */}
+        <div className="w-full flex justify-around h-3/4 max-w-3xl">
+        <DisplayCards cards={defaultCards} />
       </div>
- 
-      <div className="absolute bottom-0 z-40 inset-x-0 h-40 bg-gradient-to-t from-background via-background to-transparent w-full pointer-events-none" />
-      <div className="absolute top-0 z-40 inset-x-0 h-40 bg-gradient-to-b from-background to-transparent w-full pointer-events-none" />
+      </div>
+       
     </div>
   );
 };

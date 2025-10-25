@@ -1,20 +1,17 @@
 import dynamic from "next/dynamic";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
-import Container from "@/components/ui/container";
 import { Metadata } from "next";
 import Hero from "@/components/home/hero";
 import { BentoGridSecond } from "@/components/home/FeaturesSection";
-import CurvedLoop from "@/components/home/CurvedLoop";
 import Herobg from "@/components/main/background/herobg";
-import RotatingText from "@/components/main/RotatingText";
 import Why from "@/components/home/Why";
 import { HowSection } from "@/components/home/howitworks";
 import Counter from "@/components/main/counter";
 import { Testimonials } from "@/components/home/testimonials";
-import ModelProviders from "@/components/home/ProviderSection";
-import TestimonialBg from "@/components/main/background/testimonialbg";
+
 import Cta from "@/components/home/Cta";
+import FloatingIconsSection from "@/components/home/providers";
 
 // Dynamically import heavy components
 const RappReel = dynamic(() => import("@/components/Rappreel"), { ssr: false });
@@ -144,16 +141,8 @@ const Home = async () => {
   return (
     <>
       <div className="relative isolate container mx-auto w-full py-32 md:py-32 lg:py-40">
-        <Herobg className="absolute left-0 top-80 sm:top-64 lg:top-12 w-full -z-20" />
+        <Herobg className="absolute left-0 top-96 sm:top-64 lg:top-24 w-full -z-20" />
         <Hero />
-        {/* <CurvedLoop 
-            marqueeText="Be ✦ Creative ✦ With ✦ Rent ✦ Prompts ✦"
-            speed={3}
-            curveAmount={300}
-            direction="right"
-            interactive={true}
-            className="custom-text-style"
-        /> */}
       </div>
       <BentoGridSecond />
       <div className="w-full pt-20 md:pt-32 space-y-4 mx-4">
@@ -188,7 +177,7 @@ const Home = async () => {
         fontWeight={900}
       />
       <Testimonials />
-      <ModelProviders />
+      <FloatingIconsSection />
       <Cta />
     </>
   );
