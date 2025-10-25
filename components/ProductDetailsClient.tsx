@@ -91,7 +91,6 @@ const ProductDetailsClient = ({
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [likeCount, setLikeCount] = useState(likes);
   const [isLiked, setIsLiked] = useState(isInitiallyLiked);
-  console.log("product in ProductDetailsClient:", product);
   const ownerId =
     typeof product?.user === "object" && product?.user ? product.user.id : null;
   const isOwner = ownerId && user?.id ? ownerId === user.id : false;
@@ -144,12 +143,10 @@ const ProductDetailsClient = ({
         .filter((item): item is string => Boolean(item))
     )
   );
-
   const categoryDisplay = categoryLabels.length
     ? categoryLabels.join(", ")
     : "Unknown";
   const primaryCategory = categoryLabels[0] ?? "General";
-
   const handleLikeChange = useCallback(
     (nextLikes: number, likeStatus: boolean) => {
       setLikeCount(nextLikes);

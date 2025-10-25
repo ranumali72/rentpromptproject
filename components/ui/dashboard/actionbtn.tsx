@@ -65,7 +65,7 @@ function ActionBtn({
     const success = await handleDelete(slug, collectionName);
     if (success) {
       toast.success(`${collectionName} deleted successfully.`);
-      onDeleteSuccess?.(slug); // ✅ notify parent to remove item from state
+      onDeleteSuccess?.(slug); 
     } else {
       toast.error(`Failed to delete the ${collectionName}. Please try again.`);
     }
