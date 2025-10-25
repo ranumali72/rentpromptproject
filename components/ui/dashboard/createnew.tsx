@@ -8,7 +8,7 @@ function CreateNew({ messg, link, moduleName }) {
       <p className="text-base text-gray-300">{messg}</p>
       <Link prefetch={true}
         href={`/dashboard/${link}`} // Adjust this URL to your "create new blog" page
-        className="flex items-center gap-2 text-white bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700"
+        className="flex items-center gap-2 text-white bg-primary text-primary-foreground hover:bg-primary/80 px-4 py-2 rounded-lg"
       >
         <PlusCircle className="w-5 h-5" />
         Create New {moduleName}

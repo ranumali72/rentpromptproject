@@ -1,21 +1,33 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+
 import {
+  ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { cn } from "@/lib/utils";
+import { Sidebar } from "../sidebar";
 import Chat, { ChatProps } from "./chat";
-import { Button } from "@/components/ui/button";
-import { ChevronsUpDown, Pencil } from "lucide-react";
+import ChatList from "./chat-list";
+import { HamburgerMenuIcon } from "@radix-ui/react-icons";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { ChevronsUpDown, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Icons } from "../Icons";
 import { Check } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import { Message } from "ai";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import { useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { fetchModelsByType } from "@/services/models/modelServices";
 import { useInfiniteScroll } from "@/app/hooks/useInfiniteScroll";
+import { fetchModelsByType } from "@/services/models/modelServices";
 
 interface ChatLayoutProps {
   defaultLayout: number[] | undefined;
@@ -83,24 +95,95 @@ export function ChatLayout({
 
   // }, [generateType]);
 
-   // useInfiniteScroll hook for fetching models
-  const {
-    items: modeldata,  // models data returned from the API
-    loading,       // whether the models are loading
-    hasMore,       // whether there are more models to load
-    observerRef,   // ref for the infinite scroll observer
-  } = useInfiniteScroll({
-    fetchFn: async (page: number) => {
-      // Replace with your new API call using fetchModelsByType
-      const data = await fetchModelsByType("image", page); // Replace "image" with your desired type
-      return {
-        data: data.data,  // API returns { data, pagination }
-        pagination: data.pagination,
-      };
-    },
-  });
-  console.log("Models data:", modeldata); // --- IGNORE ---
+  useEffect(() => {
+    if (id) {
+      setSelectedModel(Array.isArray(id) ? id[0] : id);
+    } else {
+      setSelectedModel("66bf9e21a186c6e3a02b1825");
+    }
+  }, [id, generateType]);
 
+  useEffect(() => {
+    const checkScreenWidth = () => {
+      setIsMobile(window.innerWidth <= 1023);
+    };
+
+    // Initial check
+    checkScreenWidth();
+
+    // Event listener for screen width changes
+    window.addEventListener("resize", checkScreenWidth);
+
+    // Cleanup the event listener on component unmount
+    return () => {
+      window.removeEventListener("resize", checkScreenWidth);
+    };
+  }, []);
+
+  // for fetching models based on generateType
+  // useEffect(() => {
+  //   const fetchModels = async () => {
+  //     try {
+  //       let res;
+  //       if (generateType === "image" && selectedModelId) {
+  //         //imagemodels
+  //        // res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/${selectedModelId}?type=${generateType}`
+  //         res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models`
+         
+  //         );
+  //       } else if (
+  //         generateType === "text" ||
+  //         generateType === "vision" ||
+  //         generateType === "both"
+  //       ) {
+  //         //textmodels + vision
+  //         //res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models?type=${generateType}`);
+  //         res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models`);
+  //       }
+  //       if (!res.ok) {
+  //         throw new Error("Network response was not ok");
+  //       }
+
+  //       const { data } = await res.json();
+  //       console.log("Fetched models:", data);
+
+
+  //       sendData(data)
+  //       if (generateType === "image") {
+  //         setFetchedModel(data);
+  //       } else {
+  //         setModel(data); // Store the list of models for text
+  //       }
+  //     } catch (err) {
+  //       console.error(err);
+  //     }
+  //   };
+
+  //   if (generateType) {
+  //     fetchModels();
+  //   }
+  // }, [generateType, selectedModelId]);
+
+    const {
+      items: modeldata,
+      loading,
+      hasMore,
+      observerRef,
+    } = useInfiniteScroll({
+      fetchFn: async (page: number) => {
+        const data = await fetchModelsByType("text", page); // pass page + limit
+        return {
+          data: data.data, // API returns { data, pagination }
+          pagination: data.pagination,
+        };
+      },
+    });
+
+
+  const handleSelect = (id) => {
+    setSelectedModel(id);
+    setOpen(false); // Close the popover when selecting a model
+  };
 
   useEffect(() => {
     if (id) {
@@ -171,13 +254,6 @@ export function ChatLayout({
   // }, [generateType, selectedModelId]);
 
 
-    
-
-  const handleSelect = (id) => {
-    setSelectedModel(id);
-    setOpen(false); // Close the popover when selecting a model
-  };
-
   return (
 <ResizablePanelGroup
   direction="horizontal"
@@ -231,7 +307,7 @@ export function ChatLayout({
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger className="w-full px-4 py-3 bg-[hsl(var(--muted))] rounded-xl text-left flex flex-row justify-between items-center border border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
               {selectedModel
-                ? model.find((m) => m.id === selectedModel)?.name || "Select a Model"
+                ? modeldata.find((m) => m.id === selectedModel)?.name || "Select a Model"
                 : "Select a Model"}
               <ChevronsUpDown size={18} />
             </PopoverTrigger>
@@ -257,8 +333,8 @@ export function ChatLayout({
                     <Check size={18} className="text-[hsl(var(--primary))]" />
                   )}
                 </div>
-              ) : model ? (
-                model.map((m) => (
+              ) : modeldata ? (
+                modeldata.map((m) => (
                   <div
                     key={m.id}
                     onClick={() => handleSelect(m.id)}
@@ -300,7 +376,7 @@ export function ChatLayout({
       generateType={generateType}
       setSelectedModel={setSelectedModel}
       messages={messages}
-      models={model}
+      models={modeldata}
       input={input}
       handleInputChange={handleInputChange}
       onImageUrlChange={onImageUrlChange}

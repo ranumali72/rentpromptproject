@@ -40,7 +40,7 @@ const SIZE_CLASS_MAP: Record<BuyNowButtonSize, string> = {
   lg: "min-w-[270px] px-4.5 py-2.5 text-xs sm:text-sm",
   md: "min-w-[125px] px-4 py-2 text-[11px] sm:text-xs",
   sm: "min-w-[110px] px-3 sm:px-4 sm:py-1.5 text-[10px]",
-  fit: "w-full px-3 sm:py-1 text-[10px] h-[35px]",
+  fit: "w-full px-3 sm:py-1 text-[10px] sm:text-sm h-[35px]",
 };
 
 const BuyNowProducts = ({
@@ -134,7 +134,7 @@ const BuyNowProducts = ({
           SIZE_CLASS_MAP[size]
         } ${className ?? ""}`}
       >
-        {icon && <ShoppingCart className="w-4 h-4" />}
+        {/* {icon && <ShoppingCart className="w-4 h-4" />} */}
         <span className="relative z-10 flex items-center gap-2">Buy Now</span>
         {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
       </button>
