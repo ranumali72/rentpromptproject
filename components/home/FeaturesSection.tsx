@@ -21,31 +21,31 @@ const Skeleton = () => (
 );
 const items = [
   {
-    bigNumber:"300+",
-    title: "The Dawn of Innovation",
-    description: "Explore the birth of groundbreaking ideas and inventions.",
+    bigNumber:"1847+",
+    title: "Live Products and Applications",
+    description: "Explore the World of groundbreaking ideas flowing.",
     header: <Skeleton />,
     className: "md:col-span-2",
   },
   {
-    bigNumber:"1000+",
-    title: "The Digital Revolution",
-    description: "Dive into the transformative power of technology.",
+    bigNumber:"$132K ",
+    title: "Total Creators Payout",
+    description: "The transformative power.",
     header: <Skeleton />,
     className: "md:col-span-1",
   },
   {
-    bigNumber:"100%",
-    title: "The Art of Design",
-    description: "Discover the beauty of thoughtful and functional design.",
+    bigNumber:"98%",
+    title: "Minimum User Statisfaction",
+    description: "The beauty of thoughtful Loyalty.",
     header: <Skeleton />,
     className: "md:col-span-1",
   },
   {
-    bigNumber:"40",
-    title: "The Power of Communication",
+    bigNumber:"1170+",
+    title: "Creators Powers the Community",
     description:
-      "Understand the impact of effective communication in our lives.",
+      "The impact of Growth with Togetherness.",
     header: <Skeleton />,
     className: "md:col-span-2",
   },

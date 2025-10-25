@@ -7,7 +7,7 @@ const Herobg = (props) => (
     {...props}
   >
     <g clipPath="url(#a)">
-      <path fill="#000000" d="M0 0h800v800H0z" />
+      <path fill="#070010" d="M0 0h800v800H0z" />
       <path
         d="M800 0c0 220.914-179.086 400-400 400S0 220.914 0 0z"
         fill="url(#b)"
@@ -25,7 +25,7 @@ const Herobg = (props) => (
       >
         <stop stopColor="#F97AE5" />
         <stop offset={0.5} stopColor="#0167D5" />
-        <stop offset={1} stopColor="#000000" />
+        <stop offset={1} stopColor="#070010" />
       </linearGradient>
       <linearGradient
         id="c"
@@ -35,7 +35,7 @@ const Herobg = (props) => (
         y2={400}
         gradientUnits="userSpaceOnUse"
       >
-        <stop stopColor="#000000" />
+        <stop stopColor="#070010" />
         <stop offset={0.5} stopColor="#0167D5" />
         <stop offset={1} stopColor="#F97AE5" />
       </linearGradient>
