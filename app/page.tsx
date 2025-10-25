@@ -4,7 +4,7 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import Container from "@/components/ui/container";
 import { Metadata } from "next";
 import Hero from "@/components/home/hero";
-import { BentoGridSecond }from "@/components/home/FeaturesSection";
+import { BentoGridSecond } from "@/components/home/FeaturesSection";
 import CurvedLoop from "@/components/home/CurvedLoop";
 import Herobg from "@/components/main/background/herobg";
 import RotatingText from "@/components/main/RotatingText";
@@ -12,14 +12,13 @@ import Why from "@/components/home/Why";
 import { HowSection } from "@/components/home/howitworks";
 import Counter from "@/components/main/counter";
 import { Testimonials } from "@/components/home/testimonials";
-
+import ModelProviders from "@/components/home/ProviderSection";
+import TestimonialBg from "@/components/main/background/testimonialbg";
+import Cta from "@/components/home/Cta";
 
 // Dynamically import heavy components
 const RappReel = dynamic(() => import("@/components/Rappreel"), { ssr: false });
 const ProductReel = dynamic(() => import("@/components/ProductReel"), {
-  ssr: false,
-});
-const WhoWeAre = dynamic(() => import("@/components/home/whoweare"), {
   ssr: false,
 });
 
@@ -144,9 +143,8 @@ const Home = async () => {
   const { user } = response;
   return (
     <>
-      
       <div className="relative isolate container mx-auto w-full py-32 md:py-32 lg:py-40">
-        <Herobg className="absolute left-0 top-80 sm:top-64 lg:top-12 w-full -z-20"/>
+        <Herobg className="absolute left-0 top-80 sm:top-64 lg:top-12 w-full -z-20" />
         <Hero />
         {/* <CurvedLoop 
             marqueeText="Be ✦ Creative ✦ With ✦ Rent ✦ Prompts ✦"
@@ -158,38 +156,40 @@ const Home = async () => {
         /> */}
       </div>
       <BentoGridSecond />
-        <div className="w-full pt-20 md:pt-32 space-y-4 mx-4">
-          <div className="relative space-y-4">
-            <RappReel
-              query={{ limit: 8, sort: "likes" }}
-              href="/marketplace"
-              title="Trending AI Apps"
-              subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
-              user={user}
-            />
-            <ProductReel
-              query={{ sort: "-likes", limit: 8 }}
-              href="/marketplace"
-              title="Trending Products"
-              subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
-              user={user}
-            />
-          </div>
+      <div className="w-full pt-20 md:pt-32 space-y-4 mx-4">
+        <div className="relative space-y-4">
+          <RappReel
+            query={{ limit: 8, sort: "likes" }}
+            href="/marketplace"
+            title="Trending AI Apps"
+            subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
+            user={user}
+            mobileSingleCard
+          />
+          <ProductReel
+            query={{ sort: "-likes", limit: 8 }}
+            href="/marketplace"
+            title="Trending Products"
+            subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
+            user={user}
+            mobileSingleCard
+          />
         </div>
-        <Why />
-        <HowSection />
-        <Counter
-          value={286743}
-          places={[100000,10000,1000,100, 10, 1]}
-          fontSize={150}
-          padding={5}
-          gap={10}
-          textColor="white"
-          fontWeight={900}
-        />
-        <Testimonials />
-        <WhoWeAre />
-        
+      </div>
+      <Why />
+      <HowSection />
+      <Counter
+        value={286743}
+        places={[100000, 10000, 1000, 100, 10, 1]}
+        fontSize={150}
+        padding={5}
+        gap={10}
+        textColor="white"
+        fontWeight={900}
+      />
+      <Testimonials />
+      <ModelProviders />
+      <Cta />
     </>
   );
 };

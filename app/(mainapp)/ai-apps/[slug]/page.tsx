@@ -1,10 +1,10 @@
 import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
-import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
+import { getRelativeTime } from "@/lib/getRelativeTime";
 const AiAppDetailsClient = dynamic(() => import("@/components/AiAppDetailsClient"), {
   ssr: false,
 });
@@ -130,40 +130,155 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   if (!rapp) return notFound();
 
+  const resolveCreatorId = (creatorField: any): string | null => {
+    if (!creatorField) return null;
+    if (typeof creatorField === "string") return creatorField;
+    if (typeof creatorField === "object") {
+      return (
+        creatorField.id ??
+        creatorField._id ??
+        creatorField.value ??
+        creatorField.user?.id ??
+        null
+      );
+    }
+    return null;
+  };
 
-  const validUrls = (rapp.images || [])
-    .map(({ image }: any) => (typeof image === "string" ? image : image?.url))
-    .filter(Boolean) as string[];
+  const primaryCreatorId = resolveCreatorId((rapp as any).creator);
+  const fallbackCreatorId = resolveCreatorId((rapp as any).creatorId);
+  const creatorId = primaryCreatorId ?? fallbackCreatorId;
 
-  const likes = Array.isArray(rapp.likes) ? (rapp.likes as any[]).length : 0;
-  const isInitiallyLiked = rapp.likes.some(
-    (like: any) => like.user?.id === user?.id
-  );
-  const Profile = (rapp.creatorProfile as any)?.url;
+  const resolveCreatorSlug = (creatorField: any): string | null => {
+    if (!creatorField) return null;
+    if (typeof creatorField === "string") return creatorField;
+    if (typeof creatorField === "object") {
+      return (
+        creatorField.user_name ??
+        creatorField.slug ??
+        creatorField.name ??
+        creatorField.username ??
+        null
+      );
+    }
+    return null;
+  };
+  const primaryCreatorSlug = resolveCreatorSlug((rapp as any).creator);
+  const creatorNameSlug = typeof (rapp as any).creatorName === "string" ? (rapp as any).creatorName : null;
+  const creatorSlug = primaryCreatorSlug ?? creatorNameSlug;
 
-  const getRelativeTime = (dateString: string): string => {
-    const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
-    const now = new Date().getTime(); // Convert to timestamp (number)
-    const diffInMs = now - createdAt; // Now both are numbers
+  let creatorApps: any[] = [];
+  let creatorAbout: string | null = null;
 
-    const diffInSec = Math.floor(diffInMs / 1000);
-    const diffInMin = Math.floor(diffInSec / 60);
-    const diffInHours = Math.floor(diffInMin / 60);
-    const diffInDays = Math.floor(diffInHours / 24);
-    const diffInMonths = Math.floor(diffInDays / 30);
-    const diffInYears = Math.floor(diffInMonths / 12);
+  if (creatorId || creatorSlug) {
+    try {
+      const userDetailEndpoint = creatorSlug
+        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/find-by-name/${encodeURIComponent(creatorSlug)}`
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${creatorId}`;
 
-    if (diffInYears > 0)
-      return ` ${diffInYears} Year${diffInYears > 1 ? "s" : ""} ago`;
-    if (diffInMonths > 0)
-      return ` ${diffInMonths} Month${diffInMonths > 1 ? "s" : ""} ago`;
-    if (diffInDays > 0)
-      return ` ${diffInDays} Day${diffInDays > 1 ? "s" : ""} ago`;
-    if (diffInHours > 0)
-      return ` ${diffInHours} Hour${diffInHours > 1 ? "s" : ""} ago`;
-    if (diffInMin > 0)
-      return ` ${diffInMin} Minute${diffInMin > 1 ? "s" : ""} ago`;
-    return "Created just now";
+      const creatorDetailsRes = await fetch(userDetailEndpoint, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+      });
+
+      if (creatorDetailsRes.ok) {
+        const creatorDetailsJson = await creatorDetailsRes.json();
+        const creatorDoc = creatorDetailsJson?.doc ?? creatorDetailsJson;
+
+        if (creatorDoc) {
+          const directAbout =
+            creatorDoc?.bio ??
+            creatorDoc?.description ??
+            creatorDoc?.about ??
+            creatorDoc?.profileBio ??
+            creatorDoc?.genInfo?.about ??
+            null;
+
+          if (typeof directAbout === "string" && directAbout.trim().length > 0) {
+            creatorAbout = directAbout.trim();
+          } else {
+            const profession = creatorDoc?.genInfo?.profession ?? creatorDoc?.profession;
+            const experience = creatorDoc?.genInfo?.workExperience ?? creatorDoc?.experience;
+            const aboutSegments: string[] = [];
+
+            if (typeof profession === "string" && profession.trim().length > 0) {
+              aboutSegments.push(`Working as ${profession.trim()}`);
+            }
+
+            if (typeof experience === "number" && experience > 0) {
+              aboutSegments.push(`${experience} ${experience === 1 ? "Year" : "Years"} experienced`);
+            }
+
+            if (aboutSegments.length > 0) {
+              creatorAbout = aboutSegments.join(" • ");
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching creator details:", error);
+    }
+  }
+
+  if (creatorId) {
+    try {
+      const creatorAppsRes = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-user-approved-rapps/${creatorId}`,
+        {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+        }
+      );
+      if (creatorAppsRes.ok) {
+        const creatorAppsJson = await creatorAppsRes.json();
+        const docs = Array.isArray(creatorAppsJson?.docs)
+          ? creatorAppsJson.docs
+          : [];
+        creatorApps = docs
+          .filter((app: any) => {
+            if (!app) return false;
+            const appId = app.id ?? app._id ?? null;
+            const appSlug = app.slug ?? app.handle ?? null;
+            const matchesCurrentId = appId && appId === rapp.id;
+            const matchesCurrentSlug = appSlug && appSlug === rapp.slug;
+            return !matchesCurrentId && !matchesCurrentSlug;
+          })
+          .map((app: any) => {
+            const baseImage = Array.isArray(app.images) ? app.images : [];
+            const firstImage = baseImage.find((img: any) => Boolean(img));
+            let preview: string | null = null;
+            if (firstImage) {
+              const rawImage = firstImage?.image ?? firstImage;
+              if (typeof rawImage === "string") {
+                preview = rawImage;
+              } else if (rawImage && typeof rawImage === "object") {
+                preview =
+                  rawImage?.sizes?.card?.url ??
+                  rawImage?.url ??
+                  rawImage?.sizes?.thumbnail?.url ??
+                  null;
+              }
+            }
+
+            return {
+              id: app.id ?? app._id ?? "",
+              name: app.name ?? app.title ?? app.slug,
+              slug: app.slug ?? app.handle ?? undefined,
+              thumbnail: preview,
+            };
+          });
+      }
+    } catch (error) {
+      console.error("Error fetching creator apps:", error);
+    }
+  }
+
+  const rappWithCreatorApps = {
+    ...rapp,
+    creatorApps,
+    creatorAbout: creatorAbout ?? null,
   };
 
   const overviewContent =
@@ -190,11 +305,35 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const faqFallback = !Array.isArray(rawFaqContent) ? rawFaqContent : "";
   const createdTimeLabel = getRelativeTime(rapp.createdAt);
 
+  const validUrls = (rapp.images || [])
+    .map(({ image }: any) => (typeof image === "string" ? image : image?.url))
+    .filter(Boolean) as string[];
+
+  const likesArray = Array.isArray(rapp.likes) ? rapp.likes : [];
+  const likes = typeof (rapp as any).likesCount === "number" ? (rapp as any).likesCount : likesArray.length;
+  const userId = user?.id ?? null;
+  const isInitiallyLiked = Boolean(
+    userId &&
+      likesArray.some((like: any) => {
+        if (!like) return false;
+        const likeUser = like.user;
+        if (typeof likeUser === "string") return likeUser === userId;
+        if (typeof likeUser === "object" && likeUser) {
+          return (
+            likeUser.id === userId ||
+            likeUser._id === userId ||
+            likeUser.value === userId
+          );
+        }
+        return false;
+      })
+  );
+
   return (
     <>
       <Loader />
       <AiAppDetailsClient
-        rapp={rapp}
+        rapp={rappWithCreatorApps}
         user={user}
         validUrls={validUrls}
         likes={likes}

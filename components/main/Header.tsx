@@ -1,8 +1,9 @@
+
 // All imports stay unchanged
 "use client";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import { Globe, LayoutDashboard, Menu, Search, X, Home, BarChart3, FolderOpen } from "lucide-react";
+import { Globe, LayoutDashboard, Menu, Search, X, Home, BarChart3, FolderOpen, BellRing } from "lucide-react";
 import SearchWrapper from "../SearchWrapper";
 import UserBalance from "../UserBalance";
 import { FaExternalLinkAlt } from 'react-icons/fa';
@@ -14,12 +15,17 @@ import { usePathname, useRouter } from "next/navigation";
 import StaticUserBalance from "./header/staticpricing";
 import NavLoginButtonWrapper from "./NavLoginButtonWrapper";
 import { Button } from "../ui/button";
+import NavSignUpButton from "./NavSignUpButton";
+import NavSignUpButtonWrapper from "./NavSignUpButtonWrapper";
+import { NotificationProvider } from "@/app/context/NotificationContext";
+import NotificationBell from "../notification/NotificationBell";
 
 // Static data
 const arr = [ /* unchanged routes list */ ];
 
 const Navbar = ({ user }) => {
   const router = useRouter();
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
@@ -28,21 +34,21 @@ const Navbar = ({ user }) => {
   const coinBalance = user?.coinBalance ?? 0;
 
   // Fetch categories
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await fetch("/api/category?limit=0");
-        const data = await response.json();
-        setCategories(data.docs);
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  // useEffect(() => {
+  //   const fetchCategories = async () => {
+  //     try {
+  //       const response = await fetch("/api/category?limit=0");
+  //       const data = await response.json();
+  //       setCategories(data.docs);
+  //     } catch (error) {
+  //       console.error("Error fetching categories:", error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
 
-    fetchCategories();
-  }, []);
+  //   fetchCategories();
+  // }, []);
 
   useEffect(() => {
   const handleResize = () => {
@@ -98,35 +104,32 @@ const Navbar = ({ user }) => {
     {/* Right: Search + Menu on mobile, Search + AI Studio + Profile on desktop */}
     <div className="flex items-center">
       {/* Mobile Only */}
-      <div className="flex items-center lg:hidden gap-3">
+      <div className="flex items-center gap-2 lg:hidden">
         {!searchOpen ? (
-          <Search
-            className="text-2xl cursor-pointer searchanything"
-            onClick={() => {
-              setSearchOpen(true);
-              setMenuOpen(false);
-            }}
-          />
+          <Search className="text-2xl cursor-pointer searchanything" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
         ) : (
           <X className="text-3xl cursor-pointer" onClick={() => setSearchOpen(false)} />
         )}
 
         {user?.id ? (
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="group relative inline-flex h-9 items-center justify-center gap-1 rounded-[var(--radius)] border border-border bg-gradient-to-r from-primary to-secondary px-3 text-xs font-semibold text-primary-foreground transition-all duration-200 hover:brightness-110"
-            >
-              <span className="relative z-10">Sell</span>
-              <span className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-            </Link>
-            <div className="flex-shrink-0">
-              <AccountDropdown4 user={user} />
-            </div>
+          <div className="flex items-center gap-2">
+            <button className="flex items-center justify-center gap-1
+              bg-gradient-to-r from-primary to-secondary text-primary-foreground
+              font-semibold text-xs px-2 h-8 rounded-[var(--radius)]
+              border border-border transition-all duration-200 hover:brightness-110 relative overflow-hidden">
+              <Link href="/dashboard" className="flex items-center z-10">
+                <span className="z-10">Sell</span>
+              </Link>
+              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent
+                opacity-0 group-hover:opacity-100 transition-opacity duration-500
+                blur-sm animate-shimmer pointer-events-none" />
+            </button>
+            <AccountDropdown4 user={user} />
           </div>
         ) : (
-          <div className="min-w-[64px] flex-shrink-0">
+          <div className="flex items-center gap-3">
             <NavLoginButtonWrapper />
+            {pathname !== "/" && <NavSignUpButtonWrapper />}
           </div>
         )}
 
@@ -144,12 +147,27 @@ const Navbar = ({ user }) => {
         ) : (
           <X className="text-3xl cursor-pointer mr-4" onClick={() => setSearchOpen(false)} />
         )}
+        
+        {user?.id ? (
+    <NotificationProvider>
+      <div className="mr-4"> 
+        <NotificationBell />
+      </div>
+    </NotificationProvider>
+  ) : null}
 
         <Link href="/dashboard" className="mr-4">
         <Button variant="outline" size="lg" >          
             Sell
         </Button>
         </Link>
+
+        {pathname === "/sign-in" && !user?.id && (
+          <div className="mr-4">
+            <NavSignUpButton />
+          </div>
+        )}
+        
         <AccountDropdown4 user={user} />
  
         {/* <button className="hidden lg:flex items-center justify-center gap-2
@@ -194,12 +212,7 @@ const Navbar = ({ user }) => {
                   DASHBOARD
                 </Link>
               </li>
-              <li>
-                <Link href="/dashboard/my-assets" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                  <FolderOpen />
-                  MY ASSETS
-                </Link>
-              </li>
+             
 
               {/* Get Started group from sidebar */}
               <li>
@@ -209,7 +222,7 @@ const Navbar = ({ user }) => {
                 </Link>
               </li>
               <li>
-                <Link href="/bounties" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+              <Link href="https://rentprompts.ai/bounties" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center" target="_blank" rel="noopener noreferrer">
                   <Icons.bountyicon />
                   BOUNTY
                 </Link>
@@ -227,7 +240,7 @@ const Navbar = ({ user }) => {
                 </Link>
               </li>
               <li>
-                <Link href="/academy" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link href="/ai-academy" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Icons.academyicon />
                   ACADEMY
                 </Link>
@@ -238,8 +251,20 @@ const Navbar = ({ user }) => {
                   BLOGS
                 </Link>
               </li>
+               <li>
+                <Link href="/dashboard/my-assets" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <FolderOpen />
+                  MY ASSETS
+                </Link>
+              </li>
               <li>
-                <Link href="/aboutus" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link href="/notifications" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                 <BellRing  />
+                  NOTIFICATION
+                </Link>
+              </li>
+              <li>
+                <Link href="/aboutus#write-to-us" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Globe />
                   ABOUT US
                 </Link>
@@ -285,5 +310,4 @@ const Navbar = ({ user }) => {
 
   );
 };
-
 export default Navbar;

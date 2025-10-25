@@ -5,6 +5,7 @@ import React from "react";
 import CountUp from "react-countup";
 import { motion } from "framer-motion";
 import { Users, PenLine, HeartHandshake } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const cardsData = [
   {
@@ -35,15 +36,15 @@ const CommunityDiscussion = () => {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-10 text-center sm:text-left"
+        className="flex flex-row items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-10"
       >
-        <div className="text-3xl md:text-4xl font-semibold tracking-tight">
+        <h2 className="text-3xl md:text-4xl font-medium text-secondary-foreground">
           Discussion
         </div>
         <Link href="https://discord.gg/kPkYbzMvN3" target="_blank">
           <button className="w-full sm:w-auto bg-primary text-[hsl(var(--primary-foreground))] font-semibold py-2.5 px-5 rounded-full text-sm md:text-lg hover:scale-105 transition-transform">
             Start a discussion →
-          </button>
+          </Button>
         </Link>
       </motion.div>
 

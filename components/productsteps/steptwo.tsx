@@ -145,7 +145,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
 
   return (
     <>
-      <div className="rounded-lg mx-auto text-gray-100 w-full max-w-full sm:max-w-2xl">
+      <div className="rounded-lg mx-auto text-gray-100 w-full max-w-full ">
         <div className="mb-6">
           <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-[hsl(var(--card-foreground))]">
             Product Details
@@ -247,7 +247,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
                 id: index,
                 name: model,
               }))}
-              className="w-full text-sm sm:text-base"
+              className="w-full text-sm sm:text-base rounded-lg"
               getOptionLabel={(e) => e.name}
               getOptionValue={(e) => String(e.id)}
               value={generationModel}
@@ -259,6 +259,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
                   backgroundColor: "hsl(var(--card))",
                   color: "hsl(var(--card-foreground))",
                   borderColor: "hsl(var(--border))",
+                  borderRadius: "50px",
                   boxShadow: state.isFocused
                     ? "0 0 0 1px hsl(var(--ring))"
                     : base.boxShadow,
@@ -324,17 +325,17 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
             <p className="text-sm text-red-500 mt-1">{errors.price}</p>
           )}
           <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 ms-1  items-center break-words whitespace-pre-wrap">
-            Please enter the product price in credits. (1{" "}
+            Please enter the product price in credits. ( 1
             <span>
               <Image
                 src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                 alt="coin"
-                className="h-5 w-5 inline mx-1"
+                className="h-5 w-5 inline m-1"
                 width={20}
                 height={20}
               />
             </span>{" "}
-            = 1 INR ~ 0.012 USD)
+            = 1 INR ~ 0.012 USD )
           </p>
         </div>
 

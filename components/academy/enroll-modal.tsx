@@ -59,7 +59,6 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
       // Ensure we have the base URL
       const baseUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
       if (!baseUrl) {
-        console.error('Missing NEXT_PUBLIC_PAYLOAD_SERVER_URL environment variable');
         toast.error('Configuration error. Please contact support.');
         return;
       }

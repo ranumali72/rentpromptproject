@@ -18,20 +18,21 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
   const response = await getServerSideUser(nextCookies);
 
   const { user } = response;
-
+  const token = nextCookies.get("payload-token");
   const purchaseResponse = await fetch(
     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/getPurchaseById/${purchaseId}`,
     {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${token.value}`,
       },
       credentials: "include",
     }
   );
   const purchases = purchaseResponse.ok ? await purchaseResponse.json() : [];
-
-  const purchase = purchases.data;
+  const purchase = purchases?.purchase;
+  
   const productResponse = await fetch(
     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/productfile/${purchase?.product.id}`,
     {
@@ -69,7 +70,7 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
           </div>
 
           <div className="mt-6 md:mt-10 text-lg font-medium">
-            <div className="bg-indigo-700 p-6 rounded-lg shadow-lg w-full md:w-[70%] lg:w-[50%] mx-auto">
+            <div className="card-border p-6 rounded-lg shadow-lg w-full md:w-[70%] lg:w-[50%] mx-auto">
               <div className="space-y-2">
                 <p>
                   Purchase ID:{" "}

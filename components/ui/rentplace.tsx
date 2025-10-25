@@ -187,7 +187,9 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
     updateOverlayTop();
 
-    window.addEventListener("scroll", updateOverlayTop, { passive: true } as EventListenerOptions);
+    window.addEventListener("scroll", updateOverlayTop, {
+      passive: true,
+    } as EventListenerOptions);
     window.addEventListener("resize", updateOverlayTop);
 
     return () => {
@@ -207,22 +209,22 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     try {
       const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
         axios.get(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category/category-data`
         ),
         axios.get(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/tags?limit=0`
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/tags/tag-data`
         ),
         axios.get(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/get-model-name`
         ),
       ]);
 
-      const categories = categoryResponse.data.docs.map((category: any) => ({
+      const categories = categoryResponse.data.result.docs.map((category: any) => ({
         label: category.label,
         value: category.value,
         checked: false,
       }));
-      const tags = tagResponse.data.docs.map((tag: any) => ({
+      const tags = tagResponse.data.result.docs.map((tag: any) => ({
         label: tag.label,
         value: tag.value,
         checked: false,
@@ -425,61 +427,69 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
   const handleOptionChange = useCallback(
     (sectionKey: string, optionValue: string, isChecked: boolean) => {
+      console.log(
+        "sectionKey",
+        sectionKey,
+        "optionValue",
+        optionValue,
+        "isChecked",
+        isChecked
+      );
       // Optimistically update local filter state for instant visual feedback
       setFilters((prevFilters) =>
         prevFilters.map((section) => {
-          if (section.key !== sectionKey) return section
+          if (section.key !== sectionKey) return section;
 
-          const singleSelectKeys = ["sort"]
-          const isSingleSelect = singleSelectKeys.includes(sectionKey)
-          const isAllOption = optionValue === "all"
-          const isPriceSection = sectionKey === "price"
+          const singleSelectKeys = ["sort"];
+          const isSingleSelect = singleSelectKeys.includes(sectionKey);
+          const isAllOption = optionValue === "all";
+          const isPriceSection = sectionKey === "price";
 
           const nextOptions = section.options.map((opt) => {
             if (isAllOption) {
-              return { ...opt, checked: opt.value === "all" }
+              return { ...opt, checked: opt.value === "all" };
             }
 
             if (isSingleSelect) {
-              return { ...opt, checked: opt.value === optionValue }
+              return { ...opt, checked: opt.value === optionValue };
             }
 
             if (isPriceSection) {
               if (opt.value === optionValue) {
-                return { ...opt, checked: isChecked }
+                return { ...opt, checked: isChecked };
               }
 
               if (
                 (optionValue === "0" && opt.value === "gt_0") ||
                 (optionValue === "gt_0" && opt.value === "0")
               ) {
-                return { ...opt, checked: false }
+                return { ...opt, checked: false };
               }
 
               if (opt.value === "all") {
-                return { ...opt, checked: false }
+                return { ...opt, checked: false };
               }
 
-              return opt
+              return opt;
             }
 
             if (opt.value === optionValue) {
-              return { ...opt, checked: isChecked }
+              return { ...opt, checked: isChecked };
             }
 
             if (opt.value === "all") {
-              return { ...opt, checked: false }
+              return { ...opt, checked: false };
             }
 
-            return opt
-          })
+            return opt;
+          });
 
           return {
             ...section,
             options: nextOptions,
-          }
+          };
         })
-      )
+      );
 
       setQueryParams((prevParams) => {
         const newParams = { ...prevParams };
@@ -495,7 +505,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           newParams[sectionKey] = [optionValue];
           return newParams;
         }
-
+        setSortingString(optionValue);
         if (sectionKey === "price") {
           if (isChecked) {
             if (optionValue === "0" && currentValues.includes("gt_0")) {
@@ -563,6 +573,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     if (queryParams.displayProducts) {
       preservedParams.displayProducts = queryParams.displayProducts;
     }
+    setSortingString("");
     setQueryParams(preservedParams);
     setFilters((prevFilters) =>
       prevFilters.map((section) => ({
@@ -847,6 +858,42 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
         <main className="flex-1">
           {/* Toolbar: All Filters and Sort dropdown */}
+          <div className="flex flex-row gap-2 lg:items-center mt-3 sm:mt-0">
+            {/* Search bar */}
+            {/* <div className="w-full md:w-[50%] md:-mt-6 py-4">
+              <SearchBar
+                mainheader={false}
+                onSearch={handleSearch}
+                query={searchQuery}
+              />
+            </div> */}
+
+            {/* Mobile AI Apps / Products Toggle Buttons */}
+            <div className="block lg:hidden my-2">
+              <div className="flex items-center gap-3">
+                <Button
+                  variant={`${
+                    selectedView === "rapps" ? "secondary" : "secondaryContrast"
+                  }`}
+                  className="rounded-lg py-2 px-4 text-center text-sm"
+                  onClick={() => handleViewChange("rapps")}
+                >
+                  AI Apps
+                </Button>
+                <Button
+                  variant={`${
+                    selectedView === "products"
+                      ? "secondary"
+                      : "secondaryContrast"
+                  }`}
+                  className="rounded-lg py-2 px-4 text-center text-sm"
+                  onClick={() => handleViewChange("products")}
+                >
+                  Products
+                </Button>
+              </div>
+            </div>
+          </div>
           <div className="w-full flex items-center justify-between py-2">
             <div className="flex items-center gap-2">
               <Button
@@ -919,48 +966,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             </DropdownMenu>
           </div>
 
-          <div className="flex flex-row gap-2 lg:items-center">
-            {/* Search bar */}
-            {/* <div className="w-full md:w-[50%] md:-mt-6 py-4">
-              <SearchBar
-                mainheader={false}
-                onSearch={handleSearch}
-                query={searchQuery}
-              />
-            </div> */}
-
-            <div className="hidden md:hidden lg:block">
-              <div className="flex gap-2">
-                {/* moved AI Apps / Products inline next to All Filters in the toolbar above for lg+; keeping this block minimal */}
-              </div>
-            </div>
-
-            {/* Mobile AI Apps / Products Toggle Buttons */}
-            <div className="block lg:hidden mt-3">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant={`${
-                    selectedView === "rapps" ? "secondary" : "secondaryContrast"
-                  }`}
-                  className="rounded-lg py-2 px-4 text-center text-sm"
-                  onClick={() => handleViewChange("rapps")}
-                >
-                  AI Apps
-                </Button>
-                <Button
-                  variant={`${
-                    selectedView === "products"
-                      ? "secondary"
-                      : "secondaryContrast"
-                  }`}
-                  className="rounded-lg py-2 px-4 text-center text-sm"
-                  onClick={() => handleViewChange("products")}
-                >
-                  Products
-                </Button>
-              </div>
-            </div>
-          </div>
           {displayProducts ? (
             <ProductReelExplore
               query={{}}

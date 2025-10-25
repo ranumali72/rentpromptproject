@@ -1,0 +1,47 @@
+"use client";
+
+import { ArrowLeft } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import React from "react";
+
+interface BackButtonProps {
+  label?: string;
+  className?: string;
+  fallbackUrl?: string; // optional fallback (default: home)
+}
+
+export const BackButton: React.FC<BackButtonProps> = ({
+  label,
+  className = "",
+  fallbackUrl = "/", // 👈 fallback if no history
+}) => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const from = searchParams.get("from");
+
+  const handleClick = () => {
+    // Check if we can actually go back
+    if (typeof window !== "undefined") {
+      if (window.history.length > 1) {
+        router.back();
+      } else if (from) {
+        router.push(from);
+      } else {
+        router.push(fallbackUrl); // 👈 fallback for new tabs
+      }
+    }
+  };
+
+  return (
+    <div
+      onClick={handleClick}
+      className={`flex items-center w-fit gap-2 text-card-foreground rounded-lg shadow-md 
+                 hover:bg-secondary transition-all duration-200 card-border-enhanced card-title px-4 py-2 ${className}`}
+      style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
+      aria-label="Back"
+    >
+      <ArrowLeft className="w-5 h-5 sm:w-4 sm:h-4" />
+      {label && <span className="font-medium text-sm">{label}</span>}
+    </div>
+  );
+};

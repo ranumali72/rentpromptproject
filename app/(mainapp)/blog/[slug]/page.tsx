@@ -151,21 +151,24 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
     <>
       <Loader />
       <div className="w-full relative mx-auto justify-center mt-20 px-4">
+        <div className=" mt-3 ">
+                <Link prefetch href="/blog">
+                  <button
+                    className="card-border-enhanced  text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
+                    style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
+                    aria-label="Back"
+                  >
+                    <ArrowLeft className="w-5 h-5" />
+                  </button>
+                </Link>
+              </div>
         <TracingBeam className="w-full">
           <div className="w-full flex flex-col lg:flex-row gap-6">
             {/* Left Side */}
             <div className="lg:w-9/12 space-y-10">
-              <div className="md:flex md:flex-wrap justify-between items-center">
-                <Link prefetch href="/blog" className="absolute -left-32 top-0">
-                  <button className="text-primary-foreground px-2 bg-primary py-2 my-2 rounded-lg shadow shadow-md">
-                    <div className="flex items-center text-md font-bold">
-                      <ArrowLeft />
-                    </div>
-                  </button>
-                </Link>
-              </div>
+              
 
-              <div className="text-muted-foreground">
+              <div className="mt-10 text-muted-foreground">
                 <img
                   alt={blogData?.title ?? "Blog cover image"}
                   src={heroImage}
@@ -179,9 +182,12 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                   <span className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
                     Featured insight
                   </span>
-                  <h1 className="heading-1 text-foreground capitalize">
-                    {blogData?.title}
+                   <h1 className="heading-1 text-secondary-foreground capitalize  hidden sm:block">
+                  {blogData?.title}
                   </h1>
+                  <h5 className="text-secondary-foreground capitalize  block sm:hidden text-lg font-semibold">
+                  {blogData?.title}
+                  </h5>
                   <p className="text-base leading-relaxed text-muted-foreground">
                     {blogSummary}
                   </p>
@@ -229,7 +235,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 
             {/* Right Side */}
             <aside className="lg:w-3/12 max-w-sm space-y-4">
-              <div className="rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
+              <div className="mt-10 rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
                 <h2 className="heading-2 mb-4 text-foreground">Quick facts</h2>
                 <div className="space-y-3 text-sm text-muted-foreground">
                   {publishedDate && (

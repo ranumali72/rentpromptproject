@@ -1,7 +1,3 @@
-// const ProductsList = dynamic(() => import("@/components/ui/dashboard/productslist"), {
-//   ssr: false // If component doesn't need SSR
-// });
-
 import Productslist from "@/components/ui/dashboard/productslist";
 import TopHeader from "@/components/ui/topheader";
 import { getServerSideUser } from "@/lib/payload-utils";
@@ -29,7 +25,6 @@ async function AllProducts() {
   }
   // const payload = await getPayloadClient();
   const userId = user?.id;
-  const createdByEmail = user?.email;
   const limit = 10; // Items per page
   const page = 1; // Initial page
 
@@ -42,14 +37,13 @@ async function AllProducts() {
       credentials: "include",
     }
   );
-  if (!res.ok) {
-    const errorText = await res.text();
-    throw new Error(`HTTP error! status: ${res.status}, details: ${errorText}`);
-  }
+  // if (!res.ok) {
+  //   const errorText = await res.text();
+  //   throw new Error(`HTTP error! status: ${res.status}, details: ${errorText}`);
+  // }
 
   const data = await res.json();
   const { docs: initialProducts, totalDocs } = data;
-
   return (
     <>
       <TopHeader

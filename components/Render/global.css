@@ -8,7 +8,9 @@ body {
   padding: 0;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -17,7 +19,8 @@ body {
 
 .ql-toolbar.ql-snow {
   display: flex;
-  flex-wrap: wrap; /* 🛠 allow wrapping */
+  flex-wrap: wrap;
+  /* 🛠 allow wrapping */
   gap: 4px;
   align-items: center;
   justify-content: flex-start;
@@ -47,7 +50,7 @@ body {
 .ql-container.ql-snow {
   border: 1px solid #334155;
   color: white;
-  
+
 }
 
 .ql-editor {
@@ -56,7 +59,8 @@ body {
 }
 
 .ql-editor::before {
-  color: #94a3b8 !important; /* Tailwind's slate-400 */
+  color: #94a3b8 !important;
+  /* Tailwind's slate-400 */
   font-style: italic;
   min-height: 300px;
 }
@@ -68,3 +72,14 @@ body {
 }
 
 
+@media screen and (max-width: 768px) {
+  .bg-card-responsive {
+    padding: 0px !important;
+  }
+}
+
+@media screen and (max-width: 350px) {
+  .max-350-hidden {
+    display: none !important;
+  }
+}

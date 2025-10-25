@@ -33,7 +33,7 @@ export function MediaActionsDropdown({
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <div className="cursor-pointer p-2 bg-indigo-600 hover:bg-indigo-600/55 rounded-full shadow-md">
+        <div className="cursor-pointer p-2  hover:bg-primary hover:bg-primary/80 rounded-full shadow-md">
           <MoreVertical className="h-4 w-4" />
         </div>
       </DropdownMenuTrigger>

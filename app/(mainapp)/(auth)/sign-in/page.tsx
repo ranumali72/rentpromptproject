@@ -18,14 +18,33 @@ import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
 import React, { useEffect, useRef, useState } from "react";
 import Container from "@/components/ui/container";
-import UserJourney from "@/components/UserJourney";
+// import UserJourney from "@/components/UserJourney";
 import { User } from "@/server/payload-types";
 import { verify } from "crypto";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { ZodString } from "zod";
 import { motion } from "framer-motion";
-import { FcGoogle } from "react-icons/fc";
-import { FaGithub } from "react-icons/fa";
+// import { FcGoogle } from "react-icons/fc";
+// import { FaGithub } from "react-icons/fa";
+import dynamic from "next/dynamic";
+const UserJourney = dynamic(() => import("@/components/UserJourney"), {
+  ssr: false,
+});
+
+const GoogleIcon = () => (
+  <svg className="w-5 h-5" viewBox="0 0 24 24">
+    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+  </svg>
+);
+
+const GithubIcon = () => (
+  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+  </svg>
+);
 
 const Page = () => {
   const searchParams = useSearchParams();
@@ -88,7 +107,7 @@ const Page = () => {
       }
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
       const userJourney = credentials?.UserJourney;
-      setUser(data?.user);
+      setUser(data?.data);
 
       if (userJourney || redirectTo.startsWith("/verify-email")) {
         setIsModalOpen(true);
@@ -105,6 +124,11 @@ const Page = () => {
         setValue("password", ""); // reset field so user doesn’t see it
       }
     }
+  };
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+    setIsLoading(false);
   };
 
   const BottomGradient = () => {
@@ -144,149 +168,147 @@ const Page = () => {
 
   return (
     <React.Fragment>
-    <Container>
-      <motion.div
-        className="container md:w-11/12 mx-auto relative flex pt-20 md:mt-10 flex-col gap-10 md:gap-2  md:flex-row items-center justify-start lg:px-0"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {/* Left section: Logo and Heading */}
+      <Container>
         <motion.div
-          className="mx-auto w-full md:w-1/2 flex flex-col justify-start space-y-6 sm:w-[350px] md:text-left md:items-start"
-          variants={itemVariants}
+          className="container md:w-11/12 mx-auto relative flex pt-20 md:mt-10 flex-col gap-10 md:gap-2  md:flex-row items-center justify-start lg:px-0"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
         >
-          <motion.div className="flex flex-col items-center md:items-center md:justify-start space-y-2 text-center">
-            <motion.div
-              className="h-20 md:h-32 w-20 md:w-32"
-              initial={{ scale: 0 }}
-              animate={{ scale: 1, transition: { duration: 0.5 } }}
-            >
-              <Icons.logo className="fill-muted-foreground" />
+          {/* Left section: Logo and Heading */}
+          <motion.div
+            className="mx-auto w-full md:w-1/2 flex flex-col justify-start space-y-6 sm:w-[350px] md:text-left md:items-start"
+            variants={itemVariants}
+          >
+            <motion.div className="flex flex-col items-center md:items-center md:justify-start space-y-2 text-center">
+              <motion.div
+                className="h-20 md:h-32 w-20 md:w-32"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1, transition: { duration: 0.5 } }}
+              >
+                <Icons.logo className="fill-muted-foreground" />
+              </motion.div>
+              <motion.h1 className="text-2xl md:text-5xl font-semibold tracking-tight pt-8 pb-5 text-secondary-foreground" variants={itemVariants}>
+                Sign in to your {isSeller ? "seller" : ""} account
+              </motion.h1>
+              <motion.div variants={itemVariants} className="text-muted-foreground">
+                Don&apos;t have an account?
+                <ArrowRight className="h-4 w-4 inline" />
+                <Link prefetch={true} href="/sign-up" >
+                  <Button variant="default" className="ml-2">
+                    Sign Up
+                  </Button>
+                </Link>
+              </motion.div>
             </motion.div>
-            <motion.h1 className="text-2xl md:text-5xl font-semibold tracking-tight pt-8 pb-5 text-secondary-foreground" variants={itemVariants}>
-              Sign in to your {isSeller ? "seller" : ""} account
-            </motion.h1>
-            <motion.div variants={itemVariants} className="text-muted-foreground">
-            Don&apos;t have an account?
-            <ArrowRight className="h-4 w-4 inline" />
-              <Link prefetch={true} href="/sign-up" >
-              <Button variant="default" className="ml-2">
-                Sign Up
+          </motion.div>
+
+          {/* Right section: Form */}
+          <motion.div className="mx-auto md:w-1/2 flex flex-col justify-center space-y-6 w-full sm:w-[350px]" variants={itemVariants}>
+            <motion.div variants={itemVariants}>
+              <Button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  signIn("google");
+                }}
+                variant="secondary"
+                className=" w-full font-semibold flex items-center justify-center space-x-2"
+
+              >
+                <GoogleIcon />
+                <span>Continue with Google</span>
               </Button>
-              </Link>
             </motion.div>
-          </motion.div>
-        </motion.div>
-  
-        {/* Right section: Form */}
-        <motion.div className="mx-auto md:w-1/2 flex flex-col justify-center space-y-6 w-full sm:w-[350px]" variants={itemVariants}>
-          <motion.div variants={itemVariants}>
-            <Button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                signIn("google");
-              }}
-              variant="secondary"
-              className=" w-full font-semibold flex items-center justify-center space-x-2"
-              
-            >
-              <FcGoogle className="w-6 h-6 " />
-              <span>Continue with Google</span>
-            </Button>
-          </motion.div>
-  
-          <motion.div variants={itemVariants}>
-            <Button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                signIn("github");
-              }}
-              variant="secondary"
-              className=" w-full  font-semibold flex items-center justify-center space-x-2"
-              
-            >
-              <FaGithub className="w-6 h-6 text-black" />
-              <span className="">Continue with Github</span>
-            </Button>
-          </motion.div>
-  
-          <motion.div className="relative flex justify-center text-xs uppercase" variants={itemVariants}>
-            <span className="bg-background px-2 text-muted-foreground">or Login with</span>
-          </motion.div>
-  
-          <motion.div className="grid gap-6" variants={itemVariants}>
+
+            <motion.div variants={itemVariants}>
+              <Button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  signIn("github");
+                }}
+                variant="secondary"
+                className=" w-full  font-semibold flex items-center justify-center space-x-2"
+
+              >
+                <GithubIcon  />
+                <span className="">Continue with Github</span>
+              </Button>
+            </motion.div>
+
+            <motion.div className="relative flex justify-center text-xs uppercase" variants={itemVariants}>
+              <span className="bg-background px-2 text-muted-foreground">or Login with</span>
+            </motion.div>
+
+            <motion.div className="grid gap-6" variants={itemVariants}>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   handleSubmit(onSubmit)();
                 }}
               >
-              <motion.div className="grid gap-2" variants={itemVariants}>
-                <motion.div className="grid gap-1 pb-2" variants={itemVariants}>
-                  <Label htmlFor="email" className="text-secondary-foreground">Email</Label>
-                  <Input
-                    {...register("email")}
-                   className={cn(
-  "placeholder:text-muted-foreground text-foreground", // default
-  { "focus-visible:ring-destructive ": errors?.email }
-)}
-                    placeholder="you@example.com"
-                  />
-                  {errors?.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
-                </motion.div>
-  
-                <motion.div className="grid gap-1 py-2 relative" variants={itemVariants}>
-                  <Label htmlFor="password" className="text-secondary-foreground">Password</Label>
-                  <div className="relative">
+                <motion.div className="grid gap-2" variants={itemVariants}>
+                  <motion.div className="grid gap-1 pb-2" variants={itemVariants}>
+                    <Label htmlFor="email" className="text-secondary-foreground">Email</Label>
                     <Input
-                      {...register("password")}
-                      type={showPassword ? "text" : "password"}
+                      {...register("email")}
                       className={cn(
                         "placeholder:text-muted-foreground text-foreground", // default
-                        { "focus-visible:ring-destructive": errors?.password })}
-                      placeholder="Password"
+                        { "focus-visible:ring-destructive ": errors?.email }
+                      )}
+                      placeholder="you@example.com"
                     />
-                    <button
-                      type="button"
-                      className="absolute inset-y-0 top-1 right-0 pr-3 flex items-center text-sm leading-5"
-                      onClick={() => setShowPassword(!showPassword)}
-                    >
-                      {showPassword ? <EyeOff className="h-5 w-5 text-secondary-foreground" /> : <Eye className="h-5 w-5 text-secondary-foreground" />}
-                    </button>
+                    {errors?.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+                  </motion.div>
+
+                  <motion.div className="grid gap-1 py-2 relative" variants={itemVariants}>
+                    <Label htmlFor="password" className="text-secondary-foreground">Password</Label>
+                    <div className="relative">
+                      <Input
+                        {...register("password")}
+                        type={showPassword ? "text" : "password"}
+                        className={cn(
+                          "placeholder:text-muted-foreground text-foreground", // default
+                          { "focus-visible:ring-destructive": errors?.password })}
+                        placeholder="Password"
+                      />
+                      <button
+                        type="button"
+                        className="absolute inset-y-0 right-0 px-3 flex items-center text-sm leading-5"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? <EyeOff className="h-5 w-5 text-secondary-foreground" /> : <Eye className="h-5 w-5 text-secondary-foreground" />}
+                      </button>
+                    </div>
+                    {touchedFields.password && errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>}
+                  </motion.div>
+                  <div className="text-right">
+                    <Link prefetch={true} href="/forgot-password" className="text-sm text-muted-foreground hover:underline">
+                      Forgot Password?
+                    </Link>
                   </div>
-                  {touchedFields.password && errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>}  
                 </motion.div>
-                <div className="text-right">
-                  <Link prefetch={true} href="/forgot-password" className="text-sm text-muted-foreground hover:underline">
-                    Forgot Password?
-                  </Link>
-                </div>
-              </motion.div>
-  
-              <Button
-                className={cn("flex bg-gradient-to-br relative group/btn w-full  h-10 font-medium")}
-                disabled={isLoading}
-                variant="default"
-                
-              >
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
-                Sign in
-                <BottomGradient />
-              </Button>
-            </form>
+
+                <Button
+                  className={cn("flex bg-gradient-to-br relative group/btn w-full  h-10 font-medium")}
+                  disabled={isLoading}
+                  variant="default"
+
+                >
+                  {isLoading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
+                  Sign in
+                  <BottomGradient />
+                </Button>
+              </form>
+            </motion.div>
+
+            {/* Rest of your form code... */}
           </motion.div>
-  
-          {/* Rest of your form code... */}
         </motion.div>
-      </motion.div>
-      <UserJourney isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} user={user} />
-    </Container>
-  </React.Fragment>
+        <UserJourney isModalOpen={isModalOpen} setIsModalOpen={handleModalClose} user={user} />
+      </Container>
+    </React.Fragment>
   );
 };
-
-
 export default Page;

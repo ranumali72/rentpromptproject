@@ -15,10 +15,11 @@ const Course = ({ courses, user }) => {
 
   return (
     <>
-      <div className="flex gap-2 items-center mt-5 text-neo-foreground">
+      <div className="flex gap-2 items-center">
         <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
         <div className="sm:text-3xl text-2xl font-medium">Courses</div>
       </div>
+      <div>
       {courses?.length !== 0 ? (
         <div className="w-full grid grid-cols-1 sm:grid-cols-1  sm:gap-x-6 md:grid-cols-2 lg:grid-cols-2 md:gap-y-6 lg:gap-x-8">
           {coursesToShow.map((course: any, index: any) => (
@@ -27,13 +28,11 @@ const Course = ({ courses, user }) => {
                 <div
                   className="px-0 mx-auto min-w-full py-4 md:py-0 lg:py-0 rounded-lg pt-2 cursor-pointer"
                   key={index}
-                  // onClick={() => handleCardClick(course)}
                 >
                   <div
-                    className="  from-indigo-600 to-indigo-700 text-white rounded-xl  
-              hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]
-              "
-                  >
+                    className="bg-card text-white rounded-xl  
+              hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]"
+              >
                     <div className="relative">
                       {course.isFeatured === true && (
                         <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
@@ -48,7 +47,7 @@ const Course = ({ courses, user }) => {
                     <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">
                       <div className="flex justify-between">
                         <div className="flex items-center">
-                          <p className="text-4xl font-bold">
+                          <div className="text-4xl font-bold">
                             {course.cost === 0 ? (
                               <div className="px-3 py-1 rounded-full bg-gradient-to-r  text-white text-xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
                                 FREE
@@ -56,7 +55,7 @@ const Course = ({ courses, user }) => {
                             ) : (
                               course.cost
                             )}
-                          </p>
+                          </div>
                           {course.cost === 0 ? (
                             ""
                           ) : (
@@ -125,7 +124,7 @@ const Course = ({ courses, user }) => {
         <p className="text-gray-200">No Courses yet.</p>
       )}
 
-      {courses.length > 4 && (
+      {courses.length > 2 && (
         <div className="text-center mt-6 flex items-center justify-center">
           <div className="flex-grow border-t border-gray-300"></div>
           <button
@@ -137,6 +136,7 @@ const Course = ({ courses, user }) => {
           <div className="flex-grow border-t border-gray-300"></div>
         </div>
       )}
+      </div>
     </>
   );
 };

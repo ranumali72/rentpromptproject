@@ -317,51 +317,51 @@ const WorkshopCheckout = () => {
     <div className="min-h-screen bg-background">
       <AcademyNavbar />
       
-      <main className="pt-32 md:pt-40 pb-16 px-4 sm:px-6 lg:px-8">
+      <main className="pt-24 sm:pt-32 md:pt-40 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto">
-          <div className="bg-card border border-border shadow-lg rounded-lg p-6 space-y-6">
-            <h1 className="text-2xl font-bold text-foreground text-center">
+          <div className="bg-card border border-border shadow-lg rounded-lg p-4 sm:p-6 space-y-4 sm:space-y-6">
+            <h1 className="text-xl sm:text-2xl font-bold text-secondary-foreground text-center">
               Workshop Checkout
             </h1>
 
-            <div className="space-y-4 text-lg">
-              <div className="flex justify-between text-foreground font-bold">
+            <div className="space-y-3 sm:space-y-4">
+              <div className="flex justify-between text-secondary-foreground font-bold text-base sm:text-lg">
                 <span>Order Summary:</span>
               </div>
-              <div className="flex justify-between text-muted-foreground">
-                <span>Workshop Name:</span>
-                <span className="font-semibold">{packageName}</span>
+              <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-2 text-muted-foreground">
+                <span className="text-sm sm:text-base">Workshop Name:</span>
+                <span className="font-semibold text-sm sm:text-base break-words sm:text-right">{packageName}</span>
               </div>
-              <div className="flex justify-between text-muted-foreground">
+              <div className="flex justify-between text-muted-foreground text-sm sm:text-base">
                 <span>Package Amount:</span>
                 <span className="font-semibold">₹{formatIndianNumber(packageAmount || "0")}</span>
               </div>
               
               {/* Coupon Section */}
-              <div className="border-t border-b py-4 space-y-3">
-                <div className="text-sm font-semibold text-muted-foreground">Have a coupon code?</div>
+              <div className="border-t border-b py-3 sm:py-4 space-y-2 sm:space-y-3">
+                <div className="text-xs sm:text-sm font-semibold text-muted-foreground">Have a coupon code?</div>
                 
                 {!appliedCoupon ? (
-                  <div className="flex space-x-2">
+                  <div className="flex flex-col sm:flex-row gap-2 sm:space-x-2">
                     <input
                       type="text"
                       placeholder="Enter coupon code"
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                      className="flex-1 px-4 py-2 bg-background border border-input rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      className="flex-1 px-3 sm:px-4 py-2 bg-background border border-input rounded-md text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                       disabled={couponLoading}
                     />
                     <button
                       onClick={validateCoupon}
                       disabled={couponLoading || !couponCode.trim()}
-                      className="px-5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-semibold hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed"
+                      className="w-full sm:w-auto px-4 sm:px-5 py-2 bg-primary text-primary-foreground rounded-md text-xs sm:text-sm font-semibold hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed"
                     >
                       {couponLoading ? "Validating..." : "Apply"}
                     </button>
                   </div>
                 ) : (
-                  <div className="flex justify-between items-center">
-                    <div className="text-sm">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                    <div className="text-xs sm:text-sm">
                       <div className="font-semibold text-green-700 dark:text-green-400">
                         Coupon &quot;{appliedCoupon.code}&quot; applied!
                       </div>
@@ -373,7 +373,7 @@ const WorkshopCheckout = () => {
                     </div>
                     <button
                       onClick={removeCoupon}
-                      className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 text-sm underline"
+                      className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 text-xs sm:text-sm underline self-start sm:self-auto"
                     >
                       Remove
                     </button>
@@ -383,7 +383,7 @@ const WorkshopCheckout = () => {
 
               {/* Show discount if coupon is applied */}
               {appliedCoupon && discountAmount > 0 && (
-                <div className="flex justify-between text-green-600 dark:text-green-400">
+                <div className="flex justify-between text-green-600 dark:text-green-400 text-sm sm:text-base">
                   <span>Discount ({appliedCoupon.code}):</span>
                   <span className="font-semibold">-₹{formatIndianNumber(discountAmount)}</span>
                 </div>
@@ -398,17 +398,17 @@ const WorkshopCheckout = () => {
                 <span className="font-semibold">₹{paymentGatewayCharge}</span>
               </div> */}
 
-              <div className="border-t border-border pt-4 flex justify-between text-foreground">
-                <span className="font-bold text-lg">Total Amount:</span>
-                <span className="font-bold text-lg">
+              <div className="border-t border-border pt-3 sm:pt-4 flex justify-between text-secondary-foreground">
+                <span className="font-bold text-base sm:text-lg">Total Amount:</span>
+                <span className="font-bold text-base sm:text-lg">
                   ₹{formatIndianNumber(finalAmount)}
                 </span>
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               <button
-                className="w-full bg-indigo-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-indigo-700 transition"
+                className="w-full bg-indigo-600 text-white py-2.5 sm:py-3 rounded-lg flex items-center justify-center gap-2 hover:bg-indigo-700 transition text-sm sm:text-base font-semibold"
                 onClick={() =>
                   handlePhonePe({
                     pricePackageId: packageId,
@@ -419,14 +419,14 @@ const WorkshopCheckout = () => {
                 <Image
                   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/phonepe logo.png`}
                   alt="PhonePe"
-                  width={24}
-                  height={24}
-                  className="w-6 h-6"
+                  width={20}
+                  height={20}
+                  className="w-5 h-5 sm:w-6 sm:h-6"
                 />
                 <span>Pay with PhonePe</span>
               </button>
               <button
-                className="w-full bg-blue-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-blue-700 transition"
+                className="w-full bg-blue-600 text-white py-2.5 sm:py-3 rounded-lg flex items-center justify-center gap-2 hover:bg-blue-700 transition text-sm sm:text-base font-semibold"
                 onClick={() =>
                   displayRazorpay({
                     pricePackageId: packageId,
@@ -437,9 +437,9 @@ const WorkshopCheckout = () => {
                 <Image
                   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/razorpay logo.png`}
                   alt="Razorpay"
-                  width={24}
-                  height={24}
-                  className="w-6 h-6"
+                  width={20}
+                  height={20}
+                  className="w-5 h-5 sm:w-6 sm:h-6"
                 />
                 <span>Pay with Razorpay</span>
               </button>

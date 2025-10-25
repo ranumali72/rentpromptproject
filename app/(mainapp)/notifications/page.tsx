@@ -52,16 +52,16 @@ export default function Notification() {
             )}
           </div>
 
-          <div className="bg-indigo-700 rounded-xl shadow-lg overflow-hidden border border-indigo-100 min-h-[80vh] md:min-h-[50vh]">
-            <div className="flex border-b border-indigo-100">
+          <div className=" rounded-xl shadow-lg overflow-hidden border card-border min-h-[80vh] md:min-h-[50vh]">
+            <div className="flex border-b card-border">
               {["all", "unread", "read"].map((tab) => (
                 <button
                   key={tab}
                   onClick={() => changeFilter(tab as "all" | "unread" | "read")}
-                  className={`flex-1 py-3 px-4 text-sm font-medium transition-colors ${
+                  className={`flex-1 card-border bg-card text-card-foreground py-3 px-4 text-sm font-medium transition-colors ${
                     filter === tab
-                      ? "bg-indigo-600 text-white"
-                      : "text-white hover:bg-indigo-600"
+                      ? "bg-indigo-900 text-white"
+                      : "text-white hover:bg-indigo-900"
                   }`}
                 >
                   {tab.charAt(0).toUpperCase() + tab.slice(1)} (
@@ -130,7 +130,7 @@ export default function Notification() {
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="flex justify-between items-center p-4 border-t border-indigo-600">
+        <div className="flex justify-between items-center p-4 border-t card-border">
           <button
             onClick={() => changePage(currentPage - 1)}
             disabled={currentPage === 1}

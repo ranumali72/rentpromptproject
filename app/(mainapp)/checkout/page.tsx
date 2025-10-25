@@ -390,7 +390,7 @@ const Checkout = () => {
                 toast.dismiss();
                 toast.warning("Your Payment is Pending...")
                 return router.push(
-                  `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
+                  `/payment-success?orderId=${body.data?.OrderId}`
                 );
               }
 
@@ -399,7 +399,7 @@ const Checkout = () => {
                 body.data.isPaid === true
               ) {
                 toast.dismiss();
-                const redirectUrl = body.data.redirectUrl || `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`;
+                const redirectUrl = body.data.redirectUrl || `/payment-success?orderId=${body.data?.OrderId}`;
                 return router.push(redirectUrl);
               }
 
@@ -407,7 +407,7 @@ const Checkout = () => {
                 toast.dismiss();
                 toast.loading("Your Payment is Pending...");
                 return router.push(
-                  `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
+                  `/payment-success?orderId=${body.data?.OrderId}`
                 );
               }
 
@@ -462,7 +462,7 @@ const Checkout = () => {
   }) => {
 
     if (packageName === "Enterprice") {
-      router.push("/aboutus#about-us");
+      router.push("/aboutus#write-to-us");
     } else {
              if (type === 'workshop') {
          let orderId = existingOrderId;
@@ -678,12 +678,12 @@ const Checkout = () => {
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="bg-card border border-border shadow-lg rounded-lg max-w-md w-full p-6 space-y-6">
-        <h1 className="text-2xl font-bold text-foreground text-center">
+        <h1 className="text-2xl font-bold text-secondary-foreground text-center">
           Checkout
         </h1>
 
         <div className="space-y-4 text-lg">
-          <div className="flex justify-between text-foreground font-bold">
+          <div className="flex justify-between text-secondary-foreground font-bold">
             <span>Order Summary:</span>
           </div>
           <div className="flex justify-between text-muted-foreground">
@@ -773,7 +773,7 @@ const Checkout = () => {
             <span className="font-semibold">₹{paymentGatewayCharge}</span>
           </div>
 
-          <div className="border-t border-border pt-4 flex justify-between text-foreground">
+          <div className="border-t border-border pt-4 flex justify-between text-secondary-foreground">
             <span className="font-bold text-lg">Total Paid:</span>
             <span className="font-bold text-lg">
               ₹{formatIndianNumber(finalAmount + Number(packageTax) + Number(paymentGatewayCharge))}

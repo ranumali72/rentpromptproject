@@ -16,7 +16,10 @@ function HeroBoxes() {
   useEffect(() => {
     const fetchModels = async () => {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?limit=0`, { credentials: 'include'});
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?limit=0`,
+          { credentials: "include" }
+        );
         const getdata = await res.json();
         setModel(getdata.data);
       } catch (err) {
@@ -55,8 +58,8 @@ function HeroBoxes() {
       frameId = requestAnimationFrame(scrollStep);
 
       return () => cancelAnimationFrame(frameId);
-    // Explicitly list dependencies instead of spreading
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+      // Explicitly list dependencies instead of spreading
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [scrollRef, paused, ...deps]);
   };
 
@@ -122,7 +125,7 @@ function HeroBoxes() {
                 href={
                   m.type === "text"
                     ? `/generate/${m.type}?id=${m.id}`
-                    : `/generate/${m.type}/${m.id}`
+                    : `/generate/${m.type}/${m?.slug}`
                 }
               />
             </div>
@@ -171,7 +174,7 @@ function HeroBoxes() {
                     href={
                       m.type === "text"
                         ? `/generate/${m.type}?id=${m.id}`
-                        : `/generate/${m.type}/${m.id}`
+                        : `/generate/${m.type}/${m?.slug}`
                     }
                   />
                 </div>

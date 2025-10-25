@@ -7,78 +7,18 @@ import { Metadata } from "next";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { PRODUCT_CATEGORIES } from "@/constants";
-import { Check } from "lucide-react";
-import Link from "next/link";
 import Image from "next/image";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import ProductDetailsClient from "@/components/ProductDetailsClient";
+// import ProductDetailsClient from "@/components/ProductDetailsClient";
+const ProductDetailsClient = dynamic(
+  () => import("@/components/ProductDetailsClient"),
+  { ssr: false }
+); 
 
-// Define prop types
-type ImageSliderProps = { urls: string[]; label?: string };
-type ProductLikeButtonProps = {
-  productId: string;
-  initialLikes: number;
-  isInitiallyLiked: boolean;
-  userId: string | null;
-};
-type StarRatingProps = { user: any; productId: string };
-type AnimatedModelProductProps = { user: any; productId: string; product: any };
-type BuyNowProductWrapperProps = { product: any; user: any };
-type ProductReelProps = {
-  href: string;
-  query: { category: string; limit: number };
-  title: string;
-  subtitle: string;
-  user: any;
-};
-
-// Dynamically import heavy components
-const ImageSlider = dynamic<ImageSliderProps>(
-  () => import("@/components/ImageSlider"),
-  {
-    ssr: true,
-    loading: () => (
-      <div className="h-[300px] w-full bg-gray-200 animate-pulse rounded-lg" />
-    ),
-  }
-);
-const ProductLikeButton = dynamic<ProductLikeButtonProps>(
-  () => import("@/components/ProductLikeButton"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="w-24 h-8 bg-gray-300 rounded animate-pulse" />
-    ),
-  }
-);
-const StarRating = dynamic<StarRatingProps>(
-  () => import("@/components/RatingStar"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="w-32 h-6 bg-gray-300 rounded animate-pulse" />
-    ),
-  }
-);
-const BuyNowProductWrapper = dynamic<BuyNowProductWrapperProps>(
-  () => import("@/components/BuyNowProductWrapper"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="w-32 h-10 bg-gray-300 rounded animate-pulse" />
-    ),
-  }
-);
-import ProductReel from "@/components/ProductReel";
-import { Icons } from "@/components/Icons";
-const DescriptionToggle = dynamic(
-  () => import("@/components/DescriptionToggle"),
-  {
-    ssr: true,
-    loading: () => (
-      <div className="h-20 w-full bg-gray-200 animate-pulse rounded" />
-    ),
-  }
+// import ProductReel from "@/components/ProductReel";
+const ProductReel = dynamic(
+  () => import("@/components/ProductReel"),
+  { ssr: false }
 );
 
 // Fetch product data from external API
@@ -194,7 +134,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
     fetchProductData(slug),
   ]);
   const { user } = userResponse;
-
   if (!product) return notFound();
 
   // Performance: Cached calculations
@@ -208,16 +147,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
         (url: string | null | undefined) => url && !url.includes("null")
       ) || [];
 
-  const productId = product.id;
   const userName = (product.user as any)?.user_name;
-  const userId = (product.user as any)?.id;
   const userImage =
     (product.user as any)?.profileImage ||
     "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
   const likes = product?.likesCount || 0;
-  const isInitiallyLiked =
-    product.likes?.some((like: any) => like.user?.id === user?.id) || false;
-  
+  const isInitiallyLiked = product.likes_user_id?.includes(user?.id) || false;
 
   return (
     <>
@@ -244,6 +179,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               title="Similar products"
               subtitle={`Browse similar products just like '${product.name}'`}
               user={user}
+              mobileSingleCard
             />
           </Container>
         </div>

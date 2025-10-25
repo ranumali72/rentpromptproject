@@ -5,15 +5,26 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useSetCoinBalance } from "@/lib/userStore";
 import Image from "next/image";
-import { ArrowRight, Loader2 } from "lucide-react";
+import {
+  ArrowRight,
+  Bolt,
+  Download,
+  Hexagon,
+  Loader2,
+  ShoppingBasketIcon,
+  ShoppingCart,
+  Zap,
+} from "lucide-react";
+import { ShoppingCartIcon } from "@heroicons/react/outline";
 
-type BuyNowButtonSize = "lg" | "md" | "sm";
+type BuyNowButtonSize = "lg" | "md" | "sm" | "fit";
 
 interface BuyNowProductsProps {
-  product: Product;
+  product: Partial<Product> | Product;
   user: User | null;
   size?: BuyNowButtonSize;
   className?: string;
+  icon?: Boolean;
 }
 interface Product {
   price?: number;
@@ -28,7 +39,8 @@ interface User {
 const SIZE_CLASS_MAP: Record<BuyNowButtonSize, string> = {
   lg: "min-w-[270px] px-4.5 py-2.5 text-xs sm:text-sm",
   md: "min-w-[125px] px-4 py-2 text-[11px] sm:text-xs",
-  sm: "min-w-[110px] px-3.5 py-1.5 text-[10px]",
+  sm: "min-w-[110px] px-3 sm:px-4 sm:py-1.5 text-[10px]",
+  fit: "w-full px-3 sm:py-1 text-[10px] sm:text-sm h-[35px]",
 };
 
 const BuyNowProducts = ({
@@ -36,6 +48,7 @@ const BuyNowProducts = ({
   user,
   size = "lg",
   className,
+  icon,
 }: BuyNowProductsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -44,7 +57,9 @@ const BuyNowProducts = ({
 
   const router = useRouter();
 
-  const handleBuyNow = () => {
+  const handleBuyNow = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (user) {
       const availableCredits = user.coinBalance ?? 0;
       if (availableCredits >= (product.price ?? 0)) {
@@ -114,13 +129,14 @@ const BuyNowProducts = ({
   return (
     <>
       <button
-        onClick={handleBuyNow}
-        className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-[var(--radius)] border border-border bg-gradient-to-r from-primary via-primary to-secondary text-primary-foreground font-semibold uppercase tracking-wide shadow-lg transition duration-300 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+        onClick={(e) => handleBuyNow(e)}
+        className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-[var(--radius)] border border-border border-transparent bg-primary text-primary-foreground hover:bg-primary/80 font-semibold uppercase tracking-wide shadow-lg transition duration-300 ${
           SIZE_CLASS_MAP[size]
         } ${className ?? ""}`}
       >
+        {/* {icon && <ShoppingCart className="w-4 h-4" />} */}
         <span className="relative z-10 flex items-center gap-2">Buy Now</span>
-        <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+        {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
       </button>
       {isModalOpen && (
         <SpaceModal

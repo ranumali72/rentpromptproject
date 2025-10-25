@@ -856,7 +856,7 @@ input[type='range']:hover::-moz-range-thumb {
 }
 
 #nprogress .bar {
-  background: linear-gradient(135deg, #f59e0b, #ec4899);
+  background: linear-gradient(135deg, #3b82f6, #0452c7); /* Blue gradient */
   position: fixed;
   z-index: 9999;
   top: 0;
@@ -867,8 +867,9 @@ input[type='range']:hover::-moz-range-thumb {
 }
 
 #nprogress .peg {
-  box-shadow: 0 0 10px #FF0000, 0 0 5px #FF0000;
+  box-shadow: 0 0 10px #3b82f6, 0 0 5px #0452c7; /* Blue glow */
 }
+
 
 
 @keyframes rotateSparkle {
@@ -879,4 +880,14 @@ input[type='range']:hover::-moz-range-thumb {
 
 .animate-sparkle {
   animation: rotateSparkle 1.6s ease-in-out infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }

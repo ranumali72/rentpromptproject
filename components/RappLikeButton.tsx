@@ -44,7 +44,10 @@ const LikeButton = ({
     const previousLikes = likes;
     const previousIsLike = isLike;
     const optimisticIsLike = !previousIsLike;
-    const optimisticLikes = Math.max(0, previousLikes + (optimisticIsLike ? 1 : -1));
+    const optimisticLikes = Math.max(
+      0,
+      previousLikes + (optimisticIsLike ? 1 : -1)
+    );
 
     const actionId = latestActionIdRef.current + 1;
     latestActionIdRef.current = actionId;
@@ -108,23 +111,24 @@ const LikeButton = ({
       setLoading(requests.size > 0);
     }
   };
-  
 
   return (
     <button
       type="button"
       onClick={handleLikeClick}
-      className={`inline-flex items-center gap-2 rounded-full border border-border/40 bg-transparent px-4 py-2 sm:px-3 sm:py-1.5 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+      className={`inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-4 py-2 sm:px-3 sm:py-1.5 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
         loading ? "opacity-70" : ""
       }`}
       aria-pressed={isLike}
     >
       <Heart
-        className={`h-6 w-6 sm:h-5 sm:w-5 ${isLike ? "fill-red-500 text-red-500" : "text-muted-foreground"} ${
-          loading ? "animate-pulse" : ""
-        }`}
+        className={`h-4 w-4 sm:h-6 sm:w-6 ${
+          isLike ? "fill-red-500 text-red-500" : "text-muted-foreground"
+        } ${loading ? "animate-pulse" : ""}`}
       />
-      <span className="text-base font-semibold text-foreground sm:text-sm">{likes}</span>
+      <span className="text-base font-semibold text-foreground sm:text-sm">
+        {likes}
+      </span>
     </button>
   );
 };

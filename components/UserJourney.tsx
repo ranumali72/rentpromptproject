@@ -198,7 +198,7 @@ const UserJourney = ({
     setLoading(true);
     try {
       const req = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user?.id}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user.id}`,
         {
           method: "PATCH",
           credentials: "include",
@@ -224,6 +224,7 @@ const UserJourney = ({
         } else {
           toast.success("Thanks for your time, Welcome to RentPrompts.");
           setLoading(false);
+          setIsModalOpen(false); // Close the modal
           router.push("/");
         }
       }
@@ -447,7 +448,12 @@ const UserJourney = ({
 
                   <div className="flex justify-between items-center">
                     <button
-                      type="submit"
+                      type="button"
+                      onClick={() => {
+                        toast.success("Welcome to RentPrompts! You can update your preferences anytime.");
+                        setIsModalOpen(false);
+                        router.push("/");
+                      }}
                       className="px-4 py-1 rounded text-gray-400 hover:border-gray-700/50 transition duration-300 transform hover:scale-105"
                     >
                       Skip
@@ -554,7 +560,12 @@ const UserJourney = ({
 
                   <div className="flex justify-between items-center mt-6 md:mt-6">
                     <button
-                      type="submit"
+                      type="button"
+                      onClick={() => {
+                        toast.success("Welcome to RentPrompts! You can update your preferences anytime.");
+                        setIsModalOpen(false);
+                        router.push("/");
+                      }}
                       className="px-4 py-2 text-gray-400 rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 "
                     >
                       Skip
@@ -600,7 +611,10 @@ const UserJourney = ({
                   </div>
                   <div className="flex justify-between mt-6 md:mt-6">
                     <button
+                      type="button"
                       onClick={() => {
+                        toast.success("Welcome to RentPrompts! You can update your preferences anytime.");
+                        setIsModalOpen(false);
                         router.push("/");
                       }}
                       className="px-4 py-1 border border-indigo-500 bg-indigo-600 text-white rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 "

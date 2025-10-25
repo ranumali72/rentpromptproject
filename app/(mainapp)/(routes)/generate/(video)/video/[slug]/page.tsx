@@ -1,0 +1,445 @@
+
+"use client";
+
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { toast } from "sonner";
+import { ArrowLeft, Zap } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
+import ImageUploader from "@/components/ui/ImageUploader";
+import { Textarea } from "@/components/ui/textarea";
+import { useSetCoinBalance } from "@/lib/userStore";
+import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
+import Image from "next/image";
+import { set } from "zod";
+import { fetchModelBySlug } from "@/services/models/modelServices";
+
+interface Model {
+  settings: any;
+  id: string;
+  name: string;
+  description: string;
+  modelType: string;
+  type: string;
+  organization: string;
+  cost: number;
+  commission: number;
+  enablePrompt: boolean;
+  imageinput: boolean;
+  provider: string;
+  examples: { example: string; id: string }[];
+  replicatetextsettings: string[];
+  // Note: `replicateimagesettings` is now part of `settings`
+}
+
+const ModelDetails = () => {
+  const [model, setModel] = useState<Model | null>(null);
+  const [output, setOutput] = useState<string | undefined>();
+  const [spinLoading, setSpinLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const type = "video";
+  const { slug } = useParams();
+  const [base64Image, setBase64Image] = useState<string | null>(null);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [prompt, setPrompt] = React.useState("");
+
+  const toggleAdvancedSettings = () => setShowAdvanced((prev) => !prev);
+  const router = useRouter();
+  const [modelSettings, setModelSettings] = useState<
+    Record<string, number | string>
+  >({});
+
+  const setCoinBalance = useSetCoinBalance();
+
+ useEffect(() => {
+    if (!slug) return;
+    const fetchModel = async () => {
+      setLoading(true);
+      try {
+        const data = await fetchModelBySlug(slug);
+        setModel(data.data);
+        const initialSettings = getInitialSettings(
+          data.data.settings.replicatevideosettings
+        );
+
+        setModelSettings(initialSettings);
+      } catch (error) {
+        console.error("Error fetching model:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchModel();
+  }, [slug, type]);
+
+  const getInitialSettings = (settings) => {
+    const initialSettings = {};
+
+    for (const [key, group] of Object.entries(settings)) {
+      // Get the first key in each group as the initial setting
+      const firstKey = Object.keys(group)[0];
+      initialSettings[key] = group[firstKey];
+    }
+
+    return initialSettings;
+  };
+
+  const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setOutput(null)
+
+    try {
+      setSpinLoading(true);
+
+      const formData = new FormData(e.currentTarget);
+      const formObject = Object.fromEntries(formData.entries());
+      // console.log("modelSettings",modelSettings)
+      const { data: runResponse } = await axios.post(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${model?.id}`,
+        { obj: formObject, settings: modelSettings, url: base64Image }, { withCredentials: true}
+      );
+
+      if (runResponse.success === false) {
+        toast.error(runResponse.message);
+        return;
+      }
+      const { output } = runResponse;
+      if (output.error) {
+        toast.error(
+          "Currently Model are not available, Please try after some time."
+        );
+        const emailResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: 'include',
+          body: JSON.stringify({ errorMessage: output.error }),
+        });
+        return;
+      }
+      setOutput( runResponse?.output?.Url);
+
+      setSpinLoading(false);
+
+      const purchaseResponse = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: 'include',
+          body: JSON.stringify({
+            modelId: model?.id,
+          }),
+        }
+      );
+
+      const data = await purchaseResponse.json();
+
+      try {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          throw new Error("Failed to fetch updated user data");
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      } catch (fetchError) {
+        console.error("❌ Error fetching coin balance:", fetchError);
+        toast.error("Failed to update balance. Please try again.");
+      }
+
+      if (data.status === "success" && model.cost > 0) {
+        toast.success("Credits has been deducted for this run");
+      }
+      if (data.status === "success" && model.cost === 0) {
+        toast.success("Successfully run");
+      }
+    } catch (error) {
+      setSpinLoading(false);
+      if (error.response) {
+       toast.error("Failed to communicate with  model. Please contact support.");
+      } else {
+        toast.error("An error occurred. Please try again.");
+      }
+    } finally {
+      setSpinLoading(false);
+    }
+  };
+
+
+  const handleShareVideo = async () => {
+    try {
+      const response = await fetch(output); // 'output' is your video src
+      const blob = await response.blob();
+      const file = new File([blob], "shared-video.mp4", { type: "video/mp4" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Check out this video!",
+          text: "Here's a video I generated.",
+        });
+      } else {
+        toast.error("Video sharing is not supported on this browser.");
+      }
+    } catch (error) {
+      console.error("Error sharing video:", error);
+    }
+  };
+const handleDownloadVideo = async () => {
+  try {
+    // Fetch the video file
+    const response = await fetch(output);
+    const blob = await response.blob();
+    
+    // Create a download link
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'downloaded-video.mp4'; // You can customize the filename here
+    
+    // Append to the body, click and then remove
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    
+    // Revoke the object URL to free up memory
+    window.URL.revokeObjectURL(url);
+    
+  } catch (error) {
+    console.error("Error downloading video:", error);
+    toast.error("Failed to download video");
+  }
+};
+
+
+  const handleSettingsChange = (
+    updatedSettings: Record<string, number | string>
+  ) => {
+    // console.log("updatedSettings")
+    setModelSettings(updatedSettings);
+  };
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setImageFile(e.target.files?.[0] || null);
+  };
+
+  if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
+  if (!model) return <p>No model found.</p>;
+
+  return (
+    <div className="min-h-screen pt-16 pb-10">
+      <div className="flex justify-start max-w-6xl mx-auto mt-4 mb-2">
+        <button
+          onClick={() => router.push("/generate/video")}
+          className="card-border-enhanced bg-card text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
+          style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
+          aria-label="Back"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+      </div>
+      <div className="max-w-6xl mx-auto grid gap-8 p-3 md:p-6">
+        {/* Model Information Section */}
+        <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card">
+          <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
+            <h2 className="card-title capitalize">
+              {model.organization}/{model.name}
+            </h2>
+            <div className="card-subtitle bg-secondary text-card-foreground px-3 py-2 rounded-md shadow-md">
+              <span className="mb-1 flex items-center card-title">
+                Cost :
+                {model.cost + model.commission === 0 ? (
+                  <span className="font-bold text-card-foreground text-xl ml-1 card-title">
+                    Free
+                  </span>
+                ) : (
+                  <>
+                    <span className="font-bold text-card-foreground text-xl ml-1 flex items-center card-title">
+                      {model.cost}
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                        alt="Coin"
+                        width={17}
+                        height={20}
+                        className="inline ml-[1px] mt-[3px]"
+                      />
+                    </span>
+                    <span className="text-lg ml-1 mt-[3px] card-subtitle text-card-foreground">credits</span>
+                  </>
+                )}
+              </span>
+            </div>
+          </div>
+          <p className="card-subtitle mb-4 first-letter:uppercase">
+            {model.description}
+          </p>
+          <p className="text-base mb-2">
+            <strong>Model Type:</strong>
+            <div className="px-2 py-[2px] rounded-md w-fit inline ml-2 bg-secondary text-card-foreground uppercase">
+              {model.type}
+            </div>
+          </p>
+          <p className="text-base">
+            <strong>Model Provider:</strong>
+            <div className="px-2 py-[2px] rounded-md w-fit inline ml-2 bg-secondary text-card-foreground uppercase">
+              {model.provider}
+            </div>
+          </p>
+
+          {/* Highlight Examples Section */}
+          {model.examples.length > 0 && (
+            <div className="mt-6">
+              <h4 className="card-title text-card-foreground">
+                Examples:
+              </h4>
+              <div className="flex flex-col md:flex-row gap-1 md:gap-2">
+                {model.examples.map((example, index) => (
+                  <div
+                    key={example.id}
+                    className="bg-card text-card-foreground p-4 mt-3 rounded-md card-border-enhanced w-fit"
+                  >
+                    <p>
+                      <strong className="text-card-foreground">
+                        Example {index + 1}:
+                      </strong>{" "}
+                      <span className="text-muted-foreground">{example.example}</span>
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Form and Output Section in Two-Column Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Form Section */}
+          <form
+            className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card relative"
+            onSubmit={handleOnSubmit}
+          >
+            {model.enablePrompt && (
+              <div className="mb-4">
+                <label
+                  className="card-title mb-2 block"
+                  htmlFor="prompt"
+                >
+                  Enter Prompt:
+                </label>
+                <Textarea
+                  name="prompt"
+                  id="prompt"
+                  className="text-card-foreground bg-secondary border-border focus:outline-none focus:ring-2 focus:ring-primary card-subtitle"
+                  placeholder="Type your prompt here..."
+                  required
+                  value={prompt}
+                  onChange={(e) => {
+                    setPrompt(e.target.value);
+                  }}
+                  style={{ overflow: "hidden", resize: "none" }}
+                  rows={5}
+                />
+              </div>
+            )}
+
+            {model.imageinput && (
+              <ImageUploader model={model} setBase64Image={setBase64Image} />
+            )}
+
+            {/* Advanced Settings */}
+            {model?.settings?.length > 0 ? (
+              <div className="mb-4">
+                <button
+                  type="button"
+                  onClick={toggleAdvancedSettings}
+                  className="w-full py-3 rounded-lg text-lg font-semibold card-title text-primary-foreground bg-primary hover:bg-primary/80 transition-all ease-in-out shadow-lg"
+                >
+                  {showAdvanced
+                    ? "Hide Advanced Settings"
+                    : "Show Advanced Settings"}
+                </button>
+              </div>
+            ) : (
+              <div className="py-2 card-subtitle">
+                ▶ This model does not support settings.
+              </div>
+            )}
+
+            {/* Dynamically render the provider-specific settings */}
+            {showAdvanced && model.settings?.length > 0 && (
+              <ModelSettings
+                settings={model.settings}
+                model={model}
+                onSettingsChange={handleSettingsChange}
+                showAdvancedSettings={showAdvanced}
+              />
+            )}
+
+            <button
+              type="submit"
+              disabled={spinLoading}
+              className="w-full py-3 mt-4 rounded-lg text-lg font-semibold card-title text-primary-foreground bg-primary hover:bg-primary/80 transition-all ease-in-out shadow-lg"
+            >
+              {spinLoading ? (
+                "Generating..."
+              ) : (
+                <div className="flex items-center justify-center text-center space-x-2">
+                  <span>Generate</span>
+                  <Zap className="fill-primary-foreground stroke-2 w-6 h-6" />
+                </div>
+              )}
+            </button>
+          </form>
+
+          {/* Output Section */}
+          <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col justify-between h-full">
+            {output ? (
+              <div className="w-full mt-2 flex flex-col items-end">
+                <div className="relative w-fit">
+                  {/* Row: Output label + Dropdown */}
+                  <div className="flex items-center justify-between w-full mb-4">
+                    <h2 className="card-title text-card-foreground mr-4">
+                      Output:
+                    </h2>
+                    <MediaActionsDropdown
+                      output={output}
+                      mediaType="video"
+                      sourceType="model"
+                      modelName={model?.name}
+                      onDownload={handleDownloadVideo}
+                      onShare={handleShareVideo}
+                    />
+                  </div>
+
+                  {/* Video Component */}
+                  <video className="rounded-lg shadow-lg mt-5"
+                    controls
+                    width="640"
+                    height="360">
+                    <source src={output} type="video/mp4" />
+                    Your browser does not support the video tag.
+                  </video>
+                </div>
+              </div>
+            ) : (
+              <p className="text-center card-title bg-card flex items-center justify-center h-full">
+                No output generated yet.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ModelDetails;

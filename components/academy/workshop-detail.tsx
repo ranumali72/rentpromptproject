@@ -11,7 +11,7 @@ import EnrollModal from './enroll-modal';
 
 interface WorkshopDetailProps {
   params: {
-    workshopId: string;
+    slug: string;
   };
   initialWorkshop?: Workshop | null;
 }
@@ -23,17 +23,17 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   const [isDownloadingBrochure, setIsDownloadingBrochure] = useState(false);
 
   useEffect(() => {
-    // Only fetch if we don't have initial data or if the workshop ID changes
-    if (!initialWorkshop || (workshop && workshop.id !== params.workshopId)) {
+    // Only fetch if we don't have initial data or if the workshop slug changes
+    if (!initialWorkshop || (workshop && workshop.slug !== params.slug)) {
       fetchWorkshopDetails();
     }
-  }, [params.workshopId, initialWorkshop]);
+  }, [params.slug, initialWorkshop]);
 
   const fetchWorkshopDetails = async () => {
     try {
       setLoading(true);
       
-      const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshops/${params.workshopId}`;
+      const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${params.slug}`;
       const response = await fetch(apiUrl);
       
       if (!response.ok) {
@@ -56,23 +56,70 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     }
   };
 
-  // Loading state
+  // Loading state - Enhanced skeleton
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-2xl mx-auto p-8 space-y-8">
-          <Skeleton className="h-12 w-3/4" />
-          <Skeleton className="h-6 w-full" />
-          <div className="flex gap-4">
-            <Skeleton className="h-10 w-32" />
-            <Skeleton className="h-10 w-32" />
-            <Skeleton className="h-10 w-32" />
+        {/* Hero Section Skeleton */}
+        <section className="relative pt-32 pb-16 px-4">
+          <div className="max-w-[1400px] mx-auto">
+            <div className="grid lg:grid-cols-2 gap-12 items-center">
+              <div className="space-y-6">
+                <Skeleton className="h-6 w-32" />
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-3/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-2/3" />
+                <div className="flex items-center gap-4 pt-4">
+                  <Skeleton className="h-12 w-12 rounded-full" />
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-3 w-24" />
+                  </div>
+                </div>
+              </div>
+              <Skeleton className="w-full aspect-video rounded-2xl" />
+            </div>
           </div>
-          <div className="space-y-4">
-            <Skeleton className="h-40 w-full" />
-            <Skeleton className="h-40 w-full" />
+        </section>
+
+        {/* Details Section Skeleton */}
+        <section className="py-16 px-4 bg-secondary/30">
+          <div className="max-w-[1400px] mx-auto">
+            <div className="grid lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 space-y-8">
+                <div className="bg-card rounded-2xl p-8 space-y-4">
+                  <Skeleton className="h-8 w-48" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-3/4" />
+                </div>
+                <div className="bg-card rounded-2xl p-8 space-y-4">
+                  <Skeleton className="h-8 w-56" />
+                  {[1, 2, 3, 4].map((i) => (
+                    <div key={i} className="flex items-start gap-3">
+                      <Skeleton className="h-5 w-5 rounded-full" />
+                      <Skeleton className="h-4 w-full" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-6">
+                <div className="bg-card rounded-2xl p-6 space-y-6">
+                  <Skeleton className="h-10 w-32" />
+                  <Skeleton className="h-12 w-full rounded-lg" />
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="flex items-center gap-3">
+                      <Skeleton className="h-5 w-5 rounded-full" />
+                      <Skeleton className="h-4 w-full" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
       </div>
     );
   }
@@ -85,7 +132,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
           <h1 className="text-3xl font-bold">Workshop Not Found</h1>
           <p className="text-muted-foreground">The workshop you're looking for doesn't exist.</p>
           <Button asChild>
-            <a href="/academy">Back to Academy</a>
+            <a href="/ai-academy">Back to Academy</a>
           </Button>
         </div>
       </div>
@@ -101,7 +148,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
         return workshopWithThumbnail.thumbnail.url || '';
       }
     }
-    return '/img/workshop-default.png';
+    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
   };
 
   const getDescriptionText = (description: string | any[] | any | undefined) => {
@@ -291,7 +338,9 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
               src={getImageUrl()}
               alt={workshopData.title}
               className="w-full h-full object-cover"
-              onError={(e) => { (e.target as HTMLImageElement).src = '/img/workshop-default.png'; }}
+              onError={(e) => { 
+                (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+              }}
             />
             {/* Gradient overlay for readability */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
@@ -377,7 +426,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
 
       {/* Workshop Details Section */}
       <div className="min-h-screen bg-background">
-        <div className="max-w-[1400px] mx-auto px-6 py-12 md:py-20 space-y-12 md:space-y-20">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 sm:py-12 md:py-20 space-y-8 sm:space-y-12 md:space-y-20">
           
           {/* Program Overview */}
           <section className="text-left space-y-6 md:space-y-8">
@@ -405,7 +454,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
               <div className="w-16 md:w-20 h-1 bg-green-500 rounded-full"></div>
             </div>
 
-            <Card className="border-0 bg-gradient-to-br from-card/80 to-card/40 shadow-lg">
+            <Card className="border-0 bg-gradient-to-br from-card/80 to-card/40 shadow-lg min-h-0">
               <CardContent className="p-6 md:p-10">
                 <div className="grid md:grid-cols-2 gap-6 md:gap-8 lg:gap-x-20">
                   {workshopData.whatYouLearn.map((item, index) => (
@@ -436,7 +485,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                 <div className="w-12 md:w-16 h-1 bg-accent/80 rounded-full"></div>
               </div>
 
-              <Card className="border-0 bg-card shadow-md">
+              <Card className="border-0 bg-card shadow-md min-h-0">
                 <CardContent className="p-6 md:p-8">
                   <div className="space-y-4 md:space-y-6">
                     {workshopData.prerequisites.map((prereq, index) => (
@@ -466,7 +515,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                 <div className="w-12 md:w-16 h-1 bg-primary rounded-full"></div>
               </div>
 
-              <Card className="border-0 bg-card shadow-lg hover:shadow-xl transition-shadow">
+              <Card className="border-0 bg-card shadow-lg hover:shadow-xl transition-shadow min-h-0">
                 <CardContent className="p-6 md:p-8">
                   <div className="space-y-4 md:space-y-6">
                     <div className="flex items-start gap-4 md:gap-6">
@@ -476,8 +525,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                           alt={workshopData.instructor.name}
                           className="w-12 h-12 md:w-16 md:h-16 rounded-xl object-cover shadow-lg"
                           onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = 'none';
-                            (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
+                            (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
                           }}
                         />
                       ) : null}

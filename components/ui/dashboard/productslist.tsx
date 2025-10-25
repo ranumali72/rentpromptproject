@@ -7,13 +7,42 @@ import { BellRing, Pencil } from "lucide-react";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
-import ActionBtn from "./actionbtn";
-import CreateNew from "./createnew";
-import InfiniteScrollList from "./InfiniteScrollList";
-import { SpaceModal } from "@/components/SpaceModal";
-import ImageSlider from "@/components/ImageSlider";
+// import ActionBtn from "./actionbtn";
+// import CreateNew from "./createnew";
+// import ImageSlider from "@/components/ImageSlider";
+import dynamic from "next/dynamic";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { getStatusColorClass } from "@/lib/utils";
+
+const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
+  ssr: false,
+});
+// const SpaceModal = dynamic(() => import("@/components/SpaceModal"), { ssr: false });
+const ActionBtn = dynamic(() => import("./actionbtn"), {
+  loading: () => <div className="w-16 h-8  animate-pulse rounded" />,
+  ssr: false,
+});
+
+const CreateNew = dynamic(() => import("./createnew"), {
+  loading: () => <div className="w-full h-32  animate-pulse rounded" />,
+  ssr: false,
+});
+
+const InfiniteScrollList = dynamic(() => import("./InfiniteScrollList"), {
+  loading: () => <div className="w-full h-64  animate-pulse rounded" />,
+  ssr: false,
+});
+
+const SpaceModal = dynamic(
+  () =>
+    import("@/components/SpaceModal").then((mod) => ({
+      default: mod.SpaceModal,
+    })),
+  {
+    loading: () => <div className="w-full h-20  animate-pulse rounded" />,
+    ssr: false,
+  }
+);
 
 // Types for better performance and type safety
 interface Product {
@@ -54,6 +83,7 @@ const ProductCard = memo(
     onProductClick: (slug: string) => void;
     onDeleteSuccess?: (id: string) => void;
   }) => {
+    const [isOpen, setIsOpen] = useState(false);
     // Memoize computed values
     const formattedDate = useMemo(() => {
       return new Date(product.createdAt).toLocaleDateString("en-US", {
@@ -104,18 +134,23 @@ const ProductCard = memo(
       [product.adminReview, onBellClick]
     );
 
+    const OpenThreeDots = (e) => {
+      e.stopPropagation();
+      setIsOpen((prev) => !prev); // toggle true/false
+    };
+
     return (
       <article
-        className="md:flex items-center bg-card border card-border rounded-lg shadow-md overflow-hidden md:h-60 md:mx-6 cursor-pointer"
+        className="flex flex-col md:flex-row items-stretch bg-card border card-border rounded-lg shadow-md overflow-hidden md:h-60 cursor-pointer w-full"
         onClick={handleClick}
       >
         {/* Left Image Section */}
-        <div className="md:w-1/4">
+        <div className="w-full md:w-1/4 h-48 md:h-auto flex-shrink-0">
           <ImageSlider urls={imageUrls} onArrowClick={onArrowClick} />
         </div>
 
         {/* Right Content Section */}
-        <div className="md:w-3/4 p-5 text-card-foreground">
+        <div className="md:w-3/4 p-0 p-2 sm:p-5 text-card-foreground flex flex-col justify-between">
           <div className="flex justify-between items-center text-xs text-muted-foreground mb-1">
             <span>{formattedDate}</span>
 
@@ -124,33 +159,35 @@ const ProductCard = memo(
               <div className="relative group">
                 <button
                   className="p-2 text-card-foreground hover:bg-accent/40 rounded-full focus:outline-none"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => OpenThreeDots(e)}
                 >
                   <DotsHorizontalIcon className="h-5 w-5 text-muted-foreground" />
                 </button>
-                <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-popover text-popover-foreground rounded-lg shadow-lg z-20 border border-border">
-                  <Link
-                    prefetch
-                    href={`/dashboard/create/product?Id=${product.id}`}
-                    className="flex items-center p-2 hover:bg-accent/30 rounded-t-lg"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <Pencil className="text-muted-foreground h-4 w-4 mr-2" />
-                    Edit
-                  </Link>
-
-                  <div className="flex items-center space-x-2 hover:bg-accent/30 rounded-b-lg">
-                    {/* <Trash className="text-gray-400 h-4" />  */}
-                    <ActionBtn
-                      slug={product.id}
-                      collectionName="products"
-                      pageName="product"
-                      className="flex gap-2 items-center .prevent-navigation w-full p-2"
+                {isOpen && (
+                  <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-popover text-popover-foreground rounded-lg shadow-lg z-20 border border-border">
+                    <Link
+                      prefetch
+                      href={`/dashboard/create/product?Id=${product.id}`}
+                      className="flex items-center p-2 hover:bg-accent/30 rounded-t-lg"
                       onClick={(e) => e.stopPropagation()}
-                      onDeleteSuccess={() => onDeleteSuccess(product.id)}
-                    />
+                    >
+                      <Pencil className="text-muted-foreground h-4 w-4 mr-2" />
+                      Edit
+                    </Link>
+
+                    <div className="flex items-center space-x-2 hover:bg-accent/30 rounded-b-lg">
+                      {/* <Trash className="text-gray-400 h-4" />  */}
+                      <ActionBtn
+                        slug={product.id}
+                        collectionName="products"
+                        pageName="product"
+                        className="flex gap-2 items-center .prevent-navigation w-full p-2"
+                        onClick={(e) => e.stopPropagation()}
+                        onDeleteSuccess={() => onDeleteSuccess(product.id)}
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
               {/* Admin Review Notification */}
               {product.adminReview && (
@@ -166,17 +203,17 @@ const ProductCard = memo(
           </div>
 
           {/* Name & Description */}
-          <h2 className="text-lg font-semibold mb-2 break-words capitalize">
+          <h2 className="text-lg font-semibold mb-2 break-words capitalize leading-snug text-ellipsis overflow-hidden">
             {truncatedName}
           </h2>
-          <p className="text-sm text-muted-foreground mb-4 break-words whitespace-pre-wrap">
+          <p className="text-sm text-muted-foreground mb-4 break-words whitespace-pre-wrap leading-relaxed text-ellipsis overflow-hidden">
             {truncatedDescription}
           </p>
 
           {/* Category, Price & Status */}
           <div className="flex justify-between items-center gap-4 text-base font-medium text-muted-foreground">
             <div className="flex items-center gap-3">
-              <Badge className="bg-secondary text-secondary-foreground flex items-center gap-1 py-0.5 px-2 rounded-lg">
+              <Badge className="text-lg bg-secondary text-secondary-foreground flex items-center gap-1 py-0.5 px-2 rounded-lg">
                 <Image
                   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                   alt="Coin"
@@ -221,12 +258,14 @@ const ProductsList = ({
 }: ProductsListProps) => {
   const [adminReview, setAdminReview] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>(initialProducts);
-
+  const [total, setTotal] = useState(totalDocs);
+  const [disableFetch, setDisableFetch] = useState(false);
   const router = useRouter();
 
   // Memoize the fetch function to prevent unnecessary re-creations
   const fetchProducts = useCallback(
     async (page: number) => {
+      if (disableFetch) return { items: [], total };
       try {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-products/${userId}?limit=${limit}&page=${page}`,
@@ -237,10 +276,17 @@ const ProductsList = ({
         );
 
         if (!res.ok) {
-          throw new Error("Failed to fetch products");
+          console.error(`Server error: ${res.status} ${res.statusText}`);
+          return { items: [], total: totalDocs };
         }
 
         const data = await res.json();
+        if (page === 1) {
+          setProducts(data.docs);
+        } else {
+          setProducts((prev) => [...prev, ...data.docs]);
+        }
+        setTotal(data.totalDocs);
         return { items: data.docs, total: data.totalDocs };
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -248,7 +294,7 @@ const ProductsList = ({
         return { items: [], total: 0 };
       }
     },
-    [userId]
+    [userId, disableFetch]
   );
 
   const handleBellClick = useCallback((e: React.MouseEvent, review: string) => {
@@ -272,6 +318,7 @@ const ProductsList = ({
   );
   const handleDeleteSuccess = useCallback((id: string) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
+    setDisableFetch(true);
   }, []);
   // Optimized render function with memoization
   const renderProduct = useCallback(
@@ -301,7 +348,7 @@ const ProductsList = ({
   );
 
   return (
-    <div className="relative overflow-x-hidden px-4 md:px-0">
+    <div className="relative overflow-x-hidden px-5 sm:px-6">
       {initialProducts.length === 0 ? (
         emptyState
       ) : (

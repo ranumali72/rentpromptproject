@@ -109,7 +109,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
 
       if (course.isFree || (course.cost ?? 0) === 0) {
         // Free course - PDF sent via email, redirect to success page
-        const coverUrl = encodeURIComponent('/img/workshop-default.png'); // Default image
+        const coverUrl = encodeURIComponent(`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`); // Default image
         const titleParam = encodeURIComponent(course.title || 'Course');
         const nextUrl = `/thank-you/course-success?orderId=${data.order?.id}&title=${titleParam}&cover=${coverUrl}${formData.email ? `&email=${encodeURIComponent(formData.email)}` : ''}`;
         window.location.href = nextUrl;

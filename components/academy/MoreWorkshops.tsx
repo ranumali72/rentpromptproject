@@ -22,8 +22,16 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
       try {
         setLoading(true);
         
-        // Fetch workshops using the correct endpoint
-        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops?status=published&limit=${limit + 1}&depth=1`);
+        // Use our custom public endpoint with filters
+        // Backend now handles filtering - no client-side filtering needed
+        const params = new URLSearchParams({
+          status: 'published',
+          upcoming: 'true',
+          hasSpots: 'true',
+          limit: limit.toString(),
+        });
+        
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?${params.toString()}`);
         
         if (!response.ok) {
           throw new Error('Failed to fetch workshops');
@@ -35,36 +43,19 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
         let workshops = [];
         if (data.docs && Array.isArray(data.docs)) {
           workshops = data.docs;
-        } else {
-          console.warn('Unexpected workshops API response format:', data);
+        } else if (data.data && Array.isArray(data.data)) {
+          workshops = data.data;
         }
         
-        // Filter to show other published workshops (excluding current one)
+        // Only filter out current workshop (can't do this in backend)
         const otherWorkshops = workshops.filter(workshop => {
-          // Only show published workshops
-          if (workshop.status !== 'published') {
-            return false;
-          }
-          
-          // Exclude current workshop if provided (by ID)
           if (currentWorkshopId && workshop.id === currentWorkshopId) {
             return false;
           }
-          
           return true;
         });
         
-        // Sort by popularity (totalEnrollments) in descending order
-        const sortedWorkshops = otherWorkshops.sort((a, b) => {
-          const enrollmentsA = a.totalEnrollments || 0;
-          const enrollmentsB = b.totalEnrollments || 0;
-          return enrollmentsB - enrollmentsA;
-        });
-        
-        // Get the top workshops based on limit
-        const finalWorkshops = sortedWorkshops.slice(0, limit);
-        
-        setWorkshops(finalWorkshops as Workshop[]);
+        setWorkshops(otherWorkshops as Workshop[]);
       } catch (err) {
         console.error('Error fetching other workshops:', err);
         setError(err instanceof Error ? err.message : 'Failed to load other workshops');
@@ -145,7 +136,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
               </p>
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
                 <a 
-                  href="/academy" 
+                  href="/ai-academy" 
                   className="px-5 sm:px-6 py-2.5 sm:py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm sm:text-base"
                 >
                   Browse Academy

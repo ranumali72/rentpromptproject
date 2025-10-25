@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import { Wrench, GraduationCap, Star, BookOpen, Menu, X, ChevronDown } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "../ui/button";
 
 interface Workshop {
   id: string;
@@ -16,7 +19,9 @@ interface Course {
   title: string;
   slug?: string;
   isFree?: boolean;
+  cost?: number;
   isFeatured?: boolean;
+  status?: string;
 }
 
 export default function AcademyNavbar() {
@@ -26,6 +31,8 @@ export default function AcademyNavbar() {
   const [freeCourses, setFreeCourses] = useState<Course[]>([]);
   const [paidCourses, setPaidCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(false);
+  const pathname = usePathname();
+  const isMainPage = pathname === '/ai-academy';
 
   useEffect(() => {
     if (open && workshops.length === 0 && freeCourses.length === 0 && paidCourses.length === 0) {
@@ -37,25 +44,35 @@ export default function AcademyNavbar() {
     try {
       setLoading(true);
       
-      // Fetch recent workshops
-      const workshopsRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops?status=published&limit=2&depth=0`);
+      // Fetch all data in parallel for better performance
+      const [workshopsRes, freeCoursesRes, paidCoursesRes] = await Promise.all([
+        // Fetch ONLY upcoming published workshops (not outdated)
+        fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?status=published&upcoming=true&hasSpots=true&limit=2`),
+        // Fetch free courses (isFree=true)
+        fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public?isFree=true&limit=2`),
+        // Fetch featured paid courses (featured=true, get more to filter)
+        fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public?featured=true&limit=10`),
+      ]);
+
+      // Process workshops
       if (workshopsRes.ok) {
         const workshopsData = await workshopsRes.json();
-        setWorkshops(workshopsData.docs || []);
+        setWorkshops(workshopsData.data || []);
       }
 
-      // Fetch free courses
-      const freeCoursesRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses?where[isFree][equals]=true&where[status][equals]=approved&limit=2&depth=0`);
+      // Process free courses
       if (freeCoursesRes.ok) {
         const freeData = await freeCoursesRes.json();
-        setFreeCourses(freeData.docs || []);
+        setFreeCourses(freeData.data || []);
       }
 
-      // Fetch featured paid courses
-      const paidCoursesRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses?where[isFeatured][equals]=true&where[status][equals]=approved&limit=2&depth=0`);
+      // Process featured paid courses - filter out free courses and take only 2
       if (paidCoursesRes.ok) {
         const paidData = await paidCoursesRes.json();
-        const paid = (paidData.docs || []).filter((c: Course) => !c.isFree);
+        // Filter: featured=true AND isFree=false (paid only)
+        const paid = (paidData.data || [])
+          .filter((c: Course) => !c.isFree && c.cost > 0)
+          .slice(0, 2); // Take only 2 paid courses
         setPaidCourses(paid);
       }
     } catch (error) {
@@ -66,16 +83,17 @@ export default function AcademyNavbar() {
   };
 
   return (
+    
     <nav
       className="fixed top-6 left-1/2 transform -translate-x-1/2
-                 bg-muted backdrop-blur-md border border-gray-800
-                 rounded-2xl px-6 py-4 z-50 
-                 w-[1400px] max-w-[95%]"
+                 backdrop-blur-md rounded-[2.5rem] border border-border
+                  px-6 py-4 z-50 
+                 w-[1400px] max-w-[98%]"
     >
       <div className="flex items-center justify-between text-white font-medium w-full">
         
         {/* Logo */}
-        <Link href="/academy" className="flex items-center academylogo min-h-[40px]">
+        <Link href="/ai-academy" className="flex items-center academylogo min-h-[40px]">
           <Icons.academylogo
             className="h-10 hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto mt-2"
           />
@@ -83,18 +101,26 @@ export default function AcademyNavbar() {
         </Link>
 
         {/* Desktop Links */}
-        <div className="hidden lg:flex items-center gap-8">
-          <Link href="/business" className="hover:text-secondary-foreground transition-colors">For Business</Link>
-          <Link href="/alumni" className="hover:text-secondary-foreground transition-colors">Alumni</Link>
-          <Link href="/newsletter" className="hover:text-secondary-foreground transition-colors">Newsletter</Link>
-          <Link href="/contact" className="hover:text-secondary-foreground transition-colors">Contact Us</Link>
-        </div>
+
+        {/* <div className="hidden lg:flex items-center gap-8">
+          <Link href="#business" className="hover:text-secondary-foreground transition-colors">For Business</Link>
+        </div> */}
 
         {/* Desktop Explore Dropdown */}
-        <div className="hidden lg:block relative">
+        <div className="hidden lg:flex gap-4 relative">
+          <Link href={isMainPage ? "#business" : "/ai-academy#business"}>
+                      <Button
+                      variant="outline"
+                      size="lg"
+                        className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1"
+                      >
+                        For Business
+                        <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+                      </Button>
+                  </Link>
           <button
             onClick={() => setOpen(!open)}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-5 py-2 rounded-full transition shrink-0 flex items-center gap-2"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-5 rounded-full transition shrink-0 flex items-center gap-2"
           >
             Explore
             <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -119,13 +145,14 @@ export default function AcademyNavbar() {
       {mobileMenuOpen && (
         <div className="lg:hidden mt-4 w-full rounded-xl bg-secondary p-4 space-y-3">
           <Link 
-            href="/business" 
+            href={isMainPage ? "#business" : "/ai-academy#business"} 
             className="block py-2 px-4 hover:bg-accent rounded-lg transition-colors"
             onClick={() => setMobileMenuOpen(false)}
           >
             For Business
+            <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
           </Link>
-          <Link 
+          {/* <Link 
             href="/alumni" 
             className="block py-2 px-4 hover:bg-accent rounded-lg transition-colors"
             onClick={() => setMobileMenuOpen(false)}
@@ -145,10 +172,10 @@ export default function AcademyNavbar() {
             onClick={() => setMobileMenuOpen(false)}
           >
             Contact Us
-          </Link>
+          </Link> */}
           <div className="space-y-2 pt-2 border-t border-border">
             <Link
-              href="#courses"
+              href={isMainPage ? "#courses" : "/ai-academy#courses"}
               className="flex items-center gap-2 py-2 px-4 hover:bg-accent rounded-lg transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
@@ -156,7 +183,7 @@ export default function AcademyNavbar() {
               Courses
             </Link>
             <Link
-              href="#workshops"
+              href={isMainPage ? "#workshops" : "/ai-academy#workshops"}
               className="flex items-center gap-2 py-2 px-4 hover:bg-accent rounded-lg transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
@@ -171,7 +198,49 @@ export default function AcademyNavbar() {
       {open && (
         <div className="hidden lg:block mt-4 w-full rounded-xl bg-muted p-4 md:p-6">
           {loading ? (
-            <div className="text-center py-8 text-muted-foreground">Loading...</div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+              {/* Skeleton for Recent Workshops */}
+              <div className="p-4 rounded-xl border border-border bg-secondary space-y-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <Skeleton className="w-5 h-5 rounded" />
+                  <Skeleton className="h-5 w-32" />
+                </div>
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-3/4 mb-4" />
+                <div className="space-y-2">
+                  <Skeleton className="h-12 w-full rounded-lg" />
+                  <Skeleton className="h-12 w-full rounded-lg" />
+                </div>
+              </div>
+
+              {/* Skeleton for Free Courses */}
+              <div className="p-4 rounded-xl border border-border bg-secondary space-y-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <Skeleton className="w-5 h-5 rounded" />
+                  <Skeleton className="h-5 w-28" />
+                </div>
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-2/3 mb-4" />
+                <div className="space-y-2">
+                  <Skeleton className="h-12 w-full rounded-lg" />
+                  <Skeleton className="h-12 w-full rounded-lg" />
+                </div>
+              </div>
+
+              {/* Skeleton for Featured Courses */}
+              <div className="p-4 rounded-xl border border-border bg-secondary space-y-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <Skeleton className="w-5 h-5 rounded" />
+                  <Skeleton className="h-5 w-36" />
+                </div>
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-4/5 mb-4" />
+                <div className="space-y-2">
+                  <Skeleton className="h-12 w-full rounded-lg" />
+                  <Skeleton className="h-12 w-full rounded-lg" />
+                </div>
+              </div>
+            </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 text-white">
               
@@ -189,7 +258,7 @@ export default function AcademyNavbar() {
                     workshops.map((workshop) => (
                       <Link
                         key={workshop.id}
-                        href={`/academy/workshop/${workshop.id}`}
+                        href={`/ai-academy/workshop/${workshop.slug || workshop.id}`}
                         className="block w-full text-left bg-primary hover:bg-primary/90 text-primary-foreground p-3 rounded-lg transition-colors text-sm font-medium truncate"
                         onClick={() => setOpen(false)}
                         title={workshop.title}
@@ -201,11 +270,11 @@ export default function AcademyNavbar() {
                     <div className="bg-accent/50 p-4 rounded-lg border border-border">
                       <p className="text-sm text-foreground mb-3">No workshops available right now</p>
                       <Link
-                        href="#newsletter"
+                        href={isMainPage ? "#courses" : "/ai-academy#courses"}
                         className="block w-full text-center bg-primary hover:bg-primary/90 text-primary-foreground px-3 py-2 rounded-lg transition-colors text-sm font-medium"
                         onClick={() => setOpen(false)}
                       >
-                        Subscribe for Updates
+                        Explore Courses
                       </Link>
                     </div>
                   )}
@@ -226,7 +295,7 @@ export default function AcademyNavbar() {
                     freeCourses.slice(0, 2).map((course) => (
                       <Link
                         key={course.id}
-                        href={`/academy/course/${course.id}`}
+                        href={`/ai-academy/course/${course.slug}`}
                         className="block w-full text-left bg-primary hover:bg-primary/90 text-primary-foreground p-3 rounded-lg transition-colors text-sm font-medium truncate"
                         onClick={() => setOpen(false)}
                         title={course.title}
@@ -238,7 +307,7 @@ export default function AcademyNavbar() {
                     <div className="bg-accent/50 p-4 rounded-lg border border-border">
                       <p className="text-sm text-foreground mb-3">No free courses available</p>
                       <Link
-                        href="/academy"
+                        href="/ai-academy"
                         className="block w-full text-center bg-primary hover:bg-primary/90 text-primary-foreground px-3 py-2 rounded-lg transition-colors text-sm font-medium"
                         onClick={() => setOpen(false)}
                       >
@@ -263,7 +332,7 @@ export default function AcademyNavbar() {
                     paidCourses.slice(0, 2).map((course) => (
                       <Link
                         key={course.id}
-                        href={`/academy/course/${course.id}`}
+                        href={`/ai-academy/course/${course.slug}`}
                         className="block w-full text-left bg-primary hover:bg-primary/90 text-primary-foreground p-3 rounded-lg transition-colors text-sm font-medium truncate"
                         onClick={() => setOpen(false)}
                         title={course.title}
@@ -275,7 +344,7 @@ export default function AcademyNavbar() {
                     <div className="bg-accent/50 p-4 rounded-lg border border-border">
                       <p className="text-sm text-foreground mb-3">No featured courses available</p>
                       <Link
-                        href="/academy"
+                        href="/ai-academy"
                         className="block w-full text-center bg-primary hover:bg-primary/90 text-primary-foreground px-3 py-2 rounded-lg transition-colors text-sm font-medium"
                         onClick={() => setOpen(false)}
                       >
@@ -290,5 +359,6 @@ export default function AcademyNavbar() {
         </div>
       )}
     </nav>
+   
   );
 }

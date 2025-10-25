@@ -39,21 +39,84 @@ const resolveWorkshopImageUrl = (workshop?: Workshop | null): string | null => {
 const WorkshopSuccessPage = () => {
   const search = useSearchParams();
   const orderId = search.get('orderId');
+  const tx = search.get('tx');
   const workshopIdParam = search.get('workshopId') || '';
   const workshopTitleParam = search.get('title') || '';
   const totalParam = search.get('total') || '';
   const startDateParam = search.get('startDate') || '';
 
+  const [status, setStatus] = useState<'init'|'verifying'|'success'|'error'>('init');
+  const [message, setMessage] = useState<string>('');
+  const [finalOrderId, setFinalOrderId] = useState<string | null>(orderId);
   const [workshop, setWorkshop] = useState<Workshop | null>(null);
   const [loadingWorkshop, setLoadingWorkshop] = useState<boolean>(true);
+  const [hasVerified, setHasVerified] = useState<boolean>(false);
 
-  // Fetch workshop details from order or workshopId
+  // Auto-verify PhonePe if redirected with tx parameter
+  useEffect(() => {
+    const verifyPhonePe = async () => {
+      // Only verify if we have tx parameter and haven't verified yet
+      if (!tx || !orderId || hasVerified) return;
+      
+      try {
+        setStatus('verifying');
+        setHasVerified(true); // Mark as verified to prevent duplicate calls
+        
+        const res = await fetch(`/api/workshops/verify-phonepe`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ transactionId: tx, orderId }),
+        });
+        
+        const data = await res.json();
+        
+        console.log('[Workshop PhonePe] Verification response:', data);
+        
+        if (!res.ok || !data.success) {
+          setStatus('error');
+          setMessage(data.error || data.message || 'Payment verification failed.');
+          return;
+        }
+        
+        // Check if payment was actually successful
+        // Payment is successful if: isPaid is true AND status is 'completed'
+        const isPaymentSuccessful = data.isPaid === true && 
+                                    (data.status === 'completed' || data.status === 'paid');
+        
+        if (!isPaymentSuccessful) {
+          setStatus('error');
+          setMessage(data.message || `Payment status: ${data.status || 'unknown'}. Please contact support if amount was deducted.`);
+          return;
+        }
+        
+        // Payment verified successfully
+        setFinalOrderId(data.orderId || orderId);
+        setStatus('success');
+        console.log('[Workshop PhonePe] Payment verified successfully!');
+      } catch (e) {
+        console.error('PhonePe verification error:', e);
+        setStatus('error');
+        setMessage('Payment verification failed. Please contact support.');
+      }
+    };
+    verifyPhonePe();
+  }, [tx, orderId, hasVerified]);
+
+  // Mark success for free flow when orderId is present (no tx)
+  useEffect(() => {
+    if (!tx && status === 'init' && orderId) {
+      setStatus('success');
+      setFinalOrderId(orderId);
+    }
+  }, [tx, status, orderId]);
+
+  // Fetch workshop details from workshopId parameter
   useEffect(() => {
     const fetchWorkshop = async () => {
       try {
-        // First try to get workshop from workshopId parameter
+        // Get workshop from workshopId parameter
         if (workshopIdParam) {
-          const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshops/${workshopIdParam}`;
+          const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/${workshopIdParam}`;
           const response = await fetch(apiUrl);
           
           if (response.ok) {
@@ -62,33 +125,6 @@ const WorkshopSuccessPage = () => {
             
             if (workshopData && workshopData.id) {
               setWorkshop(workshopData);
-              setLoadingWorkshop(false);
-              return;
-            }
-          }
-        }
-        
-        // If no workshopId or fetch failed, try to get workshop from order
-        if (orderId) {
-          const orderApiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/orders/${orderId}`;
-          const orderResponse = await fetch(orderApiUrl);
-          
-          if (orderResponse.ok) {
-            const orderData = await orderResponse.json();
-            const workshopId = orderData.workshop?.id || orderData.workshop;
-            
-            if (workshopId) {
-              const workshopApiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/workshops/${workshopId}`;
-              const workshopResponse = await fetch(workshopApiUrl);
-              
-              if (workshopResponse.ok) {
-                const workshopData = await workshopResponse.json();
-                const workshop = workshopData.success ? workshopData.data : workshopData;
-                
-                if (workshop && workshop.id) {
-                  setWorkshop(workshop);
-                }
-              }
             }
           }
         }
@@ -99,8 +135,12 @@ const WorkshopSuccessPage = () => {
       }
     };
     
-    fetchWorkshop();
-  }, [workshopIdParam, orderId]);
+    if (workshopIdParam) {
+      fetchWorkshop();
+    } else {
+      setLoadingWorkshop(false);
+    }
+  }, [workshopIdParam]);
 
   const workshopTitle = useMemo(() => {
     return workshop?.title || workshopTitleParam || 'Workshop';
@@ -109,6 +149,17 @@ const WorkshopSuccessPage = () => {
   const workshopImage = useMemo(() => {
     return resolveWorkshopImageUrl(workshop);
   }, [workshop]);
+
+  const info = useMemo(() => {
+    if (status === 'error') return message || 'Something went wrong.';
+    if (status === 'verifying') return 'Verifying your payment...';
+    return message;
+  }, [message, status]);
+
+  const headerTitle = useMemo(() => {
+    if (status === 'error') return 'Verification Failed';
+    return '🎉 Enrollment Successful!';
+  }, [status]);
 
   const formatDate = (dateString: string) => {
     try {
@@ -131,25 +182,49 @@ const WorkshopSuccessPage = () => {
       {/* Main Content */}
       <main className="pt-32 md:pt-40 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto space-y-6 md:space-y-8">
-          {/* Success Icon & Title */}
+          {/* Success/Error Icon & Title */}
           <div className="text-center space-y-3">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 border-2 border-primary/20">
-              <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
+            <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full ${
+              status === 'error' 
+                ? 'bg-red-500/10 border-2 border-red-500/20' 
+                : status === 'verifying'
+                ? 'bg-yellow-500/10 border-2 border-yellow-500/20'
+                : 'bg-primary/10 border-2 border-primary/20'
+            }`}>
+              {status === 'error' ? (
+                <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : status === 'verifying' ? (
+                <svg className="w-8 h-8 text-yellow-500 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+              ) : (
+                <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+              )}
             </div>
-            <h1 className="text-2xl md:text-3xl font-bold text-foreground">
-              🎉 Enrollment Successful!
+            <h1 className={`text-2xl md:text-3xl font-bold ${
+              status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-secondary-foreground'
+            }`}>
+              {headerTitle}
             </h1>
-            <p className="text-lg md:text-xl font-semibold text-primary max-w-2xl mx-auto">
-              {workshopTitle}
-            </p>
-            <p className="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto">
-              You&apos;re all set for this amazing workshop
+            {status !== 'error' && (
+              <p className="text-lg md:text-xl font-semibold text-primary max-w-2xl mx-auto">
+                {workshopTitle}
+              </p>
+            )}
+            <p className={`text-sm md:text-base max-w-2xl mx-auto ${
+              status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'
+            }`}>
+              {info || "You're all set for this amazing workshop"}
             </p>
           </div>
 
-          {/* Workshop Card */}
+          {/* Workshop Card - Only show if not error */}
+          {status !== 'error' && (
           <div className="bg-card rounded-lg border border-border overflow-hidden">
             {/* Only show image if we have one from backend */}
             {workshopImage && (
@@ -167,10 +242,10 @@ const WorkshopSuccessPage = () => {
               </div>
             )}
             
-            <div className="p-5 space-y-4">
+            <div className="p-4 sm:p-5 space-y-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
-                  <h2 className="text-lg font-semibold text-foreground mb-2">
+                  <h2 className="text-lg font-semibold text-secondary-foreground mb-2">
                     {workshopTitle}
                   </h2>
                   
@@ -183,10 +258,13 @@ const WorkshopSuccessPage = () => {
                     </div>
                   )}
 
-                  {orderId && (
-                    <p className="text-sm text-muted-foreground">
-                      Order ID: <span className="font-medium text-foreground">{orderId}</span>
-                    </p>
+                  {finalOrderId && (
+                    <div className="text-sm text-muted-foreground mt-2 space-y-1">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-1">
+                        <span>Order ID:</span>
+                        <span className="font-medium text-foreground break-all">{finalOrderId}</span>
+                      </div>
+                    </div>
                   )}
                 </div>
 
@@ -224,21 +302,143 @@ const WorkshopSuccessPage = () => {
               </div>
             </div>
           </div>
+          )}
+
+          {/* Error Card - Show if payment failed */}
+          {status === 'error' && (
+            <div className="bg-card border-2 border-red-500/20 rounded-lg overflow-hidden">
+              <div className="bg-gradient-to-r from-red-500/10 to-red-600/10 p-6 border-b border-red-500/20">
+                <div className="flex items-start gap-4">
+                  <div className="flex-shrink-0 w-12 h-12 rounded-full bg-red-500/10 border-2 border-red-500/30 flex items-center justify-center">
+                    <svg className="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-lg sm:text-xl font-bold text-foreground mb-2">
+                      Payment Verification Failed
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {message || 'We could not verify your payment. This could be due to payment cancellation, network issues, or gateway timeout.'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="p-6 space-y-6">
+                {/* Possible Reasons */}
+                <div>
+                  <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                    <svg className="w-4 h-4 text-primary" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                    </svg>
+                    Possible Reasons
+                  </h4>
+                  <ul className="space-y-2">
+                    {[
+                      'Payment was cancelled or declined by bank',
+                      'Network connection interrupted during payment',
+                      'Payment gateway timeout or technical issue'
+                    ].map((reason, idx) => (
+                      <li key={idx} className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <svg className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                        </svg>
+                        <span>{reason}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Next Steps */}
+                <div className="bg-muted/30 rounded-lg p-4 border border-border">
+                  <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                    <svg className="w-4 h-4 text-primary" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
+                    </svg>
+                    What You Should Do
+                  </h4>
+                  <ol className="space-y-3">
+                    {[
+                      'Check your bank account to see if the amount was deducted',
+                      'If amount was deducted, contact support with your order ID below',
+                      'If no amount was deducted, you can safely try enrolling again'
+                    ].map((step, idx) => (
+                      <li key={idx} className="flex items-start gap-3 text-sm text-muted-foreground">
+                        <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary font-semibold flex items-center justify-center text-xs">
+                          {idx + 1}
+                        </span>
+                        <span className="pt-0.5">{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                {/* Order ID Reference */}
+                {finalOrderId && (
+                  <div className="bg-muted/50 rounded-lg p-4 border border-border">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1">
+                        <p className="text-xs font-medium text-muted-foreground mb-1">Reference Order ID</p>
+                        <p className="text-sm font-mono text-foreground break-all">{finalOrderId}</p>
+                      </div>
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(finalOrderId);
+                        }}
+                        className="flex-shrink-0 p-2 hover:bg-muted rounded-md transition-colors"
+                        title="Copy Order ID"
+                      >
+                        <svg className="w-4 h-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Link
-              href="/academy#workshops"
-              className="flex-1 bg-primary text-primary-foreground px-6 py-3 rounded-lg text-center text-sm font-semibold hover:bg-primary/90 transition-colors"
-            >
-              Browse More Workshops
-            </Link>
-            <Link
-              href="/academy"
-              className="flex-1 bg-secondary text-secondary-foreground px-6 py-3 rounded-lg text-center text-sm font-semibold hover:bg-secondary/80 transition-colors border border-border"
-            >
-              Go to Home
-            </Link>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+            {status === 'error' ? (
+              <>
+                <Link
+                  href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto sm:min-w-[200px] bg-gradient-to-r from-red-600 to-red-700 text-white px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:from-red-700 hover:to-red-800 transition-all shadow-lg shadow-red-500/20 flex items-center justify-center gap-2"
+                >
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                  </svg>
+                  Contact Support
+                </Link>
+                <Link
+                  href="/ai-academy#workshops"
+                  className="w-full sm:w-auto sm:min-w-[200px] bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
+                >
+                  Try Again
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/ai-academy#workshops"
+                  className="w-full sm:w-auto sm:min-w-[200px] bg-primary text-primary-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20"
+                >
+                  Browse More Workshops
+                </Link>
+                <Link
+                  href="/ai-academy"
+                  className="w-full sm:w-auto sm:min-w-[200px] bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
+                >
+                  Go to Home
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </main>

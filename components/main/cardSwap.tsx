@@ -211,7 +211,7 @@ const CardSwap: React.FC<CardSwapProps> = ({
   return (
     <div
       ref={container}
-      className="absolute bottom-0 right-36 lg:right-48 transform translate-x-[5%] translate-y-[20%] origin-bottom-right perspective-[900px] overflow-visible max-[768px]:translate-x-[25%] max-[768px]:translate-y-[25%] max-[768px]:scale-[0.75] max-[480px]:translate-x-[25%] max-[480px]:translate-y-[25%] max-[480px]:scale-[0.55]"
+      className="absolute bottom-0 left-1/2 transform -translate-x-[58%] translate-y-[26%] origin-bottom perspective-[900px] overflow-visible scale-[0.52] max-[480px]:-translate-x-[60%] max-[480px]:translate-y-[27%] max-[480px]:scale-[0.5] max-[360px]:-translate-x-[62%] max-[360px]:translate-y-[28%] max-[360px]:scale-[0.48] max-[300px]:-translate-x-[66%] max-[300px]:translate-y-[30%] max-[300px]:scale-[0.44] sm:-translate-x-[48%] sm:translate-y-[22%] sm:scale-[0.56] md:left-1/2 md:right-auto md:-translate-x-1/2 md:translate-y-[18%] md:origin-bottom md:scale-[0.62] lg:left-auto lg:right-24 lg:translate-x-0 lg:translate-y-[18%] lg:origin-bottom-right lg:scale-[0.76] xl:right-32 xl:scale-[0.85]"
       style={{ width, height }}
     >
       {rendered}
