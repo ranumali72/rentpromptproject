@@ -35,7 +35,7 @@ export default async function handler(
     }
 
     // ✅ Set cookie
-    const isProd = process.env.NODE_ENV === "production";
+    const isProd = process.env.SERVER_ENV === "production";
 
     res.setHeader(
       "Set-Cookie",
