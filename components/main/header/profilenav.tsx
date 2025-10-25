@@ -2,6 +2,7 @@ import { useAuth } from "@/app/hooks/use-auth";
 import { Icons } from "@/components/Icons";
 import NavLoginButtonWrapper from "@/components/main/NavLoginButtonWrapper";
 import {
+  BellRing,
   CreditCard,
   LayoutDashboard,
   LogOut,
@@ -79,7 +80,7 @@ const AccountDropdown4 = ({ user }) => {
           >
             {/* <span className="sr-only">Open user menu</span> */}
             <div className="pr-2">
-              <Avatar className="h-8 w-8 md:h-10 md:w-10 shadow-md shadow-[#1e1b4b]">
+              <Avatar className="h-9 w-9 md:h-10 md:w-10 shadow-md shadow-[#1e1b4b]">
                 <AvatarImage
                   className="rounded-full hover:ring-1 hover:ring-offset-2 hover:ring-offset-blue-300"
                   src={profileImage}
@@ -160,6 +161,16 @@ const AccountDropdown4 = ({ user }) => {
               <span className="flex items-center gap-2">
                 <LayoutDashboard className="h-5 w-5" />
                 Dashboard
+              </span>
+            </Link>
+            <Link
+              prefetch={true}
+              href="/notifications"
+              className="flex lg:hidden w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
+            >
+              <span className="flex items-center gap-2">
+                <BellRing className="h-5 w-5" />
+                Notifications
               </span>
             </Link>
             <Link

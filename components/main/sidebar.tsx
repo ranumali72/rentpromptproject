@@ -46,11 +46,11 @@ export function SidebarComponent() {
       href: "/community",
       icon: <Users className="h-4 w-4" />,
     },
-    {
-      label: "Bounty",
-      href: "https://rentprompts.ai/bounties",
-      icon: <Trophy className="h-4 w-4" />,
-    },
+    // {
+    //   label: "Bounty",
+    //   href: "https://rentprompts.ai/bounties",
+    //   icon: <Trophy className="h-4 w-4" />,
+    // },
     {
       label: "Marketplace",
       href: "/marketplace",
