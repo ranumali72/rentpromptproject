@@ -258,12 +258,14 @@ const ProductsList = ({
 }: ProductsListProps) => {
   const [adminReview, setAdminReview] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>(initialProducts);
-
+  const [total, setTotal] = useState(totalDocs);
+  const [disableFetch, setDisableFetch] = useState(false);
   const router = useRouter();
 
   // Memoize the fetch function to prevent unnecessary re-creations
   const fetchProducts = useCallback(
     async (page: number) => {
+      if (disableFetch) return { items: [], total };
       try {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-products/${userId}?limit=${limit}&page=${page}`,
@@ -274,10 +276,17 @@ const ProductsList = ({
         );
 
         if (!res.ok) {
-          throw new Error("Failed to fetch products");
+          console.error(`Server error: ${res.status} ${res.statusText}`);
+          return { items: [], total: totalDocs };
         }
 
         const data = await res.json();
+        if (page === 1) {
+          setProducts(data.docs);
+        } else {
+          setProducts((prev) => [...prev, ...data.docs]);
+        }
+        setTotal(data.totalDocs);
         return { items: data.docs, total: data.totalDocs };
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -285,7 +294,7 @@ const ProductsList = ({
         return { items: [], total: 0 };
       }
     },
-    [userId]
+    [userId, disableFetch]
   );
 
   const handleBellClick = useCallback((e: React.MouseEvent, review: string) => {
@@ -309,6 +318,7 @@ const ProductsList = ({
   );
   const handleDeleteSuccess = useCallback((id: string) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
+    setDisableFetch(true);
   }, []);
   // Optimized render function with memoization
   const renderProduct = useCallback(

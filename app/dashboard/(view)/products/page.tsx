@@ -9,7 +9,6 @@ import React from "react";
 import { toast } from "sonner";
 // import ProductsList from "./productlistor";
 
-
 async function AllProducts() {
   const nextCookies = cookies();
   const response = await getServerSideUser(nextCookies);
@@ -38,14 +37,13 @@ async function AllProducts() {
       credentials: "include",
     }
   );
-  if (!res.ok) {
-    const errorText = await res.text();
-    throw new Error(`HTTP error! status: ${res.status}, details: ${errorText}`);
-  }
+  // if (!res.ok) {
+  //   const errorText = await res.text();
+  //   throw new Error(`HTTP error! status: ${res.status}, details: ${errorText}`);
+  // }
 
   const data = await res.json();
   const { docs: initialProducts, totalDocs } = data;
-
   return (
     <>
       <TopHeader
