@@ -174,7 +174,7 @@ const ProductReel = (props: ProductReelProps) => {
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full overflow-hidden sm:overflow-visible min-w-0 sm:px-0 place-items-center sm:place-items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full min-w-0 sm:px-0 place-items-center sm:place-items-start">
           {map.map((product, i) =>
             !product ? (
               <div
@@ -182,10 +182,7 @@ const ProductReel = (props: ProductReelProps) => {
                 className="h-[350px] w-full bg-secondary/20 animate-pulse rounded-lg"
               />
             ) : (
-              <div
-                key={product.id}
-                className="w-full min-w-0 overflow-hidden flex-shrink-0"
-              >
+              <div key={product.id} className="w-full min-w-0 flex-shrink-0">
                 <GlobalCard
                   id={product.id}
                   isProd={true}
@@ -202,6 +199,7 @@ const ProductReel = (props: ProductReelProps) => {
                   href={`/product/${product.slug}`}
                   user={user}
                   buybtn={true}
+                  profilecard={true}
                   productUserId={product?.user_id}
                   className="bg-card-responsive"
                 />

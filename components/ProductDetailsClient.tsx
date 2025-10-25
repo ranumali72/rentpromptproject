@@ -1,27 +1,70 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import ProductLikeButton from "./ProductLikeButton";
-import ProductShareButton from "./ProductShareButton";
-import ProductWishlistButton from "./ProductWishlistButton";
-import ProductTotalRating from "./ProductTotalRating";
-import ProductCommentsSection from "./ProductCommentsSection";
-import FAQSection from "./FAQSection";
+// import ProductLikeButton from "./ProductLikeButton";
+// import ProductShareButton from "./ProductShareButton";
+// import ProductWishlistButton from "./ProductWishlistButton";
+// import ProductTotalRating from "./ProductTotalRating";
+// import ProductCommentsSection from "./ProductCommentsSection";
 import StickyHeader from "./StickyHeader";
 import { Product, User } from "@/server/payload-types";
-import BuyNowProductWrapper from "./BuyNowProductWrapper";
-import DescriptionToggle from "./DescriptionToggle";
-import StarRating from "./RatingStar";
-import ImageSlider from "./ImageSlider";
-import ScrollAnimations from "./ScrollAnimations";
+// import BuyNowProductWrapper from "./BuyNowProductWrapper";
+// import DescriptionToggle from "./DescriptionToggle";
+// import StarRating from "./RatingStar";
+// import ImageSlider from "./ImageSlider";
+// import ScrollAnimations from "./ScrollAnimations";
 import { getRelativeTime } from "@/lib/getRelativeTime";
 import { CheckCircleIcon } from "@heroicons/react/outline";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { BackButton } from "./ui/helper/backbutton";
-
+import dynamic from "next/dynamic";
+const ProductShareButton = dynamic(() => import("./ProductShareButton"), {
+  ssr: false,
+});
+const ScrollAnimations = dynamic(() => import("./ScrollAnimations"), {
+  ssr: false,
+});
+const ProductTotalRating = dynamic(() => import("./ProductTotalRating"), {
+  ssr: false,
+});
+const ProductCommentsSection = dynamic(
+  () => import("./ProductCommentsSection"),
+  { ssr: false }
+);
+const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
+  ssr: true,
+  loading: () => (
+    <div className="h-[300px] w-full bg-gray-200 animate-pulse rounded-lg" />
+  ),
+});
+const ProductLikeButton = dynamic(
+  () => import("@/components/ProductLikeButton"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-24 h-8 bg-gray-300 rounded animate-pulse" />
+    ),
+  }
+);
+const StarRating = dynamic(() => import("@/components/RatingStar"), {
+  ssr: false,
+  loading: () => <div className="w-32 h-6 bg-gray-300 rounded animate-pulse" />,
+});
+const BuyNowProductWrapper = dynamic(
+  () => import("@/components/BuyNowProductWrapper"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-32 h-10 bg-gray-300 rounded animate-pulse" />
+    ),
+  }
+);
+const DescriptionToggle = dynamic(() => import("./DescriptionToggle"), {
+  ssr: false,
+});
 interface ProductDetailsClientProps {
   product: Product;
   user: User | null;
@@ -48,7 +91,7 @@ const ProductDetailsClient = ({
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [likeCount, setLikeCount] = useState(likes);
   const [isLiked, setIsLiked] = useState(isInitiallyLiked);
-
+  console.log("product in ProductDetailsClient:", product);
   const ownerId =
     typeof product?.user === "object" && product?.user ? product.user.id : null;
   const isOwner = ownerId && user?.id ? ownerId === user.id : false;
@@ -134,7 +177,7 @@ const ProductDetailsClient = ({
       <div className="flex flex-col pt-20 mx-auto max-w-7xl md:pt-24 overflow-hidden">
         <div className="px-4 sm:px-6 ">
           <BackButton
-            className="mb-2"
+            className="mb-0 sm:mb-2"
             fallbackUrl="/marketplace?displayProducts=true"
           />
         </div>
@@ -186,7 +229,7 @@ const ProductDetailsClient = ({
                   <div className="lg:w-1/2 w-full space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       <div className="flex-1">
-                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 text-[hsl(var(--card-foreground))]">
+                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-2 text-[hsl(var(--card-foreground))]">
                           {capitalizeFirstLetter(product?.name)}
                         </h1>
                         <div className="flex flex-row sm:flex-row sm:items-center gap-2 sm:gap-4 sm:mt-0">
@@ -338,7 +381,7 @@ const ProductDetailsClient = ({
                 {/* Description */}
                 <ScrollAnimations animation="fadeIn" delay={300}>
                   <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
-                    <h2 className="text-2xl font-bold text-foreground mb-4">
+                    <h2 className="text-xl font-semibold text-foreground mb-4">
                       Description
                     </h2>
                     <div className="prose prose-invert max-w-none">
@@ -353,7 +396,7 @@ const ProductDetailsClient = ({
                     className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow"
                     data-rating-section
                   >
-                    <h2 className="text-2xl font-bold text-foreground mb-4">
+                    <h2 className="text-xl font-bold text-foreground mb-4">
                       Ratings
                     </h2>
                     <div className="space-y-4">
@@ -448,15 +491,15 @@ const ProductDetailsClient = ({
                 {/* Product Info */}
                 <ScrollAnimations animation="slideLeft" delay={300}>
                   <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
-                    <h3 className="font-semibold text-foreground mb-4">
+                    <h3 className="text-xl font-semibold text-foreground">
                       Product Details
                     </h3>
-                    <dl className="mt-4 space-y-2 text-sm text-muted-foreground">
+                    <dl className="mt-4 space-y-3 text-sm text-muted-foreground">
                       <div className="flex justify-between">
-                        <dt className="font-medium text-foreground mr-1">
-                          Category:
-                        </dt>
-                        <dd> {categoryDisplay}</dd>
+                        <dt>Category:</dt>
+                        <dd className="text-foreground font-medium uppercase ml-1">
+                          {categoryDisplay}
+                        </dd>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Created:</span>
@@ -484,6 +527,101 @@ const ProductDetailsClient = ({
                     </dl>
                   </div>
                 </ScrollAnimations>
+
+                {/* <ScrollAnimations animation="slideLeft" delay={300}>
+                  <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg space-y-4 md:mx-0 md:border md:border-border/60">
+                    <div className="flex items-start gap-3">
+                      <div className="h-14 w-14 overflow-hidden rounded-full border-2 border-border md:border md:border-border/60">
+                        <Image
+                          src={creatorImageUrl}
+                          alt={`${creatorDisplayName} avatar`}
+                          width={56}
+                          height={56}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-lg font-semibold text-foreground leading-tight">
+                          {creatorDisplayName}
+                        </h3>
+                        {creatorProfilePath && (
+                          <Link
+                            prefetch={true}
+                            href={creatorProfilePath}
+                            className="text-sm text-primary transition-colors hover:text-primary/80"
+                          >
+                            View creator profile
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
+                      {creatorBioDescription &&
+                      creatorBioDescription.trim().length > 0 ? (
+                        <p>{creatorBioDescription}</p>
+                      ) : (
+                        <p>
+                          This creator hasn’t shared additional details yet.
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-3">
+                      <h4 className="text-sm font-semibold text-foreground uppercase tracking-wide">
+                        Other AI apps by {creatorDisplayName}
+                      </h4>
+                      {creatorApps.length > 0 ? (
+                        <ul className="space-y-2">
+                          {creatorApps.map((app) => {
+                            const thumbnailSrc =
+                              app.thumbnail ??
+                              `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
+
+                            const content = (
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className="relative h-9 w-9 flex-shrink-0 overflow-hidden rounded-md border border-border/80 bg-background/40">
+                                  <Image
+                                    src={thumbnailSrc}
+                                    alt={`${app.name} thumbnail`}
+                                    fill
+                                    sizes="36px"
+                                    className="object-cover"
+                                  />
+                                </div>
+                                <span className="truncate text-sm">
+                                  {app.name}
+                                </span>
+                              </div>
+                            );
+
+                            return (
+                              <li key={app.id}>
+                                {app.slug ? (
+                                  <Link
+                                    prefetch={true}
+                                    href={`/ai-apps/${app.slug}`}
+                                    className="flex items-center rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-muted-foreground transition hover:border-primary/60 hover:text-foreground md:border md:border-border/40"
+                                  >
+                                    {content}
+                                  </Link>
+                                ) : (
+                                  <div className="flex items-center rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-muted-foreground md:border md:border-border/40">
+                                    {content}
+                                  </div>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          No other apps published yet.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </ScrollAnimations> */}
               </div>
             </div>
           </div>

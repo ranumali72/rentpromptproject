@@ -7,13 +7,42 @@ import { BellRing, Pencil } from "lucide-react";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
-import ActionBtn from "./actionbtn";
-import CreateNew from "./createnew";
-import InfiniteScrollList from "./InfiniteScrollList";
-import { SpaceModal } from "@/components/SpaceModal";
-import ImageSlider from "@/components/ImageSlider";
+// import ActionBtn from "./actionbtn";
+// import CreateNew from "./createnew";
+// import ImageSlider from "@/components/ImageSlider";
+import dynamic from "next/dynamic";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { getStatusColorClass } from "@/lib/utils";
+
+const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
+  ssr: false,
+});
+// const SpaceModal = dynamic(() => import("@/components/SpaceModal"), { ssr: false });
+const ActionBtn = dynamic(() => import("./actionbtn"), {
+  loading: () => <div className="w-16 h-8  animate-pulse rounded" />,
+  ssr: false,
+});
+
+const CreateNew = dynamic(() => import("./createnew"), {
+  loading: () => <div className="w-full h-32  animate-pulse rounded" />,
+  ssr: false,
+});
+
+const InfiniteScrollList = dynamic(() => import("./InfiniteScrollList"), {
+  loading: () => <div className="w-full h-64  animate-pulse rounded" />,
+  ssr: false,
+});
+
+const SpaceModal = dynamic(
+  () =>
+    import("@/components/SpaceModal").then((mod) => ({
+      default: mod.SpaceModal,
+    })),
+  {
+    loading: () => <div className="w-full h-20  animate-pulse rounded" />,
+    ssr: false,
+  }
+);
 
 // Types for better performance and type safety
 interface Product {
@@ -229,12 +258,14 @@ const ProductsList = ({
 }: ProductsListProps) => {
   const [adminReview, setAdminReview] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>(initialProducts);
-
+  const [total, setTotal] = useState(totalDocs);
+  const [disableFetch, setDisableFetch] = useState(false);
   const router = useRouter();
 
   // Memoize the fetch function to prevent unnecessary re-creations
   const fetchProducts = useCallback(
     async (page: number) => {
+      if (disableFetch) return { items: [], total };
       try {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-products/${userId}?limit=${limit}&page=${page}`,
@@ -245,10 +276,17 @@ const ProductsList = ({
         );
 
         if (!res.ok) {
-          throw new Error("Failed to fetch products");
+          console.error(`Server error: ${res.status} ${res.statusText}`);
+          return { items: [], total: totalDocs };
         }
 
         const data = await res.json();
+        if (page === 1) {
+          setProducts(data.docs);
+        } else {
+          setProducts((prev) => [...prev, ...data.docs]);
+        }
+        setTotal(data.totalDocs);
         return { items: data.docs, total: data.totalDocs };
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -256,7 +294,7 @@ const ProductsList = ({
         return { items: [], total: 0 };
       }
     },
-    [userId]
+    [userId, disableFetch]
   );
 
   const handleBellClick = useCallback((e: React.MouseEvent, review: string) => {
@@ -280,6 +318,7 @@ const ProductsList = ({
   );
   const handleDeleteSuccess = useCallback((id: string) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
+    setDisableFetch(true);
   }, []);
   // Optimized render function with memoization
   const renderProduct = useCallback(

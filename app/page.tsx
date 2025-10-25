@@ -164,6 +164,7 @@ const Home = async () => {
             title="Trending AI Apps"
             subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
             user={user}
+            mobileSingleCard
           />
           <ProductReel
             query={{ sort: "-likes", limit: 8 }}

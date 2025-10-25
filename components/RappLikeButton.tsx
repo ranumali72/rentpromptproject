@@ -44,7 +44,10 @@ const LikeButton = ({
     const previousLikes = likes;
     const previousIsLike = isLike;
     const optimisticIsLike = !previousIsLike;
-    const optimisticLikes = Math.max(0, previousLikes + (optimisticIsLike ? 1 : -1));
+    const optimisticLikes = Math.max(
+      0,
+      previousLikes + (optimisticIsLike ? 1 : -1)
+    );
 
     const actionId = latestActionIdRef.current + 1;
     latestActionIdRef.current = actionId;
@@ -108,7 +111,6 @@ const LikeButton = ({
       setLoading(requests.size > 0);
     }
   };
-  
 
   return (
     <button
@@ -120,11 +122,13 @@ const LikeButton = ({
       aria-pressed={isLike}
     >
       <Heart
-        className={`h-6 w-6 sm:h-5 sm:w-5 ${isLike ? "fill-red-500 text-red-500" : "text-muted-foreground"} ${
-          loading ? "animate-pulse" : ""
-        }`}
+        className={`h-4 w-4 sm:h-6 sm:w-6 ${
+          isLike ? "fill-red-500 text-red-500" : "text-muted-foreground"
+        } ${loading ? "animate-pulse" : ""}`}
       />
-      <span className="text-base font-semibold text-foreground sm:text-sm">{likes}</span>
+      <span className="text-base font-semibold text-foreground sm:text-sm">
+        {likes}
+      </span>
     </button>
   );
 };

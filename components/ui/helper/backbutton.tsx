@@ -33,15 +33,15 @@ export const BackButton: React.FC<BackButtonProps> = ({
   };
 
   return (
-    <button
+    <div
       onClick={handleClick}
-      className={`flex items-center gap-2 bg-card text-card-foreground rounded-lg shadow-md 
-                 hover:bg-secondary transition-all duration-200 card-border-enhanced card-title px-3 py-2 ${className}`}
+      className={`flex items-center w-fit gap-2 text-card-foreground rounded-lg shadow-md 
+                 hover:bg-secondary transition-all duration-200 card-border-enhanced card-title px-4 py-2 ${className}`}
       style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
       aria-label="Back"
     >
-      <ArrowLeft className="w-5 h-5" />
+      <ArrowLeft className="w-5 h-5 sm:w-4 sm:h-4" />
       {label && <span className="font-medium text-sm">{label}</span>}
-    </button>
+    </div>
   );
 };
