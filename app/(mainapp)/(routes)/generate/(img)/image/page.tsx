@@ -20,6 +20,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { fetchModelsByType } from "@/services/models/modelServices";
 import { useInfiniteScroll } from "@/app/hooks/useInfiniteScroll";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const Imgen = () => {
   // const [model, setModel] = useState<any>([]);
@@ -67,7 +68,7 @@ const Imgen = () => {
 
   return (
     <>
-      <Loader />
+      {/* <Loader /> */}
       <Container>
         <div className="px-4 py-8 relative mt-10 md:mt-12">
           <div className="flex flex-col items-start gap-2">
@@ -196,7 +197,7 @@ const Imgen = () => {
             ref={observerRef}
             className="h-10 flex justify-center items-center"
           >
-            {loading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
+            {loading && <Skeleton className="mr-2 h-4 w-4 " />}
           </div>
         )}
       </Container>

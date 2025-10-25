@@ -39,7 +39,7 @@ export const BountySection = () => {
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-12 text-center md:text-left">
         <div className="text-foreground text-3xl sm:text-4xl md:text-5xl font-medium">Bounties</div>
         <Link prefetch={false} href="https://rentprompts.ai/bounties" target="_blank" rel="noreferrer">
-          <button className="w-full sm:w-auto bg-gradient-to-r from-primary to-accent text-white font-semibold py-2.5 px-5 rounded-full text-sm sm:text-base md:text-lg transition-transform hover:scale-105">
+          <button className="w-full sm:w-auto bg-primary  text-white font-semibold py-2.5 px-5 rounded-full text-sm sm:text-base md:text-lg transition-transform hover:scale-105">
             READ MORE →
           </button>
         </Link>

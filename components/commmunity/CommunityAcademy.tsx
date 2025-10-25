@@ -58,7 +58,7 @@ const CommunityAcademy = () => {
           Academy
         </div>
         <Link prefetch href="/academy">
-          <button className="w-full sm:w-auto bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-[hsl(var(--primary-foreground))] font-semibold py-2.5 px-5 rounded-full text-sm sm:text-base md:text-lg hover:scale-105 transition-transform">
+          <button className="w-full sm:w-auto bg-primary text-[hsl(var(--primary-foreground))] font-semibold py-2.5 px-5 rounded-full text-sm sm:text-base md:text-lg hover:scale-105 transition-transform">
             VIEW MORE →
           </button>
         </Link>
