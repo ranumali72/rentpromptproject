@@ -71,7 +71,7 @@ const LikeButton = ({
       onClick={handleLikeClick}
     >
       <Heart
-        className={`h-4 w-4 sm:h-6 sm:w-6 ${
+        className={`h-4 w-4 sm:h-5 sm:w-5 ${
           isLike ? "fill-red-500 text-red-500" : "text-muted-foreground"
         } ${loading ? "animate-pulse" : ""}`}
       />

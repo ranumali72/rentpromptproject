@@ -69,6 +69,7 @@ interface GlobalCardProps {
   tags?: string[];
   buybtn?: Boolean;
   productUserId?: any;
+  productCard?: boolean;
   // Callbacks
   onLikeClick?: (id: string) => void;
   onClick?: () => void;
@@ -118,6 +119,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   customButtonText,
   buybtn,
   profilecard,
+  productCard,
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
@@ -355,7 +357,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             key={id}
             className={cn(
               "grid border-1 grid-rows-[auto_auto_1fr_auto]",
-              isWorkshop && "min-h-[396px]"
+              isWorkshop && "min-h-[396px]",
             )}
           >
             <div className="relative h-48 sm:h-60 overflow-hidden">
@@ -536,8 +538,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       </span>
                     </button>
                   )}
-                </Badge>): (""
-              ) }
+                </Badge>
+              ) : (
+                ""
+              )}
 
               {isBlog && createdAt && (
                 <Badge
@@ -565,7 +569,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             >
               {modelType || categoryLabel || "General"}
             </Badge>
-            <CardContent className="mt-4">
+            <CardContent
+              className={` ${productCard ? "my-1 sm:my-4" : "mt-4"}`}
+            >
               {modelName && (
                 <Badge
                   className="px-4 mb-4 text-sm font-medium shadow-sm"
@@ -583,14 +589,18 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 </Badge>
               )}
               <h3
-                className={`font-bold text-sm sm:text-base text-foreground ${
+                className={`font-bold text-sm sm:text-base text-foreground overflow-hidden ${
                   isBlog ? "line-clamp-2" : "line-clamp-1"
                 } capitalize`}
               >
                 {name}
               </h3>
             </CardContent>
-            <CardFooter className="flex justify-between gap-2">
+            <CardFooter
+              className={`flex justify-between gap-2 ${
+                productCard && "pb-0 sm:pb-3"
+              }`}
+            >
               {showCostInfo && (
                 <Badge
                   className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
@@ -623,7 +633,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 <>
                   {productUserId && productUserId === user?.id ? (
                     <Badge
-                      className="px-3 py-1 text-sm font-medium shadow-sm"
+                      className="px-3 py-1 text-sm font-medium shadow-sm rounded-[var(--radius)] bg-gradient-to-tr from-violet-500 to-primary to-40%"
                       variant="default"
                     >
                       <span className="text-ring mr-1">
@@ -637,7 +647,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   ) : (
                     <div onClick={(e) => e.stopPropagation()}>
                       <Badge
-                        className="px-3 py-1 text-sm font-medium shadow-sm"
+                        className="px-3 py-1 text-sm font-medium shadow-sm rounded-[var(--radius)] bg-gradient-to-tr from-violet-500 to-primary to-40%"
                         variant="default"
                       >
                         <span className="text-ring mr-1">

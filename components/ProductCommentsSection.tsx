@@ -174,9 +174,9 @@ const ProductCommentsSection = ({
           <MessageCircle className="h-6 w-6 text-primary" />
           <h2 className="text-xl font-bold text-foreground">Reviews</h2>
         </div>
-        <button
+        <div
           onClick={handleAddReviewClick}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+          className="inline-flex items-center gap-2 rounded-lg rounded-[var(--radius)] bg-gradient-to-tr from-violet-500 to-primary to-40% px-2 sm:px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
         >
           {showCommentForm ? (
             <>
@@ -189,7 +189,9 @@ const ProductCommentsSection = ({
               <span className="hidden sm:inline">Add Reviews</span>
             </>
           )}
-        </button>
+        </div>
+
+      
       </div>
 
       {/* Add Comment Form */}
