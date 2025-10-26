@@ -148,7 +148,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
         purchaseuserIds?.includes(user?.id) ? (
           <button
             onClick={handleViewPrompt}
-            className="group relative inline-flex w-auto items-center justify-center rounded-[var(--radius)] bg-gradient-to-tr from-green-500 to-emerald-500 to-40% px-5 py-2 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500/40"
+            className="group relative inline-flex w-auto items-center justify-center rounded-[var(--radius)] bg-gradient-to-tr from-blue-500 to-purple-500 to-40% px-5 py-2 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
           >
             <span className="relative z-10">View Prompt</span>
             <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-white/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />

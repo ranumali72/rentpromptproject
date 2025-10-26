@@ -303,7 +303,7 @@ const AiAppDetailsClient = ({
                       <button
                         type="button"
                         onClick={handleTryNowClick}
-                        className="group relative inline-flex w-auto items-center justify-center rounded-[var(--radius)] bg-gradient-to-tr from-violet-500 to-primary to-40% px-5 py-2 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        className="group relative inline-flex w-auto items-center justify-center rounded-[var(--radius)] bg-primary text-primary-foreground px-5 py-2 text-sm font-semibold shadow-lg transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                       >
                         <span className="relative z-10">Try Now</span>
                         <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-white/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />

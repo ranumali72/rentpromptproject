@@ -50,6 +50,21 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
   const rappsPurchasesCount = rapp?.purchases?.length;
 
+  // Normalize markdown for exports so bullets and headings render correctly
+  const normalizeMarkdownForExport = (md: string): string => {
+    if (!md) return md;
+    let text = md;
+    // Convert Unicode bullets and asterisk bullets to markdown dashes
+    text = text.replace(/^\s*[•\*]\s+/gm, "- ");
+    // Ensure a blank line before list blocks so parser recognizes them
+    text = text.replace(/([^\n])\n(-\s)/g, "$1\n\n$2");
+    // Collapse excessive blank lines to max two
+    text = text.replace(/\n{3,}/g, "\n\n");
+    // Remove trailing spaces
+    text = text.replace(/[ \t]+$/gm, "");
+    return text;
+  };
+
   const convertFileToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -289,38 +304,65 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     const showdown = (await import("showdown")).default;
     if (!output) return;
 
-    const converter = new showdown.Converter();
-    const html = converter.makeHtml(output);
+    const converter = new showdown.Converter({
+      tables: true,
+      strikethrough: true,
+      tasklists: true,
+      simpleLineBreaks: true,
+      smartIndentationFix: true,
+    });
+    const html = converter.makeHtml(normalizeMarkdownForExport(output));
 
     const container = document.createElement("div");
 
-    // Create <style> tag for list numbering and append to HEAD of the temporary HTML
+    // Create <style> tag for consistent light-theme typography in exported PDF
     const style = document.createElement("style");
     style.textContent = `
-      ol {
-        list-style-type: decimal;
-        margin-left: 20px;
+      #print-root, #print-root * { box-sizing: border-box; }
+      #print-root {
+        color: #000 !important;
+        background: #ffffff !important;
+        padding: 20px 28px;
+        max-width: 820px;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        line-height: 1.7;
+        font-size: 14px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
-      ul {
-        list-style-type: disc;
-        margin-left: 20px;
+      #print-root h1 { color:#000; font-size: 28px; line-height: 1.25; margin: 12px 0 8px; font-weight: 800; }
+      #print-root h2 { color:#000; font-size: 24px; line-height: 1.3;  margin: 16px 0 8px; font-weight: 700; }
+      #print-root h3 { color:#000; font-size: 20px; line-height: 1.35; margin: 12px 0 6px; font-weight: 700; }
+      #print-root h4 { color:#000; font-size: 18px; line-height: 1.4;  margin: 10px 0 6px; font-weight: 700; }
+      #print-root p  { margin: 8px 0; }
+      #print-root strong { font-weight: 700; }
+      #print-root em { font-style: italic; }
+      #print-root a { color: #0b5fff; text-decoration: underline; }
+      #print-root ul { list-style: disc; margin: 6px 0 6px 22px; }
+      #print-root ol { list-style: decimal; margin: 6px 0 6px 22px; }
+      #print-root li { margin: 4px 0; }
+      /* Keep list item content with its marker on the same page/line */
+      #print-root li { break-inside: avoid; page-break-inside: avoid; display: flex; align-items: flex-start; }
+      #print-root li .__marker { flex: 0 0 auto; }
+      #print-root li .__content { flex: 1 1 auto; }
+      /* Keep headings with the first block of content that follows */
+      .section-keep { break-inside: avoid; page-break-inside: avoid; }
+      #print-root h1, #print-root h2, #print-root h3, #print-root h4 {
+        page-break-after: avoid;
+        break-after: avoid;
       }
-      li {
-        margin-bottom: 5px;
-      }
+      #print-root hr { border: none; border-top: 1px solid #ddd; margin: 16px 0; }
+      #print-root code { background: #f4f4f5; padding: 2px 4px; border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+      #print-root pre { background: #f4f4f5; padding: 10px 12px; border-radius: 8px; overflow: auto; }
+      #print-root table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+      #print-root th, #print-root td { border: 1px solid #ddd; padding: 6px 8px; }
+      #print-root img { max-width: 100%; height: auto; }
+      /* Page breaks for large documents */
+      .page-break { page-break-after: always; }
     `;
 
     const styledHtml = `
-      <div style="
-        color: black;
-        background-color: white;
-         padding: 10px 20px;
-        max-width: 800px;
-        font-family: Arial, sans-serif;
-        line-height: 1.6;
-      ">
-        ${html}
-      </div>
+      <div id="print-root">${html}</div>
     `;
 
     container.innerHTML = styledHtml;
@@ -328,6 +370,82 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     container.style.top = "-9999px";
     document.body.appendChild(container);
     container.appendChild(style); // append style after content is there
+
+    // Workaround: html2canvas sometimes fails to render list counters correctly.
+    // Convert <ol>/<ul> markers to explicit inline markers for reliable rendering.
+    try {
+      const root = container.firstElementChild as HTMLElement | null;
+      if (root) {
+        // Wrap headings with their next content block to avoid lonely headings at page bottom
+        const headingSelectors = 'h1, h2, h3, h4';
+        Array.from(root.querySelectorAll(headingSelectors)).forEach((h) => {
+          const heading = h as HTMLElement;
+          const next = heading.nextElementSibling as HTMLElement | null;
+          if (!next) return;
+          // Only wrap if next is a block content element
+          if (!['P','UL','OL','DIV'].includes(next.tagName)) return;
+          const wrapper = document.createElement('div');
+          wrapper.className = 'section-keep';
+          heading.parentElement?.insertBefore(wrapper, heading);
+          wrapper.appendChild(heading);
+          wrapper.appendChild(next);
+        });
+        // Ordered lists -> prefix numbers
+        root.querySelectorAll('ol').forEach((ol) => {
+          (ol as HTMLElement).style.listStyleType = 'none';
+          (ol as HTMLElement).style.paddingLeft = '0';
+          let index = 1;
+          ol.querySelectorAll(':scope > li').forEach((li) => {
+            const liEl = li as HTMLElement;
+            const currentChildren = Array.from(liEl.childNodes);
+            // Clear and rebuild with marker + content wrapper to preserve alignment
+            liEl.innerHTML = '';
+            const marker = document.createElement('span');
+            marker.className = '__marker';
+            marker.textContent = `${index}.`;
+            marker.style.fontWeight = '700';
+            marker.style.marginRight = '8px';
+            const contentWrap = document.createElement('span');
+            contentWrap.className = '__content';
+            currentChildren.forEach((n) => contentWrap.appendChild(n));
+            // Drop empty content list items
+            if ((contentWrap.textContent || '').trim().length === 0) return;
+            liEl.appendChild(marker);
+            liEl.appendChild(contentWrap);
+            liEl.style.marginLeft = '22px';
+            index++;
+          });
+        });
+        // Unordered lists -> prefix bullet
+        root.querySelectorAll('ul').forEach((ul) => {
+          (ul as HTMLElement).style.listStyleType = 'none';
+          (ul as HTMLElement).style.paddingLeft = '0';
+          ul.querySelectorAll(':scope > li').forEach((li) => {
+            const liEl = li as HTMLElement;
+            const currentChildren = Array.from(liEl.childNodes);
+            liEl.innerHTML = '';
+            const marker = document.createElement('span');
+            marker.className = '__marker';
+            marker.textContent = '•';
+            marker.style.fontWeight = '700';
+            marker.style.marginRight = '8px';
+            const contentWrap = document.createElement('span');
+            contentWrap.className = '__content';
+            currentChildren.forEach((n) => contentWrap.appendChild(n));
+            if ((contentWrap.textContent || '').trim().length === 0) return;
+            liEl.appendChild(marker);
+            liEl.appendChild(contentWrap);
+            liEl.style.marginLeft = '22px';
+          });
+        });
+        // Indent nested lists slightly more
+        root.querySelectorAll('li > ol, li > ul').forEach((nested) => {
+          (nested as HTMLElement).style.marginLeft = '18px';
+        });
+      }
+    } catch (e) {
+      console.warn('List marker transform failed:', e);
+    }
 
     setTimeout(() => {
       const contentToPrint = container.firstElementChild;
@@ -340,7 +458,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       html2pdf()
         .set({
-          margin: [15, 10, 15, 10],
+          margin: [12, 10, 12, 10],
           filename: 'output.pdf',
           image: { type: 'jpeg', quality: 1 },
           html2canvas: {
@@ -363,24 +481,89 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
   const handleDownloadWord = async() => {
     const showdown = (await import("showdown")).default;
-    const { saveAs } = await import("file-saver");
 
-    const converter = new showdown.Converter();
-    const html = converter.makeHtml(output); // output is your Markdown string
+    const converter = new showdown.Converter({
+      tables: true,
+      strikethrough: true,
+      tasklists: true,
+      simpleLineBreaks: true,
+      smartIndentationFix: true,
+    });
+    const html = converter.makeHtml(normalizeMarkdownForExport(output)); // output is your Markdown string
 
     const header = `
       <html xmlns:o='urn:schemas-microsoft-com:office:office' 
             xmlns:w='urn:schemas-microsoft-com:office:word' 
             xmlns='http://www.w3.org/TR/REC-html40'>
-      <head><meta charset='utf-8'></head><body>`;
+      <head>
+        <meta charset='utf-8'>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <!--[if gte mso 9]>
+        <xml>
+          <w:WordDocument>
+            <w:View>Print</w:View>
+            <w:Zoom>100</w:Zoom>
+            <w:DoNotOptimizeForBrowser/>
+            <w:Compatibility>
+              <w:BreakWrappedTables/>
+              <w:SnapToGridInCell/>
+              <w:WrapTextWithPunct/>
+              <w:UseAsianBreakRules/>
+              <w:DontGrowAutofit/>
+            </w:Compatibility>
+          </w:WordDocument>
+        </xml>
+        <![endif]-->
+        <style>
+          @page { size: A4; margin: 18mm 12mm 18mm 12mm; }
+          body { color:#111; background:#fff; font-family: Arial, Helvetica, sans-serif; line-height:1.7; font-size:12pt; }
+          h1{ font-size:22pt; margin:12px 0 6px; font-weight:800; }
+          h2{ font-size:18pt; margin:12px 0 6px; font-weight:700; }
+          h3{ font-size:16pt; margin:10px 0 6px; font-weight:700; }
+          h4{ font-size:14pt; margin:10px 0 6px; font-weight:600; }
+          p { margin:8px 0; }
+          ul { list-style: disc; margin:6px 0 6px 22px; }
+          ol { list-style: decimal; margin:6px 0 6px 22px; }
+          li { margin:4px 0; }
+          hr { border:none; border-top:1px solid #ddd; margin:12px 0; }
+          table { border-collapse: collapse; width:100%; margin:10px 0; }
+          th, td { border:1px solid #ddd; padding:6px 8px; }
+          code { background:#f4f4f5; padding:2px 4px; border-radius:4px; }
+          pre { background:#f4f4f5; padding:10px 12px; border-radius:8px; }
+          img { max-width:100%; height:auto; }
+        </style>
+      </head>
+      <body>`
+;
     const footer = `</body></html>`;
 
     const sourceHTML = header + html + footer;
 
-    const blob = new Blob([sourceHTML], {
-      type: "application/msword;charset=utf-8",
-    });
-    saveAs(blob, "output.doc");
+    // Prepend UTF-8 BOM so Word reliably detects encoding
+    const BOM = "\uFEFF";
+    const blob = new Blob([BOM + sourceHTML], { type: 'application/vnd.ms-word;charset=utf-8' });
+
+    // Try ObjectURL first
+    try {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'output.doc';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      // Fallback to data URL
+      const dataUrl = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(BOM + sourceHTML);
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = 'output.doc';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
     setShowOptions(false);
   };
 
@@ -1002,11 +1185,41 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                         )}
                       </div>
                     </div>
-                    <div id="content-to-print" className="max-h-[420px] overflow-auto pr-2 text-sm leading-relaxed">
+                    <div id="content-to-print" className="max-h-[420px] overflow-auto pr-2 leading-relaxed">
                       <ReactMarkdown
                         className="prose prose-invert max-w-none"
                         remarkPlugins={[remarkGfm]}
                         components={{
+                          h1: ({ node, ...props }) => (
+                            <h1
+                              className="mt-2 mb-3 text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight"
+                              {...props}
+                            />
+                          ),
+                          h2: ({ node, ...props }) => (
+                            <h2
+                              className="mt-4 mb-2 text-xl sm:text-2xl font-bold text-foreground"
+                              {...props}
+                            />
+                          ),
+                          h3: ({ node, ...props }) => (
+                            <h3
+                              className="mt-3 mb-2 text-lg sm:text-xl font-semibold text-foreground"
+                              {...props}
+                            />
+                          ),
+                          h4: ({ node, ...props }) => (
+                            <h4
+                              className="mt-3 mb-2 text-base sm:text-lg font-semibold text-foreground"
+                              {...props}
+                            />
+                          ),
+                          p: ({ node, ...props }) => (
+                            <p
+                              className="my-2 text-sm sm:text-base text-muted-foreground/90"
+                              {...props}
+                            />
+                          ),
                           a: ({ node, ...props }) => (
                             <a className="text-primary underline" {...props} />
                           ),
