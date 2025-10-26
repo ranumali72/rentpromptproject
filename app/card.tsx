@@ -20,6 +20,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
+import { useRedirectToSignIn } from "./utils/redirectToSignIn";
 
 interface GlobalCardProps {
   // Common fields
@@ -126,6 +127,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const [likeCount, setLikeCount] = useState(likes || likes_length || 0);
   const [loading, setLoading] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const redirectToSignIn = useRedirectToSignIn();
+
   const cardRef = useRef<HTMLDivElement>(null);
 
   // Determine if this is a product or AI app
@@ -184,7 +187,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     e.stopPropagation();
 
     if (!user?.id) {
-      toast.error("Please login to like this item");
+      redirectToSignIn();
       return;
     }
 

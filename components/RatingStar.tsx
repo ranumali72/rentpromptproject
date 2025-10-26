@@ -3,6 +3,7 @@ import { Star } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { User } from "../server/payload-types";
+import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 
 interface StarRatingProps {
   rappId?: string; // ID for rapps
@@ -13,13 +14,16 @@ interface StarRatingProps {
 const StarRating = ({ rappId, productId, user }: StarRatingProps) => {
   const [rating, setRating] = useState(0); // Current rating for the entity (rapp/product)
   const [hover, setHover] = useState(0); // Hover state for stars
+  const redirectToSignIn = useRedirectToSignIn();
 
   // Fetch the user's rating based on rapp or product
   useEffect(() => {
     const fetchUserRating = async () => {
       if (!user?.id || (!rappId && !productId)) return;
 
-      const targetId = rappId ? `rapps/rating/${rappId}` : `products/rating/${productId}`; // Dynamic endpoint
+      const targetId = rappId
+        ? `rapps/rating/${rappId}`
+        : `products/rating/${productId}`; // Dynamic endpoint
 
       try {
         const response = await fetch(
@@ -51,12 +55,15 @@ const StarRating = ({ rappId, productId, user }: StarRatingProps) => {
   const handleRatingClick = async (rate: number) => {
     if (!user?.id || (!rappId && !productId)) {
       toast.error("You are not logged in.");
+      redirectToSignIn();
       return;
     }
 
     setRating(rate); // Optimistic update of rating in the UI
 
-    const targetId = rappId ? `rapps/rating/${rappId}` : `products/rating/${productId}`; // Dynamic endpoint
+    const targetId = rappId
+      ? `rapps/rating/${rappId}`
+      : `products/rating/${productId}`; // Dynamic endpoint
 
     try {
       const result = await fetch(
