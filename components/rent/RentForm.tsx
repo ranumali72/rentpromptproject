@@ -145,6 +145,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       //audio generation model    
       const { output } = runResponse;
+      console.log('runResponse output line 147 model details', runResponse);
 
       if (output.error) {
         toast.error("Currently Model are not available, Please try after some time.");
@@ -211,7 +212,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         setOutput(runResponse.output)
       }
       else {
-        const imageUrl = runResponse.output?.Url ;
+        // const imageUrl = runResponse.output?.Url ;
+        const imageUrl = runResponse.output?.imageUrl ;
         const responseimage = await fetch(imageUrl);
         const contentType = responseimage.headers.get("content-type");
 
@@ -222,11 +224,11 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           setOutput(base64Image);
         };
         reader.readAsDataURL(blob);
-        setOutput(runResponse.output.Url);
-        setData(runResponse.output.Url);
+        setOutput(runResponse.output.imageUrl);
+        setData(runResponse.output.imageUrl);
       }
 
-      try {
+       try {
         const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
           credentials: "include",
         });
@@ -628,6 +630,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       document.head.removeChild(style);
     };
   }, []);
+
 
   return (
     <div className="space-y-6 p-4 sm:p-6 min-h-[530px] input-cursor-fix">
