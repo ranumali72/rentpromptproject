@@ -223,7 +223,7 @@ const ProductDetailsClient = ({
                     )}
                   </div>
 
-                  <div className="lg:w-1/2 w-full space-y-4">
+                  <div className="lg:w-1/2 w-full space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       <div className="flex-1">
                         <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-2 text-[hsl(var(--card-foreground))]">
@@ -278,7 +278,7 @@ const ProductDetailsClient = ({
                           />
                         )}
                         {!isOwner && (
-                          <div className="block sm:hidden max-w-xs">
+                          <div className="block max-w-xs">
                             <BuyNowProductWrapper
                               product={product}
                               user={user}
@@ -288,7 +288,7 @@ const ProductDetailsClient = ({
                         )}
                       </div>
 
-                      <div className="block sm:hidden max-350-hidden flex items-center gap-1 sm:gap-2">
+                      <div className="flex items-center gap-1 sm:gap-2">
                         <ProductLikeButton
                           productId={product.id}
                           initialLikes={likeCount}
@@ -305,10 +305,8 @@ const ProductDetailsClient = ({
                       </div>
                     </div>
 
-                    <div className="hidden sm:flex flex items-center justify-between">
-                      <div className="hidden flex items-center gap-2">
-                        <StarRating user={user} productId={product.id} />
-                      </div>
+                    {/* <div className="hidden sm:flex flex items-center justify-between">
+                    
                       {!isOwner && (
                         <div className="hidden sm:block pt-2 max-w-xs">
                           <BuyNowProductWrapper
@@ -331,9 +329,8 @@ const ProductDetailsClient = ({
                           productUrl={`${process.env.NEXT_PUBLIC_SITE_URL}/product/${product?.slug}`}
                           productImage={validUrls[0]}
                         />
-                        {/* <ProductWishlistButton productId={product.id} userId={user?.id ?? null} /> */}
                       </div>
-                    </div>
+                    </div> */}
 
                     {!isOwner && (
                       <div className="hidden pt-2 max-w-xs">
@@ -346,7 +343,7 @@ const ProductDetailsClient = ({
                     )}
 
                     <div className="space-y-2">
-                      <h3 className="font-semibold text-foreground">
+                      <h3 className="font-semibold text-foreground text-xl">
                         What&apos;s included:
                       </h3>
                       <ul className="space-y-1 text-muted-foreground">
@@ -524,6 +521,88 @@ const ProductDetailsClient = ({
                     </dl>
                   </div>
                 </ScrollAnimations>
+                {/* <ScrollAnimations animation="slideLeft" delay={200}>
+                  <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg space-y-4 md:mx-0 md:border md:border-border/60">
+                    <div className="flex items-start gap-3">
+                      <div className="h-14 w-14 overflow-hidden rounded-full border-2 border-border md:border md:border-border/60">
+                        <img
+                          src="/images/static-creator.jpg"
+                          alt="John Doe avatar"
+                          width={56}
+                          height={56}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <h3 className="text-lg font-semibold text-foreground leading-tight">
+                          John Doe
+                        </h3>
+                        <a
+                          href="/creators/john-doe"
+                          className="text-sm text-primary transition-colors hover:text-primary/80"
+                        >
+                          View creator profile
+                        </a>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
+                      <p>
+                        John Doe is a passionate AI developer who builds
+                        creative and practical tools for the modern web.
+                      </p>
+                    </div>
+
+                    <div className="space-y-3">
+                      <h4 className="text-sm font-semibold text-foreground uppercase tracking-wide">
+                        Other AI apps by John Doe
+                      </h4>
+
+                      <ul className="space-y-2">
+                        <li>
+                          <a
+                            href="/ai-apps/smart-writer"
+                            className="flex items-center rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-muted-foreground transition hover:border-primary/60 hover:text-foreground md:border md:border-border/40"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="relative h-9 w-9 flex-shrink-0 overflow-hidden rounded-md border border-border/80 bg-background/40">
+                                <img
+                                  src="/images/smart-writer-thumb.webp"
+                                  alt="Smart Writer thumbnail"
+                                  className="object-cover h-full w-full"
+                                />
+                              </div>
+                              <span className="truncate text-sm">
+                                Smart Writer
+                              </span>
+                            </div>
+                          </a>
+                        </li>
+
+                        <li>
+                          <a
+                            href="/ai-apps/image-genius"
+                            className="flex items-center rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-muted-foreground transition hover:border-primary/60 hover:text-foreground md:border md:border-border/40"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="relative h-9 w-9 flex-shrink-0 overflow-hidden rounded-md border border-border/80 bg-background/40">
+                                <img
+                                  src="/images/image-genius-thumb.webp"
+                                  alt="Image Genius thumbnail"
+                                  className="object-cover h-full w-full"
+                                />
+                              </div>
+                              <span className="truncate text-sm">
+                                Image Genius
+                              </span>
+                            </div>
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </ScrollAnimations> */}
 
                 {/* <ScrollAnimations animation="slideLeft" delay={300}>
                   <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg space-y-4 md:mx-0 md:border md:border-border/60">
