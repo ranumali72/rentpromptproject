@@ -3,6 +3,7 @@
 import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 import { Heart } from "lucide-react";
 import { useState, useEffect } from "react";
+import { toast } from "sonner";
 
 interface LikeButtonProps {
   productId: string;
@@ -22,8 +23,7 @@ const LikeButton = ({
   const [likes, setLikes] = useState(initialLikes);
   const [isLike, setIsLike] = useState(isInitiallyLiked);
   const [loading, setLoading] = useState(false);
- const redirectToSignIn = useRedirectToSignIn();
-
+  const redirectToSignIn = useRedirectToSignIn();
 
   useEffect(() => {
     setLikes(initialLikes);
@@ -34,6 +34,7 @@ const LikeButton = ({
     e.preventDefault();
     e.stopPropagation();
     if (!userId) {
+      toast.error("You are not logged in.");
       redirectToSignIn();
       return;
     }
