@@ -213,7 +213,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       }
       else {
         // const imageUrl = runResponse.output?.Url ;
-        const imageUrl = runResponse.output?.imageUrl ;
+        const imageUrl = runResponse.output?.Url ;
         const responseimage = await fetch(imageUrl);
         const contentType = responseimage.headers.get("content-type");
 
