@@ -1,9 +1,9 @@
 "use client";
 import React, { useState } from "react";
 import { toast } from "sonner";
-import { Textarea } from "../textarea";
-import { Input } from "../input";
-import { Button } from "../button";
+import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
+import { Button } from "../ui/button";
 
 interface FormData {
   email: string;
@@ -100,7 +100,7 @@ export function QuerieForm() {
 
   return (
     <div className="w-full md:w-1/2 mx-auto rounded-sm pt-10 px-4 md:p-5 bg-card border-2 border-border/80 hover:border-border md:min-h-[468px] lg:min-h-[472px]">
-      <h2 className="mb-4 text-secondary-foreground text-3xl lg:text-4xl font-bold tracking-tight">
+      <h2 className="text-secondary-foreground text-3xl lg:text-4xl font-bold tracking-tight">
         Write to us
       </h2>
      
@@ -120,7 +120,7 @@ export function QuerieForm() {
               placeholder="Enter name"
               value={formData.username}
               onChange={handleChange}
-              className="focus:border-input text-muted-foreground"
+              className="focus:border-input mt-2 text-muted-foreground"
             />
             {errors.username && (
               <p className="text-muted-foreground text-sm text-left">{errors.username}</p>
@@ -138,7 +138,7 @@ export function QuerieForm() {
               placeholder="Enter email"
               value={formData.email}
               onChange={handleChange}
-              className="focus:border-input text-muted-foreground"
+              className="focus:border-input mt-2 text-muted-foreground"
             />
             {errors.email && (
               <p className="text-muted-foreground text-sm text-left">{errors.email}</p>
@@ -156,23 +156,19 @@ export function QuerieForm() {
             placeholder="Enter your message here"
             value={formData.query}
             onChange={handleChange}
-            className="focus:border-input text-muted-foreground"
+            className="focus:border-input mt-2 text-muted-foreground"
             rows={6}
           ></Textarea>
           {errors.query && (
             <p className="text-muted-foreground text-sm text-left">{errors.query}</p>
           )}
         </div>
-
-        <div className="mb-4 mb-md-0 mt-4 flex flex-col items-start space-y-2 md:flex-row md:items-center md:space-x-2 md:space-y-0">
           <Button
-            className=" w-full "
+            className=" w-full mt-6 "
             type="submit"
           >
             {isLoading ? "Submitting..." : "Send →"}
           </Button>
-        </div>
-
         {formSubmitted && (
           <p className="items-center h-full pb-3 " >
             Thank you for contacting us, Our team will get back to you soon.

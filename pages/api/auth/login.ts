@@ -39,7 +39,7 @@ export default async function handler(
 
     res.setHeader(
       "Set-Cookie",
-      `payload-token=${data.token}; Path=/; HttpOnly; ${isProd ? "Secure; SameSite=None;" : "SameSite=Lax;"} Max-Age=${60 * 60 * 24 * 3}`
+      `payload-token=${data.token}; Path=/; HttpOnly; ${isProd ? "Secure; SameSite=None; Domain=.rentprompts.com;" : "SameSite=Lax;"} Max-Age=${60 * 60 * 24 * 3}`
     );
 
     const user = data.user;
