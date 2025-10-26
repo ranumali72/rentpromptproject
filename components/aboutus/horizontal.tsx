@@ -1,5 +1,6 @@
-import { Timeline } from "../timeline";
+
 import Image from "next/image";
+import { Timeline } from "../ui/timeline";
 
 const TimelineDemo = () => {
   const data = [
@@ -25,7 +26,7 @@ const TimelineDemo = () => {
       ),
     },
     {
-      title: " Sept 2024",
+      title: " Dec 2024",
       content: (
         <div>
           <p className="text-sm md:text-lg font-medium mb-8">
@@ -45,7 +46,7 @@ const TimelineDemo = () => {
       ),
     },
     {
-      title: "Dec 2024",
+      title: "jun 2025",
       content: (
         <div>
           <p className="text-xs md:text-lg font-medium mb-8">
