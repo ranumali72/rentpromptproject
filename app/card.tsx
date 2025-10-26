@@ -357,7 +357,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             key={id}
             className={cn(
               "grid border-1 grid-rows-[auto_auto_1fr_auto]",
-              isWorkshop && "min-h-[396px]",
+              isWorkshop && "min-h-[396px]"
             )}
           >
             <div className="relative h-48 sm:h-60 overflow-hidden">
@@ -502,6 +502,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               />
               {rating && rating > 0 ? (
                 <Badge
+                  data-nprogress-disable
                   className={cn(
                     "absolute bottom-1 right-2 flex items-center gap-0.5 font-medium",
                     isAiApp

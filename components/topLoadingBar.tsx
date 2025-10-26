@@ -42,34 +42,35 @@ const TopLoadingBar = () => {
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      
+      if (!target) return;
+   if (target && target.closest("[data-nprogress-disable]")) return;
       // Find if the clicked element or its parent is a link
-      const link = target.closest('a[href]') as HTMLAnchorElement;
-      
+      const link = target.closest("a[href]") as HTMLAnchorElement;
+
       if (!link) return;
 
-      const href = link.getAttribute('href');
+      const href = link.getAttribute("href");
       if (!href) return;
 
       // Skip external links
-      if (href.startsWith('http') || href.startsWith('//')) return;
-      
+      if (href.startsWith("http") || href.startsWith("//")) return;
+
       // Skip hash links
-      if (href.startsWith('#')) return;
-      
+      if (href.startsWith("#")) return;
+
       // Skip mailto, tel, etc.
-      if (href.includes(':') && !href.startsWith('/')) return;
-      
+      if (href.includes(":") && !href.startsWith("/")) return;
+
       // Skip if it's the same page (including search params)
       const currentPath = window.location.pathname + window.location.search;
       if (href === currentPath || href === window.location.pathname) return;
-      
+
       // Skip if modifier keys are pressed (ctrl, cmd, shift - for new tab/window)
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-      
+
       // Skip if target="_blank" or similar
-      const target_attr = link.getAttribute('target');
-      if (target_attr && target_attr !== '_self') return;
+      const target_attr = link.getAttribute("target");
+      if (target_attr && target_attr !== "_self") return;
 
       // Skip if it's a right click or middle click
       if (e.button !== 0) return;
@@ -80,10 +81,10 @@ const TopLoadingBar = () => {
     };
 
     // Use capture phase to intercept before Next.js Link handlers
-    document.addEventListener('click', handleClick, true);
+    document.addEventListener("click", handleClick, true);
 
     return () => {
-      document.removeEventListener('click', handleClick, true);
+      document.removeEventListener("click", handleClick, true);
     };
   }, []);
 

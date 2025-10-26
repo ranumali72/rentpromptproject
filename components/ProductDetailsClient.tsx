@@ -343,7 +343,7 @@ const ProductDetailsClient = ({
                     )}
 
                     <div className="space-y-2">
-                      <h3 className="font-semibold text-foreground">
+                      <h3 className="font-semibold text-foreground text-xl">
                         What&apos;s included:
                       </h3>
                       <ul className="space-y-1 text-muted-foreground">

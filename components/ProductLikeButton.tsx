@@ -28,7 +28,9 @@ const LikeButton = ({
     setIsLike(isInitiallyLiked);
   }, [initialLikes, isInitiallyLiked]);
 
-  const handleLikeClick = async () => {
+  const handleLikeClick = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (!userId) {
       toast.error("You are not logged in.");
       return;
@@ -67,15 +69,19 @@ const LikeButton = ({
 
   return (
     <div
-      className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-3 py-2 sm:px-3 sm:py-1.5 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 "
+      data-nprogress-disable
+      className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-3 py-2 sm:px-3 sm:py-1.5 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-pointer "
       onClick={handleLikeClick}
     >
       <Heart
+        data-nprogress-disable
         className={`h-4 w-4 sm:h-5 sm:w-5 ${
           isLike ? "fill-red-500 text-red-500" : "text-muted-foreground"
         } ${loading ? "animate-pulse" : ""}`}
       />
-      <p className="text-base font-semibold text-foreground sm:text-sm">{likes}</p>
+      <p className="text-base font-semibold text-foreground sm:text-sm">
+        {likes}
+      </p>
     </div>
   );
 };
