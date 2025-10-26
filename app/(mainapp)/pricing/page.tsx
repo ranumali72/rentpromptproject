@@ -284,7 +284,7 @@ return (
                     
                     {/* Dollar Price */}
                     <div className="text-center mb-4">
-                      <span className="text-2xl md:text-3xl font-bold text-primary">
+                      <span className="text-2xl md:text-3xl font-bold text-secondary-foreground">
                         ${priceInDollars.toFixed(2)}
                       </span>
                     </div>
@@ -316,15 +316,15 @@ return (
         {/* Two Cards Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 lg:items-start">
           {/* Left Card - Pay-As-You-Go */}
-          <div className="bg-card/50 backdrop-blur-sm border border-border rounded-xl p-6 md:p-8 shadow-lg">
+          <div className="bg-card/50 backdrop-blur-sm border border-border rounded-xl p-6 md:p-8 shadow-lg flex flex-col lg:min-h-[450px]">
             <h3 className="text-2xl font-bold text-foreground mb-2 text-center">
               Pay-As-You-Go
             </h3>
             
             {/* Selected Package Display */}
             {(selectedPlan || (customAmount && parseInt(customAmount) >= 10)) && (
-              <div className="text-center mb-4">
-                <div className="text-5xl font-bold text-primary mb-2">
+              <div className="text-center mb-3">
+                <div className="text-5xl font-bold text-secondary-foreground mb-2">
                   ${selectedPlan 
                     ? Number(selectedPlan.priceInDollars).toFixed(2)
                     : (parseInt(customAmount) * conversionRate).toFixed(2)
@@ -363,7 +363,7 @@ return (
             
             {/* Features List */}
             {showFeatures && selectedPlan && (
-              <div className="mb-4 p-4 bg-muted/30 rounded-lg border border-border">
+              <div className="mb-3 p-3 bg-muted/30 rounded-lg border border-border">
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 text-sm">
                     <div className="bg-primary p-1.5 rounded-full">
@@ -412,7 +412,7 @@ return (
             )}
             
             {/* Pay-As-You-Go Options */}
-            <div className="mb-6">
+            <div className="mb-4">
               <label className="block text-sm font-semibold text-foreground mb-3">
                 Pay-As-You-Go Options
               </label>
@@ -526,7 +526,7 @@ return (
             </div>
             
             {/* Or Enter Your Amount */}
-            <div className="mb-6">
+            <div className="mb-4">
               <label className="block text-sm font-semibold text-white mb-3">
                 Or Enter Your Amount (Joules)
               </label>
@@ -591,51 +591,53 @@ return (
             </div>
             
             {/* Login/Pay Button */}
-            <button
-              onClick={() => {
-                if (!user) {
-                  router.push('/sign-in?from=/pricing');
-                } else if (selectedPlan) {
-                  handlePayClick(selectedPlan);
-                } else if (customAmount && parseInt(customAmount) >= 10) {
-                  handlePay();
-                }
-              }}
-              disabled={(!selectedPlan && (!customAmount || parseInt(customAmount) < 10)) || userLoading}
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 px-6 rounded-lg text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
-            >
-              {userLoading ? "Loading..." : "Purchase"}
-            </button>
+            <div className="mt-auto">
+              <button
+                onClick={() => {
+                  if (!user) {
+                    router.push('/sign-in?from=/pricing');
+                  } else {
+                    if (selectedPlan) {
+                      handlePayClick(selectedPlan);
+                    } else if (customAmount && parseInt(customAmount) >= 10) {
+                      handlePay();
+                    }
+                  }
+                }}
+                disabled={(!selectedPlan && (!customAmount || parseInt(customAmount) < 10)) || userLoading}
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 px-6 rounded-lg text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
+              >
+                {userLoading ? "Loading..." : "Purchase"}
+              </button>
+            </div>
           </div>
           
           {/* Right Card - Free Credits */}
-          <div className="bg-card/50 backdrop-blur-sm border border-border rounded-xl p-6 md:p-8 shadow-lg lg:sticky lg:top-20">
-            
-            <div>
-              {/* Price Display */}
-              <div className="text-center mb-4">
-                <h3 className="text-2xl font-bold text-foreground mb-2 text-center">
-                  Free Plan
-                </h3>
-                <div className="inline-flex items-center gap-2">
-                  <Image
-                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                    alt="Joules"
-                    width={20}
-                    height={20}
-                    className="-rotate-12"
-                  />
-                  <span className="text-sm font-semibold text-foreground">
-                    Get <span className="inline-flex items-center bg-primary text-primary-foreground px-2.5 py-0.5 rounded-md font-bold text-xs">25 FREE JOULES</span> on signup
-                  </span>
-                </div>
+          <div className="bg-card/50 backdrop-blur-sm border border-border rounded-xl p-6 md:p-8 shadow-lg lg:sticky lg:top-20 flex flex-col lg:min-h-[450px]">
+            {/* Price Display */}
+            <div className="text-center mb-3">
+              <h3 className="text-2xl font-bold text-foreground mb-2 text-center">
+                Free Plan
+              </h3>
+              <div className="flex items-center justify-center gap-1.5 sm:gap-2 w-full flex-wrap">
+                <Image
+                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                  alt="Joules"
+                  width={24}
+                  height={24}
+                  className="-rotate-12"
+                />
+                <span className="text-base sm:text-xl md:text-2xl lg:text-3xl font-bold text-secondary-foreground">
+                  Get <span className="inline-flex items-center bg-primary text-primary-foreground px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md font-bold text-sm sm:text-base md:text-lg lg:text-xl">25 FREE JOULES</span> on signup
+                </span>
               </div>
-              
-              {/* Divider */}
-              <div className="border-t border-border my-6"></div>
-              
-              {/* Features List */}
-              <div className="space-y-3 mb-8">
+            </div>
+            
+            {/* Divider */}
+            <div className="border-t border-border my-4"></div>
+            
+            {/* Features List */}
+            <div className="space-y-2.5 mb-4 flex-grow">
                 <div className="flex items-start gap-3">
                   <div className="bg-primary p-1.5 rounded-full mt-0.5">
                     <svg className="w-3.5 h-3.5 text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -689,8 +691,9 @@ return (
                   </div>
                   <span className="text-sm text-foreground">Community support on discord</span>
                 </div>
-              </div>
-              
+            </div>
+            
+            <div className="mt-auto">
               <button
                 onClick={() => {
                   if (!user) {
