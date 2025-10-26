@@ -187,7 +187,7 @@ const ProductDetailsClient = ({
               <ScrollAnimations animation="slideUp" delay={100}>
                 <div className="flex flex-col lg:flex-row items-start gap-8 px:0 sm:px-4">
                   <div className="w-full lg:w-1/2">
-                    <div className="bg-accent rounded-lg overflow-hidden shadow-lg">
+                    <div className="bg-accent rounded-sm overflow-hidden shadow-lg">
                       <div className="w-full max-w-full mx-auto h-[280px] sm:h-[380px] md:h-[440px] rounded-lg overflow-hidden bg-accent shadow-lg">
                         <ImageSlider
                           urls={validUrls}
@@ -200,11 +200,11 @@ const ProductDetailsClient = ({
                     {validUrls.length > 1 && (
                       <div className="flex gap-3 justify-start items-center mt-2">
                         {validUrls.slice(0, 4).map((url, i) => (
-                          <button
+                          <div
                             key={i}
-                            type="button"
+                            // type="button"
                             onClick={() => setSelectedImageIndex(i)}
-                            className={`w-16 h-16 bg-accent rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
+                            className={`w-16 h-16 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
                               selectedImageIndex === i
                                 ? "ring-2 ring-primary/20"
                                 : ""
@@ -217,7 +217,7 @@ const ProductDetailsClient = ({
                               alt={`Product image ${i + 1}`}
                               className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                             />
-                          </button>
+                          </div>
                         ))}
                       </div>
                     )}
