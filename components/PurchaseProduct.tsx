@@ -20,12 +20,23 @@ interface PurchaseProductProps {
   };
 }
 
-const PurchaseProduct = ({ user, initialPurchases, initialPagination }: PurchaseProductProps) => {
+const PurchaseProduct = ({
+  user,
+  initialPurchases,
+  initialPagination,
+}: PurchaseProductProps) => {
   const [showAlldescription, setShowAllDescription] = useState(null);
   const [purchases, setPurchases] = useState<any[]>(initialPurchases);
   const [pagination, setPagination] = useState(initialPagination);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+  const truncateDescription = (text: string | undefined, wordLimit: number = 50): string => {
+  if (!text) return "No description available.";
+  const words = text.split(' ');
+  if (words.length <= wordLimit) return text;
+  return words.slice(0, wordLimit).join(' ') + '...';
+};
 
   // Load more purchases
   const loadMorePurchases = useCallback(async () => {
@@ -179,18 +190,23 @@ const PurchaseProduct = ({ user, initialPurchases, initialPagination }: Purchase
                           <p className="text-xs font-semibold text-secondary-foreground mb-1">
                             Price
                           </p>
-                          <p className="text-xs sm:text-sm text-muted-foreground font-semibold text-green-600">
-                            
-                            <span className="text-gray-300">
-                         {purchase.product.price}
-                      </span>
-                             <Image
-                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                            alt="Coin"
-                            width={23}
-                           height={23}
-                           />
-                          </p>
+                          <div className="flex items-center">
+                            {purchase.product.price === 0 ? (
+                              <span className="text-green-200 mr-1">Free</span>
+                            ) : (
+                              <>
+                                <p className="text-xs sm:text-sm text-muted-foreground font-semibold text-green-600 mr-2">
+                                  {purchase.product.price}
+                                </p>
+                                <Image
+                                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                  alt="Coin"
+                                  width={23}
+                                  height={23}
+                                />
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -244,7 +260,8 @@ const PurchaseProduct = ({ user, initialPurchases, initialPagination }: Purchase
                   </div>
                   <p>All purchases loaded</p>
                   <p className="text-xs sm:text-sm text-muted-foreground/70">
-                    Showing {purchases.length} of {pagination.totalDocs} purchases
+                    Showing {purchases.length} of {pagination.totalDocs}{" "}
+                    purchases
                   </p>
                 </div>
               </div>
@@ -266,73 +283,93 @@ const PurchaseProduct = ({ user, initialPurchases, initialPagination }: Purchase
 
       {/* Modal - keep your existing modal code */}
       {showAlldescription && (
-        <SpaceModal
-          title="Purchase Details"
-          description=""
-          isOpen={true}
-          onClose={() => {
-            setShowAllDescription(null);
-          }}
+  <SpaceModal
+    title="Purchase Details"
+    description=""
+    isOpen={true}
+    onClose={() => {
+      setShowAllDescription(null);
+    }}
+  >
+    <div className="space-y-4 sm:space-y-6 py-2 pb-4 text-foreground mx-2 sm:mx-1">
+      {/* Product Header */}
+      <div>
+        <h3 className="text-xl sm:text-2xl font-bold text-foreground">
+          {showAlldescription?.product?.name}
+        </h3>
+        <div className="flex items-center mt-1">
+          {showAlldescription.product.price === 0 ? (
+            <span className="text-green-200 mr-1">Free</span>
+          ) : (
+            <>
+              <p className="text-xs sm:text-sm text-muted-foreground font-semibold text-green-600 mr-2">
+                {showAlldescription.product.price}
+              </p>
+              <Image
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                alt="Coin"
+                width={20}
+                height={20}
+                className="w-5 h-5 sm:w-6 sm:h-6"
+              />
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Purchase Info Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm">
+        <div className="space-y-1">
+          <p className="font-semibold text-secondary-foreground text-xs sm:text-sm">
+            Purchase ID
+          </p>
+          <p className="flex items-center gap-2 text-xs sm:text-sm">
+            {showAlldescription.id}
+          </p>
+        </div>
+        <div className="space-y-1">
+          <p className="font-semibold text-secondary-foreground text-xs sm:text-sm">
+            Purchased Date
+          </p>
+          <p className="flex items-center mt-1 gap-2 text-xs sm:text-sm">
+            <Calendar className="w-4 h-4" />
+            {formatDate(showAlldescription.createdAt)}
+          </p>
+        </div>
+        
+      </div>
+
+      {/* Description */}
+      <div>
+        <p className="font-semibold text-secondary-foreground mt-2 mb-1 text-sm sm:text-base">
+          Description
+        </p>
+<p className="text-muted-foreground text-xs sm:text-sm leading-relaxed bg-muted/30 p-3 sm:p-4 rounded-lg">
+  {truncateDescription(showAlldescription?.product?.description)}
+</p>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="pt-3 mt-2 flex items-center justify-end gap-3">
+        <Button
+          className="mt-2 text-xs sm:text-sm px-3 py-2 h-auto"
+          variant="outline"
+          onClick={() => setShowAllDescription(null)}
         >
-           <div className="space-y-6 py-2 pb-4 text-foreground">
-            <div>
-              <h3 className="text-2xl font-bold text-foreground">
-                {showAlldescription?.product?.name}
-              </h3>
-              <p className="text-lg text-primary font-semibold mt-2">
-                {formatPrice(showAlldescription.product.price || 0)}
-              </p>
-            </div>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-              <div className="space-y-1">
-                <p className="font-semibold text-secondary-foreground">Purchase ID</p>
-                <p className="font-mono text-xs bg-muted p-2 rounded">{showAlldescription.id}</p>
-              </div>
-              <div className="space-y-1">
-                <p className="font-semibold text-secondary-foreground">Purchased Date</p>
-                <p className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4" />
-                  {formatDate(showAlldescription.createdAt)}
-                </p>
-              </div>
-              {showAlldescription.product.category && (
-                <div className="space-y-1">
-                  <p className="font-semibold text-secondary-foreground">Category</p>
-                  <p className="flex items-center gap-2">
-                    <Tag className="w-4 h-4" />
-                    {showAlldescription.product.category}
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <div>
-              <p className="font-semibold text-secondary-foreground mb-3">Description</p>
-              <p className="text-muted-foreground text-sm leading-relaxed bg-muted/30 p-4 rounded-lg">
-                {showAlldescription?.product?.description || "No description available."}
-              </p>
-            </div>
-
-            <div className="pt-4 flex items-center justify-end gap-3">
-              <Button
-                variant="outline"
-                onClick={() => setShowAllDescription(null)}
-              >
-                Close
-              </Button>
-              <div onClick={(e) => e.stopPropagation()}>
-                <DownloadButton
-                  productFiles={showAlldescription.product.product_files}
-                  product={showAlldescription.product}
-                  userId={user.id}
-                  type="product"
-                />
-              </div>
-            </div>
-          </div>
-        </SpaceModal>
-      )}
+          Close
+        </Button>
+        <div onClick={(e) => e.stopPropagation()}>
+          <DownloadButton
+            productFiles={showAlldescription.product.product_files}
+            product={showAlldescription.product}
+            userId={user.id}
+            type="product"
+          />
+        </div>
+      </div>
+    </div>
+  </SpaceModal>
+)}
     </>
   );
 };

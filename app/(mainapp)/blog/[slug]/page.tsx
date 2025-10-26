@@ -201,8 +201,8 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                       className={!canPrefetchAuthor ? "pointer-events-none opacity-70" : ""}
                     >
                       <Image
-                        alt={userImage ?? "User avatar"}
-                        src={userImage ?? "/png/avatar/2.png"}
+                        alt={"User"}
+                        src={userImage ?? `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`}
                         height={40}
                         width={40}
                         className="object-cover rounded-full aspect-square shadow-md"
