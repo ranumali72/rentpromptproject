@@ -536,7 +536,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     </button>
                   )}
                 </Badge>
-              ) }
+              ) :null}
 
               {isBlog && createdAt && (
                 <Badge

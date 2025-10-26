@@ -6,14 +6,16 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Check } from "lucide-react";
 import DescriptionToggle from "@/components/DescriptionToggle";
 import StarRating from "@/components/RatingStar";
+import AiAppShareButton from "@/components/AiAppShareButton";
 import ScrollAnimations from "@/components/ScrollAnimations";
 import { cn } from "@/lib/utils";
 import AiAppCommentsSection from "@/components/AiAppCommentsSection";
 import LikeButton from "@/components/RappLikeButton";
-import AiAppShareButton from "@/components/AiAppShareButton";
+import GetPrompt from "@/components/ui/GetPrompt";
 // import AiAppWishlistButton from "@/components/AiAppWishlistButton";
 import AiAppStickyHeader from "@/components/AiAppStickyHeader";
 import dynamic from "next/dynamic";
+import BuyPrompt from "@/components/ui/GetPrompt";
 const RentForm = dynamic(() => import("@/components/rent/RentForm"), {
   ssr: false,
 });
@@ -110,10 +112,10 @@ const AiAppDetailsClient = ({
   const creatorApps = useMemo(() => {
     const rawApps = creator?.rapps ?? rapp.creatorApps ?? [];
     if (!Array.isArray(rawApps)) {
-      return [] as { id: string; name: string; slug?: string }[];
+      return [] as { id: string; name: string; slug?: string; thumbnail?: string }[];
     }
 
-    const apps: { id: string; name: string; slug?: string }[] = [];
+    const apps: { id: string; name: string; slug?: string; thumbnail?: string }[] = [];
 
     for (const item of rawApps) {
       if (!item || typeof item === "string") continue;
@@ -122,7 +124,7 @@ const AiAppDetailsClient = ({
       const name = candidate.name ?? candidate.title ?? candidate.slug;
       const slug = candidate.slug ?? candidate.handle ?? candidate._id;
       if (!id || !name || id === rapp.id || slug === rapp.slug) continue;
-      apps.push({ id: String(id), name: String(name), slug: slug ? String(slug) : undefined });
+      apps.push({ id: String(id), name: String(name), slug: slug ? String(slug) : undefined, thumbnail: candidate.thumbnail });
       if (apps.length >= 3) break;
     }
 
@@ -281,6 +283,7 @@ const AiAppDetailsClient = ({
                 </div>
 
                 <div className="flex flex-col gap-4">
+                  {/* Price + Try Now + Like + Share */}
                   <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:flex-nowrap">
                     <div className="flex items-center gap-2 sm:gap-3">
                       <div className="flex items-center gap-1">
@@ -320,25 +323,15 @@ const AiAppDetailsClient = ({
                         appUrl={`${process.env.NEXT_PUBLIC_SITE_URL ?? process.env.PAYLOAD_PUBLIC_SITE_URL ?? "https://rentprompts.ai"}/ai-apps/${rapp.slug}`}
                         appImage={validUrls?.[0]}
                       />
-                      {/* <div className="sm:hidden">
-                        <AiAppWishlistButton
-                          appId={rapp.id}
-                          userId={user?.id ?? null}
-                          initialWishlisted={false}
-                          size="lg"
-                        />
-                      </div>
-                      <div className="hidden sm:flex">
-                        <AiAppWishlistButton
-                          appId={rapp.id}
-                          userId={user?.id ?? null}
-                          initialWishlisted={false}
-                          size="md"
-                        />
-                      </div> */}
                     </div>
                   </div>
 
+                  {/* Get Prompt Button */}
+                  <div className="flex-shrink-0">
+                    <BuyPrompt rapp={rapp} user={user} id={rapp.id} />
+                  </div>
+
+                  {/* Rating */}
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center gap-2">
                       <StarRating rappId={rapp.id} user={user} />

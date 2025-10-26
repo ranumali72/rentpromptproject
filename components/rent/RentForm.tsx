@@ -630,7 +630,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   }, []);
 
   return (
-    <div className="space-y-6 p-4 sm:p-6 min-h-[530px] input-cursor-fix">
+    <div className="space-y-6 p-4 sm:p-6 min-h-[530px] ">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] min-h-[510px] items-stretch">
         <form
           className="
@@ -930,7 +930,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           <div className="pt-2">
             <button
               type="submit"
-              className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-gradient-to-r from-primary to-secondary px-6 py-3 text-base font-semibold text-primary-foreground shadow-lg transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-60"
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-gradient-to-r from-primary to-secondary px-6 py-3 text-base font-semibold text-primary-foreground shadow-lg  disabled:pointer-events-none"
             >
               {spinLoading ? (
                 <span>Generating…</span>
@@ -940,7 +940,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     <span>Generate</span>
                     <Zap className="h-5 w-5" />
                   </span>
-                  <span className="absolute inset-0 rounded-xl bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                  
                 </>
               )}
             </button>

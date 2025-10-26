@@ -44,19 +44,24 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
   const fetchPrompts = async () => {
     try {
       setIsLoading(true);
-      const result = await axios.get(`/api2/prompts/${id}`);
+      console.log("🔍 Fetching prompts from:", `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/getPrompt/${id}`);
+      const result = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/getPrompt/${id}`, {
+        withCredentials: true, // Include cookies for authentication
+      });
+      console.log("✅ Prompts fetched successfully:", result.data);
       setData(result.data);
     } catch (error) {
-      console.error("Error fetching prompts:", error);
+      console.error("❌ Error fetching prompts:", error);
+      toast.error("Failed to fetch prompt details. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
-  const rapps = data ? data?.data : []; //not getting rapps
+  const rapps = data ? data?.data : null;
 
   const handleBuyNow = () => {
     if (user) {
-      if (user.coinBalance >= rapp.price) {
+      if (user.coinBalance >= rapp.promptcost) {
         setIsModalOpen(true);
       } else {
         toast.error("Insufficient Credits to buy the prompt.");
@@ -78,13 +83,15 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
   const handleConfirmPurchase = async () => {
     try {
       toast.loading("Purchasing...");
+      console.log(process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL,"mayank")
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/purchasePrompt`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/purchasePrompt`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include", // Include cookies for authentication
           body: JSON.stringify({
             rappId: rapp.id,
           }),
@@ -93,32 +100,28 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
       const result = await response.json();
       toast.dismiss();
 
-      if (response.ok) {
+      if (response.ok && result.success) {
         setIsModalOpen(false);
-        toast.success(
-          "Prompt Purchase Successful and Credits have been deducted."
-        );
+        toast.success(result.message || "Prompt Purchase Successful and Credits have been deducted.");
         fetchPrompts();
         setPromptIsModalOpen(true);
       } else {
         toast.dismiss();
-        toast.error(result.message);
+        toast.error(result.message || "Purchase failed");
       }
 
+      // Update user balance from their backend response or refetch
       try {
         const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
           credentials: "include",
         });
 
-        if (!userRes.ok) {
-          throw new Error("Failed to fetch updated user data");
+        if (userRes.ok) {
+          const userData = await userRes.json();
+          setCoinBalance(userData.data.coinBalance);
         }
-
-        const data = await userRes.json();
-        setCoinBalance(data.data.coinBalance);
       } catch (fetchError) {
         console.error("❌ Error fetching coin balance:", fetchError);
-        toast.error("Failed to update balance. Please try again.");
       }
     } catch (error) {
       toast.error(`An error occurred while purchasing the prompt.`);
@@ -141,21 +144,25 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
 
   return (
     <>
-      {purchaseuserIds?.includes(user?.id) ? (
-        <button
-          onClick={handleViewPrompt}
-          className="font-semibold text-base"
-        >
-          View Prompt
-        </button>
-      ) : (
-        <button
-          onClick={handleBuyNow}
-          className="font-semibold text-base"
-        >
-          Get Prompt
-        </button>
-      )}
+      {(rapp as any).getprompt !== false ? (
+        purchaseuserIds?.includes(user?.id) ? (
+          <button
+            onClick={handleViewPrompt}
+            className="group relative inline-flex w-auto items-center justify-center rounded-[var(--radius)] bg-gradient-to-tr from-green-500 to-emerald-500 to-40% px-5 py-2 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500/40"
+          >
+            <span className="relative z-10">View Prompt</span>
+            <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-white/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+          </button>
+        ) : (
+          <button
+            onClick={handleBuyNow}
+            className="group relative inline-flex w-auto items-center justify-center rounded-[var(--radius)] bg-gradient-to-tr from-blue-500 to-purple-500 to-40% px-5 py-2 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+          >
+            <span className="relative z-10">Get Prompt</span>
+            <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-white/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+          </button>
+        )
+      ) : null}
 
       {isModalOpen && (
         <SpaceModal
@@ -222,7 +229,16 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
           }}
         >
           <div className="space-y-1 h-[400px] overflow-auto mb-2 no-scrollbar">
-
+            {isLoading ? (
+              <div className="flex items-center justify-center h-full">
+                <p className="text-lg">Loading prompt details...</p>
+              </div>
+            ) : !rapps ? (
+              <div className="flex items-center justify-center h-full">
+                <p className="text-lg text-red-500">Failed to load prompt details. Please try again.</p>
+              </div>
+            ) : (
+              <>
             {/* system prompt */}
             <div style={{ display: "flex", alignItems: "center" }}>
                   <p className="text-xl font-bold text-neo-foreground mt-4">
@@ -700,6 +716,8 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                 )}
               </div>
             ) : null}
+              </>
+            )}
           </div>
         </SpaceModal>
       )}
