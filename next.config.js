@@ -47,7 +47,7 @@ const nextConfig = {
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=86400, immutable',
+            value: 'public, max-age=21600, immutable, stale-while-revalidate=60',
           },
         ],
       },
@@ -57,7 +57,7 @@ const nextConfig = {
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=86400, immutable',
+            value: 'public, max-age=21600, immutable, stale-while-revalidate=60',
           },
         ],
       },
@@ -67,7 +67,7 @@ const nextConfig = {
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=86400, immutable',
+            value: 'public, max-age=21600, immutable, stale-while-revalidate=60',
           },
         ],
       },
@@ -77,7 +77,7 @@ const nextConfig = {
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=86400, immutable',
+            value: 'public, max-age=21600, immutable, stale-while-revalidate=60',
           },
         ],
       },
