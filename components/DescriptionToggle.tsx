@@ -51,7 +51,7 @@ const DescriptionToggle = ({ description = "" }) => {
             {isLong && (
               <button
                 onClick={toggleDescription}
-                className="ml-1.5 px-1.5 py-0.5 -mt-0.5 text-blue-500 hover:underline focus:outline-none whitespace-nowrap inline-block text-sm"
+                className="ml-1.5 px-1.5 py-0.5 -mt-0.5 text-primary hover:underline focus:outline-none whitespace-nowrap inline-block text-sm"
               >
                 Show less
               </button>
@@ -75,7 +75,7 @@ const DescriptionToggle = ({ description = "" }) => {
                 <span className="inline-block">…</span>
                 <button
                   onClick={toggleDescription}
-                  className="ml-1.5 px-1.5 py-0.5 -mt-0.5 text-blue-500 hover:underline focus:outline-none whitespace-nowrap inline-block text-sm"
+                  className="ml-1.5 px-1.5 py-0.5 -mt-0.5 text-primary hover:underline focus:outline-none whitespace-nowrap inline-block text-sm"
                 >
                   Show more
                 </button>

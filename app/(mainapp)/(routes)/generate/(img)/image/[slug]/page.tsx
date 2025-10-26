@@ -163,7 +163,7 @@ const ModelDetails = () => {
       }
 
       // Fetch the image from the URL provided in the response
-      const imageUrl = runResponse.output.Url;
+      const imageUrl = output?.imageUrl;
       // const imageUrl = runResponse.output.imageUrl || runResponse.output;
       const response = await fetch(imageUrl);
       const blob = await response.blob();
