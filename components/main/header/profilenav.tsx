@@ -116,6 +116,17 @@ const AccountDropdown4 = ({ user }) => {
               <p className="text-sm text-body-color dark:text-dark-6">
                 {user?.email ? user.email : "NA"}
               </p>
+              <p className="text-lg font-bold text-body-color dark:text-dark-6 flex items-center gap-1">
+                {user?.coinBalance.toFixed(1) ? user?.coinBalance.toFixed(1): "NA"}
+             <span className="">
+             <Image
+             src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+             width={24}
+             height={24}
+             alt="Coin"
+             />
+             </span>
+             </p>
             </div>
           </div>
           <div>

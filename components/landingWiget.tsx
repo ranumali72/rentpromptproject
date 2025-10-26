@@ -95,14 +95,14 @@ export default function DynamicSquareBackground({
         </div>
         <div className="absolute w-full h-full items-center z-0">
           {/* First Image */}
-          {image && (
+          {/* {image && (
             <img
               src={image}
               alt="widget image"
               className="object-cover w-full h-full object-center"
               loading="lazy"
             />
-          )}
+          )} */}
 
           {/* Second Image */}
           {/* {image1 && (
