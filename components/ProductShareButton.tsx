@@ -48,7 +48,7 @@ const ProductShareButton = ({
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 bg-card border border-border rounded-lg hover:bg-accent transition-colors"
+        className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-4 py-2 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:px-3 sm:py-1.5"
       >
         <Share2 className="h-4 w-4" />
         <span className="hidden sm:inline text-sm">Share</span>

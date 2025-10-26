@@ -8,27 +8,6 @@ const Bounty = ({ bounties, user }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const bountyToShow = isExpanded ? bounties : bounties.slice(0, 4);
 
-  const getBountyStatus = (bounty) => {
-    const now = new Date();
-    const completionDate = bounty?.completionDate
-      ? new Date(bounty.completionDate)
-      : null;
-
-    if (bounty.status === "completed") {
-      return "Completed"; // or Closed if you prefer wording
-    }
-
-    if (completionDate && completionDate.getTime() < now.getTime()) {
-      return "Expired";
-    }
-
-    if (bounty.status === "approved") {
-      return "Open";
-    }
-
-    return bounty.status; // fallback (e.g., pending, rejected, etc.)
-  };
-
   const calculateDaysLeft = (completionDate: string) => {
     const completionDateObj = new Date(completionDate);
     const currentDate = new Date();

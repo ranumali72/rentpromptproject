@@ -1,39 +1,21 @@
-import { useEffect } from "react";
-import { Suspense, lazy } from "react";
-import { HeroGeometric } from "@/components/ui/aboutus/aboutBg/shape-landing-hero";
-import AboutUsQueries from "@/components/ui/aboutus/aboutusqueries";
-import TimelineDemo from "@/components/ui/aboutus/horizontal";
-import AboutUsClients from "./components/testimonial";
-import React from "react";
-import OurProgress from "@/components/ui/aboutus/ourProgress";
+
+import TimelineDemo from "@/components/aboutus/horizontal";
+import AboutUsClients from "@/components/aboutus/testimonial";
+import AboutUsQueries from "@/components/aboutus/aboutusqueries";
+import Hero from "@/components/aboutus/aboutBg/shape-landing-hero";
 
 const About = () => {
   return (
     <>
-      <HeroGeometric 
-            title1 = "Our Vision"
-            content= "Our vision Is to enable human in AI collaboration in order to democratize generative AI, making it responsive, affordable, relevant, and easy for all. We aim to revolutionize content creation and automation for individuals and businesses."
-            />
-      <section className="px-40 justify-center align-middle ">
-
-      </section>
-
-      <section className="container my-[50px]">
-        <OurProgress />
-      </section>
+      <Hero />
       <section className="mt-[80px] mb-[50px] ">
         <TimelineDemo />
       </section>
-
-      {/* Performance: Clients and queries sections with skeleton loaders */}
       <section>
-        {/* <Suspense fallback={<ClientsSkeleton />}> */}
-          <AboutUsClients />
-        {/* </Suspense> */}
-        
-        <section id="write-to-us">
-            <AboutUsQueries showFields />
-        </section>
+          <AboutUsClients />        
+          <section id="write-to-us">
+          <AboutUsQueries showFields />
+          </section>
       </section>
     </>
   );

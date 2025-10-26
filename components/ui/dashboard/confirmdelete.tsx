@@ -44,7 +44,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   return (
     <div className={`fixed inset-0 bg-muted/80 ${component === "pro1st" || "pro2nd" || "pro3rd" || "bountyForm" || "blogForm" ? "bg-opacity-85" : "bg-opacity-50"} flex items-center justify-center z-50`}>
       <div
-        className="bg-card p-6 rounded-md shadow-lg max-w-sm w-full border-2 border-border/80"
+        className="bg-card p-6 rounded-md shadow-lg max-w-sm mx-auto w-full border-2 border-border/80"
         ref={modalRef}
       >
         <h2 className="text-lg font-semibold mb-4 text-secondary-foreground">{title}</h2>

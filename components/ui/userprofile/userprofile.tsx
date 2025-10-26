@@ -19,6 +19,10 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const coinBalance = useCoinBalance();
 
   const userId = user.id;
+  const follower = user?.followersLength;
+  const following = user?.followingLength;
+
+  const displaycoinBalance = coinBalance.toFixed(1);
 
   useEffect(() => {
     const fetchRappCount = async () => {
@@ -49,11 +53,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
     };
     fetchProductCount();
   }, [userId]);
-
-  const follower = user?.followersLength;
-  const following = user?.followingLength;
-
-  const displaycoinBalance = coinBalance.toFixed(1);
 
   const userInfo = [
     {

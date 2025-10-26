@@ -3,7 +3,7 @@
 "use client";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import { Globe, LayoutDashboard, Menu, Search, X, Home, BarChart3, FolderOpen, BellRing } from "lucide-react";
+import { Globe, LayoutDashboard, Menu, Search, X, Home, BarChart3, FolderOpen, BellRing, CircleDollarSign } from "lucide-react";
 import SearchWrapper from "../SearchWrapper";
 import UserBalance from "../UserBalance";
 import { FaExternalLinkAlt } from 'react-icons/fa';
@@ -33,22 +33,6 @@ const Navbar = ({ user }) => {
 
   const coinBalance = user?.coinBalance ?? 0;
 
-  // Fetch categories
-  // useEffect(() => {
-  //   const fetchCategories = async () => {
-  //     try {
-  //       const response = await fetch("/api/category?limit=0");
-  //       const data = await response.json();
-  //       setCategories(data.docs);
-  //     } catch (error) {
-  //       console.error("Error fetching categories:", error);
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-
-  //   fetchCategories();
-  // }, []);
 
   useEffect(() => {
   const handleResize = () => {
@@ -112,24 +96,21 @@ const Navbar = ({ user }) => {
         )}
 
         {user?.id ? (
-          <div className="flex items-center gap-2">
-            <button className="flex items-center justify-center gap-1
-              bg-gradient-to-r from-primary to-secondary text-primary-foreground
-              font-semibold text-xs px-2 h-8 rounded-[var(--radius)]
-              border border-border transition-all duration-200 hover:brightness-110 relative overflow-hidden">
-              <Link href="/dashboard" className="flex items-center z-10">
-                <span className="z-10">Sell</span>
-              </Link>
-              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent
-                opacity-0 group-hover:opacity-100 transition-opacity duration-500
-                blur-sm animate-shimmer pointer-events-none" />
-            </button>
+          <div className="flex items-center gap-3">
+            <Link href="/dashboard">
+              <Button 
+                variant="outline" 
+                size="sm"
+                className="h-8 px-3 text-xs font-semibold"
+              >
+                Sell
+              </Button>
+            </Link>
             <AccountDropdown4 user={user} />
           </div>
         ) : (
           <div className="flex items-center gap-3">
             <NavLoginButtonWrapper />
-            {pathname !== "/" && <NavSignUpButtonWrapper />}
           </div>
         )}
 
@@ -161,26 +142,8 @@ const Navbar = ({ user }) => {
             Sell
         </Button>
         </Link>
-
-        {pathname === "/sign-in" && !user?.id && (
-          <div className="mr-4">
-            <NavSignUpButton />
-          </div>
-        )}
         
         <AccountDropdown4 user={user} />
- 
-        {/* <button className="hidden lg:flex items-center justify-center gap-2
-          bg-gradient-to-r from-primary to-ring text-primary-foreground
-          font-semibold text-xs lg:text-sm px-2 lg:px-3 h-8 lg:h-9 rounded-[var(--radius)]
-          border border-border transition-all duration-200 hover:brightness-110 relative overflow-hidden">
-          <Link href="/dashboard" className="flex items-center z-10">
-            <span className="z-10">Sell</span>
-          </Link>
-          <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent
-            opacity-0 group-hover:opacity-100 transition-opacity duration-500
-            blur-sm animate-shimmer pointer-events-none" />
-        </button> */}
       </div>
     </div>
   </div>
@@ -197,80 +160,91 @@ const Navbar = ({ user }) => {
           className={`fixed "top-[60px]" left-0 w-full bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto whitespace-nowrap no-scrollbar`}
         >
            <ul className="text-lg space-y-6 px-4 py-6 mb-10">
-              {/* First Navbar Options: Consolidated with Sidebar items */}
-
-              {/* Dashboard group */}
+              {/* Home - Always visible */}
               <li>
                 <Link href="/" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Home />
                   HOME
                 </Link>
               </li>
+
+              {/* Dashboard - Only for logged-in users */}
+              {user?.id && (
+                <li>
+                  <Link href="/dashboard" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <BarChart3 />
+                    DASHBOARD
+                  </Link>
+                </li>
+              )}
+
+              {/* My Assets - Only for logged-in users */}
+              {user?.id && (
+                <li>
+                  <Link href="/dashboard/my-assets" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <FolderOpen />
+                    MY ASSETS
+                  </Link>
+                </li>
+              )}
+
+              {/* Marketplace - Always visible */}
               <li>
-                <Link href="/dashboard" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                  <BarChart3 />
-                  DASHBOARD
+                <Link href="/marketplace" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <Icons.exploreicon />
+                  MARKETPLACE
                 </Link>
               </li>
-             
 
-              {/* Get Started group from sidebar */}
+              {/* Generate - Always visible */}
               <li>
-                <Link href="/community/" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link href="/generate" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <Icons.generateicon />
+                  GENERATE
+                </Link>
+              </li>
+
+              {/* Community - Always visible */}
+              <li>
+                <Link href="/community" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Icons.communtiy />
                   COMMUNITY
                 </Link>
               </li>
-              <li>
-              <Link href="https://rentprompts.ai/bounties" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center" target="_blank" rel="noopener noreferrer">
-                  <Icons.bountyicon />
-                  BOUNTY
-                </Link>
-              </li>
-              <li>
-                <Link href="/marketplace" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                  <Icons.exploreicon />
-                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">MARKETPLACE</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/generate" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                  <Icons.generateicon />
-                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">GENERATE</span>
-                </Link>
-              </li>
+
+              {/* Academy - Always visible */}
               <li>
                 <Link href="/ai-academy" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Icons.academyicon />
                   ACADEMY
                 </Link>
               </li>
+
+              {/* Pricing - Always visible */}
+              <li>
+                <Link href="/pricing" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <CircleDollarSign />
+                  PRICING
+                </Link>
+              </li>
+
+              {/* Blogs - Always visible */}
               <li>
                 <Link href="/blog" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Icons.blogicon />
                   BLOGS
                 </Link>
               </li>
-               <li>
-                <Link href="/dashboard/my-assets" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                  <FolderOpen />
-                  MY ASSETS
-                </Link>
-              </li>
+
+              {/* About Us - Always visible */}
               <li>
-                <Link href="/notifications" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                 <BellRing  />
-                  NOTIFICATION
-                </Link>
-              </li>
-              <li>
-                <Link href="/aboutus#write-to-us" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link href="/aboutus" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                   <Globe />
                   ABOUT US
                 </Link>
               </li>
 
-              {/* External */}
+              {/* AI Studio - Always visible */}
               <li>
                 <Link
                   href="https://rentprompts.ai"
@@ -279,8 +253,8 @@ const Navbar = ({ user }) => {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <HiOutlineCpuChip className="w-6 h-6 text-white" />
-                  <span className="bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] bg-clip-text text-transparent font-semibold">AI STUDIO</span>
+                  <HiOutlineCpuChip className="w-6 h-6" />
+                  AI STUDIO
                 </Link>
               </li>
             </ul>

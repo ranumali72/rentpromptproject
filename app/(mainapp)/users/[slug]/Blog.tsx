@@ -1,69 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import React, { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Newspaper } from "lucide-react";
 import { Media } from "@/server/payload-types";
-import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 import { useRouter } from "next/navigation";
 import GlobalCard from "@/app/card";
-
-const bgColors = [
-  "bg-custom-bg4",
-  "bg-custom-bg5",
-  "bg-custom-bg6",
-  "bg-custom-bg1",
-  "bg-custom-bg2",
-  "bg-custom-bg3",
-];
 
 const Blog = ({ blogs, user }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const blogsToShow = isExpanded ? blogs : blogs.slice(0, 3);
-  const router = useRouter();
 
   const placeholderImg =
     "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
-
-const renderImage = (image: string | Media | undefined) => {
- 
-  if (typeof image === "string") {
-    return (
-      <img
-        src={image || placeholderImg}
-        alt="Blog Image"
-        loading="lazy"
-        onError={(e) => {
-          (e.target as HTMLImageElement).src = placeholderImg;
-        }}
-      />
-    );
-  }
-
-  if (image?.sizes?.thumbnail?.url) {
-    return (
-      <img
-        src={image.sizes.thumbnail.url}
-        alt="Blog Image"
-        loading="lazy"
-        onError={(e) => {
-          (e.target as HTMLImageElement).src = placeholderImg;
-        }}
-      />
-    );
-  }
-
-  // ✅ Always return placeholder if nothing valid
-  return (
-    <img
-      src={placeholderImg}
-      alt="Blog Image"
-      loading="lazy"
-    />
-  );
-};
-
 
   return (
     <>
