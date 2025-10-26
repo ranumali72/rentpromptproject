@@ -39,7 +39,7 @@ interface User {
 const SIZE_CLASS_MAP: Record<BuyNowButtonSize, string> = {
   lg: "min-w-[270px] px-4.5 py-2.5 text-xs sm:text-sm",
   md: "min-w-[125px] px-4 py-2 text-[11px] sm:text-xs",
-  sm: "min-w-[110px] px-3 sm:px-4 sm:py-1.5 text-[10px]",
+  sm: "min-w-[110px] px-3 sm:px-4 sm:py-1.5 text-sm",
   fit: "w-full px-3 sm:py-1 text-[10px] sm:text-sm h-[35px]",
 };
 
@@ -130,7 +130,7 @@ const BuyNowProducts = ({
     <>
       <button
         onClick={(e) => handleBuyNow(e)}
-        className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-[var(--radius)] border border-border border-transparent bg-primary text-primary-foreground hover:bg-primary/80 font-semibold uppercase tracking-wide shadow-lg transition duration-300 ${
+        className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden border border-border border-transparent rounded-[var(--radius)] bg-gradient-to-tr from-violet-500 to-primary to-40% tracking-wide shadow-lg transition duration-300 ${
           SIZE_CLASS_MAP[size]
         } ${className ?? ""}`}
       >
