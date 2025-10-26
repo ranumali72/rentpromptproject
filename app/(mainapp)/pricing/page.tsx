@@ -284,7 +284,7 @@ return (
                     
                     {/* Dollar Price */}
                     <div className="text-center mb-4">
-                      <span className="text-2xl md:text-3xl font-bold text-primary">
+                      <span className="text-2xl md:text-3xl font-bold text-secondary-foreground">
                         ${priceInDollars.toFixed(2)}
                       </span>
                     </div>
@@ -324,7 +324,7 @@ return (
             {/* Selected Package Display */}
             {(selectedPlan || (customAmount && parseInt(customAmount) >= 10)) && (
               <div className="text-center mb-4">
-                <div className="text-5xl font-bold text-primary mb-2">
+                <div className="text-5xl font-bold text-secondary-foreground mb-2">
                   ${selectedPlan 
                     ? Number(selectedPlan.priceInDollars).toFixed(2)
                     : (parseInt(customAmount) * conversionRate).toFixed(2)
@@ -625,7 +625,7 @@ return (
                     height={20}
                     className="-rotate-12"
                   />
-                  <span className="text-sm font-semibold text-foreground">
+                  <span className="text-xl font-semibold text-secondary-foreground">
                     Get <span className="inline-flex items-center bg-primary text-primary-foreground px-2.5 py-0.5 rounded-md font-bold text-xs">25 FREE JOULES</span> on signup
                   </span>
                 </div>
