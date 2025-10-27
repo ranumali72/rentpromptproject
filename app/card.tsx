@@ -74,6 +74,7 @@ interface GlobalCardProps {
   productCard?: boolean;
   // Callbacks
   onLikeClick?: (id: string) => void;
+  onLikeChange?: (newCount: number, newUserIds: string[]) => void;
   onClick?: () => void;
   customButtonText?: string;
   profilecard?: boolean;
@@ -118,6 +119,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   time,
   tags,
   onLikeClick,
+  onLikeChange,
   onClick,
   customButtonText,
   buybtn,
@@ -180,9 +182,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   // Check if user has liked this item
   useEffect(() => {
     if (likes_user_id && user?.id) {
-      setIsLiked(likes_user_id.includes(user.id));
+      const userHasLiked = likes_user_id.includes(user.id);
+      setIsLiked(userHasLiked);
+    } else {
+      setIsLiked(false);
     }
-  }, [likes_user_id, user]);
+  }, [likes_user_id, user, id, isAIApp]);
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -216,25 +221,16 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       const body = await result.json();
       
       setLikeCount(body.likeCount);
+      setIsLiked(body.isLikeUpdated);
       
-      // For AI-apps, determine like state based on like count change
-      if (!isProduct) {
-        // If like count increased from current state, user liked it
-        // If like count decreased from current state, user unliked it
-        const currentCount = likeCount;
-        const newCount = body.likeCount;
+      // Update parent component with new like state
+      if (onLikeChange && user?.id) {
+        // Update the likes_user_id array based on the new like state
+        const updatedUserIds = body.isLikeUpdated
+          ? [...(likes_user_id || []), user.id].filter((id, index, self) => self.indexOf(id) === index) // Add user ID if liked (remove duplicates)
+          : (likes_user_id || []).filter(uid => uid !== user.id); // Remove user ID if unliked
         
-        if (newCount > currentCount) {
-          setIsLiked(true); // User just liked
-        } else if (newCount < currentCount) {
-          setIsLiked(false); // User just unliked
-        } else {
-          // No change in count, use API response
-          setIsLiked(body.isLikeUpdated);
-        }
-      } else {
-        // For products, trust the API response
-        setIsLiked(body.isLikeUpdated);
+        onLikeChange(body.likeCount, updatedUserIds);
       }
 
       if (onLikeClick) {
