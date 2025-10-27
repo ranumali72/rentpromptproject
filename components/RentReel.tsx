@@ -45,6 +45,9 @@ const RentReel: React.FC<RentReelProps> = ({
   const [noMoreData, setNoMoreData] = useState(false);
   const observer = useRef<IntersectionObserver | null>(null);
   const lastItemRef = useRef<HTMLDivElement>(null);
+  
+  // Track like updates locally to persist the state
+  const [localLikeUpdates, setLocalLikeUpdates] = useState<Record<string, { count: number; userIds: string[] }>>({});
 
   const fetchRapps = async (queryParams: any, pageToFetch: number, limit: number) => {
     setIsLoading(true);
@@ -244,56 +247,16 @@ const RentReel: React.FC<RentReelProps> = ({
                     ? rentProduct.model?.name
                     : rentProduct.model;
 
-                const likesSource = rentProduct.likes;
-                const likesArray = Array.isArray(likesSource)
-                  ? likesSource.filter(Boolean)
+                // Backend returns likes_user_id, likes_length directly, not nested in likes array
+                const rentProductData = rentProduct as any;
+                
+                // Get likes count - backend returns likes_length or likesCount
+                const resolvedLikesCount = rentProductData.likes_length ?? rentProductData.likesCount ?? 0;
+                
+                // Get user IDs who liked - backend returns likes_user_id as array of user IDs
+                const likeUserIds = Array.isArray(rentProductData.likes_user_id) 
+                  ? rentProductData.likes_user_id.filter((id: any) => typeof id === 'string' && id.length > 0)
                   : [];
-
-                const resolvedLikesCount = (() => {
-                  if (Array.isArray(likesSource)) {
-                    return likesArray.length;
-                  }
-                  if (typeof likesSource === 'number') {
-                    return likesSource;
-                  }
-                  if (likesSource && typeof likesSource === 'object' && 'length' in likesSource) {
-                    const lengthValue = (likesSource as { length?: number }).length;
-                    if (typeof lengthValue === 'number') {
-                      return lengthValue;
-                    }
-                  }
-
-                  const dynamicLikeSource = rentProduct as unknown as Record<string, unknown>;
-                  const candidateKeys = ['likeCount', 'likesCount', 'likes_total', 'totalLikes', 'likesLength'];
-
-                  for (const key of candidateKeys) {
-                    const candidate = dynamicLikeSource?.[key];
-                    if (typeof candidate === 'number' && Number.isFinite(candidate)) {
-                      return candidate;
-                    }
-                    if (typeof candidate === 'string') {
-                      const parsed = Number(candidate);
-                      if (Number.isFinite(parsed)) {
-                        return parsed;
-                      }
-                    }
-                  }
-
-                  return 0;
-                })();
-
-                const likeUserIds = likesArray
-                  .map((likeEntry: any) => {
-                    if (!likeEntry) return null;
-                    if (typeof likeEntry === 'string') return likeEntry;
-                    const likeUser = likeEntry.user;
-                    if (typeof likeUser === 'string') return likeUser;
-                    if (likeUser && typeof likeUser === 'object' && 'id' in likeUser) {
-                      return (likeUser as { id?: string }).id ?? null;
-                    }
-                    return null;
-                  })
-                  .filter((value): value is string => Boolean(value));
 
                 const ratingsArray = Array.isArray(rentProduct.userRatings)
                   ? rentProduct.userRatings.filter(Boolean)
@@ -323,6 +286,19 @@ const RentReel: React.FC<RentReelProps> = ({
                   return average > 0 ? average : undefined;
                 })();
 
+                // Apply local like updates if they exist for this product
+                const localUpdate = localLikeUpdates[rentProduct.id];
+                const finalLikesCount = localUpdate ? localUpdate.count : resolvedLikesCount;
+                const finalLikeUserIds = localUpdate ? localUpdate.userIds : likeUserIds;
+
+                // Handler for when like state changes
+                const handleLikeChange = (newCount: number, newUserIds: string[]) => {
+                  setLocalLikeUpdates(prev => ({
+                    ...prev,
+                    [rentProduct.id]: { count: newCount, userIds: newUserIds }
+                  }));
+                };
+
                 return (
                     <div
                         key={`rapp-${i}`}
@@ -349,8 +325,8 @@ const RentReel: React.FC<RentReelProps> = ({
                         modelType={rentProduct.modelType}
                         modelName={modelNameValue}
                         isFeatured={rentProduct.isFeatured}
-                        likes={resolvedLikesCount}
-                        likes_user_id={likeUserIds}
+                        likes={finalLikesCount}
+                        likes_user_id={finalLikeUserIds}
                         rating={derivedRating}
                         href={`/ai-apps/${rentProduct.slug}`}
                         user={user}
@@ -359,6 +335,7 @@ const RentReel: React.FC<RentReelProps> = ({
                         tags={tagsData}
                         profilecard={true}
                         className=""
+                        onLikeChange={handleLikeChange}
                     />
                     </div>
                 )
