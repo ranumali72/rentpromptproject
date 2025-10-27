@@ -25,6 +25,7 @@ import { useRedirectToSignIn } from "./utils/redirectToSignIn";
 interface GlobalCardProps {
   // Common fields
   id: string;
+  rentproductId?: string;
   name: string;
   description: string;
   images: any;
@@ -85,6 +86,7 @@ interface GlobalCardProps {
 const GlobalCard: React.FC<GlobalCardProps> = ({
   id,
   name,
+  rentproductId,
   description,
   images,
   href,
@@ -106,8 +108,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   totalCost = 0,
   productUserId,
   isFeatured = false,
-  likes = 0,
-  likes_length = 0,
+  likes,
+  likes_length,
   likes_user_id = [],
   rating,
   isLiked: initialIsLiked = false,
@@ -196,10 +198,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     try {
       const endpoint = isProduct
         ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${id}`;
-
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${rentproductId || id}`;
+      const method = isProduct ? "PATCH" : "GET" ;
       const result = await fetch(endpoint, {
-        method: "PATCH",
+        method: method,
         headers: {
           "Content-Type": "application/json",
         },
@@ -212,9 +214,28 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       }
 
       const body = await result.json();
-
+      
       setLikeCount(body.likeCount);
-      setIsLiked(body.isLikeUpdated);
+      
+      // For AI-apps, determine like state based on like count change
+      if (!isProduct) {
+        // If like count increased from current state, user liked it
+        // If like count decreased from current state, user unliked it
+        const currentCount = likeCount;
+        const newCount = body.likeCount;
+        
+        if (newCount > currentCount) {
+          setIsLiked(true); // User just liked
+        } else if (newCount < currentCount) {
+          setIsLiked(false); // User just unliked
+        } else {
+          // No change in count, use API response
+          setIsLiked(body.isLikeUpdated);
+        }
+      } else {
+        // For products, trust the API response
+        setIsLiked(body.isLikeUpdated);
+      }
 
       if (onLikeClick) {
         onLikeClick(id);
@@ -362,6 +383,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               "grid border-1 grid-rows-[auto_auto_1fr_auto]",
               isWorkshop && "min-h-[396px]",
               isBlog && "min-h-[396px]",
+              profilecard && "min-h-[396px]"
             )}
           >
             <div className="relative h-48 sm:h-60 overflow-hidden">

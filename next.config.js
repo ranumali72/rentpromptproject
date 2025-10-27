@@ -39,43 +39,6 @@ const nextConfig = {
     // dangerouslyAllowSVG: true,
     // contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
-   ...(process.env.NODE_ENV === 'production'
-    ? {
-      async headers() {
-    return [
-      // Cache static assets FOREVER (they have hashed filenames)
-      {
-        source: '/static/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, must-revalidate',
-          },
-        ],
-      },
-      // Cache Next.js static assets
-      {
-        source: '/_next/static/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=7200, stale-while-revalidate=60',
-          },
-        ],
-      },
-      // Cache font files
-      {
-        source: '/fonts/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, must-revalidate',
-          },
-        ],
-      },
-    ];
-  },
-    }: {}),
   
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
