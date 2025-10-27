@@ -35,14 +35,12 @@ const DownloadButton = ({ productFiles, product, userId, type }: any) => {
   };
 
   return (
-    <div>
-      <h2 className="text-lg font-bold text-secondary-foreground">
-        Download Files:
-      </h2>
+    
+     <>
       <div className="mt-4 flex flex-wrap gap-4">
         {productFiles && (
           <button
-            className="bg-[hsl(var(--primary))] hover:bg-[hsl(var(--primary)/0.85)] text-[hsl(var(--primary-foreground))] font-bold py-2 px-4 rounded flex items-center gap-2 transition-colors duration-200"
+            className=" px-6 py-2 rounded-lg font-medium transition-colors bg-[hsl(var(--primary))] hover:bg-[hsl(var(--primary)/0.85)] text-[hsl(var(--primary-foreground))] font-bold py-2 px-4 rounded flex items-center gap-2 transition-colors duration-200"
             onClick={() =>
               downloadFile(productFiles.url, productFiles.filename)
             }
@@ -59,7 +57,7 @@ const DownloadButton = ({ productFiles, product, userId, type }: any) => {
           </button>
         )}
       </div>
-    </div>
+    </>
   );
 };
 
