@@ -150,7 +150,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/run/${rapp.id}`,
-        payload
+        payload,
+        { withCredentials: true }
+    
       );
       
       if (runResponse.success === false) {

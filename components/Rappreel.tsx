@@ -167,13 +167,13 @@ const RappReel = (props: RappReelProps) => {
 
   return (
 <section className="py-8 sm:py-16 md:py-20">
-      <div className="mb-6 sm:mb-8">
+      <div className="mb-6 sm:mb-8 mx-2 sm:mx-8">
         <PageHeader
           title={title}
           subtitle={subtitle}
           titleLevel={2}
           titleVariant="default"
-          className="space-y-1 mx-8 "
+          className="space-y-1"
         />
       </div>
 
