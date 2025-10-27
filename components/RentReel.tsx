@@ -365,17 +365,15 @@ const RentReel: React.FC<RentReelProps> = ({
             })}
             
             {paginate && hasMore && (
-               <div className="col-span-full"> 
-               <div className="flex justify-center items-center py-4">
-                 <Loader2 className="h-8 w-8 spin-animation font-normal" />
+               <div className="col-span-full w-full text-center py-4"> 
+                 <Loader2 className="h-8 w-8 animate-spin font-normal mx-auto" />
                </div>
-             </div>
             )}
             {paginate && hasMore && !isLoading && !noMoreData && (
                 <div ref={lastItemRef} className="h-1" />
             )}
             {paginate && noMoreData &&(
-                <div className="col-span-full">
+                <div className="w-full">
                 <div className="flex justify-center items-center py-4">
                     <p>No more app to fetch.</p>
                 </div>
