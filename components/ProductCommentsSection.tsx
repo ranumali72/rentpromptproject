@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { MessageCircle, Send, Edit, User, Plus, X } from "lucide-react";
 import { User as UserType } from "@/server/payload-types";
 import Image from "next/image";
+import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 
 interface Comment {
   id: string;
@@ -36,6 +37,8 @@ const ProductCommentsSection = ({
   const [isEditing, setIsEditing] = useState(false);
   const [editingComment, setEditingComment] = useState<string | null>(null);
   const [showCommentForm, setShowCommentForm] = useState(false);
+  const redirectToSignIn = useRedirectToSignIn();
+
   const fetchComments = async () => {
     try {
       const response = await fetch(
@@ -72,6 +75,8 @@ const ProductCommentsSection = ({
   const handleAddComment = async () => {
     if (!user?.id) {
       toast.error("Please log in to add a comment");
+      redirectToSignIn();
+
       return;
     }
 
@@ -113,6 +118,8 @@ const ProductCommentsSection = ({
   const handleAddReviewClick = () => {
     if (!user) {
       toast.error("Please log in to add a review");
+      redirectToSignIn();
+
       return;
     }
     setShowCommentForm(!showCommentForm);
@@ -174,22 +181,22 @@ const ProductCommentsSection = ({
           <MessageCircle className="h-6 w-6 text-primary" />
           <h2 className="text-xl font-bold text-foreground">Reviews</h2>
         </div>
-        <button
+        <div
           onClick={handleAddReviewClick}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+          className="inline-flex items-center gap-2 rounded-lg rounded-[var(--radius)] bg-gradient-to-tr from-violet-500 to-primary to-40% px-2 sm:px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 cursor-pointer"
         >
           {showCommentForm ? (
             <>
               <X className="h-4 w-4" />
-              <span className="hidden sm:inline">Close</span>
+              <span className="hidden sm:inline cursor-pointer">Close</span>
             </>
           ) : (
             <>
               <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Add Reviews</span>
+              <span className="hidden sm:inline cursor-pointer">Add Reviews</span>
             </>
           )}
-        </button>
+        </div>
       </div>
 
       {/* Add Comment Form */}

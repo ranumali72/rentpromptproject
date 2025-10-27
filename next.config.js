@@ -39,7 +39,9 @@ const nextConfig = {
     // dangerouslyAllowSVG: true,
     // contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
-  async headers() {
+   ...(process.env.NODE_ENV === 'production'
+    ? {
+      async headers() {
     return [
       // Cache static assets FOREVER (they have hashed filenames)
       {
@@ -47,7 +49,7 @@ const nextConfig = {
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=86400, immutable',
+            value: 'public, max-age=0, must-revalidate',
           },
         ],
       },
@@ -57,17 +59,7 @@ const nextConfig = {
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=86400, immutable',
-          },
-        ],
-      },
-      // Cache images
-      {
-        source: '/_next/image/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=86400, immutable',
+            value: 'public, max-age=7200, stale-while-revalidate=60',
           },
         ],
       },
@@ -77,12 +69,14 @@ const nextConfig = {
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=86400, immutable',
+            value: 'public, max-age=0, must-revalidate',
           },
         ],
       },
     ];
   },
+    }: {}),
+  
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
   },

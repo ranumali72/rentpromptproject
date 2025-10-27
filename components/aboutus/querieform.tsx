@@ -1,10 +1,9 @@
 "use client";
 import React, { useState } from "react";
 import { toast } from "sonner";
-import { Label } from "../label";
-import { Textarea } from "../textarea";
-import { Input } from "../input";
-import { Button } from "../button";
+import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
+import { Button } from "../ui/button";
 
 interface FormData {
   email: string;
@@ -21,7 +20,6 @@ export function QuerieForm() {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [errors, setErrors] = useState<Partial<FormData>>({});
   const [isLoading, setIsLoading] = useState(false);
-  const [isPrivacyChecked, setIsPrivacyChecked] = useState(false);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -39,10 +37,6 @@ export function QuerieForm() {
     }));
   };
 
-  const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsPrivacyChecked(e.target.checked);
-  };
-
   const validateForm = () => {
     const fieldErrors: Partial<FormData> = {};
     if (!formData.username) {
@@ -54,9 +48,6 @@ export function QuerieForm() {
     if (!formData.query) {
       fieldErrors.query = "Query is required.";
     }
-    // if (!isPrivacyChecked) {
-    //   toast.error("You must agree to the privacy policy.");
-    // }
 
     setErrors(fieldErrors);
     return Object.keys(fieldErrors).length === 0; 
@@ -109,10 +100,9 @@ export function QuerieForm() {
 
   return (
     <div className="w-full md:w-1/2 mx-auto rounded-sm pt-10 px-4 md:p-5 bg-card border-2 border-border/80 hover:border-border md:min-h-[468px] lg:min-h-[472px]">
-      <h2 className="mb-4 text-secondary-foreground text-3xl lg:text-4xl font-bold tracking-tight">
+      <h2 className="text-secondary-foreground text-3xl lg:text-4xl font-bold tracking-tight">
         Write to us
       </h2>
-
      
       <form
         className="rounded-lg text-secondary-foreground w-full mx-auto "
@@ -130,7 +120,7 @@ export function QuerieForm() {
               placeholder="Enter name"
               value={formData.username}
               onChange={handleChange}
-              className="focus:border-input text-muted-foreground"
+              className="focus:border-input mt-2 text-muted-foreground"
             />
             {errors.username && (
               <p className="text-muted-foreground text-sm text-left">{errors.username}</p>
@@ -148,7 +138,7 @@ export function QuerieForm() {
               placeholder="Enter email"
               value={formData.email}
               onChange={handleChange}
-              className="focus:border-input text-muted-foreground"
+              className="focus:border-input mt-2 text-muted-foreground"
             />
             {errors.email && (
               <p className="text-muted-foreground text-sm text-left">{errors.email}</p>
@@ -166,48 +156,19 @@ export function QuerieForm() {
             placeholder="Enter your message here"
             value={formData.query}
             onChange={handleChange}
-            className="focus:border-input text-muted-foreground"
+            className="focus:border-input mt-2 text-muted-foreground"
             rows={6}
           ></Textarea>
           {errors.query && (
             <p className="text-muted-foreground text-sm text-left">{errors.query}</p>
           )}
         </div>
-
-        <div className="mb-4 mb-md-0 mt-4 flex flex-col items-start space-y-2 md:flex-row md:items-center md:space-x-2 md:space-y-0">
-          {/* Checkbox with equal width */}
-          {/* <div className="w-full md:w-1/3 flex items-center">
-            <Input
-              id="privacyPolicy"
-              name="privacyPolicy"
-              type="checkbox"
-              checked={isPrivacyChecked} 
-              onChange={handleCheckboxChange}
-              className="w-4 h-4 text-green-400 bg-transparent border border-white rounded focus:ring-0 focus:outline-none"
-            />
-            <label
-              htmlFor="privacyPolicy"
-              className="text-sm text-gray-300 ml-2"
-            >
-              I agree to the{" "}
-              <a href="/privacypolicy" className="text-white-400 font-bold	">
-                privacy policy
-              </a>
-            </label>
-          </div> */}
-
-          {/* Spacer div for alignment */}
-
-
-          {/* Button with equal width */}
           <Button
-            className=" w-full "
+            className=" w-full mt-6 "
             type="submit"
           >
             {isLoading ? "Submitting..." : "Send →"}
           </Button>
-        </div>
-
         {formSubmitted && (
           <p className="items-center h-full pb-3 " >
             Thank you for contacting us, Our team will get back to you soon.
@@ -217,14 +178,3 @@ export function QuerieForm() {
     </div>
   );
 }
-
-const LabelInputContainer: React.FC<{
-  children: React.ReactNode;
-  className?: string;
-}> = ({ children, className }) => {
-  return (
-    <div className={`flex flex-col space-y-2 w-full ${className}`}>
-      {children}
-    </div>
-  );
-};

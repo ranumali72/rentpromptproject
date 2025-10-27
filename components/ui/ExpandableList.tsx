@@ -1,7 +1,6 @@
 "use client";
 import React, { useState } from "react";
 import GlobalCard from "@/app/card";
-// import RentListing from "./rentListing";
 
 const ExpandableList = ({ items, user }) => {
   const [isExpanded, setIsExpanded] = useState(false);

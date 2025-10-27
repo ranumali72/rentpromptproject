@@ -209,6 +209,7 @@ const ProductReel = (props: ProductReelProps) => {
                     isAiApp={true}
                     useCompactBadgeLayout
                     useLegacyMetaBadge
+                    productCard={true}
                   />
                 </div>
               );

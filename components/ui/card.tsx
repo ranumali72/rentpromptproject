@@ -14,7 +14,7 @@ const Card = React.forwardRef<
     ref={ref}
     className={cn(
       // Using global CSS border class for consistent card borders
-      "rounded-lg card-border bg-card text-card-foreground shadow-sm transition-colors duration-200 min-h-[396px]",
+      "rounded-lg card-border bg-card text-card-foreground shadow-sm transition-colors duration-200 ",
       className
     )}
     {...props}
