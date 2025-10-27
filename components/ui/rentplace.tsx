@@ -984,7 +984,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
               {/* Responsive grid layout for RentReel */}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full px-6 sm:px-0">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full min-w-0 sm:px-0 place-items-center sm:place-items-start">
                 <RentReel
                   href=""
                   query={{

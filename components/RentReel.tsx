@@ -357,6 +357,7 @@ const RentReel: React.FC<RentReelProps> = ({
                         creator={creatorData}
                         createdAt={rentProduct.createdAt}
                         tags={tagsData}
+                        profilecard={true}
                         className=""
                     />
                     </div>
