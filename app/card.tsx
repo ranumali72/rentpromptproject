@@ -106,8 +106,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   totalCost = 0,
   productUserId,
   isFeatured = false,
-  likes = 0,
-  likes_length = 0,
+  likes,
+  likes_length,
   likes_user_id = [],
   rating,
   isLiked: initialIsLiked = false,
@@ -199,7 +199,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${id}`;
 
       const result = await fetch(endpoint, {
-        method: "PATCH",
+        method: isProduct ? "PATCH" : "GET",
         headers: {
           "Content-Type": "application/json",
         },
@@ -362,6 +362,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               "grid border-1 grid-rows-[auto_auto_1fr_auto]",
               isWorkshop && "min-h-[396px]",
               isBlog && "min-h-[396px]",
+              profilecard && "min-h-[396px]"
             )}
           >
             <div className="relative h-48 sm:h-60 overflow-hidden">

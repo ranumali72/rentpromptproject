@@ -17,6 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
 
 const AccountDropdown4 = ({ user }) => {
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
+  const [userCoinBalance, setUserCoinBalance] = useState();
   const router = useRouter();
   const pathname = usePathname();
   const trigger = useRef<HTMLButtonElement | null>(null);
@@ -68,6 +69,11 @@ const AccountDropdown4 = ({ user }) => {
     }
   }, [pathname]);
 
+  useEffect(() => {
+    const coinBalance = user?.coinBalance.toFixed(1);
+    setUserCoinBalance(coinBalance);
+  }, [user?.coinBalance]);
+
   return (
     <>
       {!user && <NavLoginButtonWrapper />}
@@ -116,8 +122,11 @@ const AccountDropdown4 = ({ user }) => {
               <p className="text-sm text-body-color dark:text-dark-6">
                 {user?.email ? user.email : "NA"}
               </p>
-              <p className="text-lg font-bold text-body-color dark:text-dark-6 flex items-center gap-1">
-                {user?.coinBalance.toFixed(1) ? user?.coinBalance.toFixed(1): "NA"}
+            </div>
+          </div>
+          <div className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400  hover:bg-gray-50 hover:text-yellow-600">
+            <p className="font-bold text-body-color dark:text-dark-6 flex items-center gap-1">
+                {userCoinBalance && "NA"}
              <span className="">
              <Image
              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
@@ -127,29 +136,14 @@ const AccountDropdown4 = ({ user }) => {
              />
              </span>
              </p>
-            </div>
-          </div>
-          <div>
             <Link
               prefetch={true}
               href="/pricing"
               onClick={() => setDropdownOpen(false)}
-              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400  hover:bg-gray-50 hover:text-yellow-600"
             >
-              <span className="flex items-center gap-2 ">
-                <div className="flex -rotate-45">
-                  <div className=" motion-preset-stretch motion-duration-2000">
-                    <Image
-                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                      width={22}
-                      height={22}
-                      alt="Coin"
-                    />
-                  </div>
-                </div>
+              <span className="flex items-center gap-2 rounded-full border border-input shadow-md px-2 py-1">
                 Recharge
               </span>
-              {/* <span className="text-xs text-dark-5"> </span> */}
             </Link>
           </div>
           <div>
