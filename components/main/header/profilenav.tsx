@@ -17,7 +17,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
 
 const AccountDropdown4 = ({ user }) => {
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
-  const [userCoinBalance, setUserCoinBalance] = useState();
   const router = useRouter();
   const pathname = usePathname();
   const trigger = useRef<HTMLButtonElement | null>(null);
@@ -68,11 +67,6 @@ const AccountDropdown4 = ({ user }) => {
       setDropdownOpen(false);
     }
   }, [pathname]);
-
-  useEffect(() => {
-    const coinBalance = user?.coinBalance.toFixed(1);
-    setUserCoinBalance(coinBalance);
-  }, [user?.coinBalance]);
 
   return (
     <>
@@ -126,7 +120,7 @@ const AccountDropdown4 = ({ user }) => {
           </div>
           <div className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400  hover:bg-gray-50 hover:text-yellow-600">
             <p className="font-bold text-body-color dark:text-dark-6 flex items-center gap-1">
-                {userCoinBalance && "NA"}
+                {user?.coinBalance.toFixed(1) ? user?.coinBalance.toFixed(1): "NA"}
              <span className="">
              <Image
              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
