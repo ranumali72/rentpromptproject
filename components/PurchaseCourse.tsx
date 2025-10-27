@@ -1,138 +1,249 @@
 "use client";
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import DownloadButton from "@/app/(mainapp)/thank-you/DownloadButton";
 import Loader from "@/components/Loader";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Loader2, Calendar, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { Purchase } from "@/server/payload-types";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 
-const PurchasesPage = ({ user, purchases }: any) => {
-  const [showAlldescription, setShowAllDescription] = useState(null);
-  const scrollContainerRefTopFeatured = useRef(null);
-
-  const scrollLeft = (ref: any) => {
-    if (ref.current) {
-      ref.current.scrollBy({ left: -300, behavior: "smooth" });
-    }
+interface PurchaseCourseProps {
+  user: any;
+  initialPurchases: any[];
+  initialPagination: {
+    totalDocs: number;
+    totalPages: number;
+    page: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
   };
+}
 
-  const scrollRight = (ref: any) => {
-    if (ref.current) {
-      ref.current.scrollBy({ left: 300, behavior: "smooth" });
+const PurchasesPage = ({
+  user,
+  initialPurchases,
+  initialPagination,
+}: PurchaseCourseProps) => {
+  const [showAlldescription, setShowAllDescription] = useState(null);
+  const [purchases, setPurchases] = useState<any[]>(initialPurchases);
+  const [pagination, setPagination] = useState(initialPagination);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+  // Load more purchases
+  const loadMorePurchases = useCallback(async () => {
+    if (isLoadingMore || !pagination.hasNextPage) return;
+    
+    setIsLoadingMore(true);
+    const nextPage = pagination.page + 1;
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/getUserPurchases?purchaseType=course&page=${nextPage}&limit=10`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: 'include',
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        setPurchases(prev => [...prev, ...data.data]);
+        setPagination(data);
+      }
+    } catch (error) {
+      console.error("Error loading more purchases:", error);
+    } finally {
+      setIsLoadingMore(false);
     }
+  }, [pagination, isLoadingMore]);
+
+  // Infinite scroll observer
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !isLoadingMore && pagination.hasNextPage) {
+          loadMorePurchases();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    const loadMoreTrigger = document.getElementById('load-more-trigger-courses');
+    if (loadMoreTrigger) {
+      observer.observe(loadMoreTrigger);
+    }
+
+    return () => {
+      if (loadMoreTrigger) {
+        observer.unobserve(loadMoreTrigger);
+      }
+    };
+  }, [loadMorePurchases, isLoadingMore, pagination.hasNextPage]);
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
   };
 
   const handleCardClick = (purchase: Purchase) => {
+    console.log('Purchase data:', purchase);
+    console.log('Course data:', purchase?.course);
+    console.log('CoursePDF:', purchase?.course?.coursePDF);
     setShowAllDescription(purchase);
   };
 
   return (
     <>
       <Loader />
-      <div className="mx-auto lg:px-6 pb-16 pt-16 md:pt-0">
-        <h1 className="md:mt-10 text-4xl font-bold tracking-tight sm:text-5xl text-left text-foreground">
-          Course Purchases
-        </h1>
+      <div className="mx-auto">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-0 md:mb-4">
+          <div>
+            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-left text-foreground">
+              Course Purchases
+            </h1>
+            <p className="text-muted-foreground mt-2">
+              Total Purchases: {pagination.totalDocs}
+            </p>
+          </div>
+        </div>
 
-        {!purchases ||
-          (purchases.length === 0 ? (
-            <div className="text-center mt-20 text-muted-foreground">
-              No Purchases Available
+        {purchases.length === 0 ? (
+          <div className="text-center mt-20 mb-20 text-muted-foreground">
+            <div className="flex flex-col items-center gap-4">
+              <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center">
+                <BookOpen className="w-8 h-8 text-muted-foreground" />
+              </div>
+              <p className="text-lg">No Course Purchases Yet</p>
+              <Link
+                href="/ai-academy"
+                className="text-sm font-medium text-primary hover:text-primary/80 transition"
+              >
+                Browse Courses →
+              </Link>
             </div>
-          ) : (
-            <>
-              <div className="relative px-4 md:px-8 mt-12 text-lg font-normal text-foreground">
-                {/* Scroll Left */}
-                <button
-                  onClick={() => scrollLeft(scrollContainerRefTopFeatured)}
-                  className="absolute left-5 md:-left-3 top-1/2 transform -translate-y-1/2 
-                             bg-card/80 backdrop-blur-sm border border-border 
-                             p-2 sm:p-3 rounded-full z-10 
-                             hover:bg-card/100 hover:scale-105 
-                             transition-transform transition-colors duration-300 ease-in-out active:scale-90"
-                  aria-label="Scroll left"
-                >
-                  <ChevronLeft className="h-4 w-4 text-primary" />
-                </button>
-
-                {/* Scroll Right */}
-                <button
-                  onClick={() => scrollRight(scrollContainerRefTopFeatured)}
-                  className="absolute right-5 md:-right-3 top-1/2 transform -translate-y-1/2 
-                             bg-card/80 backdrop-blur-sm border border-border 
-                             p-2 sm:p-3 rounded-full z-10 
-                             hover:bg-card/100 hover:scale-105 
-                             transition-transform transition-colors duration-300 ease-in-out active:scale-90"
-                  aria-label="Scroll right"
-                >
-                  <ChevronRight className="h-4 w-4 text-primary" />
-                </button>
-
-                {/* Purchases List */}
+          </div>
+        ) : (
+          <>
+            {/* Courses Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 py-4 sm:py-6">
+              {purchases.map((purchase: any) => (
                 <div
-                  ref={scrollContainerRefTopFeatured}
-                  className="overflow-x-auto no-scrollbar whitespace-nowrap py-6"
+                  key={purchase.id}
+                  className="bg-card border border-border p-4 sm:p-6 rounded-lg 
+                           shadow-sm hover:shadow-md cursor-pointer 
+                           transition-all duration-300 h-full flex flex-col
+                           hover:border-primary/30"
+                  onClick={() => handleCardClick(purchase)}
                 >
-                  {purchases.map((purchase: any) => (
-                    <div
-                      key={purchase.id}
-                      className="inline-block mr-2 w-full sm:w-[25rem] transition-transform duration-500"
-                    >
-                      <div
-                        className="bg-card border border-border p-2 sm:p-6 rounded-lg 
-                                   shadow-md hover:shadow-lg cursor-pointer 
-                                   transition-shadow duration-300"
-                        onClick={() => handleCardClick(purchase)}
-                      >
-                        <div className="space-y-4">
-                          <p className="text-muted-foreground">
-                            <span className="font-bold text-secondary-foreground">
-                              Purchase ID:
-                            </span>{" "}
-                            {purchase.id.length > 18
-                              ? purchase.id.substring(0, 18) + "..."
-                              : purchase.id}
-                          </p>
-                          <p className="text-muted-foreground">
-                            <span className="font-bold text-secondary-foreground">
-                              Course Name:
-                            </span>{" "}
-                            {purchase.course.title.length > 20
-                              ? purchase.course.title.substring(0, 20) + "..."
-                              : purchase.course.title}
-                          </p>
+                  <div className="space-y-3 sm:space-y-4 text-foreground flex-1">
+                    {/* Course Name */}
+                    <div>
+                      <p className="text-sm font-semibold text-secondary-foreground mb-1">
+                        Course
+                      </p>
+                      <p className="text-base sm:text-lg font-medium line-clamp-2">
+                        {purchase?.course?.title || 'Course Title'}
+                      </p>
+                    </div>
 
-                          <div
-                            className="w-max"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <DownloadButton
-                              productFiles={purchase.course.pdf}
-                              product={purchase.course}
-                              userId={user.id}
-                              type="course"
-                            />
-                          </div>
+                    {/* Purchase Details */}
+                    <div className="space-y-2">
+                      <div>
+                        <p className="text-xs font-semibold text-secondary-foreground mb-1">
+                          Purchase ID
+                        </p>
+                        <p className="text-xs font-mono bg-muted/50 px-2 py-1 rounded truncate">
+                          {purchase.id.substring(0, 16)}...
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                          <p className="text-xs font-semibold text-secondary-foreground mb-1">
+                            Date
+                          </p>
+                          <p className="text-xs sm:text-sm text-muted-foreground">
+                            {formatDate(purchase.createdAt)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-secondary-foreground mb-1">
+                            Price
+                          </p>
+                          <p className="text-xs sm:text-sm font-semibold text-green-600">
+                            {purchase?.course?.cost === 0 || !purchase?.course?.cost
+                              ? "Free"
+                              : `₹${purchase.course.cost}`}
+                          </p>
                         </div>
                       </div>
                     </div>
-                  ))}
+
+                    {/* Download Button */}
+                    <div
+                      className="pt-2 sm:pt-3 mt-auto"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {purchase?.course?.coursePDF ? (
+                        <DownloadButton
+                          productFiles={purchase.course.coursePDF}
+                          product={purchase.course}
+                          userId={user?.id}
+                          type="course"
+                        />
+                      ) : (
+                        <div className="text-xs text-muted-foreground bg-muted/50 px-3 py-2 rounded">
+                          Course materials not available
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Load More Section */}
+            {pagination.hasNextPage && (
+              <div id="load-more-trigger-courses" className="flex justify-center items-center py-6 sm:py-8">
+                <div className="flex flex-col items-center gap-3 sm:gap-4">
+                  {isLoadingMore && (
+                    <div className="flex items-center gap-2 text-muted-foreground text-sm sm:text-base">
+                      <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
+                      Loading more courses...
+                    </div>
+                  )}
+                  {!isLoadingMore && (
+                    <Button
+                      variant="outline"
+                      onClick={loadMorePurchases}
+                      className="text-sm px-4 py-2 h-auto"
+                    >
+                      Load More ({purchases.length} of {pagination.totalDocs})
+                    </Button>
+                  )}
                 </div>
               </div>
+            )}
 
-              {/* Continue Shopping */}
-              <div className="mt-8 text-right px-4 md:px-8">
-                <Link
-                  href="/ai-academy"
-                  className="text-sm font-medium text-primary hover:text-primary/90 transition"
-                >
-                  Continue Shopping →
-                </Link>
-              </div>
-            </>
-          ))}
+            {/* Continue Shopping */}
+            <div className="mt-4 text-center">
+              <Link
+                href="/ai-academy"
+                className="text-sm font-medium text-primary hover:text-primary/80 transition"
+              >
+                Browse More Courses →
+              </Link>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Modal */}
@@ -145,14 +256,80 @@ const PurchasesPage = ({ user, purchases }: any) => {
             setShowAllDescription(null);
           }}
         >
-          <div className="space-y-3 py-2 pb-2">
-            <p className="text-2xl font-bold text-foreground">
+          <div className="space-y-4 py-4">
+            {/* Course Title */}
+            <h2 className="text-3xl font-bold text-foreground">
               {showAlldescription?.course?.title}
-            </p>
-            <p className="text-lg text-muted-foreground">
-              {showAlldescription?.course?.description}
-            </p>
-            <div className="pt-6 space-x-2 flex items-center justify-end">
+            </h2>
+
+            {/* Instructor */}
+            {showAlldescription?.course?.instructor && (
+              <p className="text-base text-muted-foreground">
+                <span className="font-semibold">Instructor:</span>{" "}
+                {typeof showAlldescription.course.instructor === 'string' 
+                  ? showAlldescription.course.instructor 
+                  : showAlldescription.course.instructor.name}
+              </p>
+            )}
+
+            {/* Price & Date */}
+            <div className="flex items-center gap-6 text-sm">
+              <p className="text-muted-foreground">
+                <span className="font-semibold">Price:</span>{" "}
+                <span className="text-primary font-bold text-lg">
+                  {showAlldescription?.course?.cost === 0 || !showAlldescription?.course?.cost
+                    ? "Free"
+                    : `₹${showAlldescription.course.cost}`}
+                </span>
+              </p>
+              <p className="text-muted-foreground">
+                <span className="font-semibold">Enrolled:</span>{" "}
+                {new Date(showAlldescription.createdAt).toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric'
+                })}
+              </p>
+            </div>
+
+            {/* Status Badge */}
+            <div>
+              <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                ✓ Enrolled
+              </span>
+            </div>
+
+            {/* Description */}
+            <div className="pt-4 border-t border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-2">Course Description</h3>
+              <p className="text-base text-muted-foreground leading-relaxed">
+                {typeof showAlldescription?.course?.description === 'string'
+                  ? showAlldescription.course.description
+                  : showAlldescription?.course?.shortDescription || 'No description available'}
+              </p>
+            </div>
+
+            {/* Download Button in Modal - Always show for purchased courses */}
+            <div className="pt-4 border-t border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-3">Course Materials</h3>
+              {showAlldescription?.course?.coursePDF ? (
+                <div onClick={(e) => e.stopPropagation()}>
+                  <DownloadButton
+                    productFiles={showAlldescription.course.coursePDF}
+                    product={showAlldescription.course}
+                    userId={user?.id}
+                    type="course"
+                  />
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Course materials will be available soon.
+                </p>
+              )}
+            </div>
+
+            {/* Actions */}
+            <div className="pt-6 space-x-2 flex items-center justify-end border-t border-border">
               <Button
                 variant="outline"
                 onClick={() => setShowAllDescription(null)}

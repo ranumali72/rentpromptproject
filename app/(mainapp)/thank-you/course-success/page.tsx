@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import AcademyNavbar from '@/components/academy/AcademyNavbar';
 import AcademyFooter from '@/components/academy/AcademyFooter';
+import DownloadButton from '../DownloadButton';
 
 interface Course {
   id: string;
@@ -28,6 +29,9 @@ export default function CourseSuccessPage() {
   const [course, setCourse] = useState<Course | null>(null);
   const [loadingCourse, setLoadingCourse] = useState<boolean>(!!courseIdParam);
   const [hasVerified, setHasVerified] = useState<boolean>(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [loadingPdf, setLoadingPdf] = useState<boolean>(false);
 
   // Auto-verify PhonePe if redirected with tx parameter
   useEffect(() => {
@@ -46,8 +50,6 @@ export default function CourseSuccessPage() {
         });
         
         const data = await res.json();
-        
-        console.log('[Course PhonePe] Verification response:', data);
         
         if (!res.ok || !data.success) {
           setStatus('error');
@@ -69,7 +71,6 @@ export default function CourseSuccessPage() {
         // Payment verified successfully
         setFinalOrderId(data.orderId || orderId);
         setStatus('success');
-        console.log('[Course PhonePe] Payment verified successfully!');
       } catch (e) {
         console.error('PhonePe verification error:', e);
         setStatus('error');
@@ -79,37 +80,68 @@ export default function CourseSuccessPage() {
     verifyPhonePe();
   }, [tx, orderId, hasVerified]);
 
-  // Fetch course details from backend if courseId is provided
+  // Fetch user data for download button
   useEffect(() => {
-    const fetchCourse = async () => {
-      if (!courseIdParam) {
+    const fetchUser = async () => {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
+          credentials: 'include'
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setUserId(data.data?.id || null);
+        }
+      } catch (error) {
+        console.error('Error fetching user:', error);
+      }
+    };
+    fetchUser();
+  }, []);
+
+  // Fetch PDF URL from dedicated endpoint
+  useEffect(() => {
+    const fetchCoursePDF = async () => {
+      if (!orderId) {
         setLoadingCourse(false);
         return;
       }
       
+      setLoadingCourse(true);
+      setLoadingPdf(true);
+      
       try {
-        const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${courseIdParam}`;
-        const response = await fetch(apiUrl);
+        // Call dedicated endpoint - returns only PDF URL
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/pdf-by-order/${orderId}`,
+          { credentials: 'include' }
+        );
         
-        if (!response.ok) {
-          throw new Error(`Failed to fetch course: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        const courseData = data.success ? data.data : data;
-        
-        if (courseData && courseData.id) {
-          setCourse(courseData);
+        if (response.ok) {
+          const data = await response.json();
+          
+          if (data.pdfUrl) {
+            setPdfUrl(data.pdfUrl);
+          }
+          
+          if (data.courseTitle) {
+            setCourse({ 
+              id: data.courseId || '', 
+              title: data.courseTitle,
+              attachment: [],
+              image: ''
+            });
+          }
         }
       } catch (error) {
-        console.error('Error fetching course:', error);
+        console.error('Error fetching course PDF:', error);
       } finally {
         setLoadingCourse(false);
+        setLoadingPdf(false);
       }
     };
     
-    fetchCourse();
-  }, [courseIdParam]);
+    fetchCoursePDF();
+  }, [orderId]);
 
   // Mark success for free flow when orderId is present (no tx)
   useEffect(() => {
@@ -298,6 +330,43 @@ export default function CourseSuccessPage() {
           </div>
           )}
 
+          {/* Action Buttons - Download and Browse */}
+          {status === 'success' && orderId && (
+            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+              {loadingPdf ? (
+                <button
+                  disabled
+                  className="w-full sm:w-auto sm:min-w-[200px] px-6 py-3.5 rounded-lg font-semibold bg-gray-400 text-gray-200 flex items-center justify-center gap-2"
+                >
+                  <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Loading...
+                </button>
+              ) : pdfUrl ? (
+                <a
+                  href={pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto sm:min-w-[200px] bg-primary text-primary-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  Download Course Files
+                </a>
+              ) : null}
+              
+              <Link
+                href="/ai-academy#courses"
+                className="w-full sm:w-auto sm:min-w-[200px] bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
+              >
+                Browse More Courses
+              </Link>
+            </div>
+          )}
+
           {/* Error Card - Show if payment failed */}
           {status === 'error' && (
             <div className="bg-card border-2 border-red-500/20 rounded-lg overflow-hidden">
@@ -394,46 +463,29 @@ export default function CourseSuccessPage() {
             </div>
           )}
 
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-            {status === 'error' ? (
-              <>
-                <Link
-                  href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto sm:min-w-[200px] bg-gradient-to-r from-red-600 to-red-700 text-white px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:from-red-700 hover:to-red-800 transition-all shadow-lg shadow-red-500/20 flex items-center justify-center gap-2"
-                >
-                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                  </svg>
-                  Contact Support
-                </Link>
-                <Link
-                  href="/ai-academy#courses"
-                  className="w-full sm:w-auto sm:min-w-[200px] bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
-                >
-                  Try Again
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/ai-academy#courses"
-                  className="w-full sm:w-auto sm:min-w-[200px] bg-primary text-primary-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20"
-                >
-                  Browse More Courses
-                </Link>
-                <Link
-                  href="/ai-academy"
-                  className="w-full sm:w-auto sm:min-w-[200px] bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
-                >
-                  Go to Home
-                </Link>
-              </>
-            )}
-          </div>
+          {/* Error Action Buttons */}
+          {status === 'error' && (
+            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+              <Link
+                href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto sm:min-w-[200px] bg-gradient-to-r from-red-600 to-red-700 text-white px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:from-red-700 hover:to-red-800 transition-all shadow-lg shadow-red-500/20 flex items-center justify-center gap-2"
+              >
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                  <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                </svg>
+                Contact Support
+              </Link>
+              <Link
+                href="/ai-academy#courses"
+                className="w-full sm:w-auto sm:min-w-[200px] bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
+              >
+                Try Again
+              </Link>
+            </div>
+          )}
         </div>
       </main>
 

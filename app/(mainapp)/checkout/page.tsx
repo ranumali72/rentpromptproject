@@ -461,6 +461,11 @@ const Checkout = () => {
     pricePackageId: string;
   }) => {
 
+    if(true){
+      toast.info("PhonePe is currently disabled due to technical issue.")
+      return
+    }
+
     if (packageName === "Enterprice") {
       router.push("/aboutus#write-to-us");
     } else {

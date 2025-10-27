@@ -85,6 +85,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
       // Create course order for free course
       const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/create-course-order/${course.id}`, {
         method: "POST",
+        credentials: "include", // Send authentication cookies
         headers: {
           "Content-Type": "application/json",
         },
