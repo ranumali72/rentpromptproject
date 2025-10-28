@@ -178,7 +178,7 @@ const Home = async () => {
       />
       <Testimonials />
       <FloatingIconsSection />
-      <Cta />
+      <Cta isLoggedIn={Boolean(user)} />
     </>
   );
 };
