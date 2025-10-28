@@ -102,13 +102,15 @@ const AccountDropdown4 = ({ user }) => {
           }`}
         >
           <div className="px-4 py-3 flex flex-row items-center gap-2">
+            <div className="h-8 w-8 rounded-full overflow-hidden">
             <Image
               src={profileImage}
               width={32}
               height={32}
               alt="Coin"
-              className="rounded-full object-cover h-8 w-8"
+              className="object-cover"
             />
+            </div>
             <div>
               <p className="text-sm font-semibold text-dark dark:text-white">
                 {user?.user_name}
