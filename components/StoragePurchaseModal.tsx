@@ -78,7 +78,7 @@ export const StoragePurchaseModal = ({
         <DialogOverlay className="fixed inset-0 bg-muted/5 p-4 rounded-lg border border-muted/10 text-foreground backdrop-blur-sm" />
         <DialogContent className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md  text-white rounded-lg p-6 shadow-xl focus:outline-none border border-indigo-500">
           <div className="flex justify-between items-center mb-4">
-            <DialogTitle className="text-xl font-bold text-yellow-300">
+            <DialogTitle className="text-xl font-bold text-secondary-foreground">
               Purchase Additional Storage
             </DialogTitle>
             <DialogClose asChild>
@@ -122,7 +122,7 @@ export const StoragePurchaseModal = ({
             <DialogClose asChild>
               <Button 
                 variant="outline"
-                className="bg-indigo-600 text-white hover:bg-indigo-500 border-indigo-400"
+                className=""
                 disabled={isPurchasing}
               >
                 Cancel
@@ -130,7 +130,7 @@ export const StoragePurchaseModal = ({
             </DialogClose>
             <Button 
               onClick={handlePurchase}
-              className="bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white flex items-center"
+              className="bg-indigo-600 text-white hover:bg-indigo-500 border-indigo-400"
               disabled={isPurchasing}
             >
              Purchase 
