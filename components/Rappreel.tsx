@@ -239,6 +239,45 @@ const RappReel = (props: RappReelProps) => {
                 ? rapp.model?.name
                 : (rapp as any).modelName ?? rapp.model ?? "";
 
+            // Backend returns likes_user_id, likes_length directly
+            const rappData = rapp as any;
+            
+            // Get likes count - backend returns likes_length or likesCount
+            const resolvedLikesCount = rappData.likes_length ?? rappData.likesCount ?? 0;
+            
+            // Get user IDs who liked - backend returns likes_user_id as array of user IDs
+            const likeUserIds = Array.isArray(rappData.likes_user_id) 
+              ? rappData.likes_user_id.filter((id: any) => typeof id === 'string' && id.length > 0)
+              : [];
+
+            const ratingsArray = Array.isArray(rapp.userRatings)
+              ? rapp.userRatings.filter(Boolean)
+              : [];
+
+            const derivedRating = (() => {
+              if (typeof rapp.rating === 'number' && rapp.rating > 0) {
+                return rapp.rating;
+              }
+              if (typeof rapp.rating === 'string') {
+                const parsed = Number(rapp.rating);
+                if (Number.isFinite(parsed) && parsed > 0) {
+                  return parsed;
+                }
+              }
+              if (!ratingsArray.length) return undefined;
+              const total = ratingsArray.reduce((sum: number, entry: any) => {
+                if (!entry) return sum;
+                const ratingValue = typeof entry === 'number'
+                  ? entry
+                  : typeof entry === 'object' && entry !== null
+                    ? Number(entry.rating ?? 0)
+                    : 0;
+                return sum + (Number.isFinite(ratingValue) ? ratingValue : 0);
+              }, 0);
+              const average = total / ratingsArray.length;
+              return average > 0 ? average : undefined;
+            })();
+
             return (
               <div
                 key={`rapp-${i}`}
@@ -257,13 +296,14 @@ const RappReel = (props: RappReelProps) => {
                   isAiApp={true}
                   description={rapp.description}
                   totalCost={rapp.totalCost}
+                  price={rapp.price}
                   images={validUrls}
                   modelType={rapp.modelType}
                   modelName={modelNameValue}
                   isFeatured={rapp.isFeatured}
-                  likes={rapp.likes?.length || 0}
-                  likes_user_id={rapp?.likes?.map((likeUser: any) => likeUser?.user?.id) ?? []}
-                  rating={rapp.rating}
+                  likes={resolvedLikesCount}
+                  likes_user_id={likeUserIds}
+                  rating={derivedRating}
                   href={`/ai-apps/${rapp.slug}`}
                   user={user}
                   creator={creatorData}
@@ -271,8 +311,7 @@ const RappReel = (props: RappReelProps) => {
                   tags={tagsData}
                   onClick={() => handleItemClick(rapp)}
                   className="h-full"
-                     profilecard={true} 
-                    isAiApp={true}
+                  profilecard={true}
                   useCompactBadgeLayout
                   useLegacyMetaBadge
                 />
