@@ -126,6 +126,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   profilecard,
   productCard,
 }) => {
+  console.log("profilecard:", profilecard, "productCard:", productCard);
+
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
   const [likeCount, setLikeCount] = useState(likes || likes_length || 0);
@@ -203,8 +205,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     try {
       const endpoint = isProduct
         ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${rentproductId || id}`;
-      const method = isProduct ? "PATCH" : "GET" ;
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${
+            rentproductId || id
+          }`;
+      const method = isProduct ? "PATCH" : "GET";
       const result = await fetch(endpoint, {
         method: method,
         headers: {
@@ -219,17 +223,19 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       }
 
       const body = await result.json();
-      
+
       setLikeCount(body.likeCount);
       setIsLiked(body.isLikeUpdated);
-      
+
       // Update parent component with new like state
       if (onLikeChange && user?.id) {
         // Update the likes_user_id array based on the new like state
         const updatedUserIds = body.isLikeUpdated
-          ? [...(likes_user_id || []), user.id].filter((id, index, self) => self.indexOf(id) === index) // Add user ID if liked (remove duplicates)
-          : (likes_user_id || []).filter(uid => uid !== user.id); // Remove user ID if unliked
-        
+          ? [...(likes_user_id || []), user.id].filter(
+              (id, index, self) => self.indexOf(id) === index
+            ) // Add user ID if liked (remove duplicates)
+          : (likes_user_id || []).filter((uid) => uid !== user.id); // Remove user ID if unliked
+
         onLikeChange(body.likeCount, updatedUserIds);
       }
 
@@ -354,7 +360,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         ref={cardRef}
         className={cn(
           "group relative overflow-hidden rounded-md transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0 sm:max-w-none",
-          profilecard ? "" : "bg-card",
+          profilecard || productCard ? "" : "bg-card",
           // Force mobile constraints
           "max-w-[calc(100vw-2rem)] sm:max-w-none",
           // Default border for non-featured cards
@@ -584,7 +590,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             </div>
             <Badge
               className={`absolute ${
-                profilecard
+                profilecard || productCard
                   ? "top-8 left-7 md:top-2 md:left-2"
                   : "top-4 left-4 sm:top-2 sm:left-2"
               } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
