@@ -514,7 +514,9 @@ const AiAppDetailsClient = ({
                                 className="object-cover"
                               />
                             </div>
-                            <span className="truncate text-sm">{app.name}</span>
+                            <span className="truncate text-sm">
+                              {app.name.length > 25 ? `${app.name.substring(0, 25)}...` : app.name}
+                            </span>
                           </div>
                         );
 
