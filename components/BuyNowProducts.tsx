@@ -134,7 +134,7 @@ const BuyNowProducts = ({
     <>
       <button
         onClick={(e) => handleBuyNow(e)}
-        className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden border border-border border-transparent rounded-[var(--radius)] bg-gradient-to-tr from-violet-500 to-primary to-40% tracking-wide shadow-lg transition duration-300 ${
+        className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden border border-border border-transparent rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90 tracking-wide shadow-lg transition duration-300 ${
           SIZE_CLASS_MAP[size]
         } ${className ?? ""}`}
       >

@@ -183,7 +183,7 @@ const ProductCommentsSection = ({
         </div>
         <div
           onClick={handleAddReviewClick}
-          className="inline-flex items-center gap-2 rounded-lg rounded-[var(--radius)] bg-gradient-to-tr from-violet-500 to-primary to-40% px-2 sm:px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-lg rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90 px-2 sm:px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 cursor-pointer"
         >
           {showCommentForm ? (
             <>

@@ -157,7 +157,18 @@ const ProductShareButton = ({
                   onClick={handleTwitterShare}
                   className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-accent rounded transition-colors"
                 >
-                  <X className="h-4 w-4 text-blue-400" />
+                  {/* <X className="h-4 w-4 text-blue-400" />
+                   */}
+                  <span className="sr-only"> X </span>
+
+                  <svg
+                    className="text-blue-400 h-3 w-3"
+                    viewBox="0 0 396 396"
+                    fill="currentColor"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path d="M301.026 37.125H355.608L236.362 173.415L376.645 358.875H266.805L180.774 246.394L82.335 358.875H27.72L155.265 213.097L20.691 37.125H133.32L211.084 139.936L301.026 37.125ZM281.869 326.205H312.114L116.886 68.079H84.4305L281.869 326.205Z" />
+                  </svg>
                   <span className="text-sm">Share on Twitter</span>
                 </button>
 
@@ -213,7 +224,16 @@ const ProductShareButton = ({
                   onClick={handleTwitterShare}
                   className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-accent rounded transition-colors"
                 >
-                  <X className="h-4 w-4 text-blue-400" />
+                  <span className="sr-only"> X </span>
+
+                  <svg
+                    className="text-blue-400 h-3 w-3"
+                    viewBox="0 0 396 396"
+                    fill="currentColor"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path d="M301.026 37.125H355.608L236.362 173.415L376.645 358.875H266.805L180.774 246.394L82.335 358.875H27.72L155.265 213.097L20.691 37.125H133.32L211.084 139.936L301.026 37.125ZM281.869 326.205H312.114L116.886 68.079H84.4305L281.869 326.205Z" />
+                  </svg>
                   <span className="text-sm">Share on Twitter</span>
                 </button>
 

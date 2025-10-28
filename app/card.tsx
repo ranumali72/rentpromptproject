@@ -662,7 +662,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 <>
                   {productUserId && productUserId === user?.id ? (
                     <Badge
-                      className="px-3 py-1 text-sm font-medium shadow-sm rounded-[var(--radius)] bg-gradient-to-tr from-violet-500 to-primary to-40%"
+                      className="px-3 py-1 text-sm font-medium shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
                       variant="default"
                     >
                       <span className="text-ring mr-1">
@@ -676,7 +676,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   ) : (
                     <div onClick={(e) => e.stopPropagation()}>
                       <Badge
-                        className="px-3 py-1 text-sm font-medium shadow-sm rounded-[var(--radius)] bg-gradient-to-tr from-violet-500 to-primary to-40%"
+                        className="px-3 py-1 text-sm font-semibold shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
                         variant="default"
                       >
                         <span className="text-ring mr-1">
