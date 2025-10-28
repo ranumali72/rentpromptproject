@@ -13,7 +13,7 @@ const CommunityHeroSec = dynamic(() => import("@/components/commmunity/Community
 const CommunityFeatures = dynamic(() => import("@/components/commmunity/CommunityFeatures"), {
   loading: () => <Loader />,
 });
-import { GlowingEffectDemo } from "@/components/ConnectWithPeople";
+import { GlowingEffectDemo } from "@/components/commmunity/ConnectWithPeople";
 import { BountySection } from "@/components/Bounty-section";
 const CommunityBlog = dynamic(() => import("@/components/commmunity/CommunityBlog"), {
   loading: () => <Loader />,
@@ -24,7 +24,6 @@ const CommunityBlog = dynamic(() => import("@/components/commmunity/CommunityBlo
 const CommunityDiscussion = dynamic(() => import("@/components/commmunity/CommunityDiscussion"), {
   loading: () => <Loader />,
 });
-import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 
 // Metadata remains unchanged
 export const metadata: Metadata = process.env.SERVER_ENV === 'prod' 
@@ -118,14 +117,9 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
 const Page = async () => {
   return (
     <Container>
-      <Loader />
+      
       {/* ---------------------- Hero Section --------------------*/}
       <div className="my-16"><CommunityHeroSec /></div>
-      
-
-      {/* ----------------------  Divider --------------------*/}
-      <div className="bg-gradient-to-r from-transparent via-[hsl(var(--border))] dark:via-[hsl(var(--border))] to-transparent mb-8 h-[1px] w-full" />
-
 
       {/* ----------------------  Features --------------------*/}
       <div className="my-20"><CommunityFeatures /></div>
@@ -169,11 +163,6 @@ const Page = async () => {
               Welcome to the premier community for generative AI engineers and enthusiasts! Explore a dynamic hub where innovation, collaboration, and cutting-edge AI technology converge. Our community is dedicated to pushing the boundaries of generative AI, offering a space for knowledge sharing, skill development, and groundbreaking AI projects. Whether you&apos;re an experienced engineer or new to the field, join us to learn, grow, and contribute to the future of generative AI.
             </p>
 
-            <HoverBorderGradient
-              containerClassName="rounded-xl"
-              as="button"
-              className="text-base sm:text-lg md:text-2xl flex items-center space-x-2 hover:brightness-110"
-            >
               <Link
                 href="https://discord.gg/kPkYbzMvN3"
                 target="_blank"
@@ -181,7 +170,6 @@ const Page = async () => {
               >
                 JOIN US
               </Link>
-            </HoverBorderGradient>
           </div>
         </div>
       </section>
