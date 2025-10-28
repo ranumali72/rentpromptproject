@@ -14,6 +14,8 @@ import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
+import { useUser } from "@/provider/User";
+import { useCoinBalance } from "@/lib/userStore";
 
 const AccountDropdown4 = ({ user }) => {
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
@@ -21,6 +23,8 @@ const AccountDropdown4 = ({ user }) => {
   const pathname = usePathname();
   const trigger = useRef<HTMLButtonElement | null>(null);
   const dropdown = useRef<HTMLDivElement | null>(null);
+  const balance = useCoinBalance();
+  
   const profileImage =
     user?.profileImage ??
     `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`;
@@ -102,13 +106,15 @@ const AccountDropdown4 = ({ user }) => {
           }`}
         >
           <div className="px-4 py-3 flex flex-row items-center gap-2">
+            <div className="h-8 w-8 rounded-full overflow-hidden">
             <Image
               src={profileImage}
               width={32}
               height={32}
               alt="Coin"
-              className="rounded-full object-cover h-8 w-8"
+              className="object-cover"
             />
+            </div>
             <div>
               <p className="text-sm font-semibold text-dark dark:text-white">
                 {user?.user_name}
@@ -120,7 +126,7 @@ const AccountDropdown4 = ({ user }) => {
           </div>
           <div className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400  hover:bg-gray-50 hover:text-yellow-600">
             <p className="text-lg font-bold text-body-color dark:text-dark-6 flex items-center gap-1">
-                {user?.coinBalance.toFixed(1) ? user?.coinBalance.toFixed(1): "NA"}
+                {balance ? balance.toFixed(1): "NA"}
              <span className="">
              <Image
              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
