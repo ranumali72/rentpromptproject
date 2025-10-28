@@ -1153,17 +1153,17 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 text-muted-foreground transition hover:text-foreground"
+                          className="inline-flex h-15 w-15 md:h-9 md:w-9 items-center justify-center rounded-full border border-border/60 text-muted-foreground transition hover:text-foreground"
                           onClick={handleCopy}
                         >
-                          <Copy className="h-4 w-4" />
+                          <Copy className="h-5 w-5 md:h-4 md:w-4" />
                         </button>
                         <button
                           type="button"
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 text-muted-foreground transition hover:text-foreground"
+                          className="inline-flex h-15 w-15 md:h-9 md:w-9 items-center justify-center rounded-full border border-border/60 text-muted-foreground transition hover:text-foreground"
                           onClick={() => setShowOptions(!showOptions)}
                         >
-                          <Download className="h-4 w-4" />
+                          <Download className="h-5 w-5 md:h-4 md:w-4" />
                         </button>
                         {showOptions && (
                           <div

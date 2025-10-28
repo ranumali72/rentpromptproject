@@ -181,16 +181,16 @@ const AiAppCommentsSection = ({
         </div>
         <button
           onClick={handleToggleForm}
-          className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-s font-medium text-primary-foreground transition hover:bg-primary/90 md:px-4 md:py-2 md:text-sm md:font-semibold"
+          className="inline-flex items-center justify-center flex-shrink-0 rounded-full h-8 w-8 min-h-[2rem] min-w-[2rem] p-0 md:gap-2 md:rounded-lg md:h-auto md:w-auto md:min-h-0 md:min-w-0 bg-primary md:px-4 md:py-2 text-s font-medium text-primary-foreground transition hover:bg-primary/90 md:text-sm md:font-semibold"
         >
           {showCommentForm ? (
             <>
-              <X className="h-3 w-3 md:h-4 md:w-4" />
+              <X className="h-4 w-4" />
               <span className="hidden md:inline">Close</span>
             </>
           ) : (
             <>
-              <Plus className="h-3.5 w-3.5 md:h-4 md:w-4" />
+              <Plus className="h-4 w-4" />
               <span className="hidden md:inline">Add Review</span>
             </>
           )}
