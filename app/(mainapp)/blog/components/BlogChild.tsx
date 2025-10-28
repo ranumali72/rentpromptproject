@@ -418,13 +418,13 @@ const BlogChild = () => {
         {/* MAIN CONTENT AREA - FIXED LOGIC */}
         {initialLoading ? (
           // Show loader on initial load
-          <div className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full px-0 sm:px-0 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6">
+          <div className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full px-0 sm:px-0 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-2 sm:mt-6">
             {Array.from({ length: 8 }).map((_, index) => (
               <SkeletonCard key={index} />
             ))}
           </div>
         ) : blogs.length > 0 ? (
-          <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-2 lg:mx-0 lg:grid-cols-3 xl:grid-cols-4 md:grid-cols-2 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 h-fit w-full sm:px-0 px-0 mt-6">
+          <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-2 lg:mx-0 lg:grid-cols-3 xl:grid-cols-4 md:grid-cols-2 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 h-fit w-full sm:px-0 px-0 mt-2 sm:mt-6">
             {blogs.map((blog) => (
               <GlobalCard
                 key={blog.id}
