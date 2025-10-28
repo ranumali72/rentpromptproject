@@ -119,7 +119,7 @@ const AccountDropdown4 = ({ user }) => {
             </div>
           </div>
           <div className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400  hover:bg-gray-50 hover:text-yellow-600">
-            <p className="font-bold text-body-color dark:text-dark-6 flex items-center gap-1">
+            <p className="text-lg font-bold text-body-color dark:text-dark-6 flex items-center gap-1">
                 {user?.coinBalance.toFixed(1) ? user?.coinBalance.toFixed(1): "NA"}
              <span className="">
              <Image

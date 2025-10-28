@@ -36,7 +36,7 @@ const RentReel: React.FC<RentReelProps> = ({
   user,
   rentReelFilterCriteria,
   paginate = false,
-  itemsPerPage = 10,
+  itemsPerPage = 12,
 }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [data, setData] = useState<{ items: Rapp[] } | null>(null);
@@ -181,15 +181,16 @@ const RentReel: React.FC<RentReelProps> = ({
     }, [isLoading, hasMore, paginate, query, sort, model, category, tags, rentReelFilterCriteria, itemsPerPage, page]);
 
     const rentProducts = data?.items || [];
-    // if (isLoading && page === 1) {
-    //     return (
-    //         <div className="flex justify-center items-center min-h-[200px] ">
-    //             <p>Loading...</p>
-    //         </div>
-    //     );
-    // }
+    
+    // Show skeleton loaders on initial load
+    let map: (Rapp | null)[] = [];
+    if (rentProducts && rentProducts.length) {
+        map = rentProducts;
+    } else if (isLoading && page === 1) {
+        map = new Array<null>(itemsPerPage).fill(null);
+    }
 
-    if (!rentProducts.length && !isLoading) {
+    if (!rentProducts.length && !isLoading && page === 1) {
         return (
             <div className="text-center text-white py-6">
                 No items available, try another filter.
@@ -199,12 +200,12 @@ const RentReel: React.FC<RentReelProps> = ({
 
     return (
         <>
-            {rentProducts.map((rentProduct, i) => {
+            {map.map((rentProduct, i) => {
                 if (!rentProduct) {
                     return (
                         <div
-                            key={`product-placeholder-${i}`}
-                            className="w-full h-[350px] bg-gray-200 animate-pulse rounded-lg"
+                            key={`rapp-skeleton-${i}`}
+                            className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50"
                         />
                     )
                 }
