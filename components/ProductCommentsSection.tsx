@@ -193,7 +193,9 @@ const ProductCommentsSection = ({
           ) : (
             <>
               <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline cursor-pointer">Add Reviews</span>
+              <span className="hidden sm:inline cursor-pointer">
+                Add Reviews
+              </span>
             </>
           )}
         </div>
@@ -209,12 +211,37 @@ const ProductCommentsSection = ({
             <div className="flex-1">
               <textarea
                 value={newComment}
-                onChange={(e) => setNewComment(e.target.value)}
+                // onChange={(e) => setNewComment(e.target.value)}
+                onChange={(e) => {
+                  const input = e.target.value;
+
+                  // Calculate current word count
+                  // const words = input.trim().split(/\s+/).filter(Boolean);
+
+                  // Limit to 1000 words
+                  if (input.length <= 1000) {
+                    setNewComment(input);
+                  } else {
+                    if (newComment.length === 1000) {
+                      toast.error("You can only write up to 1000 characters.");
+                    }
+                  }
+                }}
                 placeholder="Share your thoughts about this product..."
                 className="w-full p-3 bg-background border border-border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
                 rows={3}
               />
-              <div className="flex items-center gap-2 mt-3">
+              <span
+                className={`text-[10px] mt-1 mr-1 block text-right ${
+                  newComment.length > 900
+                    ? "text-red-500"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {newComment.length}/1000
+              </span>
+
+              <div className="flex items-center gap-2 ">
                 <button
                   onClick={isEditing ? handleUpdateComment : handleAddComment}
                   disabled={loading || !newComment.trim()}

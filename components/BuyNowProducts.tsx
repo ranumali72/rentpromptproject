@@ -16,6 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 import { ShoppingCartIcon } from "@heroicons/react/outline";
+import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 
 type BuyNowButtonSize = "lg" | "md" | "sm" | "fit";
 
@@ -54,6 +55,7 @@ const BuyNowProducts = ({
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const setCoinBalance = useSetCoinBalance();
+  const redirectToSignIn = useRedirectToSignIn();
 
   const router = useRouter();
 
@@ -66,9 +68,11 @@ const BuyNowProducts = ({
         setIsModalOpen(true);
       } else {
         toast.error("Insufficient Credits to buy the product");
+        router.push(`/pricing`);
       }
     } else {
       toast.error("Please login to Buy Product");
+      redirectToSignIn();
     }
   };
 
