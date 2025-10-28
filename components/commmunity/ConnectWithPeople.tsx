@@ -81,7 +81,7 @@ const GridItem = ({ area, icon, title, description, href }: GridItemProps) => {
           proximity={64}
           inactiveZone={0.01}
         />
-        <div className="relative flex h-full flex-col gap-5 overflow-hidden rounded-xl border bg-card p-4 sm:p-5 md:p-6">
+        <div className="relative flex h-full flex-col gap-5 overflow-hidden rounded-xl bg-card p-4 sm:p-5 md:p-6">
           <div className="flex items-start justify-between gap-4">
             <div className="w-fit rounded-lg">{icon}</div>
             <ExternalLink className="w-5 h-5 shrink-0 text-muted-foreground" />

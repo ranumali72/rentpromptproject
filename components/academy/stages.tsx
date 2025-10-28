@@ -6,17 +6,17 @@ import { Badge } from "../ui/badge";
 const stages = [
   {
     years: "0-3 Yrs",
-    title: "of Experience",
+    title: "of Exp",
     desc: "Stand out early by leveraging AI as your competitive edge.",
   },
   {
     years: "3-9 Yrs",
-    title: "of Experience",
+    title: "of Exp",
     desc: "Lead AI-driven projects and deliver impactful solutions.",
   },
   {
     years: "10+ Yrs",
-    title: "of Experience",
+    title: "of Exp",
     desc: "Manage AI teams and drive organizational transformation.",
   },
 ];
@@ -45,8 +45,8 @@ const StagesSection = () => (
                 idx < stages.length - 1 ? 'border-b md:border-b-0 md:border-r border-white/15' : ''
               }`}
             >
-              <h3 className="text-3xl md:text-4xl font-bold text-secondary-foreground mb-2 " style={{ textShadow: '0 4px 6px rgba(0, 0, 0, 0.7)' }}>{stage.years}</h3>
-              <p className="text-lg md:text-xl font-bold font-semibold text-secondary-foreground mb-4 md:mb-5 text-shadow-lg" style={{ textShadow: '0 4px 6px rgba(0, 0, 0, 0.7)' }}>{stage.title}</p>
+              <h2 className="text-4xl md:text-4xl font-bold mb-2 " style={{ textShadow: '0 4px 6px rgba(0, 0, 0, 0.7)' }}>{stage.years}</h2>
+              <p className="text-xl md:text-xl font-bold font-semibold text-secondary-foreground mb-4 md:mb-5 text-shadow-lg" style={{ textShadow: '0 4px 6px rgba(0, 0, 0, 0.7)' }}>{stage.title}</p>
               <p className="text-lg md:text-xl text-muted-foreground font-bold leading-relaxed text-shadow-lg" style={{ textShadow: '0 4px 6px rgba(0, 0, 0, 0.7)' }}>{stage.desc}</p>
             </div>
           ))}
