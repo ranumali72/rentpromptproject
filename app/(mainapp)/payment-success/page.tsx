@@ -8,6 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Clock, CreditCard, Home, AlertCircle } from "lucide-react";
+import { toast } from "sonner";
+import { useSetCoinBalance } from "@/lib/userStore";
 
 interface PageProps {
   searchParams: {
@@ -17,9 +19,10 @@ interface PageProps {
 
 const Page = async ({ searchParams }: PageProps) => {
   const orderId = searchParams.orderId;
+  const setCoinBalance = useSetCoinBalance();
+  
   const nextCookies = cookies();
-// console.log("token value",nextCookies.get("payload-token",value))
-const token = nextCookies.get("payload-token")
+  const token = nextCookies.get("payload-token")
   const response = await getServerSideUser(nextCookies);
   
   if (response.status === 401) {
@@ -45,6 +48,24 @@ const token = nextCookies.get("payload-token")
 
   const order = data?.data;
 
+  if(order.status === 'completed') {
+     try {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          throw new Error("Failed to fetch updated user data");
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      } catch (fetchError) {
+        console.error("❌ Error fetching coin balance:", fetchError);
+        toast.error("Failed to update balance. Please try again.");
+      }
+  }
+  
   if (!order) return notFound();
 
   if (!user) {
