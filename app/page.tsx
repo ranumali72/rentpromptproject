@@ -142,7 +142,7 @@ const Home = async () => {
     <>
       <div className="relative isolate container mx-auto w-full py-32 md:py-32 lg:py-40">
         <Herobg className="absolute left-0 top-96 sm:top-64 lg:top-24 w-full -z-20" />
-        <Hero />
+        <Hero isLoggedIn={Boolean(user)} />
       </div>
       <BentoGridSecond />
       <div className="w-full pt-20 md:pt-32 space-y-4 mx-4">
