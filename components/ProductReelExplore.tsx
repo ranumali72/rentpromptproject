@@ -166,7 +166,7 @@ const ProductReel = (props: ProductReelProps) => {
                 href={`/product/${product.slug}`}
                 user={user}
                 buybtn
-                profilecard
+                // profilecard
                 productUserId={product.user_id}
                 className="bg-card-responsive"
                 productCard={true}
