@@ -29,8 +29,57 @@ const CommunityBlog = () => {
   }, []);
 
   if (loading) {
-    return <div className="text-center text-foreground">Loading...</div>;
-  }
+  return (
+    <div className="pb-12 md:pb-24 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="flex items-center justify-between mb-10">
+        {/* Title skeleton */}
+        <div className="h-10 w-48 bg-gray-300 rounded animate-pulse"></div>
+        
+        {/* Button skeleton */}
+        <div className="h-12 w-32 bg-gray-300 rounded-full animate-pulse"></div>
+      </div>
+
+      <div className="grid gap-4 md:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+        {[...Array(4)].map((_, index) => (
+          <div key={index} className="bg-card-responsive rounded-lg shadow-md border border-border overflow-hidden">
+            {/* Image skeleton */}
+            <div className="w-full h-48 bg-gray-300 animate-pulse"></div>
+            
+            <div className="p-4">
+              {/* Tags skeleton */}
+              <div className="flex gap-2 mb-2">
+                <div className="h-6 w-16 bg-gray-300 rounded-full animate-pulse"></div>
+                <div className="h-6 w-20 bg-gray-300 rounded-full animate-pulse"></div>
+              </div>
+
+              {/* Title skeleton */}
+              <div className="mb-2">
+                <div className="h-6 w-3/4 bg-gray-300 rounded animate-pulse mb-2"></div>
+               
+              </div>
+
+              {/* Description skeleton */}
+              <div className="mb-3">
+                <div className="h-4 w-full bg-gray-300 rounded animate-pulse mb-2"></div>
+               
+                <div className="h-4 w-2/3 bg-gray-300 rounded animate-pulse"></div>
+              </div>
+
+              {/* Date and read time skeleton */}
+              <div className="flex justify-between items-center mb-3">
+                <div className="h-4 w-20 bg-gray-300 rounded animate-pulse"></div>
+                <div className="h-4 w-16 bg-gray-300 rounded animate-pulse"></div>
+              </div>
+
+              {/* Button skeleton */}
+              <div className="h-10 w-full bg-gray-300 rounded-lg animate-pulse"></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
   return (
     <div className="pb-12 md:pb-24 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -45,7 +94,7 @@ const CommunityBlog = () => {
              py-2.5 px-4 rounded-full text-sm md:text-lg 
              transition-transform transform hover:scale-105 hover:brightness-110 shadow-md"
           >
-            READ MORE →
+           EXPLORE MORE →
           </Button>
         </Link>
       </div>

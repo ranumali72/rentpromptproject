@@ -13,8 +13,8 @@ export const BountySection = () => {
 
   useEffect(() => {
     const fetchBounties = async () => {
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/getAllBounty?featured=true&limit=4&depth=0`, );
+      try {        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/getAllBounty?limit=4&depth=0`, );
+
         const data = await response.json();
         setBounties(data.data);
       } catch (error) {
@@ -43,21 +43,60 @@ export const BountySection = () => {
         </h2> 
         <Link prefetch={false} href="https://rentprompts.ai/bounties" target="_blank" rel="noreferrer">
           <Button className="w-full sm:w-auto bg-primary  text-white font-semibold py-2.5 px-5 rounded-full text-sm sm:text-base md:text-lg transition-transform hover:scale-105">
-            READ MORE →
+            EXPLORE MORE →
           </Button>
         </Link>
       </div>
 
       {loading ? (
-        <div className="flex justify-center items-center">
-          <p className="text-muted-foreground">Loading bounties...</p>
+  <div className="w-full grid grid-cols-1 gap-5 sm:gap-6 md:gap-8 md:grid-cols-2">
+    {[...Array(4)].map((_, index) => (
+      <div key={index} className="flex w-full">
+        <div className="bg-card w-full p-4 sm:p-5 rounded-xl shadow-md border border-border">
+          {/* Featured badge skeleton */}
+          <div className="flex items-start justify-between gap-4 sm:gap-3 mb-4">
+            <div className="flex flex-col items-start gap-2">
+              <div className="bg-gradient-to-r from-gray-300 to-gray-200 text-transparent text-xs font-extrabold px-3 py-1 rounded-tl-lg rounded-br-lg animate-pulse">
+                FEATURED
+              </div>
+
+              {/* Price skeleton */}
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-16 bg-gray-300 rounded animate-pulse"></div>
+                <div className="h-8 w-8 bg-gray-300 rounded-full animate-pulse"></div>
+              </div>
+            </div>
+
+            {/* Days left skeleton */}
+            <div className="h-6 w-20 bg-gray-300 rounded-full animate-pulse"></div>
+          </div>
+
+          {/* Title skeleton */}
+          <div className="mb-2">
+            <div className="h-6 w-3/4 bg-gray-300 rounded animate-pulse mb-2"></div>
+            <div className="h-6 w-1/2 bg-gray-300 rounded animate-pulse"></div>
+          </div>
+
+          {/* Content skeleton */}
+          <div className="mb-4">
+            <div className="h-4 w-full bg-gray-300 rounded animate-pulse mb-2"></div>
+            <div className="h-4 w-2/3 bg-gray-300 rounded animate-pulse"></div>
+          </div>
+
+          {/* Pills skeleton */}
+          <div className="flex flex-wrap justify-center sm:justify-end items-center gap-2 mt-4">
+            <div className="h-6 w-16 bg-gray-300 rounded-full animate-pulse"></div>
+            <div className="h-6 w-24 bg-gray-300 rounded-full animate-pulse"></div>
+          </div>
         </div>
+      </div>
+    ))}
+  </div>
       ) : bounties?.length > 0 ? (
         <div className="w-full grid grid-cols-1 gap-5 sm:gap-6 md:gap-8 md:grid-cols-2">
           {bounties
-            ?.filter((bounty) => bounty.isFeatured)
-            .slice(0, 4)
-            .map((bounty) => {
+  ?.slice(0, 4)
+  .map((bounty) => {
               const daysLeft = calculateDaysLeft(bounty.completionDate);
               const isExpired = daysLeft < 0;
               const isCompleted = bounty.status === "completed";
