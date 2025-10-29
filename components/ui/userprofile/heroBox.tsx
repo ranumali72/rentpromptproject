@@ -127,6 +127,8 @@ function HeroBoxes() {
                     ? `/generate/${m.type}?id=${m.id}`
                     : `/generate/${m.type}/${m?.slug}`
                 }
+                footerClass="pb-0"
+                productCard={true}
               />
             </div>
           ))}
@@ -176,6 +178,8 @@ function HeroBoxes() {
                         ? `/generate/${m.type}?id=${m.id}`
                         : `/generate/${m.type}/${m?.slug}`
                     }
+                    footerClass="pb-1"
+                    productCard={true}
                   />
                 </div>
               ))}

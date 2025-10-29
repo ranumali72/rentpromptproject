@@ -89,6 +89,7 @@ export const WorkshopCard: React.FC<WorkshopCardProps> = ({ workshop, featured =
       customButtonText="Enroll"
       category={getCategoryName()}
       className={size === 'large' ? 'h-full' : ''}
+      productCard={true}
     />
   );
 };

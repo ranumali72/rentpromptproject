@@ -14,10 +14,13 @@ const CommunityBlog = () => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getFeaturedBlogs`, {
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-        });
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getFeaturedBlogs`,
+          {
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+          }
+        );
         if (res.ok) {
           const { data } = await res.json();
           setFilteredBlogs(data);
@@ -50,7 +53,7 @@ const CommunityBlog = () => {
         </Link>
       </div>
 
-      <div className="grid gap-4 md:gap-6  grid-cols-1  md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ">
         {filteredBlogs.slice(0, 4).map((blog) => (
           <GlobalCard
             key={blog.id}
@@ -60,7 +63,6 @@ const CommunityBlog = () => {
             description={blog.content.substring(0, 250) + "..."}
             isBlog={true}
             images={blog.images}
-            
             isFeatured={blog.isFeatured}
             href={`/blog/${blog.slug}`}
             createdAt={blog.createdAt}
@@ -68,8 +70,9 @@ const CommunityBlog = () => {
             tags={blog.tags?.split(",").map((tag) => tag.trim())}
             category={blog.tags?.split(",")[0]}
             customButtonText="Read More"
+            className="bg-card-responsive"
+            productCard={true}
           />
-
         ))}
       </div>
     </div>

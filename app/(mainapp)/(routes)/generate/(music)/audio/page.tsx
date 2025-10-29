@@ -105,7 +105,7 @@ const MusicGen = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 px-0 sm:px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
           {model?.map((model: any) => (
             <GlobalCard
               key={model.id}
@@ -119,6 +119,7 @@ const MusicGen = () => {
               organization={model.organization}
               href={`/generate/audio/${model?.slug}`}
               price={model.cost}
+              productCard={true}
             />
           ))}
         </div>

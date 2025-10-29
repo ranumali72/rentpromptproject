@@ -46,7 +46,7 @@ const Video = () => {
       };
     },
   });
-  
+
   return (
     <>
       <Loader />
@@ -72,25 +72,25 @@ const Video = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8 ">
+        <div className="grid grid-cols-1 sm:grid-cols-2 px-0 sm:px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8 ">
           {model?.map((model: any) => (
-             <GlobalCard
-                key={model.id}
-                id={model.id}
-                isModel={true}
-                isFeatured={model.isFeatured}
-                name={model.name}
-                description={model.description}
-                images={model.modelImage}
-                modelType={model.type}
-                organization={model.organization}
-                href={`/generate/video/${model?.slug}`}
-                totalCost={model.cost}
-              />
-              ))}
+            <GlobalCard
+              key={model.id}
+              id={model.id}
+              isModel={true}
+              isFeatured={model.isFeatured}
+              name={model.name}
+              description={model.description}
+              images={model.modelImage}
+              modelType={model.type}
+              organization={model.organization}
+              href={`/generate/video/${model?.slug}`}
+              totalCost={model.cost}
+              productCard={true}
+            />
+          ))}
 
-          
-            {/* <Link prefetch href={`/generate/video/${model.id}`} key={model.id} className="h-full">
+          {/* <Link prefetch href={`/generate/video/${model.id}`} key={model.id} className="h-full">
               <CardContainer className="p-2 w-full">
                 <CardBody className="relative border rounded-xl overflow-hidden border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-md flex flex-col h-auto w-full cursor-pointer transition">
                   <div className="relative">
@@ -172,7 +172,6 @@ const Video = () => {
               </CardContainer>
             </Link>
   ))} */}
-
         </div>
         {hasMore && (
           <div

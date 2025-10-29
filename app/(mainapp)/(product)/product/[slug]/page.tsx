@@ -13,13 +13,12 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 const ProductDetailsClient = dynamic(
   () => import("@/components/ProductDetailsClient"),
   { ssr: false }
-); 
+);
 
 // import ProductReel from "@/components/ProductReel";
-const ProductReel = dynamic(
-  () => import("@/components/ProductReel"),
-  { ssr: false }
-);
+const ProductReel = dynamic(() => import("@/components/ProductReel"), {
+  ssr: false,
+});
 
 // Fetch product data from external API
 async function fetchProductData(slug: string) {
@@ -31,19 +30,9 @@ async function fetchProductData(slug: string) {
       method: "GET",
     }
   );
-  if (!response.ok) {
-    if (response.status === 404) {
-      throw new Error("Product not found");
-    }
-    throw new Error("API fetch failed");
-  }
 
   const data = await response.json();
-  const product = data.data; // Payload-style response: { docs: [...] }
-
-  if (!product) {
-    throw new Error("Product not found");
-  }
+  const product = data?.data; // Payload-style response: { docs: [...] }
 
   return product;
 }
@@ -54,7 +43,12 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   try {
     const product = await fetchProductData(slug);
-
+    if (!product) {
+      return {
+        title: "Product Not Found",
+        description: "The requested product could not be found.",
+      };
+    }
     const productUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/product/${product.slug}`;
     const validUrls = product.images?.[0]?.image?.url
       ? [product.images[0].image.url]
@@ -92,40 +86,6 @@ export async function generateMetadata({
 interface PageProps {
   params: { slug: string };
 }
-
-const BREADCRUMBS = [
-  { id: 1, name: "Home", href: "/" },
-  { id: 2, name: "Products", href: "/products" },
-];
-
-// Performance: Separate component for images
-const ProductImages = ({ validUrls }: { validUrls: string[] }) => (
-  <Suspense
-    fallback={<div className="h-[528px] w-full bg-gray-200 animate-pulse" />}
-  >
-    <ScrollArea className="hidden md:block md:w-[40%] h-[528px] md:h-[828px]">
-      <div className="flex flex-col gap-4">
-        {validUrls.map((url, i) => (
-          <div key={i} className="rounded-lg overflow-hidden">
-            <Image
-              className="rounded-lg aspect-square object-cover"
-              src={url}
-              alt={`Product image ${i + 1}`}
-              width={410}
-              height={410}
-              loading={i === 0 ? "eager" : "lazy"}
-              priority={i === 0}
-              quality={85}
-              placeholder="blur"
-              blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R//2Q=="
-            />
-          </div>
-        ))}
-      </div>
-      <ScrollBar orientation="vertical" />
-    </ScrollArea>
-  </Suspense>
-);
 
 const Page = async ({ params: { slug } }: PageProps) => {
   // Performance: Parallel data fetching
