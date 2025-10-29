@@ -30,7 +30,7 @@ const Blog = ({ blogs, user }) => {
             showCostInfo={false}
             name={blog.title}
             description={blog.content.substring(0, 250) + "..."}
-            // isBlog={true}
+            // isBlog={true} 
             images={
               blog.images?.[0]?.image?.sizes?.thumbnail?.url ||
               blog.images?.[0]?.image?.url || placeholderImg
