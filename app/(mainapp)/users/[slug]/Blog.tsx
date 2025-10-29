@@ -30,7 +30,7 @@ const Blog = ({ blogs, user }) => {
             showCostInfo={false}
             name={blog.title}
             description={blog.content.substring(0, 250) + "..."}
-            isBlog={true}
+            // isBlog={true}
             images={
               blog.images?.[0]?.image?.sizes?.thumbnail?.url ||
               blog.images?.[0]?.image?.url || placeholderImg
@@ -41,7 +41,8 @@ const Blog = ({ blogs, user }) => {
             time={blog.time}
             tags={blog.tags?.split(",").map((tag) => tag.trim())}
             category={blog.tags?.split(",")[0]}
-            profilecard={true}
+            // profilecard={true}
+            productCard={true}
           />
 
         ))}

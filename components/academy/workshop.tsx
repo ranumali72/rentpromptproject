@@ -40,7 +40,7 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
         
         const data = await response.json();
         const workshops = data.docs || data.data || [];
-
+        
         // Backend already filtered, just set the data
         setWorkshops(workshops);
       } catch (err) {
