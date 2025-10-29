@@ -116,7 +116,7 @@ const PurchaseProduct = ({
       <Loader />
       <div className="mx-auto">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4  mb-0 md:mb-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-0 md:mb-4 ml-2">
           <div>
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-left text-foreground">
               Product Purchases
@@ -149,10 +149,10 @@ const PurchaseProduct = ({
               {purchases.map((purchase: any) => (
                 <div
                   key={purchase.id}
-                  className="bg-card border border-border p-4 sm:p-6 rounded-lg 
-                           shadow-sm hover:shadow-md cursor-pointer 
-                           transition-all duration-300 h-full flex flex-col
-                           hover:border-primary/30"
+                  className=" border border-border p-4 sm:p-6 rounded-lg 
+                 shadow-sm hover:shadow-md cursor-pointer 
+                 transition-all duration-300 h-full flex flex-col
+                 hover:border-primary/30 mx-3 sm:mx-2"
                   onClick={() => handleCardClick(purchase)}
                 >
                   <div className="space-y-3 sm:space-y-4 text-foreground flex-1">
@@ -350,9 +350,9 @@ const PurchaseProduct = ({
       </div>
 
       {/* Action Buttons */}
-      <div className="pt-3 mt-2 flex items-center justify-end gap-3">
+      <div className="pt-3 flex items-center justify-end gap-3">
         <Button
-          className="mt-2 text-xs sm:text-sm px-3 py-2 h-auto"
+          className="mt-4  text-xs sm:text-sm px-3 py-2 h-auto"
           variant="outline"
           onClick={() => setShowAllDescription(null)}
         >

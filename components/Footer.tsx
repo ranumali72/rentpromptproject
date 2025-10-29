@@ -150,37 +150,37 @@ const Footer = () => {
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"
-                  href="/generate/video?search=wan-2-2-t2v-480p-fast"
+                  href="/generate/image/nano-banana"
+                >
+                  Nano-Banana
+                </Link>
+                <Link
+                  prefetch={true}
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
+                  href="/generate/image/gemini-25-flash"
+                >
+                  Gemini-2.5-Flash
+                </Link>
+                <Link
+                  prefetch={true}
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
+                  href="/generate/image/flux-kontext-max"
+                >
+                  Flux-Kontext-Max
+                </Link>
+                <Link
+                  prefetch={true}
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
+                  href="/generate/video/wan-2-2-t2v-480p-fast"
                 >
                   Wan2.2
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"
-                  href="/generate/image?search=nano-banana"
+                  href="/generate/video/veo-3-fast"
                 >
-                  Nano banana
-                </Link>
-                <Link
-                  prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
-                  href="/generate/text?search=Gemini"
-                >
-                  Gemini 2.5 Pro
-                </Link>
-                <Link
-                  prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
-                  href="/generate/video?search=veo-3"
-                >
-                  Veo 3
-                </Link>
-                <Link
-                  prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
-                  href="/generate/image?search=flux-kontext"
-                >
-                  Flux Kontext
+                  Veo-3-Fast
                 </Link>
                 <Link
                   prefetch={true}
@@ -199,42 +199,42 @@ const Footer = () => {
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
-                  href="/marketplace"
+                  href="/marketplace?search=best-prompts"
                 >
                   Best prompts
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground"
-                  href="/marketplace"
+                  href="/marketplace?search=ai-art-apps"
                 >
                   AI Art Apps
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground"
-                  href="/marketplace"
+                  href="/marketplace?search=veo3-prompts"
                 >
                   Veo3 prompts
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
-                  href="/marketplace"
+                  href="/marketplace?search=sora2-prompts"
                 >
                   Sora 2 prompts
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground"
-                  href="/marketplace"
+                  href="/marketplace?search=marketing-agents"
                 >
                   Marketing Agents
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
-                  href="marketplace"
+                  href="marketplace?search=photography-prompts"
                 >
                   Photography prompts
                 </Link>
