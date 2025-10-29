@@ -30,10 +30,8 @@ async function fetchProductData(slug: string) {
       method: "GET",
     }
   );
-
   const data = await response.json();
   const product = data?.data; // Payload-style response: { docs: [...] }
-
   return product;
 }
 
@@ -49,7 +47,7 @@ export async function generateMetadata({
         description: "The requested product could not be found.",
       };
     }
-    const productUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/product/${product.slug}`;
+    const productUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/product/${product.slug}`;
     const validUrls = product.images?.[0]?.image?.url
       ? [product.images[0].image.url]
       : [];
