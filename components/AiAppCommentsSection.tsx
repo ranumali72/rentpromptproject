@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { toast } from "sonner";
 import {
   MessageCircle,
@@ -10,6 +10,7 @@ import {
   User as UserIcon,
   Edit,
 } from "lucide-react";
+import { Skeleton } from "./ui/skeleton";
 
 import type { User as PayloadUser } from "@/server/payload-types";
 
@@ -47,6 +48,9 @@ const AiAppCommentsSection = ({
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const [isLoadingComments, setIsLoadingComments] = useState(false);
+  const [hasLoadedComments, setHasLoadedComments] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
 
   const mappedReviews = Array.isArray(reviewsArray)
     ? reviewsArray.map((review) => ({
@@ -60,6 +64,7 @@ const AiAppCommentsSection = ({
 
   const fetchComments = async () => {
     try {
+      setIsLoadingComments(true);
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}`,
         {
@@ -82,12 +87,36 @@ const AiAppCommentsSection = ({
       }
     } catch (error) {
       console.error("Error fetching comments:", error);
+    } finally {
+      setIsLoadingComments(false);
     }
   };
 
+  // Lazy load comments when section becomes visible
   useEffect(() => {
-    fetchComments();
-  }, [rappId]);
+    if (hasLoadedComments || !rappId) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !hasLoadedComments) {
+          setIsLoadingComments(true);
+          fetchComments();
+          setHasLoadedComments(true);
+        }
+      },
+      { threshold: 0.1, rootMargin: "100px" } // Start loading 100px before visible
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => {
+      if (sectionRef.current) {
+        observer.unobserve(sectionRef.current);
+      }
+    };
+  }, [rappId, hasLoadedComments]);
 
   const handleToggleForm = () => {
     if (!user?.id) {
@@ -170,7 +199,7 @@ const AiAppCommentsSection = ({
   const hasComments = combinedComments.length > 0;
 
   return (
-    <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
+    <div ref={sectionRef} className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <MessageCircle className="h-6 w-6 text-primary" />
@@ -235,7 +264,28 @@ const AiAppCommentsSection = ({
       )}
 
       <div className="mt-8 space-y-4">
-        {hasComments ? (
+        {isLoadingComments ? (
+          // Skeleton loader with animated pulse effect
+          <div className="space-y-4">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="animate-pulse flex gap-3 rounded-xl border-2 border-border bg-background/60 p-4">
+                <div className="h-10 w-10 rounded-full bg-muted flex-shrink-0" />
+                <div className="flex-1 space-y-3">
+                  <div className="space-y-2">
+                    <div className="h-4 w-32 rounded bg-muted" />
+                    <div className="h-3 w-24 rounded bg-muted" />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-4 w-full rounded bg-muted" />
+                    <div className="h-4 w-11/12 rounded bg-muted" />
+                    <div className="h-4 w-4/5 rounded bg-muted" />
+                  </div>
+                  <div className="h-3 w-28 rounded bg-muted" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : hasComments ? (
           combinedComments.map((item, index) => {
             const author = item.user ?? {};
             const displayName =
