@@ -148,6 +148,7 @@ export const useNotifications = () => {
   };
 
   useEffect(() => {
+    setLoading(true);
   if (userId) {
     fetchNotifications(currentPage, filter);
   }
