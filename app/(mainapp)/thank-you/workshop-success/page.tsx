@@ -434,8 +434,6 @@ const WorkshopSuccessPage = () => {
                 <Link
                   href="/ai-academy"
                   className="w-full sm:w-auto sm:min-w-[200px] bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
-                  target="_blank"
-                  rel="noopener noreferrer"
                 >
                   Go to Home
                 </Link>
