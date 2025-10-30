@@ -100,8 +100,10 @@ const ProductReel = (props: ProductReelProps) => {
         if (axios.isCancel(err) || signal.aborted) return;
         console.error("Error fetching products:", err);
       } finally {
-        setIsLoading(false);
-        setHasInitiallyLoaded(true);
+          if (!signal.aborted) {
+          setIsLoading(false);
+          setHasInitiallyLoaded(true);
+        }
       }
     };
 
