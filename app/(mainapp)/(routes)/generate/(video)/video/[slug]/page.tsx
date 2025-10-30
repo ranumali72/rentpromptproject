@@ -232,7 +232,7 @@ const handleDownloadVideo = async () => {
     setImageFile(e.target.files?.[0] || null);
   };
 
-  if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
+  if (loading) return <div className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50" />
   if (!model) return <p>No model found.</p>;
 
   return (

@@ -21,7 +21,6 @@ import { useInfiniteScroll } from "@/app/hooks/useInfiniteScroll";
 import GlobalCard from "@/app/card";
 
 const MusicGen = () => {
-  // const [model, setModel] = useState<any>([]);
   // const [page, setPage] = useState(1);
   const router = useRouter();
   const pathname = usePathname();
@@ -29,42 +28,6 @@ const MusicGen = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
-
-  // const fetchModels = useCallback(
-  //   async (pageNumber: number) => {
-  //     try {
-  //       setLoading(true);
-  //       const data = await fetchModelsByType("audio", pageNumber, 8); // 8 items per page
-  //       setModel((prev) => [...prev, ...data.data]);
-
-  //       // stop fetching if last page
-  //       if (pageNumber >= data.pagination.totalPages) {
-  //         setHasMore(false);
-  //       }
-  //     } catch (err) {
-  //       console.error(err);
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   },
-  //   []
-  // );
-  // useEffect(() => {
-  //   fetchModels(1);
-  // }, [fetchModels]);
-  // useEffect(() => {
-  //   const fetchModels = async () => {
-  //     try {
-
-  //       const data = await fetchModelsByType("audio");
-  //       console.log("data>>>",data)
-  //       setModel(data?.data);
-  //     } catch (err) {
-  //       console.error(err);
-  //     }
-  //   };
-  //   fetchModels();
-  // }, []);
   const {
     items: model,
     loading,
@@ -82,7 +45,7 @@ const MusicGen = () => {
 
   return (
     <>
-      <Loader />
+      {/* <Loader /> */}
       <Container>
         <div className="px-4 py-8 relative mt-10 md:mt-12">
           <div className="flex flex-col items-start gap-2">
@@ -105,8 +68,16 @@ const MusicGen = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 px-0 sm:px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
-          {model?.map((model: any) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
+          {loading || !model || model.length === 0 ? (
+            Array.from({ length: 8 }).map((_, index) => (
+              <div
+                key={`video-model-skeleton-${index}`}
+                className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50"
+              />
+            ))
+          ) : (
+            model?.map((model: any) => (
             <GlobalCard
               key={model.id}
               id={model.id}
@@ -121,7 +92,7 @@ const MusicGen = () => {
               price={model.cost}
               productCard={true}
             />
-          ))}
+          )))}
         </div>
         {hasMore && (
           <div

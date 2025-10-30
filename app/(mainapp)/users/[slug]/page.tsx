@@ -112,7 +112,8 @@ const page = async ({ params }: PageProps) => {
     console.error("Error fetching bounties:", error);
   }
 
-  const userImage = portfolioUser?.profileImage?.url;
+  const profileImage = portfolioUser?.profileImage?.url ?? `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`;
+    
   const followers = (portfolioUser?.followers as string[])?.length ?? 0;
   const following = (portfolioUser?.following as string[])?.length ?? 0;
   const likes = (portfolioUser?.likes as string[])?.length ?? 0;
@@ -135,7 +136,7 @@ const page = async ({ params }: PageProps) => {
         <div className="relative">
           <Image
             className="w-40 sm:w-40 h-40 sm:h-40 rounded-full object-cover"
-            src={userImage ?? "/png/avatar/2.png"}
+            src={profileImage}
             alt={""}
             width={100}
             height={100}
