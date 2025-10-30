@@ -8,7 +8,8 @@ import {
   LogOut,
   ShoppingBag,
   User,
-  Loader2
+  TrendingUp,
+  TrendingDown
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -17,16 +18,22 @@ import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
 import { useUser } from "@/provider/User";
 import { useCoinBalance, useSetCoinBalance } from "@/lib/userStore";
+import { useCounterAnimation } from "@/app/hooks/use-counter-animation";
 
 const AccountDropdown4 = ({ user }) => {
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [isFetching, setIsFetching] = useState<boolean>(false);
   const router = useRouter();
   const pathname = usePathname();
   const trigger = useRef<HTMLButtonElement | null>(null);
   const dropdown = useRef<HTMLDivElement | null>(null);
   const setCoinBalance = useSetCoinBalance();
   const balance = useCoinBalance();
+  const [previousBalance, setPreviousBalance] = useState<number>(balance);
+  const [balanceDirection, setBalanceDirection] = useState<'up' | 'down' | null>(null);
+  
+  // Animated counter - smoothly transitions between values
+  const animatedBalance = useCounterAnimation(balance, 600);
   
   const profileImage =
     user?.profileImage ??
@@ -75,28 +82,52 @@ const AccountDropdown4 = ({ user }) => {
     }
   }, [pathname]);
 
-  const clickDropdown = async () => {
-      setDropdownOpen(!dropdownOpen)
-      if(!dropdownOpen) {
-        setLoading(true);
-      try {
+  // Fetch balance on dropdown open - ultra lightweight endpoint
+  const fetchBalance = async () => {
+    setIsFetching(true);
+    try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, //calling custom me api endpoint to prevent data leak
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/balance`,
         {
           method: "GET",
           credentials: "include",
         }
       );
+      
       if (!response.ok) {
-        throw new Error("Network response was not ok");
+        throw new Error("Failed to fetch balance");
       }
+      
       const data = await response.json();
-      setCoinBalance(data.data.coinBalance);
-      setLoading(false);
+      const newBalance = data.coinBalance || 0;
+      
+      // Determine direction for animation
+      if (newBalance > balance) {
+        setBalanceDirection('up');
+      } else if (newBalance < balance) {
+        setBalanceDirection('down');
+      }
+      
+      setPreviousBalance(balance);
+      setCoinBalance(newBalance);
+      
+      // Clear direction indicator after animation
+      setTimeout(() => setBalanceDirection(null), 800);
     } catch (error) {
-      console.error("Error fetching user data:", error);
+      // console.error("Error fetching balance:", error);
+    } finally {
+      setIsFetching(false);
     }
-  }
+  };
+
+  const clickDropdown = () => {
+    const willOpen = !dropdownOpen;
+    setDropdownOpen(willOpen);
+    
+    // Fetch fresh balance when opening dropdown
+    if (willOpen) {
+      fetchBalance();
+    }
   }
 
   return (
@@ -151,25 +182,45 @@ const AccountDropdown4 = ({ user }) => {
               </p>
             </div>
           </div>
-          <div className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400  hover:bg-gray-50 hover:text-yellow-600">
-            {loading ? <Loader2 className="mr-2 h-4 w-4 spin-animation" /> :
-            <p className="text-lg font-bold text-body-color dark:text-dark-6 flex items-center gap-1">
-                {balance ? balance.toFixed(1): "NA"}
-             <span className="">
-             <Image
-             src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-             width={24}
-             height={24}
-             alt="Coin"
-             />
-             </span>
-             </p>}
+          <div className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400 hover:bg-gray-50 hover:text-yellow-600">
+            <div className="flex items-center gap-2">
+              <p className="text-lg font-bold text-body-color dark:text-dark-6 flex items-center gap-1.5 relative">
+                {/* Animated counter */}
+                <span className="tabular-nums">
+                  {animatedBalance.toFixed(1)}
+                </span>
+                
+                {/* Coin icon */}
+                <span className="relative">
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                    width={24}
+                    height={24}
+                    alt="Coin"
+                    className={isFetching ? "animate-pulse" : ""}
+                  />
+                </span>
+                
+                {/* Direction indicator - subtle animation */}
+                {balanceDirection === 'up' && (
+                  <TrendingUp 
+                    className="h-4 w-4 text-green-500 animate-in slide-in-from-bottom-2 duration-300" 
+                  />
+                )}
+                {balanceDirection === 'down' && (
+                  <TrendingDown 
+                    className="h-4 w-4 text-red-500 animate-in slide-in-from-top-2 duration-300" 
+                  />
+                )}
+              </p>
+            </div>
+            
             <Link
               prefetch={true}
               href="/pricing"
               onClick={() => setDropdownOpen(false)}
             >
-              <span className="flex items-center gap-2 rounded-full border border-input shadow-md px-2 py-1">
+              <span className="flex items-center gap-2 rounded-full border border-input shadow-md px-2 py-1 hover:bg-indigo-600 hover:text-white transition-colors">
                 Recharge
               </span>
             </Link>
