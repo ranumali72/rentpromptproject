@@ -8,6 +8,7 @@ import {
   LogOut,
   ShoppingBag,
   User,
+  Loader2
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -15,14 +16,16 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
 import { useUser } from "@/provider/User";
-import { useCoinBalance } from "@/lib/userStore";
+import { useCoinBalance, useSetCoinBalance } from "@/lib/userStore";
 
 const AccountDropdown4 = ({ user }) => {
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
   const router = useRouter();
   const pathname = usePathname();
   const trigger = useRef<HTMLButtonElement | null>(null);
   const dropdown = useRef<HTMLDivElement | null>(null);
+  const setCoinBalance = useSetCoinBalance();
   const balance = useCoinBalance();
   
   const profileImage =
@@ -72,6 +75,30 @@ const AccountDropdown4 = ({ user }) => {
     }
   }, [pathname]);
 
+  const clickDropdown = async () => {
+      setDropdownOpen(!dropdownOpen)
+      if(!dropdownOpen) {
+        setLoading(true);
+      try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, //calling custom me api endpoint to prevent data leak
+        {
+          method: "GET",
+          credentials: "include",
+        }
+      );
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+      const data = await response.json();
+      setCoinBalance(data.data.coinBalance);
+      setLoading(false);
+    } catch (error) {
+      console.error("Error fetching user data:", error);
+    }
+  }
+  }
+
   return (
     <>
       {!user && <NavLoginButtonWrapper />}
@@ -79,7 +106,7 @@ const AccountDropdown4 = ({ user }) => {
         {user && (
           <button
             ref={trigger}
-            onClick={() => setDropdownOpen(!dropdownOpen)}
+            onClick={clickDropdown}
             className="p-0 m-0 bg-transparent border-none outline-none shadow-none"
           >
             {/* <span className="sr-only">Open user menu</span> */}
@@ -125,6 +152,7 @@ const AccountDropdown4 = ({ user }) => {
             </div>
           </div>
           <div className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400  hover:bg-gray-50 hover:text-yellow-600">
+            {loading ? <Loader2 className="mr-2 h-4 w-4 spin-animation" /> :
             <p className="text-lg font-bold text-body-color dark:text-dark-6 flex items-center gap-1">
                 {balance ? balance.toFixed(1): "NA"}
              <span className="">
@@ -135,7 +163,7 @@ const AccountDropdown4 = ({ user }) => {
              alt="Coin"
              />
              </span>
-             </p>
+             </p>}
             <Link
               prefetch={true}
               href="/pricing"
