@@ -265,22 +265,22 @@ const AiAppCommentsSection = ({
 
       <div className="mt-8 space-y-4">
         {isLoadingComments ? (
-          // Skeleton loader with animated pulse effect
+          // Enhanced skeleton loader - matches app cards visibility
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="animate-pulse flex gap-3 rounded-xl border-2 border-border bg-background/60 p-4">
-                <div className="h-10 w-10 rounded-full bg-muted flex-shrink-0" />
+              <div key={i} className="animate-pulse flex gap-3 rounded-xl border-2 border-border bg-background/40 p-4">
+                <div className="h-10 w-10 rounded-full border-2 border-border bg-background/40 flex-shrink-0" />
                 <div className="flex-1 space-y-3">
                   <div className="space-y-2">
-                    <div className="h-4 w-32 rounded bg-muted" />
-                    <div className="h-3 w-24 rounded bg-muted" />
+                    <div className="h-4 w-32 rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+                    <div className="h-3 w-24 rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
                   </div>
                   <div className="space-y-2">
-                    <div className="h-4 w-full rounded bg-muted" />
-                    <div className="h-4 w-11/12 rounded bg-muted" />
-                    <div className="h-4 w-4/5 rounded bg-muted" />
+                    <div className="h-4 w-full rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+                    <div className="h-4 w-11/12 rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+                    <div className="h-4 w-4/5 rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
                   </div>
-                  <div className="h-3 w-28 rounded bg-muted" />
+                  <div className="h-3 w-28 rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
                 </div>
               </div>
             ))}
