@@ -145,11 +145,17 @@ const AiAppDetailsClient = ({
   const creatorImageUrl = useMemo(() => {
     if (creator) {
       const profileImage = creator.profileImage;
-      if (typeof profileImage === "string" && profileImage) return profileImage;
+      if (typeof profileImage === "string" && profileImage) {
+        return profileImage;
+      }
       if (profileImage && typeof profileImage === "object") {
-        if (profileImage.url) return profileImage.url as string;
+        if (profileImage.url) {
+          return profileImage.url as string;
+        }
         const thumb = profileImage.sizes?.thumbnail?.url ?? profileImage.sizes?.card?.url;
-        if (thumb) return thumb as string;
+        if (thumb) {
+          return thumb as string;
+        }
       }
     }
     return rapp.creatorProfile?.url ?? defaultCreatorImage;
@@ -379,11 +385,15 @@ const AiAppDetailsClient = ({
                       <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-2 sm:col-span-auto">
                         <div className="h-10 w-10 overflow-hidden rounded-full">
                           <Image
-                            src={rapp.creatorProfile?.url ?? "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/6c4457344663501.647c92db82cef-1-1024x1024.jpg"}
+                            src={creatorImageUrl}
                             alt="Creator avatar"
                             width={40}
                             height={40}
                             className="h-full w-full object-cover"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.src = defaultCreatorImage;
+                            }}
                           />
                         </div>
                         <Link
@@ -626,11 +636,20 @@ const AiAppDetailsClient = ({
                     <div className="flex items-start gap-3">
                       <div className="h-14 w-14 overflow-hidden rounded-full border-2 border-border md:border md:border-border/60">
                         <Image
-                          src={creatorDetails?.profileImage?.url || creatorImageUrl}
+                          src={
+                            creatorDetails?.profileImage?.url || 
+                            creatorDetails?.profileImage?.sizes?.thumbnail?.url ||
+                            creatorImageUrl || 
+                            defaultCreatorImage
+                          }
                           alt={`${creatorDisplayName} avatar`}
                           width={56}
                           height={56}
                           className="h-full w-full object-cover"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.src = defaultCreatorImage;
+                          }}
                         />
                       </div>
                       <div className="space-y-1">
