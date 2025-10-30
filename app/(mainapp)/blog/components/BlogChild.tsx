@@ -432,7 +432,7 @@ const BlogChild = () => {
                 showCostInfo={false}
                 name={blog.title}
                 description={blog.content.substring(0, 250) + "..."}
-                isBlog={true}
+                // isBlog={true}
                 images={blog.images}
                 isFeatured={blog.isFeatured}
                 href={`/blog/${blog.slug}`}
