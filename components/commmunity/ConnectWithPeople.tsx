@@ -40,6 +40,8 @@ export function GlowingEffectDemo() {
           title="Academy"
           description="Empowering learners with comprehensive courses and expert guidance to unlock their full potential."
           href="/ai-academy"
+          target="_blank"
+          rel="noopener noreferrer"
         />
 
         <GridItem
@@ -68,11 +70,13 @@ interface GridItemProps {
   title: string;
   description: React.ReactNode;
   href: string;
+  target?: string;
+  rel?: string;
 }
 
-const GridItem = ({ area, icon, title, description, href }: GridItemProps) => {
+const GridItem = ({ area, icon, title, description, href, target, rel }: GridItemProps) => {
   return (
-    <Link className={`min-h-[12rem] list-none ${area}`} href={href}>
+    <Link className={`min-h-[12rem] list-none ${area}`} href={href} target={target} rel={rel}>
       <div className="relative h-full rounded-xl border bg-card border-border md:p-2 transform hover:scale-105 duration-200">
         <GlowingEffect
           spread={40}

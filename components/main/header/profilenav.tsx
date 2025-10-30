@@ -106,13 +106,13 @@ const AccountDropdown4 = ({ user }) => {
           }`}
         >
           <div className="px-4 py-3 flex flex-row items-center gap-2">
-            <div className="h-8 w-8 rounded-full overflow-hidden">
+            <div className="h-8 w-8 rounded-full overflow-hidden flex-shrink-0">
             <Image
               src={profileImage}
               width={32}
               height={32}
-              alt="Coin"
-              className="object-cover"
+              alt="Profile"
+              className="h-full w-full object-cover rounded-full"
             />
             </div>
             <div>

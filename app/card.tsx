@@ -82,6 +82,8 @@ interface GlobalCardProps {
   // Layout flags (legacy support)
   useCompactBadgeLayout?: boolean;
   useLegacyMetaBadge?: boolean;
+  footerClass?: string;
+  rupee?: boolean;
 }
 
 const GlobalCard: React.FC<GlobalCardProps> = ({
@@ -97,6 +99,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   isModel = false,
   isProd = false,
   isWorkshop = false,
+  rupee = false,
   isAiApp = false,
   showCostInfo = true,
   price = 0,
@@ -125,9 +128,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   buybtn,
   profilecard,
   productCard,
+  footerClass,
 }) => {
-  console.log("profilecard:", profilecard, "productCard:", productCard);
-
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
   const [likeCount, setLikeCount] = useState(likes || likes_length || 0);
@@ -611,7 +613,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               )}
               {organization && (
                 <Badge
-                  className="px-4 mb-2 text-sm font-medium shadow-sm"
+                  className="px-4 mb-4 text-sm font-medium shadow-sm"
                   variant="outline"
                 >
                   {organization}
@@ -627,8 +629,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             </CardContent>
             <CardFooter
               className={`flex justify-between gap-2 ${
-                productCard && "pb-0 sm:pb-3"
-              }`}
+                productCard && "pb-0 sm:pb-4"
+              } ${footerClass}`}
             >
               {showCostInfo && (
                 <Badge
@@ -637,7 +639,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 >
                   {finalPrice === 0 ? (
                     <span className="text-green-200 mr-1">Free</span>
-                  ) : isWorkshop ? (
+                  ) : isWorkshop || rupee ? (
                     <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
                       ₹{finalPrice}
                     </span>

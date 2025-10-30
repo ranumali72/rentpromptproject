@@ -134,12 +134,12 @@ const Footer = () => {
                © {currentYear} CREX RentPrompts Pvt Ltd. All rights reserved.
             </p> */}
           </div>
-          <div className="grid grid-cols-2 justify-items-center md:grid-cols-3 gap-4 w-full sm:gap-8 lg:col-span-2">
-            <div className="">
+          <div className="grid grid-cols-2 justify-items-center md:grid-cols-3 !gap-8 w-full sm:!gap-8 lg:col-span-2">
+            <div className="text-center">
               <p className="font-medium text-secondary-foreground">
                 Models
               </p>
-              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary justify-center">
+              <nav className="flex flex-col mt-4 space-y-1 text-sm text-primary">
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"
@@ -191,11 +191,11 @@ const Footer = () => {
                 </Link>
               </nav>
             </div>
-            <div>
+            <div className="text-center">
               <p className="font-medium text-secondary-foreground">
                 MarketPlace
               </p>
-              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary justify-center">
+              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary">
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
@@ -247,7 +247,7 @@ const Footer = () => {
                 </Link>
               </nav>
             </div>
-            <div>
+            <div className="text-center">
               <p className="font-medium text-secondary-foreground">
                 Learn More
               </p>
@@ -284,6 +284,8 @@ const Footer = () => {
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
                   href="/ai-academy"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
                   Resource
                 </Link>

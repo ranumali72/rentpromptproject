@@ -22,13 +22,13 @@ export const metadata: Metadata =
           "AI-powered Platforms",
         ],
         alternates: {
-          canonical: `${process.env.PAYLOAD_PUBLIC_SITE_URL}/marketplace`,
+          canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/marketplace`,
         },
         openGraph: {
           title: "Gen AI Marketplace - Discover Insights on Generative AI | Rentprompts",
           description:
             "Stay updated with insights on Generative AI tools, marketplace trends, and AI innovations on RentPrompts.",
-          url: `${process.env.PAYLOAD_PUBLIC_SITE_URL}/marketplace`,
+          url: `${process.env.NEXT_PUBLIC_SERVER_URL}/marketplace`,
           siteName: "Rentprompts",
           images: [
             {

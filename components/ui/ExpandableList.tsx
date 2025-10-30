@@ -84,7 +84,7 @@ const ExpandableList = ({ items, user }) => {
               createdAt={item.createdAt}
               tags={tagsData}
               className="h-full"
-              profilecard={true}
+              productCard={true}
               isLiked={isliked}
             />
           );

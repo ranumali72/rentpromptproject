@@ -81,13 +81,13 @@ export const metadata: Metadata = {
     "Create Money Making AI Apps",
   ],
   alternates: {
-    canonical: `${process.env.PAYLOAD_PUBLIC_SITE_URL}/marketplace`,
+    canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/marketplace`,
   },
   openGraph: {
     title: "Gen AI Marketplace - Discover AI Apps and Assets | Rentprompts",
     description:
       "The ultimate platform for AI engineers, and creative minds to buy, sell, and monetize AI prompts and applications effortlessly.",
-    url: `${process.env.PAYLOAD_PUBLIC_SITE_URL}/marketplace`,
+    url: `${process.env.NEXT_PUBLIC_SERVER_URL}/marketplace`,
     siteName: "Rentprompts",
     images: [
       {

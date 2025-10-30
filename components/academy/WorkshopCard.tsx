@@ -78,7 +78,8 @@ export const WorkshopCard: React.FC<WorkshopCardProps> = ({ workshop, featured =
       price={formatPrice()}
       images={validImages}
       isFeatured={workshop.isFeatured || featured}
-      isWorkshop={true}
+      // isWorkshop={true}
+      rupee={true}
       href={`/ai-academy/workshop/${workshop.slug}`}
       creator={{
         user_name: getInstructorName(),
@@ -89,6 +90,7 @@ export const WorkshopCard: React.FC<WorkshopCardProps> = ({ workshop, featured =
       customButtonText="Enroll"
       category={getCategoryName()}
       className={size === 'large' ? 'h-full' : ''}
+      productCard={true}
     />
   );
 };

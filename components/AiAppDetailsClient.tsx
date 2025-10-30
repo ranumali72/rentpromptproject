@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import AiAppCommentsSection from "@/components/AiAppCommentsSection";
 import LikeButton from "@/components/RappLikeButton";
 import GetPrompt from "@/components/ui/GetPrompt";
+import { Skeleton } from "@/components/ui/skeleton";
 // import AiAppWishlistButton from "@/components/AiAppWishlistButton";
 import AiAppStickyHeader from "@/components/AiAppStickyHeader";
 import dynamic from "next/dynamic";
@@ -37,6 +38,7 @@ interface AiAppDetailsClientProps {
   faqItems: any[];
   faqFallback: string;
   createdTimeLabel: string;
+  initialUserRating: number;
 }
 
 const AiAppDetailsClient = ({
@@ -53,11 +55,17 @@ const AiAppDetailsClient = ({
   faqItems,
   faqFallback,
   createdTimeLabel,
+  initialUserRating,
 }: AiAppDetailsClientProps) => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [likeCount, setLikeCount] = useState(likes);
   const [liked, setLiked] = useState(isInitiallyLiked);
+  const [creatorDetails, setCreatorDetails] = useState<any>(null);
+  const [creatorAppsData, setCreatorAppsData] = useState<any[]>([]);
+  const [isLoadingCreator, setIsLoadingCreator] = useState(false);
+  const [hasLoadedCreator, setHasLoadedCreator] = useState(false);
   const generateSectionRef = useRef<HTMLDivElement | null>(null);
+  const creatorSectionRef = useRef<HTMLDivElement | null>(null);
   const router = useRouter();
 
   const handleLikeChange = useCallback((nextLikes: number, isLike: boolean) => {
@@ -130,6 +138,77 @@ const AiAppDetailsClient = ({
 
     return apps;
   }, [creator?.rapps, rapp.creatorApps, rapp.id, rapp.slug]);
+
+  // Lazy load creator details when section becomes visible
+  useEffect(() => {
+    if (hasLoadedCreator || !rapp.creatorId) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !hasLoadedCreator) {
+          setIsLoadingCreator(true);
+          setHasLoadedCreator(true);
+          
+          // Fetch creator details and apps in parallel
+          const creatorId = rapp.creatorId || rapp.userId;
+          const creatorSlug = rapp.creatorName || rapp.user;
+          
+          Promise.all([
+            // Fetch creator details - using dedicated creator-profile endpoint for minimal data
+            (creatorId || creatorSlug) ? fetch(
+              creatorSlug
+                ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/creator-profile/${encodeURIComponent(creatorSlug)}`
+                : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${creatorId}`,
+              {
+                method: "GET",
+                headers: { "Content-Type": "application/json" },
+              }
+            ).then(res => res.ok ? res.json() : null).catch(() => null) : Promise.resolve(null),
+            
+            // Fetch creator apps
+            creatorId ? fetch(
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-user-approved-rapps/${creatorId}`,
+              {
+                method: "GET",
+                headers: { "Content-Type": "application/json" },
+              }
+            ).then(res => res.ok ? res.json() : null).catch(() => null) : Promise.resolve(null)
+          ]).then(([creatorData, appsData]) => {
+            if (creatorData) {
+              const creatorDoc = creatorData?.doc ?? creatorData;
+              setCreatorDetails(creatorDoc);
+            }
+            
+            if (appsData?.docs) {
+              const apps = appsData.docs
+                .filter((app: any) => app && app.id !== rapp.id && app.slug !== rapp.slug)
+                .slice(0, 3)
+                .map((app: any) => ({
+                  id: app.id,
+                  name: app.name,
+                  slug: app.slug,
+                  thumbnail: app.images?.[0]?.image?.url || null
+                }));
+              setCreatorAppsData(apps);
+            }
+          }).finally(() => {
+            setIsLoadingCreator(false);
+          });
+        }
+      },
+      { threshold: 0.1, rootMargin: "200px" }
+    );
+
+    if (creatorSectionRef.current) {
+      observer.observe(creatorSectionRef.current);
+    }
+
+    return () => {
+      if (creatorSectionRef.current) {
+        observer.unobserve(creatorSectionRef.current);
+      }
+    };
+  }, [rapp.creatorId, rapp.userId, rapp.creatorName, rapp.user, rapp.id, rapp.slug, hasLoadedCreator]);
 
   const handleTryNowClick = useCallback(() => {
     if (!user) {
@@ -334,7 +413,7 @@ const AiAppDetailsClient = ({
                   {/* Rating */}
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center gap-2">
-                      <StarRating rappId={rapp.id} user={user} />
+                      <StarRating rappId={rapp.id} user={user} initialRating={initialUserRating} />
                       <span className="text-sm text-muted-foreground">
                         {user ? "Rate this app" : "Login to rate"}
                       </span>
@@ -457,48 +536,82 @@ const AiAppDetailsClient = ({
 
 
             <ScrollAnimations animation="slideLeft" delay={300}>
-              <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg space-y-4 md:mx-0 md:border md:border-border/60">
-                <div className="flex items-start gap-3">
-                  <div className="h-14 w-14 overflow-hidden rounded-full border-2 border-border md:border md:border-border/60">
-                    <Image
-                      src={creatorImageUrl}
-                      alt={`${creatorDisplayName} avatar`}
-                      width={56}
-                      height={56}
-                      className="h-full w-full object-cover"
-                    />
+              <div ref={creatorSectionRef} className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg space-y-4 md:mx-0 md:border md:border-border/60">
+                {isLoadingCreator ? (
+                  // Skeleton loader for creator section with better visual hierarchy
+                  <div className="animate-pulse space-y-4">
+                    {/* Creator Profile Skeleton */}
+                    <div className="flex items-start gap-3">
+                      <div className="h-14 w-14 rounded-full bg-muted" />
+                      <div className="flex-1 space-y-2">
+                        <div className="h-5 w-32 rounded bg-muted" />
+                        <div className="h-4 w-40 rounded bg-muted" />
+                      </div>
+                    </div>
+                    
+                    {/* Bio Skeleton */}
+                    <div className="space-y-2">
+                      <div className="h-4 w-full rounded bg-muted" />
+                      <div className="h-4 w-4/5 rounded bg-muted" />
+                      <div className="h-4 w-3/4 rounded bg-muted" />
+                    </div>
+                    
+                    {/* Apps Section Skeleton */}
+                    <div className="space-y-3">
+                      <div className="h-4 w-48 rounded bg-muted" />
+                      <div className="space-y-2">
+                        {[1, 2, 3].map((i) => (
+                          <div key={i} className="flex items-center gap-3 rounded-lg border-2 border-border bg-background/40 px-3 py-2">
+                            <div className="h-9 w-9 rounded-md bg-muted" />
+                            <div className="h-4 flex-1 rounded bg-muted" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                  <div className="space-y-1">
-                    <h3 className="text-lg font-semibold text-foreground leading-tight">
-                      {creatorDisplayName}
-                    </h3>
-                    {creatorProfilePath && (
-                      <Link
-                        prefetch={true}
-                        href={creatorProfilePath}
-                        className="text-sm text-primary transition-colors hover:text-primary/80"
-                      >
-                        View creator profile
-                      </Link>
-                    )}
-                  </div>
-                </div>
+                ) : (
+                  <>
+                    <div className="flex items-start gap-3">
+                      <div className="h-14 w-14 overflow-hidden rounded-full border-2 border-border md:border md:border-border/60">
+                        <Image
+                          src={creatorDetails?.profileImage?.url || creatorImageUrl}
+                          alt={`${creatorDisplayName} avatar`}
+                          width={56}
+                          height={56}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-lg font-semibold text-foreground leading-tight">
+                          {creatorDetails?.user_name || creatorDisplayName}
+                        </h3>
+                        {creatorProfilePath && (
+                          <Link
+                            prefetch={true}
+                            href={creatorProfilePath}
+                            className="text-sm text-primary transition-colors hover:text-primary/80"
+                          >
+                            View creator profile
+                          </Link>
+                        )}
+                      </div>
+                    </div>
 
-                <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
-                  {creatorBioDescription && creatorBioDescription.trim().length > 0 ? (
-                    <p>{creatorBioDescription}</p>
-                  ) : (
-                    <p>This creator hasn’t shared additional details yet.</p>
-                  )}
-                </div>
+                    <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
+                      {(creatorDetails?.bio || creatorBioDescription) ? (
+                        <p>{creatorDetails?.bio || creatorBioDescription}</p>
+                      ) : (
+                        <p>This creator hasn't shared additional details yet.</p>
+                      )}
+                    </div>
 
-                <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-foreground uppercase tracking-wide">
-                    Other AI apps by {creatorDisplayName}
-                  </h4>
-                  {creatorApps.length > 0 ? (
-                    <ul className="space-y-2">
-                      {creatorApps.map((app) => {
+                    <div className="space-y-3">
+                      <h4 className="text-sm font-semibold text-foreground uppercase tracking-wide">
+                        Other AI apps by {creatorDetails?.user_name || creatorDisplayName}
+                      </h4>
+                      {(creatorAppsData.length > 0 || creatorApps.length > 0) ? (
+                        <ul className="space-y-2">
+                          {(creatorAppsData.length > 0 ? creatorAppsData : creatorApps).map((app) => {
                         const thumbnailSrc =
                           app.thumbnail ??
                           `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
@@ -520,31 +633,33 @@ const AiAppDetailsClient = ({
                           </div>
                         );
 
-                        return (
-                          <li key={app.id}>
-                            {app.slug ? (
-                              <Link
-                                prefetch={true}
-                                href={`/ai-apps/${app.slug}`}
-                                className="flex items-center rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-muted-foreground transition hover:border-primary/60 hover:text-foreground md:border md:border-border/40"
-                              >
-                                {content}
-                              </Link>
-                            ) : (
-                              <div className="flex items-center rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-muted-foreground md:border md:border-border/40">
-                                {content}
-                              </div>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">
-                      No other apps published yet.
-                    </p>
-                  )}
-                </div>
+                            return (
+                              <li key={app.id}>
+                                {app.slug ? (
+                                  <Link
+                                    prefetch={true}
+                                    href={`/ai-apps/${app.slug}`}
+                                    className="flex items-center rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-muted-foreground transition hover:border-primary/60 hover:text-foreground md:border md:border-border/40"
+                                  >
+                                    {content}
+                                  </Link>
+                                ) : (
+                                  <div className="flex items-center rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-muted-foreground md:border md:border-border/40">
+                                    {content}
+                                  </div>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          No other apps published yet.
+                        </p>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
             </ScrollAnimations>
 

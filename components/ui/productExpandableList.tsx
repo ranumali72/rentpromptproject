@@ -33,7 +33,7 @@ const ProductExpandableList = ({ items, user }) => {
               rating={item.rating}
               href={`/product/${item.slug}`}
               user={user}
-              profilecard={true}
+              productCard={true}
               isLiked={isliked}
             />
           )
