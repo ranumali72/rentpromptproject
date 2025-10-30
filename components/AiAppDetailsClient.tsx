@@ -183,7 +183,8 @@ const AiAppDetailsClient = ({
       const name = candidate.name ?? candidate.title ?? candidate.slug;
       const slug = candidate.slug ?? candidate.handle ?? candidate._id;
       if (!id || !name || id === rapp.id || slug === rapp.slug) continue;
-      apps.push({ id: String(id), name: String(name), slug: slug ? String(slug) : undefined, thumbnail: candidate.thumbnail });
+      const thumbnail = candidate.thumbnail ?? candidate.images?.[0]?.url ?? candidate.images?.[0]?.image?.url ?? null;
+      apps.push({ id: String(id), name: String(name), slug: slug ? String(slug) : undefined, thumbnail });
       if (apps.length >= 3) break;
     }
 
@@ -238,7 +239,7 @@ const AiAppDetailsClient = ({
                   id: app.id,
                   name: app.name,
                   slug: app.slug,
-                  thumbnail: app.images?.[0]?.image?.url || null
+                  thumbnail: app.images?.[0]?.url || app.images?.[0]?.image?.url || null
                 }));
               setCreatorAppsData(apps);
             }
