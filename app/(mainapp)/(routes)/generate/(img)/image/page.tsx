@@ -65,7 +65,7 @@ const Imgen = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 px-0 sm:px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
           {model?.map((model: any) => (
             <GlobalCard
               key={model.id}
@@ -79,6 +79,7 @@ const Imgen = () => {
               organization={model.organization}
               href={`/generate/image/${model?.slug}`}
               totalCost={model.cost}
+              productCard={true}
             />
           ))}
 

@@ -22,7 +22,11 @@ interface Course {
   type?: string[];
 }
 
-export default function PopularCoursesSlider({ excludeId }: { excludeId?: string }) {
+export default function PopularCoursesSlider({
+  excludeId,
+}: {
+  excludeId?: string;
+}) {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isMobile, setIsMobile] = useState<boolean>(false);
@@ -31,16 +35,16 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
   // Detect mobile screen size with debounce for smooth transitions
   useEffect(() => {
     setIsClient(true); // Mark as client-side rendered
-    
+
     let resizeTimer: NodeJS.Timeout;
     const checkMobile = () => {
       // Clear previous timer
       clearTimeout(resizeTimer);
-      
+
       // Debounce resize events for smooth transitions
       resizeTimer = setTimeout(() => {
         const newIsMobile = window.innerWidth < 768; // md breakpoint
-        
+
         // If screen size category changed, force re-render to reset animations
         if (newIsMobile !== isMobile) {
           setIsMobile(newIsMobile);
@@ -50,13 +54,13 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
         }
       }, 150); // 150ms debounce
     };
-    
+
     checkMobile();
-    window.addEventListener('resize', checkMobile);
-    
+    window.addEventListener("resize", checkMobile);
+
     return () => {
       clearTimeout(resizeTimer);
-      window.removeEventListener('resize', checkMobile);
+      window.removeEventListener("resize", checkMobile);
     };
   }, [isMobile]);
 
@@ -72,7 +76,7 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
         const coursesData: Course[] = response?.data || [];
         setCourses(coursesData);
       } catch (e) {
-        console.error('Error fetching popular courses:', e);
+        console.error("Error fetching popular courses:", e);
         setCourses([]);
       } finally {
         setLoading(false);
@@ -100,29 +104,36 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
 
   // Exclude the current course (if provided)
   const displayCourses = useMemo(() => {
-    const list = excludeId ? sorted.filter(c => c.id !== excludeId) : sorted;
+    const list = excludeId ? sorted.filter((c) => c.id !== excludeId) : sorted;
     return list;
   }, [sorted, excludeId]);
 
   // Prepare courses for display based on count and screen size
   const { marqueeCourses, shouldAutoScroll } = useMemo(() => {
-    if (displayCourses.length === 0) return { marqueeCourses: [] as Course[], shouldAutoScroll: false };
-    
+    if (displayCourses.length === 0)
+      return { marqueeCourses: [] as Course[], shouldAutoScroll: false };
+
     // If we have only 1 course, show it without auto-scroll
     if (displayCourses.length === 1) {
       return { marqueeCourses: displayCourses, shouldAutoScroll: false };
     }
-    
+
     // Mobile: Enable auto-scroll for 2+ courses
     if (isMobile && displayCourses.length >= 2) {
-      return { marqueeCourses: [...displayCourses, ...displayCourses], shouldAutoScroll: true };
+      return {
+        marqueeCourses: [...displayCourses, ...displayCourses],
+        shouldAutoScroll: true,
+      };
     }
-    
+
     // Desktop: Only enable auto-scroll for 4+ courses
     if (!isMobile && displayCourses.length >= 4) {
-      return { marqueeCourses: [...displayCourses, ...displayCourses], shouldAutoScroll: true };
+      return {
+        marqueeCourses: [...displayCourses, ...displayCourses],
+        shouldAutoScroll: true,
+      };
     }
-    
+
     // Otherwise, show courses without auto-scroll (no duplication)
     return { marqueeCourses: displayCourses, shouldAutoScroll: false };
   }, [displayCourses, isMobile]);
@@ -139,7 +150,10 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
         <div className="flex gap-4 px-4">
           {/* Skeleton loader */}
           {[1, 2, 3].map((i) => (
-            <div key={i} className="flex-none w-[280px] h-[400px] bg-muted/20 rounded-lg animate-pulse" />
+            <div
+              key={i}
+              className="flex-none w-[280px] h-[400px] bg-muted/20 rounded-lg animate-pulse"
+            />
           ))}
         </div>
       </div>
@@ -149,7 +163,7 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
   return (
     <div className="w-full overflow-hidden transition-all duration-300">
       <HorizontalScrollContainer
-        key={`slider-${isMobile ? 'mobile' : 'desktop'}-${shouldAutoScroll}`} // Force re-mount on mode change
+        key={`slider-${isMobile ? "mobile" : "desktop"}-${shouldAutoScroll}`} // Force re-mount on mode change
         className="py-2 px-4 sm:px-6 md:px-0" // Add horizontal padding on mobile/tablet
         cardWidth={isMobile ? 280 : 320} // Responsive width based on screen size
         gap={16}
@@ -162,25 +176,25 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
         {marqueeCourses.map((c, idx) => {
           // Process course images - prioritize thumbnail, then image, then attachment
           let imageUrl = null;
-          
+
           // First try thumbnail (preferred for courses)
           if (c.thumbnail) {
-            if (typeof c.thumbnail === 'string') {
+            if (typeof c.thumbnail === "string") {
               imageUrl = c.thumbnail;
-            } else if (typeof c.thumbnail === 'object' && c.thumbnail.url) {
+            } else if (typeof c.thumbnail === "object" && c.thumbnail.url) {
               imageUrl = c.thumbnail.url;
             }
           }
-          
+
           // Fallback to course.image
           if (!imageUrl && c.image) {
-            if (typeof c.image === 'string') {
+            if (typeof c.image === "string") {
               imageUrl = c.image;
-            } else if (typeof c.image === 'object' && c.image.url) {
+            } else if (typeof c.image === "object" && c.image.url) {
               imageUrl = c.image.url;
             }
           }
-          
+
           // Fallback to attachment
           if (!imageUrl && c.attachment?.[0]) {
             const att = c.attachment[0];
@@ -190,34 +204,37 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
               imageUrl = att.url || att?.image?.url || null;
             }
           }
-          
+
           // Normalize URL if needed
-          if (imageUrl && !imageUrl.startsWith('http')) {
-            const serverUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || '';
-            imageUrl = imageUrl.startsWith('/') ? `${serverUrl}${imageUrl}` : imageUrl;
+          if (imageUrl && !imageUrl.startsWith("http")) {
+            const serverUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || "";
+            imageUrl = imageUrl.startsWith("/")
+              ? `${serverUrl}${imageUrl}`
+              : imageUrl;
           }
-          
+
           const validUrls = imageUrl ? [imageUrl] : [];
-          
+
           // Process tags from type field
           const courseTags = c.type || [];
           // Use first tag as category badge, or fallback to "Course"
-          const categoryBadge = courseTags.length > 0 ? courseTags[0] : "Course";
+          const categoryBadge =
+            courseTags.length > 0 ? courseTags[0] : "Course";
 
           return (
-            <div 
-              key={`${c.id}-${idx}`} 
+            <div
+              key={`${c.id}-${idx}`}
               className="flex-none horizontal-scroll-item"
-              style={{ 
-                width: isMobile ? '280px' : '320px',
-                minWidth: isMobile ? '280px' : '320px',
-                flexShrink: 0
+              style={{
+                width: isMobile ? "280px" : "320px",
+                minWidth: isMobile ? "280px" : "320px",
+                flexShrink: 0,
               }}
             >
               <GlobalCard
                 id={c.id}
                 isProd={false}
-                isWorkshop={true}
+                // isWorkshop={true}
                 name={c.title}
                 description={c.shortDescription || ""}
                 price={c.isFree ? 0 : c.cost}
@@ -226,7 +243,7 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
                 href={`/ai-academy/course/${c.slug}`}
                 creator={{
                   user_name: c.instructor?.name || "RentPrompts Academy",
-                  id: ""
+                  id: "",
                 }}
                 createdAt={c.createdAt}
                 showCostInfo={true}
@@ -234,6 +251,7 @@ export default function PopularCoursesSlider({ excludeId }: { excludeId?: string
                 tags={courseTags}
                 category={categoryBadge}
                 className="h-full"
+                productCard={true}
               />
             </div>
           );

@@ -443,7 +443,7 @@ const BlogChild = () => {
                 customButtonText="Read"
                 className="bg-card-responsive"
                 productCard={true}
-                profilecard={true}
+                // profilecard={true}
               />
             ))}
           </div>

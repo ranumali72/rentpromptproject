@@ -23,7 +23,8 @@ interface RappReelProps {
 const FALLBACK_LIMIT = 4;
 
 const RappReel = (props: RappReelProps) => {
-  const { title, subtitle, href, query, user, description,mobileSingleCard } = props;
+  const { title, subtitle, href, query, user, description, mobileSingleCard } =
+    props;
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,10 +53,15 @@ const RappReel = (props: RappReelProps) => {
         setError(null);
 
         const params = new URLSearchParams();
-        const validQuery = (query && typeof query === "object" ? query : {}) as any;
-        if (validQuery.sort) params.append('sort', validQuery.sort);
-        params.append('limit', validQuery.limit?.toString() ?? FALLBACK_LIMIT.toString());
-        if (validQuery.page) params.append('page', validQuery.page.toString());
+        const validQuery = (
+          query && typeof query === "object" ? query : {}
+        ) as any;
+        if (validQuery.sort) params.append("sort", validQuery.sort);
+        params.append(
+          "limit",
+          validQuery.limit?.toString() ?? FALLBACK_LIMIT.toString()
+        );
+        if (validQuery.page) params.append("page", validQuery.page.toString());
 
         // Handle filters within query
         const filters = {
@@ -68,11 +74,10 @@ const RappReel = (props: RappReelProps) => {
           generationType: validQuery.generationType,
         };
 
-
         // Validate and serialize filters
-        if (!filters || typeof filters !== 'object') {
-          console.error('Invalid filters object:', filters);
-          throw new Error('Filters must be a valid object');
+        if (!filters || typeof filters !== "object") {
+          console.error("Invalid filters object:", filters);
+          throw new Error("Filters must be a valid object");
         }
 
         Object.entries(filters).forEach(([key, values]) => {
@@ -82,7 +87,7 @@ const RappReel = (props: RappReelProps) => {
           }
           const filterValues = Array.isArray(values)
             ? values
-            : typeof values === 'string'
+            : typeof values === "string"
             ? [values]
             : [];
           if (filterValues.length === 0) {
@@ -90,7 +95,7 @@ const RappReel = (props: RappReelProps) => {
             return;
           }
           filterValues.forEach((value) => {
-            if (value !== undefined && value !== null && value !== '') {
+            if (value !== undefined && value !== null && value !== "") {
               params.append(`filters[${key}][]`, value.toString());
             }
           });
@@ -124,14 +129,17 @@ const RappReel = (props: RappReelProps) => {
 
         const result = await axios.get(url, {
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
         });
 
         setData(result?.data);
       } catch (error: any) {
-        console.error('Error fetching rapps:', error.response?.data || error.message);
-        setError(error.response?.data?.error || 'Failed to fetch rapps');
+        console.error(
+          "Error fetching rapps:",
+          error.response?.data || error.message
+        );
+        setError(error.response?.data?.error || "Failed to fetch rapps");
       } finally {
         setIsLoading(false);
       }
@@ -150,11 +158,7 @@ const RappReel = (props: RappReelProps) => {
   }
 
   if (!isLoading && error) {
-    return (
-      <div className="text-center text-white py-6">
-        Error: {error}
-      </div>
-    );
+    return <div className="text-center text-white py-6">Error: {error}</div>;
   }
 
   if (!isLoading && rapps.length === 0) {
@@ -166,7 +170,7 @@ const RappReel = (props: RappReelProps) => {
   }
 
   return (
-<section className="py-8 sm:py-16 md:py-20">
+    <section className="py-8 sm:py-16 md:py-20">
       <div className="mb-6 sm:mb-8 mx-2 sm:mx-8">
         <PageHeader
           title={title}
@@ -189,135 +193,147 @@ const RappReel = (props: RappReelProps) => {
             pauseOnHover={true}
             className="relative"
           >
-          {map.map((rapp, i) => {
-            if (!rapp) {
+            {map.map((rapp, i) => {
+              if (!rapp) {
+                return (
+                  <div
+                    key={`rapp-placeholder-${i}`}
+                    className="flex-none w-[calc(100vw-2rem)] min-w-[calc(100vw-2rem)] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
+                  />
+                );
+              }
+
+              // Process rapp images
+              const validUrls = (rapp?.images ?? [])
+                .map((entry: any) => {
+                  if (!entry) return null;
+
+                  if (typeof entry === "string") return entry;
+
+                  if (typeof entry?.url === "string") return entry.url;
+                  if (typeof entry?.image === "string") return entry.image;
+
+                  const imageObj = entry?.image;
+                  if (typeof imageObj?.url === "string") return imageObj.url;
+
+                  const sizes = imageObj?.sizes ?? entry?.sizes;
+                  const sizeUrl =
+                    sizes?.card?.url ??
+                    sizes?.thumbnail?.url ??
+                    sizes?.preview?.url;
+                  if (typeof sizeUrl === "string") return sizeUrl;
+
+                  return null;
+                })
+                .filter(
+                  (url: any): url is string =>
+                    typeof url === "string" && url.length > 0
+                );
+
+              // Process creator data
+              const creatorData =
+                typeof rapp.creator === "object" && rapp.creator
+                  ? {
+                      user_name: rapp.creator.user_name,
+                      id: rapp.creator.id,
+                    }
+                  : undefined;
+
+              // Process tags data
+              const tagsData = rapp.tags
+                ?.map((tag: any) =>
+                  typeof tag === "string" ? tag : tag?.name || tag?.value
+                )
+                .filter(Boolean) as string[];
+
+              const modelNameValue =
+                typeof rapp.model === "object" && rapp.model
+                  ? rapp.model?.name
+                  : (rapp as any).modelName ?? rapp.model ?? "";
+
+              // Backend returns likes_user_id, likes_length directly
+              const rappData = rapp as any;
+
+              // Get likes count - backend returns likes_length or likesCount
+              const resolvedLikesCount =
+                rappData.likes_length ?? rappData.likesCount ?? 0;
+
+              // Get user IDs who liked - backend returns likes_user_id as array of user IDs
+              const likeUserIds = Array.isArray(rappData.likes_user_id)
+                ? rappData.likes_user_id.filter(
+                    (id: any) => typeof id === "string" && id.length > 0
+                  )
+                : [];
+
+              const ratingsArray = Array.isArray(rapp.userRatings)
+                ? rapp.userRatings.filter(Boolean)
+                : [];
+
+              const derivedRating = (() => {
+                if (typeof rapp.rating === "number" && rapp.rating > 0) {
+                  return rapp.rating;
+                }
+                if (typeof rapp.rating === "string") {
+                  const parsed = Number(rapp.rating);
+                  if (Number.isFinite(parsed) && parsed > 0) {
+                    return parsed;
+                  }
+                }
+                if (!ratingsArray.length) return undefined;
+                const total = ratingsArray.reduce((sum: number, entry: any) => {
+                  if (!entry) return sum;
+                  const ratingValue =
+                    typeof entry === "number"
+                      ? entry
+                      : typeof entry === "object" && entry !== null
+                      ? Number(entry.rating ?? 0)
+                      : 0;
+                  return sum + (Number.isFinite(ratingValue) ? ratingValue : 0);
+                }, 0);
+                const average = total / ratingsArray.length;
+                return average > 0 ? average : undefined;
+              })();
+
               return (
                 <div
-                  key={`rapp-placeholder-${i}`}
-                  className="flex-none w-[calc(100vw-2rem)] min-w-[calc(100vw-2rem)] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
-                />
-              );
-            }
-
-            // Process rapp images
-            const validUrls = (rapp?.images ?? [])
-              .map((entry: any) => {
-                if (!entry) return null;
-
-                if (typeof entry === "string") return entry;
-
-                if (typeof entry?.url === "string") return entry.url;
-                if (typeof entry?.image === "string") return entry.image;
-
-                const imageObj = entry?.image;
-                if (typeof imageObj?.url === "string") return imageObj.url;
-
-                const sizes = imageObj?.sizes ?? entry?.sizes;
-                const sizeUrl = sizes?.card?.url ?? sizes?.thumbnail?.url ?? sizes?.preview?.url;
-                if (typeof sizeUrl === "string") return sizeUrl;
-
-                return null;
-              })
-              .filter((url: any): url is string => typeof url === "string" && url.length > 0);
-
-            // Process creator data
-            const creatorData =
-              typeof rapp.creator === "object" && rapp.creator
-                ? {
-                    user_name: rapp.creator.user_name,
-                    id: rapp.creator.id,
-                  }
-                : undefined;
-
-            // Process tags data
-            const tagsData = rapp.tags
-              ?.map((tag: any) => (typeof tag === "string" ? tag : tag?.name || tag?.value))
-              .filter(Boolean) as string[];
-
-            const modelNameValue =
-              typeof rapp.model === "object" && rapp.model
-                ? rapp.model?.name
-                : (rapp as any).modelName ?? rapp.model ?? "";
-
-            // Backend returns likes_user_id, likes_length directly
-            const rappData = rapp as any;
-            
-            // Get likes count - backend returns likes_length or likesCount
-            const resolvedLikesCount = rappData.likes_length ?? rappData.likesCount ?? 0;
-            
-            // Get user IDs who liked - backend returns likes_user_id as array of user IDs
-            const likeUserIds = Array.isArray(rappData.likes_user_id) 
-              ? rappData.likes_user_id.filter((id: any) => typeof id === 'string' && id.length > 0)
-              : [];
-
-            const ratingsArray = Array.isArray(rapp.userRatings)
-              ? rapp.userRatings.filter(Boolean)
-              : [];
-
-            const derivedRating = (() => {
-              if (typeof rapp.rating === 'number' && rapp.rating > 0) {
-                return rapp.rating;
-              }
-              if (typeof rapp.rating === 'string') {
-                const parsed = Number(rapp.rating);
-                if (Number.isFinite(parsed) && parsed > 0) {
-                  return parsed;
-                }
-              }
-              if (!ratingsArray.length) return undefined;
-              const total = ratingsArray.reduce((sum: number, entry: any) => {
-                if (!entry) return sum;
-                const ratingValue = typeof entry === 'number'
-                  ? entry
-                  : typeof entry === 'object' && entry !== null
-                    ? Number(entry.rating ?? 0)
-                    : 0;
-                return sum + (Number.isFinite(ratingValue) ? ratingValue : 0);
-              }, 0);
-              const average = total / ratingsArray.length;
-              return average > 0 ? average : undefined;
-            })();
-
-            return (
-              <div
-                key={`rapp-${i}`}
-                // className="flex-none w-[calc(0.7*(100vw-2rem))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item"
-              className={`flex-none ${
+                  key={`rapp-${i}`}
+                  // className="flex-none w-[calc(0.7*(100vw-2rem))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item"
+                  className={`flex-none ${
                     mobileSingleCard
                       ? "w-[calc(100vw-2rem)] min-w-[calc(100vw-2rem)]" // 👈 1 full card per view
                       : "w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))]" // default multiple cards
                   } sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item `}
-              
-              >
-                <GlobalCard
-                  id={rapp.id}
-                  name={rapp.name}
-                  isProd={true}
-                  isAiApp={true}
-                  description={rapp.description}
-                  totalCost={rapp.totalCost}
-                  price={rapp.price}
-                  images={validUrls}
-                  modelType={rapp.modelType}
-                  modelName={modelNameValue}
-                  isFeatured={rapp.isFeatured}
-                  likes={resolvedLikesCount}
-                  likes_user_id={likeUserIds}
-                  rating={derivedRating}
-                  href={`/ai-apps/${rapp.slug}`}
-                  user={user}
-                  creator={creatorData}
-                  createdAt={rapp.createdAt}
-                  tags={tagsData}
-                  onClick={() => handleItemClick(rapp)}
-                  className="h-full"
-                  profilecard={true}
-                  useCompactBadgeLayout
-                  useLegacyMetaBadge
-                />
-              </div>
-            );
-          })}
+                >
+                  <GlobalCard
+                    id={rapp.id}
+                    name={rapp.name}
+                    isProd={true}
+                    isAiApp={true}
+                    description={rapp.description}
+                    totalCost={rapp.totalCost}
+                    price={rapp.price}
+                    images={validUrls}
+                    modelType={rapp.modelType}
+                    modelName={modelNameValue}
+                    isFeatured={rapp.isFeatured}
+                    likes={resolvedLikesCount}
+                    likes_user_id={likeUserIds}
+                    rating={derivedRating}
+                    href={`/ai-apps/${rapp.slug}`}
+                    user={user}
+                    creator={creatorData}
+                    createdAt={rapp.createdAt}
+                    tags={tagsData}
+                    onClick={() => handleItemClick(rapp)}
+                    className="h-full"
+                    profilecard={true}
+                    useCompactBadgeLayout
+                    useLegacyMetaBadge
+                    footerClass="pb-0"
+                  />
+                </div>
+              );
+            })}
           </HorizontalScrollContainer>
         </div>
       </div>
