@@ -214,7 +214,13 @@ const Navbar = ({ user }) => {
 
               {/* Academy - Always visible */}
               <li>
-                <Link href="/ai-academy" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link 
+                  href="/ai-academy" 
+                  onClick={() => setMenuOpen(false)} 
+                  className="flex gap-2 items-center"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   <Icons.academyicon />
                   ACADEMY
                 </Link>

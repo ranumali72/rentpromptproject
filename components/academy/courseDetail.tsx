@@ -315,7 +315,7 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
           <h1 className="text-3xl font-bold">Course Not Found</h1>
           <p className="text-muted-foreground">The course you're looking for doesn't exist.</p>
           <Button asChild>
-            <a href="/ai-academy">Back to Academy</a>
+            <a href="/ai-academy" target="_blank" rel="noopener noreferrer">Back to Academy</a>
           </Button>
         </div>
       </div>

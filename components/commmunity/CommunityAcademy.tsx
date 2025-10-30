@@ -58,7 +58,7 @@ const CommunityAcademy = () => {
         <h2 className="text-3xl md:text-4xl font-medium text-secondary-foreground">
           Academy
         </h2>
-        <Link prefetch href="/ai-academy" className="shrink-0">
+        <Link prefetch href="/ai-academy" className="shrink-0" target="_blank" rel="noopener noreferrer">
           <Button variant="default" className="rounded-full text-sm md:text-md">
             VIEW MORE →
           </Button>
@@ -89,6 +89,8 @@ const CommunityAcademy = () => {
                     prefetch
                     href="/ai-academy"
                     className="text-[hsl(var(--primary))] transition-all duration-300 group-hover:text-foreground"
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
                     See more →
                   </Link>

@@ -132,7 +132,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
           <h1 className="text-3xl font-bold">Workshop Not Found</h1>
           <p className="text-muted-foreground">The workshop you're looking for doesn't exist.</p>
           <Button asChild>
-            <a href="/ai-academy">Back to Academy</a>
+            <a href="/ai-academy" target="_blank" rel="noopener noreferrer">Back to Academy</a>
           </Button>
         </div>
       </div>

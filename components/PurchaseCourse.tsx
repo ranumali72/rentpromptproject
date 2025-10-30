@@ -125,6 +125,8 @@ const PurchasesPage = ({
               <Link
                 href="/ai-academy"
                 className="text-sm font-medium text-primary hover:text-primary/80 transition"
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 Browse Courses →
               </Link>
@@ -238,6 +240,8 @@ const PurchasesPage = ({
               <Link
                 href="/ai-academy"
                 className="text-sm font-medium text-primary hover:text-primary/80 transition"
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 Browse More Courses →
               </Link>

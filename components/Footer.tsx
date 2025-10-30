@@ -284,6 +284,8 @@ const Footer = () => {
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
                   href="/ai-academy"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
                   Resource
                 </Link>
