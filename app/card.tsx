@@ -83,6 +83,7 @@ interface GlobalCardProps {
   useCompactBadgeLayout?: boolean;
   useLegacyMetaBadge?: boolean;
   footerClass?: string;
+  rupee?: boolean;
 }
 
 const GlobalCard: React.FC<GlobalCardProps> = ({
@@ -98,6 +99,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   isModel = false,
   isProd = false,
   isWorkshop = false,
+  rupee = false,
   isAiApp = false,
   showCostInfo = true,
   price = 0,
@@ -637,7 +639,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 >
                   {finalPrice === 0 ? (
                     <span className="text-green-200 mr-1">Free</span>
-                  ) : isWorkshop ? (
+                  ) : isWorkshop || rupee ? (
                     <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
                       ₹{finalPrice}
                     </span>

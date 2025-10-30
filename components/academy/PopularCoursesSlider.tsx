@@ -235,6 +235,7 @@ export default function PopularCoursesSlider({
                 id={c.id}
                 isProd={false}
                 // isWorkshop={true}
+                rupee={true}
                 name={c.title}
                 description={c.shortDescription || ""}
                 price={c.isFree ? 0 : c.cost}
