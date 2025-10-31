@@ -503,9 +503,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         const singleSelectKeys = ["sort"];
         if (singleSelectKeys.includes(sectionKey)) {
           newParams[sectionKey] = [optionValue];
+          setSortingString(optionValue); // Only update sortingString for sort changes
           return newParams;
         }
-        setSortingString(optionValue);
+        
         if (sectionKey === "price") {
           if (isChecked) {
             if (optionValue === "0" && currentValues.includes("gt_0")) {

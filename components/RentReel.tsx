@@ -48,8 +48,29 @@ const RentReel: React.FC<RentReelProps> = ({
   
   // Track like updates locally to persist the state
   const [localLikeUpdates, setLocalLikeUpdates] = useState<Record<string, { count: number; userIds: string[] }>>({});
+  
+  // Track abort controller to cancel previous requests
+  const abortControllerRef = useRef<AbortController | null>(null);
+  
+  // Track latest request ID to prevent race conditions
+  const latestRequestIdRef = useRef<number>(0);
+  
+  // Track previous filter key to detect filter changes
+  const prevFilterKeyRef = useRef<string>('');
 
   const fetchRapps = async (queryParams: any, pageToFetch: number, limit: number) => {
+    // Cancel previous request if it exists
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    
+    // Create new abort controller for this request
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
+    
+    // Generate unique request ID
+    const requestId = ++latestRequestIdRef.current;
+    
     setIsLoading(true);
 
     try {
@@ -88,44 +109,76 @@ const RentReel: React.FC<RentReelProps> = ({
         headers: {
           'Content-Type': 'application/json',
         },
+        signal: abortController.signal,
       });
 
-      if (data && data.items) {
-        setData((prevData) => {
-          if (pageToFetch === 1) {
-            return { items: data.items };
-          } else {
-            const existingItems = prevData?.items || [];
-            const newItems = data.items.filter(
-              (newItem: Rapp) => !existingItems.some((existingItem: Rapp) => existingItem.id === newItem.id)
-            );
-            return { items: [...existingItems, ...newItems] };
-          }
-        });
+      // Only update state if this is still the latest request
+      if (requestId === latestRequestIdRef.current) {
+        if (data && data.items) {
+          setData((prevData) => {
+            if (pageToFetch === 1) {
+              return { items: data.items };
+            } else {
+              const existingItems = prevData?.items || [];
+              const newItems = data.items.filter(
+                (newItem: Rapp) => !existingItems.some((existingItem: Rapp) => existingItem.id === newItem.id)
+              );
+              return { items: [...existingItems, ...newItems] };
+            }
+          });
 
-        setHasMore(data.nextPage !== null);
-        setNoMoreData(data.items.length < limit);
-      } else {
+          setHasMore(data.nextPage !== null);
+          setNoMoreData(data.items.length < limit);
+        } else {
+          setHasMore(false);
+          setNoMoreData(true);
+        }
+      }
+    } catch (error: any) {
+      // Don't update state if request was aborted
+      if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
+        return;
+      }
+      
+      // Only update state if this is still the latest request
+      if (requestId === latestRequestIdRef.current) {
+        console.error('Error fetching rental items:', error.response?.data || error.message);
         setHasMore(false);
         setNoMoreData(true);
       }
-    } catch (error: any) {
-      console.error('Error fetching rental items:', error.response?.data || error.message);
-      setHasMore(false);
-      setNoMoreData(true);
     } finally {
-      setIsLoading(false);
+      // Only update loading state if this is still the latest request
+      if (requestId === latestRequestIdRef.current) {
+        setIsLoading(false);
+      }
     }
   };
 
+  // Combined effect to reset state and fetch data when filters change
   useEffect(() => {
-    setData(null);
-    setHasMore(true);
-    setNoMoreData(false);
-    setPage(1);
-  }, [JSON.stringify(rentReelFilterCriteria), sort, model, category, tags]);
-
-  useEffect(() => {
+    // Reset state immediately when filters change (not page change)
+    const filterKey = JSON.stringify({
+      rentReelFilterCriteria,
+      sort,
+      model,
+      category,
+      tags,
+    });
+    
+    const isFilterChange = prevFilterKeyRef.current !== filterKey && prevFilterKeyRef.current !== '';
+    
+    if (isFilterChange) {
+      // Clear data immediately to prevent showing stale data
+      setData(null);
+      setHasMore(true);
+      setNoMoreData(false);
+      setPage(1);
+    }
+    
+    // Update previous filter key
+    prevFilterKeyRef.current = filterKey;
+    
+    // Fetch data
     const baseQuery = {
       ...query,
       sort,
