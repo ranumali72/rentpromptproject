@@ -120,7 +120,7 @@ const ImageSlider = ({
             {urls.map((url, i) => (
               <SwiperSlide key={i} className="-z-10 relative h-full w-full">
                 <img
-                  className="-z-10 h-full w-full object-contain object-center"
+                  className="-z-10 w-full h-full object-fill"
                   src={url}
                   alt="Product image"
                 />
