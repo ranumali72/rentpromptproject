@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Badge } from "../ui/badge";
-
+import Image from "next/image";
 const stages = [
   {
     years: "0-3 Yrs",
@@ -32,11 +32,14 @@ const StagesSection = () => (
         Who is Academy for?
       </h2>
       <div className="bg-card border-border border-[0.5px] text-card-foreground rounded-2xl md:rounded-3xl flex flex-row items-stretch justify-between p-0 min-h-[560px] relative overflow-hidden">
-        <img
-          src="https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z"
-          alt="Academy Stages Group"
-          className="absolute contrast-125 brightness-50 md:brightness-125 left-0 top-0 w-full h-full object-cover z-[1] rounded-2xl md:rounded-3xl brightness-[0.85] grayscale-[0.2]"
-        />
+        
+  <Image
+    src="https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z"
+    alt="Academy Stages Group"
+    className="absolute contrast-125 brightness-50 md:brightness-125 left-0 top-0 w-full h-full object-cover z-[1] rounded-2xl md:rounded-3xl brightness-[0.85] grayscale-[0.2]"
+    fill
+  />
+
         <div className="flex flex-col md:flex-row w-full z-[2] relative">
           {stages.map((stage, idx) => (
             <div

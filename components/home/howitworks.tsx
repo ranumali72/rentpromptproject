@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { IconBrandYoutubeFilled } from "@tabler/icons-react";
 import { BrainCircuit, DatabaseZap, HandCoins, Sparkles, SwatchBook } from "lucide-react";
 import DisplayCards from "../main/display-card";
- 
+import Image from "next/image";
  
 export function HowSection() {
   const features = [
@@ -149,7 +149,7 @@ export const SkeletonOne = () => {
     <div className="relative flex py-8 gap-10 h-full">
       <div className="w-full mx-auto bg-white dark:bg-neutral-900 shadow-2xl group h-full">
         {/* <div className="flex flex-1 w-full h-full flex-col space-y-2  ">
-          <img
+          
             src="https://screenshot-2025-10-05-at-11-17-35-am.tiiny.site/Screenshot-2025-10-05-at-11-17-35-AM.png"
             alt="header"
             width={800}
@@ -173,7 +173,7 @@ export const SkeletonThree = () => {
     >
       <div className="w-full  mx-auto bg-transparent dark:bg-transparent group h-full">
         <div className="flex flex-1 w-full h-full flex-col space-y-2  relative">
-          <img
+          <Image
             src="https://images.unsplash.com/photo-1564512731214-65331402b61b?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
             alt="header"
             width={800}

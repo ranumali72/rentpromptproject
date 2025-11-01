@@ -11,7 +11,7 @@ import {
   Edit,
 } from "lucide-react";
 import { Skeleton } from "./ui/skeleton";
-
+import Image from "next/image";
 import type { User as PayloadUser } from "@/server/payload-types";
 
 interface Comment {
@@ -305,10 +305,12 @@ const AiAppCommentsSection = ({
               >
                 <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-primary/90">
                   {avatar ? (
-                    <img
-                      src={avatar}
-                      alt={displayName}
-                      className="h-full w-full object-cover"
+                    <Image
+                    src={avatar}
+                    alt={displayName}
+                    width={40}    // typical avatar size
+                    height={40}
+                    className="h-full w-full object-cover"
                     />
                   ) : (
                     <UserIcon className="h-5 w-5 text-primary-foreground" />

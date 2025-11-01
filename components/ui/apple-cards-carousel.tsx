@@ -250,12 +250,13 @@ export const Card = ({
           >
             <div className="flex gap-3 items-center">
               <div className="h-8 w-8 md:h-8 md:w-8 lg:h-8 lg:w-8 rounded-full overflow-hidden border-2 border-gray-300">
-                <img
-                  src={card.src}
-                  alt={card.title}
-                  className="object-cover h-full w-full"
-                  loading="lazy"
-                />
+               <Image
+  src={card.src}
+  alt={card.title}
+  className="object-cover h-full w-full"
+  width={400}
+  height={300}
+/>
               </div>
               <div>{card.title}</div>
             </div>
