@@ -17,8 +17,59 @@ import { Skeleton } from "@/components/ui/skeleton";
 import AiAppStickyHeader from "@/components/AiAppStickyHeader";
 import dynamic from "next/dynamic";
 import BuyPrompt from "@/components/ui/GetPrompt";
+
+// Skeleton loader component for RentForm
+const RentFormSkeleton = () => (
+  <div className="space-y-6 p-4 sm:p-6 min-h-[530px]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] min-h-[510px] items-stretch">
+      {/* Input Section Skeleton */}
+      <div className="animate-pulse flex flex-col gap-6 rounded-2xl border-2 border-border bg-background/40 p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex-1 space-y-2">
+            <div className="h-6 w-40 rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+            <div className="h-4 w-full rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+          </div>
+        </div>
+        
+        <div className="space-y-6">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="space-y-2">
+              <div className="h-4 w-32 rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+              <div className="h-20 w-full rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+              <div className="h-3 w-48 rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+            </div>
+          ))}
+        </div>
+        
+        <div className="pt-2">
+          <div className="h-12 w-full rounded-xl border-2 border-border bg-background/40 px-2 py-1" />
+        </div>
+      </div>
+      
+      {/* Output Section Skeleton */}
+      <div className="flex flex-col rounded-2xl border-2 border-border bg-card/40 p-4 sm:p-6 shadow-sm">
+        <div className="flex items-start justify-between">
+          <div className="flex-1 space-y-2">
+            <div className="h-6 w-36 rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+            <div className="h-4 w-full rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+          </div>
+        </div>
+        
+        <div className="mt-6 flex-1">
+          <div className="flex h-full min-h-[320px] flex-col items-center justify-center rounded-xl border-2 border-border bg-background/40 px-6 py-12">
+            <div className="h-10 w-10 rounded-full border-2 border-border bg-background/40" />
+            <div className="mt-3 h-5 w-48 rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+            <div className="mt-2 h-4 w-64 rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
 const RentForm = dynamic(() => import("@/components/rent/RentForm"), {
   ssr: false,
+  loading: () => <RentFormSkeleton />,
 });
 const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
   ssr: false,
@@ -94,11 +145,17 @@ const AiAppDetailsClient = ({
   const creatorImageUrl = useMemo(() => {
     if (creator) {
       const profileImage = creator.profileImage;
-      if (typeof profileImage === "string" && profileImage) return profileImage;
+      if (typeof profileImage === "string" && profileImage) {
+        return profileImage;
+      }
       if (profileImage && typeof profileImage === "object") {
-        if (profileImage.url) return profileImage.url as string;
+        if (profileImage.url) {
+          return profileImage.url as string;
+        }
         const thumb = profileImage.sizes?.thumbnail?.url ?? profileImage.sizes?.card?.url;
-        if (thumb) return thumb as string;
+        if (thumb) {
+          return thumb as string;
+        }
       }
     }
     return rapp.creatorProfile?.url ?? defaultCreatorImage;
@@ -132,7 +189,8 @@ const AiAppDetailsClient = ({
       const name = candidate.name ?? candidate.title ?? candidate.slug;
       const slug = candidate.slug ?? candidate.handle ?? candidate._id;
       if (!id || !name || id === rapp.id || slug === rapp.slug) continue;
-      apps.push({ id: String(id), name: String(name), slug: slug ? String(slug) : undefined, thumbnail: candidate.thumbnail });
+      const thumbnail = candidate.thumbnail ?? candidate.images?.[0]?.url ?? candidate.images?.[0]?.image?.url ?? null;
+      apps.push({ id: String(id), name: String(name), slug: slug ? String(slug) : undefined, thumbnail });
       if (apps.length >= 3) break;
     }
 
@@ -187,7 +245,7 @@ const AiAppDetailsClient = ({
                   id: app.id,
                   name: app.name,
                   slug: app.slug,
-                  thumbnail: app.images?.[0]?.image?.url || null
+                  thumbnail: app.images?.[0]?.url || app.images?.[0]?.image?.url || null
                 }));
               setCreatorAppsData(apps);
             }
@@ -327,11 +385,15 @@ const AiAppDetailsClient = ({
                       <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-2 sm:col-span-auto">
                         <div className="h-10 w-10 overflow-hidden rounded-full">
                           <Image
-                            src={rapp.creatorProfile?.url ?? "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/6c4457344663501.647c92db82cef-1-1024x1024.jpg"}
+                            src={creatorImageUrl}
                             alt="Creator avatar"
                             width={40}
                             height={40}
                             className="h-full w-full object-cover"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.src = defaultCreatorImage;
+                            }}
                           />
                         </div>
                         <Link
@@ -538,32 +600,32 @@ const AiAppDetailsClient = ({
             <ScrollAnimations animation="slideLeft" delay={300}>
               <div ref={creatorSectionRef} className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg space-y-4 md:mx-0 md:border md:border-border/60">
                 {isLoadingCreator ? (
-                  // Skeleton loader for creator section with better visual hierarchy
+                  // Skeleton loader for creator section - matches exact layout
                   <div className="animate-pulse space-y-4">
-                    {/* Creator Profile Skeleton */}
+                    {/* Creator Profile Skeleton - with border like real content */}
                     <div className="flex items-start gap-3">
-                      <div className="h-14 w-14 rounded-full bg-muted" />
+                      <div className="h-14 w-14 rounded-full border-2 border-border bg-muted" />
                       <div className="flex-1 space-y-2">
                         <div className="h-5 w-32 rounded bg-muted" />
                         <div className="h-4 w-40 rounded bg-muted" />
                       </div>
                     </div>
                     
-                    {/* Bio Skeleton */}
-                    <div className="space-y-2">
-                      <div className="h-4 w-full rounded bg-muted" />
-                      <div className="h-4 w-4/5 rounded bg-muted" />
-                      <div className="h-4 w-3/4 rounded bg-muted" />
+                    {/* Bio Skeleton - with proper spacing and visibility */}
+                    <div className="space-y-3 text-sm">
+                      <div className="h-4 w-full rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+                      <div className="h-4 w-[90%] rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+                      <div className="h-4 w-[80%] rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
                     </div>
                     
-                    {/* Apps Section Skeleton */}
+                    {/* Apps Section Skeleton - matches real layout */}
                     <div className="space-y-3">
-                      <div className="h-4 w-48 rounded bg-muted" />
+                      <div className="h-4 w-64 rounded-lg border-2 border-border bg-background/40 px-2 py-1 uppercase text-sm font-semibold" />
                       <div className="space-y-2">
                         {[1, 2, 3].map((i) => (
                           <div key={i} className="flex items-center gap-3 rounded-lg border-2 border-border bg-background/40 px-3 py-2">
-                            <div className="h-9 w-9 rounded-md bg-muted" />
-                            <div className="h-4 flex-1 rounded bg-muted" />
+                            <div className="h-9 w-9 rounded-md border-2 border-border bg-background/40" />
+                            <div className="h-4 flex-1 rounded-lg border-2 border-border bg-background/40" />
                           </div>
                         ))}
                       </div>
@@ -574,11 +636,20 @@ const AiAppDetailsClient = ({
                     <div className="flex items-start gap-3">
                       <div className="h-14 w-14 overflow-hidden rounded-full border-2 border-border md:border md:border-border/60">
                         <Image
-                          src={creatorDetails?.profileImage?.url || creatorImageUrl}
+                          src={
+                            creatorDetails?.profileImage?.url || 
+                            creatorDetails?.profileImage?.sizes?.thumbnail?.url ||
+                            creatorImageUrl || 
+                            defaultCreatorImage
+                          }
                           alt={`${creatorDisplayName} avatar`}
                           width={56}
                           height={56}
                           className="h-full w-full object-cover"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.src = defaultCreatorImage;
+                          }}
                         />
                       </div>
                       <div className="space-y-1">

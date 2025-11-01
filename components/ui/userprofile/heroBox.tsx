@@ -1,8 +1,4 @@
 "use client";
-import { ArrowRight } from "lucide-react";
-import { CardBody, CardContainer, CardItem } from "../3d-card";
-import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import GlobalCard from "@/app/card";
 
@@ -85,7 +81,6 @@ function HeroBoxes() {
   return (
     <div className="px-4 py-6 md:py-10 mx-auto relative">
       {/* --- Featured Models --- */}
-      {model.length > 0 && (
         <div className="mb-2 flex flex-col max-w-lg">
           <h2 className="text-2xl md:text-4xl font-semibold text-secondary-foreground">
             Featured Models
@@ -95,7 +90,6 @@ function HeroBoxes() {
             and versatility across various creative and professional tasks.
           </p>
         </div>
-      )}
 
       <div className="border-t-2 border-indigo-600 mt-4 relative">
         <div
@@ -103,7 +97,14 @@ function HeroBoxes() {
           className="flex gap-6 overflow-x-hidden py-6"
           style={{ scrollBehavior: "auto" }}
         >
-          {loopedFeatured.map((m, idx) => (
+          {!loopedFeatured || loopedFeatured.length === 0 ? (
+            Array.from({ length: 8 }).map((_, index) => (
+              <div
+                key={`featured-model-skeleton-${index}`}
+                className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50"
+              />
+            ))
+          ) : (loopedFeatured.map((m, idx) => (
             <div
               key={`featured-${m.id}-${idx}`}
               className="min-w-[280px] sm:min-w-[300px] lg:min-w-[320px]"
@@ -131,12 +132,11 @@ function HeroBoxes() {
                 productCard={true}
               />
             </div>
-          ))}
+          )))}
         </div>
       </div>
 
       {/* --- New Models --- */}
-      {newModels.length > 0 && (
         <div className="mt-12">
           <div className="mb-2 flex flex-col max-w-lg">
             <h2 className="text-2xl md:text-4xl font-semibold text-secondary-foreground">
@@ -154,7 +154,14 @@ function HeroBoxes() {
               className="flex gap-6 overflow-x-hidden py-6"
               style={{ scrollBehavior: "auto" }}
             >
-              {loopedNew.map((m, idx) => (
+              {!loopedNew || loopedNew.length === 0 ? (
+            Array.from({ length: 8 }).map((_, index) => (
+              <div
+                key={`new-model-skeleton-${index}`}
+                className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50"
+              />
+            ))
+          ) : (loopedNew.map((m, idx) => (
                 <div
                   key={`new-${m.id}-${idx}`}
                   className="min-w-[280px] sm:min-w-[300px] lg:min-w-[320px]"
@@ -182,11 +189,11 @@ function HeroBoxes() {
                     productCard={true}
                   />
                 </div>
-              ))}
+              )))}
             </div>
           </div>
         </div>
-      )}
+    
     </div>
   );
 }

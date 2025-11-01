@@ -219,11 +219,13 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         ),
       ]);
 
-      const categories = categoryResponse.data.result.docs.map((category: any) => ({
-        label: category.label,
-        value: category.value,
-        checked: false,
-      }));
+      const categories = categoryResponse.data.result.docs.map(
+        (category: any) => ({
+          label: category.label,
+          value: category.value,
+          checked: false,
+        })
+      );
       const tags = tagResponse.data.result.docs.map((tag: any) => ({
         label: tag.label,
         value: tag.value,
@@ -503,9 +505,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         const singleSelectKeys = ["sort"];
         if (singleSelectKeys.includes(sectionKey)) {
           newParams[sectionKey] = [optionValue];
+          setSortingString(optionValue); // Only update sortingString for sort changes
           return newParams;
         }
-        setSortingString(optionValue);
+        
         if (sectionKey === "price") {
           if (isChecked) {
             if (optionValue === "0" && currentValues.includes("gt_0")) {
@@ -588,18 +591,28 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
   const handleViewChange = useCallback((view: "rapps" | "products") => {
     setSelectedView(view);
-    setQueryParams((prev) => {
-      const next = { ...prev };
-      if (view === "products") {
-        next.displayProducts = ["true"];
-      } else {
-        delete next.displayProducts;
-      }
-      return next;
-    });
+
+    // update filters
     setFilters(
       view === "products" ? initialFilters.productsOnly : initialFilters.all
     );
+
+    // update query params state for internal logic
+    setQueryParams((prev) => {
+      const next = { ...prev };
+      if (view === "products") next.displayProducts = ["true"];
+      else delete next.displayProducts;
+      return next;
+    });
+
+    // 🔥 instant URL update (no router delay)
+    const url = new URL(window.location.href);
+    if (view === "products") {
+      url.searchParams.set("displayProducts", "true");
+    } else {
+      url.searchParams.delete("displayProducts");
+    }
+    window.history.replaceState({}, "", url);
   }, []);
 
   const handleSearch = useCallback(

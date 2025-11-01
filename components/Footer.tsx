@@ -134,8 +134,8 @@ const Footer = () => {
                © {currentYear} CREX RentPrompts Pvt Ltd. All rights reserved.
             </p> */}
           </div>
-          <div className="grid grid-cols-2 justify-items-center md:grid-cols-3 !gap-8 w-full sm:!gap-8 lg:col-span-2">
-            <div className="text-center">
+          <div className="grid grid-cols-2 justify-items-center md:grid-cols-3 !gap-6 w-full lg:col-span-2">
+            <div className="w-[125px]">
               <p className="font-medium text-secondary-foreground">
                 Models
               </p>
@@ -191,7 +191,7 @@ const Footer = () => {
                 </Link>
               </nav>
             </div>
-            <div className="text-center">
+            <div className="w-[150px]">
               <p className="font-medium text-secondary-foreground">
                 MarketPlace
               </p>
@@ -247,7 +247,7 @@ const Footer = () => {
                 </Link>
               </nav>
             </div>
-            <div className="text-center">
+            <div className="w-[125px]">
               <p className="font-medium text-secondary-foreground">
                 Learn More
               </p>
