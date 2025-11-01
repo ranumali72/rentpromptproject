@@ -61,6 +61,7 @@ const CourseCheckout = () => {
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-course-order/${packageId}`,
         {
           method: "POST",
+          credentials: "include",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: userName,
@@ -177,6 +178,7 @@ const CourseCheckout = () => {
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-course-order/${packageId}`,
         {
           method: "POST",
+          credentials: "include",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: userName,

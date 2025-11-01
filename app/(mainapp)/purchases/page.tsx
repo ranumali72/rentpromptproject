@@ -30,7 +30,14 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
     hasPrevPage: false
   };
 
-  let purchasesCourse = [];
+  let purchasesCourse = {
+    data: [],
+    totalDocs: 0,
+    totalPages: 0,
+    page: 1,
+    hasNextPage: false,
+    hasPrevPage: false
+  };
 
   // Fetch data based on purchase type
   if (purchaseType === "assets") {
@@ -52,18 +59,20 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
     }
   } else if (purchaseType === "course") {
     const courseResponse = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases?where[user][equals]=${user.id}&where[purchaseType][equals]=course&depth=1`,
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/getUserPurchases?purchaseType=course&page=${page}&limit=${limit}`,
       {
         method: "GET",
+        credentials: 'include',
         headers: {
           "Content-Type": "application/json",
+          'Authorization': `Bearer ${token?.value}`,
         },
+        next: { revalidate: 60 }
       }
     );
 
     if (courseResponse.ok) {
-      const courseData = await courseResponse.json();
-      purchasesCourse = courseData.docs || [];
+      purchasesCourse = await courseResponse.json();
     }
   }
 
@@ -103,7 +112,11 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
             initialPagination={purchasesData}
           />
         ) : (
-          <PurchaseCourse user={user} purchases={purchasesCourse} />
+          <PurchaseCourse 
+            user={user} 
+            initialPurchases={purchasesCourse.data}
+            initialPagination={purchasesCourse}
+          />
         )}
       </div>
     </>

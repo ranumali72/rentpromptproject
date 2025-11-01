@@ -80,9 +80,9 @@ const StickyHeader = ({
       <div
         className={`${
           isScrolled ? "md:py-3 py-2" : "md:py-4 py-3"
-        } px-4 sm:px-6 md:px-8
+        } px-2 sm:px-6 md:px-8
         bg-[hsl(var(--background))]/95 text-[hsl(var(--foreground))]
-        border-b border-[hsl(var(--border))]
+        border-0 sm:border-b sm:border-[hsl(var(--border))]
         relative transition-all duration-300
         rounded-b-[var(--radius)] w-full
         md:border-b md:border-t-0 md:rounded-t-none md:rounded-b-[var(--radius)]

@@ -1,6 +1,5 @@
 import React from 'react';
 import Link from 'next/link';
-import Lightning from './lighting';
 import { Button } from '../ui/button';
 
 const HeroSection = () => {
@@ -13,7 +12,6 @@ const HeroSection = () => {
       }}
     >
       {/* Overlay */}
-
 
       <div className="absolute inset-0 pointer-events-none z-0" />   
         

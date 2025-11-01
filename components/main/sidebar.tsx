@@ -65,6 +65,8 @@ export function SidebarComponent() {
       label: "Academy",
       href: "/ai-academy",
       icon: <GraduationCap className="h-4 w-4" />,
+      target: "_blank",
+      rel: "noopener noreferrer",
     },
     {
       label: "Blogs",
@@ -78,7 +80,7 @@ export function SidebarComponent() {
     },
     {
       label: "About",
-      href: "/aboutus#write-to-us",
+      href: "/aboutus",
       icon: <Tent className="h-4 w-4" />,
     },
   ], []);

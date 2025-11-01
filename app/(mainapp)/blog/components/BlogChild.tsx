@@ -55,7 +55,6 @@ const BlogChild = () => {
       options: [
         { label: "All", value: "all", checked: true },
         { label: "Featured", value: "isFeatured", checked: false },
-        
       ],
     },
     {
@@ -88,8 +87,10 @@ const BlogChild = () => {
     params.append("limit", "10");
 
     if (searchQuery) params.append("search", searchQuery);
-    if (selectedTags && selectedTags !== "All Blogs") params.append("category", selectedTags);
-    if (readingTimeFilter && readingTimeFilter !== "all") params.append("readingTime", readingTimeFilter);
+    if (selectedTags && selectedTags !== "All Blogs")
+      params.append("category", selectedTags);
+    if (readingTimeFilter && readingTimeFilter !== "all")
+      params.append("readingTime", readingTimeFilter);
     if (sortingString && sortingString !== "all") {
       if (sortingString === "isFeatured") {
         params.append("featured", "true");
@@ -111,7 +112,7 @@ const BlogChild = () => {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getAllBlogs?${queryString}`
       );
-      
+
       if (!response.ok) throw new Error("Failed to load blogs");
 
       const data = await response.json();
@@ -285,7 +286,7 @@ const BlogChild = () => {
   );
 
   return (
-    <div className="w-full mx-auto flex min-h-screen px-8 sm:px-4 md:px-6 lg:px-8">
+    <div className="w-full mx-auto flex min-h-screen px-0 sm:px-4 md:px-6 lg:px-8">
       {/* Filters Overlay for desktop */}
       {showFilters && (
         <div className="fixed left-0 z-[60] hidden lg:block top-28">
@@ -417,13 +418,13 @@ const BlogChild = () => {
         {/* MAIN CONTENT AREA - FIXED LOGIC */}
         {initialLoading ? (
           // Show loader on initial load
-          <div className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full px-6 sm:px-0">
+          <div className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full px-0 sm:px-0 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-2 sm:mt-6">
             {Array.from({ length: 8 }).map((_, index) => (
               <SkeletonCard key={index} />
             ))}
           </div>
         ) : blogs.length > 0 ? (
-          <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-2 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full sm:px-0 px-0">
+          <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-2 lg:mx-0 lg:grid-cols-3 xl:grid-cols-4 md:grid-cols-2 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 h-fit w-full sm:px-0 px-0 mt-2 sm:mt-6">
             {blogs.map((blog) => (
               <GlobalCard
                 key={blog.id}
@@ -431,7 +432,7 @@ const BlogChild = () => {
                 showCostInfo={false}
                 name={blog.title}
                 description={blog.content.substring(0, 250) + "..."}
-                isBlog={true}
+                // isBlog={true}
                 images={blog.images}
                 isFeatured={blog.isFeatured}
                 href={`/blog/${blog.slug}`}
@@ -440,6 +441,9 @@ const BlogChild = () => {
                 tags={blog.tags?.split(",").map((tag) => tag.trim())}
                 category={blog.tags?.split(",")[0]}
                 customButtonText="Read"
+                className="bg-card-responsive"
+                productCard={true}
+                // profilecard={true}
               />
             ))}
           </div>

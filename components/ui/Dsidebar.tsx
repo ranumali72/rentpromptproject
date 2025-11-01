@@ -1,7 +1,15 @@
 "use client";
 import React, { useState } from "react";
 import { IconArrowLeft, IconUserBolt } from "@tabler/icons-react";
-import { Box, Kanban, LayoutDashboard, LogOut, Slack, Users } from "lucide-react";
+import {
+  Box,
+  Home,
+  Kanban,
+  LayoutDashboard,
+  LogOut,
+  Slack,
+  Users,
+} from "lucide-react";
 import { Icons } from "../Icons";
 import { toast } from "sonner";
 
@@ -14,7 +22,7 @@ import { useSidebarStore } from "@/lib/store/sidebarStore";
 
 export function SidebarComponent() {
   // const [open, setOpen] = useState(false);
-   const { isOpen, setSidebar } = useSidebarStore();
+  const { isOpen, setSidebar } = useSidebarStore();
   const user = useUser();
   const { signOut } = useAuth();
   const router = useRouter();
@@ -22,22 +30,22 @@ export function SidebarComponent() {
   const handleLogout = async () => {
     const currentPath = window.location.pathname + window.location.search; // Include the search parameters
     await signOut();
-    localStorage.removeItem('token');
+    localStorage.removeItem("token");
     router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
   };
   const links = [
     {
-      label: "Home",
+      label: "HOME",
       href: "/",
       icon: (
-        <FaHouseUser className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+        <Home className="text-white dark:text-neutral-200 h-6 w-6 sm:h-5 sm:w-5 flex-shrink-0" />
       ),
     },
     {
-      label: "Dashboard",
+      label: "DASHBOARD",
       href: "/dashboard",
       icon: (
-        <LayoutDashboard className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+        <LayoutDashboard className="text-white dark:text-neutral-200 h-6 w-6 sm:h-5 sm:w-5 flex-shrink-0" />
       ),
     },
     // {
@@ -48,17 +56,17 @@ export function SidebarComponent() {
     //   ),
     // },
     {
-      label: "Products",
+      label: "PRODUCTS",
       href: "/dashboard/products",
       icon: (
-        <Kanban className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+        <Kanban className="text-white dark:text-neutral-200 h-6 w-6 sm:h-5 sm:w-5 flex-shrink-0" />
       ),
     },
     {
-      label: "Blogs",
+      label: "BLOGS",
       href: "/dashboard/blogs",
       icon: (
-        <Icons.blogicon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+        <Icons.blogicon className="text-white dark:text-neutral-200 h-6 w-6 sm:h-5 sm:w-5 flex-shrink-0" />
       ),
     },
     // {
@@ -69,18 +77,18 @@ export function SidebarComponent() {
     //   ),
     // },
     {
-      label: "Marketplace",
+      label: "MARKETPLACE",
       href: "/marketplace",
       icon: (
-        <Icons.exploreicon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+        <Icons.exploreicon className="text-white dark:text-neutral-200 h-6 w-6 sm:h-5 sm:w-5 flex-shrink-0" />
       ),
     },
 
     {
-      label: "My Assets",
+      label: "MY ASSETS",
       href: "/dashboard/my-assets",
       icon: (
-        <Icons.myassetsicon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+        <Icons.myassetsicon className="text-white dark:text-neutral-200 h-6 w-6 sm:h-5 sm:w-5 flex-shrink-0" />
       ),
     },
     // {
@@ -93,7 +101,6 @@ export function SidebarComponent() {
   ];
 
   return (
-    
     <Sidebar open={isOpen} setOpen={setSidebar}>
       <SidebarBody className="justify-between gap-10 bg-dash-foreground">
         <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden">

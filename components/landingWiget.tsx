@@ -7,6 +7,7 @@ import { Badge } from "./ui/badge";
 import { useEffect, useState } from "react";
 
 export default function DynamicSquareBackground({
+  className,
   title,
   tag,
   description,
@@ -26,9 +27,8 @@ export default function DynamicSquareBackground({
   buttonHref1: string;
   image: string;
   image1: string;
+  className?: string;
 }>) {
-
-
   return (
     <>
       <style>
@@ -43,10 +43,14 @@ export default function DynamicSquareBackground({
         }
       `}
       </style>
-      <div className="relative flex w-full flex-col justify-center gap-8 overflow-hidden rounded-xl px-6 md:px-12 mt-20 min-h-[16rem] shadow-sm h-full bg-card/20 backdrop-blur-sm">
+      <div
+        className={`relative flex w-full flex-col justify-center gap-8 overflow-hidden rounded-xl  md:px-12 mt-20 min-h-[16rem] shadow-sm h-full bg-card/20 backdrop-blur-sm ${
+          className ?? "px-6"
+        }`}
+      >
         <DecorativeTilesBackground />
         <div className="flex items-center z-20 py-6 h-full">
-          <div className="z-20 w-full md:w-1/2 h-full items-center px-6 sm:px-10 md:px-0">
+          <div className="z-20 w-full md:w-1/2 h-full items-center px-0 sm:px-10 md:px-0">
             <div className="space-y-2 px-2 sm:px-4 md:px-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <Heading
@@ -56,7 +60,10 @@ export default function DynamicSquareBackground({
                 >
                   {title}
                 </Heading>
-                <Badge variant="tech" className="uppercase tracking-tight border-[1px] border-border/90 py-1 text-muted-foreground text-center">
+                <Badge
+                  variant="tech"
+                  className="uppercase tracking-tight border-[1px] border-border/90 py-1 text-muted-foreground text-center"
+                >
                   {tag}
                 </Badge>
               </div>
@@ -68,41 +75,47 @@ export default function DynamicSquareBackground({
               </Subheading>
             </div>
             <div className="flex gap-3 mt-6 px-2 sm:px-4 md:px-0">
-                {buttonText && (
-                  <Link prefetch={true}
-                    className="z-20"
-                    href={buttonHref}
+              {buttonText && (
+                <Link prefetch={true} className="z-20" href={buttonHref}>
+                  <Button
+                    variant="default"
+                    size="default"
+                    className="h-10 px-4 py-2"
                   >
-                    <Button variant="default" size="default" className="h-10 px-4 py-2">
-                      {buttonText}
-                    </Button>
-                  </Link>
-                )}
-                {buttonText1 && (
-                  <Link prefetch={true}
-                    className="z-20"
-                    href={buttonHref1}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {buttonText}
+                  </Button>
+                </Link>
+              )}
+              {buttonText1 && (
+                <Link
+                  prefetch={true}
+                  className="z-20"
+                  href={buttonHref1}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button
+                    variant="secondary"
+                    size="default"
+                    className="h-10 px-4 py-2 "
                   >
-                    <Button variant="secondary" size="default" className="h-10 px-4 py-2 ">
-                      {buttonText1}
-                    </Button>
-                  </Link>
-                )}
+                    {buttonText1}
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
         </div>
         <div className="absolute w-full h-full items-center z-0">
           {/* First Image */}
-          {image && (
+          {/* {image && (
             <img
               src={image}
               alt="widget image"
               className="object-cover w-full h-full object-center"
               loading="lazy"
             />
-          )}
+          )} */}
 
           {/* Second Image */}
           {/* {image1 && (

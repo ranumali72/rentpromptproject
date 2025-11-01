@@ -35,7 +35,7 @@ const ProductCommentsSection = dynamic(
   { ssr: false }
 );
 const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
-  ssr: true,
+  ssr: false,
   loading: () => (
     <div className="h-[300px] w-full bg-gray-200 animate-pulse rounded-lg" />
   ),
@@ -161,7 +161,7 @@ const ProductDetailsClient = ({
       <StickyHeader
         productName={product?.name}
         productPrice={product?.price ?? 0}
-        productUrl={`${process.env.NEXT_PUBLIC_SITE_URL}/product/${product?.slug}`}
+        productUrl={`${process.env.NEXT_PUBLIC_SERVER_URL}/product/${product?.slug}`}
         productId={product.id}
         userId={user?.id ?? null}
         initialLikes={likeCount}
@@ -298,7 +298,7 @@ const ProductDetailsClient = ({
                         />
                         <ProductShareButton
                           productName={product?.name}
-                          productUrl={`${process.env.NEXT_PUBLIC_SITE_URL}/product/${product?.slug}`}
+                          productUrl={`${process.env.NEXT_PUBLIC_SERVER_URL}/product/${product?.slug}`}
                           productImage={validUrls[0]}
                         />
                         {/* <ProductWishlistButton productId={product.id} userId={user?.id ?? null} /> */}

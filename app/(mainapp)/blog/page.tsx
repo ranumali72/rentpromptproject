@@ -1,4 +1,3 @@
-
 import React, { Suspense } from "react";
 import Container from "@/components/ui/container";
 import dynamic from "next/dynamic";
@@ -15,12 +14,15 @@ type DynamicSquareBackgroundProps = {
   title: string;
   image: string;
   image1: string;
+  className?: string;
 };
 
 const DynamicSquareBackground = dynamic<DynamicSquareBackgroundProps>(
   () => import("@/components/landingWiget"),
   { ssr: false }
 );
+
+
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -76,8 +78,10 @@ export const metadata: Metadata =
 const App = () => {
   return (
     <Container>
-      <section className="w-full rounded-md overflow-hidden">
-        <Suspense fallback={<div className="h-96 w-full bg-gray-200 animate-pulse" />}>
+      <section className="w-full rounded-md overflow-hidden max-w-full relative">
+        <Suspense
+          fallback={<div className="h-96 w-full bg-gray-200 animate-pulse" />}
+        >
           <DynamicSquareBackground
             buttonHref="/dashboard/create/blog"
             buttonHref1="https://discord.gg/kPkYbzMvN3"
@@ -88,10 +92,13 @@ const App = () => {
             title="Learn, grow and share with RentPrompts Blog and Stay ahead in the AI revolution"
             image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/generate_banner.webp`}
             image1=""
+            className="px-0"
           />
         </Suspense>
       </section>
-      <Suspense fallback={<div className="h-64 w-full bg-gray-200 animate-pulse" />}>
+      <Suspense
+        fallback={<div className="h-64 w-full bg-gray-200 animate-pulse" />}
+      >
         <BlogChild />
       </Suspense>
     </Container>
