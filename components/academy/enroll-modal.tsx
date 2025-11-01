@@ -79,7 +79,7 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
       
       if (!orderResponse.ok) {
         const errorText = await orderResponse.text();
-        console.error('Order creation failed:', errorText);
+        // console.error('Order creation failed:', errorText);
         
         let errorData;
         try {
@@ -167,7 +167,7 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
       onClose();
       
     } catch (error) {
-      console.error('Enrollment error:', error);
+      // console.error('Enrollment error:', error);
       toast.error('An error occurred. Please try again.');
     } finally {
       setIsLoading(false);

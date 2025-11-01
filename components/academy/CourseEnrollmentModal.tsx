@@ -123,7 +123,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
         return;
       }
     } catch (error) {
-      console.error("Enrollment error:", error);
+      // console.error("Enrollment error:", error);
       const errorMessage = error instanceof Error ? error.message : "Failed to process enrollment";
       toast.error(errorMessage);
     } finally {

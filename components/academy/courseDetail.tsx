@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card"
-import { Clock, Monitor, Globe, CheckCircle, Users, Award, BookOpen, Target, TrendingUp } from "lucide-react"
+import { Clock, Monitor, Globe, CheckCircle, Users, Award, BookOpen, Target, TrendingUp, ChevronDown } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 // Removed unused dialog imports since we're using CourseEnrollmentModal
@@ -73,7 +73,7 @@ const COURSE_CONFIG = {
     countries: process.env.NEXT_PUBLIC_COURSE_DEFAULT_COUNTRIES || "Global Access",
     startDate: process.env.NEXT_PUBLIC_COURSE_DEFAULT_START_DATE || "Available Now",
     startTime: process.env.NEXT_PUBLIC_COURSE_DEFAULT_START_TIME || "Anytime",
-    levels: process.env.NEXT_PUBLIC_COURSE_DEFAULT_LEVELS || "ALL LEVELS • ONLINE",
+    levels: process.env.NEXT_PUBLIC_COURSE_DEFAULT_LEVELS || "ALL LEVELS",
     whatYouLearn: [
       "Core concepts and fundamentals",
       "Practical hands-on experience",
@@ -125,7 +125,8 @@ const resolveCourseImageUrl = (course?: Course | null): string => {
 export default function CourseDetail({ params, initialCourse = null }: CourseDetailProps) {
   const [course, setCourse] = useState<Course | null>(initialCourse);
   const [loading, setLoading] = useState(!initialCourse);
-  const [modalOpen, setModalOpen] = useState(false)
+  const [modalOpen, setModalOpen] = useState(false);
+  const [expandedDescription, setExpandedDescription] = useState(false);
 
   useEffect(() => {
     // Only fetch if we don't have initial data or if the course ID changes
@@ -329,26 +330,26 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
     subtitle: getDescriptionText(course.shortDescription),
     description: getDescriptionText(course.description) || getDescriptionText(course.shortDescription),
     duration: formatDuration(course.time),
-    levels: course.level ? `${course.level.toUpperCase()} • ONLINE` : fallbackData.levels,
+    levels: course.level ? course.level.toUpperCase() : fallbackData.levels,
     whatYouLearn: course.whatYouWillLearn?.map(item => 
       typeof item === 'object' && item.point 
         ? String(item.point) 
         : String(item || '')
-    ).filter(Boolean) || fallbackData.whatYouLearn,
+    ).filter(Boolean) || [],
     prerequisites: course.prerequisites?.map(item => 
       typeof item === 'object' && item.point 
         ? String(item.point) 
         : String(item || '')
-    ).filter(Boolean) || fallbackData.prerequisites,
+    ).filter(Boolean) || [],
     instructor: {
-      name: String(course.instructor?.name || fallbackData.instructor.name),
-      title: fallbackData.instructor.title,
-      experience: fallbackData.instructor.experience,
+      name: course.instructor?.name ? String(course.instructor.name) : '',
+      title: '',
+      experience: '',
       background: typeof course.instructor?.bio === 'string' 
         ? course.instructor.bio 
         : course.instructor?.bio 
           ? String(course.instructor.bio) 
-          : fallbackData.instructor.background,
+          : '',
       image: typeof course.instructor?.image === 'object' && course.instructor?.image?.url 
         ? course.instructor.image.url 
         : typeof course.instructor?.image === 'string' 
@@ -385,7 +386,7 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
             <div className="absolute top-2 left-2 sm:top-4 sm:left-4 flex gap-2">
               {course?.level && (
                 <div className="bg-black/80 backdrop-blur-sm text-white text-[10px] sm:text-xs font-semibold px-2 py-1 sm:px-3 sm:py-1.5 rounded-full border border-white/20 whitespace-nowrap">
-                  {course.level.toUpperCase()} • ONLINE
+                  {course.level.toUpperCase()}
                 </div>
               )}
             </div>
@@ -404,10 +405,6 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
             <div className="flex items-center gap-2 text-secondary-foreground/90">
               <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
               <span className="text-sm sm:text-base md:text-lg">{courseData.duration}</span>
-            </div>
-            <div className="flex items-center gap-2 text-secondary-foreground/90">
-              <Monitor className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
-              <span className="text-sm sm:text-base md:text-lg">{courseData.mode}</span>
             </div>
             <div className="flex items-center gap-2 text-secondary-foreground/90">
               <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
@@ -496,11 +493,11 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
         />
       )}
 
-      <div className="min-h-screen bg-background">
+      <div className="bg-background">
         {/* Course Details Section */}
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 sm:py-12 md:py-20 space-y-8 sm:space-y-12 md:space-y-20">
+        <div className="max-w-[1400px] mx-auto px-3 sm:px-6 pt-4 sm:pt-12 md:pt-20 pb-6 sm:pb-8 md:pb-12 space-y-6 sm:space-y-8 md:space-y-10">
           {/* Program Overview */}
-          <section className="text-left space-y-6 md:space-y-8">
+          <section className="text-left space-y-4 md:space-y-6">
             <div className="space-y-3 md:space-y-4">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 md:w-10 md:h-10 bg-primary/10 rounded-lg flex items-center justify-center">
@@ -510,11 +507,29 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
               </div>
               <div className="w-16 md:w-20 h-1 bg-primary rounded-full"></div>
             </div>
-            <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-5xl leading-relaxed font-medium">{courseData.description}</p>
+            
+            <div className="space-y-4">
+              <div className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-5xl leading-relaxed font-medium">
+                {expandedDescription 
+                  ? courseData.description 
+                  : courseData.description && courseData.description.length > 300
+                    ? courseData.description.substring(0, 300) + '... '
+                    : courseData.description}
+                {courseData.description && courseData.description.length > 300 && (
+                  <span
+                    onClick={() => setExpandedDescription(!expandedDescription)}
+                    className="text-primary hover:text-primary/80 font-semibold cursor-pointer transition-colors duration-200"
+                  >
+                    {expandedDescription ? 'See Less' : 'Read More'}
+                  </span>
+                )}
+              </div>
+            </div>
           </section>
 
-          {/* What You'll Learn */}
-          <section className="space-y-6 md:space-y-10">
+          {/* What You'll Learn - Only show if course has data */}
+          {courseData.whatYouLearn && courseData.whatYouLearn.length > 0 && (
+          <section className="space-y-3 md:space-y-6">
             <div className="space-y-3 md:space-y-4">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 md:w-10 md:h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
@@ -526,11 +541,11 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
             </div>
 
             <Card className="border-0 bg-gradient-to-br from-card/80 to-card/40 shadow-lg min-h-0">
-              <CardContent className="p-6 md:p-10">
-                <div className="grid md:grid-cols-2 gap-6 md:gap-8 lg:gap-x-20">
+              <CardContent className="px-4 md:px-6 py-5 md:py-8">
+                <div className="grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-x-16">
                   {courseData.whatYouLearn.map((item, index) => (
                     <div key={index} className="flex items-start gap-3 md:gap-4 group">
-                      <div className="w-6 h-6 md:w-8 md:h-8 bg-green-500/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-green-500/20 transition-colors">
+                      <div className="w-6 h-6 md:w-7 md:h-7 bg-green-500/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-green-500/20 transition-colors mt-0.5">
                         <CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
                       </div>
                       <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
@@ -542,97 +557,108 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
               </CardContent>
             </Card>
           </section>
+          )}
 
-          <div className="grid lg:grid-cols-2 gap-12 md:gap-20">
-            {/* Prerequisites */}
-            <section className="space-y-6 md:space-y-8">
-              <div className="space-y-3 md:space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 md:w-10 md:h-10 bg-accent rounded-lg flex items-center justify-center">
-                    <Target className="w-4 h-4 md:w-5 md:h-5 text-secondary-foreground" />
-                  </div>
-                  <h2 className="text-2xl md:text-3xl font-bold text-secondary-foreground">Prerequisites</h2>
-                </div>
-                <div className="w-12 md:w-16 h-1 bg-accent/80 rounded-full"></div>
-              </div>
-
-              <Card className="border-0 bg-card shadow-md min-h-0">
-                <CardContent className="p-6 md:p-8">
-                  <div className="space-y-4 md:space-y-6">
-                    {courseData.prerequisites.map((prereq, index) => (
-                      <div key={index} className="flex items-start gap-3 md:gap-4 group">
-                        <div className="w-6 h-6 md:w-8 md:h-8 bg-accent/80 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-accent transition-colors">
-                          <Target className="w-3 h-3 md:w-4 md:h-4 text-secondary-foreground" />
-                        </div>
-                        <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
-                          {prereq}
-                        </p>
+          {(course.prerequisites?.length > 0 || (course.instructor?.name && course.instructor.name.trim() !== '')) && (
+            <div className="grid lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12">
+              {/* Prerequisites - Only show if course has prerequisites data */}
+              {course.prerequisites && course.prerequisites.length > 0 && (
+                <section className="space-y-4 md:space-y-6">
+                  <div className="space-y-3 md:space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 md:w-10 md:h-10 bg-accent rounded-lg flex items-center justify-center">
+                        <Target className="w-4 h-4 md:w-5 md:h-5 text-secondary-foreground" />
                       </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </section>
-
-            {/* Instructor */}
-            <section className="space-y-6 md:space-y-8">
-              <div className="space-y-3 md:space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center">
-                    <Users className="w-4 h-4 md:w-5 md:h-5 text-primary" />
-                  </div>
-                  <h2 className="text-2xl md:text-3xl font-bold text-secondary-foreground">Lead Instructor</h2>
-                </div>
-                <div className="w-12 md:w-16 h-1 bg-primary rounded-full"></div>
-              </div>
-
-              <Card className="border-0 bg-card shadow-lg hover:shadow-xl transition-shadow min-h-0">
-                <CardContent className="p-6 md:p-8">
-                  <div className="space-y-4 md:space-y-6">
-                    <div className="flex items-start gap-4 md:gap-6">
-                      {courseData.instructor.image ? (
-                        <img 
-                          src={courseData.instructor.image} 
-                          alt={courseData.instructor.name}
-                          className="w-12 h-12 md:w-16 md:h-16 rounded-xl object-cover shadow-lg"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-                          }}
-                        />
-                      ) : null}
-                      <div className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-xl flex items-center justify-center shadow-lg ${courseData.instructor.image ? 'hidden' : ''}`}>
-                        <Users className="w-6 h-6 md:w-8 md:h-8 text-secondary-foreground" />
-                      </div>
-                      <div className="space-y-1 md:space-y-2">
-                        <h3 className="font-bold text-xl md:text-2xl text-secondary-foreground">{courseData.instructor.name}</h3>
-                        <p className="text-muted-foreground font-medium text-base md:text-lg">{courseData.instructor.title}</p>
-                      </div>
+                      <h2 className="text-2xl md:text-3xl font-bold text-secondary-foreground">Prerequisites</h2>
                     </div>
+                    <div className="w-12 md:w-16 h-1 bg-accent/80 rounded-full"></div>
+                  </div>
 
-                    <div className="space-y-2">
-                      {courseData.instructor.experience && (
-                        <div className="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-lg">
-                          <div className="w-6 h-6 md:w-8 md:h-8 bg-primary/10 rounded-full flex items-center justify-center">
-                            <Award className="w-3 h-3 md:w-4 md:h-4 text-primary" />
+                  <Card className="border-0 bg-card shadow-md min-h-0">
+                    <CardContent className="px-4 md:px-6 py-5 md:py-7">
+                      <div className="space-y-3 md:space-y-4">
+                        {courseData.prerequisites.map((prereq, index) => (
+                          <div key={index} className="flex items-start gap-3 md:gap-4 group">
+                            <div className="w-6 h-6 md:w-7 md:h-7 bg-accent/80 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-accent transition-colors mt-0.5">
+                              <Target className="w-4 h-4 md:w-5 md:h-5 text-secondary-foreground" />
+                            </div>
+                            <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
+                              {prereq}
+                            </p>
                           </div>
-                          <span className="text-muted-foreground font-medium text-sm md:text-base">{courseData.instructor.experience}</span>
-                        </div>
-                      )}
-
-                      <div className="flex items-start gap-3 md:gap-4 p-3 md:p-4 rounded-lg">
-                        <div className="w-6 h-6 md:w-8 md:h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <Clock className="w-3 h-3 md:w-4 md:h-4 text-primary" />
-                        </div>
-                        <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base">
-                          {courseData.instructor.background}
-                        </p>
+                        ))}
                       </div>
+                    </CardContent>
+                  </Card>
+                </section>
+              )}
+
+              {/* Instructor - Only show if course has instructor data */}
+              {course.instructor?.name && course.instructor.name.trim() !== '' && (
+                <section className="space-y-4 md:space-y-6">
+                  <div className="space-y-3 md:space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center">
+                        <Users className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                      </div>
+                      <h2 className="text-2xl md:text-3xl font-bold text-secondary-foreground">Lead Instructor</h2>
                     </div>
+                    <div className="w-12 md:w-16 h-1 bg-primary rounded-full"></div>
                   </div>
-                </CardContent>
-              </Card>
-            </section>
-          </div>
+
+                  <Card className="border-0 bg-card shadow-lg hover:shadow-xl transition-shadow min-h-0">
+                    <CardContent className="px-4 md:px-6 py-5 md:py-7">
+                      <div className="space-y-3 md:space-y-4">
+                        <div className="flex items-start gap-3 md:gap-4">
+                          {courseData.instructor.image ? (
+                            <img 
+                              src={courseData.instructor.image} 
+                              alt={courseData.instructor.name}
+                              className="w-12 h-12 md:w-16 md:h-16 rounded-lg object-cover shadow-lg flex-shrink-0"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+                              }}
+                            />
+                          ) : null}
+                          <div className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-lg flex items-center justify-center shadow-lg flex-shrink-0 ${courseData.instructor.image ? 'hidden' : ''}`}>
+                            <Users className="w-6 h-6 md:w-8 md:h-8 text-secondary-foreground" />
+                          </div>
+                          <div className="space-y-1 md:space-y-1.5">
+                            <h3 className="font-bold text-xl md:text-2xl text-secondary-foreground">{courseData.instructor.name}</h3>
+                            {courseData.instructor.title && (
+                              <p className="text-muted-foreground font-medium text-sm md:text-base">{courseData.instructor.title}</p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          {courseData.instructor.experience && (
+                            <div className="flex items-center gap-3 md:gap-4 p-2 md:p-3 rounded-lg">
+                              <div className="w-6 h-6 md:w-7 md:h-7 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                <Award className="w-3 h-3 md:w-4 md:h-4 text-primary" />
+                              </div>
+                              <span className="text-muted-foreground font-medium text-sm md:text-base">{courseData.instructor.experience}</span>
+                            </div>
+                          )}
+
+                          {courseData.instructor.background && (
+                            <div className="flex items-start gap-3 md:gap-4 p-2 md:p-3 rounded-lg">
+                              <div className="w-6 h-6 md:w-7 md:h-7 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <Clock className="w-3 h-3 md:w-4 md:h-4 text-primary" />
+                              </div>
+                              <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base">
+                                {courseData.instructor.background}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </section>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </>

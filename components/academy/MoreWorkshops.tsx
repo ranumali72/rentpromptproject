@@ -57,7 +57,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
         
         setWorkshops(otherWorkshops as Workshop[]);
       } catch (err) {
-        console.error('Error fetching other workshops:', err);
+        // console.error('Error fetching other workshops:', err);
         setError(err instanceof Error ? err.message : 'Failed to load other workshops');
       } finally {
         setLoading(false);

@@ -100,7 +100,7 @@ export default function AcademyNavbar() {
         setPaidCourses(paid);
       }
     } catch (error) {
-      console.error('Error fetching menu data:', error);
+      // console.error('Error fetching menu data:', error);
     } finally {
       setLoading(false);
     }
