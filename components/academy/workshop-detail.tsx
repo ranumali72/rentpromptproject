@@ -49,7 +49,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
         setWorkshop(null);
       }
     } catch (error) {
-      console.error('Error fetching workshop:', error);
+      // console.error('Error fetching workshop:', error);
       setWorkshop(null);
     } finally {
       setLoading(false);
@@ -260,7 +260,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
         document.body.removeChild(a);
       }
     } catch (error) {
-      console.error('Error downloading brochure:', error);
+      // console.error('Error downloading brochure:', error);
     } finally {
       setIsDownloadingBrochure(false);
     }

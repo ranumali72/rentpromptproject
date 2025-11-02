@@ -44,7 +44,7 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
         // Backend already filtered, just set the data
         setWorkshops(workshops);
       } catch (err) {
-        console.error('Error fetching workshops:', err);
+        // console.error('Error fetching workshops:', err);
         setError(err instanceof Error ? err.message : 'Failed to load workshops');
       } finally {
         setLoading(false);
