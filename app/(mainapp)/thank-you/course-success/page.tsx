@@ -6,7 +6,7 @@ import Link from 'next/link';
 import AcademyNavbar from '@/components/academy/AcademyNavbar';
 import AcademyFooter from '@/components/academy/AcademyFooter';
 import DownloadButton from '../DownloadButton';
-
+import Image from "next/image";
 interface Course {
   id: string;
   title: string;
@@ -247,11 +247,14 @@ export default function CourseSuccessPage() {
             {/* Only show image if we have one from backend */}
             {heroImage && (
               <div className="relative w-full h-40 sm:h-48 bg-muted">
-                <img
-                  src={heroImage}
-                  alt={course?.title || courseTitleParam || 'Course'}
-                  className="w-full h-full object-cover"
-                />
+                <Image
+    src={heroImage}
+    alt={course?.title || courseTitleParam || 'Course'}
+    fill
+    className="object-cover"
+    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 70vw"
+    priority // optional: agar hero image hai toh priority true karo
+  />
                 <div className="absolute top-3 left-3">
                   <span className="inline-block bg-primary/90 backdrop-blur-sm text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full">
                     Enrolled

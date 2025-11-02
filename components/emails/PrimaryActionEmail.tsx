@@ -12,7 +12,7 @@ import {
   render,
 } from '@react-email/components';
 import * as React from 'react';
-
+import Image from 'next/image';
 interface EmailTemplateProps {
   actionLabel: string;
   buttonText: string;
@@ -32,14 +32,14 @@ export const EmailTemplate = ({
         <Container style={container}>
           {/* Logo Section */}
           <Section style={logoContainer}>
-            <Img
-              src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/image.png"
-              width="180"
-              height="auto"
-              alt="RentPrompts"
-              style={logo}
-               loading="lazy"
-            />
+            <Image
+  src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/image.png"
+  width={180}
+  height={0}
+  sizes="180px"
+  style={{ ...logo, height: 'auto' }}
+  alt="RentPrompts"
+/>
           </Section>
 
           {/* Greeting */}

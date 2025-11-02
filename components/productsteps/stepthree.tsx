@@ -379,12 +379,13 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
                   className="relative rounded-lg overflow-hidden border border-muted shadow-sm flex-none"
                 >
                   <div className=" w-32 h-32">
-                    <img
-                      src={img?.url || img?.image}
-                      alt="Uploaded"
-                      className="w-full h-full object-cover rounded-lg"
-                      loading="lazy"
-                    />
+                    <Image
+    src={img?.url || img?.image}
+    alt="Uploaded"
+    className="w-full h-full object-cover rounded-lg"
+    width={128}
+    height={128}
+  />
                   </div>
                   <div
                     className="

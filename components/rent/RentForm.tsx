@@ -22,7 +22,7 @@ const ReactMarkdown = dynamic(() => import("react-markdown"), {
 const ImageWithAspectRatio = dynamic(() => import("@/components/ImageWithAspectRatio"), {
   ssr: false,
 });
-
+import Image from "next/image";
 interface RentFormProps {
   rapp: any;
   user: User;
@@ -1324,12 +1324,13 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         </div>
       </div>
       <RentModal isOpen={isModalOpen} onClose={closeModal}>
-        <img
-          src={output}
-          alt="Output in modal"
-          className="h-auto w-full object-contain"
-          loading="lazy"
-        />
+        <Image
+  src={output}
+  alt="Output in modal"
+  className="h-auto w-full object-contain"
+  width={800}
+  height={600}
+/>
       </RentModal>
     </div>
   );

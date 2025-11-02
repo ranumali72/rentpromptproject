@@ -4,7 +4,7 @@ import React, { useRef, useState, useEffect } from "react";
 import "tui-image-editor/dist/tui-image-editor.css";
 import ImageEditor from "@toast-ui/react-image-editor";
 import customTheme from "./customTheme";
-
+import Image from "next/image";
 interface ImageWithEditorProps {
   imageSrc: string;
 }
@@ -113,12 +113,12 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
     <div className="relative">
       <div className="flex flex-col items-center mb-4">
         <div className="relative group">
-          <img
-            src={editedImage || imageSrc || fallbackImage}
-            alt="Preview"
-            className="border rounded shadow-lg w-[500px] h-auto"
-            loading="lazy"
-          />
+          <Image
+  src={editedImage || imageSrc || fallbackImage}
+  alt="Preview"
+  className="border rounded shadow-lg w-[500px] h-auto"
+  fill 
+/>
           {/* Mobile Edit Button - Only visible on mobile */}
           <button
             onClick={openModal}

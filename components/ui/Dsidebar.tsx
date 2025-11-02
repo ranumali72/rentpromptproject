@@ -77,6 +77,13 @@ export function SidebarComponent() {
     //   ),
     // },
     {
+      label: "MY ASSETS",
+      href: "/dashboard/my-assets",
+      icon: (
+        <Icons.myassetsicon className="text-white dark:text-neutral-200 h-6 w-6 sm:h-5 sm:w-5 flex-shrink-0" />
+      ),
+    },
+    {
       label: "MARKETPLACE",
       href: "/marketplace",
       icon: (
@@ -84,13 +91,7 @@ export function SidebarComponent() {
       ),
     },
 
-    {
-      label: "MY ASSETS",
-      href: "/dashboard/my-assets",
-      icon: (
-        <Icons.myassetsicon className="text-white dark:text-neutral-200 h-6 w-6 sm:h-5 sm:w-5 flex-shrink-0" />
-      ),
-    },
+    
     // {
     //   label: "Logout",
     //   href: "/",

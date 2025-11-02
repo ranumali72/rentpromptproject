@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { Loader2, MoreVertical, Music } from "lucide-react";
+import { Loader2, MoreVertical, Music, PlusCircleIcon } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
 import TopHeader from "@/components/ui/topheader";
@@ -327,6 +327,7 @@ export default function SavedImagesPage() {
               No {mediaType}s found
             </p>
             <Button onClick={() => router.push(`/generate/${mediaType}`)}>
+              <PlusCircleIcon className="w-5 h-5 mr-2" />
               Generate New
             </Button>
           </div>

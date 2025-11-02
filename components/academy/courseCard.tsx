@@ -2,7 +2,7 @@
 
 import { Card } from "@/components/ui/card"
 import Link from "next/link"
-
+import Image from "next/image";
 interface CourseCardProps {
   course: {
     id: string;
@@ -40,14 +40,15 @@ export default function CourseCard({ course, index }: CourseCardProps) {
 
         {/* Course Image */}
         <div className="aspect-[4/3] overflow-hidden">
-          <img
-            src={imageUrl}
-            alt={course.title}
-            className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
-            onError={(e) => { 
-              (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-            }}
-          />
+          <Image
+  src={imageUrl}
+  alt={course.title}
+  className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
+  fill
+  onError={(e) => { 
+    (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+  }}
+/>
         </div>
 
         {/* Course Info */}
