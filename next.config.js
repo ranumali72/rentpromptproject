@@ -33,56 +33,17 @@ const nextConfig = {
       },
     ],
     formats: ['image/avif', 'image/webp'],
-
-    // unoptimized: true,
-    // domains: ['api.dicebear.com'],
-    // dangerouslyAllowSVG: true,
-    // contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+    
+    // Image optimization settings
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    minimumCacheTTL: 0, // No server cache - Cloudflare handles all caching
+    dangerouslyAllowSVG: true,
+    
+    // Using Next.js built-in optimization (no custom loader needed)
+    // Next.js will automatically optimize all images based on remotePatterns above
   },
-  async headers() {
-    return [
-      // Cache static assets FOREVER (they have hashed filenames)
-      {
-        source: '/static/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=86400, immutable',
-          },
-        ],
-      },
-      // Cache Next.js static assets
-      {
-        source: '/_next/static/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=86400, immutable',
-          },
-        ],
-      },
-      // Cache images
-      {
-        source: '/_next/image/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=86400, immutable',
-          },
-        ],
-      },
-      // Cache font files
-      {
-        source: '/fonts/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=86400, immutable',
-          },
-        ],
-      },
-    ];
-  },
+  
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
   },

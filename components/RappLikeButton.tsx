@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 interface LikeButtonProps {
   productId: string;
@@ -24,6 +25,7 @@ const LikeButton = ({
   const [loading, setLoading] = useState<boolean>(false);
   const latestActionIdRef = useRef(0);
   const activeRequestsRef = useRef<Set<number>>(new Set());
+  const router = useRouter();
 
   useEffect(() => {
     setLikes(initialLikes);
@@ -32,7 +34,8 @@ const LikeButton = ({
 
   const handleLikeClick = async () => {
     if (!userId) {
-      toast.error("You are not logged in.");
+      toast.error("Please Login To Like The Ai-apps");
+      router.push('/sign-in?from=%2F');
       return;
     }
 
@@ -116,17 +119,17 @@ const LikeButton = ({
     <button
       type="button"
       onClick={handleLikeClick}
-      className={`inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-4 py-2 sm:px-3 sm:py-1.5 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+      className={`inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-4 py-2 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:px-3 sm:py-1.5 ${
         loading ? "opacity-70" : ""
       }`}
       aria-pressed={isLike}
     >
       <Heart
-        className={`h-4 w-4 sm:h-6 sm:w-6 ${
+        className={`h-4 w-4 ${
           isLike ? "fill-red-500 text-red-500" : "text-muted-foreground"
         } ${loading ? "animate-pulse" : ""}`}
       />
-      <span className="text-base font-semibold text-foreground sm:text-sm">
+      <span className="text-sm font-medium text-foreground">
         {likes}
       </span>
     </button>

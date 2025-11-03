@@ -3,9 +3,12 @@
 import { Button } from "@/components/ui/button"
 import Link from 'next/link';
 import { ArrowRight } from "lucide-react"
+import { useAuth } from "@/app/context/AuthContext"
 
 
-export default function Hero() {
+export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
+  const { isAuthenticated } = useAuth();
+  const loggedIn = isLoggedIn || isAuthenticated;
   return <div className="relative max-w-3xl flex flex-col items-center mt-8 mx-auto">
   {/* MAIN CONTENT (in front of coins) */}
   
@@ -35,7 +38,7 @@ export default function Hero() {
                <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
             </Button>
       </Link> 
-      <Link href={"/sign-in"}>
+      <Link href={loggedIn ? "/dashboard" : "/sign-in"}>
             <Button
             variant="gradient"
             size="lg"

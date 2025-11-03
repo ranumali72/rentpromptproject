@@ -11,6 +11,7 @@ import { getServerSideUser } from "../../../../lib/payload-utils";
 import { cookies } from "next/headers";
 import BlogDetailButtons from "@/components/BlogDetailButtons";
 import { notFound } from "next/navigation";
+import { BackButton } from "@/components/ui/helper/backbutton";
 
 interface PageProps {
   params: {
@@ -152,15 +153,10 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
       <Loader />
       <div className="w-full relative mx-auto justify-center mt-20 px-4">
         <div className=" mt-3 ">
-                <Link prefetch href="/blog">
-                  <button
-                    className="card-border-enhanced  text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
-                    style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
-                    aria-label="Back"
-                  >
-                    <ArrowLeft className="w-5 h-5" />
-                  </button>
-                </Link>
+                 <BackButton
+                            className="mb-0 sm:mb-2 "
+                            fallbackUrl="/blog"
+                          />
               </div>
         <TracingBeam className="w-full">
           <div className="w-full flex flex-col lg:flex-row gap-6">
@@ -201,8 +197,8 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                       className={!canPrefetchAuthor ? "pointer-events-none opacity-70" : ""}
                     >
                       <Image
-                        alt={userImage ?? "User avatar"}
-                        src={userImage ?? "/png/avatar/2.png"}
+                        alt={"User"}
+                        src={userImage ?? `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`}
                         height={40}
                         width={40}
                         className="object-cover rounded-full aspect-square shadow-md"

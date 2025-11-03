@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
-import { ArrowLeft, Zap } from "lucide-react";
+import { ArrowLeft, Zap, Sparkles } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
 import ImageUploader from "@/components/ui/ImageUploader";
@@ -318,7 +318,7 @@ useEffect(() => {
     setImageFile(e.target.files?.[0] || null);
   };
 
-  if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
+  if (loading) return <div className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50" />
   if (!model) return <p>No model found.</p>;
 
   return (
@@ -487,9 +487,16 @@ useEffect(() => {
 
           {/* Output Section */}
           <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col justify-between h-full">
+            <div className="flex items-start justify-between">
+            <div>
+              <h3 className="text-xl font-semibold card-title">Output Preview</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Generated results will appear here after you run the app.</p>
+            </div>
+          </div>
+
             {audioFile ? (
               <div className="relative flex flex-col justify-between h-full">
-                <div className="relative flex-1">
+                <div className="relative flex-1 mt-4">
                   <div className="flex items-center justify-between w-full mb-4">
                     <h2 className="card-title text-card-foreground mr-4">
                       Output:
@@ -511,9 +518,18 @@ useEffect(() => {
                 </div>
               </div>
             ) : (
-              <p className="text-center card-title bg-card flex items-center justify-center h-full">
-                No output generated yet.
-              </p>
+              <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-border/60 bg-background/40 px-6 py-12 text-center">
+                <Sparkles 
+                  className={`h-10 w-10 text-primary ${spinLoading ? 'animate-spin' : ''}`}
+                  style={spinLoading ? { animationDuration: '1.5s' } : {}}
+                />
+                <p className="mt-3 text-base font-semibold text-foreground">
+                  {spinLoading ? 'Generating output...' : 'Output will be displayed here'}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {spinLoading ? 'Please wait while we process your request...' : 'Fill in the inputs on the left and hit Generate to preview the results.'}
+                </p>
+              </div>
             )}
           </div>
         </div>

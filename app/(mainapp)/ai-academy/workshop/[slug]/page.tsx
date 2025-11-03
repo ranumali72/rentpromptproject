@@ -56,7 +56,7 @@ export default async function WorkshopPage({ params }: { params: { slug: string 
       </>
     );
   } catch (error) {
-    console.error('Error in WorkshopPage:', error);
+    // console.error('Error in WorkshopPage:', error);
     return notFound();
   }
 }

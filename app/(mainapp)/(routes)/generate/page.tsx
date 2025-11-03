@@ -1,3 +1,4 @@
+import React, { Suspense } from "react";
 import { Metadata } from "next";
 import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
@@ -51,20 +52,24 @@ export const metadata: Metadata =
 export default function GeneratePage() {
   return (
     <>
-      <Loader />
+      {/* <Loader /> */}
       <Container>
         <div className="w-full mx-auto rounded-md overflow-hidden">
-          <DynamicSquareBackground
-            buttonHref="#"
-            buttonHref1="#"
-            buttonText=""
-            buttonText1=""
-            description="Your all-in-one AI playground—create text, images, audio, and videos effortlessly with top AI Models, no limits, no subscriptions!"
-            tag="AI playground"
-            title="Generate"
-            image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/generate_banner.webp`}
-            image1=""
-          />
+          <Suspense
+            fallback={<div className="h-96 w-full bg-gray-200 animate-pulse" />}
+          >
+            <DynamicSquareBackground
+              buttonHref="#"
+              buttonHref1="#"
+              buttonText=""
+              buttonText1=""
+              description="Your all-in-one AI playground—create text, images, audio, and videos effortlessly with top AI Models, no limits, no subscriptions!"
+              tag="AI playground"
+              title="Generate"
+              image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/generate_banner.webp`}
+              image1=""
+            />
+          </Suspense>
         </div>
 
         <div className="mt-8">

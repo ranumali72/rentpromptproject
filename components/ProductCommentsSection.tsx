@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { MessageCircle, Send, Edit, User, Plus, X } from "lucide-react";
 import { User as UserType } from "@/server/payload-types";
 import Image from "next/image";
+import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 
 interface Comment {
   id: string;
@@ -36,6 +37,8 @@ const ProductCommentsSection = ({
   const [isEditing, setIsEditing] = useState(false);
   const [editingComment, setEditingComment] = useState<string | null>(null);
   const [showCommentForm, setShowCommentForm] = useState(false);
+  const redirectToSignIn = useRedirectToSignIn();
+
   const fetchComments = async () => {
     try {
       const response = await fetch(
@@ -72,6 +75,8 @@ const ProductCommentsSection = ({
   const handleAddComment = async () => {
     if (!user?.id) {
       toast.error("Please log in to add a comment");
+      redirectToSignIn();
+
       return;
     }
 
@@ -113,6 +118,8 @@ const ProductCommentsSection = ({
   const handleAddReviewClick = () => {
     if (!user) {
       toast.error("Please log in to add a review");
+      redirectToSignIn();
+
       return;
     }
     setShowCommentForm(!showCommentForm);
@@ -174,22 +181,24 @@ const ProductCommentsSection = ({
           <MessageCircle className="h-6 w-6 text-primary" />
           <h2 className="text-xl font-bold text-foreground">Reviews</h2>
         </div>
-        <button
+        <div
           onClick={handleAddReviewClick}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+          className="inline-flex items-center gap-2 rounded-lg rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90 px-2 sm:px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 cursor-pointer"
         >
           {showCommentForm ? (
             <>
               <X className="h-4 w-4" />
-              <span className="hidden sm:inline">Close</span>
+              <span className="hidden sm:inline cursor-pointer">Close</span>
             </>
           ) : (
             <>
               <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Add Reviews</span>
+              <span className="hidden sm:inline cursor-pointer">
+                Add Reviews
+              </span>
             </>
           )}
-        </button>
+        </div>
       </div>
 
       {/* Add Comment Form */}
@@ -202,12 +211,37 @@ const ProductCommentsSection = ({
             <div className="flex-1">
               <textarea
                 value={newComment}
-                onChange={(e) => setNewComment(e.target.value)}
+                // onChange={(e) => setNewComment(e.target.value)}
+                onChange={(e) => {
+                  const input = e.target.value;
+
+                  // Calculate current word count
+                  // const words = input.trim().split(/\s+/).filter(Boolean);
+
+                  // Limit to 1000 words
+                  if (input.length <= 1000) {
+                    setNewComment(input);
+                  } else {
+                    if (newComment.length === 1000) {
+                      toast.error("You can only write up to 1000 characters.");
+                    }
+                  }
+                }}
                 placeholder="Share your thoughts about this product..."
                 className="w-full p-3 bg-background border border-border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
                 rows={3}
               />
-              <div className="flex items-center gap-2 mt-3">
+              <span
+                className={`text-[10px] mt-1 mr-1 block text-right ${
+                  newComment.length > 900
+                    ? "text-red-500"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {newComment.length}/1000
+              </span>
+
+              <div className="flex items-center gap-2 ">
                 <button
                   onClick={isEditing ? handleUpdateComment : handleAddComment}
                   disabled={loading || !newComment.trim()}

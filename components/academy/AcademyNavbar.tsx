@@ -100,7 +100,7 @@ export default function AcademyNavbar() {
         setPaidCourses(paid);
       }
     } catch (error) {
-      console.error('Error fetching menu data:', error);
+      // console.error('Error fetching menu data:', error);
     } finally {
       setLoading(false);
     }
@@ -111,7 +111,7 @@ export default function AcademyNavbar() {
     <nav
       ref={navRef}
       onMouseLeave={() => setOpen(false)}
-      className="fixed top-6 left-1/2 transform -translate-x-1/2
+      className="fixed top-4 left-1/2 transform -translate-x-1/2
                  backdrop-blur-md rounded-[2.5rem] border border-border
                   px-6 py-4 z-50 
                  w-[1400px] max-w-[98%]"

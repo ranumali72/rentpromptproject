@@ -20,10 +20,12 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
+import { useRedirectToSignIn } from "./utils/redirectToSignIn";
 
 interface GlobalCardProps {
   // Common fields
   id: string;
+  rentproductId?: string;
   name: string;
   description: string;
   images: any;
@@ -69,8 +71,10 @@ interface GlobalCardProps {
   tags?: string[];
   buybtn?: Boolean;
   productUserId?: any;
+  productCard?: boolean;
   // Callbacks
   onLikeClick?: (id: string) => void;
+  onLikeChange?: (newCount: number, newUserIds: string[]) => void;
   onClick?: () => void;
   customButtonText?: string;
   profilecard?: boolean;
@@ -78,11 +82,14 @@ interface GlobalCardProps {
   // Layout flags (legacy support)
   useCompactBadgeLayout?: boolean;
   useLegacyMetaBadge?: boolean;
+  footerClass?: string;
+  rupee?: boolean;
 }
 
 const GlobalCard: React.FC<GlobalCardProps> = ({
   id,
   name,
+  rentproductId,
   description,
   images,
   href,
@@ -92,6 +99,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   isModel = false,
   isProd = false,
   isWorkshop = false,
+  rupee = false,
   isAiApp = false,
   showCostInfo = true,
   price = 0,
@@ -104,8 +112,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   totalCost = 0,
   productUserId,
   isFeatured = false,
-  likes = 0,
-  likes_length = 0,
+  likes,
+  likes_length,
   likes_user_id = [],
   rating,
   isLiked: initialIsLiked = false,
@@ -114,16 +122,21 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   time,
   tags,
   onLikeClick,
+  onLikeChange,
   onClick,
   customButtonText,
   buybtn,
   profilecard,
+  productCard,
+  footerClass,
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
   const [likeCount, setLikeCount] = useState(likes || likes_length || 0);
   const [loading, setLoading] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const redirectToSignIn = useRedirectToSignIn();
+
   const cardRef = useRef<HTMLDivElement>(null);
 
   // Determine if this is a product or AI app
@@ -173,16 +186,19 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   // Check if user has liked this item
   useEffect(() => {
     if (likes_user_id && user?.id) {
-      setIsLiked(likes_user_id.includes(user.id));
+      const userHasLiked = likes_user_id.includes(user.id);
+      setIsLiked(userHasLiked);
+    } else {
+      setIsLiked(false);
     }
-  }, [likes_user_id, user]);
+  }, [likes_user_id, user, id, isAIApp]);
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
     if (!user?.id) {
-      toast.error("Please login to like this item");
+      redirectToSignIn();
       return;
     }
 
@@ -191,10 +207,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     try {
       const endpoint = isProduct
         ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${id}`;
-
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${
+            rentproductId || id
+          }`;
+      const method = isProduct ? "PATCH" : "GET";
       const result = await fetch(endpoint, {
-        method: "PATCH",
+        method: method,
         headers: {
           "Content-Type": "application/json",
         },
@@ -210,6 +228,18 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
       setLikeCount(body.likeCount);
       setIsLiked(body.isLikeUpdated);
+
+      // Update parent component with new like state
+      if (onLikeChange && user?.id) {
+        // Update the likes_user_id array based on the new like state
+        const updatedUserIds = body.isLikeUpdated
+          ? [...(likes_user_id || []), user.id].filter(
+              (id, index, self) => self.indexOf(id) === index
+            ) // Add user ID if liked (remove duplicates)
+          : (likes_user_id || []).filter((uid) => uid !== user.id); // Remove user ID if unliked
+
+        onLikeChange(body.likeCount, updatedUserIds);
+      }
 
       if (onLikeClick) {
         onLikeClick(id);
@@ -332,7 +362,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         ref={cardRef}
         className={cn(
           "group relative overflow-hidden rounded-md transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0 sm:max-w-none",
-          profilecard ? "" : "bg-card",
+          profilecard || productCard ? "" : "bg-card",
           // Force mobile constraints
           "max-w-[calc(100vw-2rem)] sm:max-w-none",
           // Default border for non-featured cards
@@ -355,7 +385,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             key={id}
             className={cn(
               "grid border-1 grid-rows-[auto_auto_1fr_auto]",
-              isWorkshop && "min-h-[396px]"
+              isWorkshop && "min-h-[396px]",
+              isBlog && "min-h-[396px]",
+              profilecard && "min-h-[396px]"
             )}
           >
             <div className="relative h-48 sm:h-60 overflow-hidden">
@@ -500,6 +532,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               />
               {rating && rating > 0 ? (
                 <Badge
+                  data-nprogress-disable
                   className={cn(
                     "absolute bottom-1 right-2 flex items-center gap-0.5 font-medium",
                     isAiApp
@@ -536,8 +569,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       </span>
                     </button>
                   )}
-                </Badge>): (""
-              ) }
+                </Badge>
+              ) : (
+                ""
+              )}
 
               {isBlog && createdAt && (
                 <Badge
@@ -557,7 +592,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             </div>
             <Badge
               className={`absolute ${
-                profilecard
+                profilecard || productCard
                   ? "top-8 left-7 md:top-2 md:left-2"
                   : "top-4 left-4 sm:top-2 sm:left-2"
               } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
@@ -565,7 +600,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             >
               {modelType || categoryLabel || "General"}
             </Badge>
-            <CardContent className="mt-4">
+            <CardContent
+              className={` ${productCard ? "my-1 sm:my-4" : "mt-4"}`}
+            >
               {modelName && (
                 <Badge
                   className="px-4 mb-4 text-sm font-medium shadow-sm"
@@ -576,21 +613,25 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               )}
               {organization && (
                 <Badge
-                  className="px-4 mb-2 text-sm font-medium shadow-sm"
+                  className="px-4 mb-4 text-sm font-medium shadow-sm"
                   variant="outline"
                 >
                   {organization}
                 </Badge>
               )}
               <h3
-                className={`font-bold text-sm sm:text-base text-foreground ${
+                className={`font-bold text-sm sm:text-base text-foreground overflow-hidden ${
                   isBlog ? "line-clamp-2" : "line-clamp-1"
                 } capitalize`}
               >
                 {name}
               </h3>
             </CardContent>
-            <CardFooter className="flex justify-between gap-2">
+            <CardFooter
+              className={`flex justify-between gap-2 ${
+                productCard && "pb-0 sm:pb-4"
+              } ${footerClass}`}
+            >
               {showCostInfo && (
                 <Badge
                   className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
@@ -598,7 +639,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 >
                   {finalPrice === 0 ? (
                     <span className="text-green-200 mr-1">Free</span>
-                  ) : isWorkshop ? (
+                  ) : isWorkshop || rupee ? (
                     <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
                       ₹{finalPrice}
                     </span>
@@ -623,7 +664,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 <>
                   {productUserId && productUserId === user?.id ? (
                     <Badge
-                      className="px-3 py-1 text-sm font-medium shadow-sm"
+                      className="px-3 py-1 text-sm font-medium shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
                       variant="default"
                     >
                       <span className="text-ring mr-1">
@@ -637,7 +678,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   ) : (
                     <div onClick={(e) => e.stopPropagation()}>
                       <Badge
-                        className="px-3 py-1 text-sm font-medium shadow-sm"
+                        className="px-3 py-1 text-sm font-semibold shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
                         variant="default"
                       >
                         <span className="text-ring mr-1">

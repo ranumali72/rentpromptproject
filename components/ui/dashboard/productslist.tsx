@@ -339,9 +339,9 @@ const ProductsList = ({
   const emptyState = useMemo(
     () => (
       <CreateNew
-        messg="No products available. Create your first products!"
+        messg="No products available. Create your first product!"
         link="create/product"
-        moduleName="Products"
+        moduleName="Product"
       />
     ),
     []

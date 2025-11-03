@@ -1,3 +1,4 @@
+
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -17,9 +18,9 @@ interface PageProps {
 
 const Page = async ({ searchParams }: PageProps) => {
   const orderId = searchParams.orderId;
+  
   const nextCookies = cookies();
-// console.log("token value",nextCookies.get("payload-token",value))
-const token = nextCookies.get("payload-token")
+  const token = nextCookies.get("payload-token")
   const response = await getServerSideUser(nextCookies);
   
   if (response.status === 401) {
@@ -44,7 +45,7 @@ const token = nextCookies.get("payload-token")
   const data = await res.json();
 
   const order = data?.data;
-
+  
   if (!order) return notFound();
 
   if (!user) {

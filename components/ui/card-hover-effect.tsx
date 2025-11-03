@@ -96,16 +96,17 @@ const HoverCard = ({
 }) => {
   return (
     <div
-      className="relative block h-full w-full p-2 sm:p-3"
+      className="group relative block h-full w-full p-2 sm:p-3"
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
-      onFocus={() => onHover(true)}
-      onBlur={() => onHover(false)}
     >
+      {/* === HOVER LAYER === */}
+      {/* Desktop: Only when isActive (hover) */}
+      {/* Mobile: Always visible */}
       <AnimatePresence>
         {isActive && (
           <motion.span
-            className="absolute inset-0 block h-full w-full rounded-3xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]"
+            className="pointer-events-none absolute inset-0 h-full w-full rounded-3xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]"
             layoutId="hoverBackground"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, transition: { duration: 0.15 } }}
@@ -114,20 +115,33 @@ const HoverCard = ({
         )}
       </AnimatePresence>
 
+      {/* === MOBILE: Always Show Hover Layer (Static) === */}
+      <div className="md:hidden pointer-events-none absolute inset-0 h-full w-full rounded-3xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]" />
+
+      {/* === DESKTOP: Original Small Card === */}
       <button
         type="button"
         onClick={onOpen}
-        className="relative z-10 w-full rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--primary))] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="hidden md:block relative z-10 w-full rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--primary))] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <Card className="min-h-[9.5rem] sm:min-h-[11rem]">
           <CardTitle>{item.title}</CardTitle>
           <CardDescription>{item.description}</CardDescription>
         </Card>
       </button>
+
+      {/* === MOBILE: Content on Hover Layer === */}
+      <button
+        type="button"
+        onClick={onOpen}
+        className="md:hidden relative z-10 w-full h-full flex flex-col justify-center rounded-3xl p-4 sm:p-5 text-left"
+      >
+        <CardTitle className="text-lg sm:text-xl">{item.title}</CardTitle>
+        <CardDescription className="text-sm sm:text-base">{item.description}</CardDescription>
+      </button>
     </div>
   );
 };
-
 export const Card = ({
   className,
   children,
@@ -138,7 +152,7 @@ export const Card = ({
   return (
     <div
       className={cn(
-        "relative z-10 h-full w-full rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 sm:p-5 text-foreground shadow-lg transition-colors group-hover:border-[hsl(var(--primary))]",
+        "relative z-10 h-full w-full rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 sm:p-5 text-foreground shadow-lg ",
         className
       )}
     >

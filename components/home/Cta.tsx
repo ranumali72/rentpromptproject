@@ -1,3 +1,6 @@
+"use client";
+
+import { useAuth } from "@/app/context/AuthContext";
 import Link from "next/link";
 import { Button } from "../ui/button";
 import { ArrowRight } from "lucide-react";
@@ -5,7 +8,10 @@ import CtaBg from "../main/background/testimonialbg";
 import RotatingText from "../main/RotatingText";
 import CurvedLoop from "./CurvedLoop";
 
-export default function Cta() {
+export default function Cta({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
+  const { isAuthenticated } = useAuth();
+  const loggedIn = isLoggedIn || isAuthenticated;
+
   return (
     <div className="relative flex flex-col items-center mt-16 mx-auto">
       <div className="z-10 absolute mt-8 lg:mt-56 md:mt-20 sm:mt-8 text-center">
@@ -28,7 +34,7 @@ export default function Cta() {
         </h1>
         <h1 className="text-center text-8xl">Now Payable.</h1>
         
-        <Link href={"/sign-in"} className="mt-4 sm:mt-8">
+        <Link href={loggedIn ? "/dashboard" : "/sign-in"} className="mt-4 sm:mt-8">
           <Button
             variant="outline"
             size="lg"

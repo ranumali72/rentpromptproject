@@ -85,6 +85,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
       // Create course order for free course
       const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/create-course-order/${course.id}`, {
         method: "POST",
+        credentials: "include", // Send authentication cookies
         headers: {
           "Content-Type": "application/json",
         },
@@ -122,7 +123,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
         return;
       }
     } catch (error) {
-      console.error("Enrollment error:", error);
+      // console.error("Enrollment error:", error);
       const errorMessage = error instanceof Error ? error.message : "Failed to process enrollment";
       toast.error(errorMessage);
     } finally {

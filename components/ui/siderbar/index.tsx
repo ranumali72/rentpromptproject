@@ -159,18 +159,18 @@ export const MobileSidebar = ({
   return (
     <div
       className={cn(
-        "h-16 px-8 py-4 flex flex-row lg:hidden items-center justify-between bg-black/[0.4] backdrop-blur-md w-full z-50",
+        "h-16 px-4 sm:px-8 py-4 flex flex-row lg:hidden items-center justify-between bg-black/[0.4] backdrop-blur-md w-full z-50",
         className
       )}
       {...props}
     >
       <div className="flex justify-between items-center z-20 w-full">
-      <Link prefetch={true} href="/" className="flex">
-                      <Icons.betalogo className="h-8 w-auto fill-primary" />
-                      {/* <h1 className="text-xl ml-2 italic font-semibold">
+        <Link prefetch={true} href="/" className="flex">
+          <Icons.betalogo className="h-8 w-auto fill-primary" />
+          {/* <h1 className="text-xl ml-2 italic font-semibold">
                         RENTPROMPTS
                       </h1> */}
-                    </Link>
+        </Link>
         <IconMenu2
           className="text-white dark:text-neutral-200"
           onClick={() => setOpen(!open)}
@@ -186,13 +186,12 @@ export const MobileSidebar = ({
               duration: 0.3,
               ease: "easeInOut",
             }}
-           className={cn(
-  "fixed h-screen w-full inset-0 bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto whitespace-nowrap no-scrollbar p-10 flex flex-col justify-between",
- 
-)}
+            className={cn(
+              "fixed h-screen w-full inset-0 bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto py-2 whitespace-nowrap no-scrollbar flex flex-col justify-between"
+            )}
           >
             <div
-              className="absolute right-10 top-4 z-50 text-white dark:text-neutral-200"
+              className="absolute right-3 top-4 z-50 text-white dark:text-neutral-200"
               onClick={() => setOpen(!open)}
             >
               <IconX />

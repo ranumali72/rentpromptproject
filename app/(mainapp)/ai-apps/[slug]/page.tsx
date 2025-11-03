@@ -103,9 +103,14 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
   let rapp = null;
+  let commentsData: any[] = [];
+  let userRating = 0;
+  let creatorAbout: string | null = null;
+  let creatorApps: any[] = [];
 
   try {
-    const res = await fetch(
+    // First fetch the rapp to get its ID
+    const rappRes = await fetch(
       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/getRappSlug/${slug.toLowerCase()}?_p=1`,
       {
         method: "GET",
@@ -114,15 +119,80 @@ const Page = async ({ params: { slug } }: PageProps) => {
       }
     );
 
-    if (!res.ok) {
+    if (!rappRes.ok) {
       console.error(
-        `Failed to fetch rapp for page: ${slug}, status: ${res.status}`
+        `Failed to fetch rapp for page: ${slug}, status: ${rappRes.status}`
       );
       return notFound();
     }
 
-    rapp = await res.json();
-    // console.log("Rapp data fetched in Page component:", rapp);
+    rapp = await rappRes.json();
+    
+    // Extract creator info for parallel fetching
+    const resolveCreatorId = (creatorField: any): string | null => {
+      if (!creatorField) return null;
+      if (typeof creatorField === "string") return creatorField;
+      if (typeof creatorField === "object") {
+        return (
+          creatorField.id ??
+          creatorField._id ??
+          creatorField.value ??
+          creatorField.user?.id ??
+          null
+        );
+      }
+      return null;
+    };
+
+    const resolveCreatorSlug = (creatorField: any): string | null => {
+      if (!creatorField) return null;
+      if (typeof creatorField === "string") return creatorField;
+      if (typeof creatorField === "object") {
+        return (
+          creatorField.user_name ??
+          creatorField.slug ??
+          creatorField.name ??
+          creatorField.username ??
+          null
+        );
+      }
+      return null;
+    };
+
+    const primaryCreatorId = resolveCreatorId((rapp as any).creator);
+    const fallbackCreatorId = resolveCreatorId((rapp as any).creatorId);
+    const creatorId = primaryCreatorId ?? fallbackCreatorId;
+    const primaryCreatorSlug = resolveCreatorSlug((rapp as any).creator);
+    const creatorNameSlug = typeof (rapp as any).creatorName === "string" ? (rapp as any).creatorName : null;
+    const creatorSlug = primaryCreatorSlug ?? creatorNameSlug;
+
+    // Fetch ONLY critical data: user rating
+    // Everything else will be lazy-loaded on client-side for fastest initial load
+    const ratingRes = user?.id ? await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rating/${rapp.id}`,
+      {
+        method: "GET",
+        headers: { 
+          "Content-Type": "application/json",
+          "Cookie": nextCookies.toString()
+        },
+        cache: "no-store",
+      }
+    ).catch(() => null) : null;
+    
+    // Comments, creator details, and creator apps will be lazy-loaded on scroll
+    
+    // Parse rating if successful
+    if (ratingRes?.ok) {
+      const ratingJson = await ratingRes.json();
+      if (ratingJson?.rating !== undefined) {
+        userRating = ratingJson.rating;
+      }
+    }
+
+    // Creator details and apps will be fetched on client-side (lazy loaded)
+    // This keeps the initial server response super fast!
+    
   } catch (error) {
     console.error("Error fetching rapp in Page:", error);
     return notFound();
@@ -130,155 +200,10 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   if (!rapp) return notFound();
 
-  const resolveCreatorId = (creatorField: any): string | null => {
-    if (!creatorField) return null;
-    if (typeof creatorField === "string") return creatorField;
-    if (typeof creatorField === "object") {
-      return (
-        creatorField.id ??
-        creatorField._id ??
-        creatorField.value ??
-        creatorField.user?.id ??
-        null
-      );
-    }
-    return null;
-  };
-
-  const primaryCreatorId = resolveCreatorId((rapp as any).creator);
-  const fallbackCreatorId = resolveCreatorId((rapp as any).creatorId);
-  const creatorId = primaryCreatorId ?? fallbackCreatorId;
-
-  const resolveCreatorSlug = (creatorField: any): string | null => {
-    if (!creatorField) return null;
-    if (typeof creatorField === "string") return creatorField;
-    if (typeof creatorField === "object") {
-      return (
-        creatorField.user_name ??
-        creatorField.slug ??
-        creatorField.name ??
-        creatorField.username ??
-        null
-      );
-    }
-    return null;
-  };
-  const primaryCreatorSlug = resolveCreatorSlug((rapp as any).creator);
-  const creatorNameSlug = typeof (rapp as any).creatorName === "string" ? (rapp as any).creatorName : null;
-  const creatorSlug = primaryCreatorSlug ?? creatorNameSlug;
-
-  let creatorApps: any[] = [];
-  let creatorAbout: string | null = null;
-
-  if (creatorId || creatorSlug) {
-    try {
-      const userDetailEndpoint = creatorSlug
-        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/find-by-name/${encodeURIComponent(creatorSlug)}`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${creatorId}`;
-
-      const creatorDetailsRes = await fetch(userDetailEndpoint, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-        cache: "no-store",
-      });
-
-      if (creatorDetailsRes.ok) {
-        const creatorDetailsJson = await creatorDetailsRes.json();
-        const creatorDoc = creatorDetailsJson?.doc ?? creatorDetailsJson;
-
-        if (creatorDoc) {
-          const directAbout =
-            creatorDoc?.bio ??
-            creatorDoc?.description ??
-            creatorDoc?.about ??
-            creatorDoc?.profileBio ??
-            creatorDoc?.genInfo?.about ??
-            null;
-
-          if (typeof directAbout === "string" && directAbout.trim().length > 0) {
-            creatorAbout = directAbout.trim();
-          } else {
-            const profession = creatorDoc?.genInfo?.profession ?? creatorDoc?.profession;
-            const experience = creatorDoc?.genInfo?.workExperience ?? creatorDoc?.experience;
-            const aboutSegments: string[] = [];
-
-            if (typeof profession === "string" && profession.trim().length > 0) {
-              aboutSegments.push(`Working as ${profession.trim()}`);
-            }
-
-            if (typeof experience === "number" && experience > 0) {
-              aboutSegments.push(`${experience} ${experience === 1 ? "Year" : "Years"} experienced`);
-            }
-
-            if (aboutSegments.length > 0) {
-              creatorAbout = aboutSegments.join(" • ");
-            }
-          }
-        }
-      }
-    } catch (error) {
-      console.error("Error fetching creator details:", error);
-    }
-  }
-
-  if (creatorId) {
-    try {
-      const creatorAppsRes = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-user-approved-rapps/${creatorId}`,
-        {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-          cache: "no-store",
-        }
-      );
-      if (creatorAppsRes.ok) {
-        const creatorAppsJson = await creatorAppsRes.json();
-        const docs = Array.isArray(creatorAppsJson?.docs)
-          ? creatorAppsJson.docs
-          : [];
-        creatorApps = docs
-          .filter((app: any) => {
-            if (!app) return false;
-            const appId = app.id ?? app._id ?? null;
-            const appSlug = app.slug ?? app.handle ?? null;
-            const matchesCurrentId = appId && appId === rapp.id;
-            const matchesCurrentSlug = appSlug && appSlug === rapp.slug;
-            return !matchesCurrentId && !matchesCurrentSlug;
-          })
-          .map((app: any) => {
-            const baseImage = Array.isArray(app.images) ? app.images : [];
-            const firstImage = baseImage.find((img: any) => Boolean(img));
-            let preview: string | null = null;
-            if (firstImage) {
-              const rawImage = firstImage?.image ?? firstImage;
-              if (typeof rawImage === "string") {
-                preview = rawImage;
-              } else if (rawImage && typeof rawImage === "object") {
-                preview =
-                  rawImage?.sizes?.card?.url ??
-                  rawImage?.url ??
-                  rawImage?.sizes?.thumbnail?.url ??
-                  null;
-              }
-            }
-
-            return {
-              id: app.id ?? app._id ?? "",
-              name: app.name ?? app.title ?? app.slug,
-              slug: app.slug ?? app.handle ?? undefined,
-              thumbnail: preview,
-            };
-          });
-      }
-    } catch (error) {
-      console.error("Error fetching creator apps:", error);
-    }
-  }
-
   const rappWithCreatorApps = {
     ...rapp,
-    creatorApps,
-    creatorAbout: creatorAbout ?? null,
+    creatorApps: [], // Will be loaded on client
+    creatorAbout: null, // Will be loaded on client
   };
 
   const overviewContent =
@@ -346,6 +271,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
         faqItems={faqItems}
         faqFallback={faqFallback}
         createdTimeLabel={createdTimeLabel}
+        initialUserRating={userRating}
       />
     </>
   );

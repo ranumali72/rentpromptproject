@@ -11,11 +11,8 @@ const ProductExpandableList = ({ items, user }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {itemsToShow.map((item, i) => {
           if (!item) return null
-
-          // Process product images
-          const validUrls = item?.images
-            ?.map(({ image }: any) => (typeof image === "string" ? image : image?.url))
-            .filter(Boolean) as string[]
+          
+          const isliked = item.likes_user_id.includes(user?.id)
 
           return (
             <GlobalCard
@@ -25,17 +22,19 @@ const ProductExpandableList = ({ items, user }) => {
               isProd={true}
               description={item.description}
               price={item.price}
-              images={validUrls}
+              images={item.images}
               category={item.category}
               listingCategory={item.listingCategory}
               productCategory={item.productCategory}
               isFeatured={item.isFeatured}
-              likes={item.likes?.length || 0}
-              likes_user_id={item?.likes?.map((likeUser: any) => likeUser?.user?.id) ?? []}
+              likes={item.likesCount || 0}
+              likes_length= {item.likes_length}
+              likes_user_id={item.likes_user_id}
               rating={item.rating}
               href={`/product/${item.slug}`}
               user={user}
-              profilecard={true}
+              productCard={true}
+              isLiked={isliked}
             />
           )
         })}

@@ -73,7 +73,7 @@ const AiAppShareButton = ({ appName, appUrl, appImage }: AiAppShareButtonProps) 
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute right-0 top-full z-50 mt-2 w-52 rounded-lg border border-border bg-card p-3 shadow-xl">
+          <div className="absolute right-0 bottom-full md:bottom-auto md:top-full z-50 mb-2 md:mb-0 md:mt-2 w-52 rounded-lg border border-border bg-card p-3 shadow-xl">
             <div className="flex items-center justify-between border-b border-border pb-2">
               <span className="text-sm font-medium">Share this AI app</span>
               <button

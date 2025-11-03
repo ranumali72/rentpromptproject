@@ -43,39 +43,30 @@ const CourseSection = () => {
   const fetchCourses = async () => {
     try {
       setLoading(true);
-      // Use our custom public endpoint with featured filter and limit
-      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public?featured=true&limit=2`);
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public?featured=true&limit=2`
+      );
       
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       
       const result = await response.json();
-      // Prefer the new shape { success, courses: [...] }
-      let coursesData: any[] = [];
-      if (result && Array.isArray(result.courses)) coursesData = result.courses;
-      else if (result && Array.isArray(result.docs)) coursesData = result.docs;
-      else if (result && Array.isArray(result.data)) coursesData = result.data;
-      else if (Array.isArray(result)) coursesData = result;
-      // Ensure only two cards
+      const coursesData: any[] = result?.data || [];
       setCourses(coursesData.slice(0, 2));
       
     } catch (error) {
-      console.error("Error fetching courses:", error);
       setCourses([]);
     } finally {
       setLoading(false);
     }
   };
 
-  // Helper function to get description text
   const getDescriptionText = (description: string | any[] | undefined, maxLength: number = 200) => {
     if (!description) return "";
     
-    // Handle Lexical/Slate rich text format
     if (typeof description === 'object' && description !== null) {
       try {
-        // Check if it's a Lexical format with root.children
         if ((description as any).root?.children) {
           const children = (description as any).root.children;
           const text = children
@@ -90,7 +81,6 @@ const CourseSection = () => {
           return text.slice(0, maxLength) + (text.length > maxLength ? '...' : '');
         }
         
-        // Handle array format
         if (Array.isArray(description)) {
           const text = description
             .map(block => 
@@ -101,7 +91,7 @@ const CourseSection = () => {
           return text.slice(0, maxLength) + (text.length > maxLength ? '...' : '');
         }
       } catch (e) {
-        // Silent fail for description parsing
+        return '';
       }
     }
     
@@ -112,25 +102,20 @@ const CourseSection = () => {
     return '';
   };
 
-  // Helper function to format duration
   const formatDuration = (time?: string) => {
     if (!time) return 'Self-paced';
-    
-    // Basic formatting - you can enhance this based on your time format
     const hours = parseInt(time) || 0;
     if (hours === 0) return 'Self-paced';
     if (hours === 1) return '1 hour';
     return `${hours} hours`;
   };
 
-  // Helper: robust image resolver (supports string or object from API)
   const getImageUrl = (course: Course) => {
     const srv = process.env.NEXT_PUBLIC_SERVER_URL || '';
-    // helper to normalize url
     const normalize = (u: string) => {
       if (!u) return '';
-      if (u.startsWith('http://') || u.startsWith('https://')) return u; // absolute
-      if (u.startsWith('/')) return srv ? `${srv}${u}` : u; // relative path
+      if (u.startsWith('http://') || u.startsWith('https://')) return u;
+      if (u.startsWith('/')) return srv ? `${srv}${u}` : u;
       return u;
     };
 
@@ -143,7 +128,6 @@ const CourseSection = () => {
       const url = normalize(img.url || '');
       if (url) return url;
     }
-    // Use thumbnail if available
     const thumbnail: any = (course as any).thumbnail;
     if (thumbnail) {
       const url = normalize(thumbnail.url || thumbnail?.image?.url || '');
@@ -152,9 +136,7 @@ const CourseSection = () => {
     return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/card_bgggg-0054de2b8be6.webp`;
   };
 
-  // Long hero-style course card (with default R2 image background)
   const LongCourseCard = ({ course, priority = false }: { course: Course; priority?: boolean }) => {
-    // Prefer shortDescription, fallback to description, limit to 150 chars
     const description = course.shortDescription 
       ? getDescriptionText(course.shortDescription, 150)
       : getDescriptionText(course.description, 150);
@@ -163,7 +145,6 @@ const CourseSection = () => {
 
     return (
       <div className="group relative bg-card rounded-2xl md:rounded-3xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 border border-border">
-        {/* Background Image with Overlay */}
         <div className="relative overflow-hidden h-[18rem] sm:h-[22rem] md:h-[26rem]">
           <img
             src={defaultImage}
@@ -171,10 +152,8 @@ const CourseSection = () => {
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             loading={priority ? 'eager' : 'lazy'}
           />
-          {/* Dark gradient for readability */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 from-10% via-black/50 via-55% to-transparent" />
         
-        {/* Top Badges - Absolute Position */}
         <div className="absolute top-3 left-3 md:top-4 md:left-4 flex items-center gap-2 z-10">
           {course.isFeatured && (
             <div className="relative bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-white text-xs md:text-sm font-extrabold px-3 py-1 md:px-3.5 md:py-1.5 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
@@ -187,7 +166,6 @@ const CourseSection = () => {
           </span>
         </div>
 
-        {/* Content Container - Bottom Aligned */}
         <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-4 md:p-5 lg:p-6">
           <div className="space-y-3 sm:space-y-3.5 md:space-y-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3 sm:gap-4">
@@ -212,7 +190,6 @@ const CourseSection = () => {
     );
   };
 
-  // Prevent hydration mismatch by not rendering loading state on server
   if (!mounted || loading) {
     return (
       <section id="courses" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
@@ -220,7 +197,7 @@ const CourseSection = () => {
           <div className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">FIND YOUR NEXT BIG STEP</div>
           <h2 className="heading-2 mb-6 sm:mb-8 text-secondary-foreground">Explore Courses</h2>
           <div className="space-y-7 sm:space-y-9">
-            {[0,1].map((i) => (
+            {[0, 1].map((i) => (
               <div key={i} className="rounded-2xl md:rounded-3xl border border-border bg-card overflow-hidden">
                 <div className="h-[20rem] sm:h-[24rem] md:h-[28rem] bg-muted animate-pulse" />
               </div>
@@ -237,7 +214,6 @@ const CourseSection = () => {
         <div className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">FIND YOUR NEXT BIG STEP</div>
         <h2 className="heading-2 mb-6 sm:mb-8 text-secondary-foreground">Explore Courses</h2>
 
-        {/* Render exactly two long cards (featured or recent handled by API) */}
         {courses.length > 0 ? (
           <div className="space-y-7 sm:space-y-9">
             {courses.slice(0, 2).map((c, idx) => (

@@ -219,11 +219,13 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         ),
       ]);
 
-      const categories = categoryResponse.data.result.docs.map((category: any) => ({
-        label: category.label,
-        value: category.value,
-        checked: false,
-      }));
+      const categories = categoryResponse.data.result.docs.map(
+        (category: any) => ({
+          label: category.label,
+          value: category.value,
+          checked: false,
+        })
+      );
       const tags = tagResponse.data.result.docs.map((tag: any) => ({
         label: tag.label,
         value: tag.value,
@@ -503,9 +505,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         const singleSelectKeys = ["sort"];
         if (singleSelectKeys.includes(sectionKey)) {
           newParams[sectionKey] = [optionValue];
+          setSortingString(optionValue); // Only update sortingString for sort changes
           return newParams;
         }
-        setSortingString(optionValue);
+        
         if (sectionKey === "price") {
           if (isChecked) {
             if (optionValue === "0" && currentValues.includes("gt_0")) {
@@ -588,18 +591,28 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
   const handleViewChange = useCallback((view: "rapps" | "products") => {
     setSelectedView(view);
-    setQueryParams((prev) => {
-      const next = { ...prev };
-      if (view === "products") {
-        next.displayProducts = ["true"];
-      } else {
-        delete next.displayProducts;
-      }
-      return next;
-    });
+
+    // update filters
     setFilters(
       view === "products" ? initialFilters.productsOnly : initialFilters.all
     );
+
+    // update query params state for internal logic
+    setQueryParams((prev) => {
+      const next = { ...prev };
+      if (view === "products") next.displayProducts = ["true"];
+      else delete next.displayProducts;
+      return next;
+    });
+
+    // 🔥 instant URL update (no router delay)
+    const url = new URL(window.location.href);
+    if (view === "products") {
+      url.searchParams.set("displayProducts", "true");
+    } else {
+      url.searchParams.delete("displayProducts");
+    }
+    window.history.replaceState({}, "", url);
   }, []);
 
   const handleSearch = useCallback(
@@ -984,7 +997,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
               {/* Responsive grid layout for RentReel */}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full px-6 sm:px-0">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full min-w-0 sm:px-0 place-items-center sm:place-items-start">
                 <RentReel
                   href=""
                   query={{

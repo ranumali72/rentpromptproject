@@ -1,38 +1,22 @@
-
-// All imports stay unchanged
 "use client";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import { Globe, LayoutDashboard, Menu, Search, X, Home, BarChart3, FolderOpen, BellRing, CircleDollarSign } from "lucide-react";
+import { Globe, Menu, Search, X, Home, BarChart3, FolderOpen, CircleDollarSign } from "lucide-react";
 import SearchWrapper from "../SearchWrapper";
-import UserBalance from "../UserBalance";
-import { FaExternalLinkAlt } from 'react-icons/fa';
 import { HiOutlineCpuChip } from "react-icons/hi2";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AccountDropdown4 from "./header/profilenav";
 import { usePathname, useRouter } from "next/navigation";
-import StaticUserBalance from "./header/staticpricing";
 import NavLoginButtonWrapper from "./NavLoginButtonWrapper";
 import { Button } from "../ui/button";
-import NavSignUpButton from "./NavSignUpButton";
-import NavSignUpButtonWrapper from "./NavSignUpButtonWrapper";
 import { NotificationProvider } from "@/app/context/NotificationContext";
 import NotificationBell from "../notification/NotificationBell";
 
-// Static data
-const arr = [ /* unchanged routes list */ ];
-
 const Navbar = ({ user }) => {
   const router = useRouter();
-  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const coinBalance = user?.coinBalance ?? 0;
-
 
   useEffect(() => {
   const handleResize = () => {
@@ -44,7 +28,6 @@ const Navbar = ({ user }) => {
   window.addEventListener("resize", handleResize);
   return () => window.removeEventListener("resize", handleResize);
 }, [menuOpen]);
-
 
   // Prevent background scroll on overlays
   useEffect(() => {
@@ -214,7 +197,13 @@ const Navbar = ({ user }) => {
 
               {/* Academy - Always visible */}
               <li>
-                <Link href="/ai-academy" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link 
+                  href="/ai-academy" 
+                  onClick={() => setMenuOpen(false)} 
+                  className="flex gap-2 items-center"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   <Icons.academyicon />
                   ACADEMY
                 </Link>

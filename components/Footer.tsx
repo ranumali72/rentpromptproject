@@ -134,12 +134,12 @@ const Footer = () => {
                © {currentYear} CREX RentPrompts Pvt Ltd. All rights reserved.
             </p> */}
           </div>
-          <div className="grid grid-cols-2 justify-items-center md:grid-cols-3 gap-4 w-full sm:gap-8 lg:col-span-2">
-            <div className="">
+          <div className="grid grid-cols-2 justify-items-center md:grid-cols-3 !gap-6 w-full lg:col-span-2">
+            <div className="w-[125px]">
               <p className="font-medium text-secondary-foreground">
                 Models
               </p>
-              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary justify-center">
+              <nav className="flex flex-col mt-4 space-y-1 text-sm text-primary">
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"
@@ -150,37 +150,37 @@ const Footer = () => {
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"
-                  href="/generate/video?search=wan-2-2-t2v-480p-fast"
+                  href="/generate/image/nano-banana"
+                >
+                  Nano-Banana
+                </Link>
+                <Link
+                  prefetch={true}
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
+                  href="/generate/image/gemini-25-flash"
+                >
+                  Gemini-2.5-Flash
+                </Link>
+                <Link
+                  prefetch={true}
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
+                  href="/generate/image/flux-kontext-max"
+                >
+                  Flux-Kontext-Max
+                </Link>
+                <Link
+                  prefetch={true}
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
+                  href="/generate/video/wan-2-2-t2v-480p-fast"
                 >
                   Wan2.2
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"
-                  href="/generate/image?search=nano-banana"
+                  href="/generate/video/veo-3-fast"
                 >
-                  Nano banana
-                </Link>
-                <Link
-                  prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
-                  href="/generate/text?search=Gemini"
-                >
-                  Gemini 2.5 Pro
-                </Link>
-                <Link
-                  prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
-                  href="/generate/video?search=veo-3"
-                >
-                  Veo 3
-                </Link>
-                <Link
-                  prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground transition-colors"
-                  href="/generate/image?search=flux-kontext"
-                >
-                  Flux Kontext
+                  Veo-3-Fast
                 </Link>
                 <Link
                   prefetch={true}
@@ -191,50 +191,50 @@ const Footer = () => {
                 </Link>
               </nav>
             </div>
-            <div>
+            <div className="w-[150px]">
               <p className="font-medium text-secondary-foreground">
                 MarketPlace
               </p>
-              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary justify-center">
+              <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary">
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
-                  href="/marketplace"
+                  href="/marketplace?search=best-prompts"
                 >
                   Best prompts
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground"
-                  href="/marketplace"
+                  href="/marketplace?search=ai-art-apps"
                 >
                   AI Art Apps
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground"
-                  href="/marketplace"
+                  href="/marketplace?search=veo3-prompts"
                 >
                   Veo3 prompts
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
-                  href="/marketplace"
+                  href="/marketplace?search=sora2-prompts"
                 >
                   Sora 2 prompts
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground"
-                  href="/marketplace"
+                  href="/marketplace?search=marketing-agents"
                 >
                   Marketing Agents
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
-                  href="marketplace"
+                  href="marketplace?search=photography-prompts"
                 >
                   Photography prompts
                 </Link>
@@ -247,7 +247,7 @@ const Footer = () => {
                 </Link>
               </nav>
             </div>
-            <div>
+            <div className="w-[125px]">
               <p className="font-medium text-secondary-foreground">
                 Learn More
               </p>
@@ -284,6 +284,8 @@ const Footer = () => {
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
                   href="/ai-academy"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
                   Resource
                 </Link>

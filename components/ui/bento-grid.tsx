@@ -53,13 +53,13 @@ export const  BentoGridItem = ({
               transitionDuration={800}
               background="bg-background"
               className={cn(
-        "row-span-1 rounded-xl group/bento hover:shadow-xl transition duration-200 shadow-input dark:shadow-none p-4 dark:bg-black dark:border-white/[0.2] bg-white border border-transparent justify-between flex flex-col space-y-4",
+        "row-span-1 rounded-xl group/bento hover:shadow-xl transition duration-200 shadow-input dark:shadow-none pl-4 pr-4 py-4 md:p-4 dark:bg-black dark:border-white/[0.2] bg-white border border-transparent gap-4",
         className
       )}
        onClick={handleClick}
             >
       {header}
-      <div className="text-white group-hover/bento:translate-x-2 transition duration-200">
+      <div className="text-white group-hover/bento:translate-x-2 transition duration-200 justify-self-start self-start text-left w-full">
         {icon}
         <div className="big-number text-6xl md:text-7xl font-bold leading-none">
          {bigNumber}
