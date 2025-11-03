@@ -470,7 +470,7 @@ const Hero: React.FC<HeroProps> = ({
           {/* Subtitle with Animation */}
           <div className="max-w-3xl mx-auto animate-fade-in-up animation-delay-600">
             <p className="text-lg md:text-xl lg:text-2xl text-orange-100/90 font-light leading-relaxed">
-              Our vision Is to enable human in AI collaboration in order to democratize generative AI, making it responsive, affordable, relevant, and easy for all. We aim to revolutionize content creation and automation for individuals and businesses.
+              Our vision Is to enable human in AI collaboration in order to democratize generative AI, making it responsible, affordable, relevant, and easy for all. We aim to revolutionize content creation and automation for individuals and businesses.
             </p>
           </div>
         </div>
