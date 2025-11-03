@@ -46,6 +46,14 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
     [key: string]: any;
   }>({});
 
+  // Initialize selectedOptions with saved settings
+  useEffect(() => {
+    if (settings && Object.keys(settings).length > 0) {
+      setSelectedOptions(settings);
+      setLocalSettings(settings);
+    }
+  }, [settings]);
+
   useEffect(() => {
     if (!model) return;
 
@@ -143,7 +151,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
             <RangeSliderInput
               key={name}
               setting={setting}
-              value={model.settings[name]}
+              value={localSettings[name] ?? setting.default ?? setting.min ?? 0}
               onChange={handleFieldChange}
               // onChange={(value) => handleFieldChange(name, value)}
             />
@@ -154,9 +162,8 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
           <div className="mb-4 flex items-center gap-2" key={name}>
             <Checkbox
               className="h-6 w-6 text-primary border-border"
-              checked={model.settings[name] || false}
-
-              onCheckedChange={() => handleFieldChange()}
+              checked={!!localSettings[name]}
+              onCheckedChange={(checked) => handleFieldChange(name, checked, "checkbox")}
             />
             <div className="flex flex-col items-start">
               <Label className="card-title mb-1">{name}</Label>
