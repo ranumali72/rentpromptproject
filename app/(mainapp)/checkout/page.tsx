@@ -27,6 +27,11 @@ const Checkout = () => {
   const userPhone = searchParams.get("userPhone");
   const type = searchParams.get("type");
   const existingOrderId = searchParams.get("orderId"); // Order already created from enroll modal
+  
+  // Enterprise tier discount from pricing page
+  const originalAmountParam = searchParams.get("originalAmount");
+  const discountPercentageParam = searchParams.get("discountPercentage");
+  const discountAmountParam = searchParams.get("discountAmount");
 
   // Initialize amounts on component mount
   React.useEffect(() => {
@@ -338,6 +343,10 @@ const Checkout = () => {
             totalCoins: totalCoins,
             pricePackageId: pricePackageId,
             type: type,
+            // Send discounted amount if available (from pricing page)
+            customAmount: packageAmount ? parseFloat(packageAmount) : undefined,
+            originalAmount: originalAmountParam ? parseFloat(originalAmountParam) : undefined,
+            discountAmount: discountAmountParam ? parseFloat(discountAmountParam) : undefined,
           }),
         }
       );
@@ -650,6 +659,10 @@ const Checkout = () => {
               totalCoins: totalCoins,
               pricePackageId: pricePackageId,
               type: type,
+              // Send discounted amount if available (from pricing page)
+              customAmount: packageAmount ? parseFloat(packageAmount) : undefined,
+              originalAmount: originalAmountParam ? parseFloat(originalAmountParam) : undefined,
+              discountAmount: discountAmountParam ? parseFloat(discountAmountParam) : undefined,
             }),
           }
         );
@@ -695,10 +708,28 @@ const Checkout = () => {
             <span>Package Name:</span>
             <span className="font-semibold">{packageName}</span>
           </div>
-          <div className="flex justify-between text-muted-foreground">
-            <span>Package Amount:</span>
-            <span className="font-semibold">₹{formatIndianNumber(packageAmount)}</span>
-          </div>
+          {/* Show original amount if discount exists (from pricing page) */}
+          {originalAmountParam && discountAmountParam && parseFloat(discountAmountParam) > 0 ? (
+            <>
+              <div className="flex justify-between text-muted-foreground">
+                <span>Original Amount:</span>
+                <span className="font-semibold line-through">₹{formatIndianNumber(originalAmountParam)}</span>
+              </div>
+              <div className="flex justify-between text-green-600">
+                <span>Discount ({discountPercentageParam}% OFF):</span>
+                <span className="font-semibold">-₹{formatIndianNumber(discountAmountParam)}</span>
+              </div>
+              <div className="flex justify-between text-muted-foreground">
+                <span>Discounted Amount:</span>
+                <span className="font-semibold text-lg text-secondary-foreground">₹{formatIndianNumber(packageAmount)}</span>
+              </div>
+            </>
+          ) : (
+            <div className="flex justify-between text-muted-foreground">
+              <span>Package Amount:</span>
+              <span className="font-semibold">₹{formatIndianNumber(packageAmount)}</span>
+            </div>
+          )}
           
           {/* Coupon Section - Only for workshops */}
           {type === 'workshop' && (

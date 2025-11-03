@@ -183,6 +183,9 @@ const Pricing: React.FC = () => {
       receivedCoins: receivedCoins.toString(),
       userName: user.name || user.user_name || '',
       userEmail: user.email || '',
+      originalAmount: basePriceInRupees.toFixed(2),
+      discountPercentage: plan.discount.toString(),
+      discountAmount: discountAmount.toFixed(2),
     });
     router.push(`/checkout?${params.toString()}`);
   };
