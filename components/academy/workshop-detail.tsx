@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import EnrollModal from './enroll-modal';
-
+import Image from 'next/image';
 interface WorkshopDetailProps {
   params: {
     slug: string;
@@ -334,14 +334,15 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
         <div className="w-[1400px] max-w-[95%] mx-auto text-center space-y-4 md:space-y-6">
           {/* Workshop Hero Image */}
           <div className="relative w-full h-48 sm:h-64 md:h-80 lg:h-96 rounded-2xl overflow-hidden shadow-2xl">
-            <img
-              src={getImageUrl()}
-              alt={workshopData.title}
-              className="w-full h-full object-cover"
-              onError={(e) => { 
-                (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-              }}
-            />
+            <Image
+    src={getImageUrl()}
+    alt={workshopData.title}
+    className="w-full h-full object-cover"
+    fill
+    onError={(e) => { 
+      (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+    }}
+  />
             {/* Gradient overlay for readability */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
 
@@ -520,14 +521,16 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                   <div className="space-y-4 md:space-y-6">
                     <div className="flex items-start gap-4 md:gap-6">
                       {workshopData.instructor.image && typeof workshopData.instructor.image === 'object' && (workshopData.instructor.image as any).url ? (
-                        <img 
-                          src={(workshopData.instructor.image as any).url} 
-                          alt={workshopData.instructor.name}
-                          className="w-12 h-12 md:w-16 md:h-16 rounded-xl object-cover shadow-lg"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-                          }}
-                        />
+                        <Image 
+  src={(workshopData.instructor.image as any).url} 
+  alt={workshopData.instructor.name}
+  className="w-12 h-12 md:w-16 md:h-16 rounded-xl object-cover shadow-lg"
+  width={64}
+  height={64}
+  onError={(e) => {
+    (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+  }}
+/>
                       ) : null}
                       <div className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-xl flex items-center justify-center shadow-lg ${workshopData.instructor.image && typeof workshopData.instructor.image === 'object' && (workshopData.instructor.image as any).url ? 'hidden' : ''}`}>
                         <Users className="w-6 h-6 md:w-8 md:h-8 text-secondary-foreground" />

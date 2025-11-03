@@ -43,7 +43,7 @@ const TopLoadingBar = () => {
     const handleClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       if (!target) return;
-   if (target && target.closest("[data-nprogress-disable]")) return;
+      if (target && target.closest("[data-nprogress-disable]")) return;
       // Find if the clicked element or its parent is a link
       const link = target.closest("a[href]") as HTMLAnchorElement;
 
@@ -77,6 +77,7 @@ const TopLoadingBar = () => {
 
       // Start the progress bar immediately
       isNavigating.current = true;
+      NProgress.set(0);
       NProgress.start();
     };
 

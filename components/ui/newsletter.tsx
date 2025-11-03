@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-
+import Image from "next/image";
 const NewsletterSection = () => (
   <section id="newsletter" className="w-full bg-transparent text-foreground pb-12">
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8">
@@ -35,15 +35,17 @@ const NewsletterSection = () => (
         </div>
         {/* Right: Image - Hidden on mobile */}
         <div className="hidden md:flex flex-1 items-center justify-center relative min-w-0">
-          <img
-            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/newsletter-cube.png`}
-            alt="Newsletter Cube"
-            className="w-full max-w-[400px] h-auto rounded-2xl object-cover z-0"
-            style={{ filter: "brightness(0.95) drop-shadow(0 0 32px #5627FF)" }}
-            onError={(e) => { 
-              (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-            }}
-          />
+          <div className="w-full max-w-[400px] h-auto relative rounded-2xl z-0" style={{ filter: "brightness(0.95) drop-shadow(0 0 32px #5627FF)" }}>
+  <Image
+    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/newsletter-cube.png`}
+    alt="Newsletter Cube"
+    className="object-cover rounded-2xl"
+    fill
+    onError={(e) => { 
+      (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+    }}
+  />
+</div>
         </div>
       </div>
     </div>

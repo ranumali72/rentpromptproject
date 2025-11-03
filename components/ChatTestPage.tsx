@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FaLock, FaComments, FaPaperclip, FaImage } from "react-icons/fa";
-
+import Image from "next/image";
 interface User {
   id: string;
   name: string;
@@ -333,18 +333,21 @@ const ChatTestPage = () => {
                         <div style={{ marginTop: "4px" }}>
                           {msg.media && (
                             <div style={{ margin: "5px 0" }}>
-                              <img
-                                src={msg.media.url}
-                                alt={msg.media.filename}
-                                style={{
-                                  maxWidth: "100%",
-                                  maxHeight: "300px",
-                                  borderRadius: "4px",
-                                  border: "1px solid #ddd",
-                                  marginBottom: "5px",
-                                }}
-                                loading="lazy"
-                              />
+                              <Image
+  src={msg.media.url}
+  alt={msg.media.filename}
+  style={{
+    maxWidth: "100%",
+    maxHeight: "300px",
+    borderRadius: "4px",
+    border: "1px solid #ddd",
+    marginBottom: "5px",
+  }}
+  width={0}
+  height={0}
+  sizes="100vw"
+  className="w-auto h-auto"
+/>
                               <a
                                 href={msg.media.url}
                                 download={msg.media.filename}

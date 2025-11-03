@@ -1,17 +1,24 @@
-
-import { useState } from 'react';
-import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogOverlay, DialogPortal, DialogDescription, DialogClose, DialogTitle } from "@/components/ui/dialog";
+import { useState } from "react";
+import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogOverlay,
+  DialogPortal,
+  DialogDescription,
+  DialogClose,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Cross1Icon } from "@radix-ui/react-icons";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { Loader2 } from 'lucide-react';
-import { useSetCoinBalance } from '@/lib/userStore';
-
-export const StoragePurchaseModal = ({ 
-  isOpen, 
-  onClose, 
-  onPurchaseSuccess 
+import { Loader2 } from "lucide-react";
+import { useSetCoinBalance } from "@/lib/userStore";
+import Image from "next/image";
+export const StoragePurchaseModal = ({
+  isOpen,
+  onClose,
+  onPurchaseSuccess,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -19,50 +26,55 @@ export const StoragePurchaseModal = ({
 }) => {
   const [selectedOption, setSelectedOption] = useState<20 | 45 | 100>(20);
   const [isPurchasing, setIsPurchasing] = useState(false);
- const router = useRouter();
- const setCoinBalance = useSetCoinBalance();
+  const router = useRouter();
+  const setCoinBalance = useSetCoinBalance();
   const purchaseOptions = [
     { sizeMB: 20, cost: 10 },
     { sizeMB: 45, cost: 20 },
-    { sizeMB: 100, cost: 30 }
+    { sizeMB: 100, cost: 30 },
   ];
 
   const handlePurchase = async () => {
     setIsPurchasing(true);
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/purchase-storage`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({ sizeMB: selectedOption }),
-      });
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/purchase-storage`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({ sizeMB: selectedOption }),
+        }
+      );
 
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Purchase failed');
+        throw new Error(error.error || "Purchase failed");
       }
 
       const data = await response.json();
       toast.success(`Successfully purchased ${selectedOption}MB of storage!`);
-    onClose();
-       const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
+      onClose();
+      const userRes = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+        {
           credentials: "include",
-        });
-
-        if (!userRes.ok) {
-          console.error("Failed to fetch updated user data");
-          return;
         }
+      );
 
-        const res = await userRes.json();
-        setCoinBalance(res.data.coinBalance);
+      if (!userRes.ok) {
+        console.error("Failed to fetch updated user data");
+        return;
+      }
 
-          if (onPurchaseSuccess) {
+      const res = await userRes.json();
+      setCoinBalance(res.data.coinBalance);
+
+      if (onPurchaseSuccess) {
         onPurchaseSuccess(res.data.storageLimitMB);
       }
-         
     } catch (error) {
       toast.error(error.message);
     } finally {
@@ -89,28 +101,32 @@ export const StoragePurchaseModal = ({
           </div>
 
           <DialogDescription className="mb-4 text-gray-300">
-            You&apos;ve reached storage limit. Buy more space to continue saving assets.
+            You&apos;ve reached storage limit. Buy more space to continue saving
+            assets.
           </DialogDescription>
-          
+
           <div className="space-y-3 mb-6">
             {purchaseOptions.map((option) => (
-              <div 
+              <div
                 key={option.sizeMB}
                 className={`p-4 border rounded-lg cursor-pointer transition-colors ${
-                  selectedOption === option.sizeMB 
-                    ? 'border-yellow-400 bg-indigo-900' 
-                    : 'border-indigo-500 bg-indigo-900 hover:bg-indigo-600'
+                  selectedOption === option.sizeMB
+                    ? "border-yellow-400 bg-indigo-900"
+                    : "border-indigo-500 bg-indigo-900 hover:bg-indigo-600"
                 }`}
-                onClick={() => setSelectedOption(option.sizeMB as 20 | 45 | 100)}
+                onClick={() =>
+                  setSelectedOption(option.sizeMB as 20 | 45 | 100)
+                }
               >
                 <div className="flex justify-between items-center">
                   <span className="font-medium">{option.sizeMB}MB</span>
                   <span className="flex items-center">
-                    {option.cost} 
-                    <img 
-                      src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
-                      alt="Coins" 
-                      className="w-4 h-4 ml-1"
+                    {option.cost}
+                    <Image
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                      width={28}
+                      height={28}
+                      alt="Coin"
                     />
                   </span>
                 </div>
@@ -120,21 +136,19 @@ export const StoragePurchaseModal = ({
 
           <div className="flex justify-end space-x-3">
             <DialogClose asChild>
-              <Button 
-                variant="outline"
-                className=""
-                disabled={isPurchasing}
-              >
+              <Button variant="outline" className="" disabled={isPurchasing}>
                 Cancel
               </Button>
             </DialogClose>
-            <Button 
+            <Button
               onClick={handlePurchase}
               className="bg-indigo-600 text-white hover:bg-indigo-500 border-indigo-400"
               disabled={isPurchasing}
             >
-             Purchase 
-             {isPurchasing && <Loader2 className="ml-2 h-4 w-4 spin-animation" />}
+              Purchase
+              {isPurchasing && (
+                <Loader2 className="ml-2 h-4 w-4 spin-animation" />
+              )}
             </Button>
           </div>
         </DialogContent>
