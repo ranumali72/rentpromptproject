@@ -140,7 +140,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
       }
 
       const followers = userPortfolio?.followers?.map(
-        (followedUser: any) => followedUser?.user?.id
+        (followedUser: any) => followedUser?.user
       );
       setIsFollowing(followers?.includes(loginUser?.id));
       // setLoading(false);

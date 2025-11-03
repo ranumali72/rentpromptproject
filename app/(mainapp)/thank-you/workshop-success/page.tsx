@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import AcademyNavbar from '@/components/academy/AcademyNavbar';
 import AcademyFooter from '@/components/academy/AcademyFooter';
-
+import Image from "next/image";
 interface Workshop {
   id: string;
   title: string;
@@ -229,10 +229,12 @@ const WorkshopSuccessPage = () => {
             {/* Only show image if we have one from backend */}
             {workshopImage && (
               <div className="relative w-full h-40 sm:h-48 bg-muted">
-                <img
-                  src={workshopImage}
-                  alt={workshopTitle}
-                  className="w-full h-full object-cover"
+                <Image
+                src={workshopImage}
+                alt={workshopTitle}
+                className="w-full h-full object-cover"
+                width={1024}
+                height={1024}
                 />
                 <div className="absolute top-3 left-3">
                   <span className="inline-block bg-primary/90 backdrop-blur-sm text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full">

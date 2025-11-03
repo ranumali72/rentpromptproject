@@ -175,7 +175,7 @@ const AccountDropdown4 = ({ user }) => {
             </div>
             <div>
               <p className="text-sm font-semibold text-dark dark:text-white">
-                {user?.user_name}
+                {user?.name}
               </p>
               <p className="text-sm text-body-color dark:text-dark-6">
                 {user?.email ? user.email : "NA"}

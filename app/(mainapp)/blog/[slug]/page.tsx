@@ -38,9 +38,9 @@ const FALLBACK_BLOG_IMAGE =
 
 async function fetchBlogData(slug: string): Promise<BlogResponse> {
   const response = await fetch(
-    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getBlogSlug/${encodeURIComponent(
-      slug
-    )}`,
+    `${
+      process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+    }/api/blogs/getBlogSlug/${encodeURIComponent(slug)}`,
     {
       method: "GET",
       next: { revalidate: 60 },
@@ -59,7 +59,9 @@ async function fetchBlogData(slug: string): Promise<BlogResponse> {
   return data.docs?.[0];
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   try {
     const blogData = await fetchBlogData(params.slug);
 
@@ -146,30 +148,27 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
       })
     : "";
   const readingTime = blogData?.time ? `${blogData.time} min read` : "";
-  const status =blogData?.status
+  const status = blogData?.status;
 
   return (
-    <>
+    <> 
       <Loader />
       <div className="w-full relative mx-auto justify-center mt-20 px-4">
         <div className=" mt-3 ">
-                 <BackButton
-                            className="mb-0 sm:mb-2 "
-                            fallbackUrl="/blog"
-                          />
-              </div>
+          <BackButton className="mb-0 sm:mb-2 " fallbackUrl="/blog" />
+        </div>
         <TracingBeam className="w-full">
           <div className="w-full flex flex-col lg:flex-row gap-6">
             {/* Left Side */}
             <div className="lg:w-9/12 space-y-10">
-              
-
               <div className="mt-10 text-muted-foreground">
-                <img
+                <Image
                   alt={blogData?.title ?? "Blog cover image"}
                   src={heroImage}
                   className="w-full object-cover rounded-2xl aspect-video shadow-md"
                   loading="lazy"
+                  width={1024}
+                  height={1024}
                 />
               </div>
 
@@ -178,11 +177,11 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                   <span className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
                     Featured insight
                   </span>
-                   <h1 className="heading-1 text-secondary-foreground capitalize  hidden sm:block">
-                  {blogData?.title}
+                  <h1 className="heading-1 text-secondary-foreground capitalize  hidden sm:block">
+                    {blogData?.title}
                   </h1>
                   <h5 className="text-secondary-foreground capitalize  block sm:hidden text-lg font-semibold">
-                  {blogData?.title}
+                    {blogData?.title}
                   </h5>
                   <p className="text-base leading-relaxed text-muted-foreground">
                     {blogSummary}
@@ -194,11 +193,18 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     <Link
                       prefetch={canPrefetchAuthor}
                       href={authorLink}
-                      className={!canPrefetchAuthor ? "pointer-events-none opacity-70" : ""}
+                      className={
+                        !canPrefetchAuthor
+                          ? "pointer-events-none opacity-70"
+                          : ""
+                      }
                     >
                       <Image
                         alt={"User"}
-                        src={userImage ?? `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`}
+                        src={
+                          userImage ??
+                          `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`
+                        }
                         height={40}
                         width={40}
                         className="object-cover rounded-full aspect-square shadow-md"
@@ -221,12 +227,20 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     </div>
                   </div>
                   {blogId && (
-                    <BlogDetailButtons user={user} userId={userId ?? undefined} blogId={blogId} status={status} />
+                    <BlogDetailButtons
+                      user={user}
+                      userId={userId ?? undefined}
+                      blogId={blogId}
+                      status={status}
+                    />
                   )}
                 </div>
               </div>
 
-              <RichText content={blogData?.richText} className="text-muted-foreground" />
+              <RichText
+                content={blogData?.richText}
+                className="text-muted-foreground"
+              />
             </div>
 
             {/* Right Side */}
@@ -237,17 +251,23 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                   {publishedDate && (
                     <div className="flex items-center justify-between">
                       <span>Published</span>
-                      <span className="font-medium text-foreground">{publishedDate}</span>
+                      <span className="font-medium text-foreground">
+                        {publishedDate}
+                      </span>
                     </div>
                   )}
                   {readingTime && (
                     <div className="flex items-center justify-between">
                       <span>Reading time</span>
-                      <span className="font-medium text-foreground">{readingTime}</span>
+                      <span className="font-medium text-foreground">
+                        {readingTime}
+                      </span>
                     </div>
                   )}
                   <div className="pt-2">
-                    <h3 className="text-sm font-semibold text-foreground">Tags</h3>
+                    <h3 className="text-sm font-semibold text-foreground">
+                      Tags
+                    </h3>
                     <div className="mt-2 flex flex-wrap gap-2">
                       <Badge className="capitalize bg-accent text-accent-foreground">
                         #{blogData?.tags ?? "general"}

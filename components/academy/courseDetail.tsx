@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useState, useEffect } from "react"
 import { validateCourseAccess, validateCustomerDetails } from "@/lib/academy-validation"
 import CourseEnrollmentModal from "./CourseEnrollmentModal"
-
+import Image from "next/image";
 interface CourseDetailProps {
   params: {
     courseId: string;
@@ -364,14 +364,15 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
         <div className="w-[1400px] max-w-[95%] mx-auto text-center space-y-4 md:space-y-6">
           {/* Course Hero Image (like Workshop) */}
           <div className="relative w-full h-48 sm:h-64 md:h-80 lg:h-96 rounded-2xl overflow-hidden shadow-2xl">
-            <img
-              src={resolveCourseImageUrl(course)}
-              alt={courseData.title}
-              className="w-full h-full object-cover"
-              onError={(e) => { 
-                (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-              }}
-            />
+            <Image
+  src={resolveCourseImageUrl(course)}
+  alt={courseData.title}
+  className="w-full h-full object-cover"
+  fill
+  onError={(e) => { 
+    (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+  }}
+/>
             {/* Gradient overlay for readability */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
 
@@ -611,14 +612,15 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
                       <div className="space-y-3 md:space-y-4">
                         <div className="flex items-start gap-3 md:gap-4">
                           {courseData.instructor.image ? (
-                            <img 
-                              src={courseData.instructor.image} 
-                              alt={courseData.instructor.name}
-                              className="w-12 h-12 md:w-16 md:h-16 rounded-lg object-cover shadow-lg flex-shrink-0"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-                              }}
-                            />
+                             <Image
+  src={resolveCourseImageUrl(course)}
+  alt={courseData.title}
+  className="object-cover"
+  fill
+  onError={(e) => {
+    (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+  }}
+/>
                           ) : null}
                           <div className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-lg flex items-center justify-center shadow-lg flex-shrink-0 ${courseData.instructor.image ? 'hidden' : ''}`}>
                             <Users className="w-6 h-6 md:w-8 md:h-8 text-secondary-foreground" />

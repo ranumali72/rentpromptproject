@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Clock, BookOpen, User } from "lucide-react";
-
+import Image from "next/image";
 interface Course {
   id: string;
   title: string;
@@ -146,6 +146,15 @@ const CourseSection = () => {
     return (
       <div className="group relative bg-card rounded-2xl md:rounded-3xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 border border-border">
         <div className="relative overflow-hidden h-[18rem] sm:h-[22rem] md:h-[26rem]">
+          <Image
+    src={defaultImage}
+    alt={course.title}
+    fill
+    className="object-cover transition-transform duration-500 group-hover:scale-105"
+    priority={priority} // priority true → eager, false → lazy
+    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+  />
+          {/* Dark gradient for readability */}
           <img
             src={defaultImage}
             alt={course.title}

@@ -23,7 +23,7 @@ import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
 import { Maximize2, Minimize2 } from "lucide-react";
-
+import Image from "next/image";
 const BlogMultiStepForm = ({ user }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -1151,27 +1151,29 @@ const htmlToPayloadRichText = (htmlString: string): any => {
                       <p className="text-sm text-gray-200">Image Previews:</p>
                       <div className="flex flex-wrap gap-3 mt-2">
                         {formData.images.map((image, index) => (
-                          <img
-                            key={index}
-                            src={
-                              image?.image?.url
-                                ? image?.image?.url
-                                : image?.image
-                            }
-                            alt={"Blog image"}
-                            className="w-full  object-cover rounded-lg"
-                            loading="lazy"
-                          />
+                          <Image
+  key={index}
+  src={
+    image?.image?.url
+      ? image?.image?.url
+      : image?.image
+  }
+  alt={"Blog image"}
+  className="w-full object-cover rounded-lg"
+  width={500}
+  height={300}
+/>
                         ))}
                       </div>
                     </div>
                   ) : (
-                    <img
-                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
-                      alt="Placeholder"
-                      className="h-96 mx-auto mt-4 rounded-lg"
-                      loading="lazy"
-                    />
+                    <Image
+  src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
+  alt="Placeholder"
+  className="h-96 mx-auto mt-4 rounded-lg"
+  width={400}
+  height={384}
+/>
                   )}
                 </div>
               </div>
