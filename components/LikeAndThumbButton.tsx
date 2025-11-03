@@ -26,7 +26,7 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
         setLoading(false);
         return;
       }
-      const likeUsers = userPortfolio?.likes?.map((likeUser: any) => likeUser?.user?.id) ?? [];
+      const likeUsers = userPortfolio?.likes?.map((likeUser: any) => likeUser?.user) ?? [];
       setIsLike(likeUsers?.includes(loginUser?.id));
       setLoading(false);
     };
