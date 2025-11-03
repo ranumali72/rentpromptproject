@@ -119,21 +119,16 @@ const ImageSlider = ({
           <>
             {urls.map((url, i) => (
               <SwiperSlide key={i} className="-z-10 relative h-full w-full">
-                <img
-                  className="-z-10 w-full h-full object-fill"
-                  src={url}
-                  alt="Product image"
-                />
-                {/* <Image
-                  //loader={( url) => `https://dev.rentprompts.com/${url}`}
-                  fill
-                  loading="eager"
-                  draggable={false}
-                    unoptimized // ✅ important!
-                  className="z-10 h-full w-full object-cover object-center"
-                  src={encodeURI(url)}
-                  alt="Product image"
-                /> */}
+                <Image
+  fill
+  src={url}
+  alt="Product image"
+  className="object-cover"
+  loading="eager"
+  draggable={false}
+  unoptimized
+/>
+               
               </SwiperSlide>
             ))}
           </>
