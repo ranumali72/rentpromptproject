@@ -19,11 +19,10 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import StepNavigation from "../ui/dashboard/StepNavigation";
-import { SpaceModal } from "@/components/SpaceModal";
-import { Button } from "@/components/ui/button";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
 import { Maximize2, Minimize2 } from "lucide-react";
 import Image from "next/image";
+
 const BlogMultiStepForm = ({ user }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
