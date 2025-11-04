@@ -83,7 +83,7 @@ function ImageUploader({ model, setBase64Image, base64Image}) {
       >
         <label
           htmlFor="image"
-          className={`relative flex flex-col items-center justify-center w-full h-full cursor-pointer transition-shadow duration-300 rounded-xl ${
+          className={`relative flex flex-col items-center justify-center text-center w-full h-full cursor-pointer transition-shadow duration-300 rounded-xl ${
             loading ? "bg-secondary" : "bg-card"
           }`}
         >
@@ -180,7 +180,6 @@ function ImageUploader({ model, setBase64Image, base64Image}) {
               name="image"
               accept="image/*"
               onChange={handleFileChange}
-              required={!base64Image}
               className="hidden"
             />
           )}

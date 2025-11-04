@@ -15,9 +15,13 @@ import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
 import { fetchModelBySlug } from "@/services/models/modelServices";
 import dynamic from "next/dynamic";
-const ReactMarkdown = dynamic(() => import("react-markdown"), {
-  ssr: false,
-});
+const ReactMarkdown = dynamic(
+  () => import("react-markdown").then((mod) => {
+    const Component = mod.default as any;
+    return ({ children, ...props }: any) => <Component {...props}>{children}</Component>;
+  }),
+  { ssr: false }
+);
 const ImageWithAspectRatio = dynamic(() => import("@/components/ImageWithAspectRatio"), {
   ssr: false,
 });
@@ -148,7 +152,8 @@ const ModelDetails = () => {
 
     if (!checkUser) {
       toast.error("Please login to continue.");
-      // router.push("/sign-in");
+      const currentPath = window.location.pathname;
+      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
       return;
     }
 
@@ -397,17 +402,18 @@ const ModelDetails = () => {
 
   return (
     <div className="min-h-screen pt-16 pb-10">
+      <div className="px-4 md:px-6">
       <div className="flex justify-start max-w-6xl mx-auto mt-4 mb-2">
         <button
           onClick={() => router.push("/generate/image")}
-          className="card-border-enhanced bg-card text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
+          className="card-border-enhanced bg-card text-card-foreground !px-3 !py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title !min-h-0"
           style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
           aria-label="Back"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
       </div>
-      <div className="max-w-6xl mx-auto grid gap-8 p-3 md:p-6">
+      <div className="max-w-6xl mx-auto grid gap-8">
         {/* Model Information Section */}
         <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card">
           <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
@@ -560,7 +566,7 @@ const ModelDetails = () => {
           </form>
 
           {/* Output Section */}
-          <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col gap-2 justify-between h-full">
+          <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col gap-4 justify-between h-full">
             <div className="flex items-start justify-between">
             <div>
               <h3 className="text-xl font-semibold card-title">Output Preview</h3>
@@ -592,7 +598,7 @@ const ModelDetails = () => {
                   </div>
                 ) : (
                   <div className="w-full mt-2 flex flex-col">
-                    <div className="relative w-fit">
+                    <div className="relative w-full">
                       {/* Row: Output label + Dropdown */}
                       <div className="flex items-center justify-between w-full mb-4">
                         <h2 className="card-title text-card-foreground mr-4">
@@ -630,6 +636,7 @@ const ModelDetails = () => {
             )}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

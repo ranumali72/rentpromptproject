@@ -54,39 +54,6 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
     }
   }, [settings]);
 
-  useEffect(() => {
-    if (!model) return;
-
-    const filterRelevantSettings = (
-      allSettings: Record<string, any> = {},
-      allowedKeys?: string[]
-    ) => {
-      if (!allowedKeys) return {};
-      return Object.fromEntries(
-        Object.entries(allSettings)
-          .flatMap(([key, value]) =>
-            typeof value === "object" && value !== null
-              ? Object.entries(value).filter(([innerKey]) =>
-                  allowedKeys.includes(innerKey)
-                )
-              : [[key, value]]
-          )
-          .filter(([key]) => allowedKeys.includes(key))
-      );
-    };
-
-    const relevantSettings = filterRelevantSettings(
-      model.type === "audio"
-        ? model.settings.ModelAudioFalSettings
-        : model.settings.ModelImageReplicateSettings,
-      model.type === "audio"
-        ? model.settings.falaudiosettings
-        : model.settings.replicateimagesettings
-    );
-
-    setLocalSettings(relevantSettings);
-  }, [model]);
-
   const handleFieldChange = (name?: string, value?: any, type?: string) => {
     let updatedSettings = { ...localSettings };
 
