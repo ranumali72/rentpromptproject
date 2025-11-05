@@ -182,7 +182,7 @@ const AccountDropdown4 = ({ user }) => {
               </p>
             </div>
           </div>
-          <div className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400 hover:bg-gray-50 hover:text-yellow-600">
+          <div className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-yellow-400 hover:text-yellow-600">
             <div className="flex items-center gap-2">
               <p className="text-lg font-bold text-body-color dark:text-dark-6 flex items-center gap-1.5 relative">
                 {/* Animated counter */}
@@ -230,7 +230,7 @@ const AccountDropdown4 = ({ user }) => {
               prefetch={true}
               href="/profile"
               onClick={() => setDropdownOpen(false)}
-              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
+              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-indigo-900 hover:text-gray-400"
             >
               <span className="flex items-center gap-2">
                 <User className="h-5 w-5" />
@@ -240,7 +240,7 @@ const AccountDropdown4 = ({ user }) => {
             <Link
               prefetch={true}
               href="/dashboard"
-              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
+              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-indigo-900 hover:text-gray-400"
             >
               <span className="flex items-center gap-2">
                 <LayoutDashboard className="h-5 w-5" />
@@ -250,7 +250,7 @@ const AccountDropdown4 = ({ user }) => {
             <Link
               prefetch={true}
               href="/notifications"
-              className="flex lg:hidden w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
+              className="flex lg:hidden w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-indigo-900 hover:text-gray-400"
             >
               <span className="flex items-center gap-2">
                 <BellRing className="h-5 w-5" />
@@ -260,7 +260,7 @@ const AccountDropdown4 = ({ user }) => {
             <Link
               prefetch={true}
               href="/dashboard/my-assets"
-              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
+              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-indigo-900 hover:text-gray-400"
             >
               <span className="flex items-center gap-2">
                 <Icons.myassetsicon className=" h-5 w-5 " />
@@ -273,7 +273,7 @@ const AccountDropdown4 = ({ user }) => {
               prefetch={true}
               href="/purchases"
               onClick={() => setDropdownOpen(false)}
-              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
+              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-indigo-900 hover:text-gray-400"
             >
               <span className="flex items-center gap-2">
                 <ShoppingBag className="h-5 w-5" />
@@ -283,7 +283,7 @@ const AccountDropdown4 = ({ user }) => {
             <Link
               prefetch={true}
               href="/payout"
-              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
+              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-indigo-900 hover:text-gray-400"
             >
               <span className="flex items-center gap-2">
                 <CreditCard className="h-5 w-5" />
@@ -293,7 +293,7 @@ const AccountDropdown4 = ({ user }) => {
           </div>
           <div>
             <button
-              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
+              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-indigo-900 hover:text-gray-400"
               onClick={handleSignOut}
             >
               <span className="flex items-center gap-2">
