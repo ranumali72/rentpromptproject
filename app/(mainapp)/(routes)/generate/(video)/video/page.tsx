@@ -66,28 +66,42 @@ const Video = () => {
             ))
           ) : (
             model?.map((model: any) => (
-              <GlobalCard
-                key={model.id}
-                id={model.id}
-                isModel={true}
-                isFeatured={model.isFeatured}
-                name={model.name}
-                description={model.description}
-                images={model.modelImage}
-                modelType={model.type}
-                organization={model.organization}
-                href={`/generate/video/${model?.slug}`}
-                totalCost={model.cost}
-              />
-            ))
-          )}
+                <GlobalCard
+                  key={model.id}
+                  id={model.id}
+                  isModel={true}
+                  isFeatured={model.isFeatured}
+                  name={model.name}
+                  description={model.description}
+                  images={model.modelImage}
+                  modelType={model.type}
+                  organization={model.organization}
+                  href={`/generate/video/${model?.slug}`}
+                  totalCost={model.cost}
+                />
+              ))
+            )}
         </div>
         {hasMore && (
           <div
             ref={observerRef}
             className="h-10 flex justify-center items-center"
           >
-            {loading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
+            {loading && (
+              <div className="col-span-full w-full text-center py-4">
+                <Loader2 className="h-8 w-8 animate-spin font-normal mx-auto" />
+              </div>
+            )}
+          </div>
+        )}
+
+        {!hasMore && model && model.length > 0 && (
+          <div className="w-full">
+            <div className="flex justify-center items-center py-4">
+              <p className="text-[hsl(var(--muted-foreground))]">
+                No more models to fetch.
+              </p>
+            </div>
           </div>
         )}
       </Container>
