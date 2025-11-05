@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     title: "One Stop Generative AI Marketplace | Rentprompts",
     description:
       "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
-    creator: "https://rentprompts.com/",
+    creator: "@rentprompt/",
   },
   verification: {
     google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",

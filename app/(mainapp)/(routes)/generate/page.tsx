@@ -5,49 +5,75 @@ import Container from "@/components/ui/container";
 import DynamicSquareBackground from "@/components/landingWiget";
 import SolidBento from "@/components/ui/bentogrid";
 import HeroBoxes from "@/components/ui/userprofile/heroBox";
+import { fetchSeoData } from "@/services/seo/fetchSeoData";
 
-export const metadata: Metadata =
-  process.env.SERVER_ENV === "prod"
-    ? {
-        title: "Generate Text, Images, Audio & Video | Rentprompts",
+export async function generateMetadata(): Promise<Metadata> {
+  const meta = await fetchSeoData("generate");
+  if (process.env.SERVER_ENV !== "prod") {
+    return {
+      title: {
+        absolute: meta?.metaTitle || "Generate Text, Images, Audio & Video",
+      },
+      description:
+        meta?.metaDescription ||
+        "Create text, images, videos, music, and 3D models with AI-powered tools at RentPrompts. No subscriptions, just creativity.",
+      alternates: {
+        canonical: meta?.canonicalURL || "/generate",
+      },
+      keywords: (Array.isArray(meta?.metaKeywords) &&
+        meta.metaKeywords.length > 0 &&
+        meta.metaKeywords.map((kw: string) => kw.trim())) || [
+        "AI content generation",
+        "generative AI",
+        "text generation",
+        "image generation",
+        "video production",
+        "music generation",
+        "3D model creation",
+        "creative AI tools",
+        "Innovative content tools",
+        "Next-gen AI tools",
+        "Creative AI solutions",
+        "AI lab for creators",
+        "Effortless AI content",
+        "Advanced generative tools",
+      ],
+      openGraph: {
+        title:
+          meta?.metaTitle ||
+          "Generate Text, Images, Audio & Video | Rentprompts",
         description:
+          meta?.metaDescription ||
           "Create text, images, videos, music, and 3D models with AI-powered tools at RentPrompts. No subscriptions, just creativity.",
-        alternates: {
-          canonical: "/generate",
-        },
-        keywords: [
-          "AI content generation",
-          "generative AI",
-          "text generation",
-          "image generation",
-          "video production",
-          "music generation",
-          "3D model creation",
-          "creative AI tools",
-          "Innovative content tools",
-          "Next-gen AI tools",
-          "Creative AI solutions",
-          "AI lab for creators",
-          "Effortless AI content",
-          "Advanced generative tools",
+        url: meta?.canonicalURL || "/generate",
+        siteName: "Rentprompt.com",
+        images: [
+          {
+            url:
+              meta?.metaImage?.url ||
+              "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
+            alt: meta?.metaImage?.alt || "Rentprompts - Generative AI Marketplace",
+          },
         ],
-        openGraph: {
-          title: "Generate Text, Images, Audio & Video | Rentprompts",
-          description:
-            "Create text, images, videos, music, and 3D models with AI-powered tools at RentPrompts. No subscriptions, just creativity.",
-          url: "/generate",
-          siteName: "Rentprompt.com",
-          images: [
-            {
-              url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
-            },
-          ],
-        },
-        verification: {
-          google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-        },
-      }
-    : {};
+      },
+      twitter: {
+        card: meta?.twitterCard || "summary_large_image",
+        title: meta?.metaTitle || "",
+        description: meta?.metaDescription || "",
+        images: [
+          {
+            url: meta?.metaImage?.url || "",
+            alt: meta?.metaTitle || "",
+
+          },
+        ],
+      },
+      verification: {
+        google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+      },
+    };
+  }
+}
 
 export default function GeneratePage() {
   return (
