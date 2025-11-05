@@ -8,14 +8,15 @@ const About = () => {
   return (
     <>
       <Hero />
-      <section className="mt-[80px] mb-[50px] ">
-        <TimelineDemo />
-      </section>
-      <section>
-          <AboutUsClients />        
-          <section id="write-to-us">
+       <section id="write-to-us">
           <AboutUsQueries showFields />
           </section>
+      {/* <section className="mt-[80px] mb-[50px] ">
+        <TimelineDemo />
+      </section> */}
+      <section>
+          <AboutUsClients />        
+         
       </section>
     </>
   );

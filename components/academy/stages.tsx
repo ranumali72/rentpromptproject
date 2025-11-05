@@ -5,12 +5,12 @@ import { Badge } from "../ui/badge";
 import Image from "next/image";
 const stages = [
   {
-    years: "0-3 Yrs",
+    years: "0-2 Yrs",
     title: "of Exp",
     desc: "Stand out early by leveraging AI as your competitive edge.",
   },
   {
-    years: "3-9 Yrs",
+    years: "3-8 Yrs",
     title: "of Exp",
     desc: "Lead AI-driven projects and deliver impactful solutions.",
   },
@@ -36,7 +36,7 @@ const StagesSection = () => (
   <Image
     src="https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z"
     alt="Academy Stages Group"
-    className="absolute contrast-125 brightness-50 md:brightness-125 left-0 top-0 w-full h-full object-cover z-[1] rounded-2xl md:rounded-3xl brightness-[0.85] grayscale-[0.2]"
+    className="absolute contrast-125 brightness-[0.35] md:brightness-[1.25] left-0 top-0 w-full h-full object-cover z-[1] rounded-2xl md:rounded-3xl grayscale-[0.2]"
     fill
   />
 
