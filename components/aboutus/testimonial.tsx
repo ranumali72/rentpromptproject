@@ -14,7 +14,7 @@ const clients: Client[] = [
   },
   {
     name: 'Popm Consulting',
-    logoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Popm%20new%20Logo-04.png`,
+    logoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Popm new Logo-04.png`,
   },
   {
     name: 'Truly Digitally LLP',
@@ -55,24 +55,30 @@ const AboutUsClients = () => {
       item.className = 'flex-shrink-0 px-6 flex items-center justify-center';
 
       const isLearningCurve = client.name === 'Learning Curve Technologies';
+      const isPopmConsulting = client.name === 'Popm Consulting';
 
       item.innerHTML = `
         <div class="flex flex-col items-center justify-center w-[200px]">
-          <div class="w-24 h-24 rounded-full bg-primary-foreground flex items-center justify-center p-1 mb-4 relative overflow-hidden border-2 border-border/80 hover:border-border transition-all">
-            <div class="absolute inset-0 flex items-center justify-center p-0 bg-background">
+          <div class="w-24 h-24 rounded-full ${isPopmConsulting ? 'bg-gradient-to-br from-gray-50 to-gray-100' : 'bg-primary-foreground'} flex items-center justify-center p-1 mb-4 relative overflow-hidden border-2 ${isPopmConsulting ? 'border-gray-400' : 'border-border/80'} hover:border-border transition-all shadow-md">
+            <div class="absolute inset-0 flex items-center justify-center ${isPopmConsulting ? 'p-3 bg-gradient-to-br from-gray-50 to-gray-100' : 'p-0 bg-background'}">
               <img
                 src="${client.logoUrl}"
                 alt="${client.name}"
-                class="w-full h-full ${isLearningCurve ? 'object-contain scale-110' : 'object-contain'}"
+                class="w-full h-full object-contain ${isLearningCurve ? 'scale-110' : ''} ${isPopmConsulting ? 'max-w-[85%] max-h-[85%]' : ''}"
                 style="
-                  filter: drop-shadow(0 0 4px rgba(0,0,0,0.1));
+                  filter: ${isPopmConsulting ? 'drop-shadow(0 1px 3px rgba(0,0,0,0.3)) contrast(1.1) brightness(0.95)' : 'drop-shadow(0 0 4px rgba(0,0,0,0.1))'};
                   ${isLearningCurve ? 'transform: scale(1.1);' : ''}
                 "
+                onerror="this.parentElement.innerHTML = '<div class=\\'text-xs text-center p-2 text-red-500\\'>Logo Error</div>';"
                 onload="
                   if(${isLearningCurve ? 'true' : 'false'}) {
                     this.style.padding = '0';
                     this.style.objectFit = 'contain';
                     this.style.transform = 'scale(1.1)';
+                  } else if(${isPopmConsulting ? 'true' : 'false'}) {
+                    this.style.objectFit = 'contain';
+                    this.style.maxWidth = '80%';
+                    this.style.maxHeight = '80%';
                   } else {
                     this.parentElement.style.padding = this.naturalWidth > this.naturalHeight ? '0 15%' : this.naturalHeight > this.naturalWidth ? '15% 0' : '0';
                   }
