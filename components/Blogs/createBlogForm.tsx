@@ -3,10 +3,28 @@
 import "../../components/Render/global.css";
 import React, { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
+
 const ReactQuill = dynamic(
   async () => {
     await import("react-quill/dist/quill.snow.css");
-    return import("react-quill");
+    
+    const ReactQuillModule = await import('react-quill');
+    
+    // Register image resize module
+    if (typeof window !== 'undefined') {
+      const Quill = ReactQuillModule.default.Quill;
+      
+      if (Quill) {
+        try {
+          const ImageResize = (await import('quill-resize-image')).default;
+          Quill.register('modules/imageResize', ImageResize);
+        } catch (error) {
+          console.error('Failed to register image resize module:', error);
+        }
+      }
+    }
+    
+    return ReactQuillModule;
   },
   {
     ssr: false,
@@ -19,11 +37,10 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import StepNavigation from "../ui/dashboard/StepNavigation";
-import { SpaceModal } from "@/components/SpaceModal";
-import { Button } from "@/components/ui/button";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
 import { Maximize2, Minimize2 } from "lucide-react";
 import Image from "next/image";
+
 const BlogMultiStepForm = ({ user }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -412,15 +429,17 @@ const payloadRichTextToHTML = (richText: any): string => {
     return () => clearTimeout(timer);
   }, []);
 
-  const modules = {
+  const modules = React.useMemo(() => ({
     toolbar: [
       [{ header: [1, 2, 3, 4, 5, 6, false] }],
       [{ list: "bullet" }],
       ["bold", "italic", "underline"],
-      ["link"],
+      [{ color: [] }, { background: [] }],
+      ["link", "image"],
       ["clean"],
     ],
-  };
+    imageResize: {},
+  }), []);
 
   const formats = [
     "header",
@@ -429,8 +448,10 @@ const payloadRichTextToHTML = (richText: any): string => {
     "bold",
     "italic",
     "underline",
+    "color",
+    "background",
     "link",
-
+    "image",
   ];
 
 const htmlToPayloadRichText = (htmlString: string): any => {
@@ -645,6 +666,7 @@ const htmlToPayloadRichText = (htmlString: string): any => {
     };
   }
 };
+
   const handleSave = async () => {
     setIsLoading(true);
     await saveBlog(
@@ -812,12 +834,35 @@ const htmlToPayloadRichText = (htmlString: string): any => {
   };
 
   const htmlWithStyles = `<style>
-  h1 { font-size: 2rem; }
-  h2 { font-size: 1.5rem; }
-  h3 { font-size: 1.17rem; }
-  h4 { font-size: 1rem; }
-  h5 { font-size: 0.83rem; }
-  h6 { font-size: 0.67rem; }
+  /* Quill Editor Styles - matching ReactQuill output */
+  .ql-editor { line-height: 1.42; }
+  .ql-editor p, p { margin: 0; padding: 0; line-height: 1.42; }
+  .ql-editor h1, h1 { font-size: 2em; font-weight: bold; line-height: 1.2; margin: 0; padding: 0; }
+  .ql-editor h2, h2 { font-size: 1.5em; font-weight: bold; line-height: 1.2; margin: 0; padding: 0; }
+  .ql-editor h3, h3 { font-size: 1.3em; font-weight: bold; line-height: 1.2; margin: 0; padding: 0; }
+  .ql-editor h4, h4 { font-size: 1.1em; font-weight: bold; line-height: 1.2; margin: 0; padding: 0; }
+  .ql-editor h5, h5 { font-size: 1em; font-weight: bold; line-height: 1.2; margin: 0; padding: 0; }
+  .ql-editor h6, h6 { font-size: 0.9em; font-weight: bold; line-height: 1.2; margin: 0; padding: 0; }
+  .ql-editor ul, ul { list-style-type: disc; padding-left: 1.5em; margin: 0; }
+  .ql-editor ol, ol { list-style-type: decimal; padding-left: 1.5em; margin: 0; counter-reset: list-0; }
+  .ql-editor li, li { padding-left: 0; line-height: 1.42; }
+  .ql-editor li:not(.ql-direction-rtl), li:not(.ql-direction-rtl) { padding-left: 0; }
+  .ql-editor strong, strong { font-weight: bold; }
+  .ql-editor em, em { font-style: italic; }
+  .ql-editor u, u { text-decoration: underline; }
+  .ql-editor s, s { text-decoration: line-through; }
+  .ql-editor a, a { color: #06c; text-decoration: underline; cursor: pointer; }
+  .ql-editor a:hover, a:hover { text-decoration: underline; }
+  .ql-editor img, img { max-width: 100%; height: auto; display: block; margin: 10px 0; }
+  .ql-editor blockquote, blockquote { border-left: 4px solid #ccc; margin: 0; padding-left: 16px; font-style: italic; }
+  .ql-editor pre, pre { background-color: #23241f; color: #f8f8f2; padding: 10px; border-radius: 3px; overflow: auto; white-space: pre-wrap; }
+  .ql-editor code, code { background-color: #f0f0f0; padding: 2px 4px; border-radius: 3px; font-family: monospace; }
+  .ql-editor .ql-align-center, .ql-align-center { text-align: center; }
+  .ql-editor .ql-align-right, .ql-align-right { text-align: right; }
+  .ql-editor .ql-align-justify, .ql-align-justify { text-align: justify; }
+  /* Ensure proper spacing between blocks */
+  .ql-editor > *, * { margin-bottom: 0; }
+  .ql-editor > * + *, * + * { margin-top: 0; }
 </style>${formData.richText}`;
 
   const confirmDelete = () => {

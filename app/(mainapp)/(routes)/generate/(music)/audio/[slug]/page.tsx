@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { ArrowLeft, Zap, Sparkles } from "lucide-react";
@@ -41,6 +41,7 @@ const ModelDetails = () => {
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
+  const [checkUser, setCheckUser] = useState<any>(null);
 
   const [audioFile, setAudioFile] = useState<string | null>(null);
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
@@ -51,6 +52,57 @@ const ModelDetails = () => {
   >({});
 
   const setCoinBalance = useSetCoinBalance();
+
+  const STORAGE_KEY_FORM = `generateAudioForm_${slug}`;
+  const isInitialized = useRef(false);
+  const currentSlug = useRef(slug);
+  const isLoadingData = useRef(false);
+
+  // Load from localStorage on mount
+  useEffect(() => {
+    if (typeof window === "undefined" || !slug) return;
+    
+    // If slug changed, reset initialization
+    if (currentSlug.current !== slug) {
+      isInitialized.current = false;
+      currentSlug.current = slug;
+    }
+    
+    isLoadingData.current = true;
+    
+    const savedData = localStorage.getItem(STORAGE_KEY_FORM);
+    if (savedData) {
+      try {
+        const parsed = JSON.parse(savedData);
+        setPrompt(parsed.prompt || "");
+        setBase64Image(parsed.base64Image || null);
+        setModelSettings(parsed.modelSettings || {});
+      } catch (error) {
+        console.error("Failed to parse saved form data:", error);
+      }
+    }
+    
+    // Use setTimeout to ensure state updates complete before marking as initialized
+    setTimeout(() => {
+      isLoadingData.current = false;
+      isInitialized.current = true;
+    }, 0);
+  }, [slug, STORAGE_KEY_FORM]);
+
+  // Save to localStorage whenever form data changes (only after initialization)
+  useEffect(() => {
+    if (!isInitialized.current || isLoadingData.current || !slug) return;
+    
+    if (typeof window === "undefined") return;
+    
+    const dataToSave = { prompt, base64Image, modelSettings };
+    
+    localStorage.setItem(
+      STORAGE_KEY_FORM,
+      JSON.stringify(dataToSave)
+    );
+  }, [prompt, base64Image, modelSettings, STORAGE_KEY_FORM, slug]);
+
 useEffect(() => {
     if (!slug) return;
     const fetchModel = async () => {
@@ -84,9 +136,36 @@ useEffect(() => {
     return initialSettings;
   };
 
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+          { credentials: "include" }
+        );
+
+        if (!res.ok) throw new Error("Failed to fetch user data");
+
+        const data = await res.json();
+        setCheckUser(data.data);
+      } catch (err) {
+        console.error("Failed to fetch user:", err);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setAudioFile(null);
+
+    if (!checkUser) {
+      toast.error("Please login to continue.");
+      const currentPath = window.location.pathname;
+      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+      return;
+    }
 
     try {
       setSpinLoading(true);
@@ -165,6 +244,9 @@ useEffect(() => {
         console.error("❌ Error fetching coin balance:", fetchError);
         toast.error("Failed to update balance. Please try again.");
       }
+
+      // Clear localStorage after successful generation
+      localStorage.removeItem(STORAGE_KEY_FORM);
 
       if (data.status === "success" && model.cost > 0) {
         toast.success("Credits has been deducted for this run");
@@ -323,17 +405,18 @@ useEffect(() => {
 
   return (
     <div className="min-h-screen pt-16 pb-10">
-      <div className="flex justify-start max-w-6xl mx-auto mt-4 mb-2">
-        <button
-          onClick={() => router.push("/generate/audio")}
-          className="card-border-enhanced bg-card text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
-          style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
-          aria-label="Back"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-      </div>
-      <div className="max-w-6xl mx-auto grid gap-8 p-3 md:p-6">
+      <div className="px-4 md:px-6">
+        <div className="flex justify-start max-w-6xl mx-auto mt-4 mb-2">
+          <button
+            onClick={() => router.push("/generate/audio")}
+            className="card-border-enhanced bg-card text-card-foreground !px-3 !py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title !min-h-0"
+            style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
+            aria-label="Back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+        </div>
+        <div className="max-w-6xl mx-auto grid gap-8">
         {/* Model Information Section */}
         <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card">
           <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
@@ -437,7 +520,7 @@ useEffect(() => {
             )}
 
             {model.imageinput && (
-              <ImageUploader model={model} setBase64Image={setBase64Image} />
+              <ImageUploader model={model} setBase64Image={setBase64Image} base64Image={base64Image} />
             )}
 
             {/* Advanced Settings */}
@@ -462,7 +545,7 @@ useEffect(() => {
             {/* Dynamically render the provider-specific settings */}
             {showAdvanced && model.settings.length > 0 && (
               <ModelSettings
-                settings={model?.settings}
+                settings={modelSettings}
                 model={model}
                 onSettingsChange={handleSettingsChange}
                 showAdvancedSettings={showAdvanced}
@@ -486,7 +569,7 @@ useEffect(() => {
           </form>
 
           {/* Output Section */}
-          <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col justify-between h-full">
+          <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col gap-4 justify-between h-full">
             <div className="flex items-start justify-between">
             <div>
               <h3 className="text-xl font-semibold card-title">Output Preview</h3>
@@ -533,6 +616,7 @@ useEffect(() => {
             )}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
