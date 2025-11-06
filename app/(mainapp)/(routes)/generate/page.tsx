@@ -9,7 +9,7 @@ import { fetchSeoData } from "@/services/seo/fetchSeoData";
 
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("generate");
-  if (process.env.SERVER_ENV !== "prod") {
+  if (process.env.SERVER_ENV === "prod") {
     return {
       title: {
         absolute: meta?.metaTitle || "Generate Text, Images, Audio & Video",
@@ -52,7 +52,8 @@ export async function generateMetadata(): Promise<Metadata> {
             url:
               meta?.metaImage?.url ||
               "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
-            alt: meta?.metaImage?.alt || "Rentprompts - Generative AI Marketplace",
+            alt:
+              meta?.metaImage?.alt || "Rentprompts - Generative AI Marketplace",
           },
         ],
       },
@@ -64,7 +65,6 @@ export async function generateMetadata(): Promise<Metadata> {
           {
             url: meta?.metaImage?.url || "",
             alt: meta?.metaTitle || "",
-
           },
         ],
       },
@@ -72,6 +72,8 @@ export async function generateMetadata(): Promise<Metadata> {
         google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
       },
     };
+  } else {
+    return{}
   }
 }
 

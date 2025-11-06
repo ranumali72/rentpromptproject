@@ -111,6 +111,8 @@ export async function generateMetadata(): Promise<Metadata> {
         follow: true,
       },
     };
+  } else {
+    return {}
   }
 }
 

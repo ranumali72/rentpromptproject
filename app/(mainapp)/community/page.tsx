@@ -139,6 +139,8 @@ export async function generateMetadata(): Promise<Metadata> {
         google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
       },
     };
+  }else{
+    return{}
   }
 }
 
