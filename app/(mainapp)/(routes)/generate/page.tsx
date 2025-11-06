@@ -18,7 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
         meta?.metaDescription ||
         "Create text, images, videos, music, and 3D models with AI-powered tools at RentPrompts. No subscriptions, just creativity.",
       alternates: {
-        canonical: meta?.canonicalURL || "/generate",
+        canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
+          meta?.canonicalURL || "generate"
+        }`,
       },
       keywords: (Array.isArray(meta?.metaKeywords) &&
         meta.metaKeywords.length > 0 &&
@@ -45,7 +47,9 @@ export async function generateMetadata(): Promise<Metadata> {
         description:
           meta?.metaDescription ||
           "Create text, images, videos, music, and 3D models with AI-powered tools at RentPrompts. No subscriptions, just creativity.",
-        url: meta?.canonicalURL || "/generate",
+        url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
+          meta?.canonicalURL || "generate"
+        }`,
         siteName: "Rentprompt.com",
         images: [
           {
@@ -73,7 +77,7 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     };
   } else {
-    return{}
+    return {};
   }
 }
 

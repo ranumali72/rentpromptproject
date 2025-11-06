@@ -43,7 +43,9 @@ export async function generateMetadata(): Promise<Metadata> {
         "Generative AI Articles",
       ],
       alternates: {
-        canonical: meta?.canonicalURL || "/blogs",
+        canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
+          meta?.canonicalURL || "blogs"
+        }`,
       },
       description:
         meta?.metaDescription ||
@@ -54,7 +56,9 @@ export async function generateMetadata(): Promise<Metadata> {
         description:
           meta?.metaDescription ||
           "Stay informed with our latest blogs on Generative AI tools, AI marketplace trends, and creative AI innovations.",
-        url: meta?.canonicalURL || "/blogs",
+        url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
+          meta?.canonicalURL || "blogs"
+        }`,
         siteName: "Rentprompts",
         images: [
           {
@@ -88,8 +92,8 @@ export async function generateMetadata(): Promise<Metadata> {
         follow: true,
       },
     };
-  }else{
-    return{}
+  } else {
+    return {};
   }
 }
 

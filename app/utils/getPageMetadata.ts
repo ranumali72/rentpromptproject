@@ -7,7 +7,6 @@ import type { Metadata } from "next";
 export async function getPageMetadata(slug: string): Promise<Metadata> {
   try {
     const meta = await fetchSeoData(slug);
-
     if (!meta) {
       return null;
     }
@@ -32,13 +31,19 @@ export async function getPageMetadata(slug: string): Promise<Metadata> {
         meta.metaDescription ||
         "Create, Explore and Monetize AI Apps with Rentprompts.",
       keywords,
-      alternates: { canonical: "https://rentprompts.com/" },
+      alternates: {
+        canonical:
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/${meta?.canonicalURL} ` ||
+          "https://rentprompts.com",
+      },
       openGraph: {
         title: meta.metaTitle || "Rentprompts",
         description:
           meta.metaDescription ||
           "Create, Explore and Monetize AI Apps with Rentprompts.",
-        url: "https://rentprompts.com",
+        url:
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/${meta?.canonicalURL}` ||
+          "https://rentprompts.com",
         siteName: "Rentprompts",
         images: [
           {

@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
           : meta?.metaKeywords) || "",
       alternates: {
         canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.CanonicalURL || "marketplace"
+          meta?.canonicalURL || "marketplace"
         } `,
       },
       openGraph: {
@@ -43,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
           meta?.metaDescription ||
           "The ultimate platform for AI engineers, and creative minds to buy, sell, and monetize AI prompts and applications effortlessly.",
         url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.CanonicalURL || "marketplace"
+          meta?.canonicalURL || "marketplace"
         } `,
         siteName: "Rentprompts",
         images: [
@@ -78,8 +78,8 @@ export async function generateMetadata(): Promise<Metadata> {
         follow: true,
       },
     };
-  }else{
-    return{}
+  } else {
+    return {};
   }
 }
 

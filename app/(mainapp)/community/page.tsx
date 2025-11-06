@@ -49,10 +49,13 @@ export async function generateMetadata(): Promise<Metadata> {
           "Community - Top Builder Profiles, Bounties, Blogs, Academy, Events, and Discussions | Rentprompts",
       },
       alternates: {
-        canonical: meta?.canonicalURL || "/community",
+        canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
+          meta?.canonicalURL || "community"
+        } `,
       },
-      keywords:    Array.isArray(meta?.metaKeywords) && meta.metaKeywords.length > 0
-      && meta.metaKeywords.map((kw: string) => kw.trim()) || [
+      keywords: (Array.isArray(meta?.metaKeywords) &&
+        meta.metaKeywords.length > 0 &&
+        meta.metaKeywords.map((kw: string) => kw.trim())) || [
         "AI Community Collaboration",
         "Human in AI Collaboration",
         "Join AI Builder Community",
@@ -109,7 +112,9 @@ export async function generateMetadata(): Promise<Metadata> {
         description:
           meta?.metaDescription ||
           "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
-        url: meta?.canonicalURL || "/community",
+        url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
+          meta?.canonicalURL || "community"
+        } `,
         images: [
           {
             url:
@@ -139,8 +144,8 @@ export async function generateMetadata(): Promise<Metadata> {
         google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
       },
     };
-  }else{
-    return{}
+  } else {
+    return {};
   }
 }
 
