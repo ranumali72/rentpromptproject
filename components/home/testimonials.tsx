@@ -53,10 +53,10 @@ export const testimonials = [
   // 6. Browser-extension copilot
   {
     image:"https://pbs.twimg.com/profile_images/1766632098461253634/2t4wT1TZ_400x400.png",
-    name:"YiMing",
-    tag:"yimingdothan",
+    name:"Alive Ankur",
+    tag:"aliveankur",
     description:`full AI product in 2 hours.\nRecurring revenue is now easier than shipping a side-project.`,
-    href:"https://x.com/yimingdothan/status/1923833970799608086"
+    href:"https://x.com/a_liveankur/status/1948804923765690382"
   },
   // 7. Notion→blog workflow
   {
