@@ -45,8 +45,8 @@ export function HowSection() {
     <div className="relative z-20 pt-32 pb-16 lg:py-40 px-2 max-w-7xl mx-auto">
       <div className="px-4">
         <h1 className="text-5xl lg:text-6xl lg:leading-tight max-w-5xl mx-auto text-start tracking-tight font-medium text-black dark:text-white">
-          <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent font-bold">Ways to Earn</span> with Rentprompts
-        </h1>
+  <span className="text-muted-foreground">Ways to Earn</span> with Rentprompts
+</h1>
       </div>
  
       <div className="relative ">
