@@ -162,7 +162,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       //audio generation model    
       const { output } = runResponse;
-      console.log('runResponse output line 147 model details', runResponse);
+      
 
       if (output.error) {
         toast.error("Currently Model are not available, Please try after some time.");
