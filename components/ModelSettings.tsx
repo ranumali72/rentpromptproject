@@ -46,38 +46,13 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
     [key: string]: any;
   }>({});
 
+  // Initialize selectedOptions with saved settings
   useEffect(() => {
-    if (!model) return;
-
-    const filterRelevantSettings = (
-      allSettings: Record<string, any> = {},
-      allowedKeys?: string[]
-    ) => {
-      if (!allowedKeys) return {};
-      return Object.fromEntries(
-        Object.entries(allSettings)
-          .flatMap(([key, value]) =>
-            typeof value === "object" && value !== null
-              ? Object.entries(value).filter(([innerKey]) =>
-                  allowedKeys.includes(innerKey)
-                )
-              : [[key, value]]
-          )
-          .filter(([key]) => allowedKeys.includes(key))
-      );
-    };
-
-    const relevantSettings = filterRelevantSettings(
-      model.type === "audio"
-        ? model.settings.ModelAudioFalSettings
-        : model.settings.ModelImageReplicateSettings,
-      model.type === "audio"
-        ? model.settings.falaudiosettings
-        : model.settings.replicateimagesettings
-    );
-
-    setLocalSettings(relevantSettings);
-  }, [model]);
+    if (settings && Object.keys(settings).length > 0) {
+      setSelectedOptions(settings);
+      setLocalSettings(settings);
+    }
+  }, [settings]);
 
   const handleFieldChange = (name?: string, value?: any, type?: string) => {
     let updatedSettings = { ...localSettings };
@@ -143,7 +118,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
             <RangeSliderInput
               key={name}
               setting={setting}
-              value={model.settings[name]}
+              value={localSettings[name] ?? setting.default ?? setting.min ?? 0}
               onChange={handleFieldChange}
               // onChange={(value) => handleFieldChange(name, value)}
             />
@@ -154,9 +129,8 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
           <div className="mb-4 flex items-center gap-2" key={name}>
             <Checkbox
               className="h-6 w-6 text-primary border-border"
-              checked={model.settings[name] || false}
-
-              onCheckedChange={() => handleFieldChange()}
+              checked={!!localSettings[name]}
+              onCheckedChange={(checked) => handleFieldChange(name, checked, "checkbox")}
             />
             <div className="flex flex-col items-start">
               <Label className="card-title mb-1">{name}</Label>

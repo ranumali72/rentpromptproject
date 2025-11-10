@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
@@ -15,9 +15,13 @@ import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
 import { fetchModelBySlug } from "@/services/models/modelServices";
 import dynamic from "next/dynamic";
-const ReactMarkdown = dynamic(() => import("react-markdown"), {
-  ssr: false,
-});
+const ReactMarkdown = dynamic(
+  () => import("react-markdown").then((mod) => {
+    const Component = mod.default as any;
+    return ({ children, ...props }: any) => <Component {...props}>{children}</Component>;
+  }),
+  { ssr: false }
+);
 const ImageWithAspectRatio = dynamic(() => import("@/components/ImageWithAspectRatio"), {
   ssr: false,
 });
@@ -44,21 +48,70 @@ const ModelDetails = () => {
   const [output, setOutput] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
-  const [imageFile, setImageFile] = useState<File | null>(null);
   const type = "image";
   const { slug } = useParams();
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
-  const [user, setUser] = useState<any>(null);
   const [checkUser, setCheckUser] = useState<any>(null);
+  const [modelSettings, setModelSettings] = useState<
+    Record<string, number | string>
+  >({});
   const router = useRouter();
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
 
   const setCoinBalance = useSetCoinBalance();
 
+  const STORAGE_KEY_FORM = `generateImgForm_${slug}`;
+  const isInitialized = useRef(false);
+  const currentSlug = useRef(slug);
+  const isLoadingData = useRef(false);
+
   useEffect(() => {
-    // if (!slug) return;
+    if (typeof window === "undefined" || !slug) return;
+    
+    // If slug changed, reset initialization
+    if (currentSlug.current !== slug) {
+      isInitialized.current = false;
+      currentSlug.current = slug;
+    }
+    
+    isLoadingData.current = true;
+    
+    const savedData = localStorage.getItem(STORAGE_KEY_FORM);
+    
+    if (savedData) {
+      try {
+        const parsed = JSON.parse(savedData);
+        setPrompt(parsed.prompt || "");
+        setBase64Image(parsed.base64Image || null);
+        setModelSettings(parsed.modelSettings || {});
+      } catch (error) {
+        console.error("Failed to parse saved form data:", error);
+      }
+    }
+    
+    // Use setTimeout to ensure state updates complete before marking as initialized
+    setTimeout(() => {
+      isLoadingData.current = false;
+      isInitialized.current = true;
+    }, 0);
+  }, [slug, STORAGE_KEY_FORM]);
+
+  useEffect(() => {
+    if (!isInitialized.current || isLoadingData.current || !slug) return;
+    
+    if (typeof window === "undefined") return;
+    
+    const dataToSave = { prompt, base64Image, modelSettings };
+    
+    localStorage.setItem(
+      STORAGE_KEY_FORM,
+      JSON.stringify(dataToSave)
+    );
+  }, [prompt, base64Image, modelSettings, STORAGE_KEY_FORM, slug]);
+
+  useEffect(() => {
     const fetchModel = async () => {
       setLoading(true);
       try {
@@ -87,7 +140,6 @@ const ModelDetails = () => {
         setCheckUser(data.data);
       } catch (err) {
         console.error("Failed to fetch user:", err);
-        setUser(null);
       }
     };
 
@@ -100,6 +152,8 @@ const ModelDetails = () => {
 
     if (!checkUser) {
       toast.error("Please login to continue.");
+      const currentPath = window.location.pathname;
+      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
       return;
     }
 
@@ -211,13 +265,14 @@ const ModelDetails = () => {
         }
 
         const data = await userRes.json();
-        setUser(data.data);
-
         setCoinBalance(data.data.coinBalance);
       } catch (fetchError) {
         console.error("❌ Error fetching coin balance:", fetchError);
         toast.error("Failed to update balance. Please try again.");
       }
+
+      localStorage.removeItem(STORAGE_KEY_FORM);
+
     } catch (error) {
       setSpinLoading(false);
       if (error.response) {
@@ -336,18 +391,10 @@ const ModelDetails = () => {
     }
   };
 
-  const [modelSettings, setModelSettings] = useState<
-    Record<string, number | string>
-  >({});
-
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
   ) => {
     setModelSettings(updatedSettings);
-  };
-
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setImageFile(e.target.files?.[0] || null);
   };
 
   if (loading) return <div className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50" />
@@ -355,17 +402,18 @@ const ModelDetails = () => {
 
   return (
     <div className="min-h-screen pt-16 pb-10">
+      <div className="px-4 md:px-6">
       <div className="flex justify-start max-w-6xl mx-auto mt-4 mb-2">
         <button
           onClick={() => router.push("/generate/image")}
-          className="card-border-enhanced bg-card text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
+          className="card-border-enhanced bg-card text-card-foreground !px-3 !py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title !min-h-0"
           style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
           aria-label="Back"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
       </div>
-      <div className="max-w-6xl mx-auto grid gap-8 p-3 md:p-6">
+      <div className="max-w-6xl mx-auto grid gap-8">
         {/* Model Information Section */}
         <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card">
           <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
@@ -469,7 +517,7 @@ const ModelDetails = () => {
             )}
 
             {(model.imageinputopt || model.imageinput) && (
-              <ImageUploader model={model} setBase64Image={setBase64Image} />
+              <ImageUploader model={model} setBase64Image={setBase64Image} base64Image={base64Image} />
             )}
 
             {/* Advanced Settings */}
@@ -494,7 +542,7 @@ const ModelDetails = () => {
             {/* Dynamically render the provider-specific settings */}
             {showAdvanced && model.settings.length > 0 && (
               <ModelSettings
-                settings={model?.settings}
+                settings={modelSettings}
                 model={model}
                 onSettingsChange={handleSettingsChange}
                 showAdvancedSettings={showAdvanced}
@@ -518,7 +566,7 @@ const ModelDetails = () => {
           </form>
 
           {/* Output Section */}
-          <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col gap-2 justify-between h-full">
+          <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col gap-4 justify-between h-full">
             <div className="flex items-start justify-between">
             <div>
               <h3 className="text-xl font-semibold card-title">Output Preview</h3>
@@ -549,8 +597,8 @@ const ModelDetails = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="w-full mt-2 flex flex-col items-end">
-                    <div className="relative w-fit">
+                  <div className="w-full mt-2 flex flex-col">
+                    <div className="relative w-full">
                       {/* Row: Output label + Dropdown */}
                       <div className="flex items-center justify-between w-full mb-4">
                         <h2 className="card-title text-card-foreground mr-4">
@@ -588,6 +636,7 @@ const ModelDetails = () => {
             )}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

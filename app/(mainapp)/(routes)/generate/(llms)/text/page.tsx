@@ -267,7 +267,7 @@ return (
         <div className="flex items-center gap-4 m-0">
           <button
             onClick={() => router.push('/generate')}
-            className="card-border-enhanced bg-card text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
+            className="card-border-enhanced bg-card text-card-foreground !px-3 !py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title !min-h-0"
             style={{ boxShadow: '0 2px 8px 0 rgba(0,0,0,0.10)' }}
             aria-label="Back"
           >

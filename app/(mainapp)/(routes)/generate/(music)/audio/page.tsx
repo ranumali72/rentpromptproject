@@ -52,7 +52,7 @@ const MusicGen = () => {
             <div className="self-start mb-2">
               <button
                 onClick={() => router.push("/generate")}
-                className="card-border-enhanced bg-card text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title"
+                className="card-border-enhanced bg-card text-card-foreground !px-3 !py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title !min-h-0"
                 style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
                 aria-label="Back"
               >
@@ -78,28 +78,42 @@ const MusicGen = () => {
             ))
           ) : (
             model?.map((model: any) => (
-            <GlobalCard
-              key={model.id}
-              id={model.id}
-              isModel={true}
-              isFeatured={model.isFeatured}
-              name={model.name}
-              description={model.description}
-              images={model?.modelImage}
-              modelType={model.type}
-              organization={model.organization}
-              href={`/generate/audio/${model?.slug}`}
-              price={model.cost}
-              productCard={true}
-            />
-          )))}
+                <GlobalCard
+                  key={model.id}
+                  id={model.id}
+                  isModel={true}
+                  isFeatured={model.isFeatured}
+                  name={model.name}
+                  description={model.description}
+                  images={model?.modelImage}
+                  modelType={model.type}
+                  organization={model.organization}
+                  href={`/generate/audio/${model?.slug}`}
+                  price={model.cost}
+                  productCard={true}
+                />
+              )))}
         </div>
         {hasMore && (
           <div
             ref={observerRef}
             className="h-10 flex justify-center items-center"
           >
-            {loading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
+            {loading && (
+              <div className="col-span-full w-full text-center py-4">
+                <Loader2 className="h-8 w-8 animate-spin font-normal mx-auto" />
+              </div>
+            )}
+          </div>
+        )}
+
+        {!hasMore && model && model.length > 0 && (
+          <div className="w-full">
+            <div className="flex justify-center items-center py-4">
+              <p className="text-[hsl(var(--muted-foreground))]">
+                No more models to fetch.
+              </p>
+            </div>
           </div>
         )}
       </Container>

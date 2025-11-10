@@ -3,6 +3,7 @@ import Container from "@/components/ui/container";
 import dynamic from "next/dynamic";
 import { Metadata } from "next";
 import BlogChild from "./components/BlogChild";
+import { fetchSeoData } from "@/services/seo/fetchSeoData";
 
 type DynamicSquareBackgroundProps = {
   buttonHref: string;
@@ -22,58 +23,79 @@ const DynamicSquareBackground = dynamic<DynamicSquareBackgroundProps>(
   { ssr: false }
 );
 
-
-
-export const metadata: Metadata =
-  process.env.SERVER_ENV === "prod"
-    ? {
-        title: {
-          absolute: "Blogs - Insights on Generative AI | Rentprompts",
-        },
-        keywords: [
-          "Generative AI Blogs",
-          "AI Insights",
-          "RentPrompts Blogs",
-          "AI News",
-          "AI Tools Reviews",
-          "AI Marketplace Updates",
-          "Generative AI Articles",
-        ],
-        alternates: {
-          canonical: "/blogs",
-        },
+export async function generateMetadata(): Promise<Metadata> {
+  const meta = await fetchSeoData("blog");
+  if (process.env.SERVER_ENV === "prod") {
+    return {
+      title: {
+        absolute:
+          meta?.metaTitle || "Blogs - Insights on Generative AI | Rentprompts",
+      },
+      keywords: (Array.isArray(meta?.metaKeywords) &&
+        meta.metaKeywords.length > 0 &&
+        meta.metaKeywords.map((kw: string) => kw.trim())) || [
+        "Generative AI Blogs",
+        "AI Insights",
+        "RentPrompts Blogs",
+        "AI News",
+        "AI Tools Reviews",
+        "AI Marketplace Updates",
+        "Generative AI Articles",
+      ],
+      alternates: {
+        canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
+          meta?.canonicalURL || "blogs"
+        }`,
+      },
+      description:
+        meta?.metaDescription ||
+        "Explore our latest blogs on Generative AI, AI tools, marketplace updates, and more on RentPrompts.",
+      openGraph: {
+        title:
+          meta?.metaTitle || "Blogs - Insights on Generative AI | Rentprompts",
         description:
-          "Explore our latest blogs on Generative AI, AI tools, marketplace updates, and more on RentPrompts.",
-        openGraph: {
-          title: "Blogs - Insights on Generative AI | Rentprompts",
-          description:
-            "Stay informed with our latest blogs on Generative AI tools, AI marketplace trends, and creative AI innovations.",
-          url: "/blogs",
-          siteName: "Rentprompts",
-          images: [
-            {
-              url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp",
-              alt: "RentPrompts Blog Banner",
-            },
-          ],
-        },
-        twitter: {
-          card: "summary_large_image",
-          title: "Blogs - Insights on Generative AI | Rentprompts",
-          description:
-            "Discover our latest insights and updates on AI tools and the Generative AI marketplace.",
-          images:
-            "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp",
-        },
-        verification: {
-          google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-        },
-        robots: {
-          index: true,
-          follow: true,
-        },
-      }
-    : null;
+          meta?.metaDescription ||
+          "Stay informed with our latest blogs on Generative AI tools, AI marketplace trends, and creative AI innovations.",
+        url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
+          meta?.canonicalURL || "blogs"
+        }`,
+        siteName: "Rentprompts",
+        images: [
+          {
+            url:
+              meta?.metaImage?.url ||
+              "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
+            alt:
+              meta?.metaImage?.alt || "Rentprompts - Generative AI Marketplace",
+          },
+        ],
+      },
+      twitter: {
+        card: meta?.twitterCard || "summary_large_image",
+        title:
+          meta?.metaTitle || "Blogs - Insights on Generative AI | Rentprompts",
+        description:
+          meta?.metaDescription ||
+          "Discover our latest insights and updates on AI tools and the Generative AI marketplace.",
+        images: [
+          {
+            url: meta?.metaImage?.url || "",
+            alt: meta?.metaTitle || "",
+          },
+        ],
+      },
+      verification: {
+        google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+      },
+      robots: {
+        index: true,
+        follow: true,
+      },
+    };
+  } else {
+    return {};
+  }
+}
 
 const App = () => {
   return (

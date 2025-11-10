@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function ImageUploader({ model, setBase64Image}) {
+function ImageUploader({ model, setBase64Image, base64Image}) {
   const [uploadedFileName, setUploadedFileName] = useState("");
   const [loading, setLoading] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -83,7 +83,7 @@ function ImageUploader({ model, setBase64Image}) {
       >
         <label
           htmlFor="image"
-          className={`relative flex flex-col items-center justify-center w-full h-full cursor-pointer transition-shadow duration-300 rounded-xl ${
+          className={`relative flex flex-col items-center justify-center text-center w-full h-full cursor-pointer transition-shadow duration-300 rounded-xl ${
             loading ? "bg-secondary" : "bg-card"
           }`}
         >
@@ -110,7 +110,7 @@ function ImageUploader({ model, setBase64Image}) {
             <>
               {isDragOver ? (
                 <p className="card-title text-card-foreground">Drop the image here!</p>
-              ) : uploadedFileName ? (
+              ) : (uploadedFileName || base64Image) ? (
                 <div className="flex flex-col items-center p-2">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -139,7 +139,7 @@ function ImageUploader({ model, setBase64Image}) {
                       </span>
                     </p>
                     <p className="text-green-400 text-sm font-medium">
-                      Uploaded: <span className="card-title text-card-foreground">{uploadedFileName}</span>
+                      Uploaded: <span className="card-title text-card-foreground">{uploadedFileName || "Previously saved image"}</span>
                     </p>
                   </div>
                 </div>
@@ -180,7 +180,6 @@ function ImageUploader({ model, setBase64Image}) {
               name="image"
               accept="image/*"
               onChange={handleFileChange}
-              required
               className="hidden"
             />
           )}

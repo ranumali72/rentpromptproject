@@ -111,14 +111,15 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
 
   return (
     <div className="relative">
-      <div className="flex flex-col items-center mb-4">
+       <div className="flex flex-col items-center mb-4">
         <div className="relative group">
           <Image
   src={editedImage || imageSrc || fallbackImage}
   alt="Preview"
-  className="border rounded shadow-lg w-[500px] h-auto"
-  fill 
-/>
+  className="border rounded shadow-lg"
+  width={500}
+  height={0} // actual height
+  />
           {/* Mobile Edit Button - Only visible on mobile */}
           <button
             onClick={openModal}
