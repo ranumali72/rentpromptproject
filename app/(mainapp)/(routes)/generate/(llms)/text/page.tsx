@@ -13,6 +13,7 @@ import { v4 as uuidv4 } from "uuid";
 import Container from "@/components/ui/container";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { ArrowLeft } from "lucide-react";
+import { BackButton } from "@/components/ui/helper/backbutton";
 
 const Chatgpt = () => {
   const router = useRouter();
@@ -265,14 +266,10 @@ return (
     <Container>
       <div className="pt-24 px-4">
         <div className="flex items-center gap-4 m-0">
-          <button
-            onClick={() => router.push('/generate')}
-            className="card-border-enhanced bg-card text-card-foreground !px-3 !py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title !min-h-0"
-            style={{ boxShadow: '0 2px 8px 0 rgba(0,0,0,0.10)' }}
-            aria-label="Back"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
+           <BackButton
+            className="mb-0 sm:mb-2"
+            fallbackUrl="/generate"
+          />
         </div>
         <main className="flex h-[calc(90vh-5rem)] flex-col items-center relative bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
           <ChatLayout
