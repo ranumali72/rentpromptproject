@@ -83,3 +83,113 @@ body {
     display: none !important;
   }
 }
+
+.ql-editor img { display: inline-block; margin: 0.5rem 0; }
+
+/* Force margins for floated images in EDITOR - use !important to override inline styles from resize module */
+.ql-editor img[style*="float:left"],
+.ql-editor img[style*="float: left"] { 
+  float: left !important; 
+  margin-right: 1rem !important; 
+  margin-bottom: 0.5rem !important;
+  margin-left: 0 !important;
+  margin-top: 0 !important;
+}
+.ql-editor img[style*="float:right"],
+.ql-editor img[style*="float: right"] { 
+  float: right !important; 
+  margin-left: 1rem !important; 
+  margin-bottom: 0.5rem !important;
+  margin-right: 0 !important;
+  margin-top: 0 !important;
+}
+
+/* Force margins for floated images in BLOG DISPLAY - use !important to override inline styles */
+.rich-text-container img[style*="float:left"],
+.rich-text-container img[style*="float: left"],
+img[style*="float:left"],
+img[style*="float: left"] { 
+  float: left !important; 
+  margin-right: 1rem !important; 
+  margin-bottom: 0.5rem !important;
+  margin-left: 0 !important;
+  margin-top: 0 !important;
+}
+
+.rich-text-container img[style*="float:right"],
+.rich-text-container img[style*="float: right"],
+img[style*="float:right"],
+img[style*="float: right"] { 
+  float: right !important; 
+  margin-left: 1rem !important; 
+  margin-bottom: 0.5rem !important;
+  margin-right: 0 !important;
+  margin-top: 0 !important;
+}
+
+/* Rich Text Styling - for colored text and backgrounds */
+.rich-text-container {
+  color: hsl(var(--foreground));
+  line-height: 1.6;
+}
+
+.rich-text-container p {
+  margin-bottom: 1rem;
+}
+
+.rich-text-container h1,
+.rich-text-container h2,
+.rich-text-container h3,
+.rich-text-container h4,
+.rich-text-container h5,
+.rich-text-container h6 {
+  font-weight: bold;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+.rich-text-container h1 { font-size: 2rem; }
+.rich-text-container h2 { font-size: 1.75rem; }
+.rich-text-container h3 { font-size: 1.5rem; }
+.rich-text-container h4 { font-size: 1.25rem; }
+.rich-text-container h5 { font-size: 1.125rem; }
+.rich-text-container h6 { font-size: 1rem; }
+
+.rich-text-container ul,
+.rich-text-container ol {
+  margin: 1rem 0;
+  padding-left: 1.5rem;
+}
+
+.rich-text-container li {
+  margin-bottom: 0.25rem;
+}
+
+.rich-text-container a {
+  color: hsl(var(--primary));
+  text-decoration: underline;
+}
+
+/* Force rich text styled elements to show their inline styles */
+.rich-text-styled[style*="--text-color"] {
+  color: var(--text-color) !important;
+}
+
+.rich-text-styled[style*="--bg-color"] {
+  background-color: var(--bg-color) !important;
+}
+
+/* High specificity overrides for colored text */
+.rich-text-container .rich-text-styled[style*="--text-color"],
+div .rich-text-styled[style*="--text-color"],
+span .rich-text-styled[style*="--text-color"],
+p .rich-text-styled[style*="--text-color"] {
+  color: var(--text-color) !important;
+}
+
+.rich-text-container .rich-text-styled[style*="--bg-color"],
+div .rich-text-styled[style*="--bg-color"],
+span .rich-text-styled[style*="--bg-color"],
+p .rich-text-styled[style*="--bg-color"] {
+  background-color: var(--bg-color) !important;
+}
