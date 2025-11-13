@@ -19,7 +19,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       {children}
 
       {/* Footer for mainapp pages (conditionally hidden for academy) */}
-      {/* <ConditionalFooter /> */}
+      <ConditionalFooter />
     </>
   )
 }
