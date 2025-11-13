@@ -5,9 +5,13 @@ import { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import { getRelativeTime } from "@/lib/getRelativeTime";
-const AiAppDetailsClient = dynamic(() => import("@/components/AiAppDetailsClient"), {
-  ssr: false,
-});
+import { generatePageMetadata } from "@/app/utils/metadataforslug";
+const AiAppDetailsClient = dynamic(
+  () => import("@/components/AiAppDetailsClient"),
+  {
+    ssr: false,
+  }
+);
 
 interface PageProps {
   params: {
@@ -21,10 +25,12 @@ export async function generateMetadata({
 
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/getRappSlug/${slug.toLowerCase()}?_m=1`,
+      `${
+        process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+      }/api/rapps/getRappSlug/${slug.toLowerCase()}?_m=1`,
       {
         method: "GET",
-        headers: { "Content-Type": "application/json"},
+        headers: { "Content-Type": "application/json" },
         cache: "no-store",
       }
     );
@@ -47,59 +53,15 @@ export async function generateMetadata({
       description: "The requested app could not be found.",
     };
   }
-
-  if (!rapp) {
-    return {
-      title: "App Not Found",
-      description: "The requested app could not be found.",
-    };
-  }
-
-  const img = rapp.images?.[0]?.image?.url;
-  const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/ai-apps/${rapp.slug}`;
-  const rappsimg =
-    img ||
-    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
-
-  const metadata: Metadata = {
-    title: rapp.name || "AI App",
-    description: rapp?.description || "Discover AI-powered applications",
-    alternates: {
-      canonical: `/ai-apps/${rapp.slug}`,
-    },
-    openGraph: {
-      title: rapp.name || "AI App",
-      description: rapp?.description || "Discover AI-powered applications",
-      url: rentUrl,
-      siteName: "Rentprompt.com",
-      images: [
-        {
-          url: rappsimg,
-          width: 1200,
-          height: 630,
-          alt: rapp.name || "AI App",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: rapp.name || "AI App",
-      description: rapp?.description || "Discover AI-powered applications",
-      images: [rappsimg],
-    },
-    ...(process.env.SERVER_ENV === "prod" && {
-      verification: {
-        google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-      },
-    }),
-  };
-
-  return metadata;
+  console.log("deatils of rapps", rapp);
+  return generatePageMetadata({
+    data: rapp,
+    type: "ai-app",
+    slug: slug,
+  });
 }
 
-
 const Page = async ({ params: { slug } }: PageProps) => {
-
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
   let rapp = null;
@@ -111,10 +73,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
   try {
     // First fetch the rapp to get its ID
     const rappRes = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/getRappSlug/${slug.toLowerCase()}?_p=1`,
+      `${
+        process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+      }/api/rapps/getRappSlug/${slug.toLowerCase()}?_p=1`,
       {
         method: "GET",
-        headers: { "Content-Type": "application/json"},
+        headers: { "Content-Type": "application/json" },
         cache: "no-store",
       }
     );
@@ -127,7 +91,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
     }
 
     rapp = await rappRes.json();
-    
+
     // Extract creator info for parallel fetching
     const resolveCreatorId = (creatorField: any): string | null => {
       if (!creatorField) return null;
@@ -163,25 +127,30 @@ const Page = async ({ params: { slug } }: PageProps) => {
     const fallbackCreatorId = resolveCreatorId((rapp as any).creatorId);
     const creatorId = primaryCreatorId ?? fallbackCreatorId;
     const primaryCreatorSlug = resolveCreatorSlug((rapp as any).creator);
-    const creatorNameSlug = typeof (rapp as any).creatorName === "string" ? (rapp as any).creatorName : null;
+    const creatorNameSlug =
+      typeof (rapp as any).creatorName === "string"
+        ? (rapp as any).creatorName
+        : null;
     const creatorSlug = primaryCreatorSlug ?? creatorNameSlug;
 
     // Fetch ONLY critical data: user rating
     // Everything else will be lazy-loaded on client-side for fastest initial load
-    const ratingRes = user?.id ? await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rating/${rapp.id}`,
-      {
-        method: "GET",
-        headers: { 
-          "Content-Type": "application/json",
-          "Cookie": nextCookies.toString()
-        },
-        cache: "no-store",
-      }
-    ).catch(() => null) : null;
-    
+    const ratingRes = user?.id
+      ? await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rating/${rapp.id}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Cookie: nextCookies.toString(),
+            },
+            cache: "no-store",
+          }
+        ).catch(() => null)
+      : null;
+
     // Comments, creator details, and creator apps will be lazy-loaded on scroll
-    
+
     // Parse rating if successful
     if (ratingRes?.ok) {
       const ratingJson = await ratingRes.json();
@@ -192,7 +161,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
     // Creator details and apps will be fetched on client-side (lazy loaded)
     // This keeps the initial server response super fast!
-    
   } catch (error) {
     console.error("Error fetching rapp in Page:", error);
     return notFound();
@@ -207,7 +175,10 @@ const Page = async ({ params: { slug } }: PageProps) => {
   };
 
   const overviewContent =
-    rapp.overviewContent || rapp.overview || rapp.description || "Overview coming soon.";
+    rapp.overviewContent ||
+    rapp.overview ||
+    rapp.description ||
+    "Overview coming soon.";
   const howToContent =
     rapp.howToContent ||
     rapp.howTo ||
@@ -215,12 +186,16 @@ const Page = async ({ params: { slug } }: PageProps) => {
     rapp.instructions ||
     "How-to guide will be added shortly.";
   const reviewsContent =
-    rapp.reviewsContent || rapp.reviewsDescription || "No reviews have been shared yet.";
+    rapp.reviewsContent ||
+    rapp.reviewsDescription ||
+    "No reviews have been shared yet.";
   const rawFaqContent = rapp.faqContent || rapp.faqs || [];
 
   const rawPromptCost = (rapp as any).promptcost ?? (rapp as any).promptCost;
   const promptCost =
-    rawPromptCost !== undefined && rawPromptCost !== null && rawPromptCost !== ""
+    rawPromptCost !== undefined &&
+    rawPromptCost !== null &&
+    rawPromptCost !== ""
       ? Number(rawPromptCost)
       : null;
   const totalPrice = Number(rapp.totalCost ?? 0) + Number(rapp.price ?? 0);
@@ -235,7 +210,10 @@ const Page = async ({ params: { slug } }: PageProps) => {
     .filter(Boolean) as string[];
 
   const likesArray = Array.isArray(rapp.likes) ? rapp.likes : [];
-  const likes = typeof (rapp as any).likesCount === "number" ? (rapp as any).likesCount : likesArray.length;
+  const likes =
+    typeof (rapp as any).likesCount === "number"
+      ? (rapp as any).likesCount
+      : likesArray.length;
   const userId = user?.id ?? null;
   const isInitiallyLiked = Boolean(
     userId &&

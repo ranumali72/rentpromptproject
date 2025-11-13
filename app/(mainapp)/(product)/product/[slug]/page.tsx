@@ -41,7 +41,7 @@ export async function generateMetadata({
     const product = await fetchProductData(slug);
     if (!product) {
       return {
-        title: "Product Not Found saket not found",
+        title: "Product Not Found ",
         description: "The requested product could not be found.",
       };
     }
