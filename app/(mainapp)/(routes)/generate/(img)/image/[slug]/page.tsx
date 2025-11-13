@@ -15,6 +15,7 @@ import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
 import { fetchModelBySlug } from "@/services/models/modelServices";
 import dynamic from "next/dynamic";
+import { BackButton } from "@/components/ui/helper/backbutton";
 const ReactMarkdown = dynamic(
   () => import("react-markdown").then((mod) => {
     const Component = mod.default as any;
@@ -404,14 +405,12 @@ const ModelDetails = () => {
     <div className="min-h-screen pt-16 pb-10">
       <div className="px-4 md:px-6">
       <div className="flex justify-start max-w-6xl mx-auto mt-4 mb-2">
-        <button
-          onClick={() => router.push("/generate/image")}
-          className="card-border-enhanced bg-card text-card-foreground !px-3 !py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title !min-h-0"
-          style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
-          aria-label="Back"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
+        
+          <BackButton
+            className="mb-0 sm:mb-2"
+            fallbackUrl="/generate/image"
+          />
+        
       </div>
       <div className="max-w-6xl mx-auto grid gap-8">
         {/* Model Information Section */}

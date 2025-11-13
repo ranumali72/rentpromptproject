@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import AiAppStickyHeader from "@/components/AiAppStickyHeader";
 import dynamic from "next/dynamic";
 import BuyPrompt from "@/components/ui/GetPrompt";
+import { BackButton } from "./ui/helper/backbutton";
 
 // Skeleton loader component for RentForm
 const RentFormSkeleton = () => (
@@ -325,15 +326,10 @@ const AiAppDetailsClient = ({
             <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
               <div className="relative w-full pb-4 lg:w-1/2">
                 <div className="mb-1.5 -mt-10 flex justify-start">
-                  <Link prefetch={true} href="/marketplace">
-                    <button
-                      className="card-border-enhanced text-card-foreground px-3 py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200"
-                      style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
-                      aria-label="Back to AI Apps"
-                    >
-                      <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-                    </button>
-                  </Link>
+                   <BackButton
+            className="mb-0 sm:mb-2"
+            fallbackUrl="/marketplace"
+          />
                 </div>
                 <div className="overflow-hidden rounded-2xl bg-accent shadow-lg">
                   <div className="h-[320px] sm:h-[420px]">
