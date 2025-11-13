@@ -11,7 +11,7 @@ export async function generatePageMetadata({
   type: string;
   slug: string;
 }): Promise<Metadata> {
-  if (process.env.SERVER_ENV !== "prod") {
+  if (process.env.SERVER_ENV !=="prod") {
     return {
       title: "Preview Mode | Rentprompts Studio",
       description: "SEO metadata is disabled outside production.",
