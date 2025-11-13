@@ -8,14 +8,14 @@ interface StepNavigationProps {
 const StepNavigation: React.FC<StepNavigationProps> = ({ step, totalSteps }) => {
   return (
     <div className="w-full flex justify-center pt-2 md:pb-2">
-      <ol className="flex flex-row space-x-8 md:space-x-10 items-center">
+      <div className="flex flex-row space-x-8 md:space-x-10 items-center list-none">
         {Array.from({ length: totalSteps }, (_, index) => {
           const stepNumber = index + 1;
           const isActive = step >= stepNumber;
           const isCompleted = step > stepNumber;
 
           return (
-            <li
+            <div
               key={stepNumber}
               className={`relative flex-1 ${
                 stepNumber < totalSteps
@@ -51,10 +51,10 @@ const StepNavigation: React.FC<StepNavigationProps> = ({ step, totalSteps }) => 
                   )}
                 </span>
               </div>
-            </li>
+            </div>
           );
         })}
-      </ol>
+      </div>
     </div>
   );
 };
