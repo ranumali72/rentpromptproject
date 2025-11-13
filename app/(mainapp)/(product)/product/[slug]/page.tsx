@@ -7,8 +7,6 @@ import { Metadata } from "next";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { PRODUCT_CATEGORIES } from "@/constants";
-import Image from "next/image";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 // import ProductDetailsClient from "@/components/ProductDetailsClient";
 const ProductDetailsClient = dynamic(
   () => import("@/components/ProductDetailsClient"),
@@ -31,7 +29,7 @@ async function fetchProductData(slug: string) {
     }
   );
   const data = await response.json();
-  const product = data?.data; // Payload-style response: { docs: [...] }
+  const product = data?.data;
   return product;
 }
 
@@ -43,19 +41,21 @@ export async function generateMetadata({
     const product = await fetchProductData(slug);
     if (!product) {
       return {
-        title: "Product Not Found",
+        title: "Product Not Found saket not found",
         description: "The requested product could not be found.",
       };
     }
     const productUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/product/${product.slug}`;
-    const validUrls = product.images?.[0]?.image?.url
-      ? [product.images[0].image.url]
-      : [];
 
-    return process.env.SERVER_ENV === "prod"
+    const validUrls =
+      product?.meta?.image?.url || product.images?.[0]?.image?.url
+        ? [product.images[0].image?.url]
+        : [];
+
+    return process.env.SERVER_ENV === "beta"
       ? {
-          title: product.name,
-          description: product.description,
+          title: product?.meta?.title || product?.name,
+          description: product?.meta?.description || product?.description,
           alternates: { canonical: `/product/${product.slug}` },
           openGraph: {
             title: product.name,
@@ -75,7 +75,7 @@ export async function generateMetadata({
       : {};
   } catch (error) {
     return {
-      title: "Product Not Found",
+      title: "Product Not Found at return",
       description: "The requested product could not be found.",
     };
   }

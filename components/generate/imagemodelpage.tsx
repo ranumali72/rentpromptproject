@@ -1,0 +1,645 @@
+"use client";
+
+import React, { useEffect, useState, useRef } from "react";
+import axios from "axios";
+import rehypeSanitize from "rehype-sanitize";
+import remarkGfm from "remark-gfm";
+import { toast } from "sonner";
+import { ArrowLeft, Copy, Zap, Sparkles } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import ModelSettings from "@/components/ModelSettings";
+import ImageUploader from "@/components/ui/ImageUploader";
+import { Textarea } from "@/components/ui/textarea";
+import { useSetCoinBalance } from "@/lib/userStore";
+import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
+import Image from "next/image";
+import { fetchModelBySlug } from "@/services/models/modelServices";
+import dynamic from "next/dynamic";
+const ReactMarkdown = dynamic(
+  () => import("react-markdown").then((mod) => {
+    const Component = mod.default as any;
+    return ({ children, ...props }: any) => <Component {...props}>{children}</Component>;
+  }),
+  { ssr: false }
+);
+const ImageWithAspectRatio = dynamic(() => import("@/components/ImageWithAspectRatio"), {
+  ssr: false,
+});
+
+export interface Model {
+  id: string;
+  name: string;
+  description: string;
+  modelType: string;
+  type: "text" | "audio" | "image" | "video"; // Ensure all definitions match!
+  organization: string;
+  cost: number;
+  commission: number;
+  enablePrompt: boolean;
+  imageinput: boolean;
+  imageinputopt: boolean;
+  provider: string;
+  examples: { example: string; id: string }[];
+  settings: any; // Ensure the settings type is consistent
+}
+
+const ImageModelDetails = () => {
+  const [model, setModel] = useState<Model | null>(null);
+  const [output, setOutput] = useState<string | undefined>();
+  const [spinLoading, setSpinLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
+  const type = "image";
+  const { slug } = useParams();
+  const [base64Image, setBase64Image] = useState<string | null>(null);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [prompt, setPrompt] = React.useState("");
+  const [checkUser, setCheckUser] = useState<any>(null);
+  const [modelSettings, setModelSettings] = useState<
+    Record<string, number | string>
+  >({});
+  const router = useRouter();
+  const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
+
+  const setCoinBalance = useSetCoinBalance();
+
+  const STORAGE_KEY_FORM = `generateImgForm_${slug}`;
+  const isInitialized = useRef(false);
+  const currentSlug = useRef(slug);
+  const isLoadingData = useRef(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !slug) return;
+    
+    // If slug changed, reset initialization
+    if (currentSlug.current !== slug) {
+      isInitialized.current = false;
+      currentSlug.current = slug;
+    }
+    
+    isLoadingData.current = true;
+    
+    const savedData = localStorage.getItem(STORAGE_KEY_FORM);
+    
+    if (savedData) {
+      try {
+        const parsed = JSON.parse(savedData);
+        setPrompt(parsed.prompt || "");
+        setBase64Image(parsed.base64Image || null);
+        setModelSettings(parsed.modelSettings || {});
+      } catch (error) {
+        console.error("Failed to parse saved form data:", error);
+      }
+    }
+    
+    // Use setTimeout to ensure state updates complete before marking as initialized
+    setTimeout(() => {
+      isLoadingData.current = false;
+      isInitialized.current = true;
+    }, 0);
+  }, [slug, STORAGE_KEY_FORM]);
+
+  useEffect(() => {
+    if (!isInitialized.current || isLoadingData.current || !slug) return;
+    
+    if (typeof window === "undefined") return;
+    
+    const dataToSave = { prompt, base64Image, modelSettings };
+    
+    localStorage.setItem(
+      STORAGE_KEY_FORM,
+      JSON.stringify(dataToSave)
+    );
+  }, [prompt, base64Image, modelSettings, STORAGE_KEY_FORM, slug]);
+
+  useEffect(() => {
+    const fetchModel = async () => {
+      setLoading(true);
+      try {
+        const data = await fetchModelBySlug(slug);
+        setModel(data.data);
+      } catch (error) {
+        console.error("Error fetching model:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchModel();
+  }, [slug, type]);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+          { credentials: "include" }
+        );
+
+        if (!res.ok) throw new Error("Failed to fetch user data");
+
+        const data = await res.json();
+        setCheckUser(data.data);
+      } catch (err) {
+        console.error("Failed to fetch user:", err);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setOutput("");
+
+    if (!checkUser) {
+      toast.error("Please login to continue.");
+      const currentPath = window.location.pathname;
+      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+      return;
+    }
+
+    try {
+      setSpinLoading(true);
+
+      const formData = new FormData(e.currentTarget);
+
+      const formObject = Object.fromEntries(formData.entries());
+
+      const selectedFields = {
+        image: formObject.image || base64Image, // Use base64Image if `image` is missing
+        prompt: formObject.prompt || "", // Default to empty string if `prompt` is missing
+      };
+
+      const modelSettingsWithSeed = modelSettings
+        ? {
+            ...modelSettings,
+            seed: modelSettings.seed
+              ? parseInt(modelSettings.seed as string, 10)
+              : undefined, // Convert seed to integer if it exists
+          }
+        : model.settings.reduce((acc, setting) => {
+            acc[setting.name] = setting.type === "integer" ? 0 : ""; // Default values based on type
+            return acc;
+          }, {} as Record<string, any>);
+
+      // Run the model and get the response
+      const { data: runResponse } = await axios.post(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${model?.id}`,
+        {
+          obj: selectedFields,
+          settings: modelSettingsWithSeed,
+          url: base64Image,
+        },
+        { withCredentials: true }
+      );
+
+      if (runResponse.success === false) {
+        toast.error(runResponse.message);
+        return;
+      }
+
+      const { output } = runResponse;
+
+      if (output.error || output === null) {
+        toast.error(
+          "Currently Model are not available, Please try after some time."
+        );
+        const emailResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ errorMessage: output.error }),
+          }
+        );
+        return;
+      }
+
+      // Fetch the image from the URL provided in the response
+      const imageUrl = output?.Url;
+      // const imageUrl = runResponse.output.imageUrl || runResponse.output;
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64Image = reader.result as string;
+        setOutput(base64Image);
+      };
+      setSpinLoading(false);
+
+      reader.readAsDataURL(blob);
+
+      const purchaseResponse = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            modelId: model?.id,
+          }),
+        }
+      );
+      const purchaseData = await purchaseResponse.json();
+
+      if (purchaseData.status === "success" && model.cost > 0) {
+        toast.success("Credits have been deducted for this run");
+      }
+      if (purchaseData.status === "success" && model.cost === 0) {
+        toast.success("Model run successfully");
+      }
+
+      try {
+        const userRes = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+          {
+            credentials: "include",
+          }
+        );
+
+        if (!userRes.ok) {
+          throw new Error("Failed to fetch updated user data");
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      } catch (fetchError) {
+        console.error("❌ Error fetching coin balance:", fetchError);
+        toast.error("Failed to update balance. Please try again.");
+      }
+
+      localStorage.removeItem(STORAGE_KEY_FORM);
+
+    } catch (error) {
+      setSpinLoading(false);
+      if (error.response) {
+        toast.error(
+          "Failed to communicate with  model. Please contact support."
+        );
+      } else {
+        toast.error("An error occurred. Please try again.");
+      }
+    } finally {
+      setSpinLoading(false);
+    }
+  };
+
+  const handleCopy = () => {
+    if (output) {
+      navigator.clipboard.writeText(output).then(
+        () => {
+          toast.success("Output copied to clipboard");
+        },
+        (err) => {
+          toast.error("Failed to copy output");
+          console.error("Could not copy text: ", err);
+        }
+      );
+    }
+  };
+
+  const handleDownloadImage = async () => {
+    if (output) {
+      try {
+        const response = await axios.get(output, { responseType: "blob" });
+        const blob = new Blob([response.data], {
+          type: response.headers["content-type"] || "image/png",
+        });
+
+        const url = window.URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        const format = modelSettings.output_format || "png";
+        link.href = url;
+        link.download = `output.${format}`;
+        document.body.appendChild(link);
+        link.click();
+
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+      } catch (error) {
+        toast.error("Download failed: ", error);
+      }
+    } else {
+      toast.error("No output URL provided for download.");
+    }
+  };
+
+  const handleShareImage = async () => {
+    try {
+      // First try to download (works everywhere)
+      const response = await fetch(output);
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "shared-image.jpg";
+
+      // Check for Web Share API (mobile browsers)
+      if (navigator.share) {
+        try {
+          const file = new File([blob], "shared-image.jpg", {
+            type: blob.type,
+          });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: "Check this out!",
+              text: "Here's the image I generated.",
+            });
+            return; // Success - exit early
+          }
+        } catch (shareError) {
+          console.log("Web Share failed, trying other methods");
+        }
+      }
+
+      // Check for Clipboard API (modern browsers)
+      if (navigator.clipboard && navigator.clipboard.write) {
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              [blob.type]: blob,
+            }),
+          ]);
+          toast.error(
+            "Image copied to clipboard! You can paste it in chats or emails."
+          );
+          return;
+        } catch (clipboardError) {
+          console.log("Clipboard copy failed, falling back to download");
+        }
+      }
+
+      // Final fallback - trigger download
+      // a.click();
+      // alert(
+      //   "Image downloaded! You can now share it from your downloads folder."
+      // );
+
+      // Clean up
+      setTimeout(() => URL.revokeObjectURL(url), 100);
+    } catch (error) {
+      console.error("Sharing failed:", error);
+      // alert(
+      //   "Sharing failed. Right-click the image and select 'Save image as...'"
+      // );
+    }
+  };
+
+  const handleSettingsChange = (
+    updatedSettings: Record<string, number | string>
+  ) => {
+    setModelSettings(updatedSettings);
+  };
+
+  if (loading) return <div className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50" />
+  if (!model) return <p>No model found.</p>;
+
+  return (
+    <div className="min-h-screen pt-16 pb-10">
+      <div className="px-4 md:px-6">
+      <div className="flex justify-start max-w-6xl mx-auto mt-4 mb-2">
+        <button
+          onClick={() => router.push("/generate/image")}
+          className="card-border-enhanced bg-card text-card-foreground !px-3 !py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title !min-h-0"
+          style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
+          aria-label="Back"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+      </div>
+      <div className="max-w-6xl mx-auto grid gap-8">
+        {/* Model Information Section */}
+        <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card">
+          <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
+            <h2 className="card-title capitalize">
+              {model.organization}/{model.name}
+            </h2>
+            <div className="card-subtitle bg-secondary text-card-foreground px-3 py-2 rounded-md shadow-md">
+              <span className="mb-1 flex items-center card-title">
+                Cost :
+                {model.cost + model.commission === 0 ? (
+                  <span className="font-bold text-card-foreground text-xl ml-1 card-title">
+                    Free
+                  </span>
+                ) : (
+                  <>
+                    <span className="font-bold text-card-foreground text-xl ml-1 flex items-center card-title">
+                      {model.cost}
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                        alt="Coin"
+                        width={17}
+                        height={20}
+                        className="inline ml-[1px] mt-[3px]"
+                      />
+                    </span>
+                    <span className="text-lg ml-1 mt-[3px] card-subtitle text-card-foreground">
+                      credits
+                    </span>
+                  </>
+                )}
+              </span>
+            </div>
+          </div>
+          <p className="card-subtitle mb-4 first-letter:uppercase">
+            {model.description}
+          </p>
+          <p className="text-base mb-2">
+            <strong>Model Type:</strong>
+            <div className="px-2 py-[2px] rounded-md w-fit inline ml-2 bg-secondary text-card-foreground uppercase">
+              {model.type}
+            </div>
+          </p>
+          <p className="text-base">
+            <strong>Model Provider:</strong>
+            <div className="px-2 py-[2px] rounded-md w-fit inline ml-2 bg-secondary text-card-foreground uppercase">
+              {model.provider}
+            </div>
+          </p>
+
+          {/* Highlight Examples Section */}
+          {model.examples.length > 0 && (
+            <div className="mt-6">
+              <h4 className="card-title text-card-foreground">Examples:</h4>
+              <div className="flex flex-col md:flex-row gap-1 md:gap-2">
+                {model.examples.map((example, index) => (
+                  <div
+                    key={example.id}
+                    className="bg-card text-card-foreground p-4 mt-3 rounded-md card-border-enhanced w-fit"
+                  >
+                    <p>
+                      <strong className="text-card-foreground">
+                        Example {index + 1}:
+                      </strong>{" "}
+                      <span className="text-muted-foreground">
+                        {example.example}
+                      </span>
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Form and Output Section in Two-Column Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Form Section */}
+          <form
+            className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card relative"
+            onSubmit={handleOnSubmit}
+          >
+            {model.enablePrompt && (
+              <div className="mb-4">
+                <label className="card-title mb-2 block" htmlFor="prompt">
+                  Enter Prompt:
+                </label>
+                <Textarea
+                  name="prompt"
+                  id="prompt"
+                  className="text-card-foreground bg-secondary border-border focus:outline-none focus:ring-2 focus:ring-primary card-subtitle"
+                  placeholder="Type your prompt here..."
+                  required
+                  value={prompt}
+                  onChange={(e) => {
+                    setPrompt(e.target.value);
+                  }}
+                  style={{ overflow: "hidden", resize: "none" }}
+                  rows={5}
+                />
+              </div>
+            )}
+
+            {(model.imageinputopt || model.imageinput) && (
+              <ImageUploader model={model} setBase64Image={setBase64Image} base64Image={base64Image} />
+            )}
+
+            {/* Advanced Settings */}
+            {model?.settings?.length > 0 ? (
+              <div className="mb-4">
+                <button
+                  type="button"
+                  onClick={toggleAdvancedSettings}
+                  className="w-full py-3 rounded-lg text-lg font-semibold card-title text-primary-foreground bg-primary hover:bg-primary/80 transition-all ease-in-out shadow-lg"
+                >
+                  {showAdvanced
+                    ? "Hide Advanced Settings"
+                    : "Show Advanced Settings"}
+                </button>
+              </div>
+            ) : (
+              <div className="py-2 card-subtitle">
+                ▶ This model does not support settings.
+              </div>
+            )}
+
+            {/* Dynamically render the provider-specific settings */}
+            {showAdvanced && model.settings.length > 0 && (
+              <ModelSettings
+                settings={modelSettings}
+                model={model}
+                onSettingsChange={handleSettingsChange}
+                showAdvancedSettings={showAdvanced}
+              />
+            )}
+
+            <button
+              type="submit"
+              disabled={spinLoading}
+              className="w-full py-3 mt-4 rounded-lg text-lg font-semibold card-title text-primary-foreground bg-primary hover:bg-primary/80 transition-all ease-in-out shadow-lg"
+            >
+              {spinLoading ? (
+                "Generating..."
+              ) : (
+                <div className="flex items-center justify-center text-center space-x-2">
+                  <span>Generate</span>
+                  <Zap className="fill-primary-foreground stroke-2 w-6 h-6" />
+                </div>
+              )}
+            </button>
+          </form>
+
+          {/* Output Section */}
+          <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col gap-4 justify-between h-full">
+            <div className="flex items-start justify-between">
+            <div>
+              <h3 className="text-xl font-semibold card-title">Output Preview</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Generated results will appear here after you run the app.</p>
+            </div>
+          </div>
+
+            {output ? (
+              <div className="relative flex flex-col justify-between h-full">
+                {model?.type === "text" ? (
+                  <div className="relative flex-1">
+                    <div
+                      className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-secondary hover:bg-primary/80 rounded-full"
+                      onClick={handleCopy}
+                    >
+                      {spinLoading ? <div className="loader"></div> : <Copy />}
+                    </div>
+                    <h2 className="card-title text-card-foreground mb-4">
+                      Output:
+                    </h2>
+                    <div className="text-sm overflow-y-scroll max-h-80 custom-scrollbar p-4 bg-secondary rounded-lg text-card-foreground card-subtitle">
+                      <ReactMarkdown
+                        rehypePlugins={[rehypeSanitize]}
+                        remarkPlugins={[remarkGfm]}
+                      >
+                        {output}
+                      </ReactMarkdown>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="w-full mt-2 flex flex-col">
+                    <div className="relative w-full">
+                      {/* Row: Output label + Dropdown */}
+                      <div className="flex items-center justify-between w-full mb-4">
+                        <h2 className="card-title text-card-foreground mr-4">
+                          Output:
+                        </h2>
+                        <MediaActionsDropdown
+                          output={output}
+                          mediaType="image"
+                          sourceType="model"
+                          modelName={model?.name}
+                          onDownload={handleDownloadImage}
+                          onShare={handleShareImage}
+                        />
+                      </div>
+
+                      {/* Image Component */}
+                      <ImageWithAspectRatio imageSrc={output} />
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-border/60 bg-background/40 px-6 py-12 text-center">
+                <Sparkles 
+                  className={`h-10 w-10 text-primary ${spinLoading ? 'animate-spin' : ''}`}
+                  style={spinLoading ? { animationDuration: '1.5s' } : {}}
+                />
+                <p className="mt-3 text-base font-semibold text-foreground">
+                  {spinLoading ? 'Generating output...' : 'Output will be displayed here'}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {spinLoading ? 'Please wait while we process your request...' : 'Fill in the inputs on the left and hit Generate to preview the results.'}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  );
+};
+
+export default ImageModelDetails;

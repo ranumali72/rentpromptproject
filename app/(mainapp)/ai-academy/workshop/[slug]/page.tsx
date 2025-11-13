@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound } from "next/navigation";
 import WorkshopDetail from "@/components/academy/workshop-detail";
 import Loader from "@/components/Loader";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
@@ -6,26 +6,47 @@ import AcademyFooter from "@/components/academy/AcademyFooter";
 import MoreWorkshops from "@/components/academy/MoreWorkshops";
 import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
 import TestimonialsSection from "@/components/academy/testimonials";
+import { generatePageMetadata } from "@/app/utils/metadataforslug";
 
-export default async function WorkshopPage({ params }: { params: { slug: string } }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: { slug: string };
+}) {
+  const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${params?.slug}`;
+  const res = await fetch(apiUrl);
+  const data = await res.json();
+  const courseData = data?.data;
+  return generatePageMetadata({
+    data: courseData,
+    type: "/ai-academy/workshop",
+    slug: params.slug,
+  });
+}
+
+export default async function WorkshopPage({
+  params,
+}: {
+  params: { slug: string };
+}) {
   try {
     const slug = params.slug;
     // Use slug-based endpoint from our custom public API
     const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${slug}`;
-    
+
     const res = await fetch(apiUrl, { next: { revalidate: 60 } });
-    
+
     if (!res.ok) {
       return notFound();
     }
-    
+
     const data = await res.json();
-    
+
     const workshop = data.success ? data.data : data;
     if (!workshop?.id) {
       return notFound();
     }
-    
+
     return (
       <>
         {/* Academy header */}
@@ -42,8 +63,12 @@ export default async function WorkshopPage({ params }: { params: { slug: string 
         {/* Popular Courses section */}
         <section id="courses" className="bg-background py-16">
           <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 space-y-4">
-            <h2 className="heading-2 text-secondary-foreground">Popular Courses</h2>
-            <p className="text-lg text-muted-foreground mb-6">Explore top courses our learners love.</p>
+            <h2 className="heading-2 text-secondary-foreground">
+              Popular Courses
+            </h2>
+            <p className="text-lg text-muted-foreground mb-6">
+              Explore top courses our learners love.
+            </p>
             <PopularCoursesSlider />
           </div>
         </section>
