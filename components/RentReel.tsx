@@ -464,9 +464,9 @@ const RentReel: React.FC<RentReelProps> = ({
         <div ref={lastItemRef} className="h-1" />
       )}
       {paginate && noMoreData && (
-        <div className="w-full">
+        <div className="col-span-full w-full">
           <div className="flex justify-center items-center py-4">
-            <p>No more app to fetch.</p>
+            <p>No more apps to load.</p>
           </div>
         </div>
       )}

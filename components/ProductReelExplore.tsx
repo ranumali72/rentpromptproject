@@ -187,8 +187,10 @@ const ProductReel = (props: ProductReelProps) => {
       {hasNextPage && !isLoading && <div ref={observerRef} className="h-10" />}
 
       {!hasNextPage && hasInitiallyLoaded && productsToRender.length > 0 && (
-        <div className="flex justify-center items-center py-6 text-sm text-muted-foreground">
-          No more products to load.
+        <div className="col-span-full w-full">
+          <div className="flex justify-center items-center py-4">
+            <p>No more products to load.</p>
+          </div>
         </div>
       )}
     </>
