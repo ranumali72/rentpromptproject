@@ -1,6 +1,5 @@
 import Link from "next/link";
 import RichText from "@/components/RichText";
-import { ArrowLeft } from "lucide-react";
 import { TracingBeam } from "@/components/ui/tracing-beam";
 import Loader from "@/components/Loader";
 import { Metadata } from "next";
@@ -251,10 +250,11 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                 </div>
               </div>
 
-              <RichText
-                content={blogData?.richText}
-                className="text-muted-foreground"
-              />
+              <div className="rich-text-container">
+                <RichText
+                  content={blogData?.richText}
+                />
+              </div>
             </div>
 
             {/* Right Side */}

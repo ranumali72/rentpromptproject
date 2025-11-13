@@ -21,6 +21,49 @@ const ReactQuill = dynamic(
         } catch (error) {
           console.error('Failed to register image resize module:', error);
         }
+        try {
+          const Parchment = Quill.import('parchment');
+          const BaseImage = Quill.import('formats/image');
+          class ExtendedImage extends BaseImage {
+            static formats(domNode) {
+              const formats = (BaseImage.formats && BaseImage.formats(domNode)) || {};
+              if (domNode.getAttribute('width')) formats.width = domNode.getAttribute('width');
+              if (domNode.getAttribute('height')) formats.height = domNode.getAttribute('height');
+              if (domNode.style && domNode.style.float) formats.float = domNode.style.float;
+              if (domNode.style && domNode.style.display) formats.display = domNode.style.display;
+              if (domNode.style && domNode.style.margin) formats.margin = domNode.style.margin;
+              return formats;
+            }
+            format(name, value) {
+              if (name === 'width' || name === 'height') {
+                if (value) this.domNode.setAttribute(name, value);
+                else this.domNode.removeAttribute(name);
+              } else if (name === 'float' || name === 'display' || name === 'margin') {
+                if (value) this.domNode.style[name] = value;
+                else this.domNode.style[name] = '';
+              } else {
+                super.format(name, value);
+              }
+            }
+          }
+          ExtendedImage.tagName = 'IMG';
+          Quill.register(ExtendedImage, true);
+
+          const FloatStyle = new Parchment.StyleAttributor('float', 'float', { scope: Parchment.Scope.INLINE, whitelist: ['left','right','none'] });
+          const DisplayStyle = new Parchment.StyleAttributor('display', 'display', { scope: Parchment.Scope.INLINE, whitelist: ['inline','inline-block','block'] });
+          const MarginStyle = new Parchment.StyleAttributor('margin', 'margin', { scope: Parchment.Scope.INLINE });
+          const WidthStyle = new Parchment.StyleAttributor('width', 'width', { scope: Parchment.Scope.INLINE });
+          const HeightStyle = new Parchment.StyleAttributor('height', 'height', { scope: Parchment.Scope.INLINE });
+          Quill.register({
+            'attributors/style/float': FloatStyle,
+            'attributors/style/display': DisplayStyle,
+            'attributors/style/margin': MarginStyle,
+            'attributors/style/width': WidthStyle,
+            'attributors/style/height': HeightStyle,
+          }, true);
+        } catch (error) {
+          console.error('Failed to extend Quill image formats:', error);
+        }
       }
     }
     
@@ -75,6 +118,19 @@ const BlogMultiStepForm = ({ user }) => {
     return savedStep ? parseInt(savedStep, 10) : 1;
   };
 
+  const [formData, setFormData] = useState({
+    title: "",
+    content: "",
+    richText: "",
+    images: [],
+    tags: "",
+    time: "",
+    needsApproval: false,
+    user: null,
+    slug: "",
+    status: "pending",
+  });
+
   const validateStep1 = () => {
     if (!formData.title || !formData.content) {
       toast.error("Please fill in all fields before proceeding.");
@@ -105,25 +161,12 @@ const BlogMultiStepForm = ({ user }) => {
 
   const [loading, setLoading] = useState(false);
 
-  const defaultTags = ["Case Study", "Development", "Learning", "Research"];
   const tagOptions = [
     { label: "Case Study", value: "casestudy" },
     { label: "Development", value: "development" },
     { label: "Learning", value: "learning" },
     { label: "Research", value: "research" },
   ];
-  const [formData, setFormData] = useState({
-    title: "",
-    content: "",
-    richText: "",
-    images: [],
-    tags: "",
-    time: "",
-    needsApproval: false,
-    user: null,
-    slug: "",
-    status: "pending",
-  });
 
   useEffect(() => {
     if (isClient) {
@@ -178,15 +221,23 @@ const payloadRichTextToHTML = (richText: any): string => {
         if (node.format & 1) formatted = `<b>${formatted}</b>`;
         if (node.format & 2) formatted = `<i>${formatted}</i>`;
         if (node.format & 4) formatted = `<u>${formatted}</u>`;
+        
+        // Apply inline styles (color, background-color) if present
+        if (node.style && node.style.trim()) {
+          formatted = `<span style="${node.style}">${formatted}</span>`;
+        }
+        
         return formatted;
       }
 
       case "link":
         const url = node.fields?.url || node.url || "#";
-        return `<a href="${url}">${node.children?.map(renderNode).join("")}</a>`;
+        const linkStyle = node.style && node.style.trim() ? ` style="${node.style}"` : "";
+        return `<a href="${url}"${linkStyle}>${node.children?.map(renderNode).join("")}</a>`;
 
       case "paragraph":
-        return `<p>${node.children?.map(renderNode).join("") || ""}</p>`;
+        const pStyle = node.style && node.style.trim() ? ` style="${node.style}"` : "";
+        return `<p${pStyle}>${node.children?.map(renderNode).join("") || ""}</p>`;
 
       case "list":
         const listTag = node.listType === "number" ? "ol" : "ul";
@@ -201,15 +252,55 @@ const payloadRichTextToHTML = (richText: any): string => {
       case "image":
         return `<img src="${node.src}" alt="${node.alt || ""}" />`;
 
+      case "block":
+        // Handle Lexical block nodes (e.g., image blocks)
+        if (node.fields?.blockType === "image") {
+          const imgSrc = node.fields.image || "";
+          const imgAlt = node.fields.blockName || "";
+          const width = node.fields.width;
+          const height = node.fields.height;
+          const float = node.fields.float;
+          const display = node.fields.display;
+          const margin = node.fields.margin;
+          
+          // Build style string and attributes
+          let styleStr = "";
+          let attrs = "";
+          
+          if (width) {
+            styleStr += `width:${width};`;
+            // Also add as attribute if it's a pixel value for ReactQuill resizer
+            const widthNum = width.replace(/px$/, "");
+            if (/^\d+(\.\d+)?px$/.test(width)) {
+              attrs += ` width="${widthNum}"`;
+            }
+          }
+          if (height) {
+            styleStr += `height:${height};`;
+            const heightNum = height.replace(/px$/, "");
+            if (/^\d+(\.\d+)?px$/.test(height)) {
+              attrs += ` height="${heightNum}"`;
+            }
+          }
+          if (float) styleStr += `float:${float};`;
+          if (display) styleStr += `display:${display};`;
+          if (margin) styleStr += `margin:${margin};`;
+          
+          return `<img src="${imgSrc}" alt="${imgAlt}"${attrs} ${styleStr ? `style="${styleStr}"` : ""} />`;
+        }
+        return node.children?.map(renderNode).join("") || "";
+
       case "heading":
         if (node.tag && node.tag.match(/^h[1-6]$/)) {
-          return `<${node.tag}>${node.children?.map(renderNode).join("")}</${node.tag}>`;
+          const hStyle = node.style && node.style.trim() ? ` style="${node.style}"` : "";
+          return `<${node.tag}${hStyle}>${node.children?.map(renderNode).join("")}</${node.tag}>`;
         }
         return `<div>${node.children?.map(renderNode).join("")}</div>`;
 
       default:
         if (node.type?.match(/^h[1-6]$/)) {
-          return `<${node.type}>${node.children?.map(renderNode).join("")}</${node.type}>`;
+          const hStyle2 = node.style && node.style.trim() ? ` style="${node.style}"` : "";
+          return `<${node.type}${hStyle2}>${node.children?.map(renderNode).join("")}</${node.type}>`;
         }
         return node.children?.map(renderNode).join("") || "";
     }
@@ -276,36 +367,6 @@ const payloadRichTextToHTML = (richText: any): string => {
       fetchBlogs();
     }
   }, [id]);
-
-  const parseRichText = (richTextArray) => {
-    return richTextArray
-      .map((block) => {
-        if (block.type === "paragraph") {
-          return `<p>${block.children.map((child) => child.text).join("")}</p>`;
-        } else if (block.type.startsWith("heading-")) {
-          const level = block.type.split("-")[1];
-          return `<h${level}>${block.children.map((child) => child.text).join("")}</h${level}>`;
-        } else if (block.type === "ordered-list") {
-          const items = block.children
-            .map(
-              (child) =>
-                `<li>${child.children.map((c) => c.text).join("")}</li>`
-            )
-            .join("");
-          return `<ol>${items}</ol>`;
-        } else if (block.type === "unordered-list") {
-          const items = block.children
-            .map(
-              (child) =>
-                `<li>${child.children.map((c) => c.text).join("")}</li>`
-            )
-            .join("");
-          return `<ul>${items}</ul>`;
-        }
-        return "";
-      })
-      .join("");
-  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -452,9 +513,14 @@ const payloadRichTextToHTML = (richText: any): string => {
     "background",
     "link",
     "image",
+    "width",
+    "height",
+    "float",
+    "display",
+    "margin",
   ];
 
-const htmlToPayloadRichText = (htmlString: string): any => {
+const htmlToPayloadRichText = (htmlString: string, images: any[] = []): any => {
   try {
     if (!htmlString || htmlString.trim() === "") {
       return {
@@ -519,18 +585,43 @@ const htmlToPayloadRichText = (htmlString: string): any => {
 
           const elementChildren = processNode(element, currentFormat);
 
-          if (tag === "p") {
+          // Handle elements with inline styles (span, strong, em, etc.)
+          if (["span", "strong", "b", "em", "i", "u"].includes(tag)) {
+            const style = element.getAttribute("style") || "";
+            const colorMatch = style.match(/color:\s*([^;]+)/);
+            const bgColorMatch = style.match(/background-color:\s*([^;]+)/);
+            
+            if (colorMatch || bgColorMatch) {
+              // Wrap children with style information
+              const styledChildren = elementChildren.map(child => {
+                if (child.type === "text") {
+                  return {
+                    ...child,
+                    style: style.trim()
+                  };
+                }
+                return child;
+              });
+              results.push(...styledChildren);
+            } else {
+              // If no color styles, just return children (preserving formatting)
+              results.push(...elementChildren);
+            }
+          } else if (tag === "p") {
+            const style = element.getAttribute("style") || "";
             results.push({
               children: elementChildren,
               direction: "ltr",
               format: "",
               indent: 0,
               type: "paragraph",
+              style,
               version: 1,
             });
           } else if (tag === "a") {
             let href = element.getAttribute("href") || "#";
             const target = element.getAttribute("target") || "_self";
+            const style = element.getAttribute("style") || "";
 
             if (href !== "#" && !isValidUrl(href)) {
               if (href.startsWith("www.")) {
@@ -559,6 +650,7 @@ const htmlToPayloadRichText = (htmlString: string): any => {
               format: "",
               indent: 0,
               type: "link",
+              style,
               version: 1,
             });
           } else if (["ul", "ol"].includes(tag)) {
@@ -583,19 +675,57 @@ const htmlToPayloadRichText = (htmlString: string): any => {
               version: 1,
             });
           } else if (tag === "img") {
+            const imgSrc = element.getAttribute("src") || "";
+            const imgAlt = element.getAttribute("alt") || "";
+            const imgStyle = element.getAttribute("style") || "";
+            
+            // Extract dimensions from style attribute
+            const widthMatch = imgStyle.match(/width:\s*([^;]+)/);
+            const heightMatch = imgStyle.match(/height:\s*([^;]+)/);
+            const floatMatch = imgStyle.match(/float:\s*([^;]+)/);
+            const displayMatch = imgStyle.match(/display:\s*([^;]+)/);
+            const marginMatch = imgStyle.match(/margin(?:-left)?:\s*([^;]+)/);
+            
+            // Also check width/height attributes (used when dragging to resize)
+            const attrWidth = element.getAttribute("width");
+            const attrHeight = element.getAttribute("height");
+            
+            // Prioritize style values, fallback to attributes, add 'px' if numeric
+            let finalWidth = widthMatch ? widthMatch[1].trim() : undefined;
+            let finalHeight = heightMatch ? heightMatch[1].trim() : undefined;
+            
+            if (!finalWidth && attrWidth) {
+              finalWidth = /^\d+$/.test(attrWidth) ? `${attrWidth}px` : attrWidth;
+            }
+            if (!finalHeight && attrHeight) {
+              finalHeight = /^\d+$/.test(attrHeight) ? `${attrHeight}px` : attrHeight;
+            }
+            
+            // For Lexical editor, create an upload block node with style info
             results.push({
-              type: "image",
-              src: element.getAttribute("src") || "",
-              alt: element.getAttribute("alt") || "",
-              version: 1,
+              type: "block",
+              fields: {
+                blockType: "image",
+                blockName: imgAlt || "Image",
+                image: imgSrc, // This will be base64 or URL
+                width: finalWidth,
+                height: finalHeight,
+                float: floatMatch ? floatMatch[1].trim() : undefined,
+                display: displayMatch ? displayMatch[1].trim() : undefined,
+                margin: marginMatch ? marginMatch[1].trim() : undefined,
+              },
+              format: "",
+              version: 2,
             });
           } else if (/^h[1-6]$/.test(tag)) {
+            const style = element.getAttribute("style") || "";
             results.push({
               children: elementChildren,
               direction: "ltr",
               format: "",
               indent: 0,
               type: tag,
+              style,
               version: 1,
             });
           } else {
@@ -715,7 +845,7 @@ const htmlToPayloadRichText = (htmlString: string): any => {
       )
       .filter(Boolean);
 
-    const richTextPayloadFormat = htmlToPayloadRichText(data.richText);
+    const richTextPayloadFormat = htmlToPayloadRichText(data.richText, data.images);
 
     const validateLinks = (node: any): boolean => {
       if (node.type === "link" && node.fields?.url) {
@@ -854,6 +984,27 @@ const htmlToPayloadRichText = (htmlString: string): any => {
   .ql-editor a, a { color: #06c; text-decoration: underline; cursor: pointer; }
   .ql-editor a:hover, a:hover { text-decoration: underline; }
   .ql-editor img, img { max-width: 100%; height: auto; display: block; margin: 10px 0; }
+  /* Floated image margins to prevent text sticking during preview */
+  .ql-editor img[style*="float:left"], 
+  .ql-editor img[style*="float: left"],
+  img[style*="float:left"],
+  img[style*="float: left"] { 
+    float: left !important; 
+    margin-right: 1rem !important; 
+    margin-bottom: 0.5rem !important;
+    margin-left: 0 !important;
+    margin-top: 0.5rem !important;
+  }
+  .ql-editor img[style*="float:right"], 
+  .ql-editor img[style*="float: right"],
+  img[style*="float:right"],
+  img[style*="float: right"] { 
+    float: right !important; 
+    margin-left: 1rem !important; 
+    margin-bottom: 0.5rem !important;
+    margin-right: 0 !important;
+    margin-top: 0.5rem !important;
+  }
   .ql-editor blockquote, blockquote { border-left: 4px solid #ccc; margin: 0; padding-left: 16px; font-style: italic; }
   .ql-editor pre, pre { background-color: #23241f; color: #f8f8f2; padding: 10px; border-radius: 3px; overflow: auto; white-space: pre-wrap; }
   .ql-editor code, code { background-color: #f0f0f0; padding: 2px 4px; border-radius: 3px; font-family: monospace; }
