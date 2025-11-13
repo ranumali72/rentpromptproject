@@ -50,10 +50,9 @@ export async function generateMetadata({
     console.error("Error fetching rapp data:", error);
     return {
       title: "App Not Found",
-      description: "The requested app could not be found.",
+      description: "The requested app could not be found. ",
     };
   }
-  console.log("deatils of rapps", rapp);
   return generatePageMetadata({
     data: rapp,
     type: "ai-app",
