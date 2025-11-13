@@ -11,6 +11,13 @@ export async function generatePageMetadata({
   type: string;
   slug: string;
 }): Promise<Metadata> {
+  if (process.env.SERVER_ENV !== "prod") {
+    return {
+      title: "Preview Mode | Rentprompts Studio",
+      description: "SEO metadata is disabled outside production.",
+      robots: { index: false, follow: false },
+    };
+  }
   try {
     const img =
       data?.meta?.image?.url ||
@@ -19,11 +26,14 @@ export async function generatePageMetadata({
 
     const url = `${process.env.NEXT_PUBLIC_SERVER_URL}/${type}/${slug}`;
 
-    const title =
-      data?.meta?.title || data?.title || data?.name || ` `;
+    const title = data?.meta?.title || data?.title || data?.name || ` `;
 
     const description =
-      data?.meta?.description || data?.excerpt || data?.content || data?.description|| ``;
+      data?.meta?.description ||
+      data?.excerpt ||
+      data?.content ||
+      data?.description ||
+      ``;
 
     const baseMetadata: Metadata = {
       title,
