@@ -8,76 +8,70 @@ import HeroBoxes from "@/components/ui/userprofile/heroBox";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const meta = await fetchSeoData("generate");
-  if (process.env.SERVER_ENV === "prod") {
+  try {
+    const meta = await fetchSeoData("generate");
+
+    const title =
+      meta?.metaTitle || "Generate Text, Images, Audio & Video | RentPrompts";
+
+    const description =
+      meta?.metaDescription ||
+      "Create text, images, videos, music, and 3D models with AI-powered tools at RentPrompts.";
+
+    const canonicalBase = process.env.NEXT_PUBLIC_SERVER_URL || "";
+
+    const canonicalUrl = `${canonicalBase}/${meta?.canonicalURL || "generate"}`;
+
+    const metaImageUrl =
+      meta?.metaImage?.url ||
+      "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg";
+
+    const metaImageAlt =
+      meta?.metaImage?.alt || "Rentprompts - Generative AI Marketplace";
+
+    const keywords =
+      Array.isArray(meta?.metaKeywords) && meta.metaKeywords.length > 0
+        ? meta.metaKeywords.map((k: string) => k.trim())
+        : [
+            "AI content generation",
+            "generative AI",
+            "text generation",
+            "image generation",
+            "video production",
+          ];
+
     return {
-      title: {
-        absolute: meta?.metaTitle || "Generate Text, Images, Audio & Video",
-      },
-      description:
-        meta?.metaDescription ||
-        "Create text, images, videos, music, and 3D models with AI-powered tools at RentPrompts. No subscriptions, just creativity.",
+      title: { absolute: title },
+      description,
       alternates: {
-        canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.canonicalURL || "generate"
-        }`,
+        canonical: canonicalUrl,
       },
-      keywords: (Array.isArray(meta?.metaKeywords) &&
-        meta.metaKeywords.length > 0 &&
-        meta.metaKeywords.map((kw: string) => kw.trim())) || [
-        "AI content generation",
-        "generative AI",
-        "text generation",
-        "image generation",
-        "video production",
-        "music generation",
-        "3D model creation",
-        "creative AI tools",
-        "Innovative content tools",
-        "Next-gen AI tools",
-        "Creative AI solutions",
-        "AI lab for creators",
-        "Effortless AI content",
-        "Advanced generative tools",
-      ],
+      keywords,
       openGraph: {
-        title:
-          meta?.metaTitle ||
-          "Generate Text, Images, Audio & Video | Rentprompts",
-        description:
-          meta?.metaDescription ||
-          "Create text, images, videos, music, and 3D models with AI-powered tools at RentPrompts. No subscriptions, just creativity.",
-        url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.canonicalURL || "generate"
-        }`,
-        siteName: "Rentprompt.com",
-        images: [
-          {
-            url:
-              meta?.metaImage?.url ||
-              "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
-            alt:
-              meta?.metaImage?.alt || "Rentprompts - Generative AI Marketplace",
-          },
-        ],
+        title,
+        description,
+        url: canonicalUrl,
+        siteName: "RentPrompts.com",
+        images: [{ url: metaImageUrl, alt: metaImageAlt }],
       },
       twitter: {
         card: meta?.twitterCard || "summary_large_image",
-        title: meta?.metaTitle || "",
-        description: meta?.metaDescription || "",
-        images: [
-          {
-            url: meta?.metaImage?.url || "",
-            alt: meta?.metaTitle || "",
-          },
-        ],
+        title,
+        description,
+        images: [{ url: metaImageUrl, alt: title }],
       },
       verification: {
         google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
       },
     };
-  } else {
-    return {};
+  } catch (err) {
+    console.error("Metadata fetch failed:", err);
+
+    // 🔥 SAFE fallback so production never crashes
+    return {
+      title: "Generate - RentPrompts",
+      description: "Create content using AI tools.",
+    };
   }
 }
 

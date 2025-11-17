@@ -12,20 +12,33 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const data = await fetchModelBySlug(params?.slug);
-  const modelData = data?.data;
-  return generatePageMetadata({
-    data: modelData,
-    type: "/generate/video",
-    slug: params?.slug,
-  });
+  try {
+    if (!params?.slug) {
+      return {
+        title: "Video Model Not Found",
+        description: "Invalid or missing video model slug.",
+      };
+    }
+    const data = await fetchModelBySlug(params.slug);
+    const modelData = data?.data || null;
+    return generatePageMetadata({
+      data: modelData,
+      type: "generate/video",
+      slug: params.slug,
+    });
+  } catch (err) {
+    console.error("⚠️ generateMetadata error (video):", err);
+    return {
+      title: "Video Model | RentPrompts",
+      description: "AI video model details could not be loaded.",
+    };
+  }
 }
 
 export default async function Page({ params }: Props) {
   return (
     <>
       <VideoModelDetails />
-
     </>
   );
 }

@@ -64,7 +64,7 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   try {
     const blogData = await fetchBlogData(params.slug);
-    const img = blogData?.meta?.image?.url || blogData?.images?.[0]?.image?.url;
+    const img = blogData?.meta?.image?.url || blogData?.images?.[0]?.image?.url || "";
     const blogUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/blog/${params.slug}`;
     const blogimg = img ?? FALLBACK_BLOG_IMAGE;
 
