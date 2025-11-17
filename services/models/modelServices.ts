@@ -1,11 +1,14 @@
 // fetch with there type
-export const fetchModelsByType = async (type: string,page,) => {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=${type}&page=${page}`);
+export const fetchModelsByType = async (type: string, page) => {
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?type=${type}&page=${page}`
+  );
   const data = await res.json();
-  if (!res.ok) throw new Error(data.message || "Failed to fetch models");
+  if (!res.ok) {
+    console.log("failed get models");
+  }
   return data;
 };
-
 
 // fetch model by slug
 export const fetchModelBySlug = async (slug: any) => {
@@ -14,7 +17,9 @@ export const fetchModelBySlug = async (slug: any) => {
   );
 
   if (!res.ok) {
-    throw new Error("Model not found");
+    {
+      console.log("model not found");
+    }
   }
 
   const data = await res.json();

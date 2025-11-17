@@ -11,13 +11,33 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const data = await fetchModelBySlug(params?.slug);
-  const modelData = data?.data;
-  return generatePageMetadata({
-    data: modelData,
-    type: "/generate/audio",
-    slug: params?.slug,
-  });
+  try {
+    if (!params?.slug) {
+      return {
+        title: "Audio Model Not Found",
+        description: "Invalid or missing model slug.",
+      };
+    }
+
+    const data = await fetchModelBySlug(params.slug);
+
+    // API might fail silently → safe fallback
+    const modelData = data?.data || null;
+
+    return generatePageMetadata({
+      data: modelData,
+      type: "generate/audio",
+      slug: params.slug,
+    });
+  } catch (err) {
+    console.error("⚠️ generateMetadata error:", err);
+
+    // absolute last fallback (never crashes)
+    return {
+      title: "Audio Model | RentPrompts",
+      description: "AI audio model details could not be loaded.",
+    };
+  }
 }
 
 export default async function Page({ params }: Props) {

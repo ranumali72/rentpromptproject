@@ -11,13 +11,23 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const data = await fetchModelBySlug(params?.slug);
-  const modelData = data?.data;
-  return generatePageMetadata({
-    data: modelData,
-    type: "/generate/image",
-    slug: params?.slug,
-  });
+  try {
+    const data = await fetchModelBySlug(params?.slug);
+    const modelData = data?.data;
+
+    return generatePageMetadata({
+      data: modelData,
+      type: "generate/image",
+      slug: params?.slug,
+    });
+  } catch (err) {
+    console.error("⚠️ Metadata fetch failed:", err);
+
+    return {
+      title: "Rentprompts | Model",
+      description: "Model details could not be loaded.",
+    };
+  }
 }
 
 export default async function Page({ params }: Props) {

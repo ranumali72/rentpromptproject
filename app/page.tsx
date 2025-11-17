@@ -138,76 +138,86 @@ const ProductReel = dynamic(() => import("@/components/ProductReel"), {
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
-    const meta = await fetchSeoData("home");
+    // Fetch SEO data safely
+    const meta = await fetchSeoData("home").catch(() => null);
 
-    // Only return metadata in production environment
-    if (process.env.SERVER_ENV === "prod") {
+    // Fallback values (safe defaults)
+    const fallbackTitle = "One Stop Generative AI Marketplace | Rentprompts";
+    const fallbackDesc =
+      "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts.";
+    const fallbackImage =
+      "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
+
+    // Only enable metadata in PRODUCTION
+    const isProd = process.env.SERVER_ENV === "prod";
+
+    if (!isProd) {
+      // Return minimal, safe metadata (no dynamic elements)
       return {
-        title: {
-          absolute:
-            meta?.metaTitle ||
-            "One Stop Generative AI Marketplace | Rentprompts",
-        },
-        description:
-          meta?.metaDescription ||
-          "Create, Explore and Monetize AI Apps with Rentprompts.",
-        keywords:
-          (Array.isArray(meta?.metaKeywords) &&
-            meta.metaKeywords.length > 0 &&
-            meta.metaKeywords.map((kw: string) => kw.trim()).join(", ")) ||
-          "",
-        alternates: {
-          canonical: meta?.canonicalURL || "https://rentprompts.com/",
-        },
-        openGraph: {
-          title: meta?.metaTitle || "Rentprompts",
-          description:
-            meta?.metaDescription ||
-            "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
-          url: meta?.canonicalURL || "https://rentprompts.com/",
-          siteName: meta?.ogSiteName || "Rentprompts",
-          images: [
-            {
-              url:
-                meta?.metaImage?.url ||
-                "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp",
-              alt:
-                meta?.metaImage?.alt ||
-                "Rentprompts - Generative AI Marketplace",
-              width: 1200,
-              height: 630,
-            },
-          ],
-          type: meta?.ogType || "website",
-          locale: meta?.ogLocale || "en_US",
-        },
-        twitter: {
-          card: meta?.twitterCard || "summary_large_image",
-          title: meta?.metaTitle || "Rentprompts",
-          description:
-            meta?.metaDescription ||
-            "Create, Explore and Monetize AI Apps with Rentprompts.",
-          images: [
-            meta?.metaImage?.url ||
-              "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp",
-          ],
-          site: meta?.twitterSite || "@rentprompts",
-        },
-        robots: { index: true, follow: true },
+        title: "Rentprompts",
+        description: fallbackDesc,
       };
     }
 
-    // Return null or minimal fallback if not production
-    return {};
+    return {
+      title: {
+        absolute: meta?.metaTitle || fallbackTitle,
+      },
+      description: meta?.metaDescription || fallbackDesc,
+
+      // MUST be array, NOT string
+      keywords:
+        Array.isArray(meta?.metaKeywords) && meta.metaKeywords.length > 0
+          ? meta.metaKeywords
+          : [],
+
+      alternates: {
+        canonical: meta?.canonicalURL || "https://rentprompts.com/",
+      },
+
+      openGraph: {
+        title: meta?.metaTitle || fallbackTitle,
+        description: meta?.metaDescription || fallbackDesc,
+        url: meta?.canonicalURL || "https://rentprompts.com/",
+        siteName: meta?.ogSiteName || "Rentprompts",
+        images: [
+          {
+            url: meta?.metaImage?.url || fallbackImage,
+            alt: meta?.metaImage?.alt || fallbackTitle,
+            width: 1200,
+            height: 630,
+          },
+        ],
+        type: meta?.ogType || "website",
+        locale: meta?.ogLocale || "en_US",
+      },
+
+      twitter: {
+        card: meta?.twitterCard || "summary_large_image",
+        title: meta?.metaTitle || fallbackTitle,
+        description: meta?.metaDescription || fallbackDesc,
+        images: [meta?.metaImage?.url || fallbackImage],
+        site: meta?.twitterSite || "@rentprompts",
+      },
+
+      robots: {
+        index: true,
+        follow: true,
+      },
+    };
   } catch (error) {
-    console.error("Error generating metadata:", error);
+    console.error("Metadata generation error:", error);
+
+    // FINAL fallback — guaranteed safe metadata
     return {
       title: "Rentprompts | Generative AI Marketplace",
-      description: "Create, Explore and Monetize AI Apps with Rentprompts.",
+      description:
+        "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts.",
       robots: { index: true, follow: true },
     };
   }
 }
+
 const Home = async () => {
   const nextCookies = cookies();
   const response = await getServerSideUser(nextCookies);

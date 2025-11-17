@@ -38,44 +38,96 @@ export async function generateMetadata({
   params: { slug },
 }: PageProps): Promise<Metadata> {
   try {
-    const product = await fetchProductData(slug);
-    if (!product) {
+    // Validate slug
+    if (!slug) {
       return {
-        title: "Product Not Found ",
-        description: "The requested product could not be found.",
+        title: "Invalid Product",
+        description: "Product slug is missing.",
       };
     }
-    const productUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/product/${product.slug}`;
 
-    const validUrls =
-      product?.meta?.image?.url || product.images?.[0]?.image?.url
-        ? [product.images[0].image?.url]
-        : [];
+    // Safe fetch
+    const product = await fetchProductData(slug);
 
-    return process.env.SERVER_ENV === "beta"
-      ? {
-          title: product?.meta?.title || product?.name,
-          description: product?.meta?.description || product?.description,
-          alternates: { canonical: `/product/${product.slug}` },
-          openGraph: {
-            title: product.name,
-            url: productUrl,
-            siteName: "Rentprompt.com",
-            images: validUrls.map((url) => ({
-              url,
-              alt: `${product.name} image`,
+    // Fallback if no product found
+    if (!product) {
+      return {
+        title: "Product Not Found",
+        description: "The requested product could not be found.",
+        openGraph: {
+          title: "Product Not Found",
+          description: "The requested product could not be found.",
+          images: [
+            {
+              url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp",
               width: 1200,
               height: 630,
-            })),
-          },
-          verification: {
-            google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-          },
-        }
-      : {};
-  } catch (error) {
+              alt: "Not found",
+            },
+          ],
+        },
+      };
+    }
+
+    // Safe environment URL
+    const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || "";
+    const productUrl = `${baseUrl}/product/${product.slug}`;
+
+    // Safe image extraction
+    const fallbackImage =
+      "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+
+    const firstImage =
+      product?.meta?.image?.url ||
+      product?.images?.[0]?.image?.url ||
+      fallbackImage;
+
+    const validUrls = firstImage ? [firstImage] : [fallbackImage];
+
+    // If not beta → return safe small metadata
+    if (process.env.SERVER_ENV !== "prod") {
+      return {
+        title: product?.name || "Product",
+        description: product?.description || "",
+      };
+    }
+
+    // 💪 FINAL BETA METADATA
     return {
-      title: "Product Not Found at return",
+      title: product?.meta?.title || product?.name || "Product",
+      description:
+        product?.meta?.description ||
+        product?.description ||
+        "Explore product details on Rentprompts.",
+
+      alternates: {
+        canonical: `/product/${product.slug}`,
+      },
+
+      openGraph: {
+        title: product?.name || "Product",
+        description:
+          product?.meta?.description ||
+          product?.description ||
+          "Product details on Rentprompts.",
+        url: productUrl,
+        siteName: "Rentprompts.com",
+        images: validUrls.map((url) => ({
+          url,
+          alt: `${product?.name || "Product"} image`,
+          width: 1200,
+          height: 630,
+        })),
+      },
+
+      verification: {
+        google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+      },
+    };
+  } catch (error) {
+    // FINAL fallback for unexpected crash
+    return {
+      title: "Product Not Found",
       description: "The requested product could not be found.",
     };
   }
