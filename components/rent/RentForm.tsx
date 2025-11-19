@@ -1118,7 +1118,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           <div className="pt-2">
             <button
               type="submit"
-              className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-gradient-to-r from-primary to-secondary px-6 py-3 text-base font-semibold text-primary-foreground shadow-lg  disabled:pointer-events-none"
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border bg-primary text-primary-foreground px-6 py-3 text-base font-semibold shadow-lg transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 min-w-[120px]"
             >
               {spinLoading ? (
                 <span>Generating…</span>

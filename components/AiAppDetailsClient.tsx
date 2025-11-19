@@ -431,20 +431,13 @@ const AiAppDetailsClient = ({
                           <Image
                             src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                             alt="Coin"
-                            width={28}
-                            height={28}
+                            width={40}
+                            height={40}
                           />
                         )}
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={handleTryNowClick}
-                        className="group relative inline-flex w-auto items-center justify-center rounded-[var(--radius)] bg-primary text-primary-foreground px-5 py-2 text-sm font-semibold shadow-lg transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                      >
-                        <span className="relative z-10">Try Now</span>
-                        <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-white/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                      </button>
+                      
                     </div>
 
                     <div className="flex items-center gap-2 sm:gap-3">
@@ -464,9 +457,17 @@ const AiAppDetailsClient = ({
                   </div>
 
                   {/* Get Prompt Button */}
-                  <div className="flex-shrink-0">
-                    <BuyPrompt rapp={rapp} user={user} id={rapp.id} />
-                  </div>
+                  <div className="flex items-center gap-3 flex-shrink-0">
+  <button
+    type="button"
+    onClick={handleTryNowClick}
+    className="group relative inline-flex items-center justify-center rounded-[var(--radius)] bg-primary text-primary-foreground px-5 py-2 text-sm font-semibold shadow-lg transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 min-w-[120px]"
+  >
+    <span className="relative z-10">Try Now</span>
+    <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-white/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+  </button>
+  <BuyPrompt rapp={rapp} user={user} id={rapp.id} />
+</div>
 
                   {/* Rating */}
                   <div className="flex flex-col gap-3">

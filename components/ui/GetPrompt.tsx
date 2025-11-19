@@ -146,21 +146,23 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
     <>
       {(rapp as any).getprompt !== false ? (
         purchaseuserIds?.includes(user?.id) ? (
-          <button
+          <Button
+           variant="outline"
             onClick={handleViewPrompt}
-            className="group relative inline-flex w-auto items-center justify-center rounded-[var(--radius)] bg-gradient-to-tr from-blue-500 to-purple-500 to-40% px-5 py-2 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+            className="inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1"
           >
             <span className="relative z-10">View Prompt</span>
-            <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-white/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-          </button>
+<span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+                              </Button>
         ) : (
-          <button
+          <Button
+           variant="outline"
             onClick={handleBuyNow}
-            className="group relative inline-flex w-auto items-center justify-center rounded-[var(--radius)] bg-gradient-to-tr from-blue-500 to-purple-500 to-40% px-5 py-2 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+            className="inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1"
           >
             <span className="relative z-10">Get Prompt</span>
-            <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-white/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-          </button>
+<span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+                              </Button>
         )
       ) : null}
 
@@ -208,9 +210,10 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
               <Button
                 variant="outline"
                 onClick={handleConfirmPurchase}
-                className="bg-white text-indigo-800"
+                className="inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1"
               >
-                Get Prompt
+                Get Prompts
+                <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
               </Button>
             </div>
           </div>
