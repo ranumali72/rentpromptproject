@@ -84,7 +84,7 @@ export async function generateMetadata({
 
     const validUrls = firstImage ? [firstImage] : [fallbackImage];
 
-    // If not beta → return safe small metadata
+    // If not prod → return safe small metadata
     if (process.env.SERVER_ENV !== "prod") {
       return {
         title: product?.name || "Product",

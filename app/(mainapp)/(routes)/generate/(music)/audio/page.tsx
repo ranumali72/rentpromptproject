@@ -68,7 +68,7 @@ const MusicGen = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 px-0 md:px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
           {loading || !model || model.length === 0 ? (
             Array.from({ length: 8 }).map((_, index) => (
               <div
