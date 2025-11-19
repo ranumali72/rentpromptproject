@@ -186,12 +186,12 @@ const MarqueeRow = ({
             key={i}
             className="border-border/40 from-card to-card/50 hover:border-primary/20 group focus-within:ring-primary max-h-[240px] w-full max-w-[420px] min-w-[260px] overflow-hidden border bg-gradient-to-b backdrop-blur transition-all focus-within:ring-2 focus-within:ring-offset-2 hover:shadow-lg sm:max-w-[400px] sm:min-w-[300px]"
           >
-            <Link
+            {/* <Link
               href={testimonial.href}
               className="focus:ring-primary h-full rounded-lg focus:ring-2 focus:ring-offset-2 focus:outline-none"
               target="_blank"
               rel="noopener noreferrer"
-            >
+            > */}
               <CardContent className="flex w-[300px] flex-col gap-4 p-4 md:w-[400px]">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-12 w-12">
@@ -202,14 +202,14 @@ const MarqueeRow = ({
                   </Avatar>
                   <div>
                     <h3 className="text-foreground text-xl font-semibold">{testimonial.name}</h3>
-                    <p className="text-muted-foreground text-sm">@{testimonial.tag}</p>
+                    {/* <p className="text-muted-foreground text-sm">@{testimonial.tag}</p> */}
                   </div>
                 </div>
                 <p className="text-foreground line-clamp-4 overflow-hidden text-ellipsis whitespace-pre-wrap md:line-clamp-5">
                   {testimonial.description}
                 </p>
               </CardContent>
-            </Link>
+            {/* </Link> */}
           </Card>
         ))}
       </motion.div>
