@@ -520,7 +520,66 @@ const payloadRichTextToHTML = (richText: any): string => {
     "margin",
   ];
 
-const htmlToPayloadRichText = (htmlString: string, images: any[] = []): any => {
+// Helper function to check if image source is base64
+const isBase64Image = (src: string): boolean => {
+  return src.startsWith('data:image/');
+};
+
+// Helper function to upload base64 image to media collection
+const uploadBase64Image = async (base64String: string): Promise<{ id: string; url: string } | null> => {
+  try {
+    // Extract the base64 data and mime type
+    const matches = base64String.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+    if (!matches || matches.length !== 3) {
+      throw new Error('Invalid base64 string');
+    }
+
+    const mimeType = matches[1];
+    const base64Data = matches[2];
+
+    // Convert base64 to blob
+    const byteCharacters = atob(base64Data);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    const blob = new Blob([byteArray], { type: mimeType });
+
+    // Create a file from blob
+    const extension = mimeType.split('/')[1];
+    const fileName = `blog-image-${Date.now()}.${extension}`;
+    const file = new File([blob], fileName, { type: mimeType });
+
+    // Upload to media collection
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media?depth=0`,
+      {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('Failed to upload image');
+    }
+
+    const mediaData = await response.json();
+    return {
+      id: mediaData.doc?.id || '',
+      url: mediaData.doc?.url || ''
+    };
+  } catch (error) {
+    console.error('Error uploading base64 image:', error);
+    return null;
+  }
+};
+
+const htmlToPayloadRichText = async (htmlString: string, images: any[] = []): Promise<any> => {
   try {
     if (!htmlString || htmlString.trim() === "") {
       return {
@@ -535,6 +594,12 @@ const htmlToPayloadRichText = (htmlString: string, images: any[] = []): any => {
       };
     }
 
+    // Safety check: if htmlString is already an object (Payload format), return it as-is
+    if (typeof htmlString === 'object') {
+      console.warn('htmlToPayloadRichText received an object instead of HTML string, returning as-is');
+      return htmlString;
+    }
+
     const isValidUrl = (url: string): boolean => {
       try {
         new URL(url);
@@ -546,6 +611,34 @@ const htmlToPayloadRichText = (htmlString: string, images: any[] = []): any => {
 
     const parser = new DOMParser();
     const doc = parser.parseFromString(htmlString, "text/html");
+
+    // Find all images with base64 sources and upload them
+    const images = doc.querySelectorAll('img');
+    const base64UploadPromises: Promise<void>[] = [];
+    
+    images.forEach((img) => {
+      const src = img.getAttribute('src');
+      if (src && isBase64Image(src)) {
+        // Upload base64 image and replace src
+        const uploadPromise = uploadBase64Image(src)
+          .then((mediaData) => {
+            if (mediaData && mediaData.url) {
+              img.setAttribute('src', mediaData.url);
+              // Store media ID as a data attribute for later use
+              img.setAttribute('data-media-id', mediaData.id);
+            }
+          })
+          .catch((error) => {
+            console.error('Failed to upload base64 image:', error);
+            // Keep the base64 image if upload fails
+          });
+        base64UploadPromises.push(uploadPromise);
+      }
+    });
+
+    // Wait for all base64 images to be uploaded
+    await Promise.all(base64UploadPromises);
+
 
     const processNode = (node: Node, inheritedFormat = 0): any[] => {
       const results: any[] = [];
@@ -702,12 +795,15 @@ const htmlToPayloadRichText = (htmlString: string, images: any[] = []): any => {
             }
             
             // For Lexical editor, create an upload block node with style info
+            // Check if we have a media ID (from uploaded base64 image)
+            const mediaId = element.getAttribute("data-media-id");
+            
             results.push({
               type: "block",
               fields: {
                 blockType: "image",
                 blockName: imgAlt || "Image",
-                image: imgSrc, // This will be base64 or URL
+                image: mediaId || imgSrc, // Use media ID if available, otherwise URL
                 width: finalWidth,
                 height: finalHeight,
                 float: floatMatch ? floatMatch[1].trim() : undefined,
@@ -845,7 +941,7 @@ const htmlToPayloadRichText = (htmlString: string, images: any[] = []): any => {
       )
       .filter(Boolean);
 
-    const richTextPayloadFormat = htmlToPayloadRichText(data.richText, data.images);
+    const richTextPayloadFormat = await htmlToPayloadRichText(data.richText, data.images);
 
     const validateLinks = (node: any): boolean => {
       if (node.type === "link" && node.fields?.url) {

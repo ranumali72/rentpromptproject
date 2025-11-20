@@ -76,7 +76,20 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
     // Handle BLOCK nodes (Lexical blocks like images) - BEFORE children check!
     if (node.type === "block") {
       if (node.fields?.blockType === "image") {
-        const blockImageSrc = node.fields.image || "";
+        // Handle image field - can be either:
+        // 1. A media relationship object: { id: "...", url: "..." }
+        // 2. A URL string (for backwards compatibility)
+        let blockImageSrc = "";
+        const imageField = node.fields.image;
+        
+        if (typeof imageField === "object" && imageField?.url) {
+          // Media relationship object
+          blockImageSrc = imageField.url;
+        } else if (typeof imageField === "string") {
+          // Direct URL string
+          blockImageSrc = imageField;
+        }
+        
         const width = node.fields.width;
         const height = node.fields.height;
         const float = node.fields.float;
@@ -118,6 +131,12 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
         if (!height && !width) imageStyles.height = "auto";
         if (!display) imageStyles.display = "block";
         if (!margin && !float) imageStyles.margin = "1rem 0";
+        
+        // Only render if we have a valid image source
+        if (!blockImageSrc) {
+          console.warn("Image block has no valid source:", node.fields);
+          return null;
+        }
         
         return (
           <img
