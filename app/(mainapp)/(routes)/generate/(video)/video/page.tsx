@@ -56,16 +56,15 @@ const Video = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8 ">
-          {loading || !model || model.length === 0 ? (
-            Array.from({ length: 8 }).map((_, index) => (
-              <div
-                key={`video-model-skeleton-${index}`}
-                className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50"
-              />
-            ))
-          ) : (
-            model?.map((model: any) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 px-0 md:px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8 ">
+          {loading || !model || model.length === 0
+            ? Array.from({ length: 8 }).map((_, index) => (
+                <div
+                  key={`video-model-skeleton-${index}`}
+                  className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50"
+                />
+              ))
+            : model?.map((model: any) => (
                 <GlobalCard
                   key={model.id}
                   id={model.id}
@@ -78,9 +77,9 @@ const Video = () => {
                   organization={model.organization}
                   href={`/generate/video/${model?.slug}`}
                   totalCost={model.cost}
+                  productCard={true}
                 />
-              ))
-            )}
+              ))}
         </div>
         {hasMore && (
           <div

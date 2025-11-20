@@ -2,6 +2,18 @@
 
 import React from "react";
 
+const parseInlineStyle = (styleStr: string): React.CSSProperties => {
+  const styleObj: Record<string, string> = {};
+  if (!styleStr) return {};
+  styleStr.split(";").forEach((declaration) => {
+    const [prop, value] = declaration.split(":");
+    if (!prop || !value) return;
+    const key = prop.trim().replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+    styleObj[key] = value.trim();
+  });
+  return styleObj as React.CSSProperties;
+};
+
 interface RichTextProps {
   className?: string;
   content: any;
@@ -13,7 +25,9 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
   }
 
   const renderNode = (node: any, index: number): React.ReactNode => {
-    if (!node) return null;
+    if (!node) {
+      return null;
+    }
 
     // Handle text nodes
     if (node.type === "text") {
@@ -25,7 +39,123 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
       if (node.format & 4) element = <u key={index}>{element}</u>;
       if (node.format & 8) element = <s key={index}>{element}</s>;
 
+      // Apply inline styles if present
+      if (node.style && node.style.trim()) {
+        // Parse all CSS properties, not just color and background
+        const styleObj = parseInlineStyle(node.style);
+        
+        
+        // Use CSS custom properties to force the styles
+        const customProps: Record<string, string> = {};
+        if (styleObj.color) {
+          customProps['--text-color'] = styleObj.color;
+        }
+        if (styleObj.backgroundColor) {
+          customProps['--bg-color'] = styleObj.backgroundColor;
+        }
+        
+        element = (
+          <span 
+            key={index} 
+            style={{
+              ...customProps,
+              color: styleObj.color ? `var(--text-color)` : undefined,
+              backgroundColor: styleObj.backgroundColor ? `var(--bg-color)` : undefined,
+              ...styleObj
+            }}
+            className="rich-text-styled"
+          >
+            {element}
+          </span>
+        );
+      }
+
       return element;
+    }
+
+    // Handle BLOCK nodes (Lexical blocks like images) - BEFORE children check!
+    if (node.type === "block") {
+      if (node.fields?.blockType === "image") {
+        // Handle image field - can be either:
+        // 1. A media relationship object: { id: "...", url: "..." }
+        // 2. A URL string (for backwards compatibility)
+        let blockImageSrc = "";
+        const imageField = node.fields.image;
+        
+        if (typeof imageField === "object" && imageField?.url) {
+          // Media relationship object
+          blockImageSrc = imageField.url;
+        } else if (typeof imageField === "string") {
+          // Direct URL string
+          blockImageSrc = imageField;
+        }
+        
+        const width = node.fields.width;
+        const height = node.fields.height;
+        const float = node.fields.float;
+        const display = node.fields.display;
+        const margin = node.fields.margin;
+        
+        // Build dynamic styles
+        const imageStyles: React.CSSProperties = {
+          borderRadius: "0.5rem",
+          objectFit: "contain", // Prevent image distortion
+        };
+        
+        // Apply stored styles from editor
+        if (width) {
+          imageStyles.width = width;
+          imageStyles.maxWidth = "100%"; // Ensure responsive
+        }
+        if (height) {
+          imageStyles.height = height;
+        }
+        if (float) imageStyles.float = float as any;
+        if (display) imageStyles.display = display as any;
+        if (margin) imageStyles.margin = margin;
+        
+        // Add margins for aligned images
+        if (float === "left" && !margin) {
+          imageStyles.marginRight = "2rem";
+          imageStyles.marginBottom = "1rem";
+        } else if (float === "right" && !margin) {
+          imageStyles.marginLeft = "2rem";
+          imageStyles.marginBottom = "1rem";
+        }
+        
+        // Fallback styles if not specified
+        if (!width) {
+          imageStyles.maxWidth = "100%";
+          imageStyles.width = "auto";
+        }
+        if (!height && !width) imageStyles.height = "auto";
+        if (!display) imageStyles.display = "block";
+        if (!margin && !float) imageStyles.margin = "1rem 0";
+        
+        // Only render if we have a valid image source
+        if (!blockImageSrc) {
+          console.warn("Image block has no valid source:", node.fields);
+          return null;
+        }
+        
+        return (
+          <img
+            key={index}
+            src={blockImageSrc}
+            alt={node.fields.blockName || "Blog image"}
+            style={imageStyles}
+            loading="lazy"
+          />
+        );
+      }
+      
+      // For other block types, render children if they exist
+      if (node.children) {
+        const children = node.children.map((child: any, i: number) => renderNode(child, i));
+        return <div key={index}>{children}</div>;
+      }
+      
+      return null;
     }
 
     // Handle element nodes with children
@@ -34,8 +164,9 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
 
       switch (node.type) {
         case "paragraph":
+          const paragraphInline = parseInlineStyle(node.style || "");
           return (
-            <p key={index} style={{ marginBottom: "1rem" }}>
+            <p key={index} style={{ ...paragraphInline, marginBottom: "1rem" }}>
               {children}
             </p>
           );
@@ -60,17 +191,60 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
           );
 
         case "link":
+          const linkInline = parseInlineStyle(node.style || "");
           return (
             <a
               key={index}
               href={node.fields?.url || node.url || "#"}
               target={node.fields?.newTab ? "_blank" : "_self"}
               rel={node.fields?.newTab ? "noopener noreferrer" : ""}
-              style={{ color: "#3b82f6", textDecoration: "underline" }}
+              style={{ color: "#3b82f6", textDecoration: "underline", ...linkInline }}
               title={node.fields?.url || node.url}
             >
               {children}
             </a>
+          );
+
+        case "image":
+          const imageSrc = node.src || node.value?.url || node.url || "";
+          return (
+            <img
+              key={index}
+              src={imageSrc}
+              alt={node.alt || "Blog image"}
+              style={{
+                maxWidth: "100%",
+                height: "auto",
+                display: "block",
+                margin: "1rem 0",
+                borderRadius: "0.5rem",
+                objectFit: "contain",
+              }}
+              loading="lazy"
+            />
+          );
+
+        case "upload":
+          // Handle uploaded media references
+          const mediaUrl = typeof node.value === "object" && node.value?.url 
+            ? node.value.url 
+            : node.value;
+          
+          return (
+            <img
+              key={index}
+              src={mediaUrl || ""}
+              alt="Blog image"
+              style={{
+                maxWidth: "100%",
+                height: "auto",
+                display: "block",
+                margin: "1rem 0",
+                borderRadius: "0.5rem",
+                objectFit: "contain",
+              }}
+              loading="lazy"
+            />
           );
 
       // In your RichText component, update the heading handling:
@@ -89,7 +263,8 @@ case "h6":
     h5: { fontSize: "1.125rem", fontWeight: "bold", margin: "1.125rem 0 0.5rem" },
     h6: { fontSize: "1rem", fontWeight: "bold", margin: "1rem 0 0.5rem" },
   };
-  return React.createElement(HeadingTag, { key: index, style: headingStyles[HeadingTag] }, children);
+  const headingInline = parseInlineStyle(node.style || "");
+  return React.createElement(HeadingTag, { key: index, style: { ...headingStyles[HeadingTag], ...headingInline } }, children);
 
 case "heading":
   // Handle the case where heading type is "heading" with a tag property
@@ -103,9 +278,13 @@ case "heading":
       h5: { fontSize: "1.125rem", fontWeight: "bold", margin: "1.125rem 0 0.5rem" },
       h6: { fontSize: "1rem", fontWeight: "bold", margin: "1rem 0 0.5rem" },
     };
-    return React.createElement(HeadingTagFromProp, { key: index, style: headingStyles[HeadingTagFromProp] }, children);
+    const headingInline = parseInlineStyle(node.style || "");
+    return React.createElement(HeadingTagFromProp, { key: index, style: { ...headingStyles[HeadingTagFromProp], ...headingInline } }, children);
   }
   return <div key={index}>{children}</div>;
+
+        default:
+          return children ? <div key={index}>{children}</div> : null;
       }
     }
 

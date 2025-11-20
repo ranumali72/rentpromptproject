@@ -8,6 +8,7 @@ import { ArrowLeft, ImageIcon, Loader2 } from "lucide-react";
 import { fetchModelsByType } from "@/services/models/modelServices";
 import { useInfiniteScroll } from "@/app/hooks/useInfiniteScroll";
 import { Skeleton } from "@/components/ui/skeleton";
+import { BackButton } from "@/components/ui/helper/backbutton";
 
 const Imgen = () => {
   const router = useRouter();
@@ -38,15 +39,8 @@ const Imgen = () => {
       <Container>
         <div className="px-4 py-8 relative mt-10 md:mt-12">
           <div className="flex flex-col items-start gap-2">
-            <div className="self-start mb-2">
-              <button
-                onClick={() => router.push("/generate")}
-                className="card-border-enhanced bg-card text-card-foreground !px-3 !py-2 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 card-title !min-h-0"
-                style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
-                aria-label="Back"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
+            <div className="">
+              <BackButton className="mb-0 sm:mb-2" fallbackUrl="/generate" />
             </div>
             <h2 className="text-3xl md:text-5xl font-bold text-[hsl(var(--foreground))]">
               Explore AI Models
@@ -57,16 +51,15 @@ const Imgen = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
-          {loading || !model || model.length === 0 ? (
-            Array.from({ length: 8 }).map((_, index) => (
-              <div
-                key={`video-model-skeleton-${index}`}
-                className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50"
-              />
-            ))
-          ) : (
-            model?.map((model: any) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 px-0 md:px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
+          {loading || !model || model.length === 0
+            ? Array.from({ length: 8 }).map((_, index) => (
+                <div
+                  key={`video-model-skeleton-${index}`}
+                  className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50"
+                />
+              ))
+            : model?.map((model: any) => (
                 <GlobalCard
                   key={model.id}
                   id={model.id}
@@ -81,7 +74,7 @@ const Imgen = () => {
                   totalCost={model.cost}
                   productCard={true}
                 />
-              )))}
+              ))}
         </div>
 
         {hasMore && (

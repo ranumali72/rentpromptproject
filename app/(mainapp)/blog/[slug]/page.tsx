@@ -1,6 +1,5 @@
 import Link from "next/link";
 import RichText from "@/components/RichText";
-import { ArrowLeft } from "lucide-react";
 import { TracingBeam } from "@/components/ui/tracing-beam";
 import Loader from "@/components/Loader";
 import { Metadata } from "next";
@@ -31,6 +30,7 @@ type BlogResponse = {
   user?: User;
   id?: string;
   status?: string;
+  meta?: any;
 };
 
 const FALLBACK_BLOG_IMAGE =
@@ -64,22 +64,35 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   try {
     const blogData = await fetchBlogData(params.slug);
-
-    const img = blogData?.images?.[0]?.image?.url;
-    const blogUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/blog/${params.slug}`;
+    const img = blogData?.meta?.image?.url || blogData?.images?.[0]?.image?.url || "";
+    const blogUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/blog/${params.slug}`;
     const blogimg = img ?? FALLBACK_BLOG_IMAGE;
 
     const baseMetadata: Metadata = {
-      title: blogData?.title ?? "RentPrompts Blog",
-      description: blogData?.content ?? "Explore insights from RentPrompts.",
+      title: blogData?.meta?.title ?? blogData?.title ?? "RentPrompts Blog",
+      description:
+        blogData?.meta?.description ??
+        blogData?.content ??
+        "Explore insights from RentPrompts.",
       alternates: {
         canonical: `/blog/${blogData?.slug ?? params.slug}`,
       },
       openGraph: {
-        title: blogData?.title ?? "RentPrompts Blog",
-        description: blogData?.content ?? "Explore insights from RentPrompts.",
+        title: blogData?.meta?.title ?? blogData?.title ?? "RentPrompts Blog",
+        description:
+          blogData?.meta?.description ??
+          blogData?.content ??
+          "Explore insights from RentPrompts.",
         url: blogUrl,
         siteName: "Rentprompt.com",
+        images: [blogimg],
+      },
+      twitter: {
+        title: blogData?.meta?.title ?? blogData?.title ?? "RentPrompts Blog",
+        description:
+          blogData?.meta?.description ??
+          blogData?.content ??
+          "Explore insights from RentPrompts.",
         images: [blogimg],
       },
     };
@@ -151,7 +164,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const status = blogData?.status;
 
   return (
-    <> 
+    <>
       <Loader />
       <div className="w-full relative mx-auto justify-center mt-20 px-4">
         <div className=" mt-3 ">
@@ -237,10 +250,11 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                 </div>
               </div>
 
-              <RichText
-                content={blogData?.richText}
-                className="text-muted-foreground"
-              />
+              <div className="rich-text-container">
+                <RichText
+                  content={blogData?.richText}
+                />
+              </div>
             </div>
 
             {/* Right Side */}

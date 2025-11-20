@@ -7,8 +7,6 @@ import { Metadata } from "next";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { PRODUCT_CATEGORIES } from "@/constants";
-import Image from "next/image";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 // import ProductDetailsClient from "@/components/ProductDetailsClient";
 const ProductDetailsClient = dynamic(
   () => import("@/components/ProductDetailsClient"),
@@ -31,7 +29,7 @@ async function fetchProductData(slug: string) {
     }
   );
   const data = await response.json();
-  const product = data?.data; // Payload-style response: { docs: [...] }
+  const product = data?.data;
   return product;
 }
 
@@ -40,40 +38,94 @@ export async function generateMetadata({
   params: { slug },
 }: PageProps): Promise<Metadata> {
   try {
+    // Validate slug
+    if (!slug) {
+      return {
+        title: "Invalid Product",
+        description: "Product slug is missing.",
+      };
+    }
+
+    // Safe fetch
     const product = await fetchProductData(slug);
+
+    // Fallback if no product found
     if (!product) {
       return {
         title: "Product Not Found",
         description: "The requested product could not be found.",
-      };
-    }
-    const productUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/product/${product.slug}`;
-    const validUrls = product.images?.[0]?.image?.url
-      ? [product.images[0].image.url]
-      : [];
-
-    return process.env.SERVER_ENV === "prod"
-      ? {
-          title: product.name,
-          description: product.description,
-          alternates: { canonical: `/product/${product.slug}` },
-          openGraph: {
-            title: product.name,
-            url: productUrl,
-            siteName: "Rentprompt.com",
-            images: validUrls.map((url) => ({
-              url,
-              alt: `${product.name} image`,
+        openGraph: {
+          title: "Product Not Found",
+          description: "The requested product could not be found.",
+          images: [
+            {
+              url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp",
               width: 1200,
               height: 630,
-            })),
-          },
-          verification: {
-            google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-          },
-        }
-      : {};
+              alt: "Not found",
+            },
+          ],
+        },
+      };
+    }
+
+    // Safe environment URL
+    const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || "";
+    const productUrl = `${baseUrl}/product/${product.slug}`;
+
+    // Safe image extraction
+    const fallbackImage =
+      "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+
+    const firstImage =
+      product?.meta?.image?.url ||
+      product?.images?.[0]?.image?.url ||
+      fallbackImage;
+
+    const validUrls = firstImage ? [firstImage] : [fallbackImage];
+
+    // If not prod → return safe small metadata
+    if (process.env.SERVER_ENV !== "prod") {
+      return {
+        title: product?.name || "Product",
+        description: product?.description || "",
+      };
+    }
+
+    // 💪 FINAL BETA METADATA
+    return {
+      title: product?.meta?.title || product?.name || "Product",
+      description:
+        product?.meta?.description ||
+        product?.description ||
+        "Explore product details on Rentprompts.",
+
+      alternates: {
+        canonical: `/product/${product.slug}`,
+      },
+
+      openGraph: {
+        title: product?.name || "Product",
+        description:
+          product?.meta?.description ||
+          product?.description ||
+          "Product details on Rentprompts.",
+        url: productUrl,
+        siteName: "Rentprompts.com",
+        images: validUrls.map((url) => ({
+          url,
+          alt: `${product?.name || "Product"} image`,
+          width: 1200,
+          height: 630,
+        })),
+      },
+
+      verification: {
+        google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+      },
+    };
   } catch (error) {
+    // FINAL fallback for unexpected crash
     return {
       title: "Product Not Found",
       description: "The requested product could not be found.",

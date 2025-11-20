@@ -101,7 +101,7 @@ function HeroBoxes() {
             Array.from({ length: 8 }).map((_, index) => (
               <div
                 key={`featured-model-skeleton-${index}`}
-                className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50"
+                className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 min-w-[280px] sm:min-w-[300px] lg:min-w-[320px]"
               />
             ))
           ) : (loopedFeatured.map((m, idx) => (
@@ -158,7 +158,7 @@ function HeroBoxes() {
             Array.from({ length: 8 }).map((_, index) => (
               <div
                 key={`new-model-skeleton-${index}`}
-                className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50"
+                className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 min-w-[280px] sm:min-w-[300px] lg:min-w-[320px]"
               />
             ))
           ) : (loopedNew.map((m, idx) => (
