@@ -109,7 +109,13 @@ const BlogMultiStepForm = ({ user }) => {
   const getStoredFormData = () => {
     if (typeof window === "undefined") return null;
     const savedData = localStorage.getItem(STORAGE_KEY_FORM);
-    return savedData ? JSON.parse(savedData) : null;
+    if (savedData) {
+      const parsed = JSON.parse(savedData);
+      // richText is NOT stored in localStorage to avoid quota issues
+      // Only other fields are restored
+      return parsed;
+    }
+    return null;
   };
 
   const getStoredStep = () => {
@@ -184,17 +190,67 @@ const BlogMultiStepForm = ({ user }) => {
 
       if (!id) {
         setStep(1);
-        localStorage.setItem(STORAGE_KEY_STEP, "1");
       } else {
         setStep(savedStep);
       }
     }
   }, [isClient, id]);
 
+  // Save form data to localStorage (always strip images from richText)
   useEffect(() => {
     if (isClient && !id) {
-      localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(formData));
-      localStorage.setItem(STORAGE_KEY_STEP, step.toString());
+      try {
+        // Extract text content from richText HTML (remove images and empty elements)
+        const extractTextFromHTML = (html: string): string => {
+          if (!html) return "";
+          
+          // Create a temporary div to parse HTML
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = html;
+          
+          // Remove all img tags to prevent localStorage quota errors
+          const images = tempDiv.querySelectorAll('img');
+          images.forEach(img => img.remove());
+          
+          // Remove empty paragraphs and other empty elements
+          const removeEmptyElements = (element: HTMLElement) => {
+            const children = Array.from(element.children);
+            children.forEach((child) => {
+              // Recursively check children first
+              removeEmptyElements(child as HTMLElement);
+              
+              // Remove if element is empty (no text content and no children)
+              if (child.textContent?.trim() === '' && child.children.length === 0) {
+                child.remove();
+              }
+            });
+          };
+          
+          removeEmptyElements(tempDiv);
+          
+          // If everything is empty, return empty string
+          const finalContent = tempDiv.innerHTML.trim();
+          if (finalContent === '' || finalContent === '<p></p>' || finalContent === '<p><br></p>') {
+            return "";
+          }
+          
+          // Return the HTML without images and empty elements
+          return finalContent;
+        };
+        
+        const textOnlyRichText = extractTextFromHTML(formData.richText);
+        
+        // Save form data with text-only richText (no images)
+        const formDataToSave = {
+          ...formData,
+          richText: textOnlyRichText
+        };
+        
+        localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(formDataToSave));
+        localStorage.setItem(STORAGE_KEY_STEP, step.toString());
+      } catch (error: any) {
+        console.error('Error saving to localStorage:', error);
+      }
     }
   }, [formData, step, isClient, id]);
 
