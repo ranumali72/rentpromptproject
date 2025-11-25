@@ -31,19 +31,24 @@ const nextConfig = {
         protocol: "https",
         hostname: "dev.rentprompts.com",
       },
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "3001", // Your local API server port
+      },
     ],
     formats: ['image/avif', 'image/webp'],
-    
+
     // Image optimization settings
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     minimumCacheTTL: 0, // No server cache - Cloudflare handles all caching
     dangerouslyAllowSVG: true,
-    
+
     // Using Next.js built-in optimization (no custom loader needed)
     // Next.js will automatically optimize all images based on remotePatterns above
   },
-  
+
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
   },

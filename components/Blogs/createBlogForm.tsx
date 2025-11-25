@@ -311,7 +311,14 @@ const payloadRichTextToHTML = (richText: any): string => {
       case "block":
         // Handle Lexical block nodes (e.g., image blocks)
         if (node.fields?.blockType === "image") {
-          const imgSrc = node.fields.image || "";
+          // Extract image URL - handle both object and string formats
+          let imgSrc = "";
+          if (typeof node.fields.image === 'object' && node.fields.image?.url) {
+            imgSrc = node.fields.image.url;
+          } else if (typeof node.fields.image === 'string') {
+            imgSrc = node.fields.image;
+          }
+          
           const imgAlt = node.fields.blockName || "";
           const width = node.fields.width;
           const height = node.fields.height;
@@ -389,6 +396,36 @@ const payloadRichTextToHTML = (richText: any): string => {
           if (response.ok) {
             const Blog = await response.json();
             const blogsData = Blog.blogData;
+
+            // Extract image URL to ID mappings from the original richText
+            const imageUrlToIdMap = new Map<string, string>();
+            const extractImageMappings = (node: any) => {
+              if (!node) return;
+              
+              if (node.type === 'block' && node.fields?.blockType === 'image') {
+                const imageData = node.fields.image;
+                if (typeof imageData === 'object' && imageData?.url && imageData?.id) {
+                  imageUrlToIdMap.set(imageData.url, imageData.id);
+                }
+              }
+              
+              if (node.children && Array.isArray(node.children)) {
+                node.children.forEach(extractImageMappings);
+              }
+            };
+            
+            if (blogsData?.richText?.root) {
+              extractImageMappings(blogsData.richText.root);
+            }
+            
+            // Store the mapping in a ref or state for later use
+            // We'll store it in sessionStorage with the blog ID as key
+            if (imageUrlToIdMap.size > 0) {
+              sessionStorage.setItem(
+                `blog-image-map-${id}`,
+                JSON.stringify(Array.from(imageUrlToIdMap.entries()))
+              );
+            }
 
             const richTextHTML = payloadRichTextToHTML(
               blogsData?.richText || {}
@@ -635,7 +672,7 @@ const uploadBase64Image = async (base64String: string): Promise<{ id: string; ur
   }
 };
 
-const htmlToPayloadRichText = async (htmlString: string, images: any[] = []): Promise<any> => {
+const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blogId?: string): Promise<any> => {
   try {
     if (!htmlString || htmlString.trim() === "") {
       return {
@@ -669,10 +706,10 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = []): Pr
     const doc = parser.parseFromString(htmlString, "text/html");
 
     // Find all images with base64 sources and upload them
-    const images = doc.querySelectorAll('img');
+    const imgElements = doc.querySelectorAll('img');
     const base64UploadPromises: Promise<void>[] = [];
     
-    images.forEach((img) => {
+    imgElements.forEach((img) => {
       const src = img.getAttribute('src');
       if (src && isBase64Image(src)) {
         // Upload base64 image and replace src
@@ -852,7 +889,58 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = []): Pr
             
             // For Lexical editor, create an upload block node with style info
             // Check if we have a media ID (from uploaded base64 image)
-            const mediaId = element.getAttribute("data-media-id");
+            let mediaId = element.getAttribute("data-media-id");
+            
+            // If no media ID attribute, try to find the media ID from the images array by matching the URL
+            if (!mediaId && imgSrc) {
+              console.log('Looking up media ID for image URL:', imgSrc);
+              
+              // First, try to get the mapping from sessionStorage (for edited blogs)
+              const storedMapping = blogId ? sessionStorage.getItem(`blog-image-map-${blogId}`) : null;
+              if (storedMapping) {
+                try {
+                  const imageMap = new Map<string, string>(JSON.parse(storedMapping));
+                  const mappedId = imageMap.get(imgSrc);
+                  if (mappedId) {
+                    mediaId = mappedId;
+                    console.log('Found media ID from sessionStorage mapping:', mediaId);
+                  }
+                } catch (e) {
+                  console.error('Error parsing image mapping from sessionStorage:', e);
+                }
+              }
+              
+              // If still no media ID, try the images array (for new blogs or thumbnail)
+              if (!mediaId) {
+                console.log('Available images array:', images);
+                
+                const matchingImage = images.find((img: any) => {
+                  // Handle different image data structures
+                  // Structure 1: { image: { url: "...", id: "..." } }
+                  if (img?.image?.url === imgSrc) {
+                    return true;
+                  }
+                  // Structure 2: { url: "..." }
+                  if (img?.url === imgSrc) {
+                    return true;
+                  }
+                  // Structure 3: Direct string URL
+                  if (typeof img === 'string' && img === imgSrc) {
+                    return true;
+                  }
+                  return false;
+                });
+                
+                if (matchingImage) {
+                  // Extract the media ID from the matching image
+                  mediaId = matchingImage?.image?.id || matchingImage?.id;
+                  console.log('Found matching image from images array, media ID:', mediaId);
+                } else {
+                  console.warn('No matching image found for URL:', imgSrc);
+                  console.warn('This will cause the URL to be saved instead of media ID');
+                }
+              }
+            }
             
             results.push({
               type: "block",
@@ -997,7 +1085,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = []): Pr
       )
       .filter(Boolean);
 
-    const richTextPayloadFormat = await htmlToPayloadRichText(data.richText, data.images);
+    const richTextPayloadFormat = await htmlToPayloadRichText(data.richText, data.images, id);
 
     const validateLinks = (node: any): boolean => {
       if (node.type === "link" && node.fields?.url) {
@@ -1494,24 +1582,54 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = []): Pr
 
               <div className="w-full overflow-hidden">
                 <div className="mb-6">
-                  {formData.images.length > 0 ? (
+                      {formData.images.length > 0 ? (
                     <div className="mt-2">
                       <p className="text-sm text-gray-200">Image Previews:</p>
                       <div className="flex flex-wrap gap-3 mt-2">
-                        {formData.images.map((image, index) => (
-                          <Image
-  key={index}
-  src={
-    image?.image?.url
-      ? image?.image?.url
-      : image?.image
-  }
-  alt={"Blog image"}
-  className="w-full object-cover rounded-lg"
-  width={500}
-  height={300}
-/>
-                        ))}
+                        {formData.images.map((image, index) => {
+                          // Helper function to get proper image URL
+                          const getImageSrc = () => {
+                            // If image has nested image.url property
+                            if (image?.image?.url) {
+                              return image.image.url;
+                            }
+                            // If image has direct url property
+                            if (image?.url) {
+                              return image.url;
+                            }
+                            // If image.image is a string (media ID)
+                            if (typeof image?.image === 'string') {
+                              // Check if it's already a URL
+                              if (image.image.startsWith('http://') || image.image.startsWith('https://') || image.image.startsWith('/')) {
+                                return image.image;
+                              }
+                              // Otherwise, construct the media URL
+                              return `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/file/${image.image}`;
+                            }
+                            // If image itself is a string (media ID)
+                            if (typeof image === 'string') {
+                              // Check if it's already a URL
+                              if (image.startsWith('http://') || image.startsWith('https://') || image.startsWith('/')) {
+                                return image;
+                              }
+                              // Otherwise, construct the media URL
+                              return `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/file/${image}`;
+                            }
+                            // Fallback to placeholder
+                            return "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+                          };
+
+                          return (
+                            <Image
+                              key={index}
+                              src={getImageSrc()}
+                              alt={"Blog image"}
+                              className="w-full object-cover rounded-lg"
+                              width={500}
+                              height={300}
+                            />
+                          );
+                        })}
                       </div>
                     </div>
                   ) : (
