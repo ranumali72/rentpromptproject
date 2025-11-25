@@ -42,7 +42,11 @@ interface Blog {
   slug: string;
   title?: string;
   content?: string;
-  images?: { image?: { url: string } }[];
+  images?: (
+    | { image?: { url: string } }
+    | { url: string }
+    | string
+  )[];
   createdAt: string;
   status?: string;
   tags?: string;
@@ -68,10 +72,45 @@ const BlogItem = React.memo<{
   role?: string;
 }>(({ data, onBellClick, onNavigate, onDelete , role }) => {
   const router = useRouter();
-  const [imgSrc, setImgSrc] = useState(
-    data.images?.[0]?.image?.url?.trim() ||
-      "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
-  );
+  
+  // Helper function to get image URL from various formats
+  const getImageUrl = () => {
+    const imageData = data.images?.[0];
+    
+    // If no image data, return placeholder
+    if (!imageData) {
+      return "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+    }
+    
+    // If imageData is a string (media ID), handle it first
+    if (typeof imageData === 'string') {
+      if (imageData.length === 0) {
+        return "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+      }
+      // Check if it's already a URL
+      if (imageData.startsWith('http://') || imageData.startsWith('https://') || imageData.startsWith('/')) {
+        return imageData.trim();
+      }
+      // Otherwise, it's a media ID - construct the URL
+      return `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/file/${imageData}`;
+    }
+    
+    // If imageData is an object, check for nested image.url
+    if (typeof imageData === 'object') {
+      // Check if it has nested image object with url
+      if ('image' in imageData && imageData.image?.url) {
+        return imageData.image.url.trim();
+      }
+      // Check if it has direct url property
+      if ('url' in imageData && imageData.url) {
+        return imageData.url.trim();
+      }
+    }
+    
+    return "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+  };
+  
+  const [imgSrc, setImgSrc] = useState(getImageUrl());
 
   const formattedDate = useMemo(() => {
     return new Date(data.createdAt).toLocaleDateString("en-US", {

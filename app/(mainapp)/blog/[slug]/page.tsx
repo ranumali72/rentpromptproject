@@ -43,7 +43,7 @@ async function fetchBlogData(slug: string): Promise<BlogResponse> {
     }/api/blogs/getBlogSlug/${encodeURIComponent(slug)}`,
     {
       method: "GET",
-      next: { revalidate: 60 },
+       cache: "no-store", // Disable caching for large blog responses (>2MB)
     }
   );
 
