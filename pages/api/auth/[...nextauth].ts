@@ -26,6 +26,8 @@ const authOptions = {
       }
 
       try {
+        const oauthPassword = account?.providerAccountId || 'R8f$2nZx&9pQ@6jT!mD';
+        
         // Check if user exists in Payload CMS
         const response = await fetch(`${payloadApiUrl}/api/users/getUserByEmail/${user.email}`,{ 
           headers: { 'Content-Type': 'application/json' }, credentials: 'include',
@@ -34,6 +36,7 @@ const authOptions = {
         const data = await response.json();
 
         const users = data.formattedUser;
+        let isNewUser = false;
 
         if (data.success===true) {
           const credentials = {
@@ -61,6 +64,35 @@ const authOptions = {
             },
             { headers: { 'Content-Type': 'application/json' } }
           );
+
+          isNewUser = true;
+          try {
+            const nameFromEmail = user.email.split('@')[0];
+            
+            const difySetupReq = await fetch(
+              `${process.env.NEXT_PUBLIC_API_PREFIX}/setup`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                  name: nameFromEmail,
+                  email: user.email,
+                  password: 'R8f$2nZx&9pQ@6jT!mD',
+                }),
+              }
+            );
+
+            if (!difySetupReq.ok) {
+              const difyData = await difySetupReq.json();
+              console.error('Dify setup failed for OAuth user:', difyData);
+              // Continue with normal flow even if Dify setup fails
+            }
+          } catch (difyErr) {
+            console.error('Error setting up Dify for OAuth user:', difyErr);
+            // Continue with normal flow even if Dify setup fails
+          }
 
           const credentials = {
             email: user.email,

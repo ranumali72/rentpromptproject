@@ -90,6 +90,34 @@ const Page = () => {
         return;
       }
 
+      // 2. Create admin user in Dify using the /setup API
+      try {
+        const difySetupReq = await fetch(
+          `${process.env.NEXT_PUBLIC_API_PREFIX}/setup`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              name: nameFromEmail,
+              email: email,
+              password: password,
+            }),
+          }
+        );
+
+        const difyData = await difySetupReq.json();
+
+        if (!difySetupReq.ok) {
+          console.error("Dify setup failed:", difyData);
+          // Continue with normal flow even if Dify setup fails
+        }
+      } catch (difyErr) {
+        console.error("Error setting up Dify:", difyErr);
+        // Continue with normal flow even if Dify setup fails
+      }
+
       toast.success(`Verification email sent to ${email}.`);
       router.push("/verify-email?to=" + email);
       setLoading(false);
