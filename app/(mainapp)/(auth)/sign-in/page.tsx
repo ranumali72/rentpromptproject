@@ -18,14 +18,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
 import React, { useEffect, useRef, useState } from "react";
 import Container from "@/components/ui/container";
-// import UserJourney from "@/components/UserJourney";
 import { User } from "@/server/payload-types";
-import { verify } from "crypto";
-import { signIn, signOut, useSession } from "next-auth/react";
-import { ZodString } from "zod";
+import { signIn } from "next-auth/react";
 import { motion } from "framer-motion";
-// import { FcGoogle } from "react-icons/fc";
-// import { FaGithub } from "react-icons/fa";
 import dynamic from "next/dynamic";
 const UserJourney = dynamic(() => import("@/components/UserJourney"), {
   ssr: false,
@@ -54,12 +49,8 @@ const Page = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const redirectTo = searchParams.get("from") || "/";
-  // const searchParams = new URLSearchParams(window.location.search);
   const encodedCredentials = searchParams.get("credentials");
-  // const userJourney = searchParams.get('UserJourney');
   const hasRun = useRef(false);
-  const [authProvider, setAuthProvider] = useState<string | null>(null);
-  const [passwordValue, setPasswordValue] = useState("");
 
   const {
     register,
@@ -70,30 +61,146 @@ const Page = () => {
     resolver: zodResolver(AuthCredentialsValidator),
   });
 
+  // Handle OAuth callback with migration logic
   useEffect(() => {
-    if (encodedCredentials) {
+    if (encodedCredentials && !hasRun.current) {
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
-
+      
       const email = credentials?.email;
-      const password = "R8f$2nZx&9pQ@6jT!mD";
-      const provider = credentials?.authProvider;
+      const providerId = credentials?.providerId;
+      const provider = credentials?.provider;
+      const userId = credentials?.id;
+      const isNewUser = credentials?.newUser;
 
-      if (provider) {
-        setAuthProvider(provider);
-      }
-
-      if (!hasRun.current && email && password) {
-        setValue("email", email); // Set form values
-        setValue("password", password);
-
-        handleSubmit(onSubmit)(); // Trigger form submission
-        hasRun.current = true; // Mark that the effect has run
+      if (email && providerId) {
+        handleOAuthSubmit(email, providerId, userId, provider, isNewUser);
+        hasRun.current = true;
       }
     }
-  }, [encodedCredentials, setValue, handleSubmit, searchParams]);
+  }, [encodedCredentials]);
+
+  const handleOAuthSubmit = async (
+    email: string,
+    providerId: string,
+    userId: string,
+    provider: string,
+    isNewUser: boolean
+  ) => {
+    setIsLoading(true);
+
+    try {
+      // Try login with providerId first
+      let res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          email, 
+          password: providerId
+        }),
+      });
+
+      let data = await res.json();
+
+      // If providerId fails, try legacy password (for migration)
+      if (!res.ok) {
+        console.log('⚠️  ProviderId failed, trying legacy password...');
+        
+        const LEGACY_PASSWORD = 'R8f$2nZx&9pQ@6jT!mD';
+        
+        res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ 
+            email, 
+            password: LEGACY_PASSWORD
+          }),
+        });
+
+        data = await res.json();
+
+        if (res.ok) {
+          console.log('✅ Legacy password worked - migrating user...');
+          
+          // Migrate user to new password system
+          try {
+            const token = data.token;
+            
+            // Update Payload CMS password
+            const updateRes = await fetch(
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${data.data.id}`,
+              {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                  password: providerId,
+                }),
+              }
+            );
+
+            // Update Dify password
+            const resetPass = await fetch(
+              `${process.env.NEXT_PUBLIC_API_PREFIX}/account/password`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  email: email,
+                  new_password: providerId,
+                  repeat_new_password: providerId,
+                }),
+              }
+            );
+
+            if (updateRes.ok) {
+              console.log(`✅ Successfully migrated ${email} to new password system`);
+            } else {
+              console.error('⚠️  Migration failed, but login successful');
+            }
+          } catch (migrationError) {
+            console.error('Migration error:', migrationError);
+          }
+        } else {
+          toast.error("Email or password is incorrect");
+          setIsLoading(false);
+          return;
+        }
+      } else {
+        console.log('✅ Login successful with providerId (already migrated)');
+      }
+
+      if (!res.ok) {
+        toast.error(data?.message || "Authentication failed");
+        setIsLoading(false);
+        return;
+      }
+
+
+      setUser(data.user);
+
+      // Only show role modal for new users
+      if (isNewUser) {
+        setIsModalOpen(true);
+      } else {
+        toast.success('Signed in Successfully');
+        setTimeout(() => {
+          window.location.replace(redirectTo);
+        }, 500);
+      }
+
+    } catch (err) {
+      console.error("OAuth login error:", err);
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
-
     setIsLoading(true);
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
@@ -105,9 +212,10 @@ const Page = () => {
         toast.error(data.message);
         return;
       }
-      const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
-      const userJourney = credentials?.UserJourney;
       setUser(data?.data);
+
+      const credentials = encodedCredentials ? JSON.parse(decodeURIComponent(encodedCredentials)) : null;
+      const userJourney = credentials?.UserJourney;
 
       if (userJourney || redirectTo.startsWith("/verify-email")) {
         setIsModalOpen(true);
@@ -116,13 +224,11 @@ const Page = () => {
         toast.success("Signed in Successfully");
         window.location.replace(redirectTo);
       }
-    } catch (e) {
+    } catch (e: any) {
       setIsLoading(false);
-      toast.error(e.response.data.errors[0].message);
+      toast.error(e.response?.data?.errors?.[0]?.message || "Invalid email or password");
       setValue("email", "");
-      if (password === "R8f$2nZx&9pQ@6jT!mD") {
-        setValue("password", ""); // reset field so user doesn’t see it
-      }
+      setValue("password", "");
     }
   };
 
@@ -145,7 +251,7 @@ const Page = () => {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.3, // Delays between children elements' animations
+        staggerChildren: 0.3,
       },
     },
   };
@@ -156,13 +262,6 @@ const Page = () => {
       opacity: 1,
       y: 0,
       transition: { type: "spring", stiffness: 100 },
-    },
-  };
-
-  const buttonVariants = {
-    hover: {
-      scale: 1.05,
-      transition: { type: "spring", stiffness: 200 },
     },
   };
 
@@ -214,7 +313,6 @@ const Page = () => {
                 }}
                 variant="secondary"
                 className=" w-full font-semibold flex items-center justify-center space-x-2"
-
               >
                 <GoogleIcon />
                 <span>Continue with Google</span>
@@ -230,7 +328,6 @@ const Page = () => {
                 }}
                 variant="secondary"
                 className=" w-full  font-semibold flex items-center justify-center space-x-2"
-
               >
                 <GithubIcon  />
                 <span className="">Continue with Github</span>
@@ -254,7 +351,7 @@ const Page = () => {
                     <Input
                       {...register("email")}
                       className={cn(
-                        "placeholder:text-muted-foreground text-foreground", // default
+                        "placeholder:text-muted-foreground text-foreground",
                         { "focus-visible:ring-destructive ": errors?.email }
                       )}
                       placeholder="you@example.com"
@@ -269,7 +366,7 @@ const Page = () => {
                         {...register("password")}
                         type={showPassword ? "text" : "password"}
                         className={cn(
-                          "placeholder:text-muted-foreground text-foreground", // default
+                          "placeholder:text-muted-foreground text-foreground",
                           { "focus-visible:ring-destructive": errors?.password })}
                         placeholder="Password"
                       />
@@ -294,7 +391,6 @@ const Page = () => {
                   className={cn("flex bg-gradient-to-br relative group/btn w-full  h-10 font-medium")}
                   disabled={isLoading}
                   variant="default"
-
                 >
                   {isLoading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
                   Sign in
@@ -302,8 +398,6 @@ const Page = () => {
                 </Button>
               </form>
             </motion.div>
-
-            {/* Rest of your form code... */}
           </motion.div>
         </motion.div>
         <UserJourney isModalOpen={isModalOpen} setIsModalOpen={handleModalClose} user={user} />

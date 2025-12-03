@@ -74,6 +74,7 @@ export default async function handler(
       success: true,
       message: "Signed in successfully",
       data: userData,
+      token: data.token
     });
   } catch (error) {
     console.error("Login error:", error);

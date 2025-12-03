@@ -39,19 +39,23 @@ const authOptions = {
         let isNewUser = false;
 
         if (data.success===true) {
+          // Existing user - pass providerId for migration
           const credentials = {
             email: user.email,
-            authProvider: user.authprovider,
+            id: users.id,
+            providerId: oauthPassword,
+            provider: account.provider,
+            newUser: false,
           };
           const encodedCredentials = encodeURIComponent(JSON.stringify(credentials));
           return `/sign-in?credentials=${encodedCredentials}`;
         } else {
-          // Create new user in Payload CMS
-          await axios.post(
+          // Create new user in Payload CMS with providerId as password
+          const newUserResponse = await axios.post(
             `${payloadApiUrl}/api/users?depth=0`,
             {
               email: user.email,
-              password: 'R8f$2nZx&9pQ@6jT!mD',
+              password: oauthPassword,
               role: 'user',
               followers: [],
               following: [],
@@ -64,6 +68,8 @@ const authOptions = {
             },
             { headers: { 'Content-Type': 'application/json' } }
           );
+
+          const newUser = newUserResponse.data;
 
           isNewUser = true;
           try {
@@ -79,7 +85,7 @@ const authOptions = {
                 body: JSON.stringify({
                   name: nameFromEmail,
                   email: user.email,
-                  password: 'R8f$2nZx&9pQ@6jT!mD',
+                  password: oauthPassword,
                 }),
               }
             );
@@ -94,10 +100,13 @@ const authOptions = {
             // Continue with normal flow even if Dify setup fails
           }
 
+          // New user - pass providerId and newUser flag
           const credentials = {
             email: user.email,
-            UserJourney: true,
-            authprovider: account.provider,
+            id: newUser?.doc?.id,
+            providerId: oauthPassword,
+            provider: account.provider,
+            newUser: true,
           };
           const encodedCredentials = encodeURIComponent(JSON.stringify(credentials));
           return `/sign-in?credentials=${encodedCredentials}`;
