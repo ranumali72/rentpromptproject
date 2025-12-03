@@ -264,10 +264,10 @@ const PricingPage: React.FC = () => {
         {/* Hero Section */}
         <div className="flex flex-col items-center pt-24 sm:pt-20 mb-10 mx-4 md:mx-8 text-center">
           <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
-            Choose Your Plan
+            Start Free Today
           </h1>
           <p className="text-sm md:text-base text-muted-foreground max-w-2xl">
-            Select the perfect plan for your needs
+            Pay as you go later
           </p>
         </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { ReactNode, useEffect, useMemo, useState } from "react";
 import HorizontalScrollContainer from "@/components/ui/HorizontalScrollContainer";
 import GlobalCard from "@/app/card";
 
@@ -22,11 +22,21 @@ interface Course {
   type?: string[];
 }
 
+interface PopularCoursesSliderProps {
+  excludeId?: string;
+  title?: ReactNode;
+  subtitle?: ReactNode;
+  sectionClassName?: string;
+  containerClassName?: string;
+}
+
 export default function PopularCoursesSlider({
   excludeId,
-}: {
-  excludeId?: string;
-}) {
+  title,
+  subtitle,
+  sectionClassName = "bg-background pt-4 pb-16 sm:pt-8 sm:pb-20 md:pt-8",
+  containerClassName = "max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 space-y-4",
+}: PopularCoursesSliderProps) {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isMobile, setIsMobile] = useState<boolean>(false);
@@ -129,108 +139,122 @@ export default function PopularCoursesSlider({
 
   if (!isClient) {
     return (
-      <div className="w-full overflow-hidden py-2">
-        <div className="flex gap-4 px-4">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="flex-none w-[280px] h-[400px] bg-muted/20 rounded-lg animate-pulse"
-            />
-          ))}
+      <section className={sectionClassName}>
+        <div className={containerClassName}>
+          {title}
+          {subtitle}
+          <div className="w-full overflow-hidden py-2">
+            <div className="flex gap-4 px-4">
+              {[1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="flex-none w-[280px] h-[400px] bg-muted/20 rounded-lg animate-pulse"
+                />
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
     );
   }
 
   return (
-    <div className="w-full overflow-hidden transition-all duration-300">
-      <HorizontalScrollContainer
-        key={`slider-${isMobile ? "mobile" : "desktop"}-${shouldAutoScroll}`}
-        className="py-2 px-4 sm:px-6 md:px-0"
-        cardWidth={isMobile ? 280 : 320}
-        gap={16}
-        autoScroll={shouldAutoScroll}
-        autoScrollSpeed={0.5}
-        pauseOnHover
-        showGradients={true}
-        infiniteScroll={shouldAutoScroll}
-      >
-        {marqueeCourses.map((c, idx) => {
-          let imageUrl = null;
+    <section id="courses" className={sectionClassName}>
+      <div className={containerClassName}>
+        {title}
+        {subtitle}
+        <div className="w-full overflow-hidden transition-all duration-300">
+          <HorizontalScrollContainer
+            key={`slider-${isMobile ? "mobile" : "desktop"}-${shouldAutoScroll}`}
+            className="py-2 px-4 sm:px-6 md:px-0"
+            cardWidth={isMobile ? 280 : 320}
+            gap={16}
+            autoScroll={shouldAutoScroll}
+            autoScrollSpeed={0.5}
+            pauseOnHover
+            showGradients={true}
+            infiniteScroll={shouldAutoScroll}
+          >
+            {marqueeCourses.map((c, idx) => {
+              let imageUrl = null;
 
-          if (c.thumbnail) {
-            if (typeof c.thumbnail === "string") {
-              imageUrl = c.thumbnail;
-            } else if (typeof c.thumbnail === "object" && c.thumbnail.url) {
-              imageUrl = c.thumbnail.url;
-            }
-          }
+              if (c.thumbnail) {
+                if (typeof c.thumbnail === "string") {
+                  imageUrl = c.thumbnail;
+                } else if (typeof c.thumbnail === "object" && c.thumbnail.url) {
+                  imageUrl = c.thumbnail.url;
+                }
+              }
 
-          if (!imageUrl && c.image) {
-            if (typeof c.image === "string") {
-              imageUrl = c.image;
-            } else if (typeof c.image === "object" && c.image.url) {
-              imageUrl = c.image.url;
-            }
-          }
+              if (!imageUrl && c.image) {
+                if (typeof c.image === "string") {
+                  imageUrl = c.image;
+                } else if (typeof c.image === "object" && c.image.url) {
+                  imageUrl = c.image.url;
+                }
+              }
 
-          if (!imageUrl && c.attachment?.[0]) {
-            const att = c.attachment[0];
-            if (typeof att === "string") {
-              imageUrl = att;
-            } else if (att && typeof att === "object") {
-              imageUrl = att.url || att?.image?.url || null;
-            }
-          }
+              if (!imageUrl && c.attachment?.[0]) {
+                const att = c.attachment[0];
+                if (typeof att === "string") {
+                  imageUrl = att;
+                } else if (att && typeof att === "object") {
+                  imageUrl = att.url || att?.image?.url || null;
+                }
+              }
 
-          if (imageUrl && !imageUrl.startsWith("http")) {
-            const serverUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || "";
-            imageUrl = imageUrl.startsWith("/")
-              ? `${serverUrl}${imageUrl}`
-              : imageUrl;
-          }
+              if (imageUrl && !imageUrl.startsWith("http")) {
+                const serverUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || "";
+                imageUrl = imageUrl.startsWith("/")
+                  ? `${serverUrl}${imageUrl}`
+                  : imageUrl;
+              }
 
-          const validUrls = imageUrl ? [imageUrl] : [];
-          const courseTags = c.type || [];
-          const categoryBadge =
-            courseTags.length > 0 ? courseTags[0] : "Course";
+              const validUrls = imageUrl ? [imageUrl] : [];
+              const courseTags = c.type || [];
+              const categoryBadge =
+                courseTags.length > 0 ? courseTags[0] : "Course";
 
-          return (
-            <div
-              key={`${c.id}-${idx}`}
-              className="flex-none horizontal-scroll-item"
-              style={{
-                width: isMobile ? "280px" : "320px",
-                minWidth: isMobile ? "280px" : "320px",
-                flexShrink: 0,
-              }}
-            >
-              <GlobalCard
-                id={c.id}
-                isProd={false}
-                rupee={true}
-                name={c.title}
-                description={c.shortDescription || ""}
-                price={c.isFree ? 0 : c.cost}
-                images={validUrls}
-                isFeatured={c.isFeatured}
-                href={`/ai-academy/course/${c.slug}`}
-                creator={{
-                  user_name: c.instructor?.name || "RentPrompts Academy",
-                  id: "",
-                }}
-                createdAt={c.createdAt}
-                showCostInfo={true}
-                customButtonText="Buy"
-                tags={courseTags}
-                category={categoryBadge}
-                className="h-full"
-                productCard={true}
-              />
-            </div>
-          );
-        })}
-      </HorizontalScrollContainer>
-    </div>
+              return (
+                <div
+                  key={`${c.id}-${idx}`}
+                  className="flex-none horizontal-scroll-item"
+                  style={{
+                    width: isMobile ? "280px" : "320px",
+                    minWidth: isMobile ? "280px" : "320px",
+                    flexShrink: 0,
+                  }}
+                >
+                  <GlobalCard
+                    id={c.id}
+                    isProd={false}
+                    rupee={true}
+                    name={c.title}
+                    description={c.shortDescription || ""}
+                    price={c.isFree ? 0 : c.cost}
+                    images={validUrls}
+                    isFeatured={c.isFeatured}
+                    href={`/ai-academy/course/${c.slug}`}
+                    creator={{
+                      user_name: c.instructor?.name || "RentPrompts Academy",
+                      id: "",
+                    }}
+                    createdAt={c.createdAt}
+                    showCostInfo={true}
+                    customButtonText="Buy"
+                    tags={courseTags}
+                    category={categoryBadge}
+                    className="h-full"
+                    productCard={true}
+                    imageFillMode="blur"
+                  />
+                </div>
+              );
+            })}
+          </HorizontalScrollContainer>
+        </div>
+      </div>
+    </section>
   );
 }
+

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { gsap } from "gsap";
+import React from "react";
+import { motion, useMotionValue, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 
 const testimonials = [
   {
@@ -60,283 +61,134 @@ const testimonials = [
   },
 ];
 
-// Hook to detect screen size and adjust number of columns
-const useMedia = (queries: string[], values: number[], defaultValue: number): number => {
-  const get = () => {
-    if (typeof window === "undefined") return defaultValue;
-    return values[queries.findIndex((q) => window.matchMedia(q).matches)] ?? defaultValue;
-  };
-  const [value, setValue] = useState<number>(defaultValue);
+const TestimonialCard = ({ item }: { item: (typeof testimonials)[0] }) => (
+  <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 border border-border hover:shadow-xl transition-shadow cursor-pointer min-w-[300px] sm:min-w-[350px] max-w-[350px]">
+    <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-base sm:text-lg flex-shrink-0">
+        {item.name.charAt(0)}
+      </div>
+      <div className="min-w-0">
+        <h3 className="font-bold text-gray-900 text-xs sm:text-sm truncate">{item.name}</h3>
+        <div className="flex gap-0.5 mt-0.5 sm:mt-1">
+          {[...Array(5)].map((_, i) => (
+            <span key={i} className="text-primary text-xs">
+              ★
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+    <p className="text-gray-700 text-xs sm:text-sm leading-relaxed line-clamp-6">{item.text}</p>
+  </div>
+);
+
+const MarqueeRow = ({
+  items,
+  reverse = false,
+}: {
+  items: typeof testimonials;
+  reverse?: boolean;
+}) => {
+  const shouldReduceMotion = useReducedMotion();
+  const x = useRef(useMotionValue(0));
+  const speed = shouldReduceMotion ? 0 : 20;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const animationFrame = useRef(0);
+  const lastTime = useRef(performance.now());
+  const isPaused = useRef(false);
+  const [duplicateCount, setDuplicateCount] = useState(2);
+  const [containerWidth, setContainerWidth] = useState(0);
 
   useEffect(() => {
-    setValue(get());
-    const handler = () => setValue(get());
-    queries.forEach((q) => window.matchMedia(q).addEventListener("change", handler));
-    return () => queries.forEach((q) => window.matchMedia(q).removeEventListener("change", handler));
-  }, [queries]);
+    if (typeof window !== "undefined" && containerRef.current) {
+      const cardWidth = 350; // Match card width
+      const screenWidth = window.innerWidth;
+      const cardsNeeded = Math.ceil(screenWidth / cardWidth) + 3;
+      const loopCount = Math.ceil(cardsNeeded / items.length);
+      setDuplicateCount(loopCount);
 
-  return value;
-};
+      const totalWidth = cardWidth * items.length * loopCount;
+      setContainerWidth(totalWidth);
+      x.current.set(reverse ? -totalWidth / 2 : 0);
+    }
+  }, [items.length, reverse]);
 
-// Hook to measure container width
-const useMeasure = <T extends HTMLElement>() => {
-  const ref = useRef<T | null>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    if (shouldReduceMotion) return;
 
-  useLayoutEffect(() => {
-    if (!ref.current) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      setSize({ width, height });
-    });
-    ro.observe(ref.current);
-    return () => ro.disconnect();
-  }, []);
+    const animate = (time: number) => {
+      const delta = time - lastTime.current;
+      lastTime.current = time;
 
-  return [ref, size] as const;
-};
+      if (!isPaused.current && containerRef.current) {
+        const direction = reverse ? 1 : -1;
+        const distance = (speed * delta * direction) / 1000;
+        const currentX = x.current.get();
 
-interface Testimonial {
-  id: string;
-  name: string;
-  img: string;
-  text: string;
-}
+        let newX = currentX + distance;
 
-interface GridItem extends Testimonial {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
+        if (reverse && newX >= 0) {
+          newX = -containerWidth / 2;
+        } else if (!reverse && Math.abs(newX) >= containerWidth / 2) {
+          newX = 0;
+        }
 
-interface MasonryProps {
-  items: Testimonial[];
-  ease?: string;
-  duration?: number;
-  stagger?: number;
-  animateFrom?: "bottom" | "top" | "left" | "right" | "center" | "random";
-  scaleOnHover?: boolean;
-  hoverScale?: number;
-  blurToFocus?: boolean;
-}
+        x.current.set(newX);
+      }
 
-// ✅ Responsive Masonry Component
-const Masonry: React.FC<MasonryProps> = ({
-  items,
-  ease = "power3.out",
-  duration = 0.6,
-  stagger = 0.05,
-  animateFrom = "bottom",
-  scaleOnHover = true,
-  hoverScale = 1.02,
-  blurToFocus = true,
-}) => {
-  const columns = useMedia(["(min-width:1500px)", "(min-width:1024px)", "(min-width:768px)", "(min-width:640px)"], [4, 3, 2, 1], 1);
-  const [containerRef, { width }] = useMeasure<HTMLDivElement>();
-
-  const [itemHeights, setItemHeights] = useState<{ [key: string]: number }>({});
-  const measureRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
-
-  // 🔁 Always recalc item heights on resize or column change
-  useLayoutEffect(() => {
-    if (!width) return;
-
-    let timeout: NodeJS.Timeout;
-    const updateHeights = () => {
-      clearTimeout(timeout);
-      timeout = setTimeout(() => {
-        const newHeights: { [key: string]: number } = {};
-        Object.entries(measureRefs.current).forEach(([id, el]) => {
-          if (el) newHeights[id] = el.offsetHeight;
-        });
-        setItemHeights(newHeights);
-      }, 100);
+      animationFrame.current = requestAnimationFrame(animate);
     };
 
-    updateHeights();
+    animationFrame.current = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(animationFrame.current);
+  }, [containerWidth, reverse, shouldReduceMotion, speed]);
 
-    const resizeObserver = new ResizeObserver(() => updateHeights());
-    Object.values(measureRefs.current).forEach((el) => {
-      if (el) resizeObserver.observe(el);
-    });
-
-    return () => resizeObserver.disconnect();
-  }, [items, width, columns]);
-
-  // 🔧 Build masonry grid
-  const grid = useMemo<GridItem[]>(() => {
-    if (!width || Object.keys(itemHeights).length === 0) return [];
-    const colHeights = new Array(columns).fill(0);
-    const gap = columns === 1 ? 12 : 16;
-    const totalGaps = (columns - 1) * gap;
-    const columnWidth = (width - totalGaps) / columns;
-
-    return items.map((child) => {
-      const col = colHeights.indexOf(Math.min(...colHeights));
-      const x = col * (columnWidth + gap);
-      const height = itemHeights[child.id] || 300;
-      const y = colHeights[col];
-
-      colHeights[col] += height + gap;
-      return { ...child, x, y, w: columnWidth, h: height };
-    });
-  }, [columns, items, width, itemHeights]);
-
-  const containerHeight = useMemo(() => {
-    if (grid.length === 0) return 600;
-    const maxY = Math.max(...grid.map((item) => item.y + item.h));
-    return maxY + 32;
-  }, [grid]);
-
-  const hasMounted = useRef(false);
-
-  // 🌀 Animate grid items
-  useLayoutEffect(() => {
-    if (grid.length === 0) return;
-
-    grid.forEach((item, index) => {
-      const selector = `[data-key="${item.id}"]`;
-      const animProps = { x: item.x, y: item.y, width: item.w, height: item.h };
-
-      if (!hasMounted.current) {
-        gsap.fromTo(
-          selector,
-          {
-            opacity: 0,
-            x: item.x,
-            y: item.y + 100,
-            width: item.w,
-            height: item.h,
-            ...(blurToFocus && { filter: "blur(10px)" }),
-          },
-          {
-            opacity: 1,
-            ...animProps,
-            ...(blurToFocus && { filter: "blur(0px)" }),
-            duration: 0.8,
-            ease: "power3.out",
-            delay: index * stagger,
-          }
-        );
-      } else {
-        gsap.to(selector, {
-          ...animProps,
-          duration,
-          ease,
-          overwrite: "auto",
-        });
-      }
-    });
-
-    hasMounted.current = true;
-  }, [grid, stagger, blurToFocus, duration, ease]);
-
-  const handleMouseEnter = (id: string) => {
-    if (scaleOnHover) {
-      gsap.to(`[data-key="${id}"]`, {
-        scale: hoverScale,
-        duration: 0.3,
-        ease: "power2.out",
-        zIndex: 10,
-      });
-    }
+  const pause = () => (isPaused.current = true);
+  const resume = () => {
+    lastTime.current = performance.now();
+    isPaused.current = false;
   };
 
-  const handleMouseLeave = (id: string) => {
-    if (scaleOnHover) {
-      gsap.to(`[data-key="${id}"]`, {
-        scale: 1,
-        duration: 0.3,
-        ease: "power2.out",
-        zIndex: 1,
-      });
-    }
-  };
+  const repeatedItems = Array(duplicateCount)
+    .fill(null)
+    .flatMap(() => items);
 
   return (
-    <div ref={containerRef} className="relative bg-transparent w-full" style={{ height: `${containerHeight}px` }}>
-      {/* Hidden measurement divs */}
-      <div className="invisible absolute pointer-events-none" style={{ width: width ? `${width / columns - 16}px` : "100%" }}>
-        {items.map((item) => (
-          <div
-            key={`measure-${item.id}`}
-            ref={(el) => {
-              measureRefs.current[item.id] = el;
-            }}
-            className="bg-white rounded-xl shadow-lg p-4 sm:p-6 mb-4 border border-border"
-          >
-            <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-base sm:text-lg flex-shrink-0">
-                {item.name.charAt(0)}
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-bold text-gray-900 text-xs sm:text-sm">{item.name}</h3>
-                <div className="flex gap-0.5 mt-0.5 sm:mt-1">
-                  {[...Array(5)].map((_, i) => (
-                    <span key={i} className="text-primary text-xs">
-                      ★
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <p className="text-gray-700 text-xs sm:text-sm leading-relaxed">{item.text}</p>
-          </div>
+    <div
+      className="relative w-full overflow-hidden py-2"
+      style={{
+        maskImage:
+          "linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%)",
+        WebkitMaskImage:
+          "linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%)",
+      }}
+    >
+      <motion.div
+        ref={containerRef}
+        style={{ x: x.current }}
+        onMouseEnter={pause}
+        onMouseLeave={resume}
+        className={`flex w-max items-stretch gap-4 ${reverse ? "flex-row-reverse" : ""}`}
+      >
+        {repeatedItems.map((item, i) => (
+          <TestimonialCard key={i} item={item} />
         ))}
-      </div>
-
-      {/* Actual visible grid */}
-      {grid.map((item) => (
-        <div
-          key={item.id}
-          data-key={item.id}
-          className="absolute"
-          style={{ willChange: "transform, width, height, opacity" }}
-          onMouseEnter={() => handleMouseEnter(item.id)}
-          onMouseLeave={() => handleMouseLeave(item.id)}
-        >
-          <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 h-full border border-border hover:shadow-xl transition-shadow cursor-pointer">
-            <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-base sm:text-lg flex-shrink-0">
-                {item.name.charAt(0)}
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-bold text-gray-900 text-xs sm:text-sm truncate">{item.name}</h3>
-                <div className="flex gap-0.5 mt-0.5 sm:mt-1">
-                  {[...Array(5)].map((_, i) => (
-                    <span key={i} className="text-primary text-xs">
-                      ★
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <p className="text-gray-700 text-xs sm:text-sm leading-relaxed">{item.text}</p>
-          </div>
-        </div>
-      ))}
+      </motion.div>
     </div>
   );
 };
 
 const TestimonialsSection = () => (
-  <section className="w-full py-12 sm:py-16 pb-16 sm:pb-24">
+  <section className="w-full py-12 sm:py-16 pb-16 sm:pb-24 overflow-hidden">
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
       <div className="text-primary font-semibold text-xs sm:text-sm mb-2 tracking-wide uppercase">HEAR IT FROM THEM</div>
       <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 mb-8 sm:mb-12">
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900">Ambitious People 🩵 Us</h2>
       </div>
-      <Masonry
-        items={testimonials}
-        ease="power3.out"
-        duration={0.6}
-        stagger={0.05}
-        animateFrom="bottom"
-        scaleOnHover={true}
-        hoverScale={1.02}
-        blurToFocus={true}
-      />
+    </div>
+    <div className="w-full flex flex-col gap-y-4">
+      <MarqueeRow items={testimonials.slice(0, 5)} reverse={false} />
+      <MarqueeRow items={testimonials.slice(5)} reverse={true} />
     </div>
   </section>
 );
