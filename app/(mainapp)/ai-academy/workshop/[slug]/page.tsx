@@ -61,17 +61,19 @@ export default async function WorkshopPage({
         <MoreWorkshops currentWorkshopId={workshop.id} limit={4} />
 
         {/* Popular Courses section */}
-        <section id="courses" className="bg-background py-16">
-          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 space-y-4">
+        <PopularCoursesSlider
+          title={
             <h2 className="heading-2 text-secondary-foreground">
               Popular Courses
             </h2>
+          }
+          subtitle={
             <p className="text-lg text-muted-foreground mb-6">
               Explore top courses our learners love.
             </p>
-            <PopularCoursesSlider />
-          </div>
-        </section>
+          }
+          sectionClassName="bg-background py-16"
+        />
 
         {/* Testimonials Section */}
         <TestimonialsSection />

@@ -10,6 +10,7 @@ import { useState, useEffect } from "react"
 import { validateCourseAccess, validateCustomerDetails } from "@/lib/academy-validation"
 import CourseEnrollmentModal from "./CourseEnrollmentModal"
 import Image from "next/image";
+import RichText from "@/components/RichText";
 interface CourseDetailProps {
   params: {
     courseId: string;
@@ -328,7 +329,7 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
     ...fallbackData,
     title: course.title,
     subtitle: getDescriptionText(course.shortDescription),
-    description: getDescriptionText(course.description) || getDescriptionText(course.shortDescription),
+    description: course.description || getDescriptionText(course.shortDescription),
     duration: formatDuration(course.time),
     levels: course.level ? course.level.toUpperCase() : fallbackData.levels,
     whatYouLearn: course.whatYouWillLearn?.map(item => 
@@ -510,20 +511,32 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
             </div>
             
             <div className="space-y-4">
-              <div className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-5xl leading-relaxed font-medium">
-                {expandedDescription 
-                  ? courseData.description 
-                  : courseData.description && courseData.description.length > 300
-                    ? courseData.description.substring(0, 300) + '... '
-                    : courseData.description}
-                {courseData.description && courseData.description.length > 300 && (
-                  <span
-                    onClick={() => setExpandedDescription(!expandedDescription)}
-                    className="text-primary hover:text-primary/80 font-semibold cursor-pointer transition-colors duration-200"
-                  >
-                    {expandedDescription ? 'See Less' : 'Read More'}
-                  </span>
+              <div className={`text-base md:text-lg lg:text-xl text-muted-foreground leading-relaxed font-medium relative ${
+                !expandedDescription ? "max-h-[300px] overflow-hidden mask-gradient" : ""
+              }`}>
+                {courseData.description && typeof courseData.description === 'object' && 'root' in courseData.description ? (
+                  <RichText content={courseData.description} className="rich-text-content" />
+                ) : (
+                  typeof courseData.description === 'string' ? courseData.description : getDescriptionText(courseData.description)
                 )}
+                
+                {!expandedDescription && (
+                  <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent pointer-events-none" />
+                )}
+              </div>
+              
+              <div className="flex justify-start">
+                <Button
+                  variant="ghost"
+                  onClick={() => setExpandedDescription(!expandedDescription)}
+                  className="text-primary hover:text-primary/80 font-semibold p-0 h-auto hover:bg-transparent"
+                >
+                  {expandedDescription ? (
+                    <span className="flex items-center gap-2">See Less <ChevronDown className="rotate-180 w-4 h-4" /></span>
+                  ) : (
+                    <span className="flex items-center gap-2">Read More <ChevronDown className="w-4 h-4" /></span>
+                  )}
+                </Button>
               </div>
             </div>
           </section>
