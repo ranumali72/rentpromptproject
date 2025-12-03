@@ -84,6 +84,7 @@ interface GlobalCardProps {
   useLegacyMetaBadge?: boolean;
   footerClass?: string;
   rupee?: boolean;
+  imageFillMode?: string;
 }
 
 const GlobalCard: React.FC<GlobalCardProps> = ({
@@ -95,6 +96,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   href,
   user,
   className,
+  imageFillMode,
   isBlog = false,
   isModel = false,
   isProd = false,
@@ -523,13 +525,33 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   </div>
                 </TooltipContent>
               </Tooltip>
-              <Image
-                src={currentImage || "./placeholder.svg"}
-                alt={name}
-                fill
-                className="object-cover rounded-3xl"
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              />
+              {imageFillMode === "blur" ? (
+                <>
+                  {/* Blurred Background */}
+                  <Image
+                    src={currentImage || "./placeholder.svg"}
+                    alt={name}
+                    fill
+                    className="object-cover blur-xl scale-110 opacity-60"
+                  />
+                  {/* Main Image */}
+                  <Image
+                    src={currentImage || "./placeholder.svg"}
+                    alt={name}
+                    fill
+                    className="object-contain z-10"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  />
+                </>
+              ) : (
+                <Image
+                  src={currentImage || "./placeholder.svg"}
+                  alt={name}
+                  fill
+                  className="object-cover rounded-3xl"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                />
+              )}
               {rating && rating > 0 ? (
                 <Badge
                   data-nprogress-disable

@@ -47,20 +47,19 @@ export default async function CoursePage({
         <AcademyNavbar />
         <Loader />
         <CourseDetail initialCourse={course} params={{ courseId: slug }} />
-        <section
-          id="courses"
-          className="bg-background pt-4 pb-16 sm:pt-8 sm:pb-20 md:pt-8"
-        >
-          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 space-y-4">
+        <PopularCoursesSlider
+          excludeId={course.id}
+          title={
             <h2 className="heading-2 text-secondary-foreground">
               Popular Courses
             </h2>
+          }
+          subtitle={
             <p className="text-lg text-muted-foreground mb-6">
               Explore other top courses our learners love.
             </p>
-            <PopularCoursesSlider excludeId={course.id} />
-          </div>
-        </section>
+          }
+        />
         <TestimonialsSection />
         <AcademyFooter />
       </>

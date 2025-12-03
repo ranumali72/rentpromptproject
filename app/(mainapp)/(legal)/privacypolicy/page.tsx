@@ -11,21 +11,78 @@ const page = () => {
             This Data Privacy Policy governs the manner in which RentPrompts
             collects, uses, maintains, and discloses information collected from
             users (each, a &quot;User&quot;) of the https://rentprompts.com website
-            (&quot;Site&quot;). This privacy policy applies to the Site and all
+            (&quot;Site&quot;) and mobile application. This privacy policy applies to the Site, Mobile App and all
             products and services offered by RentPrompts.
           </p>
+
+           <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
+            1. Mobile App Privacy Addendum
+          </h2>
+           <p className="pl-4 mb-4">
+            This section describes data collection and usage specifically for the RentPrompts mobile app. 
+            The app collects the minimum data necessary to provide account sign-in, payments, purchases, 
+            content upload and technical diagnostics. Data is used for account management, payments, support, 
+            fraud prevention, analytics and crash reporting. Third-party services (payment/analytics) used by 
+            the app are listed below. For complete details of what is collected, how it is used, and data subject
+            rights, see the “Data Safety” section below or contact [support@rentprompts.com].
+          </p>
+
+
+           <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
+            2. Data Safety
+          </h2>
+           <p className="pl-4 mb-4">
+            The RentPrompts mobile app collects and processes certain categories of data to enable core functionality, 
+            improve user experience, maintain account security, support payments, and ensure reliable technical performance.
+            When users create an account or log in, the app collects personal information such as name and email address. 
+            This information is linked to the user’s identity and is used for account creation, authentication, communication,
+            and customer support. The app also collects device identifiers and non-personal technical identifiers to support 
+            analytics, crash reporting, fraud prevention, and app optimization. These identifiers may be shared with trusted 
+            third-party service providers strictly for technical and analytical purposes but are not linked to the user’s
+            identity.
+          </p>
+           <p className="pl-4 mb-4">
+            2.1 If users make purchases or receive payouts, the app processes limited financial information as required 
+            to complete transactions. This information may include payment-related details handled securely through 
+            third-party payment processors. Financial information is linked to the user and used only for completing payments,
+            payment verification, refunds, and regulatory compliance. RentPrompts does not store raw credit/debit card numbers,
+            as transactions are tokenized and processed by compliant payment gateways.
+          </p>
+          <p className="pl-4 mb-4">
+            2.2 The app allows users to upload their own content, such as prompts, images, files, and other creative assets. 
+            This user-generated content is stored on secure servers and linked to the user’s account. It is used only for 
+            delivering marketplace functionality and enabling listing, selling, or managing content. No user content is shared
+             with third-party advertisers or external parties except as needed to serve the platform.
+          </p>
+           <p className="pl-4 mb-4">
+            2.3 To ensure smooth and reliable app performance, the app collects diagnostics data — including crash logs, performance metrics, and error reports. This data may be shared with crash-reporting and analytics partners to identify issues, improve reliability, and enhance the overall user experience. Diagnostic data is not linked to the user’s personal identity.
+          </p>
+          <p className="pl-4 mb-4">
+            2.4 The app also collects general usage data, including how features are used, session activity, and interaction patterns. This data supports analytics, feature improvements, service quality monitoring, and product development. Usage data may be shared with third-party analytics providers, but it is not linked to the user’s identity.
+          </p>
+          <p className="pl-4 mb-4">
+            2.5The app does not collect or use location information unless explicitly stated elsewhere in the app. If no location-based features are used, no location data is collected or shared.
+          </p>
+          <p className="pl-4 mb-4">
+            2.6 All data is collected with user consent, stored securely, and retained only as long as necessary to provide the service or comply with legal obligations. Users may request access, correction, export, or deletion of their data by contacting our support team at the email listed in our policy.
+          </p>
+
+
+
+
+
           <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
-            1. Personal Identification Information:
+            3. Personal Identification Information:
           </h2>
           <p className="pl-4 mb-4">
-            1.1. We may collect personal identification information from Users
+            3.1. We may collect personal identification information from Users
             in a variety of ways, including, but not limited to, when Users
             visit our site, register on the site, fill out a form, and in
             connection with other activities, services, features, or resources
             we make available on our Site.
           </p>
           <p className="pl-4 mb-4">
-            1.2. Users may be asked for, as appropriate, name, email address,
+            3.2. Users may be asked for, as appropriate, name, email address,
             mailing address, phone number. Users may, however, visit our Site
             anonymously. We will collect personal identification information
             from Users only if they voluntarily submit such information to us.
@@ -34,10 +91,10 @@ const page = () => {
             certain Site-related activities.
           </p>
           <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
-            2. Non-personal Identification Information:
+            4. Non-personal Identification Information:
           </h2>
           <p className="pl-4 mb-4">
-            2.1. We may collect non-personal identification information about
+            4.1. We may collect non-personal identification information about
             Users whenever they interact with our Site. Non-personal
             identification information may include the browser name, the type of
             computer and technical information about Users means of connection
@@ -45,10 +102,10 @@ const page = () => {
             providers utilized and other similar information.
           </p>
           <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
-            3. Web Browser Cookies:
+            5. Web Browser Cookies:
           </h2>
           <p className="pl-4 mb-4">
-            3.1. Our Site may use &quot;cookies&quot; to enhance User
+            5.1. Our Site may use &quot;cookies&quot; to enhance User
             experience. User&apos;s web browser places cookies on their hard
             drive for record-keeping purposes and sometimes to track information
             about them. Users may choose to set their web browser to refuse
@@ -56,46 +113,46 @@ const page = () => {
             note that some parts of the Site may not function properly.
           </p>
           <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
-            4. How We Use Collected Information:
+            6. How We Use Collected Information:
           </h2>
           <p className="pl-4 mb-4">
-            4.1. RentPrompts may collect and use Users personal information for
+            6.1. RentPrompts may collect and use Users personal information for
             the following purposes: - To improve customer service - To
             personalize user experience - To send periodic Notifications.
           </p>
           <p className="pl-4 mb-4">
-            4.2. We may use the email address to respond to their inquiries,
+            6.2. We may use the email address to respond to their inquiries,
             questions, and/or other requests.
           </p>
           <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
-            5. How We Protect Your Information:
+            7. How We Protect Your Information:
           </h2>
           <p className="pl-4 mb-4">
-            5.1. We adopt appropriate data collection, storage, and processing
+            7.1. We adopt appropriate data collection, storage, and processing
             practices and security measures to protect against unauthorized
             access, alteration, disclosure, or destruction of your personal
             information, username, password, transaction information, and data
             stored on our Site.
           </p>
           <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
-            6. Sharing Your Personal Information:
+            8. Sharing Your Personal Information:
           </h2>
           <p className="pl-4 mb-4">
-            6.1. We do not sell, trade, or rent Users personal identification
+            8.1. We do not sell, trade, or rent Users personal identification
             information to others. We may share generic aggregated demographic
             information not linked to any personal identification information
             regarding visitors and users with our business partners, trusted
             affiliates, and advertisers for the purposes outlined above.
           </p>
           <p className="pl-4 mb-4">
-            6.2 User has the ability to make personal information Public and
+            8.2 User has the ability to make personal information Public and
             Private.
           </p>
           <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
-            7. Changes to This Privacy Policy:
+            9. Changes to This Privacy Policy:
           </h2>
           <p className="pl-4 mb-4">
-            7.1. RentPrompts has the discretion to update this privacy policy at
+            9.1. RentPrompts has the discretion to update this privacy policy at
             any time. When we do, we will revise the updated date at the bottom
             of this page. We encourage Users to frequently check this page for
             any changes to stay informed about how we are helping to protect the
@@ -104,17 +161,17 @@ const page = () => {
             and become aware of modifications.
           </p>
           <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
-            8. Your Acceptance of These Terms:
+            10. Your Acceptance of These Terms:
           </h2>
           <p className="pl-4 mb-4">
-            8.1. By using this Site, you signify your acceptance of this policy.
+            10.1. By using this Site, you signify your acceptance of this policy.
             If you do not agree to this policy, please do not use our Site. Your
             continued use of the Site following the posting of changes to this
             policy will be deemed your acceptance of those changes.
           </p>
-          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">9. Contacting Us:</h2>
+          <h2 className="text-2xl font-semibold mb-2 text-card-foreground">11. Contacting Us:</h2>
           <p className="pl-4 mb-4">
-            9.1. If you have any questions about this Privacy Policy, the
+            11.1. If you have any questions about this Privacy Policy, the
             practices of this site, or your dealings with this site, please
             contact us at:
           </p>
