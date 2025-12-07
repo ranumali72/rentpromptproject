@@ -104,13 +104,14 @@ const ImageModelDetails = () => {
     
     if (typeof window === "undefined") return;
     
-    const dataToSave = { prompt, base64Image, modelSettings };
+    // Note: base64Image is excluded to avoid localStorage quota limits (~5MB)
+    const dataToSave = { prompt, modelSettings };
     
     localStorage.setItem(
       STORAGE_KEY_FORM,
       JSON.stringify(dataToSave)
     );
-  }, [prompt, base64Image, modelSettings, STORAGE_KEY_FORM, slug]);
+  }, [prompt, modelSettings, STORAGE_KEY_FORM, slug]);
 
   useEffect(() => {
     const fetchModel = async () => {
