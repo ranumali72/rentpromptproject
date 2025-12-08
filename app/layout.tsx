@@ -60,7 +60,43 @@ export default async function RootLayout({
   return (
     <html lang="en" className="no-scrollbar">
       <head>
+        {/* ✅ Organization Schema */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Corporation",
+              "name": "RentPrompts",
+              "url": "https://rentprompts.com/",
+              "logo": "https://rentprompts.com/favicon.ico",
+              "sameAs": [
+                "https://www.linkedin.com/company/crex-rentprompts/",
+                "https://www.instagram.com/rentprompts/",
+                "https://www.threads.com/@rentprompts",
+                "https://x.com/RentPrompts"
+              ]
+            })
+          }}
+        />
 
+        {/* ✅ Website Schema with SearchAction */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org/",
+              "@type": "WebSite",
+              "name": "RentPrompts",
+              "url": "https://rentprompts.com/",
+              "potentialAction": {
+                "@type": "SearchAction",
+                "target": "https://rentprompts.com/search?q={search_term_string}",
+                "query-input": "required name=search_term_string"
+              }
+            })
+          }}
+        />
 
         {/* ✅ Google Analytics (GA4) - gtag.js */}
         <Script

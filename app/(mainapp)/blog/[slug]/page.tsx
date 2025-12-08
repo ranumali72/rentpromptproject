@@ -11,6 +11,7 @@ import { cookies } from "next/headers";
 import BlogDetailButtons from "@/components/BlogDetailButtons";
 import { notFound } from "next/navigation";
 import { BackButton } from "@/components/ui/helper/backbutton";
+import BlogPostSchema from "@/components/seo/BlogPostSchema";
 
 interface PageProps {
   params: {
@@ -163,8 +164,23 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const readingTime = blogData?.time ? `${blogData.time} min read` : "";
   const status = blogData?.status;
 
+  // ISO dates for schema markup
+  const schemaPublishedDate = blogData?.createdAt
+    ? new Date(blogData.createdAt).toISOString().split("T")[0]
+    : new Date().toISOString().split("T")[0];
+
   return (
     <>
+      {/* ✅ Blog Schema Markup for SEO */}
+      <BlogPostSchema
+        title={blogData?.meta?.title ?? blogData?.title ?? "RentPrompts Blog"}
+        slug={slug}
+        image={heroImage}
+        datePublished={schemaPublishedDate}
+        dateModified={schemaPublishedDate}
+        author={authorDisplayName !== "Anonymous Author" ? authorDisplayName : undefined}
+        description={blogSummary}
+      />
       <Loader />
       <div className="w-full relative mx-auto justify-center mt-20 px-4">
         <div className=" mt-3 ">
