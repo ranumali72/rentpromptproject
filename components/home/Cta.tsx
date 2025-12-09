@@ -15,7 +15,7 @@ export default function Cta({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   return (
     <div className="relative flex flex-col items-center mt-16 mx-auto">
       <div className="z-10 absolute mt-8 lg:mt-56 md:mt-20 sm:mt-8 text-center">
-        <h1 className="text-8xl items-center justify-center flex transition-all duration-500 ease-in-out">
+        <h2 className="text-8xl items-center justify-center flex transition-all duration-500 ease-in-out">
           <span className="transition-all duration-500 ease-in-out">Your</span>
           <span className="inline-block transition-all duration-500 ease-in-out">
             <RotatingText
@@ -31,8 +31,8 @@ export default function Cta({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
               rotationInterval={4000}
             />
           </span>
-        </h1>
-        <h1 className="text-center text-8xl">Now Payable.</h1>
+        </h2>
+        <h2 className="text-center text-8xl">Now Payable.</h2>
         
         <Link href={loggedIn ? "/dashboard" : "/sign-in"} className="mt-4 sm:mt-8">
           <Button
