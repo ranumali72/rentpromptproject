@@ -456,24 +456,30 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
 
       // Handle category selection with navigation
       if (sectionKey === "category" && isChecked && optionValue !== "all") {
-        // Navigate to category page, preserving displayProducts parameter
-        // Read directly from URL to avoid state timing issues
-        const currentDisplayProducts = searchParams.get("displayProducts") === "true";
-        //console.log("🔍 Category selection - URL displayProducts:", currentDisplayProducts, "State displayProducts:", displayProducts, "selectedView:", selectedView);
-        const url = currentDisplayProducts 
-          ? `/marketplace/category/${optionValue}?displayProducts=true`
+        // Use window.location.search directly to ensure we get the actual current params
+        // This avoids issues where searchParams hook might be stale or empty
+        const currentParams = new URLSearchParams(window.location.search);
+        currentParams.delete("category"); // Removing category param as it becomes part of the slug
+        
+        const queryString = currentParams.toString();
+        const url = queryString 
+          ? `/marketplace/category/${optionValue}?${queryString}`
           : `/marketplace/category/${optionValue}`;
-        //console.log("🔍 Navigating to:", url);
+          
         router.push(url);
         return;
       }
 
       // Handle "All" category selection - navigate back to main marketplace
       if (sectionKey === "category" && optionValue === "all") {
-        const currentDisplayProducts = searchParams.get("displayProducts") === "true";
-        const url = currentDisplayProducts 
-          ? "/marketplace?displayProducts=true"
+        const currentParams = new URLSearchParams(window.location.search);
+        currentParams.delete("category");
+        
+        const queryString = currentParams.toString();
+        const url = queryString 
+          ? `/marketplace?${queryString}`
           : "/marketplace";
+          
         router.push(url);
         return;
       }
