@@ -25,7 +25,7 @@ const ProductCard: React.FC<ProductCard> = ({ data }) => {
             <div className="aspect-square relative bg-muted rounded-md overflow-hidden">
               <Image
                 src={data.images?.[0]}
-                alt=""
+                alt="product image"
                 fill
                 className="aspect-square object-cover transition-all duration-300 hover:scale-105"
               />
