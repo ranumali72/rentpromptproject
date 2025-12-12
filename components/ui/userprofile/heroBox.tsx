@@ -36,7 +36,7 @@ function HeroBoxes() {
       if (!scrollContainer) return;
 
       let scrollAmount = 0;
-      const speed = 3;
+      const speed = 1;
       let frameId: number;
 
       const scrollStep = () => {

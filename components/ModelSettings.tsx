@@ -33,11 +33,12 @@ interface FieldConfig {
   max?: number;
 }
 
-const ModelSettings: React.FC<ModelSettingsProps> = ({
+const ModelSettings: React.FC<ModelSettingsProps & { compact?: boolean }> = ({
   settings,
   model,
   onSettingsChange,
-  showAdvancedSettings,
+  settings: initialSettings,
+  compact = false,
 }) => {
   const [localSettings, setLocalSettings] =
     useState<Record<string, string | number>>(settings);
@@ -114,29 +115,30 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
       case "integer":
       case "float":
         return (
-          <div className="mb-4 w-full" key={name}>
+          <div className="mb-2 w-full" key={name}>
             <RangeSliderInput
               key={name}
               setting={setting}
               value={localSettings[name] ?? setting.default ?? setting.min ?? 0}
               onChange={handleFieldChange}
+              compact={compact}
               // onChange={(value) => handleFieldChange(name, value)}
             />
           </div>
         );
       case "boolean":
         return (
-          <div className="mb-4 flex items-center gap-2" key={name}>
+          <div className="mb-2 flex items-center gap-2" key={name}>
             <Checkbox
-              className="h-6 w-6 text-primary border-border"
+              className="h-5 w-5 text-primary border-border"
               checked={!!localSettings[name]}
               onCheckedChange={(checked) => handleFieldChange(name, checked, "checkbox")}
             />
             <div className="flex flex-col items-start">
-              <Label className="card-title mb-1">{name}</Label>
-              {description && (
-                <p className="card-subtitle italic break-words whitespace-normal">
-                  {description || "Click on an option to select it."}
+              <Label className={compact ? "text-sm font-medium" : "card-title mb-1"}>{name}</Label>
+              {description && !compact && (
+                <p className="card-subtitle italic break-words whitespace-normal text-xs">
+                  {description}
                 </p>
               )}
             </div>
@@ -144,25 +146,25 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
         );
       case "select":
         return (
-          <div className="mb-4 w-full" key={name}>
+          <div className="mb-2 w-full" key={name}>
             <div className="flex flex-col items-start">
-              <Label className="card-title mb-1">{name}</Label>
-              {description && (
-                <p className="card-subtitle italic break-words whitespace-normal">
-                  {description || "Click on an option to select it."}
+              <Label className={compact ? "text-sm font-medium mb-1.5" : "card-title mb-1"}>{name}</Label>
+              {description && !compact && (
+                <p className="card-subtitle italic break-words whitespace-normal text-xs">
+                  {description}
                 </p>
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2 mt-2">
+            <div className="flex flex-wrap gap-2 mt-1">
               {options?.map((opt, index) => (
                 <div
                   key={opt.id || index}
                   onClick={() => handleFieldChange(name, opt, "select")}
-                  className={`cursor-pointer rounded-lg px-3 py-2 break-normal whitespace-normal break-all card-border-enhanced transition-colors duration-200 ${
+                  className={`cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-medium border transition-colors duration-200 ${
                     selectedOptions[name] === opt
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-secondary text-secondary-foreground hover:bg-secondary/90"
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-secondary/50 text-secondary-foreground hover:bg-secondary border-transparent hover:border-border"
                   }`}
                 >
                   {opt}
@@ -175,20 +177,15 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
       case "string":
       default:
         return (
-          <div className="mb-4 w-full" key={name}>
+          <div className="mb-2 w-full" key={name}>
             <div className="flex flex-col items-start">
-              <Label className="card-title mb-1">{name}</Label>
-              {description && (
-                <p className="card-subtitle italic break-words whitespace-normal">
-                  {description || "Click on an option to select it."}
-                </p>
-              )}
+              <Label className={compact ? "text-sm font-medium mb-1.5" : "card-title mb-1"}>{name}</Label>
             </div>
             <Input
               type="text"
               name={name}
               value={localSettings[name] || ""}
-              className="bg-secondary text-secondary-foreground border-border"
+              className={compact ? "h-8 text-sm" : "bg-secondary text-secondary-foreground border-border"}
               onChange={(e) => handleFieldChange(name, e.target.value)}
             />
           </div>
@@ -229,42 +226,39 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-md bg-card mt-8 mb-4"
+      className={compact 
+        ? "w-full space-y-4" 
+        : "card-border-enhanced rounded-lg p-3 md:p-6 shadow-md bg-card mt-8 mb-4"}
     >
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-4">
-          <Settings className="text-card-foreground w-8 h-8" />
-          <h3 className="text-3xl font-semibold card-title text-card-foreground">
-            Advanced Settings
-          </h3>
+      {!compact && (
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-4">
+            <Settings className="text-card-foreground w-8 h-8" />
+            <h3 className="text-3xl font-semibold card-title text-card-foreground">
+              Advanced Settings
+            </h3>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Dynamic Form Fields */}
       {model.type && (
-        <div className="grid grid-cols-1 gap-6">
-
+        <div className={compact ? "flex flex-col gap-3" : "grid grid-cols-1 md:grid-cols-2 gap-3"}>
           {model.settings?.map((setting, i) => {
-            // Find matching config from fieldConfigs
-            const matchingConfig = fieldConfigs[setting.name] || {
-              type: "text",
-            };
-
+             // Determine column span: sliders/long text get 2 columns, checkboxes/selects get 1 (or 2 if needed)
+             const isFullWidth = setting.type === "integer" || setting.type === "string" || (setting.type === "select" && (setting.options?.length || 0) > 4);
             return (
-              <motion.div
+              <div
                 key={i}
-                className="p-4 bg-secondary rounded-lg shadow-md card-border-enhanced"
+                className={compact 
+                    ? "p-0" // Minimal wrapper for compact
+                    : `p-3 bg-secondary/50 rounded-lg shadow-sm border border-border/50 ${isFullWidth ? "col-span-1 md:col-span-2" : "col-span-1"}`
+                }
               >
                 <div key={setting.name} className="text-secondary-foreground">
                   {renderSettingInput(setting)}
                 </div>
-                {/* <DynamicFormField
-                  setting={setting.name}
-                  value={localSettings[setting.name] || ""}
-                  config={matchingConfig} // Pass the correct config dynamically
-                  onChange={handleFieldChange}
-                /> */}
-              </motion.div>
+              </div>
             );
           })}
         </div>

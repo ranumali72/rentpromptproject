@@ -6,6 +6,7 @@ import DynamicSquareBackground from "@/components/landingWiget";
 import SolidBento from "@/components/ui/bentogrid";
 import HeroBoxes from "@/components/ui/userprofile/heroBox";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import GeneratePageContent from "@/components/generate/GeneratePageContent";
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -78,9 +79,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function GeneratePage() {
   return (
     <>
-      {/* <Loader /> */}
       <Container>
-        <div className="w-full mx-auto rounded-md overflow-hidden">
+        {/* <div className="w-full mx-auto rounded-md overflow-hidden">
           <Suspense
             fallback={<div className="h-96 w-full bg-gray-200 animate-pulse" />}
           >
@@ -101,7 +101,11 @@ export default function GeneratePage() {
         <div className="mt-8">
           <SolidBento />
         </div>
-        <HeroBoxes />
+        <HeroBoxes /> */}
+        
+         <GeneratePageContent />
+         <HeroBoxes/>
+
       </Container>
     </>
   );
