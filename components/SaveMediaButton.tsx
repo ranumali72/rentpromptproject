@@ -77,8 +77,14 @@ export const SaveMediaButton = ({
     try {
       setIsSaving(true);
 
-      // Convert to blob
-      const response = await fetch(output);
+      // Check if URL is an R2/external URL that needs proxy
+      let fetchUrl = output;
+      if (output.includes('rentprompts.com') || output.includes('pub-') || output.includes('r2.')) {
+        fetchUrl = `/api/download-proxy?url=${encodeURIComponent(output)}`;
+      }
+
+      // Convert to blob via proxy if needed
+      const response = await fetch(fetchUrl);
       if (!response.ok) throw new Error("Failed to fetch media file");
       
       const blob = await response.blob();
@@ -196,12 +202,13 @@ export const SaveMediaButton = ({
         {...buttonProps}
         onClick={handleSaveMedia}
         disabled={isSaving}
-        className={`cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full focus:outline-none transition-colors ${
+        className={`cursor-pointer focus:outline-none transition-all ${
           isSaving ? 'opacity-50 cursor-not-allowed' : ''
         } ${className}`}
         aria-label={`Save ${mediaType}`}
+        title="Save"
       >
-        <Bookmark className=" h-4 w-4" />
+        {buttonProps?.children || <Bookmark className="h-4 w-4" />}
       </button>
 
       <StoragePurchaseModal

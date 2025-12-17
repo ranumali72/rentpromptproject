@@ -183,54 +183,87 @@ const ImageModelDetails = () => {
             return acc;
           }, {} as Record<string, any>);
 
-      // Run the model and get the response
-      const { data: runResponse } = await axios.post(
+      // Run the model - now returns SSE format for media
+      const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${model?.id}`,
         {
-          obj: selectedFields,
-          settings: modelSettingsWithSeed,
-          url: base64Image,
-        },
-        { withCredentials: true }
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            obj: selectedFields,
+            settings: modelSettingsWithSeed,
+            url: base64Image,
+          }),
+          credentials: 'include',
+        }
       );
 
-      if (runResponse.success === false) {
-        toast.error(runResponse.message);
+      if (!response.ok) {
+        const errorData = await response.json();
+        toast.error(errorData.message || "Generation failed");
         return;
       }
 
-      const { output } = runResponse;
+      // Handle SSE response format
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let imageUrl = "";
+      let usageData: any = {};
 
-      if (output.error || output === null) {
-        toast.error(
-          "Currently Model are not available, Please try after some time."
-        );
-        const emailResponse = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ errorMessage: output.error }),
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value);
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              try {
+                const data = JSON.parse(line.slice(6));
+                
+                if (data.type === 'preview') {
+                  // Show preview immediately
+                  imageUrl = data.url;
+                  usageData = data.usage || {};
+                }
+                
+                if (data.type === 'permanent' && data.done) {
+                  // Use permanent URL for final display
+                  imageUrl = data.url;
+                  usageData = data.usage || usageData;
+                }
+
+                if (data.type === 'error') {
+                  toast.error(data.error || "Generation failed");
+                  setSpinLoading(false);
+                  return;
+                }
+              } catch (e) {
+                // Ignore parse errors for incomplete chunks
+              }
+            }
           }
-        );
+        }
+      }
+
+      if (!imageUrl) {
+        toast.error("Currently Model are not available, Please try after some time.");
         return;
       }
 
-      // Fetch the image from the URL provided in the response
-      const imageUrl = output?.Url;
-      // const imageUrl = runResponse.output.imageUrl || runResponse.output;
-      const response = await fetch(imageUrl);
-      const blob = await response.blob();
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64Image = reader.result as string;
-        setOutput(base64Image);
+      // Fetch the image from the URL and convert to base64 for display
+      const imgResponse = await fetch(imageUrl);
+      const blob = await imgResponse.blob();
+      const fileReader = new FileReader();
+      fileReader.onloadend = () => {
+        const base64Result = fileReader.result as string;
+        setOutput(base64Result);
       };
       setSpinLoading(false);
 
-      reader.readAsDataURL(blob);
+      fileReader.readAsDataURL(blob);
 
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,

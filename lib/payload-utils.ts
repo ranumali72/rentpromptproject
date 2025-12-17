@@ -29,10 +29,23 @@ export const getServerSideUser = async (
       message: "Unauthorized: Session expired",
     };
   }
-  const data = await meRes.json();
-  const user = data.data as User;
-  return {
-    status: 200,
-    user,
-  };
+
+  try {
+    const data = await meRes.json();
+    const user = data.data as User;
+    return {
+      status: 200,
+      user,
+    };
+  } catch (error) {
+     console.error("Failed to parse user data JSON. Status:", meRes.status);
+    //  const text = await meRes.text(); // Attempt to read text for debugging (commented out to avoid double body read if json() consumed it partially? No, json() consumes body.)
+    // But since json() failed, we can't read it again usually? 
+    // Actually if json() fails, body is used.
+     return {
+         status: meRes.status,
+         message: "Failed to fetch user data (Invalid JSON response)",
+         user: null
+     };
+  }
 };
