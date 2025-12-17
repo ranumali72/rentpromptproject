@@ -214,3 +214,22 @@ export const publishGeneration = async (data: {
     }
 }
 
+// Fetch user's remixed generations
+export const getMyRemixes = async (page = 1, limit = 12) => {
+    try {
+        const response = await axios.get(`${API_URL}/api/community-generations/my-remixes`, {
+            params: { page, limit },
+            withCredentials: true
+        });
+        return response.data;
+    } catch (error: any) {
+        console.error("Error fetching my remixes:", error);
+        // Return empty if unauthorized (not logged in)
+        if (error.response?.status === 401) {
+            return { docs: [], totalDocs: 0 };
+        }
+        return { docs: [] };
+    }
+};
+
+

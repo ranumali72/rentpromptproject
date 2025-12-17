@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import HeaderItems from "@/components/main/header/headeritems";
 import FooterItems from "@/components/main/header/footeritems";
 import { SidebarComponent } from "./sidebar";
-// import { SidebarComponent } from "../ui/Dsidebar";
+import { BackgroundGenerationBanner } from "@/components/ui/BackgroundGenerationBanner";
 
 export default function LayoutWrapper({
   children,
@@ -48,6 +48,9 @@ export default function LayoutWrapper({
           {!isAcademy && !isDashboard && <FooterItems />}
         </div>
       </div>
+
+      {/* Global Background Generation Banner */}
+      <BackgroundGenerationBanner />
     </div>
   );
 }

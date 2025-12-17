@@ -1,26 +1,29 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Copy, Sparkles, Heart, Loader2, Maximize2, Info, Zap } from 'lucide-react';
+import { X, Copy, Sparkles, Heart, Loader2, Maximize2, Info, Zap, LogIn, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
-import { fetchCommunityGenerations, fetchTrendingGenerations, CommunityGeneration } from '@/services/community/communityServices';
+import { fetchCommunityGenerations, fetchTrendingGenerations, CommunityGeneration, getMyRemixes } from '@/services/community/communityServices';
 import { toast } from 'sonner';
+import Link from 'next/link';
 
 interface CommunityRemixGalleryProps {
   isOpen: boolean;
   onClose: () => void;
   onRemix: (prompt: string, model: string, generationId: string) => void;
+  user?: { id: string } | null;
 }
 
-export const CommunityRemixGallery = ({ isOpen, onClose, onRemix }: CommunityRemixGalleryProps) => {
+export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: CommunityRemixGalleryProps) => {
   const [items, setItems] = useState<CommunityGeneration[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedImage, setSelectedImage] = useState<CommunityGeneration | null>(null);
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
-  /* Newest (Default), Trending (Likes), Top Rated (Votes) */
-  const [activeTab, setActiveTab] = useState<'newest' | 'trending' | 'top'>('newest');
+  /* Newest (Default), Trending (Likes), Top Rated (Votes), My Remixes */
+  const [activeTab, setActiveTab] = useState<'newest' | 'trending' | 'top' | 'myremixes'>('newest');
 
   useEffect(() => {
     if (isOpen) {
@@ -37,13 +40,19 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix }: CommunityRem
                 data = await fetchTrendingGenerations(20);
                 break;
             case 'top':
-                // Dynamic import to avoid circular dependency if any, though active import is standard
                 const { fetchTopRatedGenerations } = await import('@/services/community/communityServices');
                 data = await fetchTopRatedGenerations(20);
                 break;
+            case 'myremixes':
+                if (!user?.id) {
+                    setItems([]);
+                    setLoading(false);
+                    return;
+                }
+                data = await getMyRemixes(1, 20);
+                break;
             case 'newest':
             default:
-                // Newest is default as per user request to give exposure to fresh content
                 data = await fetchCommunityGenerations(1, 20);
                 break;
         }
@@ -54,6 +63,16 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix }: CommunityRem
         setLoading(false);
     }
   };
+
+  const handleRemixClick = (prompt: string, model: string, id: string) => {
+    if (!user?.id) {
+      setShowLoginPrompt(true);
+      return;
+    }
+    onRemix(prompt, model, id);
+    onClose();
+  };
+
 
   return (
     <AnimatePresence>
@@ -102,7 +121,7 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix }: CommunityRem
                 </div>
                 
                 {/* Sorting Tabs - Sticky Header */}
-                <div className="flex items-center gap-1 px-6 pb-4">
+                <div className="flex items-center gap-1 px-6 pb-4 flex-wrap">
                     <button
                         onClick={() => setActiveTab('newest')}
                         className={cn(
@@ -136,6 +155,19 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix }: CommunityRem
                     >
                         🏆 Top Rated
                     </button>
+                    {user?.id && (
+                        <button
+                            onClick={() => setActiveTab('myremixes')}
+                            className={cn(
+                                "px-4 py-2 rounded-full text-xs font-medium transition-all border",
+                                activeTab === 'myremixes' 
+                                    ? "bg-green-600 text-white border-green-600 shadow-md shadow-green-500/20" 
+                                    : "bg-secondary/50 text-muted-foreground border-transparent hover:bg-secondary hover:text-foreground"
+                            )}
+                        >
+                            🎨 My Creations
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -182,10 +214,7 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix }: CommunityRem
                               
                               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                                 <Button 
-                                    onClick={() => {
-                                    onRemix(item.prompt, modelName, item.id);
-                                    onClose();
-                                    }}
+                                    onClick={() => handleRemixClick(item.prompt, modelName, item.id)}
                                     className="bg-white text-black hover:bg-white/90 font-bold transform scale-90 group-hover:scale-100 transition-all rounded-full pointer-events-auto"
                                 >
                                     <Sparkles className="w-4 h-4 mr-2 text-purple-600" />
@@ -194,10 +223,28 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix }: CommunityRem
                               </div>
                            </div>
                            
-                           {/* Floating Badge */}
-                           <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-semibold text-white flex items-center gap-1.5 shadow-sm border border-white/10">
-                              <Sparkles className="w-3 h-3 text-purple-400 fill-purple-400/20" />
-                              <span>{item.likes || 0} Remixed</span>
+                           {/* Floating Badges */}
+                           <div className="absolute top-2 right-2 flex flex-col gap-1.5 items-end">
+                              {/* Status Badge - Only show in My Creations */}
+                              {activeTab === 'myremixes' && (item as any).status && (
+                                <div className={cn(
+                                  "px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm border",
+                                  (item as any).status === 'fresh' && "bg-amber-500/80 text-white border-amber-400/50",
+                                  (item as any).status === 'published' && "bg-green-500/80 text-white border-green-400/50",
+                                  (item as any).status === 'hidden' && "bg-red-500/80 text-white border-red-400/50",
+                                  (item as any).status === 'featured' && "bg-purple-500/80 text-white border-purple-400/50",
+                                )}>
+                                  {(item as any).status === 'fresh' && '⚔️ In Battle'}
+                                  {(item as any).status === 'published' && '✨ Published'}
+                                  {(item as any).status === 'hidden' && '💤 Needs Work'}
+                                  {(item as any).status === 'featured' && '🌟 Featured'}
+                                </div>
+                              )}
+                              {/* Remixed Count */}
+                              <div className="bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-semibold text-white flex items-center gap-1.5 shadow-sm border border-white/10">
+                                 <Sparkles className="w-3 h-3 text-purple-400 fill-purple-400/20" />
+                                 <span>{item.likes || 0} Remixed</span>
+                              </div>
                            </div>
                         </div>
 
@@ -219,10 +266,7 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix }: CommunityRem
                             <div className="flex items-center justify-end gap-2">
                                <div className="flex items-center gap-1">
                                     <button
-                                        onClick={() => {
-                                            onRemix(item.prompt, modelName, item.id);
-                                            onClose();
-                                        }}
+                                        onClick={() => handleRemixClick(item.prompt, modelName, item.id)}
                                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-all shadow-sm"
                                         title="Remixing this rewards the creator with +2 Joules!"
                                     >
@@ -276,6 +320,53 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix }: CommunityRem
              </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Login Prompt Modal */}
+      <AnimatePresence>
+        {showLoginPrompt && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+            onClick={() => setShowLoginPrompt(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={e => e.stopPropagation()}
+              className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 border border-border/50 rounded-2xl p-6 max-w-sm w-full shadow-2xl"
+            >
+              <div className="text-center space-y-4">
+                <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
+                  <LogIn className="w-8 h-8 text-primary" />
+                </div>
+                <h3 className="text-xl font-bold text-white">Login Required</h3>
+                <p className="text-muted-foreground text-sm">
+                  Please login to remix prompts and earn rewards. Creators get +2 Joules when you remix their work!
+                </p>
+                <div className="flex gap-3 pt-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowLoginPrompt(false)}
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                  <Link href="/sign-in" className="flex-1">
+                    <Button className="w-full bg-primary hover:bg-primary/90">
+                      <LogIn className="w-4 h-4 mr-2" />
+                      Login
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </AnimatePresence>
   );
 };
+

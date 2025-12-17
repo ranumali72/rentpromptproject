@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useCallback, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { MultiGenChatbot } from "@/components/generate/MultiGenChatbot";
 import { AnimatePresence, motion } from "framer-motion";
 import { Type, Image as ImageIcon, Music, Video, Sparkles, ArrowRight } from "lucide-react";
@@ -45,7 +45,22 @@ const generationTypes = [
 
 export default function GeneratePageContent() {
   const [isChatActive, setIsChatActive] = useState(false);
+  const [initialChatId, setInitialChatId] = useState<string | null>(null);
   const setActiveTabRef = useRef<((tab: GenerationType) => void) | null>(null);
+  const searchParams = useSearchParams();
+
+  // Check URL params for fullchat mode and chatId
+  useEffect(() => {
+    const fullchat = searchParams.get('fullchat');
+    const chatId = searchParams.get('chatId');
+    
+    if (fullchat === 'true' || chatId) {
+      setIsChatActive(true);
+      if (chatId) {
+        setInitialChatId(chatId);
+      }
+    }
+  }, [searchParams]);
 
   // Prevent body scroll when chat is active
   useEffect(() => {
@@ -79,6 +94,7 @@ export default function GeneratePageContent() {
             onChatStart={() => setIsChatActive(true)}
             onBack={() => setIsChatActive(false)}
             onTabChange={handleTabChange}
+            initialChatId={initialChatId}
           />
        </div>
 

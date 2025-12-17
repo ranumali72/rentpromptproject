@@ -54,6 +54,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { MultiGenHistorySidebar } from "./MultiGenHistorySidebar";
 import { getMultiGenChats, getMultiGenChatById, createMultiGenChat, updateMultiGenChat, deleteMultiGenChat, MultiGenChat } from "@/services/chats/multiGenChatServices";
 import { useSetCoinBalance } from "@/lib/userStore";
+import { useStartGeneration, useCompleteGeneration, useFailGeneration, useClearGeneration, useSetCurrentViewingChatId, useUpdateGenerationChatId, useSetIsInFullChatMode } from "@/lib/backgroundGenerationStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
 import ReactMarkdown from "react-markdown";
@@ -105,9 +106,10 @@ interface MultiGenChatbotProps {
     onChatStart?: () => void;
     onBack?: () => void;
     onTabChange?: (setTab: (tab: GenerationType) => void) => void;
+    initialChatId?: string | null; // For loading specific chat from URL
 }
 
-export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onTabChange }: MultiGenChatbotProps) => {
+export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onTabChange, initialChatId }: MultiGenChatbotProps) => {
   const [activeTab, setActiveTab] = useState<GenerationType>("image");
   const [models, setModels] = useState<any[]>([]);
   const [selectedModel, setSelectedModel] = useState<Model | null>(null);
@@ -142,6 +144,28 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
   const [isLoadingChats, setIsLoadingChats] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
+  // Background Generation Store Hooks
+  const startBackgroundGeneration = useStartGeneration();
+  const completeBackgroundGeneration = useCompleteGeneration();
+  const failBackgroundGeneration = useFailGeneration();
+  const clearBackgroundGeneration = useClearGeneration();
+  const setCurrentViewingChatId = useSetCurrentViewingChatId();
+  const updateGenerationChatId = useUpdateGenerationChatId();
+  const setIsInFullChatMode = useSetIsInFullChatMode();
+  const backgroundGenIdRef = useRef<string | null>(null);
+
+  // Sync activeChatId to store for banner visibility logic
+  useEffect(() => {
+    setCurrentViewingChatId(activeChatId);
+  }, [activeChatId, setCurrentViewingChatId]);
+
+  // Sync isChatActive to store - hide banner when in full chat mode
+  useEffect(() => {
+    setIsInFullChatMode(isChatActive);
+  }, [isChatActive, setIsInFullChatMode]);
+
+
+
   // Load chats
   const loadChats = async () => {
       if (!checkUser?.id) return;
@@ -164,16 +188,35 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
   }, [checkUser]);
 
   // Reset to new chat state when entering from landing page (not in chat mode)
+  // BUT don't reset if we have an initialChatId from URL
   useEffect(() => {
-      if (!isChatActive) {
-          // When on landing page, ensure we start fresh
+      if (!isChatActive && !initialChatId) {
+          // When on landing page without specific chat, ensure we start fresh
           setActiveChatId(null);
           setMessages([]);
           setPrompt("");
           setAttachedImages([]);
           setPinnedContexts([]);
       }
-  }, [isChatActive]);
+  }, [isChatActive, initialChatId]);
+
+  // Load specific chat when initialChatId is provided (from URL params like background gen banner click)
+  useEffect(() => {
+      if (initialChatId && checkUser?.id) {
+          const loadInitialChat = async () => {
+              try {
+                  const chat = await getMultiGenChatById(initialChatId);
+                  if (chat) {
+                      setActiveChatId(chat.id);
+                      setMessages(chat.messages || []);
+                  }
+              } catch (err) {
+                  console.error("Failed to load initial chat:", err);
+              }
+          };
+          loadInitialChat();
+      }
+  }, [initialChatId, checkUser?.id]);
 
   const handleSelectChat = async (chat: MultiGenChat) => {
       setActiveChatId(chat.id);
@@ -650,6 +693,15 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
     setIsGenerating(true);
     
+    // Register with background generation store for global notification
+    const genId = startBackgroundGeneration({
+        chatId: activeChatId,
+        type: activeTab,
+        prompt: effectivePrompt.substring(0, 100), // Truncate for display
+        modelName: selectedModel.name,
+    });
+    backgroundGenIdRef.current = genId;
+    
     // Add User Message
     const userMessage: Message = {
         role: "user",
@@ -665,6 +717,43 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
     setPinnedContexts([]);
 
     if (fileInputRef.current) fileInputRef.current.value = "";
+
+    // Create chat EARLY if not exists - so history is saved even if user navigates away
+    let currentChatId = activeChatId;
+    if (!currentChatId && checkUser?.id) {
+        try {
+            let title = effectivePrompt.trim();
+            if (!title) {
+                title = activeTab === "image" ? "Image Generation" : 
+                        activeTab === "audio" ? "Audio Generation" :
+                        activeTab === "video" ? "Video Generation" : "New Chat";
+            } else {
+                title = title.length > 30 ? title.substring(0, 30) + "..." : title;
+            }
+            
+            const newChat = await createMultiGenChat({
+                user: checkUser.id,
+                title: title,
+                messages: [userMessage], // Just user message for now
+                model: selectedModel.id, 
+                isPinned: false
+            });
+            
+            if (newChat) {
+                currentChatId = newChat.id;
+                setActiveChatId(newChat.id);
+                setChats(prev => [newChat, ...prev]);
+                
+                // Update background generation chatId so banner navigates to correct chat
+                if (backgroundGenIdRef.current) {
+                    updateGenerationChatId(backgroundGenIdRef.current, newChat.id);
+                }
+            }
+        } catch (err) {
+            console.error("Failed to create early chat:", err);
+        }
+    }
+
 
     const requestPayload = {
         obj: {
@@ -799,6 +888,18 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
             setIsGenerating(false);
             setIsStreaming(false); // Stop cursor animation
+            
+            // Complete background generation notification
+            if (backgroundGenIdRef.current) {
+                const resultMessage: Message = {
+                    role: "assistant",
+                    content: accumulatedContent,
+                    type: "text",
+                    modelName: selectedModel.name,
+                    timestamp: Date.now()
+                };
+                completeBackgroundGeneration(backgroundGenIdRef.current, resultMessage);
+            }
 
             // Save chat history with final accumulated content
             const finalAssistantMessage: Message = {
@@ -811,8 +912,9 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
             // Save Chat History
             try {
-                if (activeChatId) {
-                    const currentChat = chats.find(c => c.id === activeChatId);
+                // Use currentChatId (which includes early-created chat) instead of activeChatId state
+                if (currentChatId) {
+                    const currentChat = chats.find(c => c.id === currentChatId);
                     let newTitle = undefined;
                     if (currentChat && (currentChat.title === "New Chat" || currentChat.title === "Untitled" || currentChat.title === "Image Generation") && effectivePrompt.trim()) {
                          newTitle = effectivePrompt.length > 30 ? effectivePrompt.substring(0, 30) + "..." : effectivePrompt;
@@ -822,10 +924,10 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                     const updatePayload: any = { messages: updatedMessages };
                     if (newTitle) updatePayload.title = newTitle;
 
-                    await updateMultiGenChat(activeChatId, updatePayload);
+                    await updateMultiGenChat(currentChatId, updatePayload);
                     
                      setChats(prev => prev.map(c => 
-                        c.id === activeChatId 
+                        c.id === currentChatId 
                             ? { ...c, messages: updatedMessages, ...(newTitle ? { title: newTitle } : {}), updatedAt: new Date().toISOString() }
                             : c
                     ));
@@ -871,8 +973,14 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
             if (!response.ok) {
                 const errorData = await response.json();
-                toast.error(errorData.message || "Generation failed");
+                const errorMessage = errorData.message || "Generation failed";
+                toast.error(errorMessage);
                 setIsGenerating(false);
+                
+                // Fail background generation notification
+                if (backgroundGenIdRef.current) {
+                    failBackgroundGeneration(backgroundGenIdRef.current, errorMessage);
+                }
                 return;
             }
 
@@ -949,6 +1057,12 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
                             if (data.type === 'error') {
                                 toast.error(data.error || "Generation failed");
+                                setIsGenerating(false);
+                                
+                                // Fail background generation notification
+                                if (backgroundGenIdRef.current) {
+                                    failBackgroundGeneration(backgroundGenIdRef.current, data.error || "Generation failed");
+                                }
                             }
                         } catch (e) {
                             // Ignore parse errors
@@ -973,21 +1087,23 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                     // Use permanent URL for DB save
                     const messageToSave: Message = { ...assistantMessage, content: permanentUrl };
                     
-                    if (activeChatId) {
-                        const currentChat = chats.find(c => c.id === activeChatId);
+                    // Use currentChatId (which includes early-created chat) instead of activeChatId state
+                    if (currentChatId) {
+                        const currentChat = chats.find(c => c.id === currentChatId);
                         let newTitle = undefined;
                         if (currentChat && (currentChat.title === "New Chat" || currentChat.title === "Untitled" || currentChat.title === "Image Generation") && effectivePrompt.trim()) {
                              newTitle = effectivePrompt.length > 30 ? effectivePrompt.substring(0, 30) + "..." : effectivePrompt;
                         }
 
+                        // Get latest messages from state
                         const updatedMessages = [...messages, userMessage, messageToSave];
                         const updatePayload: any = { messages: updatedMessages };
                         if (newTitle) updatePayload.title = newTitle;
 
-                        await updateMultiGenChat(activeChatId, updatePayload);
+                        await updateMultiGenChat(currentChatId, updatePayload);
                         
                          setChats(prev => prev.map(c => 
-                            c.id === activeChatId 
+                            c.id === currentChatId 
                                 ? { ...c, messages: updatedMessages, ...(newTitle ? { title: newTitle } : {}), updatedAt: new Date().toISOString() }
                                 : c
                         ));
@@ -1012,27 +1128,52 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                         if (newChat) {
                             setActiveChatId(newChat.id);
                             setChats(prev => [newChat, ...prev]);
+                            
+                            // Update background generation chatId so banner navigates to correct chat
+                            if (backgroundGenIdRef.current) {
+                                updateGenerationChatId(backgroundGenIdRef.current, newChat.id);
+                            }
                         }
                     }
                 } catch (saveError) {
                     console.error("Failed to save chat history", saveError);
                 }
             }
+            
+            // Complete background generation notification for media
+            if (backgroundGenIdRef.current && assistantMessage) {
+                completeBackgroundGeneration(backgroundGenIdRef.current, assistantMessage);
+            }
         }
+        
+        setIsGenerating(false);
 
     } catch (error: any) {
         // Don't show error if user cancelled the request
         if (axios.isCancel(error) || isCancelledRef.current) {
             console.log("Generation cancelled by user");
+            // Clear background generation on cancel
+            if (backgroundGenIdRef.current) {
+                clearBackgroundGeneration();
+            }
             return;
         }
         // Handle fetch abort (for streaming)
         if (error.name === 'AbortError') {
-            console.log("Stream aborted by user");
+            // Clear background generation on abort
+            if (backgroundGenIdRef.current) {
+                clearBackgroundGeneration();
+            }
             return;
         }
         console.error("Generation failed", error);
         toast.error("Generation failed. Please try again.");
+        
+        // Fail background generation notification
+        if (backgroundGenIdRef.current) {
+            failBackgroundGeneration(backgroundGenIdRef.current, error.message || "Generation failed");
+        }
+        
         setIsGenerating(false);
         setIsStreaming(false);
     }
@@ -1225,6 +1366,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
     <CommunityRemixGallery 
         isOpen={showRemixGallery} 
         onClose={() => setShowRemixGallery(false)}
+        user={checkUser}
         onRemix={(prompt, model, genId) => {
             handleRemix(prompt, model, genId);
             // In a real app, we'd find the model object by ID/name
@@ -1788,6 +1930,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
       <CommunityRemixGallery 
         isOpen={showRemixGallery} 
         onClose={() => setShowRemixGallery(false)} 
+        user={checkUser}
         onRemix={handleRemix}
       />
       
