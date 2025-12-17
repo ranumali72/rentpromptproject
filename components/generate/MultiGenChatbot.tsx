@@ -163,6 +163,18 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
       }
   }, [checkUser]);
 
+  // Reset to new chat state when entering from landing page (not in chat mode)
+  useEffect(() => {
+      if (!isChatActive) {
+          // When on landing page, ensure we start fresh
+          setActiveChatId(null);
+          setMessages([]);
+          setPrompt("");
+          setAttachedImages([]);
+          setPinnedContexts([]);
+      }
+  }, [isChatActive]);
+
   const handleSelectChat = async (chat: MultiGenChat) => {
       setActiveChatId(chat.id);
       // Optimistic set from list
