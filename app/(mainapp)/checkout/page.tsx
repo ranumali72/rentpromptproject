@@ -379,7 +379,24 @@ const Checkout = () => {
 
             toast.loading("Verifying Your Payment...");
 
+            // Log payment data received from Razorpay
+            // console.log("=== Razorpay Payment Data ===");
+            // console.log("Payment ID:", data.razorpayPaymentId);
+            // console.log("Order ID:", data.razorpayOrderId);
+            // console.log("Order Creation ID:", data.orderCreationId);
+            // console.log("Signature:", data.razorpaySignature);
+
             try {
+              const verificationPayload = {
+                orderCreationId: data.orderCreationId,
+                razorpayPaymentId: data.razorpayPaymentId,
+                razorpayOrderId: data.razorpayOrderId,
+                razorpaySignature: data.razorpaySignature,
+              };
+
+              // console.log("=== Sending Verification Request ===");
+              // console.log("Payload:", JSON.stringify(verificationPayload, null, 2));
+
               const result = await fetch(
                 `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/verify-razorpay`,
                 {
@@ -388,12 +405,21 @@ const Checkout = () => {
                     "Content-Type": "application/json",
                   },
                   credentials: "include",
-                  body: JSON.stringify(data),
+                  body: JSON.stringify(verificationPayload),
                 }
               );
 
               const body = await result.json();
-              // console.log("final response: ", body);
+              // console.log("=== Verification Response ===");
+              // console.log("Status:", result.status);
+              // console.log("Response:", JSON.stringify(body, null, 2));
+              
+              // Check if payment ID was saved to backend
+              // if (body.data?.gatewayPaymentId) {
+              //   console.log("✅ Gateway Payment ID saved:", body.data.gatewayPaymentId);
+              // } else {
+              //   console.warn("⚠️ Gateway Payment ID NOT found in response");
+              // }
 
               if (!result.ok) {
                 toast.dismiss();
