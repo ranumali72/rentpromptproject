@@ -86,7 +86,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     onKeyDown={(e) => {
                         if (e.key === 'Enter' && !e.shiftKey) {
                             e.preventDefault();
-                            handleGenerateWrapper();
+                            // Prevent sending if already generating
+                            if (!isGenerating) {
+                                handleGenerateWrapper();
+                            }
                         }
                     }}
                 />

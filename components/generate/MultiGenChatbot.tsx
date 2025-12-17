@@ -609,6 +609,12 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
     }
     if (!selectedModel) return;
     
+    // Prevent multiple concurrent generations
+    if (isGenerating) {
+        toast.warning("Please wait for the current generation to complete.");
+        return;
+    }
+    
     // Reset cancellation flag at start of new generation
     isCancelledRef.current = false;
     
