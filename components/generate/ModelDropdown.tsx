@@ -1,0 +1,113 @@
+import React from "react";
+import Image from "next/image";
+import { Sparkles, Search } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { PopoverContent } from "@/components/ui/popover";
+
+interface Model {
+  id: string;
+  name: string;
+  cost: number;
+  imageinput?: boolean;
+  imageinputopt?: boolean;
+  modelImage?: Array<{ url: string }>;
+}
+
+interface ModelDropdownProps {
+  models: Model[];
+  selectedModels: Model[];
+  base64Image: string | null;
+  onToggleModel: (model: Model) => void;
+  align?: "start" | "end" | "center";
+}
+
+export const ModelDropdown: React.FC<ModelDropdownProps> = ({
+  models,
+  selectedModels,
+  base64Image,
+  onToggleModel,
+  align = "start"
+}) => {
+  return (
+    <PopoverContent className="p-0 w-[300px]" align={align}>
+      <div className="flex flex-col max-h-[300px]">
+        <div className="flex items-center border-b px-3 py-2">
+          <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+          <input
+            type="text"
+            placeholder="Search models..."
+            className="flex h-8 w-full rounded-md bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            onChange={(e) => {
+              // Optional: Add search filtering here
+            }}
+          />
+        </div>
+        <div className="overflow-y-auto p-2">
+          <div className="text-xs font-medium text-muted-foreground px-2 py-1.5 mb-1">
+            Available Models
+          </div>
+          {models.length === 0 ? (
+            <div className="py-6 text-center text-sm">No models found.</div>
+          ) : (
+            models.map(model => {
+              const isSelected = selectedModels.find(m => m.id === model.id);
+              const supportsImage = model.imageinput || model.imageinputopt;
+              const isDisabled = base64Image && !supportsImage;
+              
+              return (
+                <div
+                  key={model.id}
+                  onClick={() => {
+                    if (!isDisabled) {
+                      onToggleModel(model);
+                    }
+                  }}
+                  className={cn(
+                    "flex items-center justify-between rounded-sm px-2 py-1.5 text-sm transition-colors",
+                    isDisabled 
+                      ? "opacity-40 cursor-not-allowed blur-[0.5px]" 
+                      : "cursor-pointer hover:bg-accent hover:text-accent-foreground"
+                  )}
+                  title={isDisabled ? "This model doesn't accept image input" : ""}
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="w-6 h-6 rounded overflow-hidden bg-muted relative">
+                      {model.modelImage?.[0]?.url && (
+                        <Image 
+                          src={model.modelImage[0].url} 
+                          alt={model.name} 
+                          fill 
+                          className="object-cover" 
+                        />
+                      )}
+                    </div>
+                    <div className="flex flex-col">
+                      <span>{model.name}</span>
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        {model.cost === 0 ? (
+                          "Free"
+                        ) : (
+                          <>
+                            {model.cost}
+                            <Image
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                              alt="Coin"
+                              width={10}
+                              height={10}
+                              className="inline"
+                            />
+                          </>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                  {isSelected && <Sparkles className="w-4 h-4 text-primary" />}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </PopoverContent>
+  );
+};

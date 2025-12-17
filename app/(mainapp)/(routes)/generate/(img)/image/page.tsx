@@ -9,6 +9,7 @@ import { fetchModelsByType } from "@/services/models/modelServices";
 import { useInfiniteScroll } from "@/app/hooks/useInfiniteScroll";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BackButton } from "@/components/ui/helper/backbutton";
+import MultiModelInterface from "@/components/generate/MultiModelInterface";
 
 const Imgen = () => {
   const router = useRouter();
@@ -37,11 +38,12 @@ const Imgen = () => {
     <>
       {/* <Loader /> */}
       <Container>
+        <MultiModelInterface />
         <div className="px-4 py-8 relative mt-10 md:mt-12">
           <div className="flex flex-col items-start gap-2">
-            <div className="">
+            {/* <div className="">
               <BackButton className="mb-0 sm:mb-2" fallbackUrl="/generate" />
-            </div>
+            </div> */}
             <h2 className="text-3xl md:text-5xl font-bold text-[hsl(var(--foreground))]">
               Explore AI Models
             </h2>

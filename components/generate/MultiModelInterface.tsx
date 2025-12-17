@@ -4,7 +4,9 @@ import React, { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { fetchModelsByType } from "@/services/models/modelServices";
-import { Loader2, Send, Plus, X, Sparkles, Settings, Paperclip, MoreHorizontal, Copy, ThumbsUp, ThumbsDown, Search, Download, Share2, Image as ImageIcon } from "lucide-react";
+import { Loader2, Send, Plus, X, Sparkles, Settings, Paperclip, MoreHorizontal, Copy, ThumbsUp, ThumbsDown, Search, Download, Share2, Image as ImageIcon, Expand, Edit2, Check } from "lucide-react";
+import { ModelDropdown } from "./ModelDropdown";
+import FullScreenImageEditor from "@/components/ImageWithAspectRatio";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import axios from "axios";
@@ -60,6 +62,10 @@ const MultiModelInterface = () => {
   const [checkUser, setCheckUser] = useState<any>(null);
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [editingTurnId, setEditingTurnId] = useState<string | null>(null);
+  const [editedPrompt, setEditedPrompt] = useState<string>("");
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -108,6 +114,19 @@ const MultiModelInterface = () => {
     loadLatestConversation();
   }, []);
 
+  // Auto-scroll to bottom (latest generation) when chat history loads or updates
+  useEffect(() => {
+    if (chatHistory.length > 0 && scrollContainerRef.current) {
+      // Small delay to ensure DOM is updated
+      setTimeout(() => {
+        scrollContainerRef.current?.scrollTo({
+          top: scrollContainerRef.current.scrollHeight,
+          behavior: 'smooth'
+        });
+      }, 100);
+    }
+  }, [chatHistory]);
+
   const fetchUser = async () => {
     try {
       const res = await fetch(
@@ -150,11 +169,24 @@ const MultiModelInterface = () => {
         if (convData.success && convData.turns) {
           setConversationId(latestConv.id);
 
+          console.log("🔍 Inspecting turns data structure:");
+          convData.turns.forEach((turn: any, index: number) => {
+            console.log(`Turn ${index}:`, {
+              id: turn.id,
+              prompt: turn.prompt,
+              image: turn.image,
+              url: turn.url,
+              inputImage: turn.inputImage,
+              base64Image: turn.base64Image,
+              allKeys: Object.keys(turn)
+            });
+          });
+
           // Convert backend turns to ChatTurn format
           const loadedHistory: ChatTurn[] = convData.turns.map((turn: any) => ({
             id: turn.id,
             prompt: turn.prompt,
-            base64Image: turn.image,
+            base64Image: turn.inputImage || turn.image || turn.url || turn.base64Image,
             results: turn.modelOutputs.reduce((acc: any, output: any) => {
               acc[output.modelId] = {
                 url: output.output?.Url,
@@ -254,6 +286,213 @@ const MultiModelInterface = () => {
     return selectedModels.some(model => model.imageinput || model.imageinputopt);
   };
 
+  // Edit prompt handlers
+  const handleStartEdit = (turn: ChatTurn) => {
+    setEditingTurnId(turn.id);
+    setEditedPrompt(turn.prompt);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingTurnId(null);
+    setEditedPrompt("");
+  };
+
+  const handleSaveAndRegenerate = async (turn: ChatTurn) => {
+    if (!editedPrompt.trim()) {
+      toast.error("Prompt cannot be empty");
+      return;
+    }
+
+    // Get the models that were used in this turn
+    let modelsToRegenerate = models.filter(m => turn.results[m.id]);
+    
+    // If turn has an image, filter out models that don't support images
+    if (turn.base64Image) {
+      const imageCompatibleModels = modelsToRegenerate.filter(m => m.imageinput || m.imageinputopt);
+      const skippedModels = modelsToRegenerate.filter(m => !m.imageinput && !m.imageinputopt);
+      
+      if (skippedModels.length > 0) {
+        const skippedNames = skippedModels.map(m => m.name).join(", ");
+        toast.warning(
+          `Skipped ${skippedModels.length} model(s) that don't accept image input: ${skippedNames}`,
+          { duration: 5000 }
+        );
+      }
+      
+      modelsToRegenerate = imageCompatibleModels;
+    }
+    
+    if (modelsToRegenerate.length === 0) {
+      toast.error("No compatible models found for regeneration");
+      return;
+    }
+
+    // Clear editing state
+    setEditingTurnId(null);
+    setEditedPrompt("");
+
+    // Create a NEW turn for the regenerated content
+    const newTurnId = Date.now().toString();
+    const initialResults: Record<string, { url?: string; loading: boolean; error?: string; prompt?: string }> = {};
+    
+    modelsToRegenerate.forEach(model => {
+      initialResults[model.id] = { loading: true, prompt: editedPrompt };
+    });
+
+    const newTurn: ChatTurn = {
+      id: newTurnId,
+      prompt: editedPrompt,
+      base64Image: turn.base64Image, // Preserve the image if it exists
+      results: initialResults,
+      timestamp: Date.now()
+    };
+
+    // Add the new turn to chat history
+    setChatHistory(prev => [...prev, newTurn]);
+
+    // Scroll to bottom to show new turn
+    setTimeout(() => {
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight;
+      }
+    }, 100);
+
+    // Regenerate with edited prompt
+    try {
+      const modelIds = modelsToRegenerate.map(model => model.id);
+      
+      const formObject = {
+        image: turn.base64Image || "",
+        prompt: editedPrompt,
+      };
+
+      const { data: runResponse } = await axios.post(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runMultipleModels`,
+        {
+          conversationId: conversationId,
+          modelIds: modelIds,
+          obj: formObject,
+          url: turn.base64Image,
+        },
+        { withCredentials: true }
+      );
+
+      if (runResponse.success === false) {
+        toast.error(runResponse.message);
+        setChatHistory(prev => prev.map(t => {
+          if (t.id === newTurnId) {
+            const failedResults = { ...t.results };
+            modelsToRegenerate.forEach(model => {
+              failedResults[model.id] = { 
+                ...failedResults[model.id], 
+                loading: false, 
+                error: runResponse.message || "Failed" 
+              };
+            });
+            return { ...t, results: failedResults };
+          }
+          return t;
+        }));
+        return;
+      }
+
+      // Process results - fetch images in parallel
+      if (runResponse.results && Array.isArray(runResponse.results)) {
+        const imagePromises = runResponse.results.map(async (result) => {
+          const model = modelsToRegenerate.find(m => m.id === result.modelId);
+          if (!model) return;
+
+          if (result.success && result.output?.Url) {
+            try {
+              const imageUrl = result.output.Url;
+              const response = await fetch(imageUrl);
+              const blob = await response.blob();
+
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                const base64data = reader.result as string;
+                setChatHistory(prev => prev.map(t => {
+                  if (t.id === newTurnId) {
+                    return {
+                      ...t,
+                      results: {
+                        ...t.results,
+                        [model.id]: {
+                          url: base64data,
+                          loading: false,
+                          prompt: editedPrompt
+                        }
+                      }
+                    };
+                  }
+                  return t;
+                }));
+              };
+              reader.readAsDataURL(blob);
+            } catch (error) {
+              console.error(`Error fetching image for ${model.name}:`, error);
+              setChatHistory(prev => prev.map(t => {
+                if (t.id === newTurnId) {
+                  return {
+                    ...t,
+                    results: {
+                      ...t.results,
+                      [model.id]: {
+                        ...t.results[model.id],
+                        loading: false,
+                        error: "Failed to load image"
+                      }
+                    }
+                  };
+                }
+                return t;
+              }));
+            }
+          } else {
+            setChatHistory(prev => prev.map(t => {
+              if (t.id === newTurnId) {
+                return {
+                  ...t,
+                  results: {
+                    ...t.results,
+                    [model.id]: {
+                      ...t.results[model.id],
+                      loading: false,
+                      error: result.error || "Failed to generate"
+                    }
+                  }
+                };
+              }
+              return t;
+            }));
+          }
+        });
+
+        await Promise.all(imagePromises);
+      }
+
+      toast.success("Regenerated successfully!");
+    } catch (error: any) {
+      console.error("Regeneration error:", error);
+      toast.error(error.response?.data?.message || "Failed to regenerate");
+      
+      setChatHistory(prev => prev.map(t => {
+        if (t.id === newTurnId) {
+          const failedResults = { ...t.results };
+          modelsToRegenerate.forEach(model => {
+            failedResults[model.id] = { 
+              ...failedResults[model.id], 
+              loading: false, 
+              error: "Failed to regenerate" 
+            };
+          });
+          return { ...t, results: failedResults };
+        }
+        return t;
+      }));
+    }
+  };
+
   const handleGenerate = async () => {
     if (!prompt.trim()) {
       toast.error("Please enter a prompt");
@@ -322,192 +561,148 @@ const MultiModelInterface = () => {
     }
 
     try {
-      // Prepare the batch request payload
       const modelIds = selectedModels.map(model => model.id);
-      
-      const formObject = {
-        image: currentBase64 || "",
-        prompt: currentPrompt || "",
-      };
+      const formObject = { image: currentBase64 || "", prompt: currentPrompt || "" };
 
-      // Call batch endpoint
-      const { data: runResponse } = await axios.post(
+      const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runMultipleModels`,
         {
-          conversationId: currentConversationId,
-          modelIds: modelIds,
-          obj: formObject,
-          url: currentBase64,
-        },
-        { withCredentials: true }
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            conversationId: currentConversationId,
+            modelIds,
+            obj: formObject,
+            url: currentBase64,
+          }),
+        }
       );
 
-      if (runResponse.success === false) {
-        toast.error(runResponse.message);
-        // Mark all as failed in history
-        setChatHistory(prev => prev.map(turn => {
-          if (turn.id === turnId) {
-            const failedResults = { ...turn.results };
-            selectedModels.forEach(model => {
-              failedResults[model.id] = { 
-                ...failedResults[model.id], 
-                loading: false, 
-                error: runResponse.message || "Failed" 
-              };
-            });
-            return { ...turn, results: failedResults };
-          }
-          return turn;
-        }));
-        setIsGenerating(false);
-        return;
-      }
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
 
-      // Process outputs for each model
-      const outputs = runResponse.results || [];
-      
-      for (const model of selectedModels) {
-        const output = outputs.find((o: any) => o.modelId === model.id);
-        
-        if (!output || output.error || output === null) {
-            setChatHistory(prev => prev.map(turn => {
-                if (turn.id === turnId) {
-                    return {
+      const reader = response.body?.getReader();
+      if (!reader) throw new Error('No response body');
+
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+
+              if (data.type === 'result') {
+                const result = data.data;
+                const model = selectedModels.find(m => m.id === result.modelId);
+                if (!model) continue;
+
+                if (!result.success || result.error) {
+                  setChatHistory(prev => prev.map(turn => {
+                    if (turn.id === turnId) {
+                      return {
                         ...turn,
                         results: {
-                            ...turn.results,
-                            [model.id]: {
-                                ...turn.results[model.id],
-                                loading: false,
-                                error: output?.error || "Model unavailable"
-                            }
+                          ...turn.results,
+                          [model.id]: {
+                            ...turn.results[model.id],
+                            loading: false,
+                            error: result.error || "Model unavailable"
+                          }
                         }
-                    };
+                      };
+                    }
+                    return turn;
+                  }));
+                  continue;
                 }
-                return turn;
-            }));
-          continue;
-        }
 
-        // Fetch and convert image to base64
-        const imageUrl = output?.output?.Url;
-        
-        if (imageUrl) {
-          try {
-            const response = await fetch(imageUrl);
-            const blob = await response.blob();
-            const reader = new FileReader();
-            
-            reader.onloadend = () => {
-              const base64Result = reader.result as string;
-              setChatHistory(prev => prev.map(turn => {
-                if (turn.id === turnId) {
-                    return {
-                        ...turn,
-                        results: {
-                            ...turn.results,
-                            [model.id]: {
+                const imageUrl = result.output?.Url;
+                if (imageUrl) {
+                  try {
+                    const imgResponse = await fetch(imageUrl);
+                    const blob = await imgResponse.blob();
+                    const fileReader = new FileReader();
+                    fileReader.onloadend = () => {
+                      const base64Result = fileReader.result as string;
+                      setChatHistory(prev => prev.map(turn => {
+                        if (turn.id === turnId) {
+                          return {
+                            ...turn,
+                            results: {
+                              ...turn.results,
+                              [model.id]: {
                                 ...turn.results[model.id],
                                 loading: false,
                                 url: base64Result
+                              }
                             }
+                          };
                         }
+                        return turn;
+                      }));
                     };
-                }
-                return turn;
-              }));
-            };
-            
-            reader.readAsDataURL(blob);
-          } catch (err) {
-            console.error(`Failed to convert image for model ${model.id}`, err);
-            setChatHistory(prev => prev.map(turn => {
-                if (turn.id === turnId) {
-                    return {
-                        ...turn,
-                        results: {
+                    fileReader.readAsDataURL(blob);
+                  } catch (error) {
+                    console.error(`Error fetching image for ${model.name}:`, error);
+                    setChatHistory(prev => prev.map(turn => {
+                      if (turn.id === turnId) {
+                        return {
+                          ...turn,
+                          results: {
                             ...turn.results,
                             [model.id]: {
-                                ...turn.results[model.id],
-                                loading: false,
-                                error: "Failed to load image"
+                              ...turn.results[model.id],
+                              loading: false,
+                              error: "Failed to load image"
                             }
-                        }
-                    };
+                          }
+                        };
+                      }
+                      return turn;
+                    }));
+                  }
                 }
-                return turn;
-            }));
+              } else if (data.type === 'complete') {
+                const totalCost = getTotalCost();
+                if (totalCost > 0) {
+                  toast.success("Credits have been deducted for this run");
+                } else {
+                  toast.success("Models run successfully");
+                }
+
+                try {
+                  const { data: userData } = await axios.get(
+                    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/me`,
+                    { withCredentials: true }
+                  );
+                  if (userData.user) setCheckUser(userData.user);
+                } catch (error) {
+                  console.error("Failed to update user data:", error);
+                }
+
+                setIsGenerating(false);
+              } else if (data.type === 'error') {
+                toast.error(data.data.message || "Failed to generate");
+                setIsGenerating(false);
+              }
+            } catch (error) {
+              console.error("Error parsing SSE message:", error);
+            }
           }
         }
       }
-
-      // Handle purchase for all models at once
-      const successfulModels = outputs
-        .filter((o: any) => o.success)
-        .map((o: any) => ({
-            modelId: o.modelId,
-            cost: o.cost || 0,
-            commission: o.commission || 0,
-        }));
-
-      if (successfulModels.length === 0) {
-        console.warn("No successful models to charge for");
-      }
-  
-      const purchaseResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseMultipleModels`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ successfulModels }),
-        }
-      );
-      const purchaseData = await purchaseResponse.json();
-
-      if (purchaseData.status === "success") {
-        const totalCost = getTotalCost();
-        if (totalCost > 0) {
-          toast.success("Credits have been deducted for this run");
-        } else {
-          toast.success("Models run successfully");
-        }
-
-        // Update coin balance
-        try {
-          const userRes = await fetch(
-            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-            { credentials: "include" }
-          );
-          if (userRes.ok) {
-            const data = await userRes.json();
-            setCoinBalance(data.data.coinBalance);
-          }
-        } catch (fetchError) {
-          console.error("❌ Error fetching coin balance:", fetchError);
-        }
-      }
-
-    } catch (error) {
-      console.error("Error in batch generation:", error);
-      toast.error("An error occurred. Please try again.");
-      
-      // Mark all as failed
-      setChatHistory(prev => prev.map(turn => {
-        if (turn.id === turnId) {
-            const failedResults = { ...turn.results };
-            selectedModels.forEach(model => {
-                failedResults[model.id] = {
-                    ...failedResults[model.id],
-                    loading: false,
-                    error: "Generation failed"
-                };
-            });
-            return { ...turn, results: failedResults };
-        }
-        return turn;
-      }));
-    } finally {
+    } catch (error: any) {
+      console.error("Generation error:", error);
+      toast.error(error.message || "Failed to generate");
       setIsGenerating(false);
     }
   };
@@ -683,60 +878,13 @@ const MultiModelInterface = () => {
                                         <Plus className="w-4 h-4" /> Add Model
                                     </Button>
                                 </PopoverTrigger>
-                                <PopoverContent className="p-0 w-[300px]" align="start">
-                                    <div className="flex flex-col max-h-[300px]">
-                                        <div className="flex items-center border-b px-3 py-2">
-                                            <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
-                                            <input
-                                                type="text"
-                                                placeholder="Search models..."
-                                                className="flex h-8 w-full rounded-md bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                                                onChange={(e) => {
-                                                    // Optional: Add search filtering here
-                                                }}
-                                            />
-                                        </div>
-                                        <div className="overflow-y-auto p-2">
-                                            <div className="text-xs font-medium text-muted-foreground px-2 py-1.5 mb-1">Available Models</div>
-                                            {models.length === 0 ? (
-                                                <div className="py-6 text-center text-sm">No models found.</div>
-                                            ) : (
-                                                (() => {
-                                                    // Filter models based on image upload
-                                                    const filteredModels = base64Image 
-                                                        ? models.filter(model => model.imageinput || model.imageinputopt)
-                                                        : models;
-                                                    
-                                                    if (filteredModels.length === 0) {
-                                                        return (
-                                                            <div className="py-6 text-center text-sm text-muted-foreground">
-                                                                No models accept images. Remove the uploaded image to see all models.
-                                                            </div>
-                                                        );
-                                                    }
-                                                    
-                                                    return filteredModels.map(model => (
-                                                        <div
-                                                            key={model.id}
-                                                            onClick={() => toggleModel(model)}
-                                                            className="flex items-center justify-between cursor-pointer hover:bg-accent hover:text-accent-foreground rounded-sm px-2 py-1.5 text-sm transition-colors"
-                                                        >
-                                                            <div className="flex items-center gap-2">
-                                                                <div className="w-6 h-6 rounded overflow-hidden bg-muted relative">
-                                                                    {model.modelImage?.[0]?.url && (
-                                                                        <Image src={model.modelImage[0].url} alt={model.name} fill className="object-cover" />
-                                                                    )}
-                                                                </div>
-                                                                <span>{model.name}</span>
-                                                            </div>
-                                                            {selectedModels.find(m => m.id === model.id) && <Sparkles className="w-4 h-4 text-primary" />}
-                                                        </div>
-                                                    ));
-                                                })()
-                                            )}
-                                        </div>
-                                    </div>
-                                </PopoverContent>
+                                <ModelDropdown
+                                    models={models}
+                                    selectedModels={selectedModels}
+                                    base64Image={base64Image}
+                                    onToggleModel={toggleModel}
+                                    align="start"
+                                />
                             </Popover>
                              
                              <Button 
@@ -793,60 +941,13 @@ const MultiModelInterface = () => {
                                 <Plus className="w-4 h-4" /> Add
                             </Button>
                         </PopoverTrigger>
-                        <PopoverContent className="p-0 w-[300px]" align="end">
-                            <div className="flex flex-col max-h-[300px]">
-                                <div className="flex items-center border-b px-3 py-2">
-                                    <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
-                                    <input
-                                        type="text"
-                                        placeholder="Search models..."
-                                        className="flex h-8 w-full rounded-md bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                                        onChange={(e) => {
-                                            // Optional: Add search filtering here
-                                        }}
-                                    />
-                                </div>
-                                <div className="overflow-y-auto p-2">
-                                    <div className="text-xs font-medium text-muted-foreground px-2 py-1.5 mb-1">Available Models</div>
-                                    {models.length === 0 ? (
-                                        <div className="py-6 text-center text-sm">No models found.</div>
-                                    ) : (
-                                        (() => {
-                                            // Filter models based on image upload
-                                            const filteredModels = base64Image 
-                                                ? models.filter(model => model.imageinput || model.imageinputopt)
-                                                : models;
-                                            
-                                            if (filteredModels.length === 0) {
-                                                return (
-                                                    <div className="py-6 text-center text-sm text-muted-foreground">
-                                                        No models accept images. Remove the uploaded image to see all models.
-                                                    </div>
-                                                );
-                                            }
-                                            
-                                            return filteredModels.map(model => (
-                                                <div
-                                                    key={model.id}
-                                                    onClick={() => toggleModel(model)}
-                                                    className="flex items-center justify-between cursor-pointer hover:bg-accent hover:text-accent-foreground rounded-sm px-2 py-1.5 text-sm transition-colors"
-                                                >
-                                                    <div className="flex items-center gap-2">
-                                                        <div className="w-6 h-6 rounded overflow-hidden bg-muted relative">
-                                                            {model.modelImage?.[0]?.url && (
-                                                                <Image src={model.modelImage[0].url} alt={model.name} fill className="object-cover" />
-                                                            )}
-                                                        </div>
-                                                        <span>{model.name}</span>
-                                                    </div>
-                                                    {selectedModels.find(m => m.id === model.id) && <Sparkles className="w-4 h-4 text-primary" />}
-                                                </div>
-                                            ));
-                                        })()
-                                    )}
-                                </div>
-                            </div>
-                        </PopoverContent>
+                        <ModelDropdown
+                            models={models}
+                            selectedModels={selectedModels}
+                            base64Image={base64Image}
+                            onToggleModel={toggleModel}
+                            align="end"
+                        />
                     </Popover>
                     
                     {/* Total Cost Display */}
@@ -877,7 +978,7 @@ const MultiModelInterface = () => {
                  </div>
                  
                  {/* Scrollable Results Area */}
-                 <div className="flex-1 overflow-y-auto px-4 md:px-6 pb-4 pt-0">
+                 <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-4 md:px-6 pb-4 pt-0">
                  
                  {chatHistory.map((turn) => (
                     <div key={turn.id} className="mb-8">
@@ -885,18 +986,59 @@ const MultiModelInterface = () => {
                         <div className="flex justify-end mb-4">
                             <div className="flex flex-col items-end max-w-[80%]">
                                 <div className="flex items-end gap-2">
-                                    <div className="bg-primary text-primary-foreground px-4 py-2 rounded-[6px] rounded-tr-none text-sm">
-                                        {turn.prompt}
-                                    </div>
-                                    <Avatar className="w-8 h-8 flex-shrink-0">
-                                        <AvatarImage 
-                                            src={checkUser?.profileImage ?? "https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain"} 
-                                            alt="User" 
-                                        />
-                                        <AvatarFallback>
-                                            {checkUser?.email ? checkUser.email.slice(0, 2) : "NA"}
-                                        </AvatarFallback>
-                                    </Avatar>
+                                    {editingTurnId === turn.id ? (
+                                        // Edit Mode
+                                        <div className="flex flex-col gap-2 flex-1">
+                                            <Textarea
+                                                value={editedPrompt}
+                                                onChange={(e) => setEditedPrompt(e.target.value)}
+                                                className="min-h-[80px] resize-none"
+                                                placeholder="Edit your prompt..."
+                                                autoFocus
+                                            />
+                                            <div className="flex gap-2 justify-end">
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={handleCancelEdit}
+                                                >
+                                                    <X className="w-4 h-4 mr-1" />
+                                                    Cancel
+                                                </Button>
+                                                <Button
+                                                    size="sm"
+                                                    onClick={() => handleSaveAndRegenerate(turn)}
+                                                >
+                                                    <Check className="w-4 h-4 mr-1" />
+                                                    Save & Regenerate
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        // View Mode
+                                        <>
+                                            <div className="bg-primary text-primary-foreground px-4 py-2 rounded-[6px] rounded-tr-none text-sm group/prompt relative">
+                                                {turn.prompt}
+                                                {/* Edit Button - appears on hover */}
+                                                <button
+                                                    onClick={() => handleStartEdit(turn)}
+                                                    className="absolute -left-8 top-1/2 -translate-y-1/2 p-1.5 bg-muted hover:bg-muted/80 rounded-md opacity-0 group-hover/prompt:opacity-100 transition-opacity"
+                                                    title="Edit prompt"
+                                                >
+                                                    <Edit2 className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
+                                            <Avatar className="w-8 h-8 flex-shrink-0">
+                                                <AvatarImage 
+                                                    src={checkUser?.profileImage ?? "https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain"} 
+                                                    alt="User" 
+                                                />
+                                                <AvatarFallback>
+                                                    {checkUser?.email ? checkUser.email.slice(0, 2) : "NA"}
+                                                </AvatarFallback>
+                                            </Avatar>
+                                        </>
+                                    )}
                                 </div>
                                 {turn.base64Image && (
                                     <div className="mt-2 mr-10 relative w-32 h-32 rounded-lg overflow-hidden border border-border">
@@ -993,13 +1135,21 @@ const MultiModelInterface = () => {
                                                             </div>
                                                         </div>
                                                     ) : result.url ? (
-                                                        <div className="relative rounded-lg overflow-hidden border border-border bg-muted/20 w-full h-full">
+                                                        <div className="relative rounded-lg overflow-hidden border border-border bg-muted/20 w-full h-full group/image">
                                                             <Image 
                                                                 src={result.url} 
                                                                 alt="Generated Image" 
                                                                 fill 
                                                                 className="object-contain"
                                                             />
+                                                            {/* Expand Button Overlay */}
+                                                            <button
+                                                                onClick={() => setPreviewImage(result.url!)}
+                                                                className="absolute top-2 right-2 p-2 bg-background/80 backdrop-blur-sm rounded-lg opacity-0 group-hover/image:opacity-100 transition-opacity duration-200 hover:bg-background"
+                                                                title="Expand image"
+                                                            >
+                                                                <Expand className="w-4 h-4" />
+                                                            </button>
                                                         </div>
                                                     ) : null}
                                                 </div>
@@ -1081,6 +1231,17 @@ const MultiModelInterface = () => {
                  </div>
             </div>
         )}
+
+      {/* Full Screen Image Editor - Direct Preview */}
+      {previewImage && (
+        <div className="fixed inset-0 z-[60]">
+          <FullScreenImageEditor 
+            imageSrc={previewImage} 
+            autoOpen={true}
+            onClose={() => setPreviewImage(null)}
+          />
+        </div>
+      )}
 
       </div>
     </div>

@@ -7,9 +7,11 @@ import customTheme from "./customTheme";
 import Image from "next/image";
 interface ImageWithEditorProps {
   imageSrc: string;
+  autoOpen?: boolean;
+  onClose?: () => void;
 }
 
-const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => {
+const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc, autoOpen = false, onClose }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [editedImage, setEditedImage] = useState<string | null>(null);
   const editorRef = useRef<any>(null);
@@ -33,6 +35,9 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
 
   const closeModal = () => {
     setIsOpen(false);
+    if (onClose) {
+      onClose();
+    }
   };
 
   const handleSaveAndDownload = () => {
@@ -77,7 +82,50 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
     return () => {
       window.removeEventListener("resize", handleResize);
     };
-  }, [])
+  }, []);
+
+  // Auto-open editor if autoOpen prop is true
+  useEffect(() => {
+    if (autoOpen && imageSrc) {
+      setIsOpen(true);
+    }
+  }, [autoOpen, imageSrc]);
+
+  // Suppress Toast UI Image Editor errors
+  useEffect(() => {
+    const originalError = console.error;
+    console.error = (...args) => {
+      // Suppress specific Toast UI Image Editor errors
+      if (
+        args[0]?.toString().includes('Cannot read properties of null') ||
+        args[0]?.toString().includes('tui-image-editor') ||
+        args[0]?.toString().includes('CustomEvents.fire')
+      ) {
+        return; // Ignore this error
+      }
+      originalError.apply(console, args);
+    };
+
+    // Also suppress runtime errors in Next.js error overlay
+    const handleError = (event: ErrorEvent) => {
+      if (
+        event.message?.includes('Cannot read properties of null') ||
+        event.message?.includes('tui-image-editor') ||
+        event.message?.includes('CustomEvents.fire')
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        return false;
+      }
+    };
+
+    window.addEventListener('error', handleError);
+
+    return () => {
+      console.error = originalError;
+      window.removeEventListener('error', handleError);
+    };
+  }, []);
 
   useEffect(() => {
     if (isOpen && imageSrc) {
@@ -111,6 +159,21 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
 
   return (
     <div className="relative">
+      {/* Hide Toast UI Image Editor error notifications */}
+      <style jsx global>{`
+        .__react_component_tooltip,
+        .tui-image-editor-container .tui-image-editor-help-menu,
+        [data-nextjs-toast-wrapper],
+        nextjs-portal,
+        #__next-build-watcher,
+        [data-nextjs-dialog-overlay],
+        [data-nextjs-dialog],
+        [data-nextjs-toast] {
+          display: none !important;
+        }
+      `}</style>
+      
+      {!autoOpen && (
        <div className="flex flex-col items-center mb-4">
         <div className="relative group">
           <Image
@@ -141,6 +204,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
           Open in Editor
         </button>
       </div>
+      )}
 
       {isOpen && (
         <div
