@@ -175,6 +175,13 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
 
+    // Close sidebar on mobile by default
+    useEffect(() => {
+        if (typeof window !== 'undefined' && window.innerWidth < 768) {
+            setIsSidebarOpen(false);
+        }
+    }, []);
+
     // Background Generation Store Hooks
     const startBackgroundGeneration = useStartGeneration();
     const completeBackgroundGeneration = useCompleteGeneration();

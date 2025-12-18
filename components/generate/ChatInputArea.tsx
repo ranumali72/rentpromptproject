@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import {
     DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
-    DropdownMenuSeparator, DropdownMenuLabel
+    DropdownMenuSeparator, DropdownMenuLabel, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent
 } from "@/components/ui/dropdown-menu";
 import Image from "next/image";
 import { GenerationType } from "./MultiGenChatbot"; // Ensure type is exported
@@ -95,7 +95,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     />
 
                     {/* Magic Prompt Button (Inside Textarea - Chat Mode) */}
-                    <div className="absolute top-1 right-1.5 z-20">
+                    <div className="absolute top-1.5 right-2 z-20">
                         <button
                             onClick={handleMagicPrompt}
                             disabled={isEnhancing || !prompt.trim()}
@@ -144,9 +144,205 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     )}
                 </div>
 
-                {/* Bottom Toolbar - Compact Single Row */}
+                {/* Bottom Toolbar - Responsive Layout */}
                 <div className="flex items-center justify-between gap-2 py-1.5 px-4 bg-white/[0.01] backdrop-blur-3xl rounded-b-2xl border-t border-white/[0.03]">
-                    <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide">
+
+                    {/* MOBILE VIEW: Consolidated Menu + Voice + Send */}
+                    <div className="flex md:hidden items-center justify-between w-full gap-2 font-sans">
+
+                        {/* Left Group: Menu + Mode + Model */}
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                            {/* Plus Menu (Uploads, Tools, Settings) */}
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <button className="flex items-center justify-center w-12 h-12 rounded-full bg-secondary/50 border border-white/10 text-foreground hover:bg-secondary/80 transition-all active:scale-95 shrink-0">
+                                        <Plus className="w-6 h-6" />
+                                    </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="start" className="w-64 ml-2" sideOffset={10}>
+
+                                    {/* Upload Image */}
+                                    <DropdownMenuItem onSelect={() => fileInputRef.current?.click()} className="gap-3 py-3">
+                                        <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+                                            <ImageIcon className="w-5 h-5 text-emerald-500" />
+                                        </div>
+                                        <span className="font-medium text-base">Upload Image</span>
+                                    </DropdownMenuItem>
+
+                                    <DropdownMenuSeparator />
+
+                                    {/* Settings Submenu */}
+                                    <DropdownMenuSub>
+                                        <DropdownMenuSubTrigger className="gap-3 py-3" disabled={!selectedModel?.settings}>
+                                            <div className="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center">
+                                                <Settings2 className="w-5 h-5 text-slate-500" />
+                                            </div>
+                                            <span className="font-medium text-base">Settings</span>
+                                        </DropdownMenuSubTrigger>
+                                        <DropdownMenuSubContent className="w-[280px]">
+                                            <div className="p-3 max-h-[300px] overflow-y-auto">
+                                                {selectedModel?.settings && (
+                                                    <ModelSettings
+                                                        settings={modelSettings}
+                                                        model={selectedModel}
+                                                        onSettingsChange={handleSettingsChange}
+                                                        showAdvancedSettings={true}
+                                                        compact={true}
+                                                    />
+                                                )}
+                                            </div>
+                                        </DropdownMenuSubContent>
+                                    </DropdownMenuSub>
+
+                                    {/* System Prompt (Text Mode Only) */}
+                                    {activeTab === 'text' && (
+                                        <DropdownMenuSub>
+                                            <DropdownMenuSubTrigger className="gap-3 py-3">
+                                                <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center">
+                                                    <MessageSquare className="w-5 h-5 text-violet-500" />
+                                                </div>
+                                                <span className="font-medium text-base">System Prompt</span>
+                                            </DropdownMenuSubTrigger>
+                                            <DropdownMenuSubContent className="w-[300px]">
+                                                <div className="p-3">
+                                                    <textarea
+                                                        value={systemPrompt}
+                                                        onChange={(e) => setSystemPrompt(e.target.value)}
+                                                        placeholder="Define AI behavior..."
+                                                        className="w-full h-[100px] p-3 text-sm bg-secondary/50 rounded-lg resize-none"
+                                                    />
+                                                </div>
+                                            </DropdownMenuSubContent>
+                                        </DropdownMenuSub>
+                                    )}
+
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+
+                            {/* Tools Menu (Direct Access) */}
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <button className="flex items-center justify-center w-12 h-12 rounded-full bg-secondary/50 border border-white/10 text-foreground hover:bg-secondary/80 transition-all active:scale-95 shrink-0">
+                                        <Wrench className="w-6 h-6" />
+                                    </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="start" sideOffset={10}>
+                                    <DropdownMenuItem onClick={handleSurpriseMe} className="gap-3 py-3">
+                                        <Shuffle className="w-5 h-5" /> <span className="text-base">Surprise Me</span>
+                                    </DropdownMenuItem>
+                                    {activeTab === 'text' && (
+                                        <DropdownMenuItem onClick={() => setWebSearchEnabled(!webSearchEnabled)} className="gap-3 py-3">
+                                            <Globe className="w-5 h-5" /> <span className="text-base">Web Search {webSearchEnabled && "ON"}</span>
+                                        </DropdownMenuItem>
+                                    )}
+                                    <DropdownMenuItem onClick={() => setShowBattleArena(true)} className="gap-3 py-3">
+                                        <Swords className="w-5 h-5" /> <span className="text-base">Prompt Battles</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => setShowRemixGallery(true)} className="gap-3 py-3">
+                                        <LayoutGrid className="w-5 h-5" /> <span className="text-base">Remix Gallery</span>
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+
+                            {/* Mode Button (Direct Access) */}
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <button className="flex items-center justify-center w-12 h-12 rounded-full bg-secondary/50 border border-white/10 text-foreground hover:bg-secondary/80 transition-all active:scale-95 shrink-0">
+                                        {React.createElement(tabs.find(t => t.id === activeTab)?.icon || Type, { className: "w-6 h-6" })}
+                                    </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="start" sideOffset={10}>
+                                    {tabs.map(tab => {
+                                        const Icon = tab.icon;
+                                        return (
+                                            <DropdownMenuItem key={tab.id} onClick={() => setActiveTab(tab.id as GenerationType)} className="gap-2 py-2.5">
+                                                <Icon className="w-4 h-4" />
+                                                <span className="text-sm">{tab.label}</span>
+                                            </DropdownMenuItem>
+                                        )
+                                    })}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+
+                            {/* Model Button (Direct Access) */}
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <button className="flex items-center gap-2 h-12 px-4 rounded-full bg-secondary/50 hover:bg-secondary/80 border border-white/10 text-foreground transition-all min-w-0 flex-1 max-w-[160px]">
+                                        <span className="truncate text-sm font-medium">{selectedModel?.name || "Model"}</span>
+                                        <ChevronDown className="w-4 h-4 opacity-50 shrink-0 ml-auto" />
+                                    </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent className="w-[260px] max-w-[85vw]" align="start" sideOffset={10}>
+                                    <div className="p-2 sticky top-0 bg-background/95 backdrop-blur-md z-10 border-b">
+                                        <div className="relative">
+                                            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                                            <input
+                                                className="w-full bg-secondary/50 rounded-lg py-1.5 pl-8 pr-3 text-xs"
+                                                placeholder="Search models..."
+                                                value={modelSearch}
+                                                onChange={(e) => setModelSearch(e.target.value)}
+                                                onClick={(e) => e.stopPropagation()}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="max-h-[200px] overflow-y-auto p-1">
+                                        {filteredModels.map(m => (
+                                            <DropdownMenuItem key={m.id} onClick={() => handleModelSelect(m)} className={cn("gap-2 py-2", selectedModel?.id === m.id && "bg-primary/5")}>
+                                                <div className="flex flex-col min-w-0">
+                                                    <span className="font-medium text-sm truncate">{m.name}</span>
+                                                    <span className="text-[10px] text-muted-foreground">{m.provider}</span>
+                                                </div>
+                                            </DropdownMenuItem>
+                                        ))}
+                                    </div>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+
+                            {/* Image Counter (Mobile) */}
+                            {attachedImages.length > 0 && (
+                                <div className="flex items-center justify-center w-8 h-8 rounded-full bg-emerald-500 text-white shadow-lg shrink-0 -ml-4 z-10 border-2 border-background">
+                                    <span className="text-xs font-bold">{attachedImages.length}</span>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Right Group: Voice + Send */}
+                        <div className="flex items-center gap-2 shrink-0">
+                            <button
+                                onClick={handleVoiceInput}
+                                className={cn(
+                                    "flex items-center justify-center w-12 h-12 rounded-full transition-all border border-white/10",
+                                    isListening
+                                        ? "bg-red-500 text-white animate-pulse shadow-lg shadow-red-500/20"
+                                        : "bg-secondary/50 text-foreground hover:bg-secondary/80"
+                                )}
+                            >
+                                {isListening ? <Volume2 className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
+                            </button>
+
+                            {isGenerating ? (
+                                <button onClick={handleStopGeneration} className="flex items-center justify-center w-12 h-12 rounded-full bg-red-500 text-white shadow-lg shadow-red-500/30 active:scale-95 transition-transform">
+                                    <Square className="w-5 h-5 fill-current" />
+                                </button>
+                            ) : (
+                                <button
+                                    onClick={handleGenerateWrapper}
+                                    disabled={!prompt.trim() && attachedImages.length === 0}
+                                    className={cn(
+                                        "flex items-center justify-center w-12 h-12 rounded-full transition-all shadow-lg active:scale-95",
+                                        !prompt.trim() && attachedImages.length === 0
+                                            ? "bg-zinc-800 text-zinc-500"
+                                            : "bg-primary text-primary-foreground shadow-primary/30"
+                                    )}
+                                >
+                                    <Send className="w-6 h-6 ml-0.5" />
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* DESKTOP VIEW: Original Layout */}
+                    <div className="hidden md:flex items-center gap-1 overflow-x-auto scrollbar-hide">
                         {/* Add Button Menu (Uploads etc) */}
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
@@ -485,8 +681,8 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         </DropdownMenu>
                     </div>
 
-                    {/* Send Button Group */}
-                    <div className="flex items-center gap-1 shrink-0">
+                    {/* Send Button Group (Desktop Only) */}
+                    <div className="hidden md:flex items-center gap-1 shrink-0">
                         {/* Voice Button */}
                         <button
                             onClick={handleVoiceInput}
@@ -502,7 +698,6 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         </button>
 
                         {/* Send / Stop Button */}
-                        {/* Send / Stop Button - Shared Standard */}
                         {isGenerating ? (
                             <button
                                 onClick={handleStopGeneration}
