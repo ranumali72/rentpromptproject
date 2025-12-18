@@ -28,20 +28,19 @@ export const BackgroundGenerationBanner: React.FC = () => {
 
   const { type, status, prompt, modelName, startedAt } = activeGeneration;
   const Icon = typeIcons[type] || Loader2;
-  
+
   const elapsed = Math.floor((Date.now() - startedAt) / 1000);
-  const elapsedText = elapsed > 60 
-    ? `${Math.floor(elapsed / 60)}m ${elapsed % 60}s` 
+  const elapsedText = elapsed > 60
+    ? `${Math.floor(elapsed / 60)}m ${elapsed % 60}s`
     : `${elapsed}s`;
 
   const handleClick = () => {
-    // Navigate to generate page with full chat mode and specific chatId
+    // Navigate to dedicated ai-chat page
     const chatId = activeGeneration.chatId;
     if (chatId) {
-      router.push(`/generate?chatId=${chatId}&fullchat=true`);
+      router.push(`/generate/ai-chat?chatId=${chatId}`);
     } else {
-      // Fallback to full chat page without specific chat
-      router.push('/generate?fullchat=true');
+      router.push('/generate/ai-chat');
     }
   };
 

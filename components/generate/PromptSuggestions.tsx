@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { GenerationType } from "./MultiGenChatbot"; // We might need to handle this type dependency
 import { Type, ImageIcon, Music, Video } from "lucide-react";
+import { motion } from "framer-motion";
 
 export interface PromptSuggestion {
     id: string;
@@ -42,30 +43,58 @@ export const PromptSuggestions: React.FC<PromptSuggestionsProps> = ({ activeTab,
 
     if (suggestions.length === 0) return null;
 
+    const container = {
+        hidden: { opacity: 0 },
+        show: {
+            opacity: 1,
+            transition: {
+                staggerChildren: 0.1,
+                delayChildren: 0.3
+            }
+        }
+    };
+
+    const item = {
+        hidden: { opacity: 0, y: 20 },
+        show: { opacity: 1, y: 0 }
+    };
+
     return (
-        <div className="w-full max-w-3xl mt-6 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-500">
-            <h3 className="text-sm font-medium text-muted-foreground/60 mb-3 text-center uppercase tracking-widest">
-                ✨ Quick prompts
-            </h3>
-            <div className="flex flex-wrap items-center justify-center gap-2">
+        <motion.div
+            variants={container}
+            initial="hidden"
+            animate="show"
+            className="w-full max-w-5xl mt-20"
+        >
+            <motion.h3
+                variants={item}
+                className="text-xs font-bold text-white/20 mb-8 text-center uppercase tracking-[0.4em]"
+            >
+                Quick Explorations
+            </motion.h3>
+            <div className="flex flex-wrap items-center justify-center gap-4">
                 {suggestions.map((suggestion) => (
-                    <button
+                    <motion.button
+                        variants={item}
                         key={suggestion.id}
                         onClick={() => {
                             onSelect(suggestion.prompt);
                             toast.success('Prompt loaded!');
                         }}
                         className={cn(
-                            "flex items-center gap-2 px-3 py-2 rounded-xl border border-border/30 transition-all duration-200",
-                            "bg-gradient-to-r hover:scale-[1.02] hover:border-primary/40",
-                            suggestion.gradient
+                            "group flex items-center gap-4 px-6 py-4 rounded-2xl border transition-all duration-500",
+                            "bg-white/[0.02] backdrop-blur-3xl border-white/10 text-white/50",
+                            "hover:scale-105 hover:bg-white/[0.08] hover:border-white/20 hover:text-white",
+                            "hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.4)]"
                         )}
                     >
-                        <span className="text-base">{suggestion.emoji}</span>
-                        <span className="text-xs text-foreground/70 truncate">{suggestion.prompt.substring(0, 30)}...</span>
-                    </button>
+                        <span className="text-2xl group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300">{suggestion.emoji}</span>
+                        <span className="text-sm font-semibold tracking-tight">
+                            {suggestion.prompt.substring(0, 45)}...
+                        </span>
+                    </motion.button>
                 ))}
             </div>
-        </div>
+        </motion.div>
     );
 };

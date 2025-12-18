@@ -15,19 +15,21 @@ import NotificationBell from "../notification/NotificationBell";
 
 const Navbar = ({ user }) => {
   const router = useRouter();
+  const pathname = usePathname();
+  const isAiChat = pathname.startsWith("/generate/ai-chat");
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
-  const handleResize = () => {
-    if (window.innerWidth >= 1024 && menuOpen) {
-      setMenuOpen(false);
-    }
-  };
+    const handleResize = () => {
+      if (window.innerWidth >= 1024 && menuOpen) {
+        setMenuOpen(false);
+      }
+    };
 
-  window.addEventListener("resize", handleResize);
-  return () => window.removeEventListener("resize", handleResize);
-}, [menuOpen]);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [menuOpen]);
 
   // Prevent background scroll on overlays
   useEffect(() => {
@@ -54,222 +56,232 @@ const Navbar = ({ user }) => {
   };
 
   return (
-<header className="fixed top-0 left-0 w-full z-50 bg-transparent opacity backdrop-blur-md">
-  <div
-    className="py-2 px-4 sm:px-4 md:px-4
+    <header className="fixed top-0 left-0 w-full z-50 bg-transparent opacity backdrop-blur-md">
+      <div
+        className="py-2 px-4 sm:px-4 md:px-4
     relative transition-all duration-300
     w-full"
-  >
-{/* Right side - Desktop & Mobile combined */}
-<div className="flex items-center justify-between w-full min-h-[56px] sm:min-h-[64px]">
-  <div className="flex justify-between items-center w-full">
-    {/* Left: Logo */}
-    <Link href="/" className="flex items-center betalogo min-h-[40px] flex-shrink-0">
-      <Icons.betalogo className={`h-8 hidden md:block font-bold transition-all duration-300 fill-primary w-auto mt-2`} />
-      <Icons.logo className="md:hidden h-8 w-auto text-[hsl(var(--foreground))] fill-[hsl(var(--foreground))]" />
-    </Link>
-    {/* Right: Search + Menu on mobile, Search + AI Studio + Profile on desktop */}
-    <div className="flex items-center">
-      {/* Mobile Only */}
-      <div className="flex items-center gap-2 lg:hidden">
-        {!searchOpen ? (
-          <Search className="text-2xl cursor-pointer searchanything" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
-        ) : (
-          <X className="text-3xl cursor-pointer" onClick={() => setSearchOpen(false)} />
-        )}
-
-        {user?.id ? (
-          <div className="flex items-center gap-3">
-            <Link href="/dashboard">
-              <Button 
-                variant="outline" 
-                size="sm"
-                className="h-8 px-3 text-xs font-semibold"
-              >
-                Sell
-              </Button>
+      >
+        {/* Right side - Desktop & Mobile combined */}
+        <div className="flex items-center justify-between w-full min-h-[56px] sm:min-h-[64px]">
+          <div className="flex justify-between items-center w-full">
+            {/* Left: Logo */}
+            <Link href="/" className="flex items-center betalogo min-h-[40px] flex-shrink-0">
+              {isAiChat ? (
+                <Icons.logo className="h-8 w-auto text-[hsl(var(--foreground))] fill-[hsl(var(--foreground))]" />
+              ) : (
+                <>
+                  <Icons.betalogo className={`h-8 hidden md:block font-bold transition-all duration-300 fill-primary w-auto mt-2`} />
+                  <Icons.logo className="md:hidden h-8 w-auto text-[hsl(var(--foreground))] fill-[hsl(var(--foreground))]" />
+                </>
+              )}
             </Link>
-            <AccountDropdown4 user={user} />
-          </div>
-        ) : (
-          <div className="flex items-center gap-3">
-            <NavLoginButtonWrapper />
-          </div>
-        )}
+            {/* Right: Search + Menu on mobile, Search + AI Studio + Profile on desktop */}
+            <div className="flex items-center">
+              {/* Mobile Only */}
+              <div className="flex items-center gap-2 lg:hidden">
+                {!isAiChat && (
+                  !searchOpen ? (
+                    <Search className="text-2xl cursor-pointer searchanything" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
+                  ) : (
+                    <X className="text-3xl cursor-pointer" onClick={() => setSearchOpen(false)} />
+                  )
+                )}
 
-        {!menuOpen ? (
-          <Menu className="text-2xl cursor-pointer" onClick={() => setMenuOpen(true)} />
-        ) : (
-          <X className="text-3xl cursor-pointer" onClick={() => setMenuOpen(false)} />
-        )}
-      </div>
+                {user?.id ? (
+                  <div className="flex items-center gap-3">
+                    <Link href="/dashboard">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8 px-3 text-xs font-semibold"
+                      >
+                        Sell
+                      </Button>
+                    </Link>
+                    <AccountDropdown4 user={user} />
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-3">
+                    <NavLoginButtonWrapper />
+                  </div>
+                )}
 
-      {/* Desktop Only */}
-      <div className="hidden lg:flex items-center">
-        {!searchOpen ? (
-          <Search className="text-2xl cursor-pointer searchanything mr-4" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
-        ) : (
-          <X className="text-3xl cursor-pointer mr-4" onClick={() => setSearchOpen(false)} />
-        )}
-        
-        {user?.id ? (
-    <NotificationProvider>
-      <div className="mr-4"> 
-        <NotificationBell />
-      </div>
-    </NotificationProvider>
-  ) : null}
+                {!menuOpen ? (
+                  <Menu className="text-2xl cursor-pointer" onClick={() => setMenuOpen(true)} />
+                ) : (
+                  <X className="text-3xl cursor-pointer" onClick={() => setMenuOpen(false)} />
+                )}
+              </div>
 
-        <Link href="/dashboard" className="mr-4">
-        <Button variant="outline" size="lg" >          
-            Sell
-        </Button>
-        </Link>
-        
-        <AccountDropdown4 user={user} />
-      </div>
-    </div>
-  </div>
-</div>
-    {/* Mobile Menu */}
-    <AnimatePresence>
-      {menuOpen && (
-        <motion.div
-          variants={overlayVariants}
-          initial="initial"
-          animate="animate"
-          exit="exit"
-          transition={{ duration: 0.1 }}
-          className={`fixed "top-[60px]" left-0 w-full bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto whitespace-nowrap no-scrollbar`}
-        >
-           <ul className="text-lg space-y-6 px-4 py-6 mb-10">
-              {/* Home - Always visible */}
-              <li>
-                <Link href="/" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                  <Home />
-                  HOME
+              {/* Desktop Only */}
+              <div className="hidden lg:flex items-center">
+                {!isAiChat && (
+                  !searchOpen ? (
+                    <Search className="text-2xl cursor-pointer searchanything mr-4" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
+                  ) : (
+                    <X className="text-3xl cursor-pointer mr-4" onClick={() => setSearchOpen(false)} />
+                  )
+                )}
+
+                {user?.id ? (
+                  <NotificationProvider>
+                    <div className="mr-4">
+                      <NotificationBell />
+                    </div>
+                  </NotificationProvider>
+                ) : null}
+
+                <Link href="/dashboard" className="mr-4">
+                  <Button variant="outline" size="lg" >
+                    Sell
+                  </Button>
                 </Link>
-              </li>
 
-              {/* Dashboard - Only for logged-in users */}
-              {user?.id && (
+                <AccountDropdown4 user={user} />
+              </div>
+            </div>
+          </div>
+        </div>
+        {/* Mobile Menu */}
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.div
+              variants={overlayVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              transition={{ duration: 0.1 }}
+              className={`fixed "top-[60px]" left-0 w-full bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto whitespace-nowrap no-scrollbar`}
+            >
+              <ul className="text-lg space-y-6 px-4 py-6 mb-10">
+                {/* Home - Always visible */}
                 <li>
-                  <Link href="/dashboard" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <BarChart3 />
-                    DASHBOARD
+                  <Link href="/" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <Home />
+                    HOME
                   </Link>
                 </li>
-              )}
 
-              {/* My Assets - Only for logged-in users */}
-              {user?.id && (
+                {/* Dashboard - Only for logged-in users */}
+                {user?.id && (
+                  <li>
+                    <Link href="/dashboard" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                      <BarChart3 />
+                      DASHBOARD
+                    </Link>
+                  </li>
+                )}
+
+                {/* My Assets - Only for logged-in users */}
+                {user?.id && (
+                  <li>
+                    <Link href="/dashboard/my-assets" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                      <FolderOpen />
+                      MY ASSETS
+                    </Link>
+                  </li>
+                )}
+
+                {/* Marketplace - Always visible */}
                 <li>
-                  <Link href="/dashboard/my-assets" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <FolderOpen />
-                    MY ASSETS
+                  <Link href="/marketplace" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <Icons.exploreicon />
+                    MARKETPLACE
                   </Link>
                 </li>
-              )}
 
-              {/* Marketplace - Always visible */}
-              <li>
-                <Link href="/marketplace" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                  <Icons.exploreicon />
-                  MARKETPLACE
-                </Link>
-              </li>
+                {/* Generate - Always visible */}
+                <li>
+                  <Link href="/generate" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <Icons.generateicon />
+                    GENERATE
+                  </Link>
+                </li>
 
-              {/* Generate - Always visible */}
-              <li>
-                <Link href="/generate" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                  <Icons.generateicon />
-                  GENERATE
-                </Link>
-              </li>
+                {/* Community - Always visible */}
+                <li>
+                  <Link href="/community" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <Icons.communtiy />
+                    COMMUNITY
+                  </Link>
+                </li>
 
-              {/* Community - Always visible */}
-              <li>
-                <Link href="/community" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                  <Icons.communtiy />
-                  COMMUNITY
-                </Link>
-              </li>
+                {/* Academy - Always visible */}
+                <li>
+                  <Link
+                    href="/ai-academy"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex gap-2 items-center"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Icons.academyicon />
+                    ACADEMY
+                  </Link>
+                </li>
 
-              {/* Academy - Always visible */}
-              <li>
-                <Link 
-                  href="/ai-academy" 
-                  onClick={() => setMenuOpen(false)} 
-                  className="flex gap-2 items-center"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Icons.academyicon />
-                  ACADEMY
-                </Link>
-              </li>
+                {/* Pricing - Always visible */}
+                <li>
+                  <Link href="/pricing" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <CircleDollarSign />
+                    PRICING
+                  </Link>
+                </li>
 
-              {/* Pricing - Always visible */}
-              <li>
-                <Link href="/pricing" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                  <CircleDollarSign />
-                  PRICING
-                </Link>
-              </li>
+                {/* Blogs - Always visible */}
+                <li>
+                  <Link href="/blog" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <Icons.blogicon />
+                    BLOGS
+                  </Link>
+                </li>
 
-              {/* Blogs - Always visible */}
-              <li>
-                <Link href="/blog" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                  <Icons.blogicon />
-                  BLOGS
-                </Link>
-              </li>
+                {/* About Us - Always visible */}
+                <li>
+                  <Link href="/aboutus" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <Globe />
+                    ABOUT US
+                  </Link>
+                </li>
 
-              {/* About Us - Always visible */}
-              <li>
-                <Link href="/aboutus" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                  <Globe />
-                  ABOUT US
-                </Link>
-              </li>
+                {/* AI Studio - Always visible */}
+                <li>
+                  <Link
+                    href="https://rentprompts.ai"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex gap-2 items-center"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <HiOutlineCpuChip className="w-6 h-6" />
+                    AI STUDIO
+                  </Link>
+                </li>
+              </ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-              {/* AI Studio - Always visible */}
-              <li>
-                <Link
-                  href="https://rentprompts.ai"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex gap-2 items-center"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <HiOutlineCpuChip className="w-6 h-6" />
-                  AI STUDIO
-                </Link>
-              </li>
-            </ul>
-        </motion.div>
-      )}
-    </AnimatePresence>
-
-    {/* Search Overlay */}
-    <AnimatePresence>
-      {searchOpen && (
-        <motion.div
-          variants={overlayVariants}
-          initial="initial"
-          animate="animate"
-          exit="exit"
-          transition={{ duration: 0.1 }}
-          className={`fixed top-[60px] left-0 w-full bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50`}
-        >
-          <div className="px-4 w-full justify-self-center mt-6 md:w-1/2 max-md:max-w-96">
-            <SearchWrapper />
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  </div>
-</header>
+        {/* Search Overlay */}
+        <AnimatePresence>
+          {searchOpen && (
+            <motion.div
+              variants={overlayVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              transition={{ duration: 0.1 }}
+              className={`fixed top-[60px] left-0 w-full bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50`}
+            >
+              <div className="px-4 w-full justify-self-center mt-6 md:w-1/2 max-md:max-w-96">
+                <SearchWrapper />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </header>
 
   );
 };

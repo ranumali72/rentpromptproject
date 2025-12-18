@@ -1,10 +1,13 @@
 "use client";
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { MultiGenChat, updateMultiGenChat } from "@/services/chats/multiGenChatServices";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
-import { Plus, Trash2, ChevronLeft, ChevronRight, Search, Pencil, Check, X } from "lucide-react";
+import { Plus, Trash2, ChevronLeft, ChevronRight, Search, Pencil, Check, X, Folder, Image as ImageIcon, Video, SquarePen, Music, Play } from "lucide-react";
 import { toast } from "sonner";
+import Link from "next/link";
 
 interface MultiGenHistorySidebarProps {
     chats: MultiGenChat[];
@@ -17,21 +20,26 @@ interface MultiGenHistorySidebarProps {
     activeTab?: string;
     isLoading?: boolean;
     onUpdateChat?: (chatId: string, title: string) => void;
+    onSearchClick: () => void;
 }
 
-export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({ 
-    chats, 
-    activeChatId, 
-    onSelectChat, 
-    onNewChat, 
+export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
+    chats,
+    activeChatId,
+    onSelectChat,
+    onNewChat,
     onDeleteChat,
     isOpen,
     toggleOpen,
-    onUpdateChat
+    activeTab,
+    isLoading,
+    onUpdateChat,
+    onSearchClick
 }) => {
     const [searchQuery, setSearchQuery] = useState("");
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editingTitle, setEditingTitle] = useState("");
+    const [isMyStuffOpen, setIsMyStuffOpen] = useState(true);
     const editInputRef = useRef<HTMLInputElement>(null);
 
     const filteredChats = useMemo(() => {
@@ -83,147 +91,267 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
         }
     };
 
+    const [userAssets, setUserAssets] = useState<any[]>([]);
+    const [isLoadingAssets, setIsLoadingAssets] = useState(false);
+
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const fetchAssets = async () => {
+            try {
+                setIsLoadingAssets(true);
+                const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myaiassets/getMyAssets/marketplace?limit=4&depth=1`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    setUserAssets(data.data.docs || []);
+                }
+            } catch (error) {
+                console.error("Error fetching assets:", error);
+            } finally {
+                setIsLoadingAssets(false);
+            }
+        };
+
+        fetchAssets();
+    }, [isOpen]);
+
     return (
-        <div 
+        <div
             className={`border-r h-full flex flex-col bg-background/50 backdrop-blur-xl transition-all duration-300 ease-in-out ${isOpen ? 'w-64' : 'w-14 items-center'}`}
         >
-             {/* Header */}
-             <div className={`p-4 border-b flex items-center ${isOpen ? 'justify-between' : 'justify-center w-full p-2'}`}>
-                {isOpen && <span className="font-semibold text-sm">History</span>}
-                <Button 
-                    variant="ghost" 
-                    size="icon" 
+            {/* Header with Toggle, New Chat, and Search Icons */}
+            <div className={`p-4 flex items-center justify-between ${!isOpen ? 'flex-col gap-4' : ''}`}>
+                <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={toggleOpen}
-                    className="h-8 w-8"
+                    className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-transparent p-0"
                     title={isOpen ? "Collapse" : "Expand"}
                 >
-                    {isOpen ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
-                </Button>
-             </div>
-             
-             {/* New Chat Button */}
-             <div className="p-2 space-y-2">
-                <Button 
-                    onClick={onNewChat} 
-                    className={`w-full ${isOpen ? 'justify-start gap-2' : 'justify-center px-0'}`} 
-                    variant={isOpen ? "secondary" : "ghost"}
-                    size={isOpen ? "default" : "icon"}
-                    title="New Chat"
-                >
-                   <Plus size={18} /> 
-                   {isOpen && "New Chat"}
+                    <ChevronLeft size={18} className={`transition-transform duration-300 ${!isOpen ? 'rotate-180' : ''}`} />
                 </Button>
 
-                {/* Search Input - Collapsed & Expanded */}
-                <div className={`relative ${!isOpen ? 'flex justify-center' : ''}`}>
-                    {isOpen ? (
-                        <div className="relative w-full">
-                            <Search className="absolute left-2 top-2 h-3.5 w-3.5 text-muted-foreground" />
-                            <input
-                                className="w-full bg-secondary/30 rounded-md py-1.5 pl-8 pr-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground/50 transition-all border border-transparent focus:border-border/50"
-                                placeholder="Search history..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                            />
-                        </div>
-                    ) : (
-                        <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                            onClick={toggleOpen}
+                {isOpen && (
+                    <div className="flex items-center gap-2">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={onNewChat}
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-transparent"
+                            title="New Chat"
+                        >
+                            <SquarePen size={18} />
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={onSearchClick}
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-transparent"
                             title="Search"
                         >
                             <Search size={18} />
                         </Button>
+                    </div>
+                )}
+
+                {!isOpen && (
+                    <div className="flex flex-col items-center gap-4">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={onNewChat}
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-transparent"
+                            title="New Chat"
+                        >
+                            <SquarePen size={18} />
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={onSearchClick}
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-transparent"
+                            title="Search"
+                        >
+                            <Search size={18} />
+                        </Button>
+                    </div>
+                )}
+            </div>
+
+            {/* My Stuff Section - Only visible when sidebar is open */}
+            {isOpen && (
+                <div className="px-2 py-1 transition-all duration-300">
+                    <div
+                        onClick={() => setIsMyStuffOpen(!isMyStuffOpen)}
+                        className="flex items-center gap-2 p-2 rounded-xl hover:bg-accent/50 transition-all duration-200 group cursor-pointer"
+                    >
+                        <div className="flex items-center gap-2.5 flex-1">
+                            <Folder size={18} className={cn(
+                                "transition-colors duration-200 text-muted-foreground group-hover:text-foreground"
+                            )} />
+                            <span className="text-sm font-semibold tracking-tight">My Stuff</span>
+                        </div>
+                        <ChevronRight
+                            size={14}
+                            className={`text-muted-foreground/30 transition-transform duration-300 ${isMyStuffOpen ? 'rotate-90' : ''}`}
+                        />
+                    </div>
+
+                    <AnimatePresence>
+                        {isMyStuffOpen && (
+                            <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ duration: 0.3, ease: "easeInOut" }}
+                                className="overflow-hidden"
+                            >
+                                <div className="flex items-center gap-3 px-3 py-4">
+                                    {isLoadingAssets ? (
+                                        <div className="flex gap-3">
+                                            {[1, 2, 3, 4].map(i => (
+                                                <div key={i} className="w-10 h-10 rounded-full bg-accent/20 animate-pulse" />
+                                            ))}
+                                        </div>
+                                    ) : userAssets.length > 0 ? (
+                                        userAssets.map((asset) => (
+                                            <Link
+                                                key={asset.id}
+                                                href={`/dashboard/my-assets?type=${asset.mediaType}`}
+                                                className="relative group/item no-underline"
+                                            >
+                                                <div className="w-10 h-10 rounded-full overflow-hidden bg-secondary/30 border border-border/40 flex items-center justify-center group-hover/item:border-primary/50 transition-all duration-300 group-hover/item:scale-110 relative shadow-sm">
+                                                    {asset.mediaType === 'audio' ? (
+                                                        <div className="w-full h-full flex items-center justify-center bg-emerald-500/10">
+                                                            <Music size={16} className="text-emerald-500" />
+                                                        </div>
+                                                    ) : (
+                                                        <>
+                                                            <img
+                                                                src={asset.media.url}
+                                                                alt=""
+                                                                className="w-full h-full object-cover opacity-80 group-hover/item:opacity-100 transition-opacity"
+                                                            />
+                                                            {asset.mediaType === 'video' && (
+                                                                <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                                                                    <Video size={14} className="text-white fill-white/50" />
+                                                                </div>
+                                                            )}
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </Link>
+                                        ))
+                                    ) : (
+                                        <div className="text-[10px] text-muted-foreground/50 px-1 italic">No data</div>
+                                    )}
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </div>
+            )}
+
+            {/* CHATS Header */}
+            {isOpen && (
+                <div className="px-4 py-2">
+                    <span className="text-[10px] font-bold text-muted-foreground/60 tracking-widest uppercase">Chats</span>
+                </div>
+            )}
+
+            {/* Chat List - Only show when expanded */}
+            {isOpen && (
+                <div className="flex-1 overflow-y-auto px-2 space-y-1 no-scrollbar w-full py-2">
+                    {isLoading ? (
+                        <div className="space-y-3 px-2 py-4">
+                            {[1, 2, 3, 4, 5].map(i => (
+                                <div key={i} className="flex items-center gap-3">
+                                    <div className="w-2 h-2 rounded-full bg-accent/20 animate-pulse" />
+                                    <div className="h-4 bg-accent/20 rounded-md animate-pulse flex-1" />
+                                </div>
+                            ))}
+                        </div>
+                    ) : filteredChats.length === 0 ? (
+                        <div className="text-center text-xs text-muted-foreground/50 py-10">
+                            {searchQuery ? "No matches found" : "No data"}
+                        </div>
+                    ) : (
+                        filteredChats.map(chat => (
+                            <div
+                                key={chat.id}
+                                className={`group flex items-center p-2 text-sm rounded-md cursor-pointer hover:bg-accent/80 transition-colors 
+                                ${activeChatId === chat.id ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}
+                                ${isOpen ? 'justify-between gap-2' : 'justify-center mx-1'}
+                            `}
+                                onClick={() => !editingId && onSelectChat(chat)}
+                                title={!isOpen ? chat.title || "Untitled" : undefined}
+                            >
+                                {/* Only show content when expanded */}
+                                {isOpen && (
+                                    <>
+                                        {editingId === chat.id ? (
+                                            <div className="flex items-center gap-1 flex-1">
+                                                <input
+                                                    ref={editInputRef}
+                                                    type="text"
+                                                    value={editingTitle}
+                                                    onChange={(e) => setEditingTitle(e.target.value)}
+                                                    onKeyDown={(e) => handleKeyDown(e, chat.id)}
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    className="flex-1 bg-secondary/50 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-primary/30"
+                                                />
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-5 w-5 shrink-0"
+                                                    onClick={(e) => { e.stopPropagation(); handleSaveTitle(chat.id); }}
+                                                >
+                                                    <Check size={12} className="text-green-500" />
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-5 w-5 shrink-0"
+                                                    onClick={(e) => { e.stopPropagation(); handleCancelEdit(); }}
+                                                >
+                                                    <X size={12} className="text-destructive" />
+                                                </Button>
+                                            </div>
+                                        ) : (
+                                            <>
+                                                <span className="truncate flex-1 text-left">{chat.title || "Untitled"}</span>
+                                                <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="h-6 w-6 shrink-0"
+                                                        onClick={(e) => handleStartEdit(chat, e)}
+                                                        title="Edit title"
+                                                    >
+                                                        <Pencil size={12} className="text-muted-foreground hover:text-foreground" />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="h-6 w-6 shrink-0"
+                                                        onClick={(e) => { e.stopPropagation(); onDeleteChat(chat.id); }}
+                                                        title="Delete chat"
+                                                    >
+                                                        <Trash2 size={12} className="text-destructive" />
+                                                    </Button>
+                                                </div>
+                                            </>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+                        ))
                     )}
                 </div>
-             </div>
-             
-             {/* Separator - Only show when expanded */}
-             {isOpen && <Separator className="bg-border/50" />}
-
-             {/* Chat List - Only show when expanded */}
-             {isOpen && (
-             <div className="flex-1 overflow-y-auto px-2 space-y-1 no-scrollbar w-full py-2">
-                 {filteredChats.length === 0 && (
-                     <div className="text-center text-xs text-muted-foreground py-10">
-                         {searchQuery ? "No matches found" : "No history"}
-                     </div>
-                 )}
-                 
-                 {filteredChats.map(chat => (
-                    <div 
-                        key={chat.id} 
-                        className={`group flex items-center p-2 text-sm rounded-md cursor-pointer hover:bg-accent/80 transition-colors 
-                            ${activeChatId === chat.id ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}
-                            ${isOpen ? 'justify-between gap-2' : 'justify-center mx-1'}
-                        `}
-                        onClick={() => !editingId && onSelectChat(chat)}
-                        title={!isOpen ? chat.title || "Untitled" : undefined}
-                    >
-                       {/* Only show content when expanded */}
-                       {isOpen && (
-                           <>
-                               {editingId === chat.id ? (
-                                   <div className="flex items-center gap-1 flex-1">
-                                       <input
-                                           ref={editInputRef}
-                                           type="text"
-                                           value={editingTitle}
-                                           onChange={(e) => setEditingTitle(e.target.value)}
-                                           onKeyDown={(e) => handleKeyDown(e, chat.id)}
-                                           onClick={(e) => e.stopPropagation()}
-                                           className="flex-1 bg-secondary/50 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-primary/30"
-                                       />
-                                       <Button 
-                                           variant="ghost" 
-                                           size="icon" 
-                                           className="h-5 w-5 shrink-0"
-                                           onClick={(e) => { e.stopPropagation(); handleSaveTitle(chat.id); }}
-                                       >
-                                          <Check size={12} className="text-green-500" />
-                                       </Button>
-                                       <Button 
-                                           variant="ghost" 
-                                           size="icon" 
-                                           className="h-5 w-5 shrink-0"
-                                           onClick={(e) => { e.stopPropagation(); handleCancelEdit(); }}
-                                       >
-                                          <X size={12} className="text-destructive" />
-                                       </Button>
-                                   </div>
-                               ) : (
-                                   <>
-                                       <span className="truncate flex-1 text-left">{chat.title || "Untitled"}</span>
-                                       <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                                           <Button 
-                                               variant="ghost" 
-                                               size="icon" 
-                                               className="h-6 w-6 shrink-0"
-                                               onClick={(e) => handleStartEdit(chat, e)}
-                                               title="Edit title"
-                                           >
-                                              <Pencil size={12} className="text-muted-foreground hover:text-foreground" />
-                                           </Button>
-                                           <Button 
-                                               variant="ghost" 
-                                               size="icon" 
-                                               className="h-6 w-6 shrink-0"
-                                               onClick={(e) => { e.stopPropagation(); onDeleteChat(chat.id); }}
-                                               title="Delete chat"
-                                           >
-                                              <Trash2 size={12} className="text-destructive" />
-                                           </Button>
-                                       </div>
-                                   </>
-                               )}
-                           </>
-                       )}
-                    </div>
-                 ))}
-             </div>
-             )}
+            )}
         </div>
     );
 };
