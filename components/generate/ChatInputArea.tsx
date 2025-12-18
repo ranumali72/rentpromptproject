@@ -78,7 +78,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     <textarea
                         ref={chatTextareaRef}
                         placeholder={`Describe the ${activeTab} content you want to generate...`}
-                        className="w-full min-h-[40px] max-h-[160px] bg-transparent border-none outline-none focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none text-lg resize-none p-1.5 pr-10 placeholder:text-muted-foreground/50 scrollbar-hide shadow-none dark:shadow-none overflow-y-auto"
+                        className="w-full min-h-[40px] max-h-[100px] bg-transparent border-none outline-none focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none text-lg resize-none p-1.5 pr-10 placeholder:text-muted-foreground/50 scrollbar-hide shadow-none dark:shadow-none overflow-y-auto"
                         style={{ boxShadow: "none", scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                         value={prompt}
                         onInput={(e) => adjustTextareaHeight(e.target as HTMLTextAreaElement)}

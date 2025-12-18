@@ -16,7 +16,7 @@ const CodeBlock = ({ children, className }: { children: React.ReactNode; classNa
   const [copied, setCopied] = useState(false);
   const language = className?.replace('language-', '') || '';
   const code = String(children).replace(/\n$/, '');
-  
+
   const handleCopy = () => {
     navigator.clipboard.writeText(code);
     setCopied(true);
@@ -89,7 +89,7 @@ export const TextOutputFormatter: React.FC<TextOutputFormatterProps> = ({ conten
           ),
           h3: ({ children }) => (
             <h3 className="text-lg font-semibold text-foreground mt-5 mb-2 flex items-center gap-2">
-              <span className="w-1 h-5 bg-primary rounded-full" />
+              <span className="w-1 h-5 bg-white/20 rounded-full" />
               {children}
             </h3>
           ),
@@ -98,14 +98,14 @@ export const TextOutputFormatter: React.FC<TextOutputFormatterProps> = ({ conten
               {children}
             </h4>
           ),
-          
+
           // Paragraphs
           p: ({ children }) => (
             <p className="text-foreground/90 leading-7 my-3">
               {children}
             </p>
           ),
-          
+
           // Lists
           ul: ({ children }) => (
             <ul className="my-3 space-y-2 pl-1">
@@ -120,28 +120,28 @@ export const TextOutputFormatter: React.FC<TextOutputFormatterProps> = ({ conten
           li: ({ children, ordered, index }: any) => (
             <li className="flex items-start gap-3 text-foreground/90 leading-7">
               {ordered !== undefined ? (
-                <span className="text-primary font-bold text-sm min-w-[1.5rem] mt-0.5">
+                <span className="text-white/40 font-bold text-sm min-w-[1.5rem] mt-0.5">
                   {(index || 0) + 1}.
                 </span>
               ) : (
-                <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+                <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-white/30 shrink-0" />
               )}
               <span className="flex-1">{children}</span>
             </li>
           ),
-          
+
           // Blockquote
           blockquote: ({ children }) => (
-            <blockquote className="my-4 pl-4 py-3 pr-4 border-l-4 border-primary bg-primary/5 rounded-r-xl italic text-foreground/80">
+            <blockquote className="my-4 pl-4 py-3 pr-4 border-l-2 border-white/20 bg-white/5 rounded-r-xl italic text-white/70">
               {children}
             </blockquote>
           ),
-          
+
           // Horizontal rule
           hr: () => (
             <hr className="my-6 border-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
           ),
-          
+
           // Code blocks
           pre: ({ children }) => <>{children}</>,
           code: ({ inline, className, children }: any) => {
@@ -150,29 +150,29 @@ export const TextOutputFormatter: React.FC<TextOutputFormatterProps> = ({ conten
             }
             return <CodeBlock className={className}>{children}</CodeBlock>;
           },
-          
+
           // Links
           a: ({ href, children }) => (
-            <a 
-              href={href} 
-              target="_blank" 
+            <a
+              href={href}
+              target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline underline-offset-2 hover:text-primary/80 transition-colors"
             >
               {children}
             </a>
           ),
-          
+
           // Strong/Bold
           strong: ({ children }) => (
             <strong className="font-semibold text-foreground">{children}</strong>
           ),
-          
+
           // Emphasis/Italic
           em: ({ children }) => (
             <em className="italic text-foreground/80">{children}</em>
           ),
-          
+
           // Tables (if any)
           table: ({ children }) => (
             <div className="my-4 overflow-x-auto rounded-xl border border-border/50">
@@ -214,23 +214,23 @@ const HashtagSection: React.FC<{ content: string }> = ({ content }) => {
   // Extract all hashtags from content
   const hashtagMatches = content.match(/#[\w]+/g);
   if (!hashtagMatches || hashtagMatches.length === 0) return null;
-  
+
   // Get unique hashtags
-  const uniqueHashtags = [...new Set(hashtagMatches)];
-  
+  const uniqueHashtags = Array.from(new Set(hashtagMatches));
+
   // Only show if there are hashtags that look like social media tags
-  const socialHashtags = uniqueHashtags.filter(tag => 
+  const socialHashtags = uniqueHashtags.filter(tag =>
     !tag.match(/^#[0-9]+$/) && // Not just numbers like #1, #2
     tag.length > 2
   );
-  
+
   if (socialHashtags.length === 0) return null;
 
   return (
     <div className="flex flex-wrap gap-2 pt-4 mt-4 border-t border-border/30">
       {socialHashtags.slice(0, 10).map((tag, i) => (
-        <span 
-          key={i} 
+        <span
+          key={i}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-primary/15 to-primary/5 text-primary rounded-full text-sm font-medium border border-primary/20 hover:border-primary/40 hover:from-primary/25 hover:to-primary/10 transition-all cursor-pointer"
         >
           <Hash className="w-3.5 h-3.5" />

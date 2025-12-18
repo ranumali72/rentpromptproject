@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from "@/lib/utils";
+import { motion, AnimatePresence } from "framer-motion";
 import { Download, Share2, Bookmark, MoreVertical, Copy, ExternalLink, Globe, Pin, RefreshCw, Pencil, Volume2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
@@ -20,44 +21,97 @@ interface MessageListProps {
   handleMessageDownload: (msg: Message) => void;
   modelSettings?: any;
   scrollToBottomRef: React.RefObject<HTMLDivElement>;
+  activeTab?: string;
 
 }
 
-export const MessageList: React.FC<MessageListProps> = ({ 
-  messages, 
-  isGenerating, 
+const MediaLoadingPlaceholder = ({ type }: { type: 'image' | 'video' | 'audio' | 'text' }) => (
+  <div className={cn(
+    "relative w-full overflow-hidden rounded-2xl bg-white/[0.02] border border-white/5 shadow-2xl",
+    type === 'audio' ? "h-20 max-w-sm" : "aspect-square max-w-lg"
+  )}>
+    {/* Animated Blurred Background */}
+    <motion.div
+      animate={{
+        opacity: [0.4, 0.6, 0.4],
+        scale: [1, 1.1, 1],
+        rotate: [0, 90, 180, 270, 360]
+      }}
+      transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+      className="absolute -inset-[50%] bg-gradient-to-br from-indigo-500/20 via-fuchsia-500/10 to-blue-500/20 blur-[100px]"
+    />
+
+    {/* Moving Light Effect */}
+    <motion.div
+      animate={{
+        x: ['-100%', '100%'],
+        y: ['-100%', '100%']
+      }}
+      transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+      className="absolute inset-0 bg-gradient-to-br from-transparent via-white/[0.03] to-transparent z-10"
+    />
+
+    {/* Text Overlay */}
+    <div className="absolute inset-0 flex flex-col items-center justify-center z-20 gap-4">
+      <div className="flex items-center gap-2">
+        <div className="flex gap-1">
+          {[0, 1, 2].map((i) => (
+            <motion.div
+              key={i}
+              animate={{ opacity: [0.2, 1, 0.2] }}
+              transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
+              className="w-1.5 h-1.5 rounded-full bg-white/40"
+            />
+          ))}
+        </div>
+      </div>
+      <motion.p
+        animate={{ opacity: [0.3, 0.6, 0.3] }}
+        transition={{ duration: 2, repeat: Infinity }}
+        className="text-[10px] text-white/40 font-bold uppercase tracking-[0.2em]"
+      >
+        Creating {type === 'text' ? 'response' : type}...
+      </motion.p>
+    </div>
+  </div>
+);
+
+export const MessageList: React.FC<MessageListProps> = ({
+  messages,
+  isGenerating,
   isStreaming = false,
-  setPrompt, 
-  setAttachedImages, 
-  setPinnedContexts, 
-  handlePublishClick, 
-  handleMessageDownload, 
-  modelSettings, 
+  setPrompt,
+  setAttachedImages,
+  setPinnedContexts,
+  handlePublishClick,
+  handleMessageDownload,
+  modelSettings,
   scrollToBottomRef,
+  activeTab,
 
 }) => {
   return (
     <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-6 w-full max-w-5xl mx-auto z-10">
       {(messages || []).map((msg, idx) => (
         <div key={idx} className={cn("flex flex-col gap-1 animate-in fade-in slide-in-from-bottom-2", msg.role === "user" ? "items-end" : "items-start")}>
-          
+
           {/* Content Bubble */}
           <div className={cn(
             "rounded-2xl shadow-sm max-w-[95%] md:max-w-[85%]",
-            msg.role === "user" 
-              ? "bg-primary text-primary-foreground rounded-tr-none p-2" 
+            msg.role === "user"
+              ? "bg-white/[0.05] border border-white/10 text-white rounded-2xl px-4 py-2"
               : (msg.type === "image" || msg.type === "audio" || msg.type === "video")
                 ? "p-0 bg-transparent border-0 shadow-none" // No wrapper for media
-                : "bg-muted/40 border border-border/50 rounded-tl-none p-3" // Text bubble only
+                : "bg-transparent border-0 shadow-none p-0" // Removed card style for Assistant Text
           )}>
             {/* User Content Check (Image + Text) */}
             {msg.role === "user" && typeof msg.content === 'object' && msg.content.image ? (
               <div className="flex flex-col gap-2">
-                <img src={msg.content.image} alt="User Upload" className="max-w-[200px] rounded-lg border border-primary-foreground/20" />
-                <p className="whitespace-pre-wrap">{msg.content.prompt}</p>
+                <img src={msg.content.image} alt="User Upload" className="max-w-[200px] rounded-lg border border-white/10" />
+                <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">{msg.content.prompt}</p>
               </div>
             ) : (
-              msg.role === "user" && <p className="whitespace-pre-wrap">{msg.content}</p>
+              msg.role === "user" && <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">{msg.content}</p>
             )}
 
             {/* Assistant Content based on Type */}
@@ -69,7 +123,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                     {msg.sources && msg.sources.length > 0 && (
                       <WebSearchSources sources={msg.sources} className="mb-3" />
                     )}
-                    
+
                     {/* Show loading animation when streaming but no content yet */}
                     {isStreaming && idx === messages.length - 1 && (!msg.content || msg.content === "") ? (
                       <div className="flex items-center gap-3 py-2">
@@ -98,44 +152,39 @@ export const MessageList: React.FC<MessageListProps> = ({
                 {msg.type === "image" && (
                   <div className="space-y-2">
                     {/* Image - Clean without border */}
-                    <div className="relative">
-                      {/* Only render image if content exists and is valid URL */}
-                      {msg.content && msg.content.startsWith('http') ? (
-                        <div className="relative">
-                          {/* Loading skeleton - shown while image loads */}
-                          <div className="absolute inset-0 bg-secondary/50 animate-pulse rounded-lg flex items-center justify-center" 
-                               style={{ display: 'none' }} 
-                               id={`skeleton-${msg.timestamp}`}>
-                            <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                          </div>
-                          <img 
-                            src={msg.content} 
-                            alt="AI Generated" 
-                            className="rounded-xl max-w-full sm:max-w-lg shadow-lg w-full object-contain" 
-                            onLoad={(e) => {
-                              // Hide skeleton when loaded
-                              const skeleton = document.getElementById(`skeleton-${msg.timestamp}`);
-                              if (skeleton) skeleton.style.display = 'none';
-                              (e.target as HTMLImageElement).style.opacity = '1';
-                            }}
-                            onError={(e) => {
-                              // Show error state
-                              (e.target as HTMLImageElement).style.display = 'none';
-                              const parent = (e.target as HTMLImageElement).parentElement;
-                              if (parent) {
-                                parent.innerHTML = '<div class="flex items-center justify-center h-48 text-muted-foreground text-sm">Failed to load image</div>';
-                              }
-                            }}
-                            style={{ opacity: 1, transition: 'opacity 0.3s ease' }}
-                          />
-                        </div>
-                      ) : (
-                        /* Show loading state when image URL is not yet available */
-                        <div className="flex flex-col items-center justify-center h-48 sm:h-64 w-full sm:w-96 rounded-lg bg-secondary/30">
-                          <div className="w-10 h-10 border-2 border-primary/30 border-t-primary rounded-full animate-spin mb-3" />
-                          <span className="text-sm text-muted-foreground">Loading image...</span>
-                        </div>
-                      )}
+                    <div className="relative max-w-lg w-full aspect-square">
+                      <AnimatePresence mode="wait">
+                        {(!msg.content || !msg.content.startsWith('http')) ? (
+                          <motion.div
+                            key="placeholder"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="absolute inset-0 z-10"
+                          >
+                            <MediaLoadingPlaceholder type="image" />
+                          </motion.div>
+                        ) : (
+                          <motion.div
+                            key="image"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.8 }}
+                            className="relative z-20"
+                          >
+                            <img
+                              src={msg.content}
+                              alt="AI Generated"
+                              className="rounded-2xl w-full h-full object-cover shadow-2xl border border-white/10"
+                              onLoad={(e) => {
+                                (e.target as HTMLImageElement).classList.add('opacity-100');
+                              }}
+                            />
+
+                            {/* Actions overlay could go here if needed, but we have action bar below */}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
 
                     {/* Action Bar - All icons on left, icons only */}
@@ -144,7 +193,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                       <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mr-2">
                         {msg.modelName || "Image"}
                       </span>
-                      
+
                       {/* Copy */}
                       <button
                         onClick={() => {
@@ -207,10 +256,10 @@ export const MessageList: React.FC<MessageListProps> = ({
                         onClick={async () => {
                           if (navigator.share) {
                             try {
-                              await navigator.share({ 
-                                title: 'AI Generated Image', 
-                                text: 'Check out this AI generated image!', 
-                                url: msg.content 
+                              await navigator.share({
+                                title: 'AI Generated Image',
+                                text: 'Check out this AI generated image!',
+                                url: msg.content
                               });
                             } catch (err) {
                               navigator.clipboard.writeText(msg.content);
@@ -228,7 +277,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                       </button>
 
                       {/* Save */}
-                      <SaveMediaButton 
+                      <SaveMediaButton
                         output={msg.content}
                         mediaType="image"
                         sourceType="model"
@@ -250,7 +299,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                           </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start" className="w-48">
-                          <DropdownMenuItem 
+                          <DropdownMenuItem
                             onClick={() => window.open(msg.content, '_blank')}
                             className="gap-2 cursor-pointer"
                           >
@@ -258,7 +307,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                             Open in New Tab
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem 
+                          <DropdownMenuItem
                             onClick={() => handlePublishClick(msg)}
                             className="gap-2 cursor-pointer text-purple-500 font-medium"
                           >
@@ -275,8 +324,29 @@ export const MessageList: React.FC<MessageListProps> = ({
                 {msg.type === "video" && (
                   <div className="space-y-3 w-full max-w-lg">
                     {/* Video Container */}
-                    <div className="relative rounded-xl overflow-hidden bg-black shadow-lg">
-                      <video controls src={msg.content} className="w-full rounded-xl" />
+                    <div className="relative rounded-xl overflow-hidden bg-white/[0.02] shadow-lg">
+                      <AnimatePresence mode="wait">
+                        {(!msg.content || !msg.content.startsWith('http')) ? (
+                          <motion.div
+                            key="placeholder"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="w-full aspect-video"
+                          >
+                            <MediaLoadingPlaceholder type="video" />
+                          </motion.div>
+                        ) : (
+                          <motion.div
+                            key="video"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.8 }}
+                          >
+                            <video controls src={msg.content} className="w-full rounded-xl" />
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
 
                     {/* Action Bar - All icons on left, icons only */}
@@ -325,10 +395,10 @@ export const MessageList: React.FC<MessageListProps> = ({
                         onClick={async () => {
                           if (navigator.share) {
                             try {
-                              await navigator.share({ 
-                                title: 'AI Generated Video', 
-                                text: 'Check out this AI generated video!', 
-                                url: msg.content 
+                              await navigator.share({
+                                title: 'AI Generated Video',
+                                text: 'Check out this AI generated video!',
+                                url: msg.content
                               });
                             } catch (err) {
                               navigator.clipboard.writeText(msg.content);
@@ -346,7 +416,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                       </button>
 
                       {/* Save */}
-                      <SaveMediaButton 
+                      <SaveMediaButton
                         output={msg.content}
                         mediaType="video"
                         sourceType="model"
@@ -366,7 +436,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                           </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start" className="w-48">
-                          <DropdownMenuItem 
+                          <DropdownMenuItem
                             onClick={() => window.open(msg.content, '_blank')}
                             className="gap-2 cursor-pointer"
                           >
@@ -382,12 +452,31 @@ export const MessageList: React.FC<MessageListProps> = ({
                 {/* Audio Output */}
                 {msg.type === "audio" && (
                   <div className="w-full max-w-sm space-y-2">
-                    {/* Clean Audio Player */}
-                    <audio 
-                      controls 
-                      src={msg.content} 
-                      className="w-full h-12 rounded-lg"
-                    />
+                    <AnimatePresence mode="wait">
+                      {(!msg.content || !msg.content.startsWith('http')) ? (
+                        <motion.div
+                          key="placeholder"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                        >
+                          <MediaLoadingPlaceholder type="audio" />
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="audio"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.8 }}
+                        >
+                          <audio
+                            controls
+                            src={msg.content}
+                            className="w-full h-12 rounded-lg"
+                          />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
 
                     {/* Action Bar - Model name + icons */}
                     <div className="flex items-center gap-1">
@@ -435,10 +524,10 @@ export const MessageList: React.FC<MessageListProps> = ({
                         onClick={async () => {
                           if (navigator.share) {
                             try {
-                              await navigator.share({ 
-                                title: 'AI Generated Audio', 
-                                text: 'Check out this AI generated audio!', 
-                                url: msg.content 
+                              await navigator.share({
+                                title: 'AI Generated Audio',
+                                text: 'Check out this AI generated audio!',
+                                url: msg.content
                               });
                             } catch (err) {
                               navigator.clipboard.writeText(msg.content);
@@ -456,7 +545,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                       </button>
 
                       {/* Save */}
-                      <SaveMediaButton 
+                      <SaveMediaButton
                         output={msg.content}
                         mediaType="audio"
                         sourceType="model"
@@ -476,7 +565,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                           </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start" className="w-48">
-                          <DropdownMenuItem 
+                          <DropdownMenuItem
                             onClick={() => window.open(msg.content, '_blank')}
                             className="gap-2 cursor-pointer"
                           >
@@ -491,15 +580,15 @@ export const MessageList: React.FC<MessageListProps> = ({
               </div>
             )}
           </div>
-          
+
           {/* Text Output Action Bar - OUTSIDE bubble, at same level as User Message Actions */}
           {msg.role === "assistant" && msg.type === "text" && !isStreaming && msg.content && (
             <div className="flex items-center gap-1 mt-2">
-              {/* Model Name */}
-              <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mr-2">
-                {msg.modelName || "Text"}
+              {/* Model Name - Subtle label */}
+              <span className="text-[10px] text-white/20 uppercase tracking-[0.2em] font-bold mr-3">
+                {msg.modelName || "AI Assistant"}
               </span>
-              
+
               {/* Copy Button */}
               <button
                 onClick={() => {
@@ -507,10 +596,10 @@ export const MessageList: React.FC<MessageListProps> = ({
                   navigator.clipboard.writeText(content);
                   toast.success('Copied!');
                 }}
-                className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
+                className="p-1 rounded-md hover:bg-white/5 text-white/30 hover:text-white/60 transition-all"
                 title="Copy"
               >
-                <Copy className="w-4 h-4" />
+                <Copy className="w-3.5 h-3.5" />
               </button>
 
               {/* Pin Button */}
@@ -521,10 +610,10 @@ export const MessageList: React.FC<MessageListProps> = ({
                   setPinnedContexts(prev => [...prev, pinnedItem]);
                   toast.success('Pinned!');
                 }}
-                className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
+                className="p-1 rounded-md hover:bg-white/5 text-white/30 hover:text-white/60 transition-all"
                 title="Pin"
               >
-                <Pin className="w-4 h-4" />
+                <Pin className="w-3.5 h-3.5" />
               </button>
 
               {/* Regenerate Button */}
@@ -543,10 +632,10 @@ export const MessageList: React.FC<MessageListProps> = ({
                       toast.success('Prompt loaded!');
                     }
                   }}
-                  className="p-1.5 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-primary transition-all"
+                  className="p-1 rounded-md hover:bg-white/5 text-white/30 hover:text-white/60 transition-all"
                   title="Regenerate"
                 >
-                  <RefreshCw className="w-4 h-4" />
+                  <RefreshCw className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
@@ -567,10 +656,10 @@ export const MessageList: React.FC<MessageListProps> = ({
                   }
                   toast.success('Loaded to input for editing');
                 }}
-                className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
+                className="p-1 rounded-md hover:bg-white/5 text-white/20 hover:text-white/40 transition-all"
                 title="Edit prompt"
               >
-                <Pencil className="w-3.5 h-3.5" />
+                <Pencil className="w-3 h-3" />
               </button>
 
               {/* Copy Button */}
@@ -580,10 +669,10 @@ export const MessageList: React.FC<MessageListProps> = ({
                   navigator.clipboard.writeText(content);
                   toast.success('Copied to clipboard!');
                 }}
-                className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
+                className="p-1 rounded-md hover:bg-white/5 text-white/20 hover:text-white/40 transition-all"
                 title="Copy to clipboard"
               >
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="w-3 h-3" />
               </button>
 
               {/* Pin Button */}
@@ -592,12 +681,12 @@ export const MessageList: React.FC<MessageListProps> = ({
                   const content = typeof msg.content === 'object' ? msg.content.prompt : msg.content;
                   let type = 'text';
                   let finalContent = content;
-                  
+
                   if (typeof msg.content === 'object' && msg.content.image) {
                     type = 'image';
                     finalContent = msg.content.image;
                   }
-                  
+
                   const pinnedItem = { id: Date.now().toString(), type: type, content: finalContent };
                   setPinnedContexts(prev => [...prev, pinnedItem]);
                   toast.success('Pinned to context');
@@ -612,20 +701,18 @@ export const MessageList: React.FC<MessageListProps> = ({
         </div>
       ))}
 
-      {/* Show bottom loader only for non-text (non-streaming) generation */}
-      {isGenerating && !isStreaming && (
-        <div className="flex flex-col items-start gap-2 animate-pulse">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground uppercase tracking-wider">
-            Assistant
-          </div>
-          <div className="bg-muted/40 border border-border/50 rounded-2xl rounded-tl-none p-4 flex items-center gap-3">
-            <div className="flex gap-1">
-              <span className="w-2 h-2 rounded-full bg-primary/50 animate-bounce" style={{ animationDelay: '0ms' }}></span>
-              <span className="w-2 h-2 rounded-full bg-primary/50 animate-bounce" style={{ animationDelay: '150ms' }}></span>
-              <span className="w-2 h-2 rounded-full bg-primary/50 animate-bounce" style={{ animationDelay: '300ms' }}></span>
-            </div>
-            <span className="text-sm text-muted-foreground">Generating magic...</span>
-          </div>
+      {/* Show bottom loader only for non-text generation */}
+      {isGenerating && !isStreaming && activeTab !== 'text' && (
+        <div className="flex flex-col items-start gap-3 mt-4">
+          {/* Find last user message to determine generation type */}
+          {(() => {
+            const lastUserMsg = [...messages].reverse().find(m => m.role === 'user');
+            const typeHint = (lastUserMsg && typeof lastUserMsg.content === 'object' && lastUserMsg.content.type)
+              ? lastUserMsg.content.type
+              : activeTab || messages[messages.length - 1]?.type || 'image';
+
+            return <MediaLoadingPlaceholder type={typeHint as any} />;
+          })()}
         </div>
       )}
 

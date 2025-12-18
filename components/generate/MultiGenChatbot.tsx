@@ -1487,9 +1487,9 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
 
 
-                        {/* Empty State / Hero Section - Full viewport height with centered content */}
+                        {/* Empty State / Hero Section - Balanced viewport spacing with clear header headroom */}
                         {!handleFullLayout && (
-                            <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center text-center p-6 relative overflow-hidden">
+                            <div className="min-h-screen flex flex-col items-center justify-start text-center p-6 pt-32 md:pt-40 relative overflow-hidden">
                                 {/* Visual Accent - Subtle Background Glows */}
                                 <div className="absolute top-1/4 left-1/4 w-[32rem] h-[32rem] bg-indigo-500/10 rounded-full blur-[140px] -z-10 animate-pulse" />
                                 <div className="absolute bottom-1/4 right-1/4 w-[32rem] h-[32rem] bg-violet-500/10 rounded-full blur-[140px] -z-10 animate-pulse delay-1000" />
@@ -1498,9 +1498,9 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                     initial={{ opacity: 0, y: -20 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ duration: 0.8 }}
-                                    className="relative mb-6"
+                                    className="relative mb-4"
                                 >
-                                    <h1 className="text-6xl md:text-8xl font-black pb-2 bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-400 to-indigo-600 tracking-tighter leading-none uppercase">
+                                    <h1 className="text-5xl md:text-7xl font-black pb-2 bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-400 to-indigo-600 tracking-tighter leading-none uppercase">
                                         Magic Studio
                                     </h1>
                                     <div className="absolute -inset-x-0 -bottom-2 h-1 bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent blur-md rounded-full mx-auto w-2/3" />
@@ -1510,21 +1510,21 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                     initial={{ opacity: 0, y: 20 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ duration: 0.8, delay: 0.2 }}
-                                    className="text-white/60 text-xl md:text-3xl max-w-4xl mb-12 tracking-tight font-medium"
+                                    className="text-white/60 text-lg md:text-2xl max-w-3xl mb-10 tracking-tight font-medium"
                                 >
                                     Unleash your creativity with the world's most powerful AI models.<br className="hidden md:block" />
                                     Transform simple thoughts into extraordinary content.
                                 </motion.p>
 
                                 {/* Prompt Box integrated into hero for landing view */}
-                                <div className="w-full max-w-4xl animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
+                                <div className="w-full max-w-3xl animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
                                     <div className="bg-background/20 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-[0_30px_60px_-15px_rgba(0,0,0,0.6)] overflow-visible relative transition-all duration-500 hover:shadow-primary/5 hover:border-white/30 group/box">
 
                                         <div className="px-5 py-3 relative z-10">
                                             <textarea
                                                 ref={landingTextareaRef}
                                                 placeholder={`Describe the ${activeTab} content you want to generate...`}
-                                                className="w-full min-h-[40px] max-h-[160px] bg-transparent border-none outline-none focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none text-lg resize-none p-1.5 pr-10 placeholder:text-muted-foreground/50 scrollbar-hide shadow-none dark:shadow-none overflow-y-auto"
+                                                className="w-full min-h-[40px] max-h-[100px] bg-transparent border-none outline-none focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none text-lg resize-none p-1.5 pr-10 placeholder:text-muted-foreground/50 scrollbar-hide shadow-none dark:shadow-none overflow-y-auto"
                                                 style={{ boxShadow: "none", scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                                                 value={prompt}
                                                 onInput={(e) => adjustTextareaHeight(e.target as HTMLTextAreaElement)}
@@ -1992,23 +1992,34 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                     onSelect={(prompt) => setPrompt(prompt)}
                                 />
 
-                                {/* Full Chat Toggle Button - Redesigned with premium "Business" style */}
+                                {/* Full Chat Toggle Button - Floating on the right side of the screen */}
                                 <div className="fixed bottom-10 right-10 z-50">
                                     <Link href="/generate/ai-chat">
                                         <motion.button
-                                            whileHover={{ y: -4, scale: 1.02 }}
+                                            initial={{ opacity: 0, x: 100 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            whileHover={{ 
+                                                y: -5,
+                                                scale: 1.05,
+                                                boxShadow: "0 10px 25px -5px rgba(99, 102, 241, 0.4), 0 10px 10px -5px rgba(99, 102, 241, 0.2)"
+                                            }}
                                             whileTap={{ scale: 0.98 }}
-                                            className="relative flex items-center gap-3 px-8 py-4 bg-background/80 backdrop-blur-xl border border-primary/30 text-foreground rounded-2xl shadow-[0_20px_40px_-15px_rgba(0,0,0,0.3)] hover:border-primary/60 transition-all duration-300 group overflow-hidden"
+                                            className="group relative flex items-center gap-3 px-6 py-4 bg-gradient-to-br from-primary/90 to-indigo-600/90 backdrop-blur-md border border-primary/40 text-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden"
                                         >
-                                            <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                                            <MessageSquare className="w-6 h-6 text-primary group-hover:scale-110 transition-transform duration-300" />
-                                            <span className="font-bold text-lg tracking-tight">Full AI Chat</span>
+                                            {/* Main content */}
+                                            <div className="relative z-10 flex items-center gap-3">
+                                                <MessageSquare className="w-5 h-5 text-white" />
+                                                <span className="font-bold text-base tracking-tight">AI Chat</span>
+                                            </div>
 
-                                            {/* Gradient Underline matching Business style */}
-                                            <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-primary to-transparent h-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                                            {/* Animated Shine Effect */}
-                                            <div className="absolute top-0 -inset-full h-full w-1/2 z-5 block transform -skew-x-12 bg-gradient-to-r from-transparent to-white/10 opacity-40 group-hover:animate-shine" />
+                                            {/* Animated gradient background */}
+                                            <div className="absolute inset-0 bg-gradient-to-r from-primary/80 via-indigo-500/80 to-purple-600/80 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                                            
+                                            {/* Shine effect */}
+                                            <div className="absolute top-0 -inset-full h-full w-1/2 transform -skew-x-12 bg-gradient-to-r from-transparent to-white/20 group-hover:animate-shine" />
+                                            
+                                            {/* Glow effect */}
+                                            <div className="absolute -inset-1 bg-primary/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                                         </motion.button>
                                     </Link>
                                 </div>
@@ -2038,6 +2049,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                     handleMessageDownload={handleMessageDownload}
                                     modelSettings={modelSettings}
                                     scrollToBottomRef={scrollToBottomRef}
+                                    activeTab={activeTab}
                                 />
                             )
                         )}
