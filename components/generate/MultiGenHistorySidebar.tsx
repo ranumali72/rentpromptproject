@@ -209,44 +209,97 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                                 transition={{ duration: 0.3, ease: "easeInOut" }}
                                 className="overflow-hidden"
                             >
-                                <div className="flex items-center gap-3 px-3 py-4">
+                                <div className="flex items-center gap-2 px-2 py-3">
                                     {isLoadingAssets ? (
-                                        <div className="flex gap-3">
+                                        <div className="flex gap-2">
                                             {[1, 2, 3, 4].map(i => (
-                                                <div key={i} className="w-10 h-10 rounded-full bg-accent/20 animate-pulse" />
+                                                <div key={i} className="w-14 h-14 rounded-full bg-accent/20 animate-pulse" />
                                             ))}
                                         </div>
                                     ) : userAssets.length > 0 ? (
-                                        userAssets.map((asset) => (
-                                            <Link
-                                                key={asset.id}
-                                                href={`/dashboard/my-assets?type=${asset.mediaType}`}
-                                                className="relative group/item no-underline"
-                                            >
-                                                <div className="w-10 h-10 rounded-full overflow-hidden bg-secondary/30 border border-border/40 flex items-center justify-center group-hover/item:border-primary/50 transition-all duration-300 group-hover/item:scale-110 relative shadow-sm">
-                                                    {asset.mediaType === 'audio' ? (
-                                                        <div className="w-full h-full flex items-center justify-center bg-emerald-500/10">
-                                                            <Music size={16} className="text-emerald-500" />
-                                                        </div>
-                                                    ) : (
-                                                        <>
-                                                            <img
-                                                                src={asset.media.url}
-                                                                alt=""
-                                                                className="w-full h-full object-cover opacity-80 group-hover/item:opacity-100 transition-opacity"
-                                                            />
-                                                            {asset.mediaType === 'video' && (
-                                                                <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                                                                    <Video size={14} className="text-white fill-white/50" />
+                                        userAssets.slice(0, 4).map((asset) => {
+                                            const hasValidMedia = asset.media?.url || asset.media?.thumbnailUrl;
+
+                                            return (
+                                                <Link
+                                                    key={asset.id}
+                                                    href={`/dashboard/my-assets?type=${asset.mediaType}`}
+                                                    className="relative group/item no-underline shrink-0"
+                                                >
+                                                    <div className="w-14 h-14 rounded-full overflow-hidden bg-secondary/50 border-2 border-border/50 flex items-center justify-center group-hover/item:border-primary/60 transition-all duration-300 group-hover/item:scale-105 relative shadow-md">
+                                                        {asset.mediaType === 'audio' ? (
+                                                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-emerald-500/30 via-teal-500/20 to-cyan-500/30 relative">
+                                                                {/* Animated background pulse */}
+                                                                <div className="absolute inset-0 bg-gradient-to-br from-emerald-400/10 to-teal-400/10 animate-pulse" />
+                                                                <Music size={24} className="text-emerald-300 relative z-10 group-hover/item:scale-110 transition-transform" strokeWidth={2.5} />
+                                                            </div>
+                                                        ) : asset.mediaType === 'video' ? (
+                                                            <>
+                                                                {hasValidMedia ? (
+                                                                    <>
+                                                                        <img
+                                                                            src={asset.media?.thumbnailUrl || asset.media?.url}
+                                                                            alt=""
+                                                                            className="w-full h-full object-cover brightness-90 group-hover/item:brightness-100 transition-all"
+                                                                            onError={(e) => {
+                                                                                e.currentTarget.style.display = 'none';
+                                                                                const parent = e.currentTarget.parentElement;
+                                                                                if (parent) {
+                                                                                    const fallback = parent.querySelector('.video-fallback');
+                                                                                    if (fallback) fallback.classList.remove('hidden');
+                                                                                }
+                                                                            }}
+                                                                        />
+                                                                        <div className="video-fallback hidden w-full h-full flex items-center justify-center bg-gradient-to-br from-violet-500/30 via-purple-500/20 to-indigo-500/30">
+                                                                            <Video size={24} className="text-violet-300" strokeWidth={2.5} />
+                                                                        </div>
+                                                                    </>
+                                                                ) : (
+                                                                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-violet-500/30 via-purple-500/20 to-indigo-500/30">
+                                                                        <Video size={24} className="text-violet-300" strokeWidth={2.5} />
+                                                                    </div>
+                                                                )}
+                                                                {/* Play Button Overlay */}
+                                                                <div className="absolute inset-0 flex items-center justify-center">
+                                                                    <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-xl ring-2 ring-white/20 group-hover/item:scale-110 transition-transform">
+                                                                        <Play size={16} className="text-black ml-0.5" fill="black" />
+                                                                    </div>
                                                                 </div>
-                                                            )}
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </Link>
-                                        ))
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                {hasValidMedia ? (
+                                                                    <>
+                                                                        <img
+                                                                            src={asset.media?.url}
+                                                                            alt=""
+                                                                            className="w-full h-full object-cover"
+                                                                            onError={(e) => {
+                                                                                e.currentTarget.style.display = 'none';
+                                                                                const parent = e.currentTarget.parentElement;
+                                                                                if (parent) {
+                                                                                    const fallback = parent.querySelector('.image-fallback');
+                                                                                    if (fallback) fallback.classList.remove('hidden');
+                                                                                }
+                                                                            }}
+                                                                        />
+                                                                        <div className="image-fallback hidden w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500/20 to-cyan-500/20">
+                                                                            <ImageIcon size={22} className="text-blue-400" />
+                                                                        </div>
+                                                                    </>
+                                                                ) : (
+                                                                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500/20 to-cyan-500/20">
+                                                                        <ImageIcon size={22} className="text-blue-400" />
+                                                                    </div>
+                                                                )}
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </Link>
+                                            )
+                                        })
                                     ) : (
-                                        <div className="text-[10px] text-muted-foreground/50 px-1 italic">No data</div>
+                                        <div className="text-[10px] text-muted-foreground/50 px-1 italic">No assets yet</div>
                                     )}
                                 </div>
                             </motion.div>

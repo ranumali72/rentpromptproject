@@ -73,12 +73,12 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 }) => {
     return (
         <div className={cn("w-full max-w-3xl mx-auto px-4 z-20", className)}>
-            <div className="bg-background/20 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-[0_30px_60px_-15px_rgba(0,0,0,0.6)] overflow-visible relative transition-all duration-500 hover:shadow-primary/5 hover:border-white/30 group/box">
-                <div className="px-5 py-3 relative z-10">
+            <div className="bg-background/20 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-[0_20px_40px_-10px_rgba(0,0,0,0.5)] overflow-visible relative transition-all duration-500 hover:shadow-primary/5 hover:border-white/30 group/box">
+                <div className="px-4 py-1.5 relative z-10">
                     <textarea
                         ref={chatTextareaRef}
                         placeholder={`Describe the ${activeTab} content you want to generate...`}
-                        className="w-full min-h-[40px] max-h-[100px] bg-transparent border-none outline-none focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none text-lg resize-none p-1.5 pr-10 placeholder:text-muted-foreground/50 scrollbar-hide shadow-none dark:shadow-none overflow-y-auto"
+                        className="w-full min-h-[24px] max-h-[42px] bg-transparent border-none outline-none focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none text-sm resize-none p-0.5 pr-8 placeholder:text-muted-foreground/50 scrollbar-hide shadow-none dark:shadow-none overflow-y-auto"
                         style={{ boxShadow: "none", scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                         value={prompt}
                         onInput={(e) => adjustTextareaHeight(e.target as HTMLTextAreaElement)}
@@ -95,19 +95,19 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     />
 
                     {/* Magic Prompt Button (Inside Textarea - Chat Mode) */}
-                    <div className="absolute top-2 right-2 z-20">
+                    <div className="absolute top-1 right-1.5 z-20">
                         <button
                             onClick={handleMagicPrompt}
                             disabled={isEnhancing || !prompt.trim()}
                             className={cn(
-                                "p-1.5 rounded-full transition-all duration-200",
+                                "p-1 rounded-full transition-all duration-200",
                                 isEnhancing
                                     ? "bg-violet-500/20 text-violet-600"
                                     : "bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 text-muted-foreground hover:from-violet-500/20 hover:to-fuchsia-500/20 hover:text-violet-600"
                             )}
                             title="Enhance prompt"
                         >
-                            <Sparkles className={cn("w-3.5 h-3.5", isEnhancing && "animate-spin")} />
+                            <Sparkles className={cn("w-3 h-3", isEnhancing && "animate-spin")} />
                         </button>
                     </div>
 
@@ -144,14 +144,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     )}
                 </div>
 
-                {/* Bottom Toolbar - Synchronized with Landing */}
-                <div className="flex items-center justify-between gap-4 py-4 px-8 bg-white/[0.01] backdrop-blur-3xl rounded-b-3xl border-t border-white/[0.03]">
-                    <div className="flex items-center gap-1.5 flex-wrap">
+                {/* Bottom Toolbar - Compact Single Row */}
+                <div className="flex items-center justify-between gap-2 py-1.5 px-4 bg-white/[0.01] backdrop-blur-3xl rounded-b-2xl border-t border-white/[0.03]">
+                    <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide">
                         {/* Add Button Menu (Uploads etc) */}
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <button className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all hover:scale-105">
-                                    <Plus className="w-4 h-4 text-foreground" />
+                                <button className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all shrink-0">
+                                    <Plus className="w-3.5 h-3.5 text-foreground" />
                                 </button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-48">
@@ -182,16 +182,16 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                             <DropdownMenuTrigger asChild>
                                 <button
                                     className={cn(
-                                        "flex items-center gap-1.5 h-10 px-4 rounded-xl text-xs font-medium transition-all hover:scale-105",
+                                        "flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
                                         (webSearchEnabled)
                                             ? "bg-primary/10 text-primary border border-primary/30"
                                             : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground"
                                     )}
                                 >
                                     <Wrench className="w-3 h-3" />
-                                    <span className="hidden sm:inline">Tools</span>
-                                    {webSearchEnabled && <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-pulse" />}
-                                    <ChevronDown className="w-3 h-3 opacity-60" />
+                                    <span>Tools</span>
+                                    {webSearchEnabled && <span className="w-1 h-1 rounded-full bg-cyan-500 animate-pulse" />}
+                                    <ChevronDown className="w-2.5 h-2.5 opacity-60" />
                                 </button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className="w-52" align="start" sideOffset={8}>
@@ -260,7 +260,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                 <DropdownMenuTrigger asChild>
                                     <button
                                         className={cn(
-                                            "flex items-center gap-1.5 h-10 px-4 rounded-xl text-xs font-medium transition-all",
+                                            "flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
                                             systemPrompt.trim()
                                                 ? "bg-violet-500/10 text-violet-600 border border-violet-500/20 dark:bg-violet-500/10 dark:text-violet-400 dark:border-violet-500/20"
                                                 : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground"
@@ -268,7 +268,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                     >
                                         <MessageSquare className="w-3 h-3" />
                                         <span>System</span>
-                                        {systemPrompt.trim() && <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />}
+                                        {systemPrompt.trim() && <span className="w-1 h-1 rounded-full bg-violet-500" />}
                                     </button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent className="w-[340px] p-0" align="start" sideOffset={8}>
@@ -311,10 +311,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         {/* Generation Type Selector - Integrated Style */}
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <button className="flex items-center gap-2 h-10 px-4 rounded-xl text-xs font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground">
-                                    {React.createElement(tabs.find(t => t.id === activeTab)?.icon || Type, { className: "w-4 h-4" })}
-                                    <span className="hidden sm:inline">{tabs.find(t => t.id === activeTab)?.label}</span>
-                                    <ChevronDown className="w-3.5 h-3.5 opacity-40" />
+                                <button className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground shrink-0">
+                                    {React.createElement(tabs.find(t => t.id === activeTab)?.icon || Type, { className: "w-3 h-3" })}
+                                    <span>{tabs.find(t => t.id === activeTab)?.label}</span>
+                                    <ChevronDown className="w-2.5 h-2.5 opacity-40" />
                                 </button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className="w-48" align="start" sideOffset={8}>
@@ -337,7 +337,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         {/* Model Selector Pill */}
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <button className="flex items-center gap-1.5 h-10 px-4 rounded-xl text-xs font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-foreground transition-all max-w-[180px]">
+                                <button className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all max-w-[140px] shrink-0">
                                     {selectedModel ? (
                                         <>
                                             <span className="truncate">{selectedModel.name}</span>
@@ -453,14 +453,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                             <DropdownMenuTrigger asChild disabled={!selectedModel?.settings || selectedModel.settings.length === 0}>
                                 <button
                                     className={cn(
-                                        "flex items-center gap-1.5 h-10 px-4 rounded-xl text-xs font-medium transition-all",
+                                        "flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
                                         selectedModel?.settings && selectedModel.settings.length > 0
                                             ? "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground"
                                             : "bg-white/[0.01] text-muted-foreground/30 border border-white/5 cursor-not-allowed opacity-50"
                                     )}
                                 >
                                     <Settings2 className="w-3 h-3" />
-                                    <span className="hidden sm:inline">Settings</span>
+                                    <span>Settings</span>
                                 </button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className="w-[300px] p-0" align="start" sideOffset={8}>
@@ -486,19 +486,19 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     </div>
 
                     {/* Send Button Group */}
-                    <div className="flex items-center gap-1.5 pl-2">
+                    <div className="flex items-center gap-1 shrink-0">
                         {/* Voice Button */}
                         <button
                             onClick={handleVoiceInput}
                             className={cn(
-                                "flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-200 hover:scale-105",
+                                "flex items-center justify-center w-7 h-7 rounded-lg transition-all duration-200",
                                 isListening
                                     ? "bg-red-500 text-white animate-pulse shadow-md shadow-red-500/20"
                                     : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground"
                             )}
                             title="Speak to type"
                         >
-                            {isListening ? <Volume2 className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                            {isListening ? <Volume2 className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
                         </button>
 
                         {/* Send / Stop Button */}
@@ -506,24 +506,24 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         {isGenerating ? (
                             <button
                                 onClick={handleStopGeneration}
-                                className="flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-200 shrink-0 bg-red-500 text-white shadow-lg shadow-red-500/25 hover:bg-red-600 hover:scale-105 active:scale-95"
+                                className="flex items-center justify-center w-7 h-7 rounded-lg transition-all duration-200 shrink-0 bg-red-500 text-white shadow-md shadow-red-500/25 hover:bg-red-600 active:scale-95"
                                 title="Stop generation"
                             >
-                                <Square className="w-4 h-4 fill-current" />
+                                <Square className="w-3.5 h-3.5 fill-current" />
                             </button>
                         ) : (
                             <button
                                 onClick={handleGenerateWrapper}
                                 disabled={isGenerating || (!prompt.trim() && attachedImages.length === 0) || !selectedModel}
                                 className={cn(
-                                    "relative flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-300 overflow-hidden font-bold text-sm border shrink-0 group",
+                                    "relative flex items-center justify-center w-7 h-7 rounded-lg transition-all duration-300 overflow-hidden font-bold text-sm border shrink-0 group",
                                     isGenerating || (!prompt.trim() && attachedImages.length === 0) || !selectedModel
                                         ? "bg-white/[0.02] text-white/10 border-white/5 cursor-not-allowed"
-                                        : "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-95 border-white/10"
+                                        : "bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-primary/40 active:scale-95 border-white/10"
                                 )}
                                 title="Start generation"
                             >
-                                <Send className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                                <Send className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                             </button>
                         )}
                     </div>

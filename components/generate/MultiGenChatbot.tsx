@@ -316,6 +316,24 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         setPrompt("");
         setAttachedImages([]);
         setPinnedContexts([]);
+
+        // Clear all generation states to prevent loading animations from showing in new chat
+        setIsGenerating(false);
+        setIsStreaming(false);
+        isCancelledRef.current = false;
+
+        // Cancel any ongoing requests
+        if (abortControllerRef.current) {
+            abortControllerRef.current.abort();
+            abortControllerRef.current = null;
+        }
+        if (axiosCancelTokenRef.current) {
+            axiosCancelTokenRef.current.cancel?.('New chat started');
+            axiosCancelTokenRef.current = null;
+        }
+
+        // Clear background generation state to hide any ongoing generation from previous chat
+        clearBackgroundGeneration();
     };
 
     const handleDeleteChat = async (chatId: string) => {
@@ -1495,15 +1513,66 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                 <div className="absolute bottom-1/4 right-1/4 w-[32rem] h-[32rem] bg-violet-500/10 rounded-full blur-[140px] -z-10 animate-pulse delay-1000" />
 
                                 <motion.div
-                                    initial={{ opacity: 0, y: -20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.8 }}
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ duration: 0.5 }}
                                     className="relative mb-4"
                                 >
-                                    <h1 className="text-5xl md:text-7xl font-black pb-2 bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-400 to-indigo-600 tracking-tighter leading-none uppercase">
-                                        Magic Studio
+                                    <h1 className="text-5xl md:text-7xl font-black pb-2 tracking-tighter leading-none uppercase relative overflow-hidden flex items-center justify-center gap-3 md:gap-4">
+                                        {/* "Magic" word with animation */}
+                                        <motion.span
+                                            initial={{ opacity: 0, x: -30, rotateY: -90 }}
+                                            animate={{
+                                                opacity: 1,
+                                                x: 0,
+                                                rotateY: 0,
+                                                y: [0, -5, 0]
+                                            }}
+                                            transition={{
+                                                opacity: { duration: 0.6, delay: 0.2 },
+                                                x: { duration: 0.6, delay: 0.2 },
+                                                rotateY: { duration: 0.6, delay: 0.2 },
+                                                y: { duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1 }
+                                            }}
+                                            className="bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-400 to-violet-500 inline-block"
+                                        >
+                                            Magic
+                                        </motion.span>
+
+                                        {/* "Studio" word with animation */}
+                                        <motion.span
+                                            initial={{ opacity: 0, x: 30, rotateY: 90 }}
+                                            animate={{
+                                                opacity: 1,
+                                                x: 0,
+                                                rotateY: 0,
+                                                y: [0, -5, 0]
+                                            }}
+                                            transition={{
+                                                opacity: { duration: 0.6, delay: 0.4 },
+                                                x: { duration: 0.6, delay: 0.4 },
+                                                rotateY: { duration: 0.6, delay: 0.4 },
+                                                y: { duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1.5 }
+                                            }}
+                                            className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-primary to-indigo-600 inline-block"
+                                        >
+                                            Studio
+                                        </motion.span>
+
+                                        {/* Shimmer overlay */}
+                                        <motion.span
+                                            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                                            animate={{ x: ["-100%", "200%"] }}
+                                            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", repeatDelay: 2 }}
+                                        />
                                     </h1>
-                                    <div className="absolute -inset-x-0 -bottom-2 h-1 bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent blur-md rounded-full mx-auto w-2/3" />
+                                    {/* Animated glow underline */}
+                                    <motion.div
+                                        className="absolute -inset-x-0 -bottom-2 h-1 bg-gradient-to-r from-transparent via-indigo-500/70 to-transparent blur-md rounded-full mx-auto w-2/3"
+                                        animate={{ opacity: [0.5, 1, 0.5] }}
+                                        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                                    />
+                                    <div className="absolute -inset-x-0 -bottom-2 h-0.5 bg-gradient-to-r from-transparent via-primary/50 to-transparent mx-auto w-1/2" />
                                 </motion.div>
 
                                 <motion.p
@@ -1518,13 +1587,13 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
                                 {/* Prompt Box integrated into hero for landing view */}
                                 <div className="w-full max-w-3xl animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
-                                    <div className="bg-background/20 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-[0_30px_60px_-15px_rgba(0,0,0,0.6)] overflow-visible relative transition-all duration-500 hover:shadow-primary/5 hover:border-white/30 group/box">
+                                    <div className="bg-background/40 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl overflow-visible relative transition-all duration-500 hover:border-white/25 group/box">
 
                                         <div className="px-5 py-3 relative z-10">
                                             <textarea
                                                 ref={landingTextareaRef}
                                                 placeholder={`Describe the ${activeTab} content you want to generate...`}
-                                                className="w-full min-h-[40px] max-h-[100px] bg-transparent border-none outline-none focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none text-lg resize-none p-1.5 pr-10 placeholder:text-muted-foreground/50 scrollbar-hide shadow-none dark:shadow-none overflow-y-auto"
+                                                className="w-full min-h-[32px] max-h-[100px] bg-transparent border-none outline-none focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none text-base resize-none p-0.5 pr-10 placeholder:text-muted-foreground/40 scrollbar-hide shadow-none dark:shadow-none overflow-y-auto"
                                                 style={{ boxShadow: "none", scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                                                 value={prompt}
                                                 onInput={(e) => adjustTextareaHeight(e.target as HTMLTextAreaElement)}
@@ -1538,15 +1607,15 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                             />
 
                                             {/* Magic Prompt Button (Inside Textarea) */}
-                                            <div className="absolute top-2 right-2">
+                                            <div className="absolute top-2.5 right-3">
                                                 <button
                                                     onClick={handleMagicPrompt}
                                                     disabled={isEnhancing || !prompt.trim()}
                                                     className={cn(
-                                                        "p-1.5 rounded-full transition-all duration-200 group/magic",
+                                                        "p-1.5 rounded-lg transition-all duration-200 group/magic",
                                                         isEnhancing
                                                             ? "bg-violet-500/20 text-violet-600"
-                                                            : "bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 text-muted-foreground hover:from-violet-500/20 hover:to-fuchsia-500/20 hover:text-violet-600"
+                                                            : "bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 text-muted-foreground hover:from-violet-500/20 hover:to-fuchsia-500/20 hover:text-violet-600 hover:scale-110"
                                                     )}
                                                     title="Enhance prompt with AI"
                                                 >
@@ -1602,19 +1671,17 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                             />
                                         )}
 
-                                        {/* Bottom Toolbar - Ultra Minimalist Glassmorphism */}
-                                        <div className="flex items-center justify-between gap-4 py-4 px-8 bg-black/5 backdrop-blur-3xl rounded-b-[2.5rem] border-t border-white/[0.03]">
-                                            <div className="flex items-center gap-2 flex-wrap">
+                                        {/* Bottom Toolbar - Compact Single Row */}
+                                        <div className="flex items-center justify-between gap-2 py-1.5 px-4 bg-black/5 backdrop-blur-3xl rounded-b-2xl border-t border-white/[0.03]">
+                                            <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide">
                                                 {/* Add Button Menu (Uploads etc) */}
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
-                                                        <motion.button
-                                                            whileHover={{ scale: 1.05 }}
-                                                            whileTap={{ scale: 0.95 }}
-                                                            className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground"
+                                                        <button
+                                                            className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all shrink-0"
                                                         >
-                                                            <Plus className="w-5 h-5" />
-                                                        </motion.button>
+                                                            <Plus className="w-3.5 h-3.5" />
+                                                        </button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="start" className="w-48">
                                                         <DropdownMenuItem
@@ -1640,16 +1707,14 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                 />
 
                                                 {/* Surprise Me Button - Ghost Style */}
-                                                <motion.button
-                                                    whileHover={{ y: -2, scale: 1.02 }}
-                                                    whileTap={{ scale: 0.98 }}
+                                                <button
                                                     onClick={handleSurpriseMe}
-                                                    className="flex items-center gap-2 h-10 px-4 rounded-xl text-xs font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground"
+                                                    className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground shrink-0"
                                                     title="Get a random creative prompt"
                                                 >
-                                                    <Shuffle className="w-4 h-4" />
-                                                    <span className="hidden sm:inline text-xs">Surprise Me</span>
-                                                </motion.button>
+                                                    <Shuffle className="w-3 h-3" />
+                                                    <span>Surprise Me</span>
+                                                </button>
 
                                                 {/* Divider Removed */}
 
@@ -1673,7 +1738,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                         <DropdownMenuTrigger asChild>
                                                             <button
                                                                 className={cn(
-                                                                    "flex items-center gap-1.5 h-10 px-4 rounded-xl text-xs font-medium transition-all",
+                                                                    "flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
                                                                     systemPrompt.trim()
                                                                         ? "bg-violet-500/10 text-violet-600 border border-violet-500/20 dark:bg-violet-500/10 dark:text-violet-400 dark:border-violet-500/20"
                                                                         : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground"
@@ -1681,7 +1746,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                             >
                                                                 <MessageSquare className="w-3 h-3" />
                                                                 <span>System</span>
-                                                                {systemPrompt.trim() && <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />}
+                                                                {systemPrompt.trim() && <span className="w-1 h-1 rounded-full bg-violet-500" />}
                                                             </button>
                                                         </DropdownMenuTrigger>
                                                         <DropdownMenuContent className="w-[340px] p-0" align="start" sideOffset={8}>
@@ -1727,15 +1792,13 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                 {/* Generation Type Selector - Integrated Style */}
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
-                                                        <motion.button
-                                                            whileHover={{ scale: 1.02 }}
-                                                            whileTap={{ scale: 0.98 }}
-                                                            className="flex items-center gap-2 h-10 px-4 rounded-xl text-xs font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground"
+                                                        <button
+                                                            className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground shrink-0"
                                                         >
-                                                            {React.createElement(tabs.find(t => t.id === activeTab)?.icon || Type, { className: "w-4 h-4" })}
-                                                            <span className="hidden sm:inline">{tabs.find(t => t.id === activeTab)?.label}</span>
-                                                            <ChevronDown className="w-3.5 h-3.5 opacity-40" />
-                                                        </motion.button>
+                                                            {React.createElement(tabs.find(t => t.id === activeTab)?.icon || Type, { className: "w-3 h-3" })}
+                                                            <span>{tabs.find(t => t.id === activeTab)?.label}</span>
+                                                            <ChevronDown className="w-2.5 h-2.5 opacity-40" />
+                                                        </button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent className="w-48" align="start" sideOffset={8}>
                                                         {tabs.map(tab => {
@@ -1757,10 +1820,8 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                 {/* Model Selector Pill - Integrated Style */}
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
-                                                        <motion.button
-                                                            whileHover={{ scale: 1.02 }}
-                                                            whileTap={{ scale: 0.98 }}
-                                                            className="flex items-center gap-2 h-10 px-4 rounded-xl text-xs font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground max-w-[180px]"
+                                                        <button
+                                                            className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all max-w-[140px] shrink-0"
                                                         >
                                                             {selectedModel ? (
                                                                 <>
@@ -1769,8 +1830,8 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                             ) : (
                                                                 <span className="text-muted-foreground">Select Model</span>
                                                             )}
-                                                            <ChevronDown className="w-3 h-3 opacity-60 shrink-0" />
-                                                        </motion.button>
+                                                            <ChevronDown className="w-2.5 h-2.5 opacity-60 shrink-0" />
+                                                        </button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent className="w-64 p-0" align="start" sideOffset={8}>
                                                         <div className="p-2 border-b">
@@ -1890,7 +1951,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                     <DropdownMenuTrigger asChild disabled={!selectedModel || !selectedModel?.settings || Object.keys(selectedModel?.settings || {}).length === 0}>
                                                         <button
                                                             className={cn(
-                                                                "flex items-center gap-1.5 h-10 px-4 rounded-xl text-xs font-medium transition-all",
+                                                                "flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
                                                                 selectedModel && selectedModel?.settings && Object.keys(selectedModel?.settings || {}).length > 0
                                                                     ? "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground"
                                                                     : "bg-white/[0.01] text-muted-foreground/30 border border-white/5 cursor-not-allowed opacity-50"
@@ -1898,7 +1959,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                             disabled={!selectedModel || !selectedModel?.settings || Object.keys(selectedModel?.settings || {}).length === 0}
                                                         >
                                                             <Settings2 className="w-3 h-3" />
-                                                            <span className="hidden sm:inline">Settings</span>
+                                                            <span>Settings</span>
                                                         </button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent className="w-[300px] p-0" align="start" sideOffset={8}>
@@ -1923,64 +1984,40 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                 </DropdownMenu>
                                             </div>
 
-                                            {/* Send Button */}
                                             {/* Send Button Group */}
-                                            <div className="flex items-center gap-1.5 pl-2 ">
+                                            <div className="flex items-center gap-1 shrink-0">
                                                 {/* Voice Button */}
                                                 <button
                                                     onClick={handleVoiceInput}
                                                     className={cn(
-                                                        "flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-200 hover:scale-105",
+                                                        "flex items-center justify-center w-7 h-7 rounded-lg transition-all duration-200",
                                                         isListening
                                                             ? "bg-red-500 text-white animate-pulse shadow-md shadow-red-500/20"
                                                             : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground"
                                                     )}
                                                     title="Speak to type"
                                                 >
-                                                    {isListening ? <Volume2 className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                                                    {isListening ? <Volume2 className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
                                                 </button>
 
 
 
-                                                {/* Send Button - Premium "For Business" Style Refined */}
-                                                <motion.button
+                                                {/* Send Button - Compact Style */}
+                                                <button
                                                     onClick={handleGenerateWrapper}
                                                     disabled={isGenerating || (!prompt.trim() && attachedImages.length === 0) || !selectedModel}
-                                                    whileHover={(!isGenerating && (prompt.trim() || attachedImages.length > 0) && selectedModel) ? { y: -4, scale: 1.03, transition: { duration: 0.2 } } : {}}
-                                                    whileTap={(!isGenerating && (prompt.trim() || attachedImages.length > 0) && selectedModel) ? { scale: 0.97 } : {}}
                                                     className={cn(
-                                                        "relative inline-flex items-center justify-center gap-2.5 px-8 h-10 rounded-xl transition-all duration-300 overflow-hidden font-bold text-sm border shrink-0 group",
+                                                        "relative inline-flex items-center justify-center gap-1.5 px-4 h-7 rounded-lg transition-all duration-300 overflow-hidden font-medium text-[11px] border shrink-0 group",
                                                         isGenerating || (!prompt.trim() && attachedImages.length === 0) || !selectedModel
                                                             ? "bg-white/[0.02] text-white/10 border-white/5 cursor-not-allowed"
-                                                            : "bg-background/60 backdrop-blur-md hover:bg-primary/10 text-foreground border-white/20 hover:border-primary/60 shadow-[0_8px_25px_-10px_rgba(var(--primary-rgb),0.4)]"
+                                                            : "bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-primary/40 active:scale-95 border-white/10"
                                                     )}
                                                 >
-                                                    <span className="relative z-10 flex items-center gap-2 tracking-tight">
-                                                        {isGenerating ? <Zap className="w-4 h-4 animate-pulse text-primary" /> : "Generate"}
-                                                        {!isGenerating && <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />}
+                                                    <span className="relative z-10 flex items-center gap-1.5">
+                                                        {isGenerating ? <Zap className="w-3 h-3 animate-pulse" /> : "Generate"}
+                                                        {!isGenerating && <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform duration-300" />}
                                                     </span>
-
-                                                    {/* Enhanced Gradient Underline Refined */}
-                                                    {!isGenerating && (prompt.trim() || attachedImages.length > 0) && selectedModel && (
-                                                        <>
-                                                            <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-primary/80 to-transparent h-px shadow-[0_0_15px_rgba(var(--primary),0.6)]" />
-                                                            <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-white/5 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-                                                            {/* Shimmer Effect */}
-                                                            <motion.div
-                                                                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full"
-                                                                animate={{
-                                                                    translateX: ["-100%", "100%"],
-                                                                }}
-                                                                transition={{
-                                                                    duration: 3,
-                                                                    repeat: Infinity,
-                                                                    ease: "linear",
-                                                                }}
-                                                            />
-                                                        </>
-                                                    )}
-                                                </motion.button>
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
@@ -1998,7 +2035,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                         <motion.button
                                             initial={{ opacity: 0, x: 100 }}
                                             animate={{ opacity: 1, x: 0 }}
-                                            whileHover={{ 
+                                            whileHover={{
                                                 y: -5,
                                                 scale: 1.05,
                                                 boxShadow: "0 10px 25px -5px rgba(99, 102, 241, 0.4), 0 10px 10px -5px rgba(99, 102, 241, 0.2)"
@@ -2014,10 +2051,10 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
                                             {/* Animated gradient background */}
                                             <div className="absolute inset-0 bg-gradient-to-r from-primary/80 via-indigo-500/80 to-purple-600/80 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                                            
+
                                             {/* Shine effect */}
                                             <div className="absolute top-0 -inset-full h-full w-1/2 transform -skew-x-12 bg-gradient-to-r from-transparent to-white/20 group-hover:animate-shine" />
-                                            
+
                                             {/* Glow effect */}
                                             <div className="absolute -inset-1 bg-primary/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                                         </motion.button>

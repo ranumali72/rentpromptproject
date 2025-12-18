@@ -25,56 +25,179 @@ interface MessageListProps {
 
 }
 
-const MediaLoadingPlaceholder = ({ type }: { type: 'image' | 'video' | 'audio' | 'text' }) => (
-  <div className={cn(
-    "relative w-full overflow-hidden rounded-2xl bg-white/[0.02] border border-white/5 shadow-2xl",
-    type === 'audio' ? "h-20 max-w-sm" : "aspect-square max-w-lg"
-  )}>
-    {/* Animated Blurred Background */}
-    <motion.div
-      animate={{
-        opacity: [0.4, 0.6, 0.4],
-        scale: [1, 1.1, 1],
-        rotate: [0, 90, 180, 270, 360]
-      }}
-      transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-      className="absolute -inset-[50%] bg-gradient-to-br from-indigo-500/20 via-fuchsia-500/10 to-blue-500/20 blur-[100px]"
-    />
+const MediaLoadingPlaceholder = ({ type }: { type: 'image' | 'video' | 'audio' | 'text' }) => {
+  if (type === 'audio') {
+    return (
+      <div className="relative w-full h-32 max-w-sm overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-900/20 via-teal-900/10 to-cyan-900/20 border border-emerald-500/20 shadow-2xl">
+        {/* Animated background glow */}
+        <motion.div
+          animate={{
+            opacity: [0.3, 0.6, 0.3],
+            scale: [1, 1.2, 1],
+          }}
+          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute inset-0 bg-gradient-to-br from-emerald-500/20 via-teal-500/10 to-transparent blur-3xl"
+        />
 
-    {/* Moving Light Effect */}
-    <motion.div
-      animate={{
-        x: ['-100%', '100%'],
-        y: ['-100%', '100%']
-      }}
-      transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-      className="absolute inset-0 bg-gradient-to-br from-transparent via-white/[0.03] to-transparent z-10"
-    />
-
-    {/* Text Overlay */}
-    <div className="absolute inset-0 flex flex-col items-center justify-center z-20 gap-4">
-      <div className="flex items-center gap-2">
-        <div className="flex gap-1">
-          {[0, 1, 2].map((i) => (
+        {/* Equalizer Bars */}
+        <div className="absolute inset-0 flex items-center justify-center gap-1.5 z-10">
+          {[...Array(12)].map((_, i) => (
             <motion.div
               key={i}
-              animate={{ opacity: [0.2, 1, 0.2] }}
-              transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
-              className="w-1.5 h-1.5 rounded-full bg-white/40"
+              animate={{
+                height: ['20%', `${30 + Math.random() * 60}%`, '20%']
+              }}
+              transition={{
+                duration: 0.8 + Math.random() * 0.4,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: i * 0.1
+              }}
+              className="w-1.5 bg-gradient-to-t from-emerald-400 via-teal-400 to-cyan-300 rounded-full"
             />
           ))}
         </div>
+
+        {/* Text overlay */}
+        <div className="absolute bottom-4 left-0 right-0 flex flex-col items-center z-20">
+          <motion.p
+            animate={{ opacity: [0.5, 1, 0.5] }}
+            transition={{ duration: 2, repeat: Infinity }}
+            className="text-xs font-bold text-emerald-300 uppercase tracking-[0.3em]"
+          >
+            Generating Audio
+          </motion.p>
+          <div className="flex gap-1 mt-2">
+            {[0, 1, 2].map((i) => (
+              <motion.div
+                key={i}
+                animate={{ scale: [1, 1.5, 1], opacity: [0.3, 1, 0.3] }}
+                transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.2 }}
+                className="w-1 h-1 rounded-full bg-emerald-400"
+              />
+            ))}
+          </div>
+        </div>
       </div>
-      <motion.p
-        animate={{ opacity: [0.3, 0.6, 0.3] }}
-        transition={{ duration: 2, repeat: Infinity }}
-        className="text-[10px] text-white/40 font-bold uppercase tracking-[0.2em]"
-      >
-        Creating {type === 'text' ? 'response' : type}...
-      </motion.p>
+    );
+  }
+
+  if (type === 'video') {
+    return (
+      <div className="relative w-full aspect-video max-w-2xl overflow-hidden rounded-2xl bg-gradient-to-br from-purple-900/20 via-violet-900/10 to-indigo-900/20 border border-purple-500/20 shadow-2xl">
+        {/* Animated gradient orbs */}
+        <motion.div
+          animate={{
+            x: ['-20%', '120%'],
+            y: ['-20%', '120%'],
+            scale: [1, 1.5, 1],
+            rotate: [0, 360]
+          }}
+          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          className="absolute w-64 h-64 bg-gradient-to-br from-purple-500/30 to-violet-500/20 rounded-full blur-3xl"
+        />
+        <motion.div
+          animate={{
+            x: ['120%', '-20%'],
+            y: ['120%', '-20%'],
+            scale: [1.5, 1, 1.5],
+            rotate: [360, 0]
+          }}
+          transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+          className="absolute w-64 h-64 bg-gradient-to-br from-indigo-500/30 to-blue-500/20 rounded-full blur-3xl"
+        />
+
+        {/* Film strip animation */}
+        <div className="absolute inset-0 flex items-center justify-center z-10">
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+            className="w-24 h-24 border-4 border-purple-400/40 rounded-lg relative"
+          >
+            <div className="absolute inset-1 border-2 border-dashed border-purple-300/30 rounded" />
+            <motion.div
+              animate={{ scale: [1, 0.8, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="absolute inset-0 flex items-center justify-center"
+            >
+              <div className="w-0 h-0 border-l-[16px] border-l-purple-400 border-y-[12px] border-y-transparent ml-1" />
+            </motion.div>
+          </motion.div>
+        </div>
+
+        {/* Text overlay */}
+        <div className="absolute bottom-6 left-0 right-0 flex flex-col items-center z-20">
+          <motion.p
+            animate={{ opacity: [0.5, 1, 0.5] }}
+            transition={{ duration: 2, repeat: Infinity }}
+            className="text-sm font-bold text-purple-300 uppercase tracking-[0.3em]"
+          >
+            Creating Video
+          </motion.p>
+          <div className="flex gap-1.5 mt-2">
+            {[0, 1, 2].map((i) => (
+              <motion.div
+                key={i}
+                animate={{ scale: [1, 1.5, 1], opacity: [0.3, 1, 0.3] }}
+                transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.2 }}
+                className="w-1.5 h-1.5 rounded-full bg-purple-400"
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Default for image/text
+  return (
+    <div className={cn(
+      "relative w-full overflow-hidden rounded-2xl bg-white/[0.02] border border-white/5 shadow-2xl",
+      type === 'audio' ? "h-20 max-w-sm" : "aspect-square max-w-lg"
+    )}>
+      <motion.div
+        animate={{
+          opacity: [0.4, 0.6, 0.4],
+          scale: [1, 1.1, 1],
+          rotate: [0, 90, 180, 270, 360]
+        }}
+        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+        className="absolute -inset-[50%] bg-gradient-to-br from-indigo-500/20 via-fuchsia-500/10 to-blue-500/20 blur-[100px]"
+      />
+
+      <motion.div
+        animate={{
+          x: ['-100%', '100%'],
+          y: ['-100%', '100%']
+        }}
+        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute inset-0 bg-gradient-to-br from-transparent via-white/[0.03] to-transparent z-10"
+      />
+
+      <div className="absolute inset-0 flex flex-col items-center justify-center z-20 gap-4">
+        <div className="flex items-center gap-2">
+          <div className="flex gap-1">
+            {[0, 1, 2].map((i) => (
+              <motion.div
+                key={i}
+                animate={{ opacity: [0.2, 1, 0.2] }}
+                transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
+                className="w-1.5 h-1.5 rounded-full bg-white/40"
+              />
+            ))}
+          </div>
+        </div>
+        <motion.p
+          animate={{ opacity: [0.3, 0.6, 0.3] }}
+          transition={{ duration: 2, repeat: Infinity }}
+          className="text-[10px] text-white/40 font-bold uppercase tracking-[0.2em]"
+        >
+          Creating {type === 'text' ? 'response' : type}...
+        </motion.p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const MessageList: React.FC<MessageListProps> = ({
   messages,
@@ -322,9 +445,9 @@ export const MessageList: React.FC<MessageListProps> = ({
 
                 {/* Enhanced Video Output */}
                 {msg.type === "video" && (
-                  <div className="space-y-3 w-full max-w-lg">
+                  <div className="space-y-3 w-full max-w-3xl">
                     {/* Video Container */}
-                    <div className="relative rounded-xl overflow-hidden bg-white/[0.02] shadow-lg">
+                    <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-purple-900/10 to-violet-900/10 shadow-2xl border border-purple-500/20">
                       <AnimatePresence mode="wait">
                         {(!msg.content || !msg.content.startsWith('http')) ? (
                           <motion.div
@@ -332,7 +455,6 @@ export const MessageList: React.FC<MessageListProps> = ({
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="w-full aspect-video"
                           >
                             <MediaLoadingPlaceholder type="video" />
                           </motion.div>
@@ -342,8 +464,14 @@ export const MessageList: React.FC<MessageListProps> = ({
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ duration: 0.8 }}
+                            className="relative group"
                           >
-                            <video controls src={msg.content} className="w-full rounded-xl" />
+                            <video
+                              controls
+                              src={msg.content}
+                              className="w-full aspect-video bg-black/50 rounded-2xl"
+                              controlsList="nodownload"
+                            />
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -451,7 +579,7 @@ export const MessageList: React.FC<MessageListProps> = ({
 
                 {/* Audio Output */}
                 {msg.type === "audio" && (
-                  <div className="w-full max-w-sm space-y-2">
+                  <div className="w-full max-w-md space-y-2">
                     <AnimatePresence mode="wait">
                       {(!msg.content || !msg.content.startsWith('http')) ? (
                         <motion.div
@@ -468,11 +596,18 @@ export const MessageList: React.FC<MessageListProps> = ({
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           transition={{ duration: 0.8 }}
+                          className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-emerald-900/10 to-teal-900/10 border border-emerald-500/20 shadow-xl p-4"
                         >
+                          {/* Gradient background */}
+                          <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 to-teal-500/5" />
+
                           <audio
                             controls
                             src={msg.content}
-                            className="w-full h-12 rounded-lg"
+                            className="w-full relative z-10"
+                            style={{
+                              filter: 'hue-rotate(150deg) saturate(1.2)',
+                            }}
                           />
                         </motion.div>
                       )}
