@@ -43,7 +43,8 @@ import {
 
     Globe,
     SquarePen,
-    ArrowRight
+    ArrowRight,
+    Menu
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -73,7 +74,10 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
     DropdownMenuLabel,
-    DropdownMenuSeparator
+    DropdownMenuSeparator,
+    DropdownMenuSub,
+    DropdownMenuSubTrigger,
+    DropdownMenuSubContent
 } from "@/components/ui/dropdown-menu";
 import { BackgroundBeams } from "@/components/ui/background-beams";
 import { CommunityRemixGallery } from "./CommunityRemixGallery";
@@ -143,6 +147,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
     const [showRemixGallery, setShowRemixGallery] = useState(false);
     const [showBattleArena, setShowBattleArena] = useState(false);
     const [showPublishModal, setShowPublishModal] = useState(false);
+    const [showMobileSettings, setShowMobileSettings] = useState(false);
     const [publishData, setPublishData] = useState<any>(null);
 
     const router = useRouter();
@@ -1490,22 +1495,75 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                         onClose={() => setShowBattleArena(false)}
                     />
 
+                    {/* Mobile Settings Bottom Sheet */}
+                    {showMobileSettings && (
+                        <div className="md:hidden fixed inset-0 z-[100] flex items-end">
+                            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowMobileSettings(false)} />
+                            <div className="relative w-full bg-background rounded-t-3xl border-t border-border/50 max-h-[80vh] overflow-hidden animate-in slide-in-from-bottom duration-300">
+                                <div className="flex items-center justify-between p-4 border-b border-border/50">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center">
+                                            <Settings2 className="w-5 h-5 text-slate-500" />
+                                        </div>
+                                        <div>
+                                            <h3 className="font-semibold">Model Settings</h3>
+                                            <p className="text-xs text-muted-foreground">{selectedModel?.name}</p>
+                                        </div>
+                                    </div>
+                                    <button onClick={() => setShowMobileSettings(false)} className="p-2 rounded-full hover:bg-secondary">
+                                        <X className="w-5 h-5" />
+                                    </button>
+                                </div>
+                                <div className="p-4 overflow-y-auto max-h-[60vh] no-scrollbar">
+                                    {selectedModel?.settings && Object.keys(selectedModel.settings).length > 0 ? (
+                                        <ModelSettings
+                                            settings={modelSettings}
+                                            model={selectedModel}
+                                            onSettingsChange={handleSettingsChange}
+                                            showAdvancedSettings={true}
+                                            compact={false}
+                                        />
+                                    ) : (
+                                        <p className="text-center text-muted-foreground py-8">No settings available for this model</p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
 
                     <div className="relative z-10 flex flex-col h-full w-full">
 
-                        {/* Back Button - Only visible in Chat Mode */}
+                        {/* Back Button & Mobile Sidebar Toggle */}
                         {handleFullLayout && (
-                            <div className="absolute top-8 left-4 z-50">
+                            <div className="absolute top-4 sm:top-8 left-3 sm:left-4 z-50 flex items-center gap-2">
+                                {/* Mobile Sidebar Toggle */}
+                                <button
+                                    onClick={() => setIsSidebarOpen(true)}
+                                    className="md:hidden flex items-center justify-center w-12 h-12 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-2xl transition-colors shadow-xl backdrop-blur-md border border-border/50"
+                                >
+                                    <Menu className="w-6 h-6" />
+                                </button>
+                                
+                                {/* Back Button - Icon only on mobile, with text on desktop */}
                                 <motion.button
                                     whileHover={{ x: -4, scale: 1.02 }}
                                     whileTap={{ scale: 0.98 }}
                                     onClick={onBack}
-                                    className="flex items-center gap-2 px-4 py-2 bg-secondary/80 hover:bg-secondary text-secondary-foreground rounded-full text-sm font-medium transition-colors shadow-sm backdrop-blur-sm border border-border/50"
+                                    className="flex items-center justify-center gap-2 w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-2 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-2xl sm:rounded-full text-sm font-medium transition-colors shadow-xl backdrop-blur-md border border-border/50"
                                 >
-                                    <ChevronDown className="w-4 h-4 rotate-90" />
-                                    Back
+                                    <ChevronDown className="w-6 h-6 sm:w-4 sm:h-4 rotate-90" />
+                                    <span className="hidden sm:inline">Back</span>
                                 </motion.button>
+
+                                {/* Mobile New Chat Button */}
+                                <button
+                                    onClick={handleNewChat}
+                                    className="md:hidden flex items-center justify-center w-12 h-12 bg-primary/90 hover:bg-primary text-primary-foreground rounded-2xl transition-colors shadow-xl backdrop-blur-md border border-primary/50"
+                                    title="New Chat"
+                                >
+                                    <SquarePen className="w-5 h-5" />
+                                </button>
                             </div>
                         )}
 
@@ -1667,27 +1725,166 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
 
 
-                                        {/* Style Presets List (Image/Video Only) - Using Extracted Component */}
+                                        {/* Style Presets List (Image/Video Only) - Hidden on Mobile */}
                                         {(activeTab === 'image' || activeTab === 'video') && (
-                                            <StyleSelector
-                                                prompt={prompt}
-                                                onApplyStyle={(newPrompt, styleLabel) => {
-                                                    setPrompt(newPrompt);
-                                                    toast.success(`Applied ${styleLabel} style`);
-                                                }}
-                                            />
+                                            <div className="hidden md:block">
+                                                <StyleSelector
+                                                    prompt={prompt}
+                                                    onApplyStyle={(newPrompt, styleLabel) => {
+                                                        setPrompt(newPrompt);
+                                                        toast.success(`Applied ${styleLabel} style`);
+                                                    }}
+                                                />
+                                            </div>
                                         )}
 
-                                        {/* Bottom Toolbar - Compact Single Row */}
+                                        {/* Bottom Toolbar - Responsive Layout */}
                                         <div className="flex items-center justify-between gap-2 py-1.5 px-4 bg-black/5 backdrop-blur-3xl rounded-b-2xl border-t border-white/[0.03]">
-                                            <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide">
-                                                {/* Add Button Menu (Uploads etc) */}
+                                            
+                                            {/* MOBILE VIEW */}
+                                            <div className="flex md:hidden items-center justify-between w-full gap-2">
+                                                {/* Left: Plus + Mode + Model */}
+                                                <div className="flex items-center gap-2 min-w-0 flex-1">
+                                                    {/* Plus Button */}
+                                                    <DropdownMenu>
+                                                        <DropdownMenuTrigger asChild>
+                                                            <button className="flex items-center justify-center w-12 h-12 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition-all shrink-0">
+                                                                <Plus className="w-6 h-6" />
+                                                            </button>
+                                                        </DropdownMenuTrigger>
+                                                        <DropdownMenuContent align="start" className="w-56">
+                                                            <DropdownMenuItem onSelect={() => fileInputRef.current?.click()} className="gap-3 py-2.5">
+                                                                <ImageIcon className="w-4 h-4 text-emerald-500" />
+                                                                <span>Upload Image</span>
+                                                            </DropdownMenuItem>
+                                                            <DropdownMenuSeparator />
+                                                            <DropdownMenuItem onSelect={handleSurpriseMe} className="gap-3 py-2.5">
+                                                                <Shuffle className="w-4 h-4 text-pink-500" />
+                                                                <span>Surprise Me</span>
+                                                            </DropdownMenuItem>
+                                                            {/* <DropdownMenuItem onSelect={() => setShowRemixGallery(true)} className="gap-3 py-2.5">
+                                                                <Sparkles className="w-4 h-4 text-purple-500" />
+                                                                <span>Community Remix</span>
+                                                            </DropdownMenuItem>
+                                                            <DropdownMenuItem onSelect={() => setShowBattleArena(true)} className="gap-3 py-2.5">
+                                                                <Swords className="w-4 h-4 text-amber-500" />
+                                                                <span>Prompt Battle</span>
+                                                            </DropdownMenuItem>
+                                                            <DropdownMenuSeparator /> */}
+                                                            <DropdownMenuItem onSelect={() => setShowMobileSettings(true)} className="gap-3 py-2.5">
+                                                                <Settings2 className="w-4 h-4 text-slate-500" />
+                                                                <span>Model Settings</span>
+                                                            </DropdownMenuItem>
+                                                        </DropdownMenuContent>
+                                                    </DropdownMenu>
+
+                                                    {/* Mode Selector */}
+                                                    <DropdownMenu>
+                                                        <DropdownMenuTrigger asChild>
+                                                            <button className="flex items-center justify-center w-12 h-12 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition-all shrink-0">
+                                                                {React.createElement(tabs.find(t => t.id === activeTab)?.icon || Type, { className: "w-6 h-6" })}
+                                                            </button>
+                                                        </DropdownMenuTrigger>
+                                                        <DropdownMenuContent align="start">
+                                                            {tabs.map(tab => {
+                                                                const Icon = tab.icon;
+                                                                return (
+                                                                    <DropdownMenuItem key={tab.id} onClick={() => setActiveTab(tab.id as GenerationType)} className="gap-2 py-2">
+                                                                        <Icon className="w-4 h-4" />
+                                                                        <span>{tab.label}</span>
+                                                                    </DropdownMenuItem>
+                                                                )
+                                                            })}
+                                                        </DropdownMenuContent>
+                                                    </DropdownMenu>
+
+                                                    {/* Model Selector */}
+                                                    <DropdownMenu>
+                                                        <DropdownMenuTrigger asChild>
+                                                            <button className="flex items-center gap-2 h-12 px-3 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all min-w-0 flex-1 max-w-[120px]">
+                                                                <span className="truncate text-sm font-medium">{selectedModel?.name || "Model"}</span>
+                                                                <ChevronDown className="w-4 h-4 opacity-50 shrink-0" />
+                                                            </button>
+                                                        </DropdownMenuTrigger>
+                                                        <DropdownMenuContent className="w-64 p-0" align="start">
+                                                            <div className="p-2 border-b">
+                                                                <div className="relative">
+                                                                    <Search className="absolute left-2 top-2 h-3.5 w-3.5 text-muted-foreground" />
+                                                                    <input className="w-full bg-secondary/50 rounded-md py-1.5 pl-7 pr-2 text-sm" placeholder="Search..." value={modelSearch} onChange={(e) => setModelSearch(e.target.value)} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} />
+                                                                </div>
+                                                            </div>
+                                                            <div className="max-h-[250px] overflow-y-auto no-scrollbar p-1">
+                                                                {loadingModels ? (
+                                                                    <div className="p-4 text-center text-sm text-muted-foreground"><Sparkles className="w-4 h-4 animate-spin mx-auto" /></div>
+                                                                ) : filteredModels.length === 0 ? (
+                                                                    <div className="p-4 text-center text-sm text-muted-foreground">No models</div>
+                                                                ) : (
+                                                                    filteredModels.map(m => (
+                                                                        <DropdownMenuItem key={m.id} onClick={() => handleModelSelect(m)} className={cn("cursor-pointer flex items-center justify-between py-2", selectedModel?.id === m.id && "bg-primary/5")}>
+                                                                            <div className="flex flex-col min-w-0">
+                                                                                <span className="font-medium text-sm truncate">{m.name}</span>
+                                                                                <span className="text-[10px] text-muted-foreground">{m.provider}</span>
+                                                                            </div>
+                                                                            {m.cost === 0 ? (
+                                                                                <span className="text-[10px] bg-emerald-500/10 text-emerald-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">Free</span>
+                                                                            ) : m.type === 'image' && m.baseImageRate ? (
+                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{m.baseImageRate}/img</span>
+                                                                            ) : (m.type === 'audio' || m.type === 'video') && m.costPerSecond ? (
+                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{m.costPerSecond}/sec</span>
+                                                                            ) : m.type === 'text' && m.outputTokenRate ? (
+                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{m.outputTokenRate}/1K</span>
+                                                                            ) : (
+                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{m.cost}</span>
+                                                                            )}
+                                                                        </DropdownMenuItem>
+                                                                    ))
+                                                                )}
+                                                            </div>
+                                                        </DropdownMenuContent>
+                                                    </DropdownMenu>
+                                                </div>
+
+                                                {/* Right: Mic + Generate */}
+                                                <div className="flex items-center gap-2">
+                                                    {/* Mic Button */}
+                                                    <button
+                                                        onClick={handleVoiceInput}
+                                                        className={cn(
+                                                            "flex items-center justify-center w-12 h-12 rounded-xl transition-all shrink-0",
+                                                            isListening
+                                                                ? "bg-red-500 text-white animate-pulse shadow-lg shadow-red-500/30"
+                                                                : "bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-muted-foreground"
+                                                        )}
+                                                        title="Voice input"
+                                                    >
+                                                        {isListening ? <Volume2 className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
+                                                    </button>
+
+                                                    {/* Send Button */}
+                                                    <button
+                                                        onClick={handleGenerateWrapper}
+                                                        disabled={isGenerating || (!prompt.trim() && attachedImages.length === 0) || !selectedModel}
+                                                        className={cn(
+                                                            "flex items-center justify-center w-12 h-12 rounded-xl transition-all shrink-0",
+                                                            isGenerating || (!prompt.trim() && attachedImages.length === 0) || !selectedModel
+                                                                ? "bg-zinc-800 text-zinc-500"
+                                                                : "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+                                                        )}
+                                                    >
+                                                        {isGenerating ? <Zap className="w-6 h-6 animate-pulse" /> : <Send className="w-6 h-6" />}
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            {/* DESKTOP VIEW */}
+                                            <div className="hidden md:flex items-center gap-1 overflow-x-auto scrollbar-hide">
+                                                {/* Add Button Menu (Uploads etc) - Extended on Mobile */}
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
                                                         <button
-                                                            className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all shrink-0"
+                                                            className="flex items-center justify-center w-9 h-9 md:w-7 md:h-7 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all shrink-0"
                                                         >
-                                                            <Plus className="w-3.5 h-3.5" />
+                                                            <Plus className="w-4 h-4 md:w-3.5 md:h-3.5" />
                                                         </button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="start" className="w-48">
@@ -1698,6 +1895,29 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                         >
                                                             <ImageIcon className="w-4 h-4" />
                                                             <span>Upload Image</span>
+                                                        </DropdownMenuItem>
+                                                        {/* Mobile-only: Extra actions */}
+                                                        <DropdownMenuSeparator className="md:hidden" />
+                                                        <DropdownMenuItem
+                                                            onSelect={handleSurpriseMe}
+                                                            className="cursor-pointer gap-2 md:hidden"
+                                                        >
+                                                            <Shuffle className="w-4 h-4" />
+                                                            <span>Surprise Me</span>
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem
+                                                            onSelect={() => setShowRemixGallery(true)}
+                                                            className="cursor-pointer gap-2 md:hidden"
+                                                        >
+                                                            <Sparkles className="w-4 h-4" />
+                                                            <span>Community Remix</span>
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem
+                                                            onSelect={() => setShowBattleArena(true)}
+                                                            className="cursor-pointer gap-2 md:hidden"
+                                                        >
+                                                            <Swords className="w-4 h-4" />
+                                                            <span>Prompt Battle</span>
                                                         </DropdownMenuItem>
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
@@ -1713,10 +1933,10 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                     disabled={!selectedModel || !(selectedModel.imageinput || selectedModel.imageinputopt)}
                                                 />
 
-                                                {/* Surprise Me Button - Ghost Style */}
+                                                {/* Surprise Me Button - Hidden on mobile, visible on desktop */}
                                                 <button
                                                     onClick={handleSurpriseMe}
-                                                    className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground shrink-0"
+                                                    className="hidden md:flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground shrink-0"
                                                     title="Get a random creative prompt"
                                                 >
                                                     <Shuffle className="w-3 h-3" />
@@ -1739,13 +1959,13 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                     </div>
                                                 )}
 
-                                                {/* System Prompt - Only for Text Generation */}
+                                                {/* System Prompt - Only for Text Generation - Hidden on mobile */}
                                                 {activeTab === "text" && (
                                                     <DropdownMenu>
                                                         <DropdownMenuTrigger asChild>
                                                             <button
                                                                 className={cn(
-                                                                    "flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
+                                                                    "hidden md:flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
                                                                     systemPrompt.trim()
                                                                         ? "bg-violet-500/10 text-violet-600 border border-violet-500/20 dark:bg-violet-500/10 dark:text-violet-400 dark:border-violet-500/20"
                                                                         : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground"
@@ -1796,11 +2016,11 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                 {/* Divider */}
                                                 {/* <div className="w-px h-5 bg-border/50 mx-1" /> */}
 
-                                                {/* Generation Type Selector - Integrated Style */}
+                                                {/* Generation Type Selector - Hidden on mobile */}
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
                                                         <button
-                                                            className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground shrink-0"
+                                                            className="hidden md:flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground shrink-0"
                                                         >
                                                             {React.createElement(tabs.find(t => t.id === activeTab)?.icon || Type, { className: "w-3 h-3" })}
                                                             <span>{tabs.find(t => t.id === activeTab)?.label}</span>
@@ -1824,11 +2044,11 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
 
-                                                {/* Model Selector Pill - Integrated Style */}
+                                                {/* Model Selector Pill - Hidden on mobile */}
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
                                                         <button
-                                                            className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all max-w-[140px] shrink-0"
+                                                            className="hidden md:flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all max-w-[140px] shrink-0"
                                                         >
                                                             {selectedModel ? (
                                                                 <>
@@ -1953,12 +2173,12 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
 
-                                                {/* Settings Pill */}
+                                                {/* Settings Pill - Hidden on mobile */}
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild disabled={!selectedModel || !selectedModel?.settings || Object.keys(selectedModel?.settings || {}).length === 0}>
                                                         <button
                                                             className={cn(
-                                                                "flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
+                                                                "hidden md:flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
                                                                 selectedModel && selectedModel?.settings && Object.keys(selectedModel?.settings || {}).length > 0
                                                                     ? "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground"
                                                                     : "bg-white/[0.01] text-muted-foreground/30 border border-white/5 cursor-not-allowed opacity-50"
@@ -1991,8 +2211,8 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                 </DropdownMenu>
                                             </div>
 
-                                            {/* Send Button Group */}
-                                            <div className="flex items-center gap-1 shrink-0">
+                                            {/* Send Button Group - Desktop Only */}
+                                            <div className="hidden md:flex items-center gap-1 shrink-0">
                                                 {/* Voice Button */}
                                                 <button
                                                     onClick={handleVoiceInput}
@@ -2073,7 +2293,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                         {/* Chat History Area - Skeleton or MessageList */}
                         {handleFullLayout && (
                             isLoadingMessages ? (
-                                <div className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-6 w-full max-w-5xl mx-auto z-10 animate-pulse">
+                                <div className="flex-1 overflow-y-auto no-scrollbar px-3 md:px-4 pt-20 md:pt-4 pb-4 space-y-6 w-full max-w-5xl mx-auto z-10 animate-pulse">
                                     {[1, 2, 3].map((i) => (
                                         <div key={i} className={cn("flex flex-col gap-2", i % 2 === 0 ? "items-start" : "items-end")}>
                                             <div className={cn("h-4 bg-white/5 rounded-full", i % 2 === 0 ? "w-48" : "w-32")} />

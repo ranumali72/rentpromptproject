@@ -243,20 +243,13 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
         </button>
       </div>
 
-      {/* Winner Badge */}
-      {hasVoted === side && (
-        <div className="mt-3 flex items-center gap-2 text-green-500 text-sm font-medium">
-          <Trophy className="w-4 h-4" />
-          Your pick!
-        </div>
-      )}
     </motion.div>
   );
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-none no-scrollbar mt-16">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-y-auto no-scrollbar pt-20 sm:pt-16">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -270,23 +263,23 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
             transition={{ type: "spring", damping: 15 }}
-            className="relative w-full max-w-5xl bg-gradient-to-b from-background via-background/95 to-background border border-primary/20 rounded-2xl shadow-2xl overflow-hidden my-8 max-h-[85vh] flex flex-col"
+            className="relative w-full max-w-[95vw] sm:max-w-2xl md:max-w-4xl lg:max-w-5xl bg-gradient-to-b from-background via-background/95 to-background border border-primary/20 rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden my-2 sm:my-8 max-h-[90vh] sm:max-h-[85vh] flex flex-col"
           >
             {/* Close Button */}
             <button 
               onClick={onClose}
-              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-background/80 backdrop-blur-sm border border-border/50 hover:bg-destructive/20 hover:border-destructive/50 transition-all"
+              className="absolute top-2 right-2 sm:top-4 sm:right-4 z-10 p-2 sm:p-2.5 rounded-full bg-background/90 backdrop-blur-sm border border-border/50 hover:bg-destructive/20 hover:border-destructive/50 transition-all shadow-lg"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
-             <div className="shrink-0 relative p-6 text-center border-b border-white/10">
-                <div className="flex items-center justify-center gap-2 mb-2">
-                   <Swords className="w-6 h-6 text-yellow-500" />
-                   <h2 className="text-2xl font-black uppercase tracking-wider text-white">Prompt Battle Arena</h2>
-                   <Swords className="w-6 h-6 text-yellow-500 flip-x" />
+             <div className="shrink-0 relative p-3 sm:p-6 pr-10 sm:pr-12 text-center border-b border-white/10">
+                <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-1 sm:mb-2">
+                   <Swords className="w-4 h-4 sm:w-6 sm:h-6 text-yellow-500" />
+                   <h2 className="text-base sm:text-xl md:text-2xl font-black uppercase tracking-wider text-white">Prompt Battle Arena</h2>
+                   <Swords className="w-4 h-4 sm:w-6 sm:h-6 text-yellow-500 flip-x" />
                 </div>
-                <div className="flex items-center justify-center gap-2">
-                   <p className="text-muted-foreground text-sm">Theme: <span className="text-primary font-bold">Best Generation Wins</span></p>
+                <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+                   <p className="text-muted-foreground text-xs sm:text-sm">Theme: <span className="text-primary font-bold">Best Generation Wins</span></p>
                    <div className="relative group">
                       <Info className="w-4 h-4 text-muted-foreground/70 hover:text-primary transition-colors" />
                       {/* Tooltip */}
@@ -324,7 +317,7 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
              </div>
 
              {/* Arena - No scrolling */}
-             <div className="flex-1 overflow-hidden px-6 py-4">
+             <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-2 sm:py-4">
              {loading ? (
                  <div className="flex justify-center items-center p-20">
                      <Loader2 className="w-10 h-10 animate-spin text-primary" />
@@ -335,48 +328,13 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
                      <Button variant="outline" onClick={onClose}>Close Arena</Button>
                  </div>
              ) : (
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start justify-center relative">
-                {/* VS Badge / Next Battle Button */}
-                <div className={cn(
-                  "absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center transform transition-all duration-300",
-                   showNextButton ? "w-auto h-auto rotate-0" : "w-16 h-16 rotate-12"
-                )}>
-                   {!showNextButton ? (
-                      <div className={cn(
-                          "w-16 h-16 rounded-full bg-red-600 border-4 border-black text-white font-black text-xl shadow-xl flex items-center justify-center transition-opacity duration-300",
-                          hasVoted ? "opacity-0" : "opacity-100"
-                      )}>
-                        VS
-                      </div>
-                   ) : (
-                      <Button
-                        onClick={async (e) => {
-                            e.stopPropagation();
-                            setLoading(true);
-                            setHasVoted(null);
-                            await loadBattle();
-                        }}
-                        size="lg"
-                        className="rounded-full px-8 py-6 text-xl font-black shadow-[0_0_50px_rgba(255,255,255,0.3)] animate-in zoom-in-50 duration-500 border-4 border-white/20 hover:scale-105 active:scale-95 bg-gradient-to-r from-blue-600 to-violet-600 text-white"
-                        disabled={loading}
-                    >
-                        {loading ? (
-                            <Loader2 className="w-6 h-6 animate-spin" />
-                        ) : (
-                            <>
-                                NEXT BATTLE <Sparkles className="w-5 h-5 ml-2 fill-white" />
-                            </>
-                        )}
-                    </Button>
-                   )}
-                </div>
-
+             <div className="flex flex-row gap-2 sm:gap-4 md:gap-8 items-stretch justify-center">
                 {/* Left Fighter */}
-                <div className="flex flex-col gap-4">
+                <div className="flex-1 flex flex-col gap-2 sm:gap-4">
                   <div 
                     onClick={() => handleVote("left")}
                     className={cn(
-                      "relative group rounded-xl overflow-hidden max-h-[50vh] min-h-[300px] border-2 transition-all duration-300 cursor-pointer flex items-center justify-center bg-black/20",
+                      "relative group rounded-lg sm:rounded-xl overflow-hidden max-h-[35vh] sm:max-h-[45vh] md:max-h-[50vh] min-h-[150px] sm:min-h-[200px] md:min-h-[300px] border-2 transition-all duration-300 cursor-pointer flex items-center justify-center bg-black/20",
                       hasVoted === "left" 
                         ? "border-green-500 shadow-[0_0_30px_rgba(34,197,94,0.3)]" 
                         : "border-transparent hover:border-primary/50"
@@ -388,7 +346,7 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
                         width={600}
                         height={600}
                         className={cn(
-                          "object-contain max-h-[50vh] w-auto transition-all duration-500",
+                          "object-contain max-h-[35vh] sm:max-h-[45vh] md:max-h-[50vh] w-auto transition-all duration-500",
                           hasVoted ? "blur-md scale-105" : ""
                         )}
                       />
@@ -397,29 +355,29 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
                          <motion.div 
                            initial={{ opacity: 0 }}
                            animate={{ opacity: 1 }}
-                           className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/40 flex flex-col items-center justify-center p-6"
+                           className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/40 flex flex-col items-center justify-center p-2 sm:p-4 md:p-6"
                          >
                             {/* Vote Count */}
-                            <div className="text-center mb-4">
-                               <p className="text-4xl font-bold text-white mb-1">{getVoteCount(battlePair.left, "left")}</p>
-                               <p className="text-xs text-white/70 uppercase tracking-wider">VOTES</p>
+                            <div className="text-center mb-2 sm:mb-4">
+                               <p className="text-xl sm:text-3xl md:text-4xl font-bold text-white mb-0.5 sm:mb-1">{getVoteCount(battlePair.left, "left")}</p>
+                               <p className="text-[10px] sm:text-xs text-white/70 uppercase tracking-wider">VOTES</p>
                             </div>
                             
                             {/* Creator & Model */}
-                            <div className="flex items-center gap-3 mb-3">
-                              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-sm">
-                                <User className="w-3 h-3 text-white/80" />
-                                <span className="text-xs text-white/80">{getCreatorName(battlePair.left)}</span>
+                            <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-3 mb-1 sm:mb-3">
+                              <div className="flex items-center gap-1 px-1.5 py-0.5 sm:px-3 sm:py-1.5 rounded-full bg-white/10 backdrop-blur-sm">
+                                <User className="w-2 h-2 sm:w-3 sm:h-3 text-white/80" />
+                                <span className="text-[10px] sm:text-xs text-white/80 truncate max-w-[60px] sm:max-w-none">{getCreatorName(battlePair.left)}</span>
                               </div>
-                              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-sm">
+                              <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-sm">
                                 <Cpu className="w-3 h-3 text-white/80" />
                                 <span className="text-xs text-white/80">{getModelName(battlePair.left)}</span>
                               </div>
                             </div>
                             
                             {/* Prompt */}
-                            <div className="relative max-w-full">
-                              <p className="text-sm text-white/90 text-center leading-relaxed line-clamp-3 px-4">
+                            <div className="relative max-w-full hidden sm:block">
+                              <p className="text-xs sm:text-sm text-white/90 text-center leading-relaxed line-clamp-2 sm:line-clamp-3 px-2 sm:px-4">
                                 "{battlePair.left?.prompt || 'No prompt'}"
                               </p>
                               <button
@@ -438,9 +396,8 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
                             
                             {/* Winner Badge */}
                             {hasVoted === "left" && (
-                              <div className="mt-4 flex items-center gap-2 text-green-400 text-sm font-bold">
-                                <Trophy className="w-5 h-5" />
-                                Your pick!
+                              <div className="mt-2 sm:mt-4 flex items-center gap-1.5 sm:gap-2 text-green-400 text-xs sm:text-sm font-bold">
+                                <Trophy className="w-4 h-4 sm:w-5 sm:h-5" />
                               </div>
                             )}
                          </motion.div>
@@ -449,18 +406,55 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
                    <Button 
                      onClick={() => handleVote("left")}
                      disabled={!!hasVoted}
-                     className={cn("w-full py-6 text-lg font-bold", hasVoted === "left" ? "bg-green-600" : "bg-secondary hover:bg-secondary/80")}
+                     className={cn("w-full py-3 sm:py-6 text-xs sm:text-lg font-bold", hasVoted === "left" ? "bg-green-600" : "bg-secondary hover:bg-secondary/80")}
                    >
-                       {hasVoted === "left" ? "✓ VOTED" : "VOTE LEFT"}
+                       {hasVoted === "left" ? "✓" : <><span className="hidden sm:inline">VOTE </span>LEFT</>}
                    </Button>
                 </div>
 
+                {/* VS Badge / Next Battle Button - Centered between fighters */}
+                <div className="flex flex-col items-center justify-center flex-shrink-0">
+                  <div className={cn(
+                    "flex items-center justify-center transform transition-all duration-300",
+                    showNextButton ? "" : "rotate-12"
+                  )}>
+                    {!showNextButton ? (
+                      <div className={cn(
+                          "w-8 h-8 sm:w-14 sm:h-14 rounded-full bg-red-600 border-2 sm:border-4 border-black text-white font-black text-xs sm:text-lg shadow-xl flex items-center justify-center transition-opacity duration-300",
+                          hasVoted ? "opacity-0" : "opacity-100"
+                      )}>
+                        VS
+                      </div>
+                    ) : (
+                      <Button
+                        onClick={async (e) => {
+                            e.stopPropagation();
+                            setLoading(true);
+                            setHasVoted(null);
+                            await loadBattle();
+                        }}
+                        size="sm"
+                        className="rounded-full px-2 py-1 sm:px-6 sm:py-4 text-[10px] sm:text-base font-black shadow-[0_0_30px_rgba(255,255,255,0.3)] animate-in zoom-in-50 duration-500 border sm:border-2 border-white/20 hover:scale-105 active:scale-95 bg-gradient-to-r from-blue-600 to-violet-600 text-white"
+                        disabled={loading}
+                      >
+                        {loading ? (
+                            <Loader2 className="w-3 h-3 sm:w-5 sm:h-5 animate-spin" />
+                        ) : (
+                            <>
+                                <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 fill-white" />
+                            </>
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
                 {/* Right Fighter */}
-                <div className="flex flex-col gap-4">
+                <div className="flex-1 flex flex-col gap-2 sm:gap-4">
                    <div 
                      onClick={() => handleVote("right")}
                      className={cn(
-                       "relative group rounded-xl overflow-hidden max-h-[50vh] min-h-[300px] border-2 transition-all duration-300 cursor-pointer flex items-center justify-center bg-black/20",
+                       "relative group rounded-lg sm:rounded-xl overflow-hidden max-h-[35vh] sm:max-h-[45vh] md:max-h-[50vh] min-h-[150px] sm:min-h-[200px] md:min-h-[300px] border-2 transition-all duration-300 cursor-pointer flex items-center justify-center bg-black/20",
                        hasVoted === "right" 
                          ? "border-green-500 shadow-[0_0_30px_rgba(34,197,94,0.3)]" 
                          : "border-transparent hover:border-primary/50"
@@ -472,7 +466,7 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
                         width={600}
                         height={600}
                         className={cn(
-                          "object-contain max-h-[50vh] w-auto transition-all duration-500",
+                          "object-contain max-h-[35vh] sm:max-h-[45vh] md:max-h-[50vh] w-auto transition-all duration-500",
                           hasVoted ? "blur-md scale-105" : ""
                         )}
                       />
@@ -481,29 +475,29 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
                          <motion.div 
                            initial={{ opacity: 0 }}
                            animate={{ opacity: 1 }}
-                           className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/40 flex flex-col items-center justify-center p-6"
+                           className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/40 flex flex-col items-center justify-center p-2 sm:p-4 md:p-6"
                          >
                             {/* Vote Count */}
-                            <div className="text-center mb-4">
-                               <p className="text-4xl font-bold text-white mb-1">{getVoteCount(battlePair.right, "right")}</p>
-                               <p className="text-xs text-white/70 uppercase tracking-wider">VOTES</p>
+                            <div className="text-center mb-2 sm:mb-4">
+                               <p className="text-xl sm:text-3xl md:text-4xl font-bold text-white mb-0.5 sm:mb-1">{getVoteCount(battlePair.right, "right")}</p>
+                               <p className="text-[10px] sm:text-xs text-white/70 uppercase tracking-wider">VOTES</p>
                             </div>
                             
                             {/* Creator & Model */}
-                            <div className="flex items-center gap-3 mb-3">
-                              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-sm">
-                                <User className="w-3 h-3 text-white/80" />
-                                <span className="text-xs text-white/80">{getCreatorName(battlePair.right)}</span>
+                            <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-3 mb-1 sm:mb-3">
+                              <div className="flex items-center gap-1 px-1.5 py-0.5 sm:px-3 sm:py-1.5 rounded-full bg-white/10 backdrop-blur-sm">
+                                <User className="w-2 h-2 sm:w-3 sm:h-3 text-white/80" />
+                                <span className="text-[10px] sm:text-xs text-white/80 truncate max-w-[60px] sm:max-w-none">{getCreatorName(battlePair.right)}</span>
                               </div>
-                              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-sm">
+                              <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-sm">
                                 <Cpu className="w-3 h-3 text-white/80" />
                                 <span className="text-xs text-white/80">{getModelName(battlePair.right)}</span>
                               </div>
                             </div>
                             
                             {/* Prompt */}
-                            <div className="relative max-w-full">
-                              <p className="text-sm text-white/90 text-center leading-relaxed line-clamp-3 px-4">
+                            <div className="relative max-w-full hidden sm:block">
+                              <p className="text-xs sm:text-sm text-white/90 text-center leading-relaxed line-clamp-2 sm:line-clamp-3 px-2 sm:px-4">
                                 "{battlePair.right?.prompt || 'No prompt'}"
                               </p>
                               <button
@@ -522,9 +516,8 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
                             
                             {/* Winner Badge */}
                             {hasVoted === "right" && (
-                              <div className="mt-4 flex items-center gap-2 text-green-400 text-sm font-bold">
-                                <Trophy className="w-5 h-5" />
-                                Your pick!
+                              <div className="mt-2 sm:mt-4 flex items-center gap-1.5 sm:gap-2 text-green-400 text-xs sm:text-sm font-bold">
+                                <Trophy className="w-4 h-4 sm:w-5 sm:h-5" />
                               </div>
                             )}
                          </motion.div>
@@ -533,9 +526,9 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
                    <Button 
                      onClick={() => handleVote("right")}
                      disabled={!!hasVoted}
-                     className={cn("w-full py-6 text-lg font-bold", hasVoted === "right" ? "bg-green-600" : "bg-secondary hover:bg-secondary/80")}
+                     className={cn("w-full py-3 sm:py-6 text-xs sm:text-lg font-bold", hasVoted === "right" ? "bg-green-600" : "bg-secondary hover:bg-secondary/80")}
                    >
-                       {hasVoted === "right" ? "✓ VOTED" : "VOTE RIGHT"}
+                       {hasVoted === "right" ? "✓" : <><span className="hidden sm:inline">VOTE </span>RIGHT</>}
                    </Button>
                 </div>
               </div>

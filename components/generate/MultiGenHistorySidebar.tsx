@@ -119,9 +119,25 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
     }, [isOpen]);
 
     return (
-        <div
-            className={`border-r h-full flex flex-col bg-background/50 backdrop-blur-xl transition-all duration-300 ease-in-out ${isOpen ? 'w-64' : 'w-14 items-center'}`}
-        >
+        <>
+            {/* Mobile Backdrop Overlay */}
+            {isOpen && (
+                <div 
+                    className="md:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
+                    onClick={toggleOpen}
+                />
+            )}
+            
+            <div
+                className={cn(
+                    "border-r h-full flex flex-col bg-background/95 backdrop-blur-xl transition-all duration-300 ease-in-out z-50",
+                    // Mobile: Fixed overlay, hidden when closed
+                    "fixed md:relative left-0 top-0",
+                    isOpen 
+                        ? 'w-72 md:w-64' 
+                        : 'w-0 md:w-14 overflow-hidden md:overflow-visible md:items-center'
+                )}
+            >
             {/* Header with Toggle, New Chat, and Search Icons */}
             <div className={`p-4 flex items-center justify-between ${!isOpen ? 'flex-col gap-4' : ''}`}>
                 <Button
@@ -317,7 +333,7 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
 
             {/* Chat List - Only show when expanded */}
             {isOpen && (
-                <div className="flex-1 overflow-y-auto px-2 space-y-1 no-scrollbar w-full py-2">
+                <div className="flex-1 overflow-y-auto overflow-x-visible px-2 space-y-1 no-scrollbar w-full py-2">
                     {isLoading ? (
                         <div className="space-y-3 px-2 py-4">
                             {[1, 2, 3, 4, 5].map(i => (
@@ -374,29 +390,29 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                                                 </Button>
                                             </div>
                                         ) : (
-                                            <>
-                                                <span className="truncate flex-1 text-left">{chat.title || "Untitled"}</span>
-                                                <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <div className="flex items-center justify-between w-full min-w-0">
+                                                <span className="truncate min-w-0 flex-1 text-left pr-2">{chat.title || "Untitled"}</span>
+                                                <div className="flex items-center gap-1 shrink-0">
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="h-6 w-6 shrink-0"
+                                                        className="h-7 w-7 shrink-0"
                                                         onClick={(e) => handleStartEdit(chat, e)}
                                                         title="Edit title"
                                                     >
-                                                        <Pencil size={12} className="text-muted-foreground hover:text-foreground" />
+                                                        <Pencil size={14} className="text-muted-foreground hover:text-foreground" />
                                                     </Button>
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="h-6 w-6 shrink-0"
+                                                        className="h-7 w-7 shrink-0"
                                                         onClick={(e) => { e.stopPropagation(); onDeleteChat(chat.id); }}
                                                         title="Delete chat"
                                                     >
-                                                        <Trash2 size={12} className="text-destructive" />
+                                                        <Trash2 size={14} className="text-destructive" />
                                                     </Button>
                                                 </div>
-                                            </>
+                                            </div>
                                         )}
                                     </>
                                 )}
@@ -406,5 +422,6 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                 </div>
             )}
         </div>
+        </>
     );
 };

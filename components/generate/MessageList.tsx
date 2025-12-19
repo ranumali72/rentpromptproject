@@ -214,7 +214,7 @@ export const MessageList: React.FC<MessageListProps> = ({
 
 }) => {
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-6 w-full max-w-5xl mx-auto z-10">
+    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3 md:px-4 pt-20 md:pt-4 pb-4 space-y-6 w-full md:max-w-5xl mx-auto z-10">
       {(messages || []).map((msg, idx) => (
         <div key={idx} className={cn("flex flex-col gap-1 animate-in fade-in slide-in-from-bottom-2", msg.role === "user" ? "items-end" : "items-start")}>
 
@@ -791,7 +791,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                   }
                   toast.success('Loaded to input for editing');
                 }}
-                className="p-1 rounded-md hover:bg-white/5 text-white/20 hover:text-white/40 transition-all"
+                className="p-1 rounded-md hover:bg-white/5 text-muted-foreground hover:text-white/40 transition-all"
                 title="Edit prompt"
               >
                 <Pencil className="w-3 h-3" />
@@ -804,7 +804,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                   navigator.clipboard.writeText(content);
                   toast.success('Copied to clipboard!');
                 }}
-                className="p-1 rounded-md hover:bg-white/5 text-white/20 hover:text-white/40 transition-all"
+                className="p-1 rounded-md hover:bg-white/5 text-muted-foreground hover:text-white/40 transition-all"
                 title="Copy to clipboard"
               >
                 <Copy className="w-3 h-3" />

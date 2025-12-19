@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Copy, Sparkles, Heart, Loader2, Maximize2, Info, Zap, LogIn, User } from 'lucide-react';
+import { X, Copy, Sparkles, Heart, Loader2, Maximize2, Info, Zap, LogIn, User, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
@@ -24,6 +24,14 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
 
   /* Newest (Default), Trending (Likes), Top Rated (Votes), My Remixes */
   const [activeTab, setActiveTab] = useState<'newest' | 'trending' | 'top' | 'myremixes'>('newest');
+  const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
+
+  const filterOptions = [
+    { key: 'newest', label: '✨ Newest', bgActive: 'bg-primary', borderActive: 'border-primary' },
+    { key: 'trending', label: '🔥 Trending', bgActive: 'bg-purple-600', borderActive: 'border-purple-600' },
+    { key: 'top', label: '🏆 Top Rated', bgActive: 'bg-amber-500', borderActive: 'border-amber-500' },
+    ...(user?.id ? [{ key: 'myremixes', label: '🎨 My Creations', bgActive: 'bg-green-600', borderActive: 'border-green-600' }] : [])
+  ] as const;
 
   useEffect(() => {
     if (isOpen) {
@@ -106,10 +114,10 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
                             <p className="text-sm text-muted-foreground">Discover, Copy & Remix.</p>
                             <div className="group/tooltip relative z-50">
                                 <Info className="w-4 h-4 text-muted-foreground cursor-pointer hover:text-primary transition-colors" />
-                                <div className="absolute top-full left-0 mt-2 w-56 bg-popover border border-border text-popover-foreground text-xs p-3 rounded-md shadow-lg opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none z-50">
+                                <div className="absolute top-full right-0 mt-2 w-max max-w-[200px] sm:max-w-[240px] bg-popover border border-border text-popover-foreground text-xs p-3 rounded-md shadow-lg opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none z-50">
                                     <p>Remixing community prompts helps creators earn rewards.</p>
-                                    <div className="mt-1 flex items-center gap-1 font-medium text-green-500">
-                                        Creator gets +5 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joule" className="w-4 h-4"  width={14} height={14}/> per unique remix!
+                                    <div className="mt-1 flex items-center gap-1 font-medium text-green-500 whitespace-nowrap">
+                                        Creator gets +2 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joule" className="w-4 h-4"  width={14} height={14}/> per remix!
                                     </div>
                                 </div>
                             </div>
@@ -120,54 +128,90 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
                     </Button>
                 </div>
                 
-                {/* Sorting Tabs - Sticky Header */}
-                <div className="flex items-center gap-1 px-6 pb-4 flex-wrap">
-                    <button
-                        onClick={() => setActiveTab('newest')}
-                        className={cn(
-                            "px-4 py-2 rounded-full text-xs font-medium transition-all border",
-                            activeTab === 'newest' 
-                                ? "bg-primary text-primary-foreground border-primary" 
-                                : "bg-secondary/50 text-muted-foreground border-transparent hover:bg-secondary hover:text-foreground"
-                        )}
-                    >
-                        ✨ Newest
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('trending')}
-                        className={cn(
-                            "px-4 py-2 rounded-full text-xs font-medium transition-all border",
-                            activeTab === 'trending' 
-                                ? "bg-purple-600 text-white border-purple-600 shadow-md shadow-purple-500/20" 
-                                : "bg-secondary/50 text-muted-foreground border-transparent hover:bg-secondary hover:text-foreground"
-                        )}
-                    >
-                        🔥 Trending
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('top')}
-                        className={cn(
-                            "px-4 py-2 rounded-full text-xs font-medium transition-all border",
-                            activeTab === 'top' 
-                                ? "bg-amber-500 text-white border-amber-500 shadow-md shadow-amber-500/20" 
-                                : "bg-secondary/50 text-muted-foreground border-transparent hover:bg-secondary hover:text-foreground"
-                        )}
-                    >
-                        🏆 Top Rated
-                    </button>
-                    {user?.id && (
+                {/* Sorting Tabs - Dropdown on mobile, horizontal buttons on desktop */}
+                <div className="px-4 sm:px-6 pb-4">
+                    {/* Mobile Dropdown */}
+                    <div className="sm:hidden relative">
                         <button
-                            onClick={() => setActiveTab('myremixes')}
+                            onClick={() => setIsFilterDropdownOpen(!isFilterDropdownOpen)}
+                            className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-secondary/50 border border-border/50 text-sm font-medium"
+                        >
+                            <span>{filterOptions.find(f => f.key === activeTab)?.label || '✨ Newest'}</span>
+                            <ChevronDown className={cn("w-4 h-4 transition-transform", isFilterDropdownOpen && "rotate-180")} />
+                        </button>
+                        
+                        {isFilterDropdownOpen && (
+                            <div className="absolute top-full left-0 right-0 mt-1 bg-background border border-border rounded-xl shadow-xl z-50 overflow-hidden">
+                                {filterOptions.map((option) => (
+                                    <button
+                                        key={option.key}
+                                        onClick={() => {
+                                            setActiveTab(option.key as any);
+                                            setIsFilterDropdownOpen(false);
+                                        }}
+                                        className={cn(
+                                            "w-full px-4 py-3 text-left text-sm font-medium transition-colors",
+                                            activeTab === option.key 
+                                                ? `${option.bgActive} text-white` 
+                                                : "hover:bg-secondary/50 text-foreground"
+                                        )}
+                                    >
+                                        {option.label}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Desktop Horizontal Buttons */}
+                    <div className="hidden sm:flex items-center gap-1 flex-wrap">
+                        <button
+                            onClick={() => setActiveTab('newest')}
                             className={cn(
                                 "px-4 py-2 rounded-full text-xs font-medium transition-all border",
-                                activeTab === 'myremixes' 
-                                    ? "bg-green-600 text-white border-green-600 shadow-md shadow-green-500/20" 
+                                activeTab === 'newest' 
+                                    ? "bg-primary text-primary-foreground border-primary" 
                                     : "bg-secondary/50 text-muted-foreground border-transparent hover:bg-secondary hover:text-foreground"
                             )}
                         >
-                            🎨 My Creations
+                            ✨ Newest
                         </button>
-                    )}
+                        <button
+                            onClick={() => setActiveTab('trending')}
+                            className={cn(
+                                "px-4 py-2 rounded-full text-xs font-medium transition-all border",
+                                activeTab === 'trending' 
+                                    ? "bg-purple-600 text-white border-purple-600 shadow-md shadow-purple-500/20" 
+                                    : "bg-secondary/50 text-muted-foreground border-transparent hover:bg-secondary hover:text-foreground"
+                            )}
+                        >
+                            🔥 Trending
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('top')}
+                            className={cn(
+                                "px-4 py-2 rounded-full text-xs font-medium transition-all border",
+                                activeTab === 'top' 
+                                    ? "bg-amber-500 text-white border-amber-500 shadow-md shadow-amber-500/20" 
+                                    : "bg-secondary/50 text-muted-foreground border-transparent hover:bg-secondary hover:text-foreground"
+                            )}
+                        >
+                            🏆 Top Rated
+                        </button>
+                        {user?.id && (
+                            <button
+                                onClick={() => setActiveTab('myremixes')}
+                                className={cn(
+                                    "px-4 py-2 rounded-full text-xs font-medium transition-all border",
+                                    activeTab === 'myremixes' 
+                                        ? "bg-green-600 text-white border-green-600 shadow-md shadow-green-500/20" 
+                                        : "bg-secondary/50 text-muted-foreground border-transparent hover:bg-secondary hover:text-foreground"
+                                )}
+                            >
+                                🎨 My Creations
+                            </button>
+                        )}
+                    </div>
                 </div>
             </div>
 
@@ -267,7 +311,7 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
                                <div className="flex items-center gap-1">
                                     <button
                                         onClick={() => handleRemixClick(item.prompt, modelName, item.id)}
-                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-all shadow-sm"
+                                        className="flex items-center gap-1.5 px-3 py-1 md:py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-all shadow-sm"
                                         title="Remixing this rewards the creator with +2 Joules!"
                                     >
                                         <Sparkles className="w-3.5 h-3.5" />
