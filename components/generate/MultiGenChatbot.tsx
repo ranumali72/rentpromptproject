@@ -143,7 +143,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
     const urlType = searchParams.get('type') as GenerationType | null;
     const urlPrompt = searchParams.get('prompt');
     const urlModelId = searchParams.get('modelId');
-    
+
     const [activeTab, setActiveTab] = useState<GenerationType>(urlType || "image");
     const [models, setModels] = useState<any[]>([]);
     const [selectedModel, setSelectedModel] = useState<Model | null>(null);
@@ -317,7 +317,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                 console.log('[AI-Chat] Found pending images, pre-filling prompt and images');
                 autoGenStartedRef.current = true;
                 if (urlPrompt) setPrompt(urlPrompt);
-                
+
                 // Load images into state
                 try {
                     const images = JSON.parse(pendingImages!);
@@ -844,10 +844,10 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         
         const FREE_TEXT_TOKEN_LIMIT = 250000; // 250K tokens free
         const FREE_IMAGE_LIMIT = 2; // 2 free image generations
-        
+
         let estimatedCost = 0;
         let useFreeTier = false;
-        
+
         if (activeTab === 'text') {
             // TEXT: Check if within free tier (10M tokens)
             if (freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT) {
@@ -879,18 +879,18 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             const costPerSecond = selectedModel.costPerSecond || 1;
             estimatedCost = costPerSecond * 10; // 10 seconds minimum check
         }
-        
+
         // Check if model is truly free (no cost and no rates)
-        const isTrulyFree = selectedModel.cost === 0 && 
-            !selectedModel.inputTokenRate && 
-            !selectedModel.outputTokenRate && 
-            !selectedModel.baseImageRate && 
+        const isTrulyFree = selectedModel.cost === 0 &&
+            !selectedModel.inputTokenRate &&
+            !selectedModel.outputTokenRate &&
+            !selectedModel.baseImageRate &&
             !selectedModel.costPerSecond;
-        
+
         if (isTrulyFree) {
             estimatedCost = 0;
         }
-        
+
         // Only check balance if not using free tier and model has cost
         if (!useFreeTier && estimatedCost > 0 && userBalance < estimatedCost) {
             toast.error("You have insufficient balance, please recharge");
@@ -1393,10 +1393,10 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             const freeImageGenerationsUsed = checkUser?.freeImageGenerationsUsed || 0;
             const FREE_TEXT_TOKEN_LIMIT = 10000000;
             const FREE_IMAGE_LIMIT = 2;
-            
+
             const isTextFreeTier = model.type === 'text' && freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
             const isImageFreeTier = model.type === 'image' && freeImageGenerationsUsed < FREE_IMAGE_LIMIT;
-            
+
             // Track and return for free tier generations
             if (isTextFreeTier && (usage.inputTokens || usage.outputTokens)) {
                 try {
@@ -1412,7 +1412,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                 } catch (err) { console.error('Track text usage error:', err); }
                 return;
             }
-            
+
             if (isImageFreeTier) {
                 try {
                     await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/track-image-usage`, {
@@ -1428,7 +1428,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                 } catch (err) { console.error('Track image usage error:', err); }
                 return;
             }
-            
+
             // Detect usage-based pricing by checking if pricing fields exist
             const hasUsageBasedPricing = Boolean(
                 (model.type === 'text' && (model.inputTokenRate || model.outputTokenRate)) ||
@@ -1584,9 +1584,6 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             params.set('type', activeTab);
             if (selectedModel?.id) params.set('modelId', selectedModel.id);
             
-            // Pass web search setting
-            if (webSearchEnabled) params.set('webSearch', 'true');
-            
             // Store attached images in sessionStorage (can't pass via URL)
             if (attachedImages.length > 0) {
                 console.log('[Generate] Storing images in sessionStorage:', attachedImages.length);
@@ -1694,9 +1691,9 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                         {/* Back Button & Mobile Sidebar Toggle */}
                         {handleFullLayout && (
                             <div className="absolute top-4 sm:top-8 left-3 sm:left-4 z-50 flex items-center gap-2">
-                                
-                                
-                                
+
+
+
                                 {/* Back Button - Icon only on mobile, with text on desktop */}
                                 <motion.button
                                     whileHover={{ x: -4, scale: 1.02 }}
@@ -1736,78 +1733,130 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                 {/* Visual Accent - Subtle Background Glows */}
                                 <div className="absolute top-1/4 left-1/4 w-[32rem] h-[32rem] bg-indigo-500/10 rounded-full blur-[140px] -z-10 animate-pulse" />
                                 <div className="absolute bottom-1/4 right-1/4 w-[32rem] h-[32rem] bg-violet-500/10 rounded-full blur-[140px] -z-10 animate-pulse delay-1000" />
-
+                                {/* Clean Title Section */}
                                 <motion.div
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    transition={{ duration: 0.5 }}
-                                    className="relative mb-4"
+                                    initial={{ opacity: 0, y: -20 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.6 }}
+                                    className="relative mb-6"
                                 >
-                                    <h1 className="text-5xl md:text-7xl font-black pb-2 tracking-tighter leading-none uppercase relative overflow-hidden flex items-center justify-center gap-3 md:gap-4">
-                                        {/* "Magic" word with animation */}
+                                    <h1 className="text-6xl md:text-8xl font-bold tracking-tight leading-none text-center">
                                         <motion.span
-                                            initial={{ opacity: 0, x: -30, rotateY: -90 }}
-                                            animate={{
-                                                opacity: 1,
-                                                x: 0,
-                                                rotateY: 0,
-                                                y: [0, -5, 0]
-                                            }}
-                                            transition={{
-                                                opacity: { duration: 0.6, delay: 0.2 },
-                                                x: { duration: 0.6, delay: 0.2 },
-                                                rotateY: { duration: 0.6, delay: 0.2 },
-                                                y: { duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1 }
-                                            }}
-                                            className="bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-400 to-violet-500 inline-block"
+                                            initial={{ opacity: 0 }}
+                                            animate={{ opacity: 1 }}
+                                            transition={{ duration: 0.5, delay: 0.2 }}
+                                            className="bg-clip-text text-transparent bg-gradient-to-r from-white via-white/90 to-white/80"
                                         >
-                                            Magic
+                                            RP{" "}
                                         </motion.span>
-
-                                        {/* "Studio" word with animation */}
                                         <motion.span
-                                            initial={{ opacity: 0, x: 30, rotateY: 90 }}
-                                            animate={{
-                                                opacity: 1,
-                                                x: 0,
-                                                rotateY: 0,
-                                                y: [0, -5, 0]
-                                            }}
-                                            transition={{
-                                                opacity: { duration: 0.6, delay: 0.4 },
-                                                x: { duration: 0.6, delay: 0.4 },
-                                                rotateY: { duration: 0.6, delay: 0.4 },
-                                                y: { duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1.5 }
-                                            }}
-                                            className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-primary to-indigo-600 inline-block"
+                                            initial={{ opacity: 0 }}
+                                            animate={{ opacity: 1 }}
+                                            transition={{ duration: 0.5, delay: 0.4 }}
+                                            className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 to-violet-500"
                                         >
-                                            Studio
+                                            Genie
                                         </motion.span>
-
-                                        {/* Shimmer overlay */}
-                                        <motion.span
-                                            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
-                                            animate={{ x: ["-100%", "200%"] }}
-                                            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", repeatDelay: 2 }}
-                                        />
                                     </h1>
-                                    {/* Animated glow underline */}
+
+                                    {/* Simple underline */}
                                     <motion.div
-                                        className="absolute -inset-x-0 -bottom-2 h-1 bg-gradient-to-r from-transparent via-indigo-500/70 to-transparent blur-md rounded-full mx-auto w-2/3"
-                                        animate={{ opacity: [0.5, 1, 0.5] }}
-                                        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                                        className="mt-3 h-0.5 bg-gradient-to-r from-transparent via-violet-500/50 to-transparent rounded-full mx-auto"
+                                        initial={{ width: 0 }}
+                                        animate={{ width: "60%" }}
+                                        transition={{ duration: 0.8, delay: 0.6 }}
                                     />
-                                    <div className="absolute -inset-x-0 -bottom-2 h-0.5 bg-gradient-to-r from-transparent via-primary/50 to-transparent mx-auto w-1/2" />
                                 </motion.div>
 
-                                <motion.p
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.8, delay: 0.2 }}
-                                    className="text-white/60 text-lg md:text-2xl max-w-3xl mb-10 tracking-tight font-medium"
+                                {/* Dense Dynamic Smoke Trail - "Snake" effect following the genie */}
+                                <div className="fixed inset-0 z-[90] pointer-events-none">
+                                    {[...Array(50)].map((_, i) => (
+                                        <motion.div
+                                            key={`smoke-trail-${i}`}
+                                            className="fixed rounded-full"
+                                            style={{
+                                                top: "calc(25% + 5rem)", // Fixed rem offset to match image size (tail position)
+                                                left: "calc(50% - 2rem)", // Fixed rem offset left
+                                                width: i % 2 === 0 ? "16px" : "24px",
+                                                height: i % 2 === 0 ? "16px" : "24px",
+                                                background: `rgba(${139 + i}, ${92 + i}, ${246}, ${Math.max(0, 0.6 - (i * 0.012))})`, // Static fade based on index only
+                                                filter: `blur(${4 + (i * 0.05)}px)`,
+                                                zIndex: 90 - i
+                                            }}
+                                            animate={{
+                                                x: ["0vw", "-38vw", "-38vw", "38vw", "38vw", "-38vw", "-38vw", "0vw"],
+                                                y: ["0vh", "-18vh", "-18vh", "-18vh", "-18vh", "25vh", "25vh", "0vh"],
+                                                scale: [1, 1 + (i * 0.02), 1 + (i * 0.02), 1]
+                                            }}
+                                            transition={{
+                                                duration: 24,
+                                                repeat: Infinity,
+                                                ease: "easeInOut",
+                                                times: [0, 0.12, 0.25, 0.37, 0.50, 0.62, 0.87, 1],
+                                                delay: i * 0.02 // Tighter delay
+                                            }}
+                                        >
+                                            {/* Inner puff detail for some texture */}
+                                            {i % 3 === 0 && (
+                                                <div className="w-full h-full bg-white/10 rounded-full scale-50 opacity-50" />
+                                            )}
+                                        </motion.div>
+                                    ))}
+                                </div>
+
+                                {/* Genie Mascot - Floats on top of everything */}
+                                <motion.div
+                                    className="fixed z-[100] pointer-events-none"
+                                    style={{
+                                        top: "25%",
+                                        left: "50%",
+                                        filter: "drop-shadow(0 0 15px rgba(139, 92, 246, 0.3))"
+                                    }}
+                                    initial={{ opacity: 0, x: 0, y: 0 }}
+                                    animate={{
+                                        opacity: 1,
+                                        x: ["0vw", "-38vw", "-38vw", "38vw", "38vw", "-38vw", "-38vw", "0vw"],
+                                        y: ["0vh", "-18vh", "-18vh", "-18vh", "-18vh", "25vh", "25vh", "0vh"],
+                                        rotate: [0, -5, -5, 5, 5, -3, -3, 0]
+                                    }}
+                                    transition={{
+                                        opacity: { duration: 0.8 },
+                                        x: {
+                                            duration: 24,
+                                            repeat: Infinity,
+                                            ease: "easeInOut",
+                                            times: [0, 0.12, 0.25, 0.37, 0.50, 0.62, 0.87, 1]
+                                        },
+                                        y: {
+                                            duration: 24,
+                                            repeat: Infinity,
+                                            ease: "easeInOut",
+                                            times: [0, 0.12, 0.25, 0.37, 0.50, 0.62, 0.87, 1]
+                                        },
+                                        rotate: {
+                                            duration: 24,
+                                            repeat: Infinity,
+                                            ease: "easeInOut",
+                                            times: [0, 0.12, 0.25, 0.37, 0.50, 0.62, 0.87, 1]
+                                        }
+                                    }}
                                 >
-                                    Unleash your creativity with the world's most powerful AI models.<br className="hidden md:block" />
-                                    Transform simple thoughts into extraordinary content.
+                                    {/* Mascot Image */}
+                                    <img
+                                        src="/rp-genie-mascot.png"
+                                        alt="RP Genie Mascot"
+                                        className="w-32 h-32 md:w-40 md:h-40 lg:w-48 lg:h-48 object-contain"
+                                    />
+                                </motion.div>
+
+                                {/* Clean Tagline */}
+                                <motion.p
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.5, delay: 0.5 }}
+                                    className="text-lg md:text-xl text-white/60 mb-10 font-normal"
+                                >
+                                    Pro-level creation, <span className="text-violet-400">Genie-level ease.</span>
                                 </motion.p>
 
                                 {/* Prompt Box integrated into hero for landing view */}
@@ -1900,7 +1949,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
                                         {/* Bottom Toolbar - Responsive Layout */}
                                         <div className="flex items-center justify-between gap-2 py-1.5 px-4 bg-black/5 backdrop-blur-3xl rounded-b-2xl border-t border-white/[0.03]">
-                                            
+
                                             {/* MOBILE VIEW */}
                                             <div className="flex md:hidden items-center justify-between w-full gap-2">
                                                 {/* Left: Plus + Mode + Model */}
@@ -2498,53 +2547,53 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                         )}
                                     </div>
                                 )}
-                            <ChatInputArea
-                                prompt={prompt}
-                                setPrompt={setPrompt}
-                                activeTab={activeTab}
-                                setActiveTab={setActiveTab}
-                                isGenerating={isGenerating}
-                                handleGenerateWrapper={handleGenerateWrapper}
-                                handleStopGeneration={handleStopGeneration}
-                                handleMagicPrompt={handleMagicPrompt}
-                                isEnhancing={isEnhancing}
-                                pinnedContexts={pinnedContexts}
-                                setPinnedContexts={setPinnedContexts}
-                                attachedImages={attachedImages}
-                                setAttachedImages={setAttachedImages}
-                                selectedModel={selectedModel}
-                                modelSettings={modelSettings}
-                                handleSettingsChange={(settings) => setModelSettings(settings)}
-                                loadingModels={loadingModels}
-                                filteredModels={filteredModels}
-                                handleModelSelect={handleModelSelect}
-                                modelSearch={modelSearch}
-                                setModelSearch={setModelSearch}
-                                handleSurpriseMe={handleSurpriseMe}
-                                handleVoiceInput={handleVoiceInput}
-                                isListening={isListening}
-                                setShowBattleArena={setShowBattleArena}
-                                setShowRemixGallery={setShowRemixGallery}
-                                systemPrompt={systemPrompt}
-                                setSystemPrompt={setSystemPrompt}
-                                webSearchEnabled={webSearchEnabled}
-                                setWebSearchEnabled={setWebSearchEnabled}
-                                fileInputRef={fileInputRef}
-                                onFileChange={onFileChange}
-                                chatTextareaRef={chatTextareaRef}
-                                adjustTextareaHeight={adjustTextareaHeight}
-                                tabs={[
-                                    { id: 'text', label: 'Text', icon: Type },
-                                    { id: 'image', label: 'Image', icon: ImageIcon },
-                                    { id: 'audio', label: 'Audio', icon: Music },
-                                    { id: 'video', label: 'Video', icon: Video }
-                                ]}
-                                className={(messages.length === 0 && !isLoadingMessages && !activeChatId)
-                                    ? "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-                                    : "flex-none mb-4 pt-2"
-                                }
-                                checkUser={checkUser}
-                            />
+                                <ChatInputArea
+                                    prompt={prompt}
+                                    setPrompt={setPrompt}
+                                    activeTab={activeTab}
+                                    setActiveTab={setActiveTab}
+                                    isGenerating={isGenerating}
+                                    handleGenerateWrapper={handleGenerateWrapper}
+                                    handleStopGeneration={handleStopGeneration}
+                                    handleMagicPrompt={handleMagicPrompt}
+                                    isEnhancing={isEnhancing}
+                                    pinnedContexts={pinnedContexts}
+                                    setPinnedContexts={setPinnedContexts}
+                                    attachedImages={attachedImages}
+                                    setAttachedImages={setAttachedImages}
+                                    selectedModel={selectedModel}
+                                    modelSettings={modelSettings}
+                                    handleSettingsChange={(settings) => setModelSettings(settings)}
+                                    loadingModels={loadingModels}
+                                    filteredModels={filteredModels}
+                                    handleModelSelect={handleModelSelect}
+                                    modelSearch={modelSearch}
+                                    setModelSearch={setModelSearch}
+                                    handleSurpriseMe={handleSurpriseMe}
+                                    handleVoiceInput={handleVoiceInput}
+                                    isListening={isListening}
+                                    setShowBattleArena={setShowBattleArena}
+                                    setShowRemixGallery={setShowRemixGallery}
+                                    systemPrompt={systemPrompt}
+                                    setSystemPrompt={setSystemPrompt}
+                                    webSearchEnabled={webSearchEnabled}
+                                    setWebSearchEnabled={setWebSearchEnabled}
+                                    fileInputRef={fileInputRef}
+                                    onFileChange={onFileChange}
+                                    chatTextareaRef={chatTextareaRef}
+                                    adjustTextareaHeight={adjustTextareaHeight}
+                                    tabs={[
+                                        { id: 'text', label: 'Text', icon: Type },
+                                        { id: 'image', label: 'Image', icon: ImageIcon },
+                                        { id: 'audio', label: 'Audio', icon: Music },
+                                        { id: 'video', label: 'Video', icon: Video }
+                                    ]}
+                                    className={(messages.length === 0 && !isLoadingMessages && !activeChatId)
+                                        ? "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+                                        : "flex-none mb-4 pt-2"
+                                    }
+                                    checkUser={checkUser}
+                                />
                                 {/* FREE TIER INDICATOR - Show ABOVE when new chat (centered) */}
                                 {checkUser && messages.length === 0 && !isLoadingMessages && !activeChatId && (
                                     <div className="flex justify-center mt-6 md:mt-8 px-4 max-w-3xl mx-auto absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[120px]">
