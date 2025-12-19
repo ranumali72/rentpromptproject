@@ -946,6 +946,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         const requestPayload = {
             obj: {
                 prompt: effectivePrompt,
+                source: 'chatbot', // Identifies this as chatbot generation for free tier logic
                 ...(activeTab === "text" && systemPrompt.trim() ? { systemPrompt: systemPrompt } : {}),
                 image: allImages[0] || null,
                 images: allImages,
