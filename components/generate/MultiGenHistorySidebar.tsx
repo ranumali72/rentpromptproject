@@ -390,7 +390,7 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                                                 </Button>
                                             </div>
                                         ) : (
-                                            <div className="flex items-center justify-between w-full min-w-0">
+                                            <div className="flex items-center justify-between w-full min-w-0 group">
                                                 <span className="truncate min-w-0 flex-1 text-left pr-2">{chat.title || "Untitled"}</span>
                                                 <div className="flex items-center gap-1 shrink-0">
                                                     <Button
@@ -400,7 +400,7 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                                                         onClick={(e) => handleStartEdit(chat, e)}
                                                         title="Edit title"
                                                     >
-                                                        <Pencil size={14} className="text-muted-foreground hover:text-foreground" />
+                                                        <Pencil size={14} className="hidden group-hover:block text-muted-foreground hover:text-foreground" />
                                                     </Button>
                                                     <Button
                                                         variant="ghost"
@@ -409,7 +409,7 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                                                         onClick={(e) => { e.stopPropagation(); onDeleteChat(chat.id); }}
                                                         title="Delete chat"
                                                     >
-                                                        <Trash2 size={14} className="text-destructive" />
+                                                        <Trash2 size={14} className="hidden group-hover:block text-destructive" />
                                                     </Button>
                                                 </div>
                                             </div>

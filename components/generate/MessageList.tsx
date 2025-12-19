@@ -228,9 +228,22 @@ export const MessageList: React.FC<MessageListProps> = ({
                 : "bg-transparent border-0 shadow-none p-0" // Removed card style for Assistant Text
           )}>
             {/* User Content Check (Image + Text) */}
-            {msg.role === "user" && typeof msg.content === 'object' && msg.content.image ? (
+            {msg.role === "user" && typeof msg.content === 'object' && (msg.content.image || msg.content.images?.length > 0) ? (
               <div className="flex flex-col gap-2">
-                <img src={msg.content.image} alt="User Upload" className="max-w-[200px] rounded-lg border border-white/10" />
+                {/* Display all images if available, otherwise show single image */}
+                <div className="flex flex-wrap gap-2">
+                  {(msg.content.images && msg.content.images.length > 0 
+                    ? msg.content.images 
+                    : [msg.content.image].filter(Boolean)
+                  ).map((imgUrl: string, imgIdx: number) => (
+                    <img 
+                      key={imgIdx} 
+                      src={imgUrl} 
+                      alt={`User Upload ${imgIdx + 1}`} 
+                      className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10" 
+                    />
+                  ))}
+                </div>
                 <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">{msg.content.prompt}</p>
               </div>
             ) : (

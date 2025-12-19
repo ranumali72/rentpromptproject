@@ -212,15 +212,8 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         setIsInFullChatMode(isChatActive);
     }, [isChatActive, setIsInFullChatMode]);
 
-    // Handle URL params from /generate landing page redirect
-    const hasHandledUrlParams = useRef(false);
-    useEffect(() => {
-        if (hasHandledUrlParams.current) return;
-        if (urlPrompt && isChatActive) {
-            setPrompt(urlPrompt);
-            hasHandledUrlParams.current = true;
-        }
-    }, [urlPrompt, isChatActive]);
+    // Handle URL params from /generate landing page redirect - just for initial prompt sync
+    // Image handling is done in the auto-gen useEffect below to prevent race conditions
 
 
     // Load chats
@@ -299,8 +292,12 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                 }
             }
 
-            // 3. Trigger Generation
-            if (urlPrompt && selectedModel) {
+            // 3. Check for pending images
+            const pendingImages = sessionStorage.getItem('pendingChatImages');
+            const hasPendingImages = pendingImages && JSON.parse(pendingImages).length > 0;
+
+            // 4. Trigger Generation ONLY if no images
+            if (urlPrompt && selectedModel && !hasPendingImages) {
                 autoGenStartedRef.current = true;
                 setPrompt(urlPrompt);
 
@@ -309,6 +306,23 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
                 // Trigger generation with the explicit prompt to bypass state closure lag
                 handleGenerate(urlPrompt);
+            } else if (hasPendingImages) {
+                // Images present - pre-fill and let user generate manually
+                console.log('[AI-Chat] Found pending images, pre-filling prompt and images');
+                autoGenStartedRef.current = true;
+                if (urlPrompt) setPrompt(urlPrompt);
+                
+                // Load images into state
+                try {
+                    const images = JSON.parse(pendingImages!);
+                    console.log('[AI-Chat] Setting attached images:', images.length, images);
+                    setAttachedImages(images);
+                    sessionStorage.removeItem('pendingChatImages');
+                } catch (e) {
+                    console.error('Failed to parse pending images:', e);
+                }
+
+                router.replace('/generate/ai-chat', { scroll: false });
             }
         }
     }, [isChatActive, searchParams, selectedModel, isGenerating, messages.length, activeTab, models, checkUser]);
@@ -822,7 +836,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         const freeTextTokensUsed = checkUser?.freeTextTokensUsed || 0;
         const freeImageGenerationsUsed = checkUser?.freeImageGenerationsUsed || 0;
         
-        const FREE_TEXT_TOKEN_LIMIT = 10000000; // 10 Million tokens free
+        const FREE_TEXT_TOKEN_LIMIT = 500000; // 500K tokens free
         const FREE_IMAGE_LIMIT = 2; // 2 free image generations
         
         let estimatedCost = 0;
@@ -1563,6 +1577,13 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             if (prompt) params.set('prompt', prompt);
             params.set('type', activeTab);
             if (selectedModel?.id) params.set('modelId', selectedModel.id);
+            
+            // Store attached images in sessionStorage (can't pass via URL)
+            if (attachedImages.length > 0) {
+                console.log('[Generate] Storing images in sessionStorage:', attachedImages.length);
+                sessionStorage.setItem('pendingChatImages', JSON.stringify(attachedImages));
+                params.set('hasImages', 'true');
+            }
 
             router.push(`/generate/ai-chat?${params.toString()}`);
             return;
@@ -2387,7 +2408,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                                 <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                                                    Free: {((10000000 - (checkUser?.freeTextTokensUsed || 0)) / 1000000).toFixed(1)}/10M left
+                                                    Free: {((500000 - (checkUser?.freeTextTokensUsed || 0)) / 1000).toFixed(0)}K/500K left
                                                 </span>
                                             </div>
                                         )}
@@ -2480,7 +2501,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                                 <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                                                    Free: {((10000000 - (checkUser?.freeTextTokensUsed || 0)) / 1000000).toFixed(1)}/10M left
+                                                    Free: {((500000 - (checkUser?.freeTextTokensUsed || 0)) / 1000).toFixed(0)}K/500K left
                                                 </span>
                                             </div>
                                         )}
@@ -2548,7 +2569,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                                 <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                                                    Free: {((10000000 - (checkUser?.freeTextTokensUsed || 0)) / 1000000).toFixed(1)}/10M left
+                                                    Free: {((500000 - (checkUser?.freeTextTokensUsed || 0)) / 1000).toFixed(0)}K/500K left
                                                 </span>
                                             </div>
                                         )}
