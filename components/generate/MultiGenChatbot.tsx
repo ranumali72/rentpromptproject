@@ -153,6 +153,8 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
     const [showBattleArena, setShowBattleArena] = useState(false);
     const [showPublishModal, setShowPublishModal] = useState(false);
     const [showMobileSettings, setShowMobileSettings] = useState(false);
+    const [showChatSearch, setShowChatSearch] = useState(false);
+    const [chatSearchQuery, setChatSearchQuery] = useState("");
     const [publishData, setPublishData] = useState<any>(null);
 
     const router = useRouter();
@@ -1685,7 +1687,73 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                         </div>
                     )}
 
-
+                    {/* Mobile Chat Search Bottom Sheet */}
+                    {showChatSearch && (
+                        <div className="md:hidden fixed inset-0 z-[100] flex items-end">
+                            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => { setShowChatSearch(false); setChatSearchQuery(""); }} />
+                            <div className="relative w-full bg-background rounded-t-3xl border-t border-border/50 max-h-[80vh] overflow-hidden animate-in slide-in-from-bottom duration-300">
+                                <div className="flex items-center justify-between p-4 border-b border-border/50">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                                            <Search className="w-5 h-5 text-primary" />
+                                        </div>
+                                        <div>
+                                            <h3 className="font-semibold">Search Chats</h3>
+                                            <p className="text-xs text-muted-foreground">{chats.length} conversations</p>
+                                        </div>
+                                    </div>
+                                    <button onClick={() => { setShowChatSearch(false); setChatSearchQuery(""); }} className="p-2 rounded-full hover:bg-secondary">
+                                        <X className="w-5 h-5" />
+                                    </button>
+                                </div>
+                                <div className="p-4 border-b border-border/50">
+                                    <div className="relative">
+                                        <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                                        <input
+                                            type="text"
+                                            placeholder="Search by title..."
+                                            value={chatSearchQuery}
+                                            onChange={(e) => setChatSearchQuery(e.target.value)}
+                                            className="w-full bg-secondary/50 rounded-xl py-2.5 pl-10 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                                            autoFocus
+                                        />
+                                    </div>
+                                </div>
+                                <div className="overflow-y-auto max-h-[50vh] p-3 no-scrollbar space-y-2">
+                                    {chats
+                                        .filter(c => !chatSearchQuery || (c.title || "Untitled").toLowerCase().includes(chatSearchQuery.toLowerCase()))
+                                        .map(chat => (
+                                            <button
+                                                key={chat.id}
+                                                onClick={() => {
+                                                    handleSelectChat(chat);
+                                                    setShowChatSearch(false);
+                                                    setChatSearchQuery("");
+                                                }}
+                                                className={cn(
+                                                    "w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left",
+                                                    activeChatId === chat.id ? "bg-primary/10 border border-primary/30" : "hover:bg-secondary/50"
+                                                )}
+                                            >
+                                                <div className="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center shrink-0">
+                                                    <MessageSquare className="w-4 h-4 text-muted-foreground" />
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="font-medium truncate">{chat.title || "Untitled"}</p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {new Date(chat.createdAt).toLocaleDateString()}
+                                                    </p>
+                                                </div>
+                                            </button>
+                                        ))
+                                    }
+                                    {chats.filter(c => !chatSearchQuery || (c.title || "Untitled").toLowerCase().includes(chatSearchQuery.toLowerCase())).length === 0 && (
+                                        <p className="text-center text-muted-foreground py-8">No chats found</p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
                     <div className="relative z-10 flex flex-col h-full w-full">
 
                         {/* Back Button & Mobile Sidebar Toggle */}
@@ -1705,7 +1773,6 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                     <span className="hidden sm:inline">Back</span>
                                 </motion.button>
 
-                                { /* Mobile Sidebar Toggle */}
                                 <button
                                     onClick={() => setIsSidebarOpen(true)}
                                     className="md:hidden flex items-center justify-center w-12 h-12 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-2xl transition-colors shadow-xl backdrop-blur-md border border-border/50"
@@ -1768,19 +1835,19 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                     />
                                 </motion.div>
 
-                                {/* Dense Dynamic Smoke Trail - "Snake" effect following the genie */}
+                                {/* Dense Dynamic Smoke Trail - Starts from genie tail, trails behind with delay */}
                                 <div className="fixed inset-0 z-[90] pointer-events-none">
                                     {[...Array(50)].map((_, i) => (
                                         <motion.div
                                             key={`smoke-trail-${i}`}
                                             className="fixed rounded-full"
                                             style={{
-                                                top: "calc(25% + 5rem)", // Fixed rem offset to match image size (tail position)
-                                                left: "calc(50% - 2rem)", // Fixed rem offset left
+                                                top: "calc(31% + 6rem)", // Starts at genie tail position
+                                                left: "calc(51% + 3rem)", // Slightly offset from center to match tail
                                                 width: i % 2 === 0 ? "16px" : "24px",
                                                 height: i % 2 === 0 ? "16px" : "24px",
-                                                background: `rgba(${139 + i}, ${92 + i}, ${246}, ${Math.max(0, 0.6 - (i * 0.012))})`, // Static fade based on index only
-                                                filter: `blur(${4 + (i * 0.05)}px)`,
+                                                background: `rgba(${139 + i}, ${92 + i}, ${246}, ${Math.max(0, 0.6 - (i * 0.012))})`,
+                                                filter: `blur(${1 + (i * 0.05)}px)`,
                                                 zIndex: 90 - i
                                             }}
                                             animate={{
@@ -1793,7 +1860,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                 repeat: Infinity,
                                                 ease: "easeInOut",
                                                 times: [0, 0.12, 0.25, 0.37, 0.50, 0.62, 0.87, 1],
-                                                delay: i * 0.02 // Tighter delay
+                                                delay: i * 0.04 // Delay creates trailing effect
                                             }}
                                         >
                                             {/* Inner puff detail for some texture */}
@@ -1804,9 +1871,9 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                     ))}
                                 </div>
 
-                                {/* Genie Mascot - Floats on top of everything */}
+                                {/* Genie Mascot - Clickable, floats on top of smoke */}
                                 <motion.div
-                                    className="fixed z-[100] pointer-events-none"
+                                    className="fixed z-[100] cursor-pointer"
                                     style={{
                                         top: "25%",
                                         left: "50%",
@@ -1840,11 +1907,14 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                             times: [0, 0.12, 0.25, 0.37, 0.50, 0.62, 0.87, 1]
                                         }
                                     }}
+                                    onClick={() => router.push('/generate/ai-chat')}
+                                    whileHover={{ scale: 1.1 }}
+                                    whileTap={{ scale: 0.95 }}
                                 >
                                     {/* Mascot Image */}
                                     <img
-                                        src="/rp-genie-mascot.png"
-                                        alt="RP Genie Mascot"
+                                        src="https://assets.rentprompts.com/rp-genie-mascot-d12dd503b448.webp"
+                                        alt="RP Genie Mascot - Click to chat!"
                                         className="w-32 h-32 md:w-40 md:h-40 lg:w-48 lg:h-48 object-contain"
                                     />
                                 </motion.div>
@@ -2041,9 +2111,19 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                 ) : (
                                                                     filteredModels.map(m => (
                                                                         <DropdownMenuItem key={m.id} onClick={() => handleModelSelect(m)} className={cn("cursor-pointer flex items-center justify-between py-2", selectedModel?.id === m.id && "bg-primary/5")}>
-                                                                            <div className="flex flex-col min-w-0">
-                                                                                <span className="font-medium text-sm truncate">{m.name}</span>
-                                                                                <span className="text-[10px] text-muted-foreground">{m.provider}</span>
+                                                                            <div className="flex items-center gap-2 min-w-0">
+                                                                                {/* Organization Logo */}
+                                                                                {m.organizationImage && (
+                                                                                    <img 
+                                                                                        src={m.organizationImage} 
+                                                                                        alt={m.provider} 
+                                                                                        className="w-5 h-5 rounded object-cover flex-shrink-0"
+                                                                                    />
+                                                                                )}
+                                                                                <div className="flex flex-col min-w-0">
+                                                                                    <span className="font-medium text-sm truncate">{m.name}</span>
+                                                                                    {/* <span className="text-[10px] text-muted-foreground">{m.provider}</span> */}
+                                                                                </div>
                                                                             </div>
                                                                             {m.cost === 0 ? (
                                                                                 <span className="text-[10px] bg-emerald-500/10 text-emerald-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">Free</span>
@@ -2289,9 +2369,19 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                             onClick={() => handleModelSelect(m)}
                                                                             className={cn("cursor-pointer flex items-center justify-between py-2", selectedModel?.id === m.id && "bg-primary/5")}
                                                                         >
-                                                                            <div className="flex flex-col min-w-0">
-                                                                                <span className="font-medium text-sm truncate">{m.name}</span>
-                                                                                <span className="text-[10px] text-muted-foreground">{m.provider}</span>
+                                                                            <div className="flex items-center gap-2 min-w-0">
+                                                                                {/* Organization Logo */}
+                                                                                {m.organizationImage && (
+                                                                                    <img 
+                                                                                        src={m.organizationImage} 
+                                                                                        alt={m.provider} 
+                                                                                        className="w-5 h-5 rounded object-cover flex-shrink-0"
+                                                                                    />
+                                                                                )}
+                                                                                <div className="flex flex-col min-w-0">
+                                                                                    <span className="font-medium text-sm truncate">{m.name}</span>
+                                                                                    {/* <span className="text-[10px] text-muted-foreground">{m.provider}</span> */}
+                                                                                </div>
                                                                             </div>
 
                                                                             {/* Dynamic Pricing Display - Prioritize Usage Based */}
@@ -2719,6 +2809,6 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                     </div>
                 </div>
             </div>
-        </div >
+        </div>
     );
 };

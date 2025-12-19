@@ -185,9 +185,19 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                             selectedModel?.id === m.id ? "bg-primary/10 border border-primary/30" : "hover:bg-secondary/50"
                                         )}
                                     >
-                                        <div className="flex flex-col items-start min-w-0">
-                                            <span className="font-medium truncate">{m.name}</span>
-                                            <span className="text-xs text-muted-foreground">{m.provider}</span>
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            {/* Organization Logo */}
+                                            {m.organizationImage && (
+                                                <img 
+                                                    src={m.organizationImage} 
+                                                    alt={m.provider} 
+                                                    className="w-6 h-6 rounded object-cover flex-shrink-0"
+                                                />
+                                            )}
+                                            <div className="flex flex-col items-start min-w-0">
+                                                <span className="font-medium truncate">{m.name}</span>
+                                                {/* <span className="text-xs text-muted-foreground">{m.provider}</span> */}
+                                            </div>
                                         </div>
                                         <div className="shrink-0 ml-2">
                                             {m.type === 'text' && (m.inputTokenRate || m.outputTokenRate) ? (
@@ -579,9 +589,19 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                         ) : (
                                             filteredModels.map(m => (
                                                 <DropdownMenuItem key={m.id} onClick={() => handleModelSelect(m)} className={cn("cursor-pointer flex items-center justify-between py-2", selectedModel?.id === m.id && "bg-primary/5")}>
-                                                    <div className="flex flex-col min-w-0">
-                                                        <span className="font-medium text-sm truncate">{m.name}</span>
-                                                        <span className="text-[10px] text-muted-foreground">{m.provider}</span>
+                                                    <div className="flex items-center gap-2 min-w-0">
+                                                        {/* Organization Logo */}
+                                                        {m.organizationImage && (
+                                                            <img 
+                                                                src={m.organizationImage} 
+                                                                alt={m.provider} 
+                                                                className="w-5 h-5 rounded object-cover flex-shrink-0"
+                                                            />
+                                                        )}
+                                                        <div className="flex flex-col min-w-0">
+                                                            <span className="font-medium text-sm truncate">{m.name}</span>
+                                                            {/* <span className="text-[10px] text-muted-foreground">{m.provider}</span> */}
+                                                        </div>
                                                     </div>
                                                     {m.type === 'text' && (m.inputTokenRate || m.outputTokenRate) ? (
                                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">

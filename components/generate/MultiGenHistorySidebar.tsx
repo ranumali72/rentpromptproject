@@ -40,6 +40,8 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editingTitle, setEditingTitle] = useState("");
     const [isMyStuffOpen, setIsMyStuffOpen] = useState(true);
+    const [chatToDelete, setChatToDelete] = useState<{ id: string; title: string } | null>(null);
+    const [isDeleting, setIsDeleting] = useState(false);
     const editInputRef = useRef<HTMLInputElement>(null);
 
     const filteredChats = useMemo(() => {
@@ -324,10 +326,21 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                 </div>
             )}
 
-            {/* CHATS Header */}
+            {/* CHATS Header with Search */}
             {isOpen && (
-                <div className="px-4 py-2">
+                <div className="px-4 py-2 space-y-2">
                     <span className="text-[10px] font-bold text-muted-foreground/60 tracking-widest uppercase">Chats</span>
+                    {/* Search Input */}
+                    <div className="relative">
+                        <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground/50" />
+                        <input
+                            type="text"
+                            placeholder="Search chats..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="w-full bg-secondary/50 rounded-lg py-1.5 pl-8 pr-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary/30 placeholder:text-muted-foreground/40"
+                        />
+                    </div>
                 </div>
             )}
 
@@ -406,7 +419,7 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                                                         variant="ghost"
                                                         size="icon"
                                                         className="h-7 w-7 shrink-0"
-                                                        onClick={(e) => { e.stopPropagation(); onDeleteChat(chat.id); }}
+                                                        onClick={(e) => { e.stopPropagation(); setChatToDelete({ id: chat.id, title: chat.title || "Untitled" }); }}
                                                         title="Delete chat"
                                                     >
                                                         <Trash2 size={14} className="hidden group-hover:block text-destructive" />
@@ -422,6 +435,63 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                 </div>
             )}
         </div>
+
+            {/* Delete Confirmation Modal */}
+            {chatToDelete && (
+                <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setChatToDelete(null)} />
+                    <div className="relative bg-background rounded-2xl border border-border/50 shadow-2xl w-full max-w-sm p-6 animate-in zoom-in-95 duration-200">
+                        <div className="flex flex-col items-center text-center gap-4">
+                            <div className="w-14 h-14 rounded-full bg-destructive/10 flex items-center justify-center">
+                                <Trash2 className="w-7 h-7 text-destructive" />
+                            </div>
+                            <div>
+                                <h3 className="font-semibold text-lg">Delete Chat?</h3>
+                                <p className="text-sm text-muted-foreground mt-1">
+                                    Are you sure you want to delete <span className="font-medium text-foreground">"{chatToDelete.title}"</span>?
+                                </p>
+                                <p className="text-xs text-muted-foreground/70 mt-1">This action cannot be undone.</p>
+                            </div>
+                            <div className="flex gap-3 w-full mt-2">
+                                <Button
+                                    variant="outline"
+                                    className="flex-1"
+                                    onClick={() => setChatToDelete(null)}
+                                    disabled={isDeleting}
+                                >
+                                    Cancel
+                                </Button>
+                                <Button
+                                    variant="destructive"
+                                    className="flex-1"
+                                    disabled={isDeleting}
+                                    onClick={async () => {
+                                        setIsDeleting(true);
+                                        try {
+                                            await onDeleteChat(chatToDelete.id);
+                                        } finally {
+                                            setIsDeleting(false);
+                                            setChatToDelete(null);
+                                        }
+                                    }}
+                                >
+                                    {isDeleting ? (
+                                        <span className="flex items-center gap-2">
+                                            <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                            Deleting...
+                                        </span>
+                                    ) : (
+                                        "Delete"
+                                    )}
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 };
