@@ -1537,13 +1537,8 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                         {/* Back Button & Mobile Sidebar Toggle */}
                         {handleFullLayout && (
                             <div className="absolute top-4 sm:top-8 left-3 sm:left-4 z-50 flex items-center gap-2">
-                                {/* Mobile Sidebar Toggle */}
-                                <button
-                                    onClick={() => setIsSidebarOpen(true)}
-                                    className="md:hidden flex items-center justify-center w-12 h-12 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-2xl transition-colors shadow-xl backdrop-blur-md border border-border/50"
-                                >
-                                    <Menu className="w-6 h-6" />
-                                </button>
+                                
+                                
                                 
                                 {/* Back Button - Icon only on mobile, with text on desktop */}
                                 <motion.button
@@ -1555,6 +1550,14 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                     <ChevronDown className="w-6 h-6 sm:w-4 sm:h-4 rotate-90" />
                                     <span className="hidden sm:inline">Back</span>
                                 </motion.button>
+
+                                { /* Mobile Sidebar Toggle */}
+                                <button
+                                    onClick={() => setIsSidebarOpen(true)}
+                                    className="md:hidden flex items-center justify-center w-12 h-12 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-2xl transition-colors shadow-xl backdrop-blur-md border border-border/50"
+                                >
+                                    <Menu className="w-6 h-6" />
+                                </button>
 
                                 {/* Mobile New Chat Button */}
                                 <button

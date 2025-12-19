@@ -297,21 +297,21 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                         </button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="start" className="w-64 ml-2" sideOffset={10}>
-                                        <DropdownMenuItem onSelect={() => fileInputRef.current?.click()} className="gap-3 py-3">
+                                        <DropdownMenuItem onSelect={() => fileInputRef.current?.click()} className="gap-3 py-1">
                                             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
                                                 <ImageIcon className="w-5 h-5 text-emerald-500" />
                                             </div>
                                             <span className="font-medium text-base">Upload Image</span>
                                         </DropdownMenuItem>
                                         <DropdownMenuSeparator />
-                                        <DropdownMenuItem onSelect={() => setShowMobileSettings(true)} className="gap-3 py-3" disabled={!selectedModel?.settings}>
+                                        <DropdownMenuItem onSelect={() => setShowMobileSettings(true)} className="gap-3 py-1" disabled={!selectedModel?.settings}>
                                             <div className="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center">
                                                 <Settings2 className="w-5 h-5 text-slate-500" />
                                             </div>
                                             <span className="font-medium text-base">Settings</span>
                                         </DropdownMenuItem>
                                         {activeTab === 'text' && (
-                                            <DropdownMenuItem onSelect={() => setShowMobileSystemPrompt(true)} className="gap-3 py-3">
+                                            <DropdownMenuItem onSelect={() => setShowMobileSystemPrompt(true)} className="gap-3 py-1">
                                                 <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center">
                                                     <MessageSquare className="w-5 h-5 text-violet-500" />
                                                 </div>
@@ -320,8 +320,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                             </DropdownMenuItem>
                                         )}
                                         <DropdownMenuSeparator />
-                                        <DropdownMenuItem onClick={handleSurpriseMe} className="gap-3 py-3">
-                                            <Shuffle className="w-5 h-5" />
+                                        <DropdownMenuItem onClick={handleSurpriseMe} className="gap-3 py-1">
+                                            <div className="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center">
+                                                <Shuffle className="w-5 h-5 text-slate-500" />
+                                            </div>
                                             <span className="font-medium text-base">Surprise Me</span>
                                         </DropdownMenuItem>
                                     </DropdownMenuContent>
@@ -350,7 +352,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                 {/* Model Selector - Opens Bottom Sheet */}
                                 <button
                                     onClick={() => setShowMobileModelSelector(true)}
-                                    className="flex items-center gap-2 h-12 px-4 rounded-full bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all min-w-0 flex-1 max-w-[140px]"
+                                    className="flex items-center gap-2 h-9 md:h-12 px-4 rounded-full bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all min-w-0 flex-1 max-w-[140px]"
                                 >
                                     <span className="truncate text-sm font-medium">{selectedModel?.name || "Model"}</span>
                                     <ChevronDown className="w-4 h-4 opacity-50 shrink-0" />
