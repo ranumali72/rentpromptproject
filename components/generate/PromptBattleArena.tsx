@@ -328,7 +328,7 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
                      <Button variant="outline" onClick={onClose}>Close Arena</Button>
                  </div>
              ) : (
-             <div className="flex flex-row gap-2 sm:gap-4 md:gap-8 items-stretch justify-center">
+             <div className="relative flex flex-row gap-2 sm:gap-4 md:gap-8 items-stretch justify-center">
                 {/* Left Fighter */}
                 <div className="flex-1 flex flex-col gap-2 sm:gap-4">
                   <div 
@@ -395,11 +395,11 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
                             </div>
                             
                             {/* Winner Badge */}
-                            {hasVoted === "left" && (
+                            {/* {hasVoted === "left" && (
                               <div className="mt-2 sm:mt-4 flex items-center gap-1.5 sm:gap-2 text-green-400 text-xs sm:text-sm font-bold">
                                 <Trophy className="w-4 h-4 sm:w-5 sm:h-5" />
                               </div>
-                            )}
+                            )} */}
                          </motion.div>
                       )}
                    </div>
@@ -412,8 +412,8 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
                    </Button>
                 </div>
 
-                {/* VS Badge / Next Battle Button - Centered between fighters */}
-                <div className="flex flex-col items-center justify-center flex-shrink-0">
+                {/* VS Badge / Next Battle Button - Floating/overlapping between fighters */}
+                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
                   <div className={cn(
                     "flex items-center justify-center transform transition-all duration-300",
                     showNextButton ? "" : "rotate-12"
@@ -434,14 +434,15 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
                             await loadBattle();
                         }}
                         size="sm"
-                        className="rounded-full px-2 py-1 sm:px-6 sm:py-4 text-[10px] sm:text-base font-black shadow-[0_0_30px_rgba(255,255,255,0.3)] animate-in zoom-in-50 duration-500 border sm:border-2 border-white/20 hover:scale-105 active:scale-95 bg-gradient-to-r from-blue-600 to-violet-600 text-white"
+                        className="rounded-full p-2 sm:px-6 sm:py-4 text-[10px] sm:text-base font-black shadow-[0_0_30px_rgba(255,255,255,0.3)] animate-in zoom-in-50 duration-500 border sm:border-2 border-white/20 hover:scale-105 active:scale-95 bg-gradient-to-r from-blue-600 to-violet-600 text-white"
                         disabled={loading}
                       >
                         {loading ? (
-                            <Loader2 className="w-3 h-3 sm:w-5 sm:h-5 animate-spin" />
+                            <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
                         ) : (
                             <>
-                                <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 fill-white" />
+                                <Sparkles className="w-4 h-4 sm:w-4 sm:h-4 fill-white" />
+                                <span className=" ml-1">Next Battle</span>
                             </>
                         )}
                       </Button>
@@ -515,11 +516,11 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
                             </div>
                             
                             {/* Winner Badge */}
-                            {hasVoted === "right" && (
+                            {/* {hasVoted === "right" && (
                               <div className="mt-2 sm:mt-4 flex items-center gap-1.5 sm:gap-2 text-green-400 text-xs sm:text-sm font-bold">
                                 <Trophy className="w-4 h-4 sm:w-5 sm:h-5" />
                               </div>
-                            )}
+                            )} */}
                          </motion.div>
                       )}
                    </div>

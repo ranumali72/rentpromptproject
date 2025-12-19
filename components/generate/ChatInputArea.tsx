@@ -50,6 +50,7 @@ interface ChatInputAreaProps {
     adjustTextareaHeight: (el: HTMLTextAreaElement) => void;
     tabs: { id: string; label: string; icon: any }[];
     className?: string;
+    checkUser?: any;
 }
 
 export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
@@ -58,7 +59,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
     selectedModel, modelSettings, handleSettingsChange, loadingModels, filteredModels, handleModelSelect,
     modelSearch, setModelSearch, handleSurpriseMe, handleVoiceInput, isListening,
     setShowBattleArena, setShowRemixGallery, systemPrompt, setSystemPrompt, webSearchEnabled, setWebSearchEnabled,
-    fileInputRef, onFileChange, chatTextareaRef, adjustTextareaHeight, tabs, className
+    fileInputRef, onFileChange, chatTextareaRef, adjustTextareaHeight, tabs, className, checkUser
 }) => {
     // Mobile modal states
     const [showMobileSettings, setShowMobileSettings] = useState(false);
@@ -217,7 +218,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         <textarea
                             ref={chatTextareaRef}
                             placeholder={`Describe the ${activeTab} content you want to generate...`}
-                            className="w-full min-h-[24px] max-h-[42px] bg-transparent border-none outline-none focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none text-sm resize-none p-0.5 pr-8 placeholder:text-muted-foreground/50 scrollbar-hide shadow-none dark:shadow-none overflow-y-auto"
+                            className="w-full min-h-[24px] max-h-[150px] bg-transparent border-none outline-none focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none text-sm resize-none p-0.5 pr-8 placeholder:text-muted-foreground/50 shadow-none dark:shadow-none overflow-y-auto"
                             style={{ boxShadow: "none", scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                             value={prompt}
                             onInput={(e) => adjustTextareaHeight(e.target as HTMLTextAreaElement)}
@@ -326,6 +327,16 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                             </div>
                                             <span className="font-medium text-base">Surprise Me</span>
                                         </DropdownMenuItem>
+                                         <DropdownMenuSeparator />
+                                    <DropdownMenuLabel className="text-xs text-muted-foreground">Community</DropdownMenuLabel>
+                                    <DropdownMenuItem onClick={() => setShowBattleArena(true)} className="cursor-pointer gap-2">
+                                        <Swords className="w-4 h-4 text-yellow-500" />
+                                        <span>Prompt Battles</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => setShowRemixGallery(true)} className="cursor-pointer gap-2">
+                                        <LayoutGrid className="w-4 h-4 text-purple-500" />
+                                        <span>Remix Gallery</span>
+                                    </DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
 

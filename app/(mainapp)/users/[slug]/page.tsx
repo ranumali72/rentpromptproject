@@ -137,7 +137,7 @@ const page = async ({ params }: PageProps) => {
           <Image
             className="w-40 sm:w-40 h-40 sm:h-40 rounded-full object-cover"
             src={profileImage}
-            alt={""}
+            alt={"Profile image"}
             width={100}
             height={100}
           />

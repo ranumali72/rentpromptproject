@@ -60,6 +60,7 @@ interface FilterState {
 
 interface RentPlaceProps {
   user: any;
+  initialCategory?: string | string[];
 }
 
 const initialFilters = {
@@ -141,7 +142,7 @@ const initialFilters = {
   ],
 };
 
-const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
+const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -275,6 +276,16 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       params[key] = value.split(",").filter((v) => v && v !== "all");
     });
 
+    // If initialCategory is provided (from category page), add it to params
+    if (initialCategory) {
+      const categories = Array.isArray(initialCategory) ? initialCategory : [initialCategory];
+      const existingCategories = params.category || [];
+      const newCategories = categories.filter(cat => !existingCategories.includes(cat));
+      if (newCategories.length > 0) {
+        params.category = [...existingCategories, ...newCategories];
+      }
+    }
+
     const displayProducts = params.displayProducts?.[0] === "true";
     setSelectedView(displayProducts ? "products" : "rapps");
 
@@ -339,6 +350,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     tagOptions,
     modelOptions,
     isFilterOptionsLoaded,
+    initialCategory,
   ]);
 
   // Update URL when queryParams change
@@ -346,6 +358,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     (params: FilterState) => {
       const newSearchParams = new URLSearchParams();
       Object.entries(params).forEach(([key, values]) => {
+        // Skip category param if we're on a category page (initialCategory is set)
+        if (key === "category" && initialCategory) {
+          return;
+        }
         if (values.length > 0) {
           newSearchParams.set(key, values.join(","));
         }
@@ -354,7 +370,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         scroll: false,
       });
     },
-    [router, pathname]
+    [router, pathname, initialCategory]
   );
 
   useEffect(() => {
@@ -437,6 +453,37 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         "isChecked",
         isChecked
       );
+
+      // Handle category selection with navigation
+      if (sectionKey === "category" && isChecked && optionValue !== "all") {
+        // Use window.location.search directly to ensure we get the actual current params
+        // This avoids issues where searchParams hook might be stale or empty
+        const currentParams = new URLSearchParams(window.location.search);
+        currentParams.delete("category"); // Removing category param as it becomes part of the slug
+        
+        const queryString = currentParams.toString();
+        const url = queryString 
+          ? `/marketplace/category/${optionValue}?${queryString}`
+          : `/marketplace/category/${optionValue}`;
+          
+        router.push(url);
+        return;
+      }
+
+      // Handle "All" category selection - navigate back to main marketplace
+      if (sectionKey === "category" && optionValue === "all") {
+        const currentParams = new URLSearchParams(window.location.search);
+        currentParams.delete("category");
+        
+        const queryString = currentParams.toString();
+        const url = queryString 
+          ? `/marketplace?${queryString}`
+          : "/marketplace";
+          
+        router.push(url);
+        return;
+      }
+
       // Optimistically update local filter state for instant visual feedback
       setFilters((prevFilters) =>
         prevFilters.map((section) => {
@@ -537,7 +584,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         return newParams;
       });
     },
-    []
+    [router]
   );
 
   const handleSortSelection = useCallback((value?: string) => {

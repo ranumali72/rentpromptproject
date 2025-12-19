@@ -139,7 +139,12 @@ interface MultiGenChatbotProps {
 }
 
 export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onTabChange, initialChatId }: MultiGenChatbotProps) => {
-    const [activeTab, setActiveTab] = useState<GenerationType>("image");
+    const searchParams = useSearchParams();
+    const urlType = searchParams.get('type') as GenerationType | null;
+    const urlPrompt = searchParams.get('prompt');
+    const urlModelId = searchParams.get('modelId');
+    
+    const [activeTab, setActiveTab] = useState<GenerationType>(urlType || "image");
     const [models, setModels] = useState<any[]>([]);
     const [selectedModel, setSelectedModel] = useState<Model | null>(null);
     const [loadingModels, setLoadingModels] = useState(false);
@@ -151,7 +156,6 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
     const [publishData, setPublishData] = useState<any>(null);
 
     const router = useRouter();
-    const searchParams = useSearchParams();
 
 
 
@@ -208,6 +212,15 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         setIsInFullChatMode(isChatActive);
     }, [isChatActive, setIsInFullChatMode]);
 
+    // Handle URL params from /generate landing page redirect
+    const hasHandledUrlParams = useRef(false);
+    useEffect(() => {
+        if (hasHandledUrlParams.current) return;
+        if (urlPrompt && isChatActive) {
+            setPrompt(urlPrompt);
+            hasHandledUrlParams.current = true;
+        }
+    }, [urlPrompt, isChatActive]);
 
 
     // Load chats
@@ -380,7 +393,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
             if (matchingModel) {
                 setSelectedModel(matchingModel);
-                toast.success(`Model "${matchingModel.name}" selected!`);
+                // toast.success(`Model "${matchingModel.name}" selected!`);
             } else {
                 // If no exact match, just show an info toast
                 toast.info(`Prompt loaded! You may need to select a model manually.`);
@@ -702,7 +715,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                 enhancedText = enhancedText.replace(/^"|"$/g, '').trim();
 
                 setPrompt(enhancedText);
-                toast.success("Prompt enhanced magically! âœ¨");
+                toast.success("Prompt enhanced!");
             } else {
                 toast.error("Could not enhance prompt.");
             }
@@ -767,7 +780,11 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
     const handleGenerate = async (overridePrompt?: string) => {
         if (!checkUser) {
-            toast.error("Please login to continue.");
+            // Show toast then redirect to sign-in with return URL
+            toast.error("Please login to continue");
+            setTimeout(() => {
+                router.push(`/sign-in?from=${encodeURIComponent('/generate/ai-chat')}`);
+            }, 1500);
             return;
         }
         if (!selectedModel) return;
@@ -797,6 +814,69 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
         if (!effectivePrompt.trim() && allImages.length === 0) {
             toast.error("Please enter a prompt or upload an image.");
+            return;
+        }
+
+        // PRE-FLIGHT BALANCE CHECK with FREE TIER SUPPORT
+        const userBalance = checkUser?.coinBalance || 0;
+        const freeTextTokensUsed = checkUser?.freeTextTokensUsed || 0;
+        const freeImageGenerationsUsed = checkUser?.freeImageGenerationsUsed || 0;
+        
+        const FREE_TEXT_TOKEN_LIMIT = 10000000; // 10 Million tokens free
+        const FREE_IMAGE_LIMIT = 2; // 2 free image generations
+        
+        let estimatedCost = 0;
+        let useFreeTier = false;
+        
+        if (activeTab === 'text') {
+            // TEXT: Check if within free tier (10M tokens)
+            if (freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT) {
+                // User still has free tokens - no charge
+                useFreeTier = true;
+                estimatedCost = 0;
+            } else {
+                // Free tier exhausted - check balance
+                const inputTokenRate = selectedModel.inputTokenRate || 0;
+                estimatedCost = (inputTokenRate * 0.35); // ~350 tokens estimate
+                if (estimatedCost < 0.5) estimatedCost = 0.5;
+            }
+        } else if (activeTab === 'image') {
+            // IMAGE: First 2 are free, then pay per image
+            if (freeImageGenerationsUsed < FREE_IMAGE_LIMIT) {
+                // User still has free images - no charge
+                useFreeTier = true;
+                estimatedCost = 0;
+            } else {
+                // Free tier exhausted - check balance
+                estimatedCost = selectedModel.baseImageRate || selectedModel.cost || 5;
+            }
+        } else if (activeTab === 'video') {
+            // VIDEO: Check for 8 seconds cost
+            const costPerSecond = selectedModel.costPerSecond || 1;
+            estimatedCost = costPerSecond * 8; // 8 seconds minimum check
+        } else if (activeTab === 'audio') {
+            // AUDIO: Check for 10 seconds cost
+            const costPerSecond = selectedModel.costPerSecond || 1;
+            estimatedCost = costPerSecond * 10; // 10 seconds minimum check
+        }
+        
+        // Check if model is truly free (no cost and no rates)
+        const isTrulyFree = selectedModel.cost === 0 && 
+            !selectedModel.inputTokenRate && 
+            !selectedModel.outputTokenRate && 
+            !selectedModel.baseImageRate && 
+            !selectedModel.costPerSecond;
+        
+        if (isTrulyFree) {
+            estimatedCost = 0;
+        }
+        
+        // Only check balance if not using free tier and model has cost
+        if (!useFreeTier && estimatedCost > 0 && userBalance < estimatedCost) {
+            toast.error("You have insufficient balance, please recharge");
+            setTimeout(() => {
+                router.push('/pricing');
+            }, 1500);
             return;
         }
 
@@ -1287,6 +1367,47 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
     const handlePurchase = async (model: any, usage: any = {}) => {
         try {
+            // FREE TIER TRACKING
+            const freeTextTokensUsed = checkUser?.freeTextTokensUsed || 0;
+            const freeImageGenerationsUsed = checkUser?.freeImageGenerationsUsed || 0;
+            const FREE_TEXT_TOKEN_LIMIT = 10000000;
+            const FREE_IMAGE_LIMIT = 2;
+            
+            const isTextFreeTier = model.type === 'text' && freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
+            const isImageFreeTier = model.type === 'image' && freeImageGenerationsUsed < FREE_IMAGE_LIMIT;
+            
+            // Track and return for free tier generations
+            if (isTextFreeTier && (usage.inputTokens || usage.outputTokens)) {
+                try {
+                    await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/track-text-usage`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
+                        body: JSON.stringify({ inputTokens: usage.inputTokens || 0, outputTokens: usage.outputTokens || 0 }),
+                    });
+                    const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: "include" });
+                    if (userRes.ok) { setCheckUser((await userRes.json()).data); }
+                    toast.success('Free tier: No charge for this generation');
+                } catch (err) { console.error('Track text usage error:', err); }
+                return;
+            }
+            
+            if (isImageFreeTier) {
+                try {
+                    await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/track-image-usage`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
+                        body: JSON.stringify({ count: 1 }),
+                    });
+                    const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: "include" });
+                    if (userRes.ok) { setCheckUser((await userRes.json()).data); }
+                    const remaining = FREE_IMAGE_LIMIT - freeImageGenerationsUsed - 1;
+                    toast.success(`Free tier: ${remaining} free image${remaining !== 1 ? 's' : ''} left`);
+                } catch (err) { console.error('Track image usage error:', err); }
+                return;
+            }
+            
             // Detect usage-based pricing by checking if pricing fields exist
             const hasUsageBasedPricing = Boolean(
                 (model.type === 'text' && (model.inputTokenRate || model.outputTokenRate)) ||
@@ -1349,9 +1470,12 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                     }
                 }
             } else if (purchaseData.status === "error") {
-                // Only show error toast if it's a meaningful error (not just background failure)
+                // Show error toast and redirect if insufficient balance
                 if (purchaseData.message?.includes("Insufficient")) {
-                    toast.error(purchaseData.message);
+                    toast.error("You have insufficient balance, please recharge");
+                    setTimeout(() => {
+                        router.push('/pricing');
+                    }, 1500);
                 }
             }
         } catch (err) {
@@ -1373,6 +1497,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
     // Handle Download for a specific message
     const handleMessageDownload = async (msg: Message) => {
         if (!msg.content) return;
+        toast.info('Downloading...');
         try {
             let url = typeof msg.content === 'string' ? msg.content : (msg.content as any)?.url || '';
             if (!url) {
@@ -1399,7 +1524,8 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                         link.click();
                         document.body.removeChild(link);
                         window.URL.revokeObjectURL(blobUrl);
-                        toast.success('Download started!');
+                        toast.dismiss();
+                        toast.success('Downloaded!');
                         return;
                     } else {
                         throw new Error('Proxy download failed');
@@ -1486,7 +1612,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                         onRemix={(prompt, model, genId) => {
                             handleRemix(prompt, model, genId);
                             // In a real app, we'd find the model object by ID/name
-                            toast.success(`Loaded remix using ${model}`);
+                            toast.success(`Remix Loaded`);
                             setShowRemixGallery(false);
                         }}
                     />
@@ -2253,6 +2379,28 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                     </div>
                                 </div>
 
+                                {/* FREE TIER USAGE INDICATOR */}
+                                {checkUser && (
+                                    <div className="flex justify-center mt-2">
+                                        {activeTab === 'text' && (
+                                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                                <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                                                    Free: {((10000000 - (checkUser?.freeTextTokensUsed || 0)) / 1000000).toFixed(1)}/10M left
+                                                </span>
+                                            </div>
+                                        )}
+                                        {activeTab === 'image' && (checkUser?.freeImageGenerationsUsed || 0) < 2 && (
+                                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-xs">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse"></span>
+                                                <span className="text-violet-600 dark:text-violet-400 font-medium">
+                                                    Free: {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2 images left
+                                                </span>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
                                 {/* Prompt Suggestions Section - Using Extracted Component */}
                                 <PromptSuggestions
                                     activeTab={activeTab}
@@ -2323,6 +2471,28 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
                         {/* Prompt Box Area - Using Extracted ChatInputArea */}
                         {handleFullLayout && (
+                            <>
+                                {/* FREE TIER INDICATOR - Show ABOVE when there are messages */}
+                                {checkUser && messages.length > 0 && (
+                                    <div className="flex justify-center mb-0 px-4 max-w-3xl mx-auto">
+                                        {activeTab === 'text' && (
+                                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                                <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                                                    Free: {((10000000 - (checkUser?.freeTextTokensUsed || 0)) / 1000000).toFixed(1)}/10M left
+                                                </span>
+                                            </div>
+                                        )}
+                                        {activeTab === 'image' && (checkUser?.freeImageGenerationsUsed || 0) < 2 && (
+                                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                                <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                                                    Free: {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2 images left
+                                                </span>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
                             <ChatInputArea
                                 prompt={prompt}
                                 setPrompt={setPrompt}
@@ -2368,7 +2538,30 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                     ? "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
                                     : "flex-none mb-4 pt-2"
                                 }
+                                checkUser={checkUser}
                             />
+                                {/* FREE TIER INDICATOR - Show ABOVE when new chat (centered) */}
+                                {checkUser && messages.length === 0 && !isLoadingMessages && !activeChatId && (
+                                    <div className="flex justify-center mt-6 md:mt-8 px-4 max-w-3xl mx-auto absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[120px]">
+                                        {activeTab === 'text' && (
+                                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                                <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                                                    Free: {((10000000 - (checkUser?.freeTextTokensUsed || 0)) / 1000000).toFixed(1)}/10M left
+                                                </span>
+                                            </div>
+                                        )}
+                                        {activeTab === 'image' && (checkUser?.freeImageGenerationsUsed || 0) < 2 && (
+                                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                                <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                                                    Free: {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2 images left
+                                                </span>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </>
                         )}
                         <CommunityRemixGallery
                             isOpen={showRemixGallery}

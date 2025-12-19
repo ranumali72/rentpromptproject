@@ -42,6 +42,14 @@ export const BackgroundGenerationBanner: React.FC = () => {
     } else {
       router.push('/generate/ai-chat');
     }
+    
+    // Clear the banner after navigation if generation is completed or has error
+    if (status === 'completed' || status === 'error') {
+      // Delay clearing slightly to allow navigation to complete
+      setTimeout(() => {
+        clearGeneration();
+      }, 500);
+    }
   };
 
   const handleDismiss = (e: React.MouseEvent) => {

@@ -191,6 +191,7 @@ const RappReel = (props: RappReelProps) => {
             autoScroll={true}
             autoScrollSpeed={0.8}
             pauseOnHover={true}
+            infiniteScroll={true}
             className="relative"
           >
             {map.map((rapp, i) => {
