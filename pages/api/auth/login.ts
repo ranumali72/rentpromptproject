@@ -67,7 +67,8 @@ export default async function handler(
       coverImage ,
       genInfo : user?.genInfo ,
       socialMediaLinks ,
-      productFiles: user.product_files,    
+      productFiles: user.product_files, 
+      createdAt: user.createdAt, // For old user detection      
     }
 
     return res.status(200).json({

@@ -75,6 +75,21 @@ const nextConfig = {
     pagesBufferLength: 4,
   },
 
+  async redirects() {
+    return [
+      {
+        source: '/ai-apps',
+        destination: '/marketplace',
+        permanent: true,
+      },
+      {
+        source: '/products',
+        destination: '/marketplace?displayProducts=true',
+        permanent: true,
+      },
+    ];
+  },
+
 };
 
 module.exports = nextConfig;
