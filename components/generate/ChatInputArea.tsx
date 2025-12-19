@@ -304,13 +304,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                             </div>
                                             <span className="font-medium text-base">Upload Image</span>
                                         </DropdownMenuItem>
-                                        <DropdownMenuSeparator />
+                                        {/* <DropdownMenuSeparator /> */}
                                         <DropdownMenuItem onSelect={() => setShowMobileSettings(true)} className="gap-3 py-1" disabled={!selectedModel?.settings}>
                                             <div className="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center">
                                                 <Settings2 className="w-5 h-5 text-slate-500" />
                                             </div>
                                             <span className="font-medium text-base">Settings</span>
                                         </DropdownMenuItem>
+                                        {/* System Prompt removed
                                         {activeTab === 'text' && (
                                             <DropdownMenuItem onSelect={() => setShowMobileSystemPrompt(true)} className="gap-3 py-1">
                                                 <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center">
@@ -320,7 +321,17 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                                 {systemPrompt.trim() && <span className="w-2 h-2 rounded-full bg-violet-500 ml-auto" />}
                                             </DropdownMenuItem>
                                         )}
-                                        <DropdownMenuSeparator />
+                                        */}
+                                        {activeTab === 'text' && (
+                                            <DropdownMenuItem onSelect={() => setWebSearchEnabled(!webSearchEnabled)} className="gap-3 py-1">
+                                                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", webSearchEnabled ? "bg-cyan-500/20" : "bg-cyan-500/10")}>
+                                                    <Globe className={cn("w-5 h-5", webSearchEnabled ? "text-cyan-400" : "text-cyan-500")} />
+                                                </div>
+                                                <span className="font-medium text-base">Web Search</span>
+                                                {webSearchEnabled && <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse ml-auto" />}
+                                            </DropdownMenuItem>
+                                        )}
+                                        {/* <DropdownMenuSeparator /> */}
                                         <DropdownMenuItem onClick={handleSurpriseMe} className="gap-3 py-1">
                                             <div className="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center">
                                                 <Shuffle className="w-5 h-5 text-slate-500" />
@@ -328,14 +339,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                             <span className="font-medium text-base">Surprise Me</span>
                                         </DropdownMenuItem>
                                          <DropdownMenuSeparator />
-                                    <DropdownMenuLabel className="text-xs text-muted-foreground">Community</DropdownMenuLabel>
+                                    <DropdownMenuLabel className="text-sm text-muted-foreground">Community</DropdownMenuLabel>
                                     <DropdownMenuItem onClick={() => setShowBattleArena(true)} className="cursor-pointer gap-2">
-                                        <Swords className="w-4 h-4 text-yellow-500" />
-                                        <span>Prompt Battles</span>
+                                        <Swords className="w-5 h-5 text-yellow-500" />
+                                        <span   className="font-medium text-base">Prompt Battles</span>
                                     </DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => setShowRemixGallery(true)} className="cursor-pointer gap-2">
-                                        <LayoutGrid className="w-4 h-4 text-purple-500" />
-                                        <span>Remix Gallery</span>
+                                        <LayoutGrid className="w-5 h-5 text-purple-500" />
+                                        <span className="font-medium text-base">Remix Gallery</span>
                                     </DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
@@ -477,7 +488,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                 </div>
                             )}
 
-                            {/* System Prompt */}
+                            {/* System Prompt - Removed
                             {activeTab === "text" && (
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
@@ -519,6 +530,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                     </DropdownMenuContent>
                                 </DropdownMenu>
                             )}
+                            */}
 
                             {/* Generation Type */}
                             <DropdownMenu>

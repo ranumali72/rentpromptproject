@@ -277,6 +277,12 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             const urlPrompt = searchParams.get('prompt');
             const urlType = searchParams.get('type') as GenerationType;
             const urlModelId = searchParams.get('modelId');
+            const urlWebSearch = searchParams.get('webSearch');
+
+            // 0. Sync Web Search setting
+            if (urlWebSearch === 'true') {
+                setWebSearchEnabled(true);
+            }
 
             // 1. Sync Tab
             if (urlType && urlType !== activeTab) {
@@ -304,8 +310,8 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                 // Clear the URL params so it doesn't re-trigger on refresh/back
                 router.replace('/generate/ai-chat', { scroll: false });
 
-                // Trigger generation with the explicit prompt to bypass state closure lag
-                handleGenerate(urlPrompt);
+                // Trigger generation with the explicit prompt and webSearch setting to bypass state closure lag
+                handleGenerate(urlPrompt, urlWebSearch === 'true');
             } else if (hasPendingImages) {
                 // Images present - pre-fill and let user generate manually
                 console.log('[AI-Chat] Found pending images, pre-filling prompt and images');
@@ -792,7 +798,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         });
     };
 
-    const handleGenerate = async (overridePrompt?: string) => {
+    const handleGenerate = async (overridePrompt?: string, overrideWebSearch?: boolean) => {
         if (!checkUser) {
             // Show toast then redirect to sign-in with return URL
             toast.error("Please login to continue");
@@ -836,7 +842,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         const freeTextTokensUsed = checkUser?.freeTextTokensUsed || 0;
         const freeImageGenerationsUsed = checkUser?.freeImageGenerationsUsed || 0;
         
-        const FREE_TEXT_TOKEN_LIMIT = 500000; // 500K tokens free
+        const FREE_TEXT_TOKEN_LIMIT = 250000; // 250K tokens free
         const FREE_IMAGE_LIMIT = 2; // 2 free image generations
         
         let estimatedCost = 0;
@@ -964,7 +970,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                 ...(activeTab === "text" && systemPrompt.trim() ? { systemPrompt: systemPrompt } : {}),
                 image: allImages[0] || null,
                 images: allImages,
-                webSearchEnabled: webSearchEnabled && activeTab === "text", // Only for text models
+                webSearchEnabled: (overrideWebSearch ?? webSearchEnabled) && activeTab === "text", // Only for text models
             },
             settings: modelSettings,
             url: allImages[0] || null
@@ -1578,6 +1584,9 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             params.set('type', activeTab);
             if (selectedModel?.id) params.set('modelId', selectedModel.id);
             
+            // Pass web search setting
+            if (webSearchEnabled) params.set('webSearch', 'true');
+            
             // Store attached images in sessionStorage (can't pass via URL)
             if (attachedImages.length > 0) {
                 console.log('[Generate] Storing images in sessionStorage:', attachedImages.length);
@@ -1922,6 +1931,17 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                 <span>Prompt Battle</span>
                                                             </DropdownMenuItem>
                                                             <DropdownMenuSeparator /> */}
+                                                            {activeTab === 'text' && (
+                                                                <>
+                                                                    <DropdownMenuSeparator />
+                                                                    <DropdownMenuItem onSelect={() => setWebSearchEnabled(!webSearchEnabled)} className="gap-3 py-2.5">
+                                                                        <Globe className={cn("w-4 h-4", webSearchEnabled ? "text-cyan-500" : "text-cyan-500")} />
+                                                                        <span>Web Search</span>
+                                                                        {webSearchEnabled && <span className="ml-auto text-xs bg-cyan-500/20 text-cyan-500 px-1.5 py-0.5 rounded-full animate-pulse">ON</span>}
+                                                                    </DropdownMenuItem>
+                                                                </>
+                                                            )}
+                                                            <DropdownMenuSeparator />
                                                             <DropdownMenuItem onSelect={() => setShowMobileSettings(true)} className="gap-3 py-2.5">
                                                                 <Settings2 className="w-4 h-4 text-slate-500" />
                                                                 <span>Model Settings</span>
@@ -2110,58 +2130,21 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                     </div>
                                                 )}
 
-                                                {/* System Prompt - Only for Text Generation - Hidden on mobile */}
+                                                {/* Web Search Toggle - Only for Text Generation - Hidden on mobile */}
                                                 {activeTab === "text" && (
-                                                    <DropdownMenu>
-                                                        <DropdownMenuTrigger asChild>
-                                                            <button
-                                                                className={cn(
-                                                                    "hidden md:flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
-                                                                    systemPrompt.trim()
-                                                                        ? "bg-violet-500/10 text-violet-600 border border-violet-500/20 dark:bg-violet-500/10 dark:text-violet-400 dark:border-violet-500/20"
-                                                                        : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground"
-                                                                )}
-                                                            >
-                                                                <MessageSquare className="w-3 h-3" />
-                                                                <span>System</span>
-                                                                {systemPrompt.trim() && <span className="w-1 h-1 rounded-full bg-violet-500" />}
-                                                            </button>
-                                                        </DropdownMenuTrigger>
-                                                        <DropdownMenuContent className="w-[340px] p-0" align="start" sideOffset={8}>
-                                                            <div className="px-4 py-3 border-b border-border/50 bg-gradient-to-r from-violet-500/5 to-transparent">
-                                                                <div className="flex items-center gap-2">
-                                                                    <div className="w-7 h-7 rounded-lg bg-violet-500/10 flex items-center justify-center">
-                                                                        <MessageSquare className="w-3.5 h-3.5 text-violet-500" />
-                                                                    </div>
-                                                                    <div>
-                                                                        <p className="text-sm font-semibold">System Prompt</p>
-                                                                        <p className="text-[11px] text-muted-foreground">Define AI behavior and context</p>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div className="p-3">
-                                                                <textarea
-                                                                    value={systemPrompt}
-                                                                    onChange={(e) => setSystemPrompt(e.target.value)}
-                                                                    placeholder="You are a helpful assistant..."
-                                                                    className="w-full h-[100px] p-3 text-sm rounded-lg bg-secondary/30 border border-border/50 focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500/50 resize-none placeholder:text-muted-foreground/50 transition-all"
-                                                                />
-                                                                <div className="flex items-center justify-between mt-2 px-1">
-                                                                    <span className="text-[10px] text-muted-foreground/70">
-                                                                        {systemPrompt.length > 0 ? `${systemPrompt.length} chars` : "Optional"}
-                                                                    </span>
-                                                                    {systemPrompt.trim() && (
-                                                                        <button
-                                                                            onClick={() => setSystemPrompt("")}
-                                                                            className="text-[10px] text-muted-foreground hover:text-destructive transition-colors"
-                                                                        >
-                                                                            Clear
-                                                                        </button>
-                                                                    )}
-                                                                </div>
-                                                            </div>
-                                                        </DropdownMenuContent>
-                                                    </DropdownMenu>
+                                                    <button
+                                                        onClick={() => setWebSearchEnabled(!webSearchEnabled)}
+                                                        className={cn(
+                                                            "hidden md:flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
+                                                            webSearchEnabled
+                                                                ? "bg-cyan-500/10 text-cyan-600 border border-cyan-500/20 dark:bg-cyan-500/10 dark:text-cyan-400 dark:border-cyan-500/20"
+                                                                : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground"
+                                                        )}
+                                                    >
+                                                        <Globe className="w-3 h-3" />
+                                                        <span>Web Search</span>
+                                                        {webSearchEnabled && <span className="w-1 h-1 rounded-full bg-cyan-500 animate-pulse" />}
+                                                    </button>
                                                 )}
 
                                                 {/* Divider */}
@@ -2408,7 +2391,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                                 <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                                                    Free: {((500000 - (checkUser?.freeTextTokensUsed || 0)) / 1000).toFixed(0)}K/500K left
+                                                    Free: {((250000 - (checkUser?.freeTextTokensUsed || 0)) / 1000).toFixed(0)}K/250K left
                                                 </span>
                                             </div>
                                         )}
@@ -2501,7 +2484,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                                 <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                                                    Free: {((500000 - (checkUser?.freeTextTokensUsed || 0)) / 1000).toFixed(0)}K/500K left
+                                                    Free: {((250000 - (checkUser?.freeTextTokensUsed || 0)) / 1000).toFixed(0)}K/250K left
                                                 </span>
                                             </div>
                                         )}
@@ -2569,7 +2552,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                                 <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                                                    Free: {((500000 - (checkUser?.freeTextTokensUsed || 0)) / 1000).toFixed(0)}K/500K left
+                                                    Free: {((250000 - (checkUser?.freeTextTokensUsed || 0)) / 1000).toFixed(0)}K/250K left
                                                 </span>
                                             </div>
                                         )}
