@@ -1835,8 +1835,8 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                     />
                                 </motion.div>
 
-                                {/* Dense Dynamic Smoke Trail - Starts from genie tail, trails behind with delay */}
-                                <div className="fixed inset-0 z-[90] pointer-events-none">
+                                {/* Dense Dynamic Smoke Trail - Hidden on mobile, visible on desktop */}
+                                <div className="hidden md:block fixed inset-0 z-[90] pointer-events-none">
                                     {[...Array(50)].map((_, i) => (
                                         <motion.div
                                             key={`smoke-trail-${i}`}
