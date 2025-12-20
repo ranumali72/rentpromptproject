@@ -26,7 +26,14 @@ export const SpaceModal: React.FC<ModalProps> = ({
   children,
   component,
 }) => {
+  // Check if this is the UserJourney component - prevent closing on outside click
+  const isUserJourney = component === "UserJourney";
+
   const onChange = (open: boolean) => {
+    // For UserJourney, ignore close attempts from outside clicks
+    if (!open && isUserJourney) {
+      return; // Do nothing - don't close
+    }
     if (!open) {
       onClose();
     }
@@ -35,7 +42,11 @@ export const SpaceModal: React.FC<ModalProps> = ({
   return (
     <div>
       <Dialog open={isOpen} onOpenChange={onChange}>
-        <DialogContent >
+        <DialogContent
+          onInteractOutside={isUserJourney ? (e) => e.preventDefault() : undefined}
+          onPointerDownOutside={isUserJourney ? (e) => e.preventDefault() : undefined}
+          onEscapeKeyDown={isUserJourney ? (e) => e.preventDefault() : undefined}
+        >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{description}</DialogDescription>
@@ -56,3 +67,4 @@ export const SpaceModal: React.FC<ModalProps> = ({
     </div>
   );
 };
+
