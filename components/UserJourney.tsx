@@ -584,10 +584,33 @@ const UserJourney = ({
                   <div className="flex justify-between items-center mt-6 md:mt-6">
                     <button
                       type="button"
-                      onClick={() => {
-                        toast.success("Welcome to RentPrompts! You can update your preferences anytime.");
-                        setIsModalOpen(false);
-                        router.push("/");
+                      onClick={async () => {
+                        try {
+                          // Save "assets" in interests so user won't see onboarding again
+                          await fetch(
+                            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user.id}`,
+                            {
+                              method: "PATCH",
+                              credentials: "include",
+                              headers: {
+                                "Content-Type": "application/json",
+                              },
+                              body: JSON.stringify({
+                                genInfo: {
+                                  interests: ["assets"],
+                                },
+                              }),
+                            }
+                          );
+                          toast.success("Welcome to RentPrompts! You can update your preferences anytime.");
+                          setIsModalOpen(false);
+                          router.push("/");
+                        } catch (error) {
+                          console.error("Error skipping onboarding:", error);
+                          // toast.success("Welcome to RentPrompts!");
+                          setIsModalOpen(false);
+                          router.push("/");
+                        }
                       }}
                       className="px-4 py-2 text-gray-400 rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 "
                     >

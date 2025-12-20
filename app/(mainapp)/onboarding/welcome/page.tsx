@@ -65,13 +65,9 @@ const OnboardingWelcomePage = () => {
         console.error("Error fetching user:", error);
         console.log("Error status:", error?.response?.status);
         
-        if (error?.response?.status === 401) {
-          console.log("401 Unauthorized - redirecting to sign-in");
-          router.push("/sign-in");
-        } else {
-          console.log("Other error - staying on page");
-          setIsLoading(false);
-        }
+        // Redirect to sign-in for any error - user must be authenticated to access onboarding
+        console.log("Authentication error - redirecting to sign-in");
+        router.push("/sign-in");
       }
     };
 
