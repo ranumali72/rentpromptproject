@@ -843,7 +843,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         const userBalance = checkUser?.coinBalance || 0;
         const freeTextTokensUsed = checkUser?.freeTextTokensUsed || 0;
         const freeImageGenerationsUsed = checkUser?.freeImageGenerationsUsed || 0;
-        
+
         const FREE_TEXT_TOKEN_LIMIT = 250000; // 250K tokens free
         const FREE_IMAGE_LIMIT = 2; // 2 free image generations
 
@@ -1585,7 +1585,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             if (prompt) params.set('prompt', prompt);
             params.set('type', activeTab);
             if (selectedModel?.id) params.set('modelId', selectedModel.id);
-            
+
             // Store attached images in sessionStorage (can't pass via URL)
             if (attachedImages.length > 0) {
                 console.log('[Generate] Storing images in sessionStorage:', attachedImages.length);
@@ -1800,133 +1800,77 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                 {/* Visual Accent - Subtle Background Glows */}
                                 <div className="absolute top-1/4 left-1/4 w-[32rem] h-[32rem] bg-indigo-500/10 rounded-full blur-[140px] -z-10 animate-pulse" />
                                 <div className="absolute bottom-1/4 right-1/4 w-[32rem] h-[32rem] bg-violet-500/10 rounded-full blur-[140px] -z-10 animate-pulse delay-1000" />
-                                {/* Clean Title Section */}
                                 <motion.div
-                                    initial={{ opacity: 0, y: -20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.6 }}
-                                    className="relative mb-6"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ duration: 0.5 }}
+                                    className="relative mb-4"
                                 >
-                                    <h1 className="text-6xl md:text-8xl font-bold tracking-tight leading-none text-center">
+                                    <h1 className="text-5xl md:text-7xl font-black pb-2 tracking-tighter leading-none uppercase relative overflow-hidden flex items-center justify-center gap-3 md:gap-4">
+                                        {/* "Magic" word with animation */}
                                         <motion.span
-                                            initial={{ opacity: 0 }}
-                                            animate={{ opacity: 1 }}
-                                            transition={{ duration: 0.5, delay: 0.2 }}
-                                            className="bg-clip-text text-transparent bg-gradient-to-r from-white via-white/90 to-white/80"
-                                        >
-                                            RP{" "}
-                                        </motion.span>
-                                        <motion.span
-                                            initial={{ opacity: 0 }}
-                                            animate={{ opacity: 1 }}
-                                            transition={{ duration: 0.5, delay: 0.4 }}
-                                            className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 to-violet-500"
-                                        >
-                                            Genie
-                                        </motion.span>
-                                    </h1>
-
-                                    {/* Simple underline */}
-                                    <motion.div
-                                        className="mt-3 h-0.5 bg-gradient-to-r from-transparent via-violet-500/50 to-transparent rounded-full mx-auto"
-                                        initial={{ width: 0 }}
-                                        animate={{ width: "60%" }}
-                                        transition={{ duration: 0.8, delay: 0.6 }}
-                                    />
-                                </motion.div>
-
-                                {/* Dense Dynamic Smoke Trail - Starts from genie tail, trails behind with delay */}
-                                <div className="fixed inset-0 z-[90] pointer-events-none">
-                                    {[...Array(50)].map((_, i) => (
-                                        <motion.div
-                                            key={`smoke-trail-${i}`}
-                                            className="fixed rounded-full"
-                                            style={{
-                                                top: "calc(31% + 6rem)", // Starts at genie tail position
-                                                left: "calc(51% + 3rem)", // Slightly offset from center to match tail
-                                                width: i % 2 === 0 ? "16px" : "24px",
-                                                height: i % 2 === 0 ? "16px" : "24px",
-                                                background: `rgba(${139 + i}, ${92 + i}, ${246}, ${Math.max(0, 0.6 - (i * 0.012))})`,
-                                                filter: `blur(${1 + (i * 0.05)}px)`,
-                                                zIndex: 90 - i
-                                            }}
+                                            initial={{ opacity: 0, x: -30, rotateY: -90 }}
                                             animate={{
-                                                x: ["0vw", "-38vw", "-38vw", "38vw", "38vw", "-38vw", "-38vw", "0vw"],
-                                                y: ["0vh", "-18vh", "-18vh", "-18vh", "-18vh", "25vh", "25vh", "0vh"],
-                                                scale: [1, 1 + (i * 0.02), 1 + (i * 0.02), 1]
+                                                opacity: 1,
+                                                x: 0,
+                                                rotateY: 0,
+                                                y: [0, -5, 0]
                                             }}
                                             transition={{
-                                                duration: 24,
-                                                repeat: Infinity,
-                                                ease: "easeInOut",
-                                                times: [0, 0.12, 0.25, 0.37, 0.50, 0.62, 0.87, 1],
-                                                delay: i * 0.04 // Delay creates trailing effect
+                                                opacity: { duration: 0.6, delay: 0.2 },
+                                                x: { duration: 0.6, delay: 0.2 },
+                                                rotateY: { duration: 0.6, delay: 0.2 },
+                                                y: { duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1 }
                                             }}
+                                            className="bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-400 to-violet-500 inline-block"
                                         >
-                                            {/* Inner puff detail for some texture */}
-                                            {i % 3 === 0 && (
-                                                <div className="w-full h-full bg-white/10 rounded-full scale-50 opacity-50" />
-                                            )}
-                                        </motion.div>
-                                    ))}
-                                </div>
+                                            Magic
+                                        </motion.span>
 
-                                {/* Genie Mascot - Clickable, floats on top of smoke */}
-                                <motion.div
-                                    className="fixed z-[100] cursor-pointer"
-                                    style={{
-                                        top: "25%",
-                                        left: "50%",
-                                        filter: "drop-shadow(0 0 15px rgba(139, 92, 246, 0.3))"
-                                    }}
-                                    initial={{ opacity: 0, x: 0, y: 0 }}
-                                    animate={{
-                                        opacity: 1,
-                                        x: ["0vw", "-38vw", "-38vw", "38vw", "38vw", "-38vw", "-38vw", "0vw"],
-                                        y: ["0vh", "-18vh", "-18vh", "-18vh", "-18vh", "25vh", "25vh", "0vh"],
-                                        rotate: [0, -5, -5, 5, 5, -3, -3, 0]
-                                    }}
-                                    transition={{
-                                        opacity: { duration: 0.8 },
-                                        x: {
-                                            duration: 24,
-                                            repeat: Infinity,
-                                            ease: "easeInOut",
-                                            times: [0, 0.12, 0.25, 0.37, 0.50, 0.62, 0.87, 1]
-                                        },
-                                        y: {
-                                            duration: 24,
-                                            repeat: Infinity,
-                                            ease: "easeInOut",
-                                            times: [0, 0.12, 0.25, 0.37, 0.50, 0.62, 0.87, 1]
-                                        },
-                                        rotate: {
-                                            duration: 24,
-                                            repeat: Infinity,
-                                            ease: "easeInOut",
-                                            times: [0, 0.12, 0.25, 0.37, 0.50, 0.62, 0.87, 1]
-                                        }
-                                    }}
-                                    onClick={() => router.push('/generate/ai-chat')}
-                                    whileHover={{ scale: 1.1 }}
-                                    whileTap={{ scale: 0.95 }}
-                                >
-                                    {/* Mascot Image */}
-                                    <img
-                                        src="https://assets.rentprompts.com/rp-genie-mascot-d12dd503b448.webp"
-                                        alt="RP Genie Mascot - Click to chat!"
-                                        className="w-32 h-32 md:w-40 md:h-40 lg:w-48 lg:h-48 object-contain"
+                                        {/* "Studio" word with animation */}
+                                        <motion.span
+                                            initial={{ opacity: 0, x: 30, rotateY: 90 }}
+                                            animate={{
+                                                opacity: 1,
+                                                x: 0,
+                                                rotateY: 0,
+                                                y: [0, -5, 0]
+                                            }}
+                                            transition={{
+                                                opacity: { duration: 0.6, delay: 0.4 },
+                                                x: { duration: 0.6, delay: 0.4 },
+                                                rotateY: { duration: 0.6, delay: 0.4 },
+                                                y: { duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1.5 }
+                                            }}
+                                            className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-primary to-indigo-600 inline-block"
+                                        >
+                                            Studio
+                                        </motion.span>
+
+                                        {/* Shimmer overlay */}
+                                        <motion.span
+                                            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                                            animate={{ x: ["-100%", "200%"] }}
+                                            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", repeatDelay: 2 }}
+                                        />
+                                    </h1>
+                                    {/* Animated glow underline */}
+                                    <motion.div
+                                        className="absolute -inset-x-0 -bottom-2 h-1 bg-gradient-to-r from-transparent via-indigo-500/70 to-transparent blur-md rounded-full mx-auto w-2/3"
+                                        animate={{ opacity: [0.5, 1, 0.5] }}
+                                        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
                                     />
+                                    <div className="absolute -inset-x-0 -bottom-2 h-0.5 bg-gradient-to-r from-transparent via-primary/50 to-transparent mx-auto w-1/2" />
                                 </motion.div>
 
-                                {/* Clean Tagline */}
                                 <motion.p
-                                    initial={{ opacity: 0, y: 10 }}
+                                    initial={{ opacity: 0, y: 20 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.5, delay: 0.5 }}
-                                    className="text-lg md:text-xl text-white/60 mb-10 font-normal"
+                                    transition={{ duration: 0.8, delay: 0.2 }}
+                                    className="text-white/60 text-lg md:text-2xl max-w-3xl mb-10 tracking-tight font-medium"
                                 >
-                                    Pro-level creation, <span className="text-violet-400">Genie-level ease.</span>
+                                    Unleash your creativity with the world's most powerful AI models.<br className="hidden md:block" />
+                                    Transform simple thoughts into extraordinary content.
                                 </motion.p>
 
                                 {/* Prompt Box integrated into hero for landing view */}
@@ -2114,9 +2058,9 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                             <div className="flex items-center gap-2 min-w-0">
                                                                                 {/* Organization Logo */}
                                                                                 {m.organizationImage && (
-                                                                                    <img 
-                                                                                        src={m.organizationImage} 
-                                                                                        alt={m.provider} 
+                                                                                    <img
+                                                                                        src={m.organizationImage}
+                                                                                        alt={m.provider}
                                                                                         className="w-5 h-5 rounded object-cover flex-shrink-0"
                                                                                     />
                                                                                 )}
@@ -2372,9 +2316,9 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                             <div className="flex items-center gap-2 min-w-0">
                                                                                 {/* Organization Logo */}
                                                                                 {m.organizationImage && (
-                                                                                    <img 
-                                                                                        src={m.organizationImage} 
-                                                                                        alt={m.provider} 
+                                                                                    <img
+                                                                                        src={m.organizationImage}
+                                                                                        alt={m.provider}
                                                                                         className="w-5 h-5 rounded object-cover flex-shrink-0"
                                                                                     />
                                                                                 )}
