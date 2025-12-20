@@ -27,12 +27,15 @@
 
   /* Hide scrollbar for horizontal scrolling */
   .scrollbar-hide {
-    -ms-overflow-style: none;  /* Internet Explorer 10+ */
-    scrollbar-width: none;  /* Firefox */
+    -ms-overflow-style: none;
+    /* Internet Explorer 10+ */
+    scrollbar-width: none;
+    /* Firefox */
   }
 
   .scrollbar-hide::-webkit-scrollbar {
-    display: none;  /* Safari and Chrome */
+    display: none;
+    /* Safari and Chrome */
   }
 
   /* Smooth scrolling behavior */
@@ -57,6 +60,7 @@
       opacity: 0;
       transform: scale(0.98);
     }
+
     to {
       opacity: 1;
       transform: scale(1);
@@ -69,8 +73,11 @@
 
   /* Mobile Responsive Utilities */
   @media screen and (max-width: 768px) {
+
     /* Prevent zoom on input focus on iOS */
-    input, select, textarea {
+    input,
+    select,
+    textarea {
       font-size: 16px !important;
     }
 
@@ -80,7 +87,8 @@
     }
 
     /* Prevent horizontal overflow */
-    body, html {
+    body,
+    html {
       overflow-x: hidden;
       width: 100%;
     }
@@ -92,7 +100,11 @@
     }
 
     /* Ensure containers don't exceed viewport (no side padding on mobile) */
-    .container, .max-w-7xl, .max-w-6xl, .max-w-5xl, .max-w-4xl {
+    .container,
+    .max-w-7xl,
+    .max-w-6xl,
+    .max-w-5xl,
+    .max-w-4xl {
       max-width: 100% !important;
       padding-left: 0 !important;
       padding-right: 0 !important;
@@ -105,27 +117,34 @@
     }
 
     /* Ensure text is readable */
-    .text-xs { font-size: 0.875rem !important; }
-    .text-sm { font-size: 1rem !important; }
+    .text-xs {
+      font-size: 0.875rem !important;
+    }
+
+    .text-sm {
+      font-size: 1rem !important;
+    }
 
     /* Fix button sizes for mobile */
-    button, .btn {
+    button,
+    .btn {
       min-height: 44px;
       padding: 0.75rem 1rem;
     }
 
     /* Ensure cards and components are mobile friendly */
-    .card, .bg-card {
+    .card,
+    .bg-card {
       margin: 0.5rem 0;
       padding: 1rem;
     }
 
     /* Ensure proper spacing */
-    .space-x-4 > * + * {
+    .space-x-4>*+* {
       margin-left: 0.5rem !important;
     }
 
-    .space-y-4 > * + * {
+    .space-y-4>*+* {
       margin-top: 0.5rem !important;
     }
 
@@ -135,10 +154,21 @@
     }
 
     /* Responsive typography */
-    h1 { font-size: 1.875rem !important; }
-    h2 { font-size: 1.5rem !important; }
-    h3 { font-size: 1.25rem !important; }
-    h4 { font-size: 1.125rem !important; }
+    h1 {
+      font-size: 1.875rem !important;
+    }
+
+    h2 {
+      font-size: 1.5rem !important;
+    }
+
+    h3 {
+      font-size: 1.25rem !important;
+    }
+
+    h4 {
+      font-size: 1.125rem !important;
+    }
 
     /* Fix modal and popup positioning */
     .fixed {
@@ -269,73 +299,74 @@
     --sidebar-ring: 297 47% 34%; */
 
     /* Dark Mode as Default - Using #070010 */
-  --background: 266.2500 100% 3.1373%;
-  --foreground: 245.4545 40.7407% 94.7059%;
-  --card: 266.2500 100% 3.1373%;
-  --card-foreground: 255.6164 58.4000% 75.4902%;
-  --popover: 266.2500 100% 3.1373%;
-  --popover-foreground: 251.3514 69.8113% 79.2157%;
-  --primary: 253.0556 100.0000% 57.6471%;
-  --primary-foreground: 0 0% 99.6078%;
-  --secondary: 264 49.0196% 10%;
-  --secondary-foreground: 255.6164 58.4000% 75.4902%;
-  --muted: 266.2500 100% 3.1373%;
-  --muted-foreground: 257.1429 12.5749% 67.2549%;
-  --accent: 260.6250 59.2593% 10.5882%;
-  --accent-foreground: 255.6164 58.4000% 75.4902%;
-  --destructive: 355.6098 82.5503% 70.7843%;
-  --destructive-foreground: 248.5714 22.5806% 12.1569%;
-  --border: 247.2000 22.1239% 22.1569%;
-  --input: 245.0000 23.5294% 20%;
-  --ring: 251.3514 69.8113% 79.2157%;
-  --chart-1: 255.6164 58.4000% 75.4902%;
-  --chart-2: 342.6923 83.8710% 87.8431%;
-  --chart-3: 154.1667 37.5000% 62.3529%;
-  --chart-4: 31.7647 92.7273% 78.4314%;
-  --chart-5: 211.7647 65.3846% 79.6078%;
-  --sidebar: 266.2500 100% 3.1373%;
-  --sidebar-foreground: 245.4545 40.7407% 94.7059%;
-  --sidebar-primary: 258.2143 39.4366% 72.1569%;
-  --sidebar-primary-foreground: 248.5714 22.5806% 12.1569%;
-  --sidebar-accent: 264 49.0196% 10%;
-  --sidebar-accent-foreground: 258.2143 39.4366% 72.1569%;
-  --sidebar-border: 245.0000 23.5294% 20%;
-  --sidebar-ring: 258.2143 39.4366% 72.1569%;
-  --font-sans: Outfit, sans-serif;
-  --font-serif: Outfit, sans-serif;
-  --font-mono: Outfit, sans-serif;
-  --radius: 1.5rem;
-  --shadow-2xs: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.05);
-  --shadow-xs: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.05);
-  --shadow-sm: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 1px 2px 2px hsl(264 49.0196% 10% / 0.10);
-  --shadow: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 1px 2px 2px hsl(264 49.0196% 10% / 0.10);
-  --shadow-md: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 2px 4px 2px hsl(264 49.0196% 10% / 0.10);
-  --shadow-lg: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 4px 6px 2px hsl(264 49.0196% 10% / 0.10);
-  --shadow-xl: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 8px 10px 2px hsl(264 49.0196% 10% / 0.10);
-  --shadow-2xl: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.25);
+    --background: 266.2500 100% 3.1373%;
+    --foreground: 245.4545 40.7407% 94.7059%;
+    --card: 266.2500 100% 3.1373%;
+    --card-foreground: 255.6164 58.4000% 75.4902%;
+    --popover: 266.2500 100% 3.1373%;
+    --popover-foreground: 251.3514 69.8113% 79.2157%;
+    --primary: 253.0556 100.0000% 57.6471%;
+    --primary-foreground: 0 0% 99.6078%;
+    --secondary: 264 49.0196% 10%;
+    --secondary-foreground: 255.6164 58.4000% 75.4902%;
+    --muted: 266.2500 100% 3.1373%;
+    --muted-foreground: 257.1429 12.5749% 67.2549%;
+    --accent: 260.6250 59.2593% 10.5882%;
+    --accent-foreground: 255.6164 58.4000% 75.4902%;
+    --destructive: 355.6098 82.5503% 70.7843%;
+    --destructive-foreground: 248.5714 22.5806% 12.1569%;
+    --border: 247.2000 22.1239% 22.1569%;
+    --input: 245.0000 23.5294% 20%;
+    --ring: 251.3514 69.8113% 79.2157%;
+    --chart-1: 255.6164 58.4000% 75.4902%;
+    --chart-2: 342.6923 83.8710% 87.8431%;
+    --chart-3: 154.1667 37.5000% 62.3529%;
+    --chart-4: 31.7647 92.7273% 78.4314%;
+    --chart-5: 211.7647 65.3846% 79.6078%;
+    --sidebar: 266.2500 100% 3.1373%;
+    --sidebar-foreground: 245.4545 40.7407% 94.7059%;
+    --sidebar-primary: 258.2143 39.4366% 72.1569%;
+    --sidebar-primary-foreground: 248.5714 22.5806% 12.1569%;
+    --sidebar-accent: 264 49.0196% 10%;
+    --sidebar-accent-foreground: 258.2143 39.4366% 72.1569%;
+    --sidebar-border: 245.0000 23.5294% 20%;
+    --sidebar-ring: 258.2143 39.4366% 72.1569%;
+    --font-sans: Outfit, sans-serif;
+    --font-serif: Outfit, sans-serif;
+    --font-mono: Outfit, sans-serif;
+    --radius: 1.5rem;
+    --shadow-2xs: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.05);
+    --shadow-xs: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.05);
+    --shadow-sm: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 1px 2px 2px hsl(264 49.0196% 10% / 0.10);
+    --shadow: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 1px 2px 2px hsl(264 49.0196% 10% / 0.10);
+    --shadow-md: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 2px 4px 2px hsl(264 49.0196% 10% / 0.10);
+    --shadow-lg: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 4px 6px 2px hsl(264 49.0196% 10% / 0.10);
+    --shadow-xl: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 8px 10px 2px hsl(264 49.0196% 10% / 0.10);
+    --shadow-2xl: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.25);
   }
 
 
 
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
 
-.loader {
-  width: 30px;
-  height: 30px;
-  border: 8px solid #3490dc;
-  border-top-color: #e4e8ea;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
+    100% {
+      transform: rotate(360deg);
+    }
+  }
 
-/* .dark class removed - dark mode is now default in :root */
+  .loader {
+    width: 30px;
+    height: 30px;
+    border: 8px solid #3490dc;
+    border-top-color: #e4e8ea;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  /* .dark class removed - dark mode is now default in :root */
 }
 
 body {
@@ -348,6 +379,7 @@ body {
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }
@@ -355,42 +387,48 @@ body {
   /* Global Typography System - Based on tweakcn.com theme */
 
   /* Main Headings */
-  h1, .heading-1 {
+  h1,
+  .heading-1 {
     @apply text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight;
     color: hsl(var(--foreground));
     line-height: 1.1;
     letter-spacing: calc(var(--tracking-normal) - 0.02em);
   }
 
-  h2, .heading-2 {
+  h2,
+  .heading-2 {
     @apply text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight;
     color: hsl(var(--foreground));
     line-height: 1.15;
     letter-spacing: calc(var(--tracking-normal) - 0.015em);
   }
 
-  h3, .heading-3 {
+  h3,
+  .heading-3 {
     @apply text-xl md:text-2xl lg:text-3xl font-semibold tracking-tight;
     color: hsl(var(--foreground));
     line-height: 1.2;
     letter-spacing: var(--tracking-normal);
   }
 
-  h4, .heading-4 {
+  h4,
+  .heading-4 {
     @apply text-lg md:text-xl font-semibold tracking-tight;
     color: hsl(var(--foreground));
     line-height: 1.25;
     letter-spacing: var(--tracking-normal);
   }
 
-  h5, .heading-5 {
+  h5,
+  .heading-5 {
     @apply text-base md:text-lg font-medium tracking-normal;
     color: hsl(var(--foreground));
     line-height: 1.3;
     letter-spacing: var(--tracking-normal);
   }
 
-  h6, .heading-6 {
+  h6,
+  .heading-6 {
     @apply text-sm md:text-base font-medium tracking-normal;
     color: hsl(var(--foreground));
     line-height: 1.35;
@@ -398,7 +436,8 @@ body {
   }
 
   /* Subheadings and Supporting Text */
-  .subheading, .subtitle {
+  .subheading,
+  .subtitle {
     @apply text-sm md:text-base;
     color: hsl(var(--muted-foreground));
     line-height: 1.5;
@@ -489,7 +528,10 @@ body {
 }
 
 /* Force background color for all major containers */
-html, body, #__next, [data-nextjs-scroll-focus-boundary] {
+html,
+body,
+#__next,
+[data-nextjs-scroll-focus-boundary] {
   background-color: #070010 !important;
   scroll-behavior: smooth;
 }
@@ -499,11 +541,17 @@ html, body, #__next, [data-nextjs-scroll-focus-boundary] {
   background-color: hsl(var(--card)) !important;
 }
 
-.bg-gray-50, .bg-gray-100, .bg-slate-50, .bg-slate-100 {
+.bg-gray-50,
+.bg-gray-100,
+.bg-slate-50,
+.bg-slate-100 {
   background-color: hsl(var(--muted)) !important;
 }
 
-.bg-gray-200, .bg-gray-300, .bg-slate-200, .bg-slate-300 {
+.bg-gray-200,
+.bg-gray-300,
+.bg-slate-200,
+.bg-slate-300 {
   background-color: hsl(var(--secondary)) !important;
 }
 
@@ -512,11 +560,15 @@ html, body, #__next, [data-nextjs-scroll-focus-boundary] {
   color: hsl(var(--foreground)) !important;
 }
 
-.text-gray-700, .text-gray-600, .text-slate-700, .text-slate-600 {
+.text-gray-700,
+.text-gray-600,
+.text-slate-700,
+.text-slate-600 {
   color: hsl(var(--muted-foreground)) !important;
 }
 
-.text-gray-900, .text-slate-900 {
+.text-gray-900,
+.text-slate-900 {
   color: hsl(var(--foreground)) !important;
 }
 
@@ -531,19 +583,26 @@ html, body, #__next, [data-nextjs-scroll-focus-boundary] {
 }
 
 /* Ensure all containers use theme background */
-.container, .max-w-screen-xl, .max-w-7xl, .max-w-6xl, .max-w-5xl {
+.container,
+.max-w-screen-xl,
+.max-w-7xl,
+.max-w-6xl,
+.max-w-5xl {
   background-color: transparent;
 }
 
 @layer utilities {
+
   /* Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
 
   .no-scrollbar {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none;
+    /* IE and Edge */
+    scrollbar-width: none;
+    /* Firefox */
   }
 
   /* Sidebar scroll isolation */
@@ -578,52 +637,63 @@ html, body, #__next, [data-nextjs-scroll-focus-boundary] {
 
 /* width */
 ::-webkit-scrollbar {
-    width: 6px;
+  width: 6px;
 }
 
 /* Track */
 ::-webkit-scrollbar-track {
-    background: #ccc;
-    border-radius: 5px;
+  background: #ccc;
+  border-radius: 5px;
 }
 
 /* Handle */
 ::-webkit-scrollbar-thumb {
-    background: #4F46E5;
-    border-radius: 24px;
+  background: #4F46E5;
+  border-radius: 24px;
 }
+
 /* To handle height for vertical scrollbar, you can control the thumb height */
 ::-webkit-scrollbar-thumb {
-    max-height: 200px; /* Minimum height of the thumb handle */
+  max-height: 200px;
+  /* Minimum height of the thumb handle */
 }
 
 
 /* Sidebar-specific scrollbar colors (restore old white look) */
-.sidebar-scroll-container, .sidebar-content-scroll {
+.sidebar-scroll-container,
+.sidebar-content-scroll {
   /* Firefox */
-  scrollbar-color: rgba(255,255,255,0.85) rgba(255,255,255,0.18);
+  scrollbar-color: rgba(255, 255, 255, 0.85) rgba(255, 255, 255, 0.18);
 }
-.sidebar-scroll-container::-webkit-scrollbar, .sidebar-content-scroll::-webkit-scrollbar {
+
+.sidebar-scroll-container::-webkit-scrollbar,
+.sidebar-content-scroll::-webkit-scrollbar {
   width: 6px;
 }
-.sidebar-scroll-container::-webkit-scrollbar-track, .sidebar-content-scroll::-webkit-scrollbar-track {
-  background: rgba(255,255,255,0.18);
+
+.sidebar-scroll-container::-webkit-scrollbar-track,
+.sidebar-content-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.18);
   border-radius: 5px;
 }
-.sidebar-scroll-container::-webkit-scrollbar-thumb, .sidebar-content-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.95);
+
+.sidebar-scroll-container::-webkit-scrollbar-thumb,
+.sidebar-content-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 24px;
 }
 
 /* Webkit Browsers (Chrome, Edge, Safari) */
 .thin-scrollbar::-webkit-scrollbar {
-  height: 6px; /* Thin scrollbar height */
+  height: 6px;
+  /* Thin scrollbar height */
 }
 
 @keyframes slide-glow {
   0% {
     transform: translateX(-100%) skewX(-20deg);
   }
+
   100% {
     transform: translateX(100%) skewX(-12deg);
   }
@@ -655,6 +725,7 @@ html, body, #__next, [data-nextjs-scroll-focus-boundary] {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -663,14 +734,20 @@ html, body, #__next, [data-nextjs-scroll-focus-boundary] {
 /* Webkit (Chrome, Safari) */
 input[type='range']::-webkit-slider-thumb {
   appearance: none;
-  height: 20px;  /* Taller height */
-  width: 20px;   /* Slim width for a rectangular look */
-  background-color: #ffffff; /* White thumb */
-  border-radius: 2px;  /* Minimal rounding */
-  border: 2px solid #e5e7eb; /* Light gray border */
+  height: 20px;
+  /* Taller height */
+  width: 20px;
+  /* Slim width for a rectangular look */
+  background-color: #ffffff;
+  /* White thumb */
+  border-radius: 2px;
+  /* Minimal rounding */
+  border: 2px solid #e5e7eb;
+  /* Light gray border */
   cursor: pointer;
   transition: transform 0.2s ease;
 }
+
 /* Firefox */
 input[type='range']::-moz-range-thumb {
   height: 28px;
@@ -683,31 +760,41 @@ input[type='range']::-moz-range-thumb {
 }
 
 input[type='range']:hover::-moz-range-thumb {
-  transform: scale(1.1); /* Subtle hover effect */
+  transform: scale(1.1);
+  /* Subtle hover effect */
 }
 
 @keyframes rapidBounce {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   20% {
     transform: translateY(-20px);
   }
+
   40% {
     transform: translateY(10px);
   }
+
   60% {
     transform: translateY(-15px);
   }
+
   80% {
     transform: translateY(5px);
   }
 }
 
 @keyframes blink {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.5;
   }
@@ -715,67 +802,93 @@ input[type='range']:hover::-moz-range-thumb {
 
 @keyframes colorChange {
   0% {
-    color: #f06e46; /* Bright Red */
+    color: #f06e46;
+    /* Bright Red */
   }
+
   25% {
-    color: #f4c53a; /* Bright Orange */
+    color: #f4c53a;
+    /* Bright Orange */
   }
+
   50% {
-    color: #8cc34e; /* Bright Green */
+    color: #8cc34e;
+    /* Bright Green */
   }
+
   75% {
-    color: #44a4f1; /* Bright Blue */
+    color: #44a4f1;
+    /* Bright Blue */
   }
+
   100% {
-    color: #f26e46; /* Back to Bright Red */
+    color: #f26e46;
+    /* Back to Bright Red */
   }
 }
 
 @keyframes fade-in-right {
   from {
     opacity: 0;
-    transform: translateX(50px); /* Start from the right */
+    transform: translateX(50px);
+    /* Start from the right */
   }
+
   to {
     opacity: 1;
-    transform: translateX(0); /* End at the original position */
+    transform: translateX(0);
+    /* End at the original position */
   }
 }
 
 .fade-in-right {
-  animation: fade-in-right 1s ease-out 1; /* Run the animation once */
+  animation: fade-in-right 1s ease-out 1;
+  /* Run the animation once */
 
 }
 
 @layer demo {
+
   /* Global Custom Properties */
   :root {
-    --speed: 3.5s; /* Animation speed */
-    --hue-start: 350; /* Starting hue value */
-    --hue-end: 40; /* Ending hue value */
-    --span-count: 10; /* Number of spans */
-    --loader-size: 100%; /* Base size of the loader */
+    --speed: 3.5s;
+    /* Animation speed */
+    --hue-start: 350;
+    /* Starting hue value */
+    --hue-end: 40;
+    /* Ending hue value */
+    --span-count: 10;
+    /* Number of spans */
+    --loader-size: 100%;
+    /* Base size of the loader */
   }
 
   /* Loader Container */
   .loaders {
-    width: var(--loader-size); /* Make size dynamic */
-    aspect-ratio: 1 / 1; /* Keep it square */
+    width: var(--loader-size);
+    /* Make size dynamic */
+    aspect-ratio: 1 / 1;
+    /* Keep it square */
     position: relative;
-    scale: 1 -1; /* Flip vertically */
+    scale: 1 -1;
+    /* Flip vertically */
     transform-style: preserve-3d;
   }
 
   /* Loader Span Styles */
   .loaders span {
-    width: 90%; /* Relative to the loader's width */
-    aspect-ratio: 10 / 2.25; /* Maintain the aspect ratio */
+    width: 90%;
+    /* Relative to the loader's width */
+    aspect-ratio: 10 / 2.25;
+    /* Maintain the aspect ratio */
     position: absolute;
     top: 0%;
     left: 50%;
-    transform: translate(-50%, 0%) scale(0.25); /* Initial transform state */
+    transform: translate(-50%, 0%) scale(0.25);
+    /* Initial transform state */
     border-radius: 50%;
-    border: calc(1% * var(--loader-size)) solid hsl(0 0% 50%); /* Scaled border */
+    border: calc(1% * var(--loader-size)) solid hsl(0 0% 50%);
+    /* Scaled border */
 
     /* Background and Border Colors */
     --bg: hsl(var(--hue) 85% 58% / 0.85);
@@ -787,7 +900,7 @@ input[type='range']:hover::-moz-range-thumb {
       hue var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite ease-in-out reverse,
       travel var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite linear,
       scale calc(var(--speed) * 0.5) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite alternate; */
-      animation:
+    animation:
       hue var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite ease-in-out reverse,
       transform-travel-scale var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite linear;
   }
@@ -804,38 +917,53 @@ input[type='range']:hover::-moz-range-thumb {
     0% {
       --hue: var(--hue-start);
     }
+
     100% {
       --hue: var(--hue-end);
     }
   }
+
   @keyframes transform-travel-scale {
     0% {
       opacity: 0;
-      transform: translate3d(-50%, -5%, 0) scale(0); /* Start small and slightly above */
+      transform: translate3d(-50%, -5%, 0) scale(0);
+      /* Start small and slightly above */
     }
+
     5% {
       opacity: 1;
-      transform: translate3d(-50%, -5%, 0) scale(0.25); /* Appear at the initial position */
+      transform: translate3d(-50%, -5%, 0) scale(0.25);
+      /* Appear at the initial position */
     }
+
     25% {
       opacity: 1;
-      transform: translate3d(-50%, 25%, 2px) scale(0.5); /* Midway position */
+      transform: translate3d(-50%, 25%, 2px) scale(0.5);
+      /* Midway position */
     }
+
     50% {
       opacity: 1;
-      transform: translate3d(-50%, 100%, 5px) scale(0.85); /* Larger, mid-point */
+      transform: translate3d(-50%, 100%, 5px) scale(0.85);
+      /* Larger, mid-point */
     }
+
     75% {
       opacity: 1;
-      transform: translate3d(-50%, 200%, 8px) scale(1); /* Almost at the bottom */
+      transform: translate3d(-50%, 200%, 8px) scale(1);
+      /* Almost at the bottom */
     }
+
     95% {
       opacity: 0.75;
-      transform: translate3d(-50%, calc(300%), 10px) scale(0.85); /* Near bottom */
+      transform: translate3d(-50%, calc(300%), 10px) scale(0.85);
+      /* Near bottom */
     }
+
     100% {
       opacity: 0.2;
-      transform: translate3d(-50%, calc(320%), 5px) scale(0.25); /* Full size and bottom */
+      transform: translate3d(-50%, calc(320%), 5px) scale(0.25);
+      /* Full size and bottom */
     }
   }
 }
@@ -856,7 +984,8 @@ input[type='range']:hover::-moz-range-thumb {
 }
 
 #nprogress .bar {
-  background: linear-gradient(135deg, #3b82f6, #0452c7); /* Blue gradient */
+  background: linear-gradient(135deg, #3b82f6, #0452c7);
+  /* Blue gradient */
   position: fixed;
   z-index: 9999;
   top: 0;
@@ -867,15 +996,27 @@ input[type='range']:hover::-moz-range-thumb {
 }
 
 #nprogress .peg {
-  box-shadow: 0 0 10px #3b82f6, 0 0 5px #0452c7; /* Blue glow */
+  box-shadow: 0 0 10px #3b82f6, 0 0 5px #0452c7;
+  /* Blue glow */
 }
 
 
 
 @keyframes rotateSparkle {
-  0% { transform: rotate(0deg) scale(1); opacity: 1; }
-  50% { transform: rotate(180deg) scale(1.2); opacity: 0.8; }
-  100% { transform: rotate(360deg) scale(1); opacity: 1; }
+  0% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: rotate(180deg) scale(1.2);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: rotate(360deg) scale(1);
+    opacity: 1;
+  }
 }
 
 .animate-sparkle {
@@ -888,8 +1029,10 @@ input[type='range']:hover::-moz-range-thumb {
 
 /* Hide scrollbar for IE, Edge and Firefox */
 .no-scrollbar {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
 }
 
 @theme inline {
@@ -900,14 +1043,17 @@ input[type='range']:hover::-moz-range-thumb {
     from {
       transform: translateX(0);
     }
+
     to {
       transform: translateX(calc(-100% - var(--gap)));
     }
   }
+
   @keyframes marquee-vertical {
     from {
       transform: translateY(0);
     }
+
     to {
       transform: translateY(calc(-100% - var(--gap)));
     }

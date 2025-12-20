@@ -4,10 +4,12 @@ import { cn } from "@/lib/utils";
 import { useMotionTemplate, useMotionValue, motion } from "framer-motion";
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
+export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  wrapperClassName?: string;
+}
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, value, onChange, ...props }, ref) => {
+  ({ className, value, onChange, style, wrapperClassName, ...props }, ref) => {
     const defaultHeight = 116;
     const radius = 150;
 
@@ -66,7 +68,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             )
           `,
         }}
-        className="relative p-[2px] rounded-lg transition duration-300 group/input"
+        className={cn("relative p-[2px] rounded-lg transition duration-300 group/input", wrapperClassName)}
         onMouseMove={handleMouseMove}
         onMouseEnter={() => setVisible(true)}
         onMouseLeave={() => setVisible(false)}
@@ -85,6 +87,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             overflow: "hidden",
             resize: "none",
             minHeight: "116px",
+            ...style,
           }}
           ref={(el) => {
             textareaRef.current = el;

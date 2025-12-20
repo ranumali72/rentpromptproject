@@ -172,42 +172,84 @@ useEffect(() => {
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
       const finalModelSetting = modelSettings ? modelSettings : model.settings;
-      const { data: runResponse } = await axios.post(
+      
+      // Run the model - now returns SSE format for media
+      const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${model?.id}`,
-        { obj: formObject, settings: finalModelSetting, url: base64Image },
-        { withCredentials: true }
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            obj: formObject,
+            settings: finalModelSetting,
+            url: base64Image,
+          }),
+          credentials: 'include',
+        }
       );
 
-      if (runResponse.success === false || runResponse.audio_file === null) {
-        toast.error(runResponse.message);
+      if (!response.ok) {
+        const errorData = await response.json();
+        toast.error(errorData.message || "Generation failed");
+        setSpinLoading(false);
         return;
       }
-      const { output } = runResponse;
 
-      if (output.error) {
-        toast.error(
-          "Currently Model are not available, Please try after some time."
-        );
-        const emailResponse = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/model-error-email-sent`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            credentials: "include",
-            body: JSON.stringify({ errorMessage: output.error }),
+      // Handle SSE response format
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let audioUrl = "";
+      let usageData: any = {};
+
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value);
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              try {
+                const data = JSON.parse(line.slice(6));
+                
+                if (data.type === 'preview') {
+                  // Show preview immediately
+                  audioUrl = data.url;
+                  usageData = data.usage || {};
+                  // Update audio immediately for preview
+                  setAudioFile(audioUrl);
+                  setAudioKey((prevKey) => prevKey + 1);
+                }
+                
+                if (data.type === 'permanent' && data.done) {
+                  // Use permanent URL for final display
+                  audioUrl = data.url;
+                  usageData = data.usage || usageData;
+                  setAudioFile(audioUrl);
+                  setAudioKey((prevKey) => prevKey + 1);
+                }
+
+                if (data.type === 'error') {
+                  toast.error(data.error || "Generation failed");
+                  setSpinLoading(false);
+                  return;
+                }
+              } catch (e) {
+                // Ignore parse errors for incomplete chunks
+              }
+            }
           }
-        );
+        }
+      }
+
+      if (!audioUrl) {
+        toast.error("Currently Model are not available, Please try after some time.");
+        setSpinLoading(false);
         return;
       }
 
-      //const newAudioFile = output.audioUrlm || output;
-      const newAudioFile =
-        output.audioUrl || output?.rawResponse?.data?.audio?.url;
-      setAudioFile(null);
-      setAudioFile(newAudioFile);
-      setAudioKey((prevKey) => prevKey + 1);
       setSpinLoading(false);
 
       const purchaseResponse = await fetch(
@@ -238,8 +280,8 @@ useEffect(() => {
           throw new Error("Failed to fetch updated user data");
         }
 
-        const data = await userRes.json();
-        setCoinBalance(data.data.coinBalance);
+        const userData = await userRes.json();
+        setCoinBalance(userData.data.coinBalance);
       } catch (fetchError) {
         console.error("❌ Error fetching coin balance:", fetchError);
         toast.error("Failed to update balance. Please try again.");
@@ -255,9 +297,8 @@ useEffect(() => {
         toast.success("Model run successfully");
       }
 
-      setOutput(runResponse.output);
       toast.dismiss();
-    } catch (error) {
+    } catch (error: any) {
       setSpinLoading(false);
       if (error.response) {
         toast.error(

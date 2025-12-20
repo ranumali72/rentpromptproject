@@ -6,7 +6,7 @@ import { Info } from "lucide-react";
 import * as Slider from "@radix-ui/react-slider";
 
 
-const RangeSliderInput = ({ setting, value, onChange }) => {
+const RangeSliderInput = ({ setting, value, onChange, compact = false }) => {
   const { 
     name, 
     description, 
@@ -62,10 +62,10 @@ const RangeSliderInput = ({ setting, value, onChange }) => {
   };
 
   return (
-    <div className="mb-6 w-full space-y-2">
+    <div className={compact ? "mb-2 w-full space-y-1" : "mb-6 w-full space-y-2"}>
       <div className="flex gap-1 items-center">
-        <Label className="card-title">{name.replace(/_/g, " ")}</Label>
-        {description && (
+        <Label className={compact ? "text-sm font-medium" : "card-title"}>{name.replace(/_/g, " ")}</Label>
+        {description && !compact && (
           <div className="relative">
             <div className="group -mt-3">
               <Info className="w-4 h-4 text-card-foreground cursor-pointer z-20" />
@@ -79,7 +79,7 @@ const RangeSliderInput = ({ setting, value, onChange }) => {
         )}
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className={compact ? "flex items-center gap-2" : "flex items-center gap-4"}>
         <div className="flex-grow">
           <Slider.Root
             className="relative flex items-center select-none touch-none w-full h-8"
@@ -94,15 +94,20 @@ const RangeSliderInput = ({ setting, value, onChange }) => {
               <Slider.Range className="absolute bg-primary rounded-full h-full" />
             </Slider.Track>
             <Slider.Thumb 
-              className="block w-6 h-6 bg-primary rounded-full hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
+              className={compact 
+                ? "block w-4 h-4 bg-primary rounded-full hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
+                : "block w-6 h-6 bg-primary rounded-full hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
+              }
             >
-              <div className="absolute top-[-28px] left-1/2 transform -translate-x-1/2 bg-secondary text-card-foreground text-xs px-2 py-1 rounded-lg shadow-md card-border-enhanced">
-                {formatDisplayValue(localValue)}
-              </div>
+              {!compact && (
+                  <div className="absolute top-[-28px] left-1/2 transform -translate-x-1/2 bg-secondary text-card-foreground text-xs px-2 py-1 rounded-lg shadow-md card-border-enhanced">
+                    {formatDisplayValue(localValue)}
+                  </div>
+              )}
             </Slider.Thumb>
           </Slider.Root>
         </div>
-        <div className="w-20">
+        <div className={compact ? "w-14" : "w-20"}>
           <Input
             type="number"
             value={formatDisplayValue(localValue)}
@@ -110,15 +115,20 @@ const RangeSliderInput = ({ setting, value, onChange }) => {
             min={minValue}
             max={maxValue}
             step={step}
-            className="w-full bg-secondary text-card-foreground border-border focus:ring-primary"
+            className={compact 
+                ? "w-full h-7 bg-secondary text-card-foreground border-border focus:ring-primary text-xs px-1 text-center"
+                : "w-full bg-secondary text-card-foreground border-border focus:ring-primary"
+            }
           />
         </div>
       </div>
 
-      <div className="flex justify-between text-sm text-muted-foreground">
-        <span>{formatDisplayValue(minValue)}</span>
-        <span>{formatDisplayValue(maxValue)}</span>
-      </div>
+      {!compact && (
+        <div className="flex justify-between text-sm text-muted-foreground">
+            <span>{formatDisplayValue(minValue)}</span>
+            <span>{formatDisplayValue(maxValue)}</span>
+        </div>
+      )}
     </div>
   );
 };

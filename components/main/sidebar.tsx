@@ -174,6 +174,7 @@ export function SidebarComponent() {
       {/* ✅ Floating Toggle Button */}
       <button
         onClick={toggleSidebar}
+        data-sidebar="trigger"
         className="fixed top-[100px] left-4 z-[60] flex items-center justify-center 
         bg-background text-muted-foreground hover:text-foreground 
         rounded-full shadow-md w-6 h-6 transition-all duration-200"
