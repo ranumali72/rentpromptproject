@@ -182,7 +182,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
     const [chats, setChats] = useState<MultiGenChat[]>([]);
     const [activeChatId, setActiveChatId] = useState<string | null>(null);
     const [isLoadingChats, setIsLoadingChats] = useState(false);
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
 
@@ -334,6 +334,40 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             }
         }
     }, [isChatActive, searchParams, selectedModel, isGenerating, messages.length, activeTab, models, checkUser]);
+
+    // Restore pending generate data after sign-in redirect
+    useEffect(() => {
+        if (isChatActive && checkUser && !autoGenStartedRef.current) {
+            const pendingData = sessionStorage.getItem('pendingGenerateData');
+            if (pendingData) {
+                try {
+                    const data = JSON.parse(pendingData);
+                    
+                    // Restore prompt
+                    if (data.prompt) {
+                        setPrompt(data.prompt);
+                    }
+                    
+                    // Restore tab/type
+                    if (data.type && data.type !== activeTab) {
+                        setActiveTab(data.type);
+                    }
+                    
+                    // Restore images
+                    if (data.images && data.images.length > 0) {
+                        setAttachedImages(data.images);
+                    }
+                    
+                    // Clear the pending data
+                    sessionStorage.removeItem('pendingGenerateData');
+                    
+                } catch (e) {
+                    console.error('Failed to parse pending generate data:', e);
+                    sessionStorage.removeItem('pendingGenerateData');
+                }
+            }
+        }
+    }, [isChatActive, checkUser]);
 
     const handleSelectChat = async (chat: MultiGenChat) => {
         setActiveChatId(chat.id);
@@ -1580,6 +1614,22 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
     const handleGenerateWrapper = async () => {
         if (!isChatActive) {
+            // Check if user is authenticated before redirecting
+            if (!checkUser) {
+                // Store prompt and context in sessionStorage for retrieval after sign-in
+                const pendingData = {
+                    prompt: prompt,
+                    type: activeTab,
+                    modelId: selectedModel?.id,
+                    images: attachedImages
+                };
+                sessionStorage.setItem('pendingGenerateData', JSON.stringify(pendingData));
+                
+                toast.info("Please login to continue");
+                router.push(`/sign-in?from=${encodeURIComponent('/generate/ai-chat')}`);
+                return;
+            }
+
             // Direct redirection to dedicated AI-chat page with context
             const params = new URLSearchParams();
             if (prompt) params.set('prompt', prompt);
