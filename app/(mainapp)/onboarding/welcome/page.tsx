@@ -79,7 +79,7 @@ const OnboardingWelcomePage = () => {
   }, [router]);
 
   const handleOnboardingComplete = () => {
-    toast.success("Thanks for your time, Welcome to RentPrompts! 🎉");
+    // toast.success("Thanks for your time, Welcome to RentPrompts! 🎉");
     router.push("/");
   };
 
