@@ -55,6 +55,7 @@ const ImageModelDetails = () => {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
   const [checkUser, setCheckUser] = useState<any>(null);
+  const [userLoading, setUserLoading] = useState(false);
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
@@ -131,6 +132,7 @@ const ImageModelDetails = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
+        setUserLoading(true);
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
           { credentials: "include" }
@@ -142,6 +144,8 @@ const ImageModelDetails = () => {
         setCheckUser(data.data);
       } catch (err) {
         console.error("Failed to fetch user:", err);
+      } finally {
+        setUserLoading(false);
       }
     };
 
@@ -584,10 +588,12 @@ const ImageModelDetails = () => {
 
             <button
               type="submit"
-              disabled={spinLoading}
-              className="w-full py-3 mt-4 rounded-lg text-lg font-semibold card-title text-primary-foreground bg-primary hover:bg-primary/80 transition-all ease-in-out shadow-lg"
+              disabled={spinLoading || userLoading}
+              className="w-full py-3 mt-4 rounded-lg text-lg font-semibold card-title text-primary-foreground bg-primary hover:bg-primary/80 transition-all ease-in-out shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {spinLoading ? (
+              {userLoading ? (
+                "Loading..."
+              ) : spinLoading ? (
                 "Generating..."
               ) : (
                 <div className="flex items-center justify-center text-center space-x-2">
