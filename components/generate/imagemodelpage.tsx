@@ -209,14 +209,20 @@ const ImageModelDetails = () => {
       const decoder = new TextDecoder();
       let imageUrl = "";
       let usageData: any = {};
+      let buffer = ""; // Buffer for incomplete SSE messages
 
       if (reader) {
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
 
-          const chunk = decoder.decode(value);
-          const lines = chunk.split('\n');
+          const chunk = decoder.decode(value, { stream: true });
+          buffer += chunk;
+          
+          // Split by newlines and process complete lines
+          const lines = buffer.split('\n');
+          // Keep the last potentially incomplete line in buffer
+          buffer = lines.pop() || "";
 
           for (const line of lines) {
             if (line.startsWith('data: ')) {
@@ -224,15 +230,13 @@ const ImageModelDetails = () => {
                 const data = JSON.parse(line.slice(6));
                 
                 if (data.type === 'preview') {
-                  // Show preview immediately
+                  // INSTANT: Show preview image immediately
                   imageUrl = data.url;
                   usageData = data.usage || {};
-                }
-                
-                if (data.type === 'permanent' && data.done) {
-                  // Use permanent URL for final display
-                  imageUrl = data.url;
-                  usageData = data.usage || usageData;
+                  
+                  // Display preview instantly - use URL directly
+                  setOutput(imageUrl);
+                  setSpinLoading(false);
                 }
 
                 if (data.type === 'error') {
@@ -242,6 +246,7 @@ const ImageModelDetails = () => {
                 }
               } catch (e) {
                 // Ignore parse errors for incomplete chunks
+                console.log("[SSE] Parse error (incomplete chunk):", e);
               }
             }
           }
@@ -253,17 +258,9 @@ const ImageModelDetails = () => {
         return;
       }
 
-      // Fetch the image from the URL and convert to base64 for display
-      const imgResponse = await fetch(imageUrl);
-      const blob = await imgResponse.blob();
-      const fileReader = new FileReader();
-      fileReader.onloadend = () => {
-        const base64Result = fileReader.result as string;
-        setOutput(base64Result);
-      };
+      // Note: Image is already displayed from SSE events above
+      // No need to fetch and convert to base64 - URL is displayed directly
       setSpinLoading(false);
-
-      fileReader.readAsDataURL(blob);
 
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
