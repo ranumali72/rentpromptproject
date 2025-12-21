@@ -22,7 +22,7 @@ interface MessageListProps {
   modelSettings?: any;
   scrollToBottomRef: React.RefObject<HTMLDivElement>;
   activeTab?: string;
-
+  selectedModel?: any; // For image pinning validation
 }
 
 const MediaLoadingPlaceholder = ({ type }: { type: 'image' | 'video' | 'audio' | 'text' }) => {
@@ -211,8 +211,23 @@ export const MessageList: React.FC<MessageListProps> = ({
   modelSettings,
   scrollToBottomRef,
   activeTab,
-
+  selectedModel,
 }) => {
+  // Helper function to handle image pinning with model validation
+  const handlePinImage = (imageContent: string) => {
+    // Check if model supports image input
+    const modelSupportsImages = selectedModel?.imageinput || selectedModel?.imageinputopt;
+    
+    if (!modelSupportsImages) {
+      toast.error("This model does not support image input. Please change to a vision-enabled model to use pinned images.");
+      return;
+    }
+    
+    const pinnedItem = { id: Date.now().toString(), type: 'image', content: imageContent };
+    setPinnedContexts(prev => [...prev, pinnedItem]);
+    toast.success('Pinned to context');
+  };
+
   return (
     <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3 md:px-4 pt-20 md:pt-4 pb-4 space-y-6 w-full md:max-w-5xl mx-auto z-10">
       {(messages || []).map((msg, idx) => (
@@ -228,23 +243,47 @@ export const MessageList: React.FC<MessageListProps> = ({
                 : "bg-transparent border-0 shadow-none p-0" // Removed card style for Assistant Text
           )}>
             {/* User Content Check (Image + Text) */}
-            {msg.role === "user" && typeof msg.content === 'object' && (msg.content.image || msg.content.images?.length > 0) ? (
+            {msg.role === "user" && (
+              // Check for images in content (current session) OR in attachments (loaded history)
+              (typeof msg.content === 'object' && (msg.content.image || msg.content.images?.length > 0)) ||
+              (msg.attachments && msg.attachments.some((a: any) => a.type === 'image' && a.url))
+            ) ? (
               <div className="flex flex-col gap-2">
-                {/* Display all images if available, otherwise show single image */}
-                <div className="flex flex-wrap gap-2">
-                  {(msg.content.images && msg.content.images.length > 0 
-                    ? msg.content.images 
-                    : [msg.content.image].filter(Boolean)
-                  ).map((imgUrl: string, imgIdx: number) => (
-                    <img 
-                      key={imgIdx} 
-                      src={imgUrl} 
-                      alt={`User Upload ${imgIdx + 1}`} 
-                      className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10" 
-                    />
-                  ))}
-                </div>
-                <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">{msg.content.prompt}</p>
+                {/* Priority 1: Display images from content (base64 for current session) */}
+                {typeof msg.content === 'object' && (msg.content.images || msg.content.image) ? (
+                  <div className="flex flex-wrap gap-2">
+                    {(msg.content.images && msg.content.images.length > 0 
+                      ? msg.content.images 
+                      : [msg.content.image].filter(Boolean)
+                    ).map((imgUrl: string, imgIdx: number) => (
+                      <img 
+                        key={imgIdx} 
+                        src={imgUrl} 
+                        alt={`User Upload ${imgIdx + 1}`} 
+                        className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10" 
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  /* Priority 2: Display images from attachments ONLY if content doesn't have images (loaded history) */
+                  msg.attachments && msg.attachments.filter((a: any) => a.type === 'image' && a.url).length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {msg.attachments.filter((a: any) => a.type === 'image' && a.url).map((attachment: any, imgIdx: number) => (
+                        <img 
+                          key={`attachment-${imgIdx}`} 
+                          src={attachment.url} 
+                          alt={attachment.name || `Attached Image ${imgIdx + 1}`} 
+                          className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10" 
+                        />
+                      ))}
+                    </div>
+                  )
+                )}
+                
+                {/* Display prompt text */}
+                <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">
+                  {typeof msg.content === 'object' ? msg.content.prompt : msg.content}
+                </p>
               </div>
             ) : (
               msg.role === "user" && <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">{msg.content}</p>
@@ -367,11 +406,7 @@ export const MessageList: React.FC<MessageListProps> = ({
 
                       {/* Pin */}
                       <button
-                        onClick={() => {
-                          const pinnedItem = { id: Date.now().toString(), type: 'image', content: msg.content };
-                          setPinnedContexts(prev => [...prev, pinnedItem]);
-                          toast.success('Pinned to context');
-                        }}
+                        onClick={() => handlePinImage(msg.content)}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
                         title="Pin to context"
                       >
@@ -827,15 +862,15 @@ export const MessageList: React.FC<MessageListProps> = ({
               <button
                 onClick={() => {
                   const content = typeof msg.content === 'object' ? msg.content.prompt : msg.content;
-                  let type = 'text';
-                  let finalContent = content;
-
+                  
+                  // Check if this is an image pin
                   if (typeof msg.content === 'object' && msg.content.image) {
-                    type = 'image';
-                    finalContent = msg.content.image;
+                    handlePinImage(msg.content.image);
+                    return;
                   }
 
-                  const pinnedItem = { id: Date.now().toString(), type: type, content: finalContent };
+                  // Text pinning - no validation needed
+                  const pinnedItem = { id: Date.now().toString(), type: 'text', content: content };
                   setPinnedContexts(prev => [...prev, pinnedItem]);
                   toast.success('Pinned to context');
                 }}
