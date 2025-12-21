@@ -228,23 +228,47 @@ export const MessageList: React.FC<MessageListProps> = ({
                 : "bg-transparent border-0 shadow-none p-0" // Removed card style for Assistant Text
           )}>
             {/* User Content Check (Image + Text) */}
-            {msg.role === "user" && typeof msg.content === 'object' && (msg.content.image || msg.content.images?.length > 0) ? (
+            {msg.role === "user" && (
+              // Check for images in content (current session) OR in attachments (loaded history)
+              (typeof msg.content === 'object' && (msg.content.image || msg.content.images?.length > 0)) ||
+              (msg.attachments && msg.attachments.some((a: any) => a.type === 'image' && a.url))
+            ) ? (
               <div className="flex flex-col gap-2">
-                {/* Display all images if available, otherwise show single image */}
-                <div className="flex flex-wrap gap-2">
-                  {(msg.content.images && msg.content.images.length > 0 
-                    ? msg.content.images 
-                    : [msg.content.image].filter(Boolean)
-                  ).map((imgUrl: string, imgIdx: number) => (
-                    <img 
-                      key={imgIdx} 
-                      src={imgUrl} 
-                      alt={`User Upload ${imgIdx + 1}`} 
-                      className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10" 
-                    />
-                  ))}
-                </div>
-                <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">{msg.content.prompt}</p>
+                {/* Priority 1: Display images from content (base64 for current session) */}
+                {typeof msg.content === 'object' && (msg.content.images || msg.content.image) ? (
+                  <div className="flex flex-wrap gap-2">
+                    {(msg.content.images && msg.content.images.length > 0 
+                      ? msg.content.images 
+                      : [msg.content.image].filter(Boolean)
+                    ).map((imgUrl: string, imgIdx: number) => (
+                      <img 
+                        key={imgIdx} 
+                        src={imgUrl} 
+                        alt={`User Upload ${imgIdx + 1}`} 
+                        className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10" 
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  /* Priority 2: Display images from attachments ONLY if content doesn't have images (loaded history) */
+                  msg.attachments && msg.attachments.filter((a: any) => a.type === 'image' && a.url).length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {msg.attachments.filter((a: any) => a.type === 'image' && a.url).map((attachment: any, imgIdx: number) => (
+                        <img 
+                          key={`attachment-${imgIdx}`} 
+                          src={attachment.url} 
+                          alt={attachment.name || `Attached Image ${imgIdx + 1}`} 
+                          className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10" 
+                        />
+                      ))}
+                    </div>
+                  )
+                )}
+                
+                {/* Display prompt text */}
+                <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">
+                  {typeof msg.content === 'object' ? msg.content.prompt : msg.content}
+                </p>
               </div>
             ) : (
               msg.role === "user" && <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">{msg.content}</p>

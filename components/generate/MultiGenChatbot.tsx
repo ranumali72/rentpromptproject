@@ -58,6 +58,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { MultiGenHistorySidebar } from "./MultiGenHistorySidebar";
 import { getMultiGenChats, getMultiGenChatById, createMultiGenChat, updateMultiGenChat, deleteMultiGenChat, MultiGenChat } from "@/services/chats/multiGenChatServices";
+import { uploadChatImages } from "@/services/chats/chatImageService";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { useStartGeneration, useCompleteGeneration, useFailGeneration, useClearGeneration, useSetCurrentViewingChatId, useUpdateGenerationChatId, useSetIsInFullChatMode } from "@/lib/backgroundGenerationStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
@@ -129,6 +130,28 @@ const tabs = [
     { id: "audio", label: "Audio", icon: Music },
     { id: "video", label: "Video", icon: Video },
 ];
+
+// Helper function to sanitize messages for database storage
+// Strips large base64 images to prevent payload size issues
+// Backend content field is a textarea (expects string), not an object
+const sanitizeMessagesForDB = (messages: Message[]): Message[] => {
+    return messages.map(msg => {
+        if (msg.role === "user" && msg.content && typeof msg.content === "object") {
+            // User message with images - convert to string content
+            const content = msg.content as any;
+            if (content.images || content.image) {
+                const imageCount = content.images?.length || (content.image ? 1 : 0);
+                const promptText = content.prompt || "";
+                return {
+                    ...msg,
+                    content: `${promptText} [${imageCount} image(s) attached]`,
+                    attachments: [{ type: 'image', url: '', name: `${imageCount} images` }]
+                };
+            }
+        }
+        return msg;
+    });
+};
 
 interface MultiGenChatbotProps {
     isChatActive?: boolean;
@@ -217,6 +240,8 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
     // Handle URL params from /generate landing page redirect - just for initial prompt sync
     // Image handling is done in the auto-gen useEffect below to prevent race conditions
 
+    // Track if chats have been loaded to prevent repeated API calls
+    const hasLoadedChatsRef = useRef(false);
 
     // Load chats
     const loadChats = async () => {
@@ -233,8 +258,10 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         }
     };
 
+    // Load chats only ONCE when user is first available (not on every checkUser update)
     useEffect(() => {
-        if (checkUser?.id) {
+        if (checkUser?.id && !hasLoadedChatsRef.current) {
+            hasLoadedChatsRef.current = true;
             loadChats();
         }
     }, [checkUser]);
@@ -632,17 +659,18 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         setModelSettings(prev => ({ ...prev, ...updatedSettings }));
     };
 
-    // Handle direct file upload triggers
+    // Handle direct file upload triggers - ONLY 1 IMAGE ALLOWED
     const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
         if (files && files.length > 0) {
-            Array.from(files).forEach(file => {
-                const reader = new FileReader();
-                reader.onloadend = () => {
-                    setAttachedImages(prev => [...prev, reader.result as string]);
-                };
-                reader.readAsDataURL(file);
-            });
+            // Only take the first file - single image allowed
+            const file = files[0];
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                // Replace any existing images with just this one
+                setAttachedImages([reader.result as string]);
+            };
+            reader.readAsDataURL(file);
         }
     };
 
@@ -947,14 +975,39 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         });
         backgroundGenIdRef.current = genId;
 
-        // Add User Message
+        // Start image upload in BACKGROUND (non-blocking) - we'll use URLs later when saving to DB
+        // Using a ref to capture the uploaded URLs for the DB save that happens later
+        const uploadedImageUrlsRef = { current: [] as string[] };
+        if (allImages.length > 0 && checkUser) {
+            // Fire and forget - don't await, upload happens in parallel with generation
+            uploadChatImages(allImages).then(urls => {
+                uploadedImageUrlsRef.current = urls;
+            }).catch(err => {
+                console.error('[Generate] Background upload failed:', err);
+            });
+        }
+
+        // Add User Message IMMEDIATELY with base64 images for instant display
+        // NO attachments here - they're only for DB storage to avoid duplicate display
         const userMessage: Message = {
             role: "user",
             content: allImages.length > 0 ? { prompt: effectivePrompt, image: allImages[0], images: allImages } : effectivePrompt,
             type: activeTab,
             timestamp: Date.now()
+            // Don't add attachments here - will be added to DB message only
         };
         setMessages(prev => [...prev, userMessage]);
+
+        // Create a DB-friendly version of user message (without base64, will add URLs later)
+        // Backend content field is a textarea (expects string), so we store only the prompt text
+        // The uploadedImageUrlsRef will be populated by the time we save to DB
+        const userMessageForDB: Message = {
+            role: "user",
+            content: effectivePrompt || (allImages.length > 0 ? `[${allImages.length} image(s)]` : ''),
+            type: activeTab,
+            timestamp: Date.now(),
+            // Note: attachments will be added later when we have the uploaded URLs
+        };
 
         // Clear Input immediately for better feel
         setPrompt("");
@@ -963,40 +1016,58 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
         if (fileInputRef.current) fileInputRef.current.value = "";
 
-        // Create chat EARLY if not exists - so history is saved even if user navigates away
-        let currentChatId = activeChatId;
-        if (!currentChatId && checkUser?.id) {
-            try {
-                let title = effectivePrompt.trim();
-                if (!title) {
-                    title = activeTab === "image" ? "Image Generation" :
-                        activeTab === "audio" ? "Audio Generation" :
-                            activeTab === "video" ? "Video Generation" : "New Chat";
-                } else {
-                    title = title.length > 30 ? title.substring(0, 30) + "..." : title;
-                }
+        
+        // Create chat EARLY if not exists - RUNS IN BACKGROUND (non-blocking)
+        // Using a ref to capture the chat ID for the DB save that happens later
+        const chatIdRef = { current: activeChatId };
+        
+        if (!activeChatId && checkUser?.id) {
+            let title = effectivePrompt.trim();
+            if (!title) {
+                title = activeTab === "image" ? "Image Generation" :
+                    activeTab === "audio" ? "Audio Generation" :
+                        activeTab === "video" ? "Video Generation" : "New Chat";
+            } else {
+                title = title.length > 30 ? title.substring(0, 30) + "..." : title;
+            }
 
-                const newChat = await createMultiGenChat({
-                    title: title,
-                    messages: [userMessage], // Just user message for now
-                    model: selectedModel.id,
-                    isPinned: false
-                });
 
-                if (newChat) {
-                    currentChatId = newChat.id;
+
+            // Fire and forget - don't await, creation happens in parallel with generation
+            createMultiGenChat({
+                title: title,
+                messages: [userMessageForDB],
+                model: selectedModel.id,
+                isPinned: false
+            }).then(newChat => {
+                if (newChat && newChat.id) {
+                    chatIdRef.current = newChat.id;
                     setActiveChatId(newChat.id);
-                    setChats(prev => [newChat, ...prev]);
+                    // Create a proper chat object for the list
+                    const chatForList = {
+                        id: newChat.id,
+                        title: title,
+                        messages: [userMessageForDB],
+                        model: selectedModel.id,
+                        isPinned: false,
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                        user: checkUser.id
+                    };
+                    setChats(prev => [chatForList, ...prev]);
 
                     // Update background generation chatId so banner navigates to correct chat
                     if (backgroundGenIdRef.current) {
                         updateGenerationChatId(backgroundGenIdRef.current, newChat.id);
                     }
                 }
-            } catch (err) {
-                console.error("Failed to create early chat:", err);
-            }
+            }).catch(err => {
+                console.error("[DEBUG] Background chat creation failed:", err);
+            });
         }
+
+        // Use chatIdRef instead of currentChatId for later operations
+        let currentChatId = chatIdRef.current;
 
 
         const requestPayload = {
@@ -1157,26 +1228,36 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
                 // Save Chat History
                 try {
-                    // Use currentChatId (which includes early-created chat) instead of activeChatId state
-                    if (currentChatId) {
-                        const currentChat = chats.find(c => c.id === currentChatId);
+                    // Use chatIdRef.current which captures the background-created chat ID
+                    const saveChatId = chatIdRef.current;
+                    
+                    if (saveChatId) {
+                        const currentChat = chats.find(c => c.id === saveChatId);
                         let newTitle = undefined;
                         if (currentChat && (currentChat.title === "New Chat" || currentChat.title === "Untitled" || currentChat.title === "Image Generation") && effectivePrompt.trim()) {
                             newTitle = effectivePrompt.length > 30 ? effectivePrompt.substring(0, 30) + "..." : effectivePrompt;
                         }
 
-                        const updatedMessages = [...messages, userMessage, finalAssistantMessage];
+                        // Add uploaded image URLs to the DB message if available
+                        if (uploadedImageUrlsRef.current.length > 0) {
+                            userMessageForDB.attachments = uploadedImageUrlsRef.current
+                                .filter(url => url)
+                                .map(url => ({ type: 'image', url, name: 'Attached image' }));
+                        }
+
+                        const updatedMessages = sanitizeMessagesForDB([...messages, userMessageForDB, finalAssistantMessage]);
                         const updatePayload: any = { messages: updatedMessages };
                         if (newTitle) updatePayload.title = newTitle;
 
-                        await updateMultiGenChat(currentChatId, updatePayload);
+                        await updateMultiGenChat(saveChatId, updatePayload);
 
                         setChats(prev => prev.map(c =>
-                            c.id === currentChatId
+                            c.id === saveChatId
                                 ? { ...c, messages: updatedMessages, ...(newTitle ? { title: newTitle } : {}), updatedAt: new Date().toISOString() }
                                 : c
                         ));
                     } else {
+                        // Background chat creation didn't complete yet - create new chat with full messages
                         let title = effectivePrompt.trim();
                         if (!title) {
                             title = "New Chat";
@@ -1186,7 +1267,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
                         const newChat = await createMultiGenChat({
                             title: title,
-                            messages: [userMessage, finalAssistantMessage],
+                            messages: [userMessageForDB, finalAssistantMessage],
                             model: selectedModel.id,
                             isPinned: false
                         });
@@ -1331,27 +1412,37 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                         // Use permanent URL for DB save
                         const messageToSave: Message = { ...assistantMessage, content: permanentUrl };
 
-                        // Use currentChatId (which includes early-created chat) instead of activeChatId state
-                        if (currentChatId) {
-                            const currentChat = chats.find(c => c.id === currentChatId);
+                        // Use chatIdRef.current which captures the background-created chat ID
+                        const saveChatId = chatIdRef.current;
+                        
+                        if (saveChatId) {
+                            const currentChat = chats.find(c => c.id === saveChatId);
                             let newTitle = undefined;
                             if (currentChat && (currentChat.title === "New Chat" || currentChat.title === "Untitled" || currentChat.title === "Image Generation") && effectivePrompt.trim()) {
                                 newTitle = effectivePrompt.length > 30 ? effectivePrompt.substring(0, 30) + "..." : effectivePrompt;
                             }
 
+                            // Add uploaded image URLs to the DB message if available
+                            if (uploadedImageUrlsRef.current.length > 0) {
+                                userMessageForDB.attachments = uploadedImageUrlsRef.current
+                                    .filter(url => url)
+                                    .map(url => ({ type: 'image', url, name: 'Attached image' }));
+                            }
+
                             // Get latest messages from state
-                            const updatedMessages = [...messages, userMessage, messageToSave];
+                            const updatedMessages = sanitizeMessagesForDB([...messages, userMessageForDB, messageToSave]);
                             const updatePayload: any = { messages: updatedMessages };
                             if (newTitle) updatePayload.title = newTitle;
 
-                            await updateMultiGenChat(currentChatId, updatePayload);
+                            await updateMultiGenChat(saveChatId, updatePayload);
 
                             setChats(prev => prev.map(c =>
-                                c.id === currentChatId
+                                c.id === saveChatId
                                     ? { ...c, messages: updatedMessages, ...(newTitle ? { title: newTitle } : {}), updatedAt: new Date().toISOString() }
                                     : c
                             ));
                         } else {
+                            // Background chat creation didn't complete yet - create new chat with full messages
                             let title = effectivePrompt.trim();
                             if (!title) {
                                 title = activeTab === "image" ? "Image Generation" :
@@ -1363,7 +1454,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
                             const newChat = await createMultiGenChat({
                                 title: title,
-                                messages: [userMessage, messageToSave],
+                                messages: [userMessageForDB, messageToSave],
                                 model: selectedModel.id,
                                 isPinned: false
                             });
@@ -2221,7 +2312,6 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                     ref={fileInputRef}
                                                     className="hidden"
                                                     accept="image/*"
-                                                    multiple
                                                     onChange={onFileChange}
                                                     disabled={!selectedModel || !(selectedModel.imageinput || selectedModel.imageinputopt)}
                                                 />
