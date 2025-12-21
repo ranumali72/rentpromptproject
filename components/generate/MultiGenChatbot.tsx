@@ -1084,8 +1084,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         };
 
         // Use streaming for text models (OpenAI/OpenRouter providers)
-        const shouldStream = activeTab === "text" &&
-            (selectedModel.provider === "openai" || selectedModel.provider === "openrouter");
+        const shouldStream = activeTab === "text";
 
         try {
             if (shouldStream) {
