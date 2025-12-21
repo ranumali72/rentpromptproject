@@ -901,6 +901,20 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             return;
         }
 
+        // Check if model REQUIRES an image but none is provided
+        // imageinput = true means image is required; imageinputopt = true means image is optional
+        if (selectedModel.imageinput && !selectedModel.imageinputopt && allImages.length === 0) {
+            toast.error("This model requires an image. Please upload an image to continue.");
+            return;
+        }
+
+        // Check if user has images but model doesn't support images
+        const modelSupportsImages = selectedModel.imageinput || selectedModel.imageinputopt;
+        if (allImages.length > 0 && !modelSupportsImages) {
+            toast.error("This model does not support image input. Please remove images or select a different model.");
+            return;
+        }
+
         // PRE-FLIGHT BALANCE CHECK with FREE TIER SUPPORT
         const userBalance = checkUser?.coinBalance || 0;
         const freeTextTokensUsed = checkUser?.freeTextTokensUsed || 0;
@@ -976,15 +990,36 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         backgroundGenIdRef.current = genId;
 
         // Start image upload in BACKGROUND (non-blocking) - we'll use URLs later when saving to DB
-        // Using a ref to capture the uploaded URLs for the DB save that happens later
+        // Separate images: R2 URLs (already permanent) vs base64 (need upload)
         const uploadedImageUrlsRef = { current: [] as string[] };
         if (allImages.length > 0 && checkUser) {
-            // Fire and forget - don't await, upload happens in parallel with generation
-            uploadChatImages(allImages).then(urls => {
-                uploadedImageUrlsRef.current = urls;
-            }).catch(err => {
-                console.error('[Generate] Background upload failed:', err);
+            // Separate already-permanent URLs from base64 images that need uploading
+            const permanentUrls: string[] = [];
+            const base64Images: string[] = [];
+            
+            allImages.forEach(img => {
+                // R2 URLs start with http, base64 starts with "data:" or is raw base64
+                if (img.startsWith('http://') || img.startsWith('https://')) {
+                    permanentUrls.push(img);
+                } else {
+                    base64Images.push(img);
+                }
             });
+
+            // If we have base64 images, upload them in background
+            if (base64Images.length > 0) {
+                uploadChatImages(base64Images).then(urls => {
+                    // Combine permanent URLs with newly uploaded URLs
+                    uploadedImageUrlsRef.current = [...permanentUrls, ...urls];
+                }).catch(err => {
+                    console.error('[Generate] Background upload failed:', err);
+                    // Still keep permanent URLs even if upload fails
+                    uploadedImageUrlsRef.current = permanentUrls;
+                });
+            } else {
+                // All images are already permanent URLs - no upload needed
+                uploadedImageUrlsRef.current = permanentUrls;
+            }
         }
 
         // Add User Message IMMEDIATELY with base64 images for instant display
@@ -1122,6 +1157,10 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                     toast.error(errorData.message || "Generation failed");
                     setIsGenerating(false);
                     setIsStreaming(false);
+                    // Fail the background generation notification
+                    if (backgroundGenIdRef.current) {
+                        failBackgroundGeneration(backgroundGenIdRef.current, errorData.message || "Generation failed");
+                    }
                     // Remove the empty assistant message
                     setMessages(prev => prev.slice(0, -1));
                     return;
@@ -1149,6 +1188,12 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                         toast.error(data.error);
                                         setIsGenerating(false);
                                         setIsStreaming(false);
+                                        // Fail the background generation notification
+                                        if (backgroundGenIdRef.current) {
+                                            failBackgroundGeneration(backgroundGenIdRef.current, data.error);
+                                        }
+                                        // Remove the empty assistant message
+                                        setMessages(prev => prev.slice(0, -1));
                                         return;
                                     }
 
@@ -1506,6 +1551,15 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             if (backgroundGenIdRef.current) {
                 failBackgroundGeneration(backgroundGenIdRef.current, error.message || "Generation failed");
             }
+
+            // Remove any empty assistant message (blank box fix)
+            setMessages(prev => {
+                const lastMsg = prev[prev.length - 1];
+                if (lastMsg && lastMsg.role === 'assistant' && (!lastMsg.content || lastMsg.content === '')) {
+                    return prev.slice(0, -1);
+                }
+                return prev;
+            });
 
             setIsGenerating(false);
             setIsStreaming(false);
@@ -2691,6 +2745,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                     modelSettings={modelSettings}
                                     scrollToBottomRef={scrollToBottomRef}
                                     activeTab={activeTab}
+                                    selectedModel={selectedModel}
                                 />
                             )
                         )}

@@ -22,7 +22,7 @@ interface MessageListProps {
   modelSettings?: any;
   scrollToBottomRef: React.RefObject<HTMLDivElement>;
   activeTab?: string;
-
+  selectedModel?: any; // For image pinning validation
 }
 
 const MediaLoadingPlaceholder = ({ type }: { type: 'image' | 'video' | 'audio' | 'text' }) => {
@@ -211,8 +211,23 @@ export const MessageList: React.FC<MessageListProps> = ({
   modelSettings,
   scrollToBottomRef,
   activeTab,
-
+  selectedModel,
 }) => {
+  // Helper function to handle image pinning with model validation
+  const handlePinImage = (imageContent: string) => {
+    // Check if model supports image input
+    const modelSupportsImages = selectedModel?.imageinput || selectedModel?.imageinputopt;
+    
+    if (!modelSupportsImages) {
+      toast.error("This model does not support image input. Please change to a vision-enabled model to use pinned images.");
+      return;
+    }
+    
+    const pinnedItem = { id: Date.now().toString(), type: 'image', content: imageContent };
+    setPinnedContexts(prev => [...prev, pinnedItem]);
+    toast.success('Pinned to context');
+  };
+
   return (
     <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3 md:px-4 pt-20 md:pt-4 pb-4 space-y-6 w-full md:max-w-5xl mx-auto z-10">
       {(messages || []).map((msg, idx) => (
@@ -391,11 +406,7 @@ export const MessageList: React.FC<MessageListProps> = ({
 
                       {/* Pin */}
                       <button
-                        onClick={() => {
-                          const pinnedItem = { id: Date.now().toString(), type: 'image', content: msg.content };
-                          setPinnedContexts(prev => [...prev, pinnedItem]);
-                          toast.success('Pinned to context');
-                        }}
+                        onClick={() => handlePinImage(msg.content)}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
                         title="Pin to context"
                       >
@@ -851,15 +862,15 @@ export const MessageList: React.FC<MessageListProps> = ({
               <button
                 onClick={() => {
                   const content = typeof msg.content === 'object' ? msg.content.prompt : msg.content;
-                  let type = 'text';
-                  let finalContent = content;
-
+                  
+                  // Check if this is an image pin
                   if (typeof msg.content === 'object' && msg.content.image) {
-                    type = 'image';
-                    finalContent = msg.content.image;
+                    handlePinImage(msg.content.image);
+                    return;
                   }
 
-                  const pinnedItem = { id: Date.now().toString(), type: type, content: finalContent };
+                  // Text pinning - no validation needed
+                  const pinnedItem = { id: Date.now().toString(), type: 'text', content: content };
                   setPinnedContexts(prev => [...prev, pinnedItem]);
                   toast.success('Pinned to context');
                 }}
