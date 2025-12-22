@@ -447,7 +447,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                 </DropdownMenuContent>
                             </DropdownMenu>
 
-                            <input type="file" ref={fileInputRef} className="hidden" accept="image/*" multiple onChange={onFileChange} disabled={!selectedModel || !(selectedModel.imageinput || selectedModel.imageinputopt)} />
+                            <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={onFileChange} disabled={!selectedModel || !(selectedModel.imageinput || selectedModel.imageinputopt)} />
 
                             {/* Tools */}
                             <DropdownMenu>
