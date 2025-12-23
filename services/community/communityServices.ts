@@ -213,4 +213,16 @@ export const getMyRemixes = async (page = 1, limit = 12) => {
     }
 };
 
+// Fetch user's daily publish limit status
+export const getPublishLimit = async () => {
+    try {
+        const response = await axios.get(`${API_URL}/api/community-generations/publish-limit`, {
+            withCredentials: true
+        });
+        return response.data;
+    } catch (error: any) {
+        console.error("Error fetching publish limit:", error);
+        return { remaining: 5, dailyLimit: 5, publishedToday: 0, canPublish: true };
+    }
+};
 
