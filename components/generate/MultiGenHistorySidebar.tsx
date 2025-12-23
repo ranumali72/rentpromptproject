@@ -145,7 +145,7 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                 )}
             >
             {/* Header with Toggle, New Chat, and Search Icons */}
-            <div className={`p-4 flex items-center justify-between ${!isOpen ? 'flex-col gap-4' : ''}`}>
+            <div className={`py-4 px-2 flex items-center justify-between ${!isOpen ? 'flex-col gap-4' : ''}`}>
                 <Button
                     variant="ghost"
                     size="icon"
@@ -226,7 +226,7 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
 
             {/* Community Links - Only visible on tablet/desktop when expanded (below header, above My Stuff) */}
             {isOpen && (
-                <div className="hidden md:block items-center gap-2 px-4 pb-2">
+                <div className="hidden md:block items-center gap-2 px-2 pb-2">
                     <Button
                         variant="ghost"
                         size="sm"
