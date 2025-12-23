@@ -1820,6 +1820,8 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                     onUpdateChat={(chatId, newTitle) => {
                         setChats(prev => prev.map(c => c.id === chatId ? { ...c, title: newTitle } : c));
                     }}
+                    onShowBattleArena={() => setShowBattleArena(true)}
+                    onShowRemixGallery={() => setShowRemixGallery(true)}
                 />
             )}
 

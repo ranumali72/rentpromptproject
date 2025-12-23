@@ -48,9 +48,14 @@ export const PublishModal = ({ isOpen, onClose, data }: PublishModalProps) => {
           });
           toast.success("Published to Community Gallery!");
           onClose();
-      } catch (error) {
+      } catch (error: any) {
           console.error("Publish failed", error);
-          toast.error("Failed to publish. Please try again.");
+          // Extract specific error message from backend response
+          const errorMessage = error?.response?.data?.errors?.[0]?.message 
+            || error?.response?.data?.message 
+            || error?.message 
+            || "Failed to publish. Please try again.";
+          toast.error(errorMessage);
       } finally {
           setLoading(false);
       }

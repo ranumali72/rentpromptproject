@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
-import { Plus, Trash2, ChevronLeft, ChevronRight, Search, Pencil, Check, X, Folder, Image as ImageIcon, Video, SquarePen, Music, Play } from "lucide-react";
+import { Plus, Trash2, ChevronLeft, ChevronRight, Search, Pencil, Check, X, Folder, Image as ImageIcon, Video, SquarePen, Music, Play, Swords, LayoutGrid } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 
@@ -21,6 +21,8 @@ interface MultiGenHistorySidebarProps {
     isLoading?: boolean;
     onUpdateChat?: (chatId: string, title: string) => void;
     onSearchClick: () => void;
+    onShowBattleArena?: () => void;
+    onShowRemixGallery?: () => void;
 }
 
 export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
@@ -34,7 +36,9 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
     activeTab,
     isLoading,
     onUpdateChat,
-    onSearchClick
+    onSearchClick,
+    onShowBattleArena,
+    onShowRemixGallery
 }) => {
     const [searchQuery, setSearchQuery] = useState("");
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -176,7 +180,7 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                 )}
 
                 {!isOpen && (
-                    <div className="flex flex-col items-center gap-4">
+                    <div className="flex flex-col items-center gap-3">
                         <Button
                             variant="ghost"
                             size="icon"
@@ -195,9 +199,58 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                         >
                             <Search size={18} />
                         </Button>
+                        {/* Community icons for collapsed sidebar - visible on tablet/desktop only */}
+                        {/* <div className="hidden md:flex flex-col items-center gap-2"> */}
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={onShowBattleArena}
+                                className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-transparent"
+                                title="Prompt Battles"
+                            >
+                                <Swords size={18} className="text-yellow-500" />
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={onShowRemixGallery}
+                                className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-transparent"
+                                title="Remix Gallery"
+                            >
+                                <LayoutGrid size={18} className="text-purple-500" />
+                            </Button>
+                        {/* </div> */}
                     </div>
                 )}
             </div>
+
+            {/* Community Links - Only visible on tablet/desktop when expanded (below header, above My Stuff) */}
+            {isOpen && (
+                <div className="hidden md:block items-center gap-2 px-4 pb-2">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={onShowBattleArena}
+                        className="flex-1 h-9 text-sm text-muted-foreground hover:text-foreground justify-start gap-2 px-3 rounded-lg hover:bg-accent/50"
+                        title="Prompt Battles"
+                    >
+                        <Swords size={16} className="text-yellow-500" />
+                        <span>Prompt Battles</span>
+                        <span className="ml-auto text-[10px] font-semibold  border border-gray-0.5 text-white px-1 py-0 rounded">New</span>
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={onShowRemixGallery}
+                        className="flex-1 h-9 text-sm text-muted-foreground hover:text-foreground justify-start gap-2 px-3 rounded-lg hover:bg-accent/50"
+                        title="Remix Gallery"
+                    >
+                        <LayoutGrid size={16} className="text-purple-500" />
+                        <span>Remix Gallery</span>
+                        <span className="ml-auto text-[10px] font-semibold border border-gray-0.5 text-white bg-transparent px-1 py-0 rounded">New</span>
+                    </Button>
+                </div>
+            )}
 
             {/* My Stuff Section - Only visible when sidebar is open */}
             {isOpen && (
