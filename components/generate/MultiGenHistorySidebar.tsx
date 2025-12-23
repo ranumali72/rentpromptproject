@@ -224,9 +224,9 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                 )}
             </div>
 
-            {/* Community Links - Only visible on tablet/desktop when expanded (below header, above My Stuff) */}
+            {/* Community Links - Visible on all devices when expanded (below header, above My Stuff) */}
             {isOpen && (
-                <div className="hidden md:block items-center gap-2 px-2 pb-2">
+                <div className="flex flex-col gap-1 md:gap-3 px-2 pb-2">
                     <Button
                         variant="ghost"
                         size="sm"

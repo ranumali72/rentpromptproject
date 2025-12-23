@@ -348,16 +348,6 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                             </div>
                                             <span className="font-medium text-base">Surprise Me</span>
                                         </DropdownMenuItem>
-                                         <DropdownMenuSeparator />
-                                    <DropdownMenuLabel className="text-sm text-muted-foreground">Community</DropdownMenuLabel>
-                                    <DropdownMenuItem onClick={() => setShowBattleArena(true)} className="cursor-pointer gap-2">
-                                        <Swords className="w-5 h-5 text-yellow-500" />
-                                        <span   className="font-medium text-base">Prompt Battles</span>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => setShowRemixGallery(true)} className="cursor-pointer gap-2">
-                                        <LayoutGrid className="w-5 h-5 text-purple-500" />
-                                        <span className="font-medium text-base">Remix Gallery</span>
-                                    </DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
 
