@@ -2228,13 +2228,13 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                             {m.cost === 0 ? (
                                                                                 <span className="text-[10px] bg-emerald-500/10 text-emerald-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">Free</span>
                                                                             ) : m.type === 'image' && m.baseImageRate ? (
-                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{m.baseImageRate}/img</span>
+                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{parseFloat((m.baseImageRate + (m.commision || 0)).toFixed(2))}/img</span>
                                                                             ) : (m.type === 'audio' || m.type === 'video') && m.costPerSecond ? (
-                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{m.costPerSecond}/sec</span>
+                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{parseFloat((m.costPerSecond + (m.commision || 0)).toFixed(2))}/sec</span>
                                                                             ) : m.type === 'text' && m.outputTokenRate ? (
-                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{m.outputTokenRate}/1K</span>
+                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{parseFloat((m.outputTokenRate + (m.commision || 0)).toFixed(2))}/1K</span>
                                                                             ) : (
-                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{m.cost}</span>
+                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{parseFloat((m.cost + (m.commision || 0)).toFixed(2))}</span>
                                                                             )}
                                                                         </DropdownMenuItem>
                                                                     ))
@@ -2453,14 +2453,14 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                             ) : (
                                                                 filteredModels.map(m => {
                                                                     // Debug all models
-                                                                    console.log('ðŸ” Debug Model in List:', {
-                                                                        name: m.name,
-                                                                        type: m.type,
-                                                                        baseImageRate: m.baseImageRate,
-                                                                        inputTokenRate: m.inputTokenRate,
-                                                                        outputTokenRate: m.outputTokenRate,
-                                                                        costPerSecond: m.costPerSecond
-                                                                    });
+                                                                    // console.log('ðŸ” Debug Model in List:', {
+                                                                    //     name: m.name,
+                                                                    //     type: m.type,
+                                                                    //     baseImageRate: m.baseImageRate,
+                                                                    //     inputTokenRate: m.inputTokenRate,
+                                                                    //     outputTokenRate: m.outputTokenRate,
+                                                                    //     costPerSecond: m.costPerSecond
+                                                                    // });
 
                                                                     return (
                                                                         <DropdownMenuItem
@@ -2494,7 +2494,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                                         className="object-contain"
                                                                                     />
                                                                                     <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                                                                                        {m.outputTokenRate || m.inputTokenRate}/1K
+                                                                                        {parseFloat(((m.outputTokenRate || m.inputTokenRate) + (m.commision || 0)).toFixed(2))}/1K
                                                                                     </span>
                                                                                 </div>
                                                                             ) : m.type === 'image' && m.baseImageRate ? (
@@ -2507,7 +2507,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                                         className="object-contain"
                                                                                     />
                                                                                     <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                                                                                        {m.baseImageRate}/img
+                                                                                        {parseFloat((m.baseImageRate + (m.commision|| 0)).toFixed(2))}/img
                                                                                     </span>
                                                                                 </div>
                                                                             ) : (m.type === 'audio' || m.type === 'video') && m.costPerSecond ? (
@@ -2520,7 +2520,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                                         className="object-contain"
                                                                                     />
                                                                                     <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                                                                                        {m.costPerSecond}/sec
+                                                                                        {parseFloat((m.costPerSecond + (m.commision || 0)).toFixed(2))}/sec
                                                                                     </span>
                                                                                 </div>
                                                                             ) : m.cost === 0 ? (
@@ -2534,7 +2534,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                                         height={10}
                                                                                         className="object-contain"
                                                                                     />
-                                                                                    <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">{m.cost}</span>
+                                                                                    <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">{parseFloat((m.cost + (m.commision || 0)).toFixed(2))}</span>
                                                                                 </div>
                                                                             )}
                                                                         </DropdownMenuItem>
