@@ -42,6 +42,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
+import { PromptSuggestions } from "@/components/generate/PromptSuggestions";
 
 type ModelBehaviorOverrides = Record<string, any>;
 
@@ -1592,7 +1593,12 @@ const Chatgpt = () => {
             </div>
           </div>
 
-          <main className="flex h-[calc(93vh-5rem)] max-md:h-[calc(83vh-5rem)] flex-col relative text-[hsl(var(--foreground))] overflow-hidden">
+          <main className={cn(
+            "flex flex-col relative text-[hsl(var(--foreground))]",
+            (!hasStartedChat || selectedModels.length === 0)
+              ? "min-h-[calc(100vh-10rem)] overflow-visible pb-12"
+              : "h-[calc(93vh-5rem)] max-md:h-[calc(83vh-5rem)] overflow-hidden"
+          )}>
             {/* Unified Interface */}
             <div className="flex flex-col h-full">
 
@@ -1609,7 +1615,7 @@ const Chatgpt = () => {
                 />
                 {!hasStartedChat || selectedModels.length === 0 ? (
                   /* Center Input - Initial State */
-                  <div className="flex-1 flex items-start md:items-center justify-center pt-20 px-2 pb-2 md:p-8">
+                  <div className="flex-1 flex items-start md:items-center justify-center pt-32 px-2 pb-2 md:p-8">
                     <div className="w-full max-w-3xl md:space-y-8">
                       <div className="text-center mb-16 md:mb-8 mt-0 md:mt-0">
                         <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-0 md:mb-6 overflow-hidden">
@@ -1817,17 +1823,6 @@ const Chatgpt = () => {
                             </div>
                           </div>
 
-                          {/* Shortcut Info */}
-                          <div className="mt-4 flex items-center justify-center gap-4 text-xs text-[hsl(var(--muted-foreground))]">
-                            <span className="flex items-center gap-1">
-                              <kbd className="px-2 py-1 bg-[hsl(var(--secondary))] rounded border border-[hsl(var(--border))]">Enter</kbd>
-                              <span>to send</span>
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <kbd className="px-2 py-1 bg-[hsl(var(--secondary))] rounded border border-[hsl(var(--border))]">Shift + Enter</kbd>
-                              <span>for new line</span>
-                            </span>
-                          </div>
                         </div>
 
                         {/* MOBILE VIEW - Initial Input (Ai-fista style) */}
@@ -1925,6 +1920,12 @@ const Chatgpt = () => {
                               </div>
                             </div>
                           </div>
+                        </div>
+                        <div className="flex justify-center w-full mt-4">
+                          <PromptSuggestions
+                            activeTab="text"
+                            onSelect={(prompt) => setInput(prompt)}
+                          />
                         </div>
                       </div>
                     </div>
