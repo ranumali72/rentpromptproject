@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/app/context/AuthContext';
+import { UserProvider } from '@/app/context/UserContext';
 import { isTokenExpired } from '@/payload/utilities/isTokenExpired';
 
 export const Providers: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -11,9 +12,11 @@ export const Providers: React.FC<{ children: React.ReactNode }> = ({ children })
 
   return (
     <AuthProvider>
-      <QueryClientProvider client={queryClient}>
-        <TokenExpirationChecker>{children}</TokenExpirationChecker>
-      </QueryClientProvider>
+      <UserProvider>
+        <QueryClientProvider client={queryClient}>
+          <TokenExpirationChecker>{children}</TokenExpirationChecker>
+        </QueryClientProvider>
+      </UserProvider>
     </AuthProvider>
   );
 };

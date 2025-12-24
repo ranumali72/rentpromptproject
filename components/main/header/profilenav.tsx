@@ -31,10 +31,10 @@ const AccountDropdown4 = ({ user }) => {
   const balance = useCoinBalance();
   const [previousBalance, setPreviousBalance] = useState<number>(balance);
   const [balanceDirection, setBalanceDirection] = useState<'up' | 'down' | null>(null);
-  
+
   // Animated counter - smoothly transitions between values
   const animatedBalance = useCounterAnimation(balance, 600);
-  
+
   const profileImage =
     user?.profileImage ??
     `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`;
@@ -93,24 +93,24 @@ const AccountDropdown4 = ({ user }) => {
           credentials: "include",
         }
       );
-      
+
       if (!response.ok) {
         throw new Error("Failed to fetch balance");
       }
-      
+
       const data = await response.json();
       const newBalance = data.coinBalance || 0;
-      
+
       // Determine direction for animation
       if (newBalance > balance) {
         setBalanceDirection('up');
       } else if (newBalance < balance) {
         setBalanceDirection('down');
       }
-      
+
       setPreviousBalance(balance);
       setCoinBalance(newBalance);
-      
+
       // Clear direction indicator after animation
       setTimeout(() => setBalanceDirection(null), 800);
     } catch (error) {
@@ -123,7 +123,7 @@ const AccountDropdown4 = ({ user }) => {
   const clickDropdown = () => {
     const willOpen = !dropdownOpen;
     setDropdownOpen(willOpen);
-    
+
     // Fetch fresh balance when opening dropdown
     if (willOpen) {
       fetchBalance();
@@ -146,7 +146,7 @@ const AccountDropdown4 = ({ user }) => {
                 <AvatarImage
                   className="rounded-full hover:ring-1 hover:ring-offset-2 hover:ring-offset-blue-300"
                   src={profileImage}
-                  // src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain"
+                // src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain"
                 />
                 <AvatarFallback>
                   {user?.email ? user.email.slice(0, 2) : "NA"}
@@ -159,19 +159,18 @@ const AccountDropdown4 = ({ user }) => {
           ref={dropdown}
           onFocus={() => setDropdownOpen(true)}
           onBlur={() => setDropdownOpen(false)}
-          className={`absolute right-0 top-full mt-2 w-[240px] divide-y divide-stroke overflow-hidden rounded-lg bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-lg dark:divide-dark-3 dark:bg-dark-2 ${
-            dropdownOpen ? "block" : "hidden"
-          }`}
+          className={`absolute right-0 top-full mt-2 w-[240px] divide-y divide-stroke overflow-hidden rounded-lg bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-lg dark:divide-dark-3 dark:bg-dark-2 ${dropdownOpen ? "block" : "hidden"
+            }`}
         >
           <div className="px-4 py-3 flex flex-row items-center gap-2">
             <div className="h-8 w-8 rounded-full overflow-hidden flex-shrink-0">
-            <Image
-              src={profileImage}
-              width={32}
-              height={32}
-              alt="Profile"
-              className="h-full w-full object-cover rounded-full"
-            />
+              <Image
+                src={profileImage}
+                width={32}
+                height={32}
+                alt="Profile"
+                className="h-full w-full object-cover rounded-full"
+              />
             </div>
             <div>
               <p className="text-sm font-semibold text-dark dark:text-white">
@@ -189,7 +188,7 @@ const AccountDropdown4 = ({ user }) => {
                 <span className="tabular-nums">
                   {animatedBalance.toFixed(1)}
                 </span>
-                
+
                 {/* Coin icon */}
                 <span className="relative">
                   <Image
@@ -200,21 +199,21 @@ const AccountDropdown4 = ({ user }) => {
                     className={isFetching ? "animate-pulse" : ""}
                   />
                 </span>
-                
+
                 {/* Direction indicator - subtle animation */}
                 {balanceDirection === 'up' && (
-                  <TrendingUp 
-                    className="h-4 w-4 text-green-500 animate-in slide-in-from-bottom-2 duration-300" 
+                  <TrendingUp
+                    className="h-4 w-4 text-green-500 animate-in slide-in-from-bottom-2 duration-300"
                   />
                 )}
                 {balanceDirection === 'down' && (
-                  <TrendingDown 
-                    className="h-4 w-4 text-red-500 animate-in slide-in-from-top-2 duration-300" 
+                  <TrendingDown
+                    className="h-4 w-4 text-red-500 animate-in slide-in-from-top-2 duration-300"
                   />
                 )}
               </p>
             </div>
-            
+
             <Link
               prefetch={true}
               href="/pricing"
