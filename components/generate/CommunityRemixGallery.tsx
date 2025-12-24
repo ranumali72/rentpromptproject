@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Copy, Sparkles, Heart, Loader2, Maximize2, Info, Zap, LogIn, User, ChevronDown } from 'lucide-react';
+import { X, Copy, Sparkles, Heart, Loader2, Maximize2, Info, Zap, LogIn, User, ChevronDown, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
@@ -72,12 +72,31 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
     }
   };
 
-  const handleRemixClick = (prompt: string, model: string, id: string) => {
+  const handleRemixClick = async (prompt: string, model: string, id: string) => {
     if (!user?.id) {
       setShowLoginPrompt(true);
       return;
     }
-    onRemix(prompt, model, id);
+    
+    // Call the remix API to get the full prompt (and reward the creator)
+    try {
+      const { trackRemix } = await import('@/services/community/communityServices');
+      const result = await trackRemix(id);
+      
+      if (result?.prompt) {
+        // Use the full prompt from the API response
+        onRemix(result.prompt, result.modelName || model, id);
+        toast.success(result.message || 'Prompt copied!');
+      } else {
+        // Fallback to the truncated prompt if API didn't return a prompt
+        onRemix(prompt, model, id);
+      }
+    } catch (error) {
+      console.error('Error remixing:', error);
+      // Fallback to truncated prompt on error
+      onRemix(prompt, model, id);
+    }
+    
     onClose();
   };
 
@@ -267,7 +286,7 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
                               </div>
                            </div>
                            
-                           {/* Floating Badges */}
+                           {/* Floating Badges - Top Right */}
                            <div className="absolute top-2 right-2 flex flex-col gap-1.5 items-end">
                               {/* Status Badge - Only show in My Creations */}
                               {activeTab === 'myremixes' && (item as any).status && (
@@ -289,6 +308,14 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
                                  <Sparkles className="w-3 h-3 text-purple-400 fill-purple-400/20" />
                                  <span>{item.likes || 0} Remixed</span>
                               </div>
+                           </div>
+                           
+                           {/* Votes Badge - Bottom Right */}
+                           <div className="absolute bottom-2 right-2">
+                             <div className="bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-semibold text-white flex items-center gap-1.5 shadow-sm border border-white/10">
+                                <Trophy className="w-3 h-3 text-yellow-400" />
+                                <span>{item.votes || 0} Votes</span>
+                             </div>
                            </div>
                         </div>
 

@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
-import { Plus, Trash2, ChevronLeft, ChevronRight, Search, Pencil, Check, X, Folder, Image as ImageIcon, Video, SquarePen, Music, Play } from "lucide-react";
+import { Plus, Trash2, ChevronLeft, ChevronRight, Search, Pencil, Check, X, Folder, Image as ImageIcon, Video, SquarePen, Music, Play, Swords, LayoutGrid } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 
@@ -21,6 +21,8 @@ interface MultiGenHistorySidebarProps {
     isLoading?: boolean;
     onUpdateChat?: (chatId: string, title: string) => void;
     onSearchClick: () => void;
+    onShowBattleArena?: () => void;
+    onShowRemixGallery?: () => void;
 }
 
 export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
@@ -34,7 +36,9 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
     activeTab,
     isLoading,
     onUpdateChat,
-    onSearchClick
+    onSearchClick,
+    onShowBattleArena,
+    onShowRemixGallery
 }) => {
     const [searchQuery, setSearchQuery] = useState("");
     const [editingId, setEditingId] = useState<string | null>(null);
