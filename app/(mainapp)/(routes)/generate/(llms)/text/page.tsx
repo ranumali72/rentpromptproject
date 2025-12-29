@@ -67,6 +67,14 @@ const Chatgpt = () => {
   const router = useRouter();
   const setCoinBalance = useSetCoinBalance();
   const { user } = useUser();
+  const checkAuth = () => {
+    if (!user) {
+      toast.info("please login to continue");
+      router.push(`/sign-in?from=${encodeURIComponent(window.location.pathname)}`);
+      return false;
+    }
+    return true;
+  };
 
   const [mode, setMode] = useState<'compare' | 'single'>('compare');
   const [input, setInput] = useState("");
@@ -94,7 +102,9 @@ const Chatgpt = () => {
   const [hasStartedChat, setHasStartedChat] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
+  const [chatBaselineModels, setChatBaselineModels] = useState<string[]>([]);
   const [isHistorySidebarOpen, setIsHistorySidebarOpen] = useState(false);
+  const [historyRefreshTrigger, setHistoryRefreshTrigger] = useState(0);
   const [settings, setSettings] = useState<ModelSettings>({
     systemPrompt: "",
     temperature: 0.7,
@@ -153,26 +163,55 @@ const Chatgpt = () => {
   }, []);
 
   // Helper function to generate a proper title from user message
-  const generateChatTitle = (message: string): string => {
-    // Take first 50 characters and remove extra spaces
-    let title = message.slice(0, 50).trim();
+  // Generate intelligent chat title using AI
+  const generateChatTitle = async (userMessage: string): Promise<string> => {
+    try {
+      // Use a fast model (GPT-4o-mini or similar) to generate title
+      const titleModel = allModels.find(m => m.id === 'gpt-4o-mini') || allModels[0];
+      if (!titleModel) {
+        return userMessage.slice(0, 50) + (userMessage.length > 50 ? '...' : '');
+      }
 
-    // Capitalize first letter of each word
-    title = title
-      .split(' ')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-      .join(' ');
+      const titlePrompt = `Generate a concise, descriptive title (15-20 words maximum) for a conversation that starts with this user message. The title should capture the main topic or question. Return ONLY the title, nothing else.\n\nUser message: "${userMessage}"`;
 
-    // Add ellipsis if message was longer
-    if (message.length > 50) {
-      title += '...';
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${titleModel.id}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({
+            prompt: titlePrompt,
+            temperature: 0.3,
+            maxTokens: 50,
+          }),
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        let title = data.result || data.text || '';
+        // Clean up the title
+        title = title.replace(/^["']|["']$/g, '').trim();
+        // Limit to reasonable length
+        if (title.length > 100) {
+          title = title.slice(0, 100) + '...';
+        }
+        return title || userMessage.slice(0, 50) + (userMessage.length > 50 ? '...' : '');
+      }
+    } catch (error) {
+      console.error('Failed to generate title:', error);
     }
 
-    return title;
+    // Fallback to simple truncation
+    return userMessage.slice(0, 50) + (userMessage.length > 50 ? '...' : '');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!checkAuth()) return;
     if (!input.trim() || selectedModels.length === 0) {
       if (selectedModels.length === 0) {
         toast.info("Please select at least one model");
@@ -314,6 +353,7 @@ const Chatgpt = () => {
 
   // Surprise Me Handler
   const handleSurpriseMe = () => {
+    if (!checkAuth()) return;
     const prompts = surprisePromptsData.text;
     if (prompts && prompts.length > 0) {
       const randomPrompt = prompts[Math.floor(Math.random() * prompts.length)];
@@ -325,6 +365,7 @@ const Chatgpt = () => {
 
   // Magic Prompt Handler
   const handleMagicPrompt = async () => {
+    if (!checkAuth()) return;
     if (!input.trim()) {
       toast.error("Please enter a prompt to enhance.");
       return;
@@ -409,19 +450,43 @@ const Chatgpt = () => {
     // Determine which models should run (only the zoomed one if it exists)
     const isAnyZoomed = !!zoomedModelId;
 
-    // Initialize outputs with loading state
-    const initialOutputs = selectedModels.map((modelId) => {
-      const isRunning = !isAnyZoomed || zoomedModelId === modelId;
+    // Initialize outputs: 
+    // Selected models get a loading state and cleared output.
+    // Unselected models (that were previously there) stay as they were.
+    const initialOutputs = comparisonOutputs.map((out) => {
+      const isSelected = selectedModels.includes(out.modelId);
+      const isRunning = isSelected && (!isAnyZoomed || zoomedModelId === out.modelId);
+
+      if (isRunning) {
+        return {
+          ...out,
+          output: '',
+          loading: true,
+          error: undefined
+        };
+      }
+      return {
+        ...out,
+        loading: false
+      };
+    });
+
+    // Add any completely new models that weren't in comparisonOutputs yet
+    const existingIds = comparisonOutputs.map(o => o.modelId);
+    const trulyNewModels = selectedModels.filter(id => !existingIds.includes(id));
+
+    trulyNewModels.forEach(modelId => {
       const model = allModels.find((m) => m.id === modelId);
       const overrides = modelOverrides[modelId] || {};
-      return {
+      initialOutputs.push({
         modelId,
         modelName: model?.name || 'Unknown Model',
-        output: isRunning ? '' : '(Skipped)',
-        loading: isRunning,
+        output: '',
+        loading: true,
         cost: model?.cost || 0,
         overrides,
-      };
+        error: undefined
+      });
     });
 
     // Create new conversation turn
@@ -430,6 +495,12 @@ const Chatgpt = () => {
       id: conversationId,
       prompt,
       images: files.filter(f => f.type.startsWith('image/')).map(f => f.data),
+      files: files.filter(f => !f.type.startsWith('image/')).map(f => ({
+        name: f.name,
+        type: f.type,
+        data: f.data,
+        size: f.size
+      })),
       outputs: initialOutputs,
       timestamp: new Date().toISOString(),
     };
@@ -487,6 +558,7 @@ const Chatgpt = () => {
 
       const controller = new AbortController();
       abortControllersRef.current.set(modelId, controller);
+      let timeoutChecker: NodeJS.Timeout | null = null;
 
       try {
         const token = getAuthToken();
@@ -505,8 +577,14 @@ const Chatgpt = () => {
               : prompt,
             key: 'prod',
             source: 'chatbot',
-            image: files.length > 0 ? files[0].data : null,
-            images: files.map(f => f.data),
+            image: files.filter(f => f.type.startsWith('image/')).length > 0 ? files.filter(f => f.type.startsWith('image/'))[0].data : null,
+            images: files.filter(f => f.type.startsWith('image/')).map(f => f.data),
+            files: files.filter(f => !f.type.startsWith('image/')).map(f => ({
+              name: f.name,
+              type: f.type,
+              data: f.data,
+              size: f.size
+            })),
           },
           url: files.length > 0 ? files[0].data : null,
           settings: {
@@ -544,12 +622,52 @@ const Chatgpt = () => {
         const decoder = new TextDecoder();
         let accumulatedContent = "";
         let usageData: any = {};
+        let lastChunkTime = Date.now();
+        const TIMEOUT_MS = 10000; // 10 seconds timeout (reduced for faster feedback)
+
+        // Set up a timeout checker to detect stuck streams
+        timeoutChecker = setInterval(() => {
+          const timeSinceLastChunk = Date.now() - lastChunkTime;
+          if (timeSinceLastChunk > TIMEOUT_MS) {
+            if (timeoutChecker) clearInterval(timeoutChecker);
+            controller.abort();
+
+            setComparisonOutputs((prev) =>
+              prev.map((output) =>
+                output.modelId === modelId
+                  ? { ...output, loading: false, error: 'This model failed to respond. Please try a different model.' }
+                  : output
+              )
+            );
+
+            setConversationMessages((prev) => {
+              const lastTurnIndex = prev.length - 1;
+              if (lastTurnIndex < 0) return prev;
+              const lastTurn = prev[lastTurnIndex];
+              const updatedTurn = {
+                ...lastTurn,
+                outputs: lastTurn.outputs.map((output) =>
+                  output.modelId === modelId
+                    ? { ...output, loading: false, error: 'This model failed to respond. Please try a different model.' }
+                    : output
+                )
+              };
+              const newMessages = [...prev];
+              newMessages[lastTurnIndex] = updatedTurn;
+              return newMessages;
+            });
+          }
+        }, 5000); // Check every 5 seconds
 
         if (reader) {
           while (true) {
             const { done, value } = await reader.read();
-            if (done) break;
+            if (done) {
+              if (timeoutChecker) clearInterval(timeoutChecker);
+              break;
+            }
 
+            lastChunkTime = Date.now(); // Update last chunk time
             const chunk = decoder.decode(value, { stream: true });
             const lines = chunk.split('\n');
 
@@ -576,16 +694,20 @@ const Chatgpt = () => {
 
                     // Also update in conversation messages
                     setConversationMessages((prev) => {
-                      const updated = [...prev];
-                      const lastTurn = updated[updated.length - 1];
-                      if (lastTurn) {
-                        lastTurn.outputs = lastTurn.outputs.map((output) =>
+                      const lastTurnIndex = prev.length - 1;
+                      if (lastTurnIndex < 0) return prev;
+                      const lastTurn = prev[lastTurnIndex];
+                      const updatedTurn = {
+                        ...lastTurn,
+                        outputs: lastTurn.outputs.map((output) =>
                           output.modelId === modelId
                             ? { ...output, output: accumulatedContent }
                             : output
-                        );
-                      }
-                      return updated;
+                        )
+                      };
+                      const newMessages = [...prev];
+                      newMessages[lastTurnIndex] = updatedTurn;
+                      return newMessages;
                     });
                   }
 
@@ -604,16 +726,20 @@ const Chatgpt = () => {
                     );
 
                     setConversationMessages((prev) => {
-                      const updated = [...prev];
-                      const lastTurn = updated[updated.length - 1];
-                      if (lastTurn) {
-                        lastTurn.outputs = lastTurn.outputs.map((output) =>
+                      const lastTurnIndex = prev.length - 1;
+                      if (lastTurnIndex < 0) return prev;
+                      const lastTurn = prev[lastTurnIndex];
+                      const updatedTurn = {
+                        ...lastTurn,
+                        outputs: lastTurn.outputs.map((output) =>
                           output.modelId === modelId
                             ? { ...output, loading: false }
                             : output
-                        );
-                      }
-                      return updated;
+                        )
+                      };
+                      const newMessages = [...prev];
+                      newMessages[lastTurnIndex] = updatedTurn;
+                      return newMessages;
                     });
                   }
                 } catch (parseError) {
@@ -624,7 +750,69 @@ const Chatgpt = () => {
           }
         }
 
+        // IMPORTANT: Ensure loading is set to false after stream completes
+        // This handles cases where the backend doesn't send a "done" event
+        setComparisonOutputs((prev) =>
+          prev.map((output) =>
+            output.modelId === modelId
+              ? { ...output, output: accumulatedContent, loading: false }
+              : output
+          )
+        );
+
+        setConversationMessages((prev) => {
+          const lastTurnIndex = prev.length - 1;
+          if (lastTurnIndex < 0) return prev;
+
+          // Create completely new objects to ensure React detects the change
+          const updatedMessages = prev.map((turn, idx) => {
+            if (idx !== lastTurnIndex) return turn;
+
+            return {
+              ...turn,
+              outputs: turn.outputs.map((output) => ({
+                ...output,
+                ...(output.modelId === modelId
+                  ? { output: accumulatedContent, loading: false }
+                  : {})
+              }))
+            };
+          });
+
+          return updatedMessages;
+        });
+
         const finalOutputContent = accumulatedContent || 'No valid response from model.';
+
+        // Check if we got an empty response (model failed to generate)
+        if (!accumulatedContent || accumulatedContent.trim() === '') {
+          setComparisonOutputs((prev) =>
+            prev.map((output) =>
+              output.modelId === modelId
+                ? { ...output, loading: false, error: 'This model failed to respond. Please try a different model.' }
+                : output
+            )
+          );
+
+          setConversationMessages((prev) => {
+            const lastTurnIndex = prev.length - 1;
+            if (lastTurnIndex < 0) return prev;
+            const lastTurn = prev[lastTurnIndex];
+            const updatedTurn = {
+              ...lastTurn,
+              outputs: lastTurn.outputs.map((output) =>
+                output.modelId === modelId
+                  ? { ...output, loading: false, error: 'This model failed to respond. Please try a different model.' }
+                  : output
+              )
+            };
+            const newMessages = [...prev];
+            newMessages[lastTurnIndex] = updatedTurn;
+            return newMessages;
+          });
+
+          return null;
+        }
 
         // Deduct credits and collect cost
         const model = allModels.find((m) => m.id === modelId);
@@ -679,6 +867,9 @@ const Chatgpt = () => {
         }
         return null; // Return null for failed promises
       } finally {
+        if (timeoutChecker) {
+          clearInterval(timeoutChecker);
+        }
         abortControllersRef.current.delete(modelId);
       }
     });
@@ -887,16 +1078,20 @@ const Chatgpt = () => {
                   );
 
                   setConversationMessages((prev) => {
-                    const updated = [...prev];
-                    const lastTurn = updated[updated.length - 1];
-                    if (lastTurn) {
-                      lastTurn.outputs = lastTurn.outputs.map((output) =>
+                    const lastTurnIndex = prev.length - 1;
+                    if (lastTurnIndex < 0) return prev;
+                    const lastTurn = prev[lastTurnIndex];
+                    const updatedTurn = {
+                      ...lastTurn,
+                      outputs: lastTurn.outputs.map((output) =>
                         output.modelId === newModelId
                           ? { ...output, output: accumulatedContent }
                           : output
-                      );
-                    }
-                    return updated;
+                      )
+                    };
+                    const newMessages = [...prev];
+                    newMessages[lastTurnIndex] = updatedTurn;
+                    return newMessages;
                   });
                 }
 
@@ -914,16 +1109,20 @@ const Chatgpt = () => {
                   );
 
                   setConversationMessages((prev) => {
-                    const updated = [...prev];
-                    const lastTurn = updated[updated.length - 1];
-                    if (lastTurn) {
-                      lastTurn.outputs = lastTurn.outputs.map((output) =>
+                    const lastTurnIndex = prev.length - 1;
+                    if (lastTurnIndex < 0) return prev;
+                    const lastTurn = prev[lastTurnIndex];
+                    const updatedTurn = {
+                      ...lastTurn,
+                      outputs: lastTurn.outputs.map((output) =>
                         output.modelId === newModelId
                           ? { ...output, loading: false }
                           : output
-                      );
-                    }
-                    return updated;
+                      )
+                    };
+                    const newMessages = [...prev];
+                    newMessages[lastTurnIndex] = updatedTurn;
+                    return newMessages;
                   });
                 }
               } catch (parseError) {
@@ -1121,16 +1320,20 @@ const Chatgpt = () => {
                   );
 
                   setConversationMessages((prev) => {
-                    const updated = [...prev];
-                    const lastTurn = updated[updated.length - 1];
-                    if (lastTurn) {
-                      lastTurn.outputs = lastTurn.outputs.map((output) =>
+                    const lastTurnIndex = prev.length - 1;
+                    if (lastTurnIndex < 0) return prev;
+                    const lastTurn = prev[lastTurnIndex];
+                    const updatedTurn = {
+                      ...lastTurn,
+                      outputs: lastTurn.outputs.map((output) =>
                         output.modelId === modelId
                           ? { ...output, output: accumulatedContent }
                           : output
-                      );
-                    }
-                    return updated;
+                      )
+                    };
+                    const newMessages = [...prev];
+                    newMessages[lastTurnIndex] = updatedTurn;
+                    return newMessages;
                   });
                 }
 
@@ -1148,16 +1351,20 @@ const Chatgpt = () => {
                   );
 
                   setConversationMessages((prev) => {
-                    const updated = [...prev];
-                    const lastTurn = updated[updated.length - 1];
-                    if (lastTurn) {
-                      lastTurn.outputs = lastTurn.outputs.map((output) =>
+                    const lastTurnIndex = prev.length - 1;
+                    if (lastTurnIndex < 0) return prev;
+                    const lastTurn = prev[lastTurnIndex];
+                    const updatedTurn = {
+                      ...lastTurn,
+                      outputs: lastTurn.outputs.map((output) =>
                         output.modelId === modelId
                           ? { ...output, loading: false }
                           : output
-                      );
-                    }
-                    return updated;
+                      )
+                    };
+                    const newMessages = [...prev];
+                    newMessages[lastTurnIndex] = updatedTurn;
+                    return newMessages;
                   });
                 }
               } catch (parseError) {
@@ -1315,27 +1522,59 @@ const Chatgpt = () => {
   // Save chat history
   const saveChatHistory = async (userMessage: string, assistantMessages: { modelId: string; modelName: string; content: string }[]) => {
     try {
-      const messages = [
-        {
-          role: 'user' as const,
-          content: userMessage,
-          timestamp: new Date().toISOString(),
-        },
-        ...assistantMessages.map((msg) => ({
-          role: 'assistant' as const,
-          content: msg.content,
-          modelId: msg.modelId,
-          modelName: msg.modelName,
-          timestamp: new Date().toISOString(),
-        })),
-      ];
+      // Check if selected models have changed since the start of this chat
+      const modelsChanged = currentChatId && (
+        selectedModels.length !== chatBaselineModels.length ||
+        !selectedModels.every(id => chatBaselineModels.includes(id))
+      );
+
+      // Generate intelligent title for new chats only
+      const isNewChat = !currentChatId || modelsChanged;
+      let chatTitle = userMessage.slice(0, 50) + (userMessage.length > 50 ? '...' : '');
+
+      if (isNewChat && conversationMessages.length === 0) {
+        // Only generate AI title for the very first message in a new chat
+        chatTitle = await generateChatTitle(userMessage);
+      }
 
       const chatData = {
-        user: user?.id, // Add user ID
-        title: generateChatTitle(userMessage),
+        title: chatTitle,
         mode,
-        messages,
-        systemPrompt: settings.systemPrompt || undefined,
+        chatType: 'text-generation',
+        user: user.id,
+        messages: [
+          ...conversationMessages.flatMap((msg) => [
+            {
+              role: 'user',
+              content: msg.prompt,
+              timestamp: msg.timestamp,
+              images: (msg as any).images?.map((url: string) => ({ url })),
+              files: (msg as any).files?.map((f: any) => ({ name: f.name, type: f.type, data: f.data, size: f.size }))
+            },
+            ...msg.outputs.map((out) => ({
+              role: 'assistant',
+              content: out.output,
+              modelId: out.modelId,
+              modelName: out.modelName,
+              timestamp: msg.timestamp,
+            })),
+          ]),
+          {
+            role: 'user',
+            content: userMessage,
+            timestamp: new Date().toISOString(),
+            images: attachedFiles.filter(f => f.type.startsWith('image/')).map(f => ({ url: f.data })),
+            files: attachedFiles.filter(f => !f.type.startsWith('image/')).map(f => ({ name: f.name, type: f.type, data: f.data, size: f.size }))
+          },
+          ...assistantMessages.map((msg) => ({
+            role: 'assistant',
+            content: msg.content,
+            modelId: msg.modelId,
+            modelName: msg.modelName,
+            timestamp: new Date().toISOString(),
+          })),
+        ],
+        systemPrompt: settings.systemPrompt,
         settings: {
           temperature: settings.temperature,
           maxTokens: settings.maxTokens,
@@ -1344,13 +1583,13 @@ const Chatgpt = () => {
         selectedModels: selectedModels.map((id) => ({ modelId: id })),
       };
 
-      console.log('💾 Saving chat history:', { chatData, currentChatId });
+      console.log('💾 Saving chat history:', { chatData, currentChatId, modelsChanged });
 
       const headers = {
         'Content-Type': 'application/json',
       };
 
-      if (currentChatId) {
+      if (currentChatId && !modelsChanged) {
         // Update existing chat
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatHistory/${currentChatId}`,
@@ -1364,12 +1603,16 @@ const Chatgpt = () => {
 
         if (response.ok) {
           console.log('✅ Chat history updated successfully');
+          setHistoryRefreshTrigger(prev => prev + 1); // Trigger history refresh
         } else {
           const error = await response.text();
           console.error('❌ Failed to update chat history:', response.status, error);
         }
       } else {
-        // Create new chat
+        // Create new chat (either because none exists or models changed)
+        if (modelsChanged) {
+          console.log('🔄 Models changed, starting new chat history');
+        }
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatHistory`,
           {
@@ -1384,6 +1627,8 @@ const Chatgpt = () => {
           const data = await response.json();
           console.log('✅ Chat history created:', data);
           setCurrentChatId(data.doc.id);
+          setChatBaselineModels([...selectedModels]); // Update baseline to current selection
+          setHistoryRefreshTrigger(prev => prev + 1); // Trigger history refresh
         } else {
           const error = await response.text();
           console.error('❌ Failed to create chat history:', response.status, error);
@@ -1396,22 +1641,11 @@ const Chatgpt = () => {
 
   // Load chat from history
   const handleLoadChat = (chat: any) => {
-    setMode(chat.mode);
-    setSelectedModels(chat.selectedModels.map((m: any) => m.modelId));
+    // Mode is now derived automatically from selectedModels
+    const models = chat.selectedModels.map((m: any) => m.modelId);
+    setSelectedModels(models);
+    setChatBaselineModels(models);
     setCurrentChatId(chat.id);
-
-    if (chat.systemPrompt) {
-      setSettings((prev) => ({ ...prev, systemPrompt: chat.systemPrompt }));
-    }
-
-    if (chat.settings) {
-      setSettings((prev) => ({
-        ...prev,
-        temperature: chat.settings.temperature || prev.temperature,
-        maxTokens: chat.settings.maxTokens || prev.maxTokens,
-        topP: chat.settings.topP || prev.topP,
-      }));
-    }
 
     // Reconstruct conversation messages
     const validMessages = chat.messages || [];
@@ -1426,6 +1660,8 @@ const Chatgpt = () => {
         currentTurn = {
           id: uuidv4(),
           prompt: msg.content,
+          images: msg.images?.map((img: any) => img.url) || [],
+          files: msg.files || [],
           outputs: [],
           timestamp: msg.timestamp || new Date().toISOString(),
         };
@@ -1464,6 +1700,7 @@ const Chatgpt = () => {
     setInput('');
     setCurrentPrompt('');
     setComparisonOutputs([]);
+    setConversationMessages([]);
     setHasStartedChat(false);
   };
 
@@ -1473,8 +1710,8 @@ const Chatgpt = () => {
 
     // Sync comparison outputs: 
     setComparisonOutputs((prev) => {
-      // 1. Remove outputs that are no longer selected
-      const filtered = prev.filter((output) => newModels.includes(output.modelId));
+      // 1. Filter to only keep outputs for currently selected models
+      const filtered = prev.filter(output => newModels.includes(output.modelId));
 
       // 2. Add outputs for newly selected models
       const addedIds = newModels.filter(id => !prev.some(o => o.modelId === id));
@@ -1494,6 +1731,15 @@ const Chatgpt = () => {
       return [...filtered, ...newOutputs];
     });
   };
+
+  // Automatically switch mode based on model selection count
+  useEffect(() => {
+    if (selectedModels.length === 1) {
+      setMode('single');
+    } else if (selectedModels.length > 1) {
+      setMode('compare');
+    }
+  }, [selectedModels.length]);
 
   return (
     <>
@@ -1562,7 +1808,7 @@ const Chatgpt = () => {
                         minRows={4}
                         maxRows={10}
                         placeholder="e.g., You are a helpful assistant who always answers in rhymes..."
-                        className="w-full px-4 py-3 text-sm placeholder:text-muted-foreground bg-[hsl(var(--background))] border-2 border-[hsl(var(--border))] text-[hsl(var(--foreground))] rounded-xl focus:border-[hsl(var(--primary))] transition-colors"
+                        className="w-full px-4 py-3 text-sm placeholder:text-muted-foreground bg-[hsl(var(--background))] border-2 border-[hsl(var(--border))] text-[hsl(var(--foreground))] rounded-xl focus:border-[hsl(var(--primary))] transition-colors scrollbar-hide"
                       />
                     </div>
                   </div>
@@ -1570,26 +1816,14 @@ const Chatgpt = () => {
               </Popover>
             </div>
 
-            {/* Row 2 for Mobile: Model Selector */}
             <div className="w-full md:w-auto order-last md:order-first mt-2 md:mt-0">
-              {mode === 'compare' && (
-                <MultiModelSelector
-                  models={allModels}
-                  selectedModels={selectedModels}
-                  onModelsChange={handleModelsSelectionChange}
-                  maxModels={4}
-                  hasImageAttached={attachedFiles.some(f => f.type.startsWith('image/'))}
-                />
-              )}
-              {mode === 'single' && (
-                <MultiModelSelector
-                  models={allModels}
-                  selectedModels={selectedModels}
-                  onModelsChange={handleModelsSelectionChange}
-                  maxModels={1}
-                  hasImageAttached={attachedFiles.some(f => f.type.startsWith('image/'))}
-                />
-              )}
+              <MultiModelSelector
+                models={allModels}
+                selectedModels={selectedModels}
+                onModelsChange={handleModelsSelectionChange}
+                maxModels={4}
+                hasImageAttached={attachedFiles.some(f => f.type.startsWith('image/'))}
+              />
             </div>
           </div>
 
@@ -1615,81 +1849,49 @@ const Chatgpt = () => {
                 />
                 {!hasStartedChat || selectedModels.length === 0 ? (
                   /* Center Input - Initial State */
-                  <div className="flex-1 flex items-start md:items-center justify-center pt-32 px-2 pb-2 md:p-8">
+                  <div className="flex-1 flex items-start md:items-center justify-center pt-44 px-2 pb-2 md:p-8">
                     <div className="w-full max-w-3xl md:space-y-8">
-                      <div className="text-center mb-16 md:mb-8 mt-0 md:mt-0">
+                      <div className="text-center mb-16 md:mb-8 mt-10 md:mt-12">
                         <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-0 md:mb-6 overflow-hidden">
                           <Icons.logo className="h-16 w-16 fill-white" />
                         </div>
                       </div>
 
-                      {/* Mode Toggle Buttons - Above Input */}
-                      <div className="flex items-center justify-center gap-2 md:gap-4 mb-16 md:mb-3">
-                        <Button
-                          onClick={() => setMode('single')}
-                          variant="ghost"
-                          className={`group relative h-10 md:h-14 px-3 md:px-6 rounded-xl md:rounded-2xl transition-all duration-300 border-2 ${mode === 'single' ? 'border-[hsl(var(--primary))] bg-[hsl(var(--primary))]/10' : 'border-white/20 hover:border-[hsl(var(--primary))]/50 hover:bg-[hsl(var(--accent))]'}`}
-                        >
-                          <div className="flex items-center gap-2 md:gap-3">
-                            <div className={`p-1.5 md:p-2 rounded-lg md:rounded-xl transition-all ${mode === 'single' ? 'bg-[hsl(var(--primary))] text-white shadow-lg shadow-[hsl(var(--primary))]/30' : 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] group-hover:bg-[hsl(var(--background))]'}`}>
-                              <Zap className="h-4 w-4 md:h-5 md:w-5" />
-                            </div>
-                            <div className="flex flex-col items-start text-left">
-                              <span className={`text-xs md:text-sm font-bold ${mode === 'single' ? 'text-[hsl(var(--primary))]' : 'text-[hsl(var(--foreground))]'}`}>Single Model</span>
-                              <span className="text-[9px] md:text-[10px] text-[hsl(var(--muted-foreground))] font-medium hidden md:block">Focus on one</span>
-                            </div>
-                          </div>
-                        </Button>
-
-                        <Button
-                          onClick={() => setMode('compare')}
-                          variant="ghost"
-                          className={`group relative h-10 md:h-14 px-3 md:px-6 rounded-xl md:rounded-2xl transition-all duration-300 border-2 ${mode === 'compare' ? 'border-purple-500 bg-purple-500/10' : 'border-white/20 hover:border-purple-500/50 hover:bg-[hsl(var(--accent))]'}`}
-                        >
-                          <div className="flex items-center gap-2 md:gap-3">
-                            <div className={`p-1.5 md:p-2 rounded-lg md:rounded-xl transition-all ${mode === 'compare' ? 'bg-purple-500 text-white shadow-lg shadow-purple-500/30' : 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] group-hover:bg-[hsl(var(--background))]'}`}>
-                              <Sparkles className="h-4 w-4 md:h-5 md:w-5" />
-                            </div>
-                            <div className="flex flex-col items-start text-left">
-                              <span className={`text-xs md:text-sm font-bold ${mode === 'compare' ? 'text-purple-600' : 'text-[hsl(var(--foreground))]'}`}>Multi-Compare</span>
-                              <span className="text-[9px] md:text-[10px] text-[hsl(var(--muted-foreground))] font-medium hidden md:block">Side-by-side</span>
-                            </div>
-                          </div>
-                        </Button>
-                      </div>
 
                       {/* Center Input Form */}
                       <div className="w-full mx-auto px-2 z-20">
-                        {/* File Attachment Previews */}
-                        {attachedFiles.length > 0 && (
-                          <div className="flex flex-wrap gap-2 mb-4">
-                            {attachedFiles.map((file, idx) => (
-                              <div key={idx} className="relative group/file">
-                                {file.type.startsWith('image/') ? (
-                                  <div className="w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm">
-                                    <img src={file.data} alt={file.name} className="w-full h-full object-cover" />
-                                  </div>
-                                ) : (
-                                  <div className="flex items-center gap-2 px-3 py-2 bg-[hsl(var(--secondary))]/50 rounded-xl border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm">
-                                    <FileText className="w-4 h-4 text-blue-500" />
-                                    <span className="text-xs font-medium truncate max-w-[100px]">{file.name}</span>
-                                  </div>
-                                )}
-                                <button
-                                  onClick={() => removeFile(idx)}
-                                  className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover/file:opacity-100 transition-opacity shadow-md hover:bg-red-600 z-30"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        )}
+                        {/* File Attachment Previews moved inside input box */}
 
                         {/* DESKTOP VIEW - Initial Input */}
                         <div className="hidden md:block">
                           <div className="bg-[hsl(var(--card))]/80 backdrop-blur-md border border-white/20 rounded-[2rem] shadow-2xl overflow-visible relative transition-all duration-300 hover:shadow-white/5 hover:border-white/40 group">
                             <div className="px-6 py-3 relative z-10">
+                              {/* File Attachment Previews - Now Inside */}
+                              {attachedFiles.length > 0 && (
+                                <div className="flex flex-wrap gap-2 mb-3 mt-1">
+                                  {attachedFiles.map((file, idx) => (
+                                    <div key={idx} className="relative group/file">
+                                      {file.type.startsWith('image/') ? (
+                                        <div className="w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm">
+                                          <img src={file.data} alt={file.name} className="w-full h-full object-cover" />
+                                        </div>
+                                      ) : (
+                                        <div className="flex items-center gap-2 px-3 py-2 bg-[hsl(var(--secondary))]/50 rounded-xl border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm">
+                                          <FileText className="w-4 h-4 text-blue-500" />
+                                          <span className="text-xs font-medium truncate max-w-[100px]">{file.name}</span>
+                                        </div>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => removeFile(idx)}
+                                        className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover/file:opacity-100 transition-opacity shadow-md hover:bg-red-600 z-30"
+                                      >
+                                        <X className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
                               <form onSubmit={handleSubmit}>
                                 <div className="relative">
                                   <TextareaAutosize
@@ -1699,25 +1901,25 @@ const Chatgpt = () => {
                                     onKeyDown={handleKeyPress}
                                     placeholder="Ask me anything..."
                                     minRows={1}
-                                    maxRows={8}
-                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-lg resize-none p-0 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50"
+                                    maxRows={5}
+                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-lg resize-none py-2 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
                                   />
 
                                   {/* Magic Prompt Button */}
-                                  <div className="absolute top-0 right-0 z-20">
+                                  <div className="absolute top-1/2 -translate-y-1/2 right-2 z-20">
                                     <button
                                       type="button"
                                       onClick={handleMagicPrompt}
                                       disabled={isEnhancing || !input.trim()}
                                       className={cn(
-                                        "p-2 rounded-full transition-all duration-200",
+                                        "p-3 rounded-full transition-all duration-200",
                                         isEnhancing
                                           ? "bg-violet-500/20 text-violet-600"
                                           : "bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 text-[hsl(var(--muted-foreground))] hover:from-violet-500/20 hover:to-fuchsia-500/20 hover:text-violet-600"
                                       )}
                                       title="Enhance prompt"
                                     >
-                                      <Sparkles className={cn("w-5 h-5", isEnhancing && "animate-spin")} />
+                                      <Sparkles className={cn("w-7 h-7", isEnhancing && "animate-spin")} />
                                     </button>
                                   </div>
                                 </div>
@@ -1727,38 +1929,35 @@ const Chatgpt = () => {
                             {/* Bottom Toolbar */}
                             <div className="flex items-center justify-between gap-2 py-3 px-6 bg-[hsl(var(--secondary))]/30 rounded-b-[2rem] border-t border-[hsl(var(--border))]/50">
                               <div className="flex items-center gap-2 flex-wrap">
-                                {/* Add Button */}
-                                <Popover>
-                                  <PopoverTrigger asChild>
-                                    <button className="flex items-center justify-center w-9 h-9 rounded-full bg-[hsl(var(--secondary))]/80 hover:bg-[hsl(var(--secondary))] border border-[hsl(var(--border))]/50 transition-all hover:scale-105">
-                                      <Plus className="w-5 h-5 text-[hsl(var(--foreground))]" />
-                                    </button>
-                                  </PopoverTrigger>
-                                  <PopoverContent className="w-48 p-2 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl" align="start">
-                                    <div className="space-y-1">
-                                      <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => fileInputRef.current?.click()}
-                                        className="w-full justify-start gap-2 text-sm"
-                                      >
-                                        <span>📷</span>
-                                        <span>Add Photo</span>
-                                      </Button>
-                                      <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => fileInputRef.current?.click()}
-                                        className="w-full justify-start gap-2 text-sm"
-                                      >
-                                        <span>📄</span>
-                                        <span>Add Document</span>
-                                      </Button>
-                                    </div>
-                                  </PopoverContent>
-                                </Popover>
+                                {/* Plus Icon - Attachment Popover */}
+                                {attachedFiles.length === 0 && (
+                                  <Popover>
+                                    <PopoverTrigger asChild>
+                                      <button className="flex items-center justify-center w-9 h-9 rounded-full bg-[hsl(var(--secondary))]/50 hover:bg-[hsl(var(--secondary))] border border-[hsl(var(--border))]/50 transition-all hover:scale-105">
+                                        <Plus className="w-5 h-5 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]" />
+                                      </button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-48 p-2 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl shadow-xl z-[9999]" align="start" sideOffset={8}>
+                                      <div className="space-y-1">
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="sm"
+                                          onClick={() => {
+                                            if (fileInputRef.current) {
+                                              fileInputRef.current.accept = "image/*";
+                                              fileInputRef.current.click();
+                                            }
+                                          }}
+                                          className="w-full justify-start gap-2 text-sm hover:bg-[hsl(var(--accent))]"
+                                        >
+                                          <span>📷</span>
+                                          <span>Add Photo</span>
+                                        </Button>
+                                      </div>
+                                    </PopoverContent>
+                                  </Popover>
+                                )}
 
                                 {/* Surprise Me Button */}
                                 <button
@@ -1829,6 +2028,32 @@ const Chatgpt = () => {
                         <div className="md:hidden space-y-4">
                           <div className="bg-[hsl(var(--background))]/80 backdrop-blur-md border border-white rounded-3xl shadow-xl overflow-hidden group">
                             <div className="px-4 pt-3 pb-1 relative z-10">
+                              {/* File Previews Inside Mobile Initial Input */}
+                              {attachedFiles.length > 0 && (
+                                <div className="flex flex-wrap gap-2 mb-2">
+                                  {attachedFiles.map((file, idx) => (
+                                    <div key={idx} className="relative group/file">
+                                      {file.type.startsWith('image/') ? (
+                                        <div className="w-10 h-10 rounded-lg overflow-hidden border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm">
+                                          <img src={file.data} alt={file.name} className="w-full h-full object-cover" />
+                                        </div>
+                                      ) : (
+                                        <div className="flex items-center gap-1.5 px-2 py-1 bg-[hsl(var(--secondary))]/50 rounded-lg border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm text-[10px]">
+                                          <FileText className="w-3 h-3 text-blue-500" />
+                                          <span className="font-medium truncate max-w-[70px]">{file.name}</span>
+                                        </div>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => removeFile(idx)}
+                                        className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover/file:opacity-100 transition-opacity shadow-md hover:bg-red-600 z-30"
+                                      >
+                                        <X className="w-2.5 h-2.5" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
                               <form onSubmit={handleSubmit}>
                                 <div className="relative">
                                   <TextareaAutosize
@@ -1837,8 +2062,8 @@ const Chatgpt = () => {
                                     onChange={(e) => setInput(e.target.value)}
                                     placeholder="Ask me anything..."
                                     minRows={1}
-                                    maxRows={6}
-                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-base resize-none p-1 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50"
+                                    maxRows={5}
+                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-base resize-none py-2 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
                                   />
                                   <button
                                     type="button"
@@ -1855,13 +2080,15 @@ const Chatgpt = () => {
                             <div className="flex items-center justify-between gap-2 py-0 px-4 bg-[hsl(var(--card))]/90 border-t border-white/20 relative z-20">
                               <div className="flex items-center gap-0">
                                 {/* Upload Media Button */}
-                                <button
-                                  onClick={() => fileInputRef.current?.click()}
-                                  className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 transition-all"
-                                  title="Upload Media"
-                                >
-                                  <Plus className="w-10 h-10" />
-                                </button>
+                                {attachedFiles.length === 0 && (
+                                  <button
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 transition-all"
+                                    title="Upload Media"
+                                  >
+                                    <Plus className="w-10 h-10" />
+                                  </button>
+                                )}
 
                                 {/* Surprise Me Button */}
                                 <button
@@ -1908,7 +2135,7 @@ const Chatgpt = () => {
                                   onClick={(e) => handleSubmit(e as any)}
                                   disabled={!input.trim() || selectedModels.length === 0}
                                   className={cn(
-                                    "flex items-center justify-center w-14 h-14 rounded-full shadow-lg transition-all border-none",
+                                    "flex items-center justify-center w-14 h-14 rounded-full shadow-lg transition-all border-none focus:outline-none focus:ring-0",
                                     !input.trim() || selectedModels.length === 0
                                       ? "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] cursor-not-allowed"
                                       : "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:scale-105 active:scale-95"
@@ -1921,10 +2148,14 @@ const Chatgpt = () => {
                             </div>
                           </div>
                         </div>
-                        <div className="flex justify-center w-full mt-4">
+                        <div className="flex justify-center w-full mt-0.5">
                           <PromptSuggestions
                             activeTab="text"
-                            onSelect={(prompt) => setInput(prompt)}
+                            onSelect={(prompt) => {
+                              if (checkAuth()) {
+                                setInput(prompt);
+                              }
+                            }}
                           />
                         </div>
                       </div>
@@ -1957,6 +2188,23 @@ const Chatgpt = () => {
                           // Update selected models
                           setSelectedModels(newModels);
 
+                          // Update comparison outputs to match new models
+                          setComparisonOutputs((prev) => {
+                            // Remove the old model's output and add the new model's output
+                            const filtered = prev.filter(output => output.modelId !== currentId);
+                            const newModel = allModels.find(m => m.id === newId);
+                            const newOutput = {
+                              modelId: newId,
+                              modelName: newModel?.name || newId,
+                              output: '',
+                              loading: false,
+                              cost: newModel?.cost || 0,
+                              error: undefined,
+                              overrides: modelOverrides[newId]
+                            };
+                            return [...filtered, newOutput];
+                          });
+
                           if (existingHistory && existingHistory.length > 0) {
                             // Load existing history
                             setConversationMessages(existingHistory);
@@ -1965,12 +2213,11 @@ const Chatgpt = () => {
                             const lastTurn = existingHistory[existingHistory.length - 1];
                             setComparisonOutputs(lastTurn.outputs);
                             setCurrentPrompt(lastTurn.prompt);
+                            setChatBaselineModels(newModels);
                           } else {
-                            // Start fresh - clear conversation
-                            setConversationMessages([]);
-                            setComparisonOutputs([]);
-                            setCurrentPrompt("");
-                            setHasStartedChat(false);
+                            // Start fresh for this combination
+                            setCurrentChatId(null);
+                            setChatBaselineModels(newModels);
                           }
                         }}
                         onModelSettingsChange={(modelId, newSettings) => {
@@ -2015,36 +2262,38 @@ const Chatgpt = () => {
                     {/* Bottom Input - After Chat Started */}
                     <div className="py-3 bg-transparent">
                       <div className="w-full mx-auto px-2 z-20">
-                        {/* File Attachment Previews (Bottom Input) */}
-                        {attachedFiles.length > 0 && (
-                          <div className="flex flex-wrap gap-2 mb-3">
-                            {attachedFiles.map((file, idx) => (
-                              <div key={idx} className="relative group/file">
-                                {file.type.startsWith('image/') ? (
-                                  <div className="w-12 h-12 md:w-14 md:h-14 rounded-lg overflow-hidden border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm">
-                                    <img src={file.data} alt={file.name} className="w-full h-full object-cover" />
-                                  </div>
-                                ) : (
-                                  <div className="flex items-center gap-1.5 px-2 py-1.5 bg-[hsl(var(--secondary))]/50 rounded-lg border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm text-[10px]">
-                                    <FileText className="w-3 h-3 text-blue-500" />
-                                    <span className="font-medium truncate max-w-[80px]">{file.name}</span>
-                                  </div>
-                                )}
-                                <button
-                                  onClick={() => removeFile(idx)}
-                                  className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover/file:opacity-100 transition-opacity shadow-md hover:bg-red-600 z-30"
-                                >
-                                  <X className="w-2.5 h-2.5" />
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        )}
+                        {/* File Attachment Previews moved inside input box */}
 
                         {/* DESKTOP VIEW - Bottom Input */}
                         <div className="hidden md:block">
                           <div className="bg-[hsl(var(--background))]/80 backdrop-blur-md border border-white/20 rounded-3xl shadow-lg overflow-visible relative transition-all duration-300 group">
                             <div className="px-4 py-1 relative z-10">
+                              {/* File Previews Inside Bottom Input */}
+                              {attachedFiles.length > 0 && (
+                                <div className="flex flex-wrap gap-2 mb-2 mt-1">
+                                  {attachedFiles.map((file, idx) => (
+                                    <div key={idx} className="relative group/file">
+                                      {file.type.startsWith('image/') ? (
+                                        <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg overflow-hidden border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm">
+                                          <img src={file.data} alt={file.name} className="w-full h-full object-cover" />
+                                        </div>
+                                      ) : (
+                                        <div className="flex items-center gap-1.5 px-2 py-1 bg-[hsl(var(--secondary))]/50 rounded-lg border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm text-[9px]">
+                                          <FileText className="w-3 h-3 text-blue-500" />
+                                          <span className="font-medium truncate max-w-[70px]">{file.name}</span>
+                                        </div>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => removeFile(idx)}
+                                        className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover/file:opacity-100 transition-opacity shadow-md hover:bg-red-600 z-30"
+                                      >
+                                        <X className="w-2.5 h-2.5" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
                               <form onSubmit={handleSubmit}>
                                 <div className="relative">
                                   <TextareaAutosize
@@ -2055,25 +2304,25 @@ const Chatgpt = () => {
                                     placeholder="Ask me anything..."
                                     disabled={comparisonOutputs.some((o) => o.loading)}
                                     minRows={1}
-                                    maxRows={6}
-                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-base resize-none p-0.5 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50"
+                                    maxRows={5}
+                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-base resize-none py-2 pr-16 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
                                   />
 
                                   {/* Magic Prompt Button */}
-                                  <div className="absolute top-0.5 right-0 z-20">
+                                  <div className="absolute top-1/2 -translate-y-1/2 right-3 z-20">
                                     <button
                                       type="button"
                                       onClick={handleMagicPrompt}
                                       disabled={isEnhancing || !input.trim()}
                                       className={cn(
-                                        "p-1.5 rounded-full transition-all duration-200",
+                                        "p-2 rounded-full transition-all duration-200 shadow-sm",
                                         isEnhancing
-                                          ? "bg-violet-500/20 text-violet-600"
-                                          : "bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 text-[hsl(var(--muted-foreground))] hover:from-violet-500/20 hover:to-fuchsia-500/20 hover:text-violet-600"
+                                          ? "bg-violet-500/30 text-violet-600"
+                                          : "bg-gradient-to-r from-violet-500/20 to-fuchsia-500/20 text-violet-600 hover:from-violet-500/30 hover:to-fuchsia-500/30 hover:scale-110"
                                       )}
                                       title="Enhance prompt"
                                     >
-                                      <Sparkles className={cn("w-4 h-4", isEnhancing && "animate-spin")} />
+                                      <Sparkles className={cn("w-5 h-5", isEnhancing && "animate-spin")} />
                                     </button>
                                   </div>
                                 </div>
@@ -2083,38 +2332,35 @@ const Chatgpt = () => {
                             {/* Bottom Toolbar */}
                             <div className="flex items-center justify-between gap-2 py-1.5 px-4 bg-[hsl(var(--secondary))]/20 rounded-b-3xl">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                {/* Add Button */}
-                                <Popover>
-                                  <PopoverTrigger asChild>
-                                    <button className="flex items-center justify-center w-7 h-7 rounded-full bg-[hsl(var(--secondary))]/80 hover:bg-[hsl(var(--secondary))] border border-[hsl(var(--border))]/50 transition-all hover:scale-105">
-                                      <Plus className="w-3.5 h-3.5 text-[hsl(var(--foreground))]" />
-                                    </button>
-                                  </PopoverTrigger>
-                                  <PopoverContent className="w-48 p-2 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl" align="start">
-                                    <div className="space-y-1">
-                                      <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => fileInputRef.current?.click()}
-                                        className="w-full justify-start gap-2 text-sm"
-                                      >
-                                        <span>📷</span>
-                                        <span>Add Photo</span>
-                                      </Button>
-                                      <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => fileInputRef.current?.click()}
-                                        className="w-full justify-start gap-2 text-sm"
-                                      >
-                                        <span>📄</span>
-                                        <span>Add Document</span>
-                                      </Button>
-                                    </div>
-                                  </PopoverContent>
-                                </Popover>
+                                {/* Plus Icon - Attachment Popover */}
+                                {attachedFiles.length === 0 && (
+                                  <Popover>
+                                    <PopoverTrigger asChild>
+                                      <button className="flex items-center justify-center w-7 h-7 rounded-full bg-[hsl(var(--secondary))]/80 hover:bg-[hsl(var(--secondary))] border border-[hsl(var(--border))]/50 transition-all hover:scale-105">
+                                        <Plus className="w-3.5 h-3.5 text-[hsl(var(--foreground))]" />
+                                      </button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-48 p-2 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl" align="start">
+                                      <div className="space-y-1">
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="sm"
+                                          onClick={() => {
+                                            if (fileInputRef.current) {
+                                              fileInputRef.current.accept = "image/*";
+                                              fileInputRef.current.click();
+                                            }
+                                          }}
+                                          className="w-full justify-start gap-2 text-sm hover:bg-[hsl(var(--accent))]"
+                                        >
+                                          <span>📷</span>
+                                          <span>Add Photo</span>
+                                        </Button>
+                                      </div>
+                                    </PopoverContent>
+                                  </Popover>
+                                )}
 
                                 {/* Surprise Me Button */}
                                 <button
@@ -2195,6 +2441,32 @@ const Chatgpt = () => {
                             <div className="px-3 pt-2.5 pb-0.5 relative z-10">
                               <form onSubmit={handleSubmit}>
                                 <div className="relative">
+                                  {/* File Previews Inside Mobile Bottom Input */}
+                                  {attachedFiles.length > 0 && (
+                                    <div className="flex flex-wrap gap-2 mb-2">
+                                      {attachedFiles.map((file, idx) => (
+                                        <div key={idx} className="relative group/file">
+                                          {file.type.startsWith('image/') ? (
+                                            <div className="w-10 h-10 rounded-lg overflow-hidden border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm">
+                                              <img src={file.data} alt={file.name} className="w-full h-full object-cover" />
+                                            </div>
+                                          ) : (
+                                            <div className="flex items-center gap-1.5 px-2 py-1 bg-[hsl(var(--secondary))]/50 rounded-lg border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm text-[10px]">
+                                              <FileText className="w-3 h-3 text-blue-500" />
+                                              <span className="font-medium truncate max-w-[70px]">{file.name}</span>
+                                            </div>
+                                          )}
+                                          <button
+                                            type="button"
+                                            onClick={() => removeFile(idx)}
+                                            className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover/file:opacity-100 transition-opacity shadow-md hover:bg-red-600 z-30"
+                                          >
+                                            <X className="w-2.5 h-2.5" />
+                                          </button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
                                   <TextareaAutosize
                                     ref={inputRef}
                                     value={input}
@@ -2202,8 +2474,8 @@ const Chatgpt = () => {
                                     placeholder="Ask me anything..."
                                     disabled={comparisonOutputs.some((o) => o.loading)}
                                     minRows={1}
-                                    maxRows={4}
-                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-sm resize-none p-1 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50"
+                                    maxRows={5}
+                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-sm resize-none py-2 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
                                   />
                                   <button
                                     type="button"
@@ -2220,13 +2492,15 @@ const Chatgpt = () => {
                             <div className="flex items-center justify-between gap-2 py-0 px-4 bg-[hsl(var(--card))]/90 border-t border-white/20 relative z-20">
                               <div className="flex items-center gap-0">
                                 {/* Upload Media Button */}
-                                <button
-                                  onClick={() => fileInputRef.current?.click()}
-                                  className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 transition-all"
-                                  title="Upload Media"
-                                >
-                                  <Plus className="w-10 h-10" />
-                                </button>
+                                {attachedFiles.length === 0 && (
+                                  <button
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 transition-all"
+                                    title="Upload Media"
+                                  >
+                                    <Plus className="w-10 h-10" />
+                                  </button>
+                                )}
 
                                 {/* Surprise Me Button */}
                                 <button
@@ -2308,6 +2582,7 @@ const Chatgpt = () => {
         onClose={() => setIsHistorySidebarOpen(false)}
         onLoadChat={handleLoadChat}
         onNewChat={handleNewChat}
+        refreshTrigger={historyRefreshTrigger}
       />
 
       {/* Mobile Model Selector Drawer */}

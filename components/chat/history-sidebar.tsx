@@ -6,6 +6,7 @@ import { X, Trash2, Search, MessageSquare, Calendar, SquarePen } from 'lucide-re
 import { toast } from 'sonner';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface Message {
     role: 'user' | 'assistant';
@@ -32,9 +33,10 @@ interface HistorySidebarProps {
     onClose: () => void;
     onLoadChat: (chat: ChatHistoryItem) => void;
     onNewChat?: () => void;
+    refreshTrigger?: number;
 }
 
-export default function HistorySidebar({ isOpen, onClose, onLoadChat, onNewChat }: HistorySidebarProps) {
+export default function HistorySidebar({ isOpen, onClose, onLoadChat, onNewChat, refreshTrigger }: HistorySidebarProps) {
     const [chatHistory, setChatHistory] = useState<ChatHistoryItem[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
@@ -43,13 +45,13 @@ export default function HistorySidebar({ isOpen, onClose, onLoadChat, onNewChat 
         if (isOpen) {
             fetchChatHistory();
         }
-    }, [isOpen]);
+    }, [isOpen, refreshTrigger]); // Re-fetch when refreshTrigger changes
 
     const fetchChatHistory = async () => {
         setIsLoading(true);
         try {
             const response = await fetch(
-                `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatHistory?sort=-createdAt&limit=50`,
+                `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatHistory?where[chatType][equals]=text-generation&sort=-createdAt&limit=50`,
                 {
                     credentials: 'include',
                 }
@@ -58,6 +60,14 @@ export default function HistorySidebar({ isOpen, onClose, onLoadChat, onNewChat 
             if (response.ok) {
                 const data = await response.json();
                 setChatHistory(data.docs || []);
+            } else if (response.status === 401 || response.status === 403) {
+                // User is not authenticated
+                toast.error('Please login to continue');
+                // Redirect to login page with return URL after a short delay
+                setTimeout(() => {
+                    const returnUrl = encodeURIComponent(window.location.pathname);
+                    window.location.href = `/sign-in?from=${returnUrl}`;
+                }, 1500);
             } else {
                 toast.error('Failed to load chat history');
             }
@@ -173,8 +183,13 @@ export default function HistorySidebar({ isOpen, onClose, onLoadChat, onNewChat 
                 <div className="h-[calc(100vh-140px)] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                     <div className="px-3 py-2 space-y-2">
                         {isLoading ? (
-                            <div className="flex items-center justify-center py-8">
-                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[hsl(var(--primary))]"></div>
+                            <div className="space-y-4">
+                                {[...Array(8)].map((_, i) => (
+                                    <div key={i} className="p-2.5 rounded-lg border border-[hsl(var(--border))] space-y-2">
+                                        <Skeleton className="h-4 w-3/4 bg-[hsl(var(--muted))]" />
+                                        <Skeleton className="h-3 w-1/2 bg-[hsl(var(--muted))]/70" />
+                                    </div>
+                                ))}
                             </div>
                         ) : filteredHistory.length === 0 ? (
                             <div className="text-center py-8 text-[hsl(var(--muted-foreground))]">

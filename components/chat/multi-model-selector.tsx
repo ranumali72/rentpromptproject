@@ -44,23 +44,25 @@ export default function MultiModelSelector({
   maxModels = 4,
   hasImageAttached = false,
 }: MultiModelSelectorProps) {
-  const [open, setOpen] = useState(false);
+  const [switchOpen, setSwitchOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const handleToggleModel = (modelId: string) => {
+  const handleToggleModel = (modelId: string, isSwap: boolean = false) => {
     if (selectedModels.includes(modelId)) {
-      // Remove model
-      if (maxModels > 1) {
+      // Remove model if not swapping
+      if (!isSwap && selectedModels.length > 1) {
         onModelsChange(selectedModels.filter((id) => id !== modelId));
       }
     } else {
-      // Add model if under limit
-      if (selectedModels.length < maxModels) {
-        onModelsChange([...selectedModels, modelId]);
-      } else if (maxModels === 1) {
-        // Swap model if in single mode
+      // If swapping or in single mode (implied by isSwap), replace entire selection
+      if (isSwap || maxModels === 1) {
         onModelsChange([modelId]);
-        setOpen(false);
+        setSwitchOpen(false);
+        setAddOpen(false);
+      } else if (selectedModels.length < maxModels) {
+        // Add model if under limit
+        onModelsChange([...selectedModels, modelId]);
       }
     }
   };
@@ -76,14 +78,26 @@ export default function MultiModelSelector({
     model.description?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const renderPopoverContent = () => (
+  const getModelLogo = (modelName: string) => {
+    const name = modelName.toLowerCase();
+    if (name.includes('deepseek')) return 'https://avatars.githubusercontent.com/u/148330874?s=200&v=4';
+    if (name.includes('gpt') || name.includes('openai') || name.includes('o1') || name.includes('o4')) return 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg';
+    if (name.includes('claude')) return 'https://upload.wikimedia.org/wikipedia/commons/7/77/Anthropic_Claude_logo.svg';
+    if (name.includes('gemini') || name.includes('bard') || name.includes('google')) return 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Google_Gemini_logo.svg';
+    if (name.includes('llama') || name.includes('meta')) return '/meta-logo.jpg';
+    if (name.includes('mistral')) return '/mistral-logo.png';
+    if (name.includes('grok')) return '/grok-logo.png';
+    return 'https://cdn-icons-png.flaticon.com/512/8637/8637099.png';
+  };
+
+  const renderPopoverContent = (isSwap: boolean = false) => (
     <>
       <div className="p-4 border-b border-[hsl(var(--border))] bg-[hsl(var(--accent)/0.3)]">
         <h4 className="font-bold text-sm text-[hsl(var(--foreground))]">
-          {maxModels === 1 ? "Switch Model" : "Select Models to Compare"}
+          {isSwap ? "Switch Model" : "Select Models to Compare"}
         </h4>
         <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
-          {maxModels === 1
+          {isSwap
             ? "Select a model to use for your conversation"
             : `Choose up to ${maxModels} models for side-by-side comparison`
           }
@@ -119,7 +133,7 @@ export default function MultiModelSelector({
             return (
               <div
                 key={model.id}
-                onClick={() => !isDisabled && handleToggleModel(model.id)}
+                onClick={() => !isDisabled && handleToggleModel(model.id, isSwap)}
                 className={cn(
                   "cursor-pointer flex items-center justify-between p-3 rounded-xl transition-all duration-200",
                   isSelected
@@ -130,6 +144,11 @@ export default function MultiModelSelector({
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
+                    <img
+                      src={getModelLogo(model.name)}
+                      alt={model.name}
+                      className="w-5 h-5 rounded-full object-contain bg-white/10 p-0.5"
+                    />
                     <p className="font-bold text-xs text-[hsl(var(--foreground))]">
                       {model.name}
                     </p>
@@ -186,12 +205,12 @@ export default function MultiModelSelector({
               key={modelId}
               className={cn(
                 "group h-9 md:h-8 px-2 md:px-4 flex items-center gap-1.5 transition-all rounded-lg border",
-                maxModels === 1 ? "cursor-pointer" : "",
+                selectedModels.length === 1 ? "cursor-pointer" : "",
                 "bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md"
               )}
             >
               <span className="text-[13px] md:text-[11px] font-bold">{model.name}</span>
-              {maxModels === 1 ? (
+              {selectedModels.length === 1 ? (
                 <ChevronDown className="h-3.5 w-3.5 opacity-70 group-hover:opacity-100" />
               ) : (
                 <button
@@ -207,9 +226,9 @@ export default function MultiModelSelector({
             </div>
           );
 
-          if (maxModels === 1) {
+          if (selectedModels.length === 1) {
             return (
-              <Popover key={modelId} open={open} onOpenChange={setOpen}>
+              <Popover key={modelId} open={switchOpen} onOpenChange={setSwitchOpen}>
                 <PopoverTrigger asChild>
                   {BadgeContent}
                 </PopoverTrigger>
@@ -217,7 +236,7 @@ export default function MultiModelSelector({
                   className="w-[380px] p-0 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-2xl shadow-xl z-[9999]"
                   align="start"
                 >
-                  {renderPopoverContent()}
+                  {renderPopoverContent(true)}
                 </PopoverContent>
               </Popover>
             );
@@ -228,7 +247,7 @@ export default function MultiModelSelector({
 
         {/* Add Model Button */}
         {selectedModels.length < maxModels && (
-          <Popover open={open} onOpenChange={setOpen}>
+          <Popover open={addOpen} onOpenChange={setAddOpen}>
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
@@ -242,7 +261,7 @@ export default function MultiModelSelector({
               className="w-[380px] p-0 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-2xl shadow-xl z-[9999]"
               align="start"
             >
-              {renderPopoverContent()}
+              {renderPopoverContent(false)}
             </PopoverContent>
           </Popover>
         )}

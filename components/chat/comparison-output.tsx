@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 import { Button } from "@/components/ui/button";
-import { Copy, Share2, AlertCircle, RefreshCw, X, ThumbsUp, ThumbsDown, Info, Settings2, Maximize2, Minimize2, Sparkles, Loader2, Pencil, Trash2 } from "lucide-react";
+import { Copy, Share2, AlertCircle, RefreshCw, X, ThumbsUp, ThumbsDown, Info, Settings2, Maximize2, Minimize2, Sparkles, Loader2, Pencil, Trash2, FileText } from "lucide-react";
 import ModelSettingsComponent from "@/components/ModelSettings";
 import { toast } from "sonner";
 import { useUser } from "@/app/context/UserContext";
@@ -298,7 +298,7 @@ export default function ComparisonOutput({
             return (
               <div
                 key={output.modelId}
-                className={`group relative border border-[hsl(var(--border))]/50 rounded-xl bg-gradient-to-br from-[hsl(var(--card))] to-[hsl(var(--card))]/80 backdrop-blur-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.01] flex flex-col overflow-hidden shrink-0 snap-start ${!fullscreenModelId && outputs.length > 1 ? 'w-[87vw] md:w-auto' : 'w-full'
+                className={`group relative border border-[hsl(var(--border))]/50 rounded-xl bg-gradient-to-br from-[hsl(var(--card))] to-[hsl(var(--card))]/80 backdrop-blur-xl shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden shrink-0 snap-start ${!fullscreenModelId && outputs.length > 1 ? 'w-[87vw] md:w-auto' : 'w-full'
                   } ${outputs.length === 1 ? 'h-full min-h-[420px]' : 'h-full min-h-[380px]'
                   }`}
               >
@@ -544,25 +544,38 @@ export default function ComparisonOutput({
                   })()}
                   {messages.map((turn: any, index: number) => {
                     const turnOutput = turn.outputs?.find((o: any) => o.modelId === output.modelId);
-                    // Skip if no output for this model and not the latest turn (unless we want to show gaps?)
-                    // Better to show gaps if user prompted but model didn't answer? 
-                    // But strictly, if turnOutput exists OR it's a user prompt.
+
+                    // Only show this turn if the model has an output for it
+                    // This prevents newly added models from showing old conversation history
+                    if (!turnOutput) {
+                      return null;
+                    }
 
                     return (
-                      <div key={turn.id || index} className="space-y-6">
+                      <div key={turn.id || index} className="space-y-1">
                         {/* User Prompt */}
                         <div className="flex justify-end pl-8">
-                          <div className="flex flex-col items-end max-w-[90%] ml-auto group">
+                          <div className="flex flex-col items-end max-w-[90%] ml-auto group/prompt">
                             <div className="flex items-start gap-3 justify-end">
-                              <div className="flex flex-col items-end gap-2">
+                              <div className="flex flex-col items-end gap-1">
                                 <div className="bg-[hsl(var(--accent))] text-[hsl(var(--foreground))] rounded-2xl rounded-tr-sm px-3 py-2 shadow-md">
                                   <p className="whitespace-pre-wrap leading-relaxed font-medium">{turn.prompt}</p>
                                 </div>
-                                {turn.images && turn.images.length > 0 && modelSupportsVision && (
+                                {turn.images && turn.images.length > 0 && (
                                   <div className="flex flex-wrap gap-2 justify-end">
                                     {turn.images.map((img: string, i: number) => (
                                       <div key={i} className="relative w-24 h-24 rounded-xl overflow-hidden border border-[hsl(var(--border))] shadow-sm">
                                         <img src={img} alt="attached" className="w-full h-full object-cover" />
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                                {turn.files && turn.files.length > 0 && (
+                                  <div className="flex flex-wrap gap-2 justify-end mt-1">
+                                    {turn.files.map((file: any, i: number) => (
+                                      <div key={i} className="flex items-center gap-1.5 px-2 py-1 bg-[hsl(var(--secondary))]/50 rounded-lg border border-[hsl(var(--border))] shadow-sm text-[10px]">
+                                        <FileText className="w-3 h-3 text-blue-500" />
+                                        <span className="font-medium truncate max-w-[120px]">{file.name}</span>
                                       </div>
                                     ))}
                                   </div>
@@ -583,13 +596,13 @@ export default function ComparisonOutput({
                                 )}
                               </div>
                             </div>
-                            {/* User Message Actions */}
-                            <div className="mt-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity mr-10">
-                              <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => handleCopy(turn.prompt, "Your message")} title="Copy">
-                                <Copy className="h-3.5 w-3.5" />
+                            {/* User Message Actions - Back below the bubble with minimal gap */}
+                            <div className="mt-0.5 flex gap-1 opacity-0 group-hover/prompt:opacity-100 transition-opacity mr-7">
+                              <Button variant="ghost" size="icon" className="h-6 w-6 rounded-lg hover:bg-[hsl(var(--accent))]" onClick={() => handleCopy(turn.prompt, "Your message")} title="Copy">
+                                <Copy className="h-3 w-3" />
                               </Button>
-                              <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => handleEditMessage(turn.prompt)} title="Edit">
-                                <Pencil className="h-3.5 w-3.5" />
+                              <Button variant="ghost" size="icon" className="h-6 w-6 rounded-lg hover:bg-[hsl(var(--accent))]" onClick={() => handleEditMessage(turn.prompt)} title="Edit">
+                                <Pencil className="h-3 w-3" />
                               </Button>
                             </div>
                           </div>
@@ -600,7 +613,7 @@ export default function ComparisonOutput({
                           <div className="flex justify-start pr-8">
                             <div className="w-full group/msg">
                               {/* Header / Logo for specific message */}
-                              <div className="flex items-center gap-2 mb-2 opacity-70">
+                              <div className="flex items-center gap-2 mb-1 opacity-70">
                                 <div className="w-5 h-5 rounded-full bg-[hsl(var(--card))] border border-[hsl(var(--border))] flex items-center justify-center overflow-hidden">
                                   <img src={getModelLogo(output.modelName)} alt={output.modelName} className="w-full h-full object-contain" />
                                 </div>
@@ -608,23 +621,13 @@ export default function ComparisonOutput({
                               </div>
 
                               <div>
-                                {turnOutput.loading ? (
-                                  <div className="flex items-center gap-2 text-[hsl(var(--primary))]">
-                                    <Loader2 className="h-4 w-4 animate-spin" />
-                                    <span className="text-xs font-medium animate-pulse">Generating...</span>
-                                  </div>
-                                ) : turnOutput.error ? (
-                                  <div className="text-red-500 text-sm bg-red-500/10 p-3 rounded-lg border border-red-500/20">
-                                    <div className="flex items-center gap-2 font-bold mb-1"><AlertCircle className="h-4 w-4" /> Error</div>
-                                    {turnOutput.error}
-                                  </div>
-                                ) : (
-                                  <div className="prose prose-sm dark:prose-invert max-w-none text-[hsl(var(--foreground))]">
+                                {turnOutput.output ? (
+                                  <div className={`prose prose-sm dark:prose-invert max-w-none text-[hsl(var(--foreground))] ml-7 ${turnOutput.loading ? 'after:content-[""] after:inline-block after:w-1 after:h-4 after:bg-[hsl(var(--primary))] after:ml-1 after:animate-pulse after:translate-y-0.5' : ''}`}>
                                     <ReactMarkdown
                                       components={{
                                         p: ({ children }) => <p className="mb-3 last:mb-0 leading-relaxed">{children}</p>,
                                         code: ({ children }) => <code className="bg-[hsl(var(--accent))] px-1.5 py-0.5 rounded text-xs font-mono">{children}</code>,
-                                        pre: ({ children }) => <pre className="bg-[hsl(var(--accent))]/50 p-3 rounded-lg overflow-x-auto scrollbar-hide my-3 border border-[hsl(var(--border))]">{children}</pre>,
+                                        pre: ({ children }) => <pre className="bg-[hsl(var(--accent))]/50 p-3 rounded-lg overflow-x-auto scrollbar-hide my-3 border border-[hsl(var(--border))] w-fit max-w-full">{children}</pre>,
                                         ul: ({ children }) => <ul className="list-disc list-inside mb-3 space-y-1">{children}</ul>,
                                         ol: ({ children }) => <ol className="list-decimal list-inside mb-3 space-y-1">{children}</ol>,
                                       }}
@@ -632,12 +635,22 @@ export default function ComparisonOutput({
                                       {turnOutput.output}
                                     </ReactMarkdown>
                                   </div>
-                                )}
+                                ) : turnOutput.loading ? (
+                                  <div className="flex items-center gap-2 text-[hsl(var(--primary))] ml-7">
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    <span className="text-xs font-medium animate-pulse">Generating...</span>
+                                  </div>
+                                ) : turnOutput.error ? (
+                                  <div className="text-red-500 text-sm bg-red-500/10 p-3 rounded-lg border border-red-500/20 ml-7">
+                                    <div className="flex items-center gap-2 font-bold mb-1"><AlertCircle className="h-4 w-4" /> Error</div>
+                                    {turnOutput.error}
+                                  </div>
+                                ) : null}
                               </div>
 
                               {/* Message Actions */}
                               {!turnOutput.loading && !turnOutput.error && (
-                                <div className="mt-1 flex gap-1 opacity-0 group-hover/msg:opacity-100 transition-opacity">
+                                <div className="mt-1 flex gap-1 opacity-0 group-hover/msg:opacity-100 transition-opacity ml-7">
                                   <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => handleCopy(turnOutput.output, output.modelName)} title="Copy">
                                     <Copy className="h-3.5 w-3.5" />
                                   </Button>
