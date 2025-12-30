@@ -66,6 +66,7 @@ const BlogChild = () => {
         { label: "Case Study", value: "Casestudy", checked: false },
         { label: "Learning", value: "Learning", checked: false },
         { label: "Development", value: "Development", checked: false },
+        { label: "Explore Rentprompts", value: "explore rentprompts", checked: false },
       ],
     },
     {
@@ -225,6 +226,14 @@ const BlogChild = () => {
         return "Most relevant";
     }
   };
+
+  const formatTag = (tag: string) =>
+  tag
+    .toLowerCase()
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, char => char.toUpperCase());
+
+
 
   useEffect(() => {
     if (!hasMore || isFetching) return;
@@ -438,8 +447,8 @@ const BlogChild = () => {
                 href={`/blog/${blog.slug}`}
                 createdAt={blog.createdAt}
                 time={blog.time}
-                tags={blog.tags?.split(",").map((tag) => tag.trim())}
-                category={blog.tags?.split(",")[0]}
+                tags={blog.tags?.split(",").map(tag => formatTag(tag.trim()))}
+                category={blog.tags?.split(",")[0]? formatTag(blog.tags.split(",")[0].trim()): undefined}
                 customButtonText="Read"
                 className="bg-card-responsive"
                 productCard={true}

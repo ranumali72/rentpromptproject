@@ -172,6 +172,7 @@ const BlogMultiStepForm = ({ user }) => {
     { label: "Development", value: "development" },
     { label: "Learning", value: "learning" },
     { label: "Research", value: "research" },
+    { label: "Explore Rentprompts", value: "explore rentprompts" },
   ];
 
   useEffect(() => {
