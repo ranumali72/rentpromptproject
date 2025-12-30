@@ -130,11 +130,10 @@ export default function CourseDetail({ params, initialCourse = null }: CourseDet
   const [expandedDescription, setExpandedDescription] = useState(false);
 
   useEffect(() => {
-    // Only fetch if we don't have initial data or if the course ID changes
-    if (!initialCourse || (course && course.id !== params.courseId)) {
+    if (!initialCourse) {
       fetchCourseDetails();
     }
-  }, [params.courseId, initialCourse]);
+  }, [params.courseId]);
 
   const fetchCourseDetails = async () => {
     try {
