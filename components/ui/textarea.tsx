@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
 import { useMotionTemplate, useMotionValue, motion } from "framer-motion";
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextareaProps
+  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   wrapperClassName?: string;
 }
 
@@ -62,13 +63,18 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         style={{
           background: useMotionTemplate`
             radial-gradient(
-              ${visible ? radius + "px" : "0px"} circle at ${mouseX}px ${mouseY}px,
+              ${
+                visible ? radius + "px" : "0px"
+              } circle at ${mouseX}px ${mouseY}px,
               var(--blue-950),
               transparent 80%
             )
           `,
         }}
-        className={cn("relative p-[2px] rounded-lg transition duration-300 group/input", wrapperClassName)}
+        className={cn(
+          "relative p-[2px] rounded-lg transition duration-300 group/input",
+          wrapperClassName
+        )}
         onMouseMove={handleMouseMove}
         onMouseEnter={() => setVisible(true)}
         onMouseLeave={() => setVisible(false)}
@@ -94,7 +100,9 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             if (typeof ref === "function") {
               ref(el);
             } else if (ref) {
-              (ref as React.MutableRefObject<HTMLTextAreaElement | null>).current = el;
+              (
+                ref as React.MutableRefObject<HTMLTextAreaElement | null>
+              ).current = el;
             }
           }}
           value={value}

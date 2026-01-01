@@ -26,10 +26,10 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
   selectedModels,
   base64Image,
   onToggleModel,
-  align = "start"
+  align = "start",
 }) => {
   return (
-    <PopoverContent className="p-0 w-[300px]" align={align}>
+    <PopoverContent className="p-0 w-[300px] z-50" align={align}>
       <div className="flex flex-col max-h-[300px]">
         <div className="flex items-center border-b px-3 py-2">
           <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
@@ -49,11 +49,11 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
           {models.length === 0 ? (
             <div className="py-6 text-center text-sm">No models found.</div>
           ) : (
-            models.map(model => {
-              const isSelected = selectedModels.find(m => m.id === model.id);
+            models.map((model) => {
+              const isSelected = selectedModels.find((m) => m.id === model.id);
               const supportsImage = model.imageinput || model.imageinputopt;
               const isDisabled = base64Image && !supportsImage;
-              
+
               return (
                 <div
                   key={model.id}
@@ -64,20 +64,22 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
                   }}
                   className={cn(
                     "flex items-center justify-between rounded-sm px-2 py-1.5 text-sm transition-colors",
-                    isDisabled 
-                      ? "opacity-40 cursor-not-allowed blur-[0.5px]" 
+                    isDisabled
+                      ? "opacity-40 cursor-not-allowed blur-[0.5px]"
                       : "cursor-pointer hover:bg-accent hover:text-accent-foreground"
                   )}
-                  title={isDisabled ? "This model doesn't accept image input" : ""}
+                  title={
+                    isDisabled ? "This model doesn't accept image input" : ""
+                  }
                 >
                   <div className="flex items-center gap-2">
                     <div className="w-6 h-6 rounded overflow-hidden bg-muted relative">
                       {model.modelImage?.[0]?.url && (
-                        <Image 
-                          src={model.modelImage[0].url} 
-                          alt={model.name} 
-                          fill 
-                          className="object-cover" 
+                        <Image
+                          src={model.modelImage[0].url}
+                          alt={model.name}
+                          fill
+                          className="object-cover"
                         />
                       )}
                     </div>
