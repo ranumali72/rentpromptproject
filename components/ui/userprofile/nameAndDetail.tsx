@@ -29,6 +29,30 @@ const NameAndDetail = ({user}:NameAndDetailProps) => {
         clearErrors
       } = useForm<FormData>();
 
+    const [resendLoading, setResendLoading] = useState(false);
+
+    const handleResendVerification = async () => {
+      setResendLoading(true);
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/verify-email-resend`, {
+          method: 'POST',
+          credentials: 'include',
+        });
+        const data = await response.json();
+        
+        if (response.ok && data.success) {
+          toast.success("Verification email sent! Please check your inbox.");
+        } else {
+          toast.error(data.message || "Failed to send verification email.");
+        }
+      } catch (error) {
+        console.error("Resend error:", error);
+        toast.error("Something went wrong. Please try again.");
+      } finally {
+        setResendLoading(false);
+      }
+    };
+
       const checkUsernameExists = async (user_name: string) => {
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
@@ -207,11 +231,23 @@ const NameAndDetail = ({user}:NameAndDetailProps) => {
                         </span>
                       </div>
                     ) : (
-                      <div className="group relative">
-                        <BadgeAlert className="w-5 h-5 text-yellow-500" />
-                         <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                          Not Verified
-                        </span>
+                      <div className="flex items-center gap-2">
+                        <div className="group relative">
+                          <BadgeAlert className="w-5 h-5 text-yellow-500" />
+                           <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                            Not Verified
+                          </span>
+                        </div>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="h-7 text-xs border-yellow-500/50 text-yellow-500 hover:text-yellow-400 hover:bg-yellow-500/10"
+                          onClick={handleResendVerification}
+                          disabled={resendLoading}
+                        >
+                          {resendLoading ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
+                          {resendLoading ? 'Sending...' : 'Verify Email'}
+                        </Button>
                       </div>
                     )}
                 </div>
