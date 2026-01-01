@@ -3,7 +3,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
 import debounce from "lodash.debounce";
 import axios from "axios";
-import { PencilIcon, Loader2 } from "lucide-react";
+import { PencilIcon, Loader2, BadgeCheck, BadgeAlert } from "lucide-react";
 import Link from "next/link";
 import { Button } from "../button";
 
@@ -197,7 +197,24 @@ const NameAndDetail = ({user}:NameAndDetailProps) => {
                   </div>
                 </div>
               ) : (
-                <h4 className="text-xl font-bold">{username}</h4>
+                <div className="flex items-center gap-2">
+                  <h4 className="text-xl font-bold">{username}</h4>
+                   {user?.isVerified ? (
+                      <div className="group relative">
+                        <BadgeCheck className="w-5 h-5 text-green-500" />
+                        <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                          Verified
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="group relative">
+                        <BadgeAlert className="w-5 h-5 text-yellow-500" />
+                         <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                          Not Verified
+                        </span>
+                      </div>
+                    )}
+                </div>
               )}
 
               {!isEditing && (

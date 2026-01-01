@@ -172,21 +172,23 @@ export function SidebarComponent() {
       </div>
 
       {/* ✅ Floating Toggle Button */}
-      <button
-        onClick={toggleSidebar}
-        data-sidebar="trigger"
-        className="fixed top-[100px] left-4 z-[60] flex items-center justify-center 
-        bg-background text-muted-foreground hover:text-foreground 
-        rounded-full shadow-md w-6 h-6 transition-all duration-200"
-        aria-label="Toggle sidebar"
-        title={`${open ? "Close" : "Open"} sidebar (⌘B)`}
-      >
-        {open ? (
-          <PanelLeftClose className="h-4 w-4" />
-        ) : (
-          <PanelLeftOpen className="h-4 w-4" />
-        )}
-      </button>
+      {!pathname?.startsWith("/onboarding") && (
+        <button
+          onClick={toggleSidebar}
+          data-sidebar="trigger"
+          className="fixed top-[100px] left-4 z-[60] flex items-center justify-center 
+          bg-background text-muted-foreground hover:text-foreground 
+          rounded-full shadow-md w-6 h-6 transition-all duration-200"
+          aria-label="Toggle sidebar"
+          title={`${open ? "Close" : "Open"} sidebar (⌘B)`}
+        >
+          {open ? (
+            <PanelLeftClose className="h-4 w-4" />
+          ) : (
+            <PanelLeftOpen className="h-4 w-4" />
+          )}
+        </button>
+      )}
 
       {/* ✅ Page Content */}
       <div

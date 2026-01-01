@@ -6,6 +6,7 @@ import UserJourney from "@/components/UserJourney";
 import { User } from "@/server/payload-types";
 import axios from "axios";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 
 // Cutoff date for onboarding - only users created on/after this date should see onboarding
 const ONBOARDING_CUTOFF_DATE = new Date('2025-12-19T00:00:00');
@@ -17,38 +18,20 @@ const OnboardingWelcomePage = () => {
 
   useEffect(() => {
     const fetchUser = async () => {
-      console.log("Fetching user on onboarding page...");
       try {
         const { data } = await axios.get(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
           { withCredentials: true }
         );
         
-        console.log("User data received:", data);
-        
         // meapi returns { success: true, data: {...} }
         if (data?.data) {
           const userData = data.data;
           // console.log("User found:", userData.name || "No username");
           
-          // Check if user was created on/after the cutoff date
-          const userCreatedAt = new Date(userData.createdAt);
-          const isEligibleForOnboarding = userCreatedAt >= ONBOARDING_CUTOFF_DATE;
-          
-          if (!isEligibleForOnboarding) {
-            // User created before cutoff date - redirect to home
-            toast.info("Welcome back! Onboarding is not required for your account.");
-            router.push("/");
-            return;
-          }
-          
           // Check if user already completed onboarding
-          // When users complete or skip onboarding, interests are set
-          const hasCompletedOnboarding = userData.genInfo?.interests && userData.genInfo.interests.length > 0;
-          
-          if (hasCompletedOnboarding) {
+          if (userData.onboardingCompleted === true) {
             // User already completed onboarding - redirect to home
-            console.log("User already completed onboarding, redirecting to home");
             toast.info("You've already completed onboarding");
             router.push("/");
             return;
@@ -58,15 +41,12 @@ const OnboardingWelcomePage = () => {
           setUser(userData);
           setIsLoading(false);
         } else {
-          console.log("No user in response, redirecting to sign-in");
           router.push("/sign-in");
         }
       } catch (error: any) {
         console.error("Error fetching user:", error);
-        console.log("Error status:", error?.response?.status);
         
         // Redirect to sign-in for any error - user must be authenticated to access onboarding
-        console.log("Authentication error - redirecting to sign-in");
         router.push("/sign-in");
       }
     };
@@ -82,8 +62,8 @@ const OnboardingWelcomePage = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+        <div className="text-center flex flex-col items-center">
+          <Loader2 className="animate-spin h-8 w-8 "/>
           <p className="mt-4 text-muted-foreground">Loading...</p>
         </div>
       </div>
