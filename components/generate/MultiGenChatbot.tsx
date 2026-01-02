@@ -1657,16 +1657,6 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                     if (hasUsageBasedPricing && purchaseData.details?.costBreakdown) {
                         const { costBreakdown } = purchaseData.details;
                         let costInfo = `Cost: ${costBreakdown.totalCost} joules deducted`;
-
-                        // Add details based on model type
-                        //  if (costBreakdown.details?.inputTokens !== undefined) {
-                        //    costInfo += ` (${costBreakdown.details.inputTokens} in + ${costBreakdown.details.outputTokens} out tokens)`;
-                        //  } else if (costBreakdown.details?.width) {
-                        //    costInfo += ` (${costBreakdown.details.width}x${costBreakdown.details.height})`;
-                        //  } else if (costBreakdown.details?.duration) {
-                        //    costInfo += ` (${costBreakdown.details.duration}s)`;
-                        //  }
-
                         toast.success(costInfo);
                     }
                 }
@@ -1769,7 +1759,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                 };
                 sessionStorage.setItem('pendingGenerateData', JSON.stringify(pendingData));
                 
-                toast.info("Please login to continue");
+                toast.error("Please login to continue");
                 router.push(`/sign-in?from=${encodeURIComponent('/generate/ai-chat')}`);
                 return;
             }
@@ -1820,6 +1810,8 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                     onUpdateChat={(chatId, newTitle) => {
                         setChats(prev => prev.map(c => c.id === chatId ? { ...c, title: newTitle } : c));
                     }}
+                    onShowBattleArena={() => setShowBattleArena(true)}
+                    onShowRemixGallery={() => setShowRemixGallery(true)}
                 />
             )}
 
@@ -1985,9 +1977,6 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                             </div>
                         )}
 
-
-
-
                         {/* Empty State / Hero Section - Balanced viewport spacing with clear header headroom */}
                         {!handleFullLayout && (
                             <div className="min-h-screen flex flex-col items-center justify-start text-center p-6 pt-32 md:pt-40 relative overflow-hidden">
@@ -2021,32 +2010,6 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                             RE-IMAGINE
                                         </motion.span>
 
-                                        {/* "Studio" word with animation */}
-                                        {/* <motion.span
-                                            initial={{ opacity: 0, x: 30, rotateY: 90 }}
-                                            animate={{
-                                                opacity: 1,
-                                                x: 0,
-                                                rotateY: 0,
-                                                y: [0, -5, 0]
-                                            }}
-                                            transition={{
-                                                opacity: { duration: 0.6, delay: 0.4 },
-                                                x: { duration: 0.6, delay: 0.4 },
-                                                rotateY: { duration: 0.6, delay: 0.4 },
-                                                y: { duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1.5 }
-                                            }}
-                                            className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-primary to-indigo-600 inline-block"
-                                        >
-                                           
-                                        </motion.span> */}
-
-                                        {/* Shimmer overlay */}
-                                        {/* <motion.span
-                                            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
-                                            animate={{ x: ["-100%", "200%"] }}
-                                            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", repeatDelay: 2 }}
-                                        /> */}
                                     </h1>
                                     {/* Animated glow underline */}
                                     <motion.div
