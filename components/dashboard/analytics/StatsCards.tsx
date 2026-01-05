@@ -1,0 +1,108 @@
+import { motion } from 'framer-motion'
+import { DollarSign, Wallet, TrendingUp, TrendingDown, Clock } from 'lucide-react'
+import { formatPrice } from '@/lib/utils'
+import { Skeleton } from "@/components/ui/skeleton"
+
+interface StatsProps {
+  stats: {
+    netWorth: number
+    totalEarnings: number
+    totalSpends: number
+    pendingAmount: number
+  }
+  isLoading: boolean
+  variant?: 'all' | 'creator'
+}
+
+export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) => {
+  const allCards = [
+    {
+      id: 'netWorth',
+      title: 'Current Balance',
+      value: stats?.netWorth || 0,
+      icon: Wallet,
+      color: 'bg-blue-500/10 text-blue-500',
+      desc: 'Available Balance'
+    },
+    {
+      id: 'earnings',
+      title: 'Total Earnings',
+      value: stats?.totalEarnings || 0,
+      icon: TrendingUp,
+      color: 'bg-green-500/10 text-green-500',
+      desc: 'Lifetime Earnings'
+    },
+    {
+      id: 'spends',
+      title: 'Total Spends',
+      value: stats?.totalSpends || 0,
+      icon: TrendingDown,
+      color: 'bg-red-500/10 text-red-500',
+      desc: 'Lifetime Expenditure'
+    },
+    {
+      id: 'payout',
+      title: 'Pending Payout',
+      value: stats?.pendingAmount || 0,
+      icon: Clock,
+      color: 'bg-amber-500/10 text-amber-500',
+      desc: 'Processing Requests'
+    }
+  ]
+
+  const cards = variant === 'creator' 
+    ? allCards.filter(c => ['earnings', 'payout'].includes(c.id))
+    : allCards
+
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="rounded-xl border bg-card/50 p-6 shadow-sm h-[130px] flex flex-col justify-between">
+            <div className="flex items-center justify-between space-y-0 pb-2">
+               <Skeleton className="h-4 w-24 bg-slate-200 dark:bg-slate-700" />
+               <Skeleton className="h-8 w-8 rounded-full bg-primary/10" />
+            </div>
+            <div className="space-y-2">
+               <Skeleton className="h-7 w-32 bg-slate-200 dark:bg-slate-700" />
+               <Skeleton className="h-3 w-24 bg-slate-200 dark:bg-slate-700" />
+            </div>
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      {cards.map((card, i) => (
+        <motion.div
+          key={card.title}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: i * 0.1 }}
+          className="relative overflow-hidden rounded-xl border bg-card/50 p-6 shadow-sm backdrop-blur-sm transition-all hover:shadow-md hover:bg-card/80 group"
+        >
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+          <div className="flex items-center justify-between space-y-0 pb-2">
+            <p className="text-sm font-medium text-muted-foreground">{card.title}</p>
+            <div className={`p-2 rounded-full ${card.color}`}>
+              <card.icon className="h-4 w-4" />
+            </div>
+          </div>
+          <div className="flex flex-col gap-1">
+             <h2 className="text-2xl font-bold flex items-center gap-2">
+               <img 
+                 src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} 
+                 className="w-5 h-5 object-contain"
+                 alt="Joules"
+               />
+               {card.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+             </h2>
+             <p className="text-xs text-muted-foreground">{card.desc}</p>
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  )
+}

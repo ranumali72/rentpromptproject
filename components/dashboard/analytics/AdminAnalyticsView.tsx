@@ -1,0 +1,503 @@
+'use client'
+import { NotifyUserModal } from './NotifyUserModal'
+import { SearchAnalyticsTable } from './SearchAnalyticsTable'
+import { useAdminStats } from '@/app/hooks/use-analytics'
+import { motion } from 'framer-motion'
+import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image } from 'lucide-react'
+import { Skeleton } from "@/components/ui/skeleton"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+
+export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
+  const { data: stats, isLoading, error } = useAdminStats(dateRange || 'all')
+
+  if (error) {
+      return (
+          <div className="p-8 text-center text-red-500 bg-red-50 dark:bg-red-900/20 rounded-xl">
+              Access Denied or Server Error. You must be an admin to view this.
+          </div>
+      )
+  }
+
+  // High-Fidelity Skeleton Loader
+  if (isLoading) {
+      return (
+        <div className="space-y-8 pb-10">
+            {/* Header Skeleton */}
+            <div className="flex justify-between items-center">
+                <div className="space-y-2">
+                    <Skeleton className="h-8 w-48" />
+                    <Skeleton className="h-4 w-64" />
+                </div>
+                <Skeleton className="h-10 w-32 rounded-md" /> 
+            </div>
+
+            {/* Platform Financials Skeleton (Matches StatCard) */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[1,2,3,4].map(i => (
+                    <div key={i} className="rounded-xl border bg-card p-6 shadow-sm h-[130px] flex flex-col justify-between">
+                        <div className="flex items-center justify-between space-y-0 pb-2">
+                           <Skeleton className="h-4 w-24 bg-slate-200 dark:bg-slate-700" />
+                           <Skeleton className="h-8 w-8 rounded-full bg-primary/10" />
+                        </div>
+                        <div className="space-y-2">
+                           <Skeleton className="h-7 w-32 bg-slate-200 dark:bg-slate-700" />
+                           <Skeleton className="h-3 w-20 bg-slate-200 dark:bg-slate-700" />
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* Content Inventory Skeleton (Matches Inventory Cards) */}
+            <div>
+                 <Skeleton className="h-6 w-40 mb-4 bg-slate-200 dark:bg-slate-700" />
+                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                    {[1,2,3,4,5].map(i => (
+                        <div key={i} className="bg-card border rounded-lg p-4 flex flex-col items-center justify-center text-center gap-3 h-[120px]">
+                            <Skeleton className="h-8 w-8 rounded-full bg-primary/10" />
+                            <Skeleton className="h-6 w-16 bg-slate-200 dark:bg-slate-700" />
+                            <Skeleton className="h-3 w-12 bg-slate-200 dark:bg-slate-700" />
+                        </div>
+                    ))}
+                 </div>
+            </div>
+
+             {/* Leaderboards Skeleton (Matches Leaderboard Table) */}
+             <div>
+                 <Skeleton className="h-6 w-56 mb-4 bg-slate-200 dark:bg-slate-700" />
+                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+                    {[1,2,3,4].map(i => (
+                        <div key={i} className="rounded-xl border bg-card/50 shadow-sm h-[300px]">
+                            <div className="p-4 border-b flex items-center gap-2">
+                                <Skeleton className="h-4 w-4 rounded-full bg-primary/10" />
+                                <Skeleton className="h-4 w-32 bg-slate-200 dark:bg-slate-700" />
+                            </div>
+                            <div className="p-4 space-y-4">
+                                {[1,2,3,4,5].map(j => (
+                                    <div key={j} className="flex justify-between items-center">
+                                        <div className="flex items-center gap-2 w-full">
+                                            <Skeleton className="h-3 w-4 bg-slate-200 dark:bg-slate-700" />
+                                            <Skeleton className="h-3 w-24 bg-slate-200 dark:bg-slate-700" />
+                                        </div>
+                                        <Skeleton className="h-4 w-12 bg-slate-200 dark:bg-slate-700" />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                 </div>
+            </div>
+            
+             {/* Content Performance Skeleton */}
+             <div>
+                 <Skeleton className="h-6 w-56 mb-4" />
+                 <div className="grid gap-6 md:grid-cols-2">
+                    {[1,2].map(i => (
+                        <div key={i} className="rounded-xl border bg-card/50 shadow-sm h-[300px]">
+                            <div className="p-4 border-b flex items-center gap-2">
+                                <Skeleton className="h-4 w-4 rounded-full" />
+                                <Skeleton className="h-4 w-32" />
+                            </div>
+                            <div className="p-4 space-y-4">
+                                {[1,2,3,4,5].map(j => (
+                                    <div key={j} className="flex justify-between items-center">
+                                        <div className="flex items-center gap-2 w-full">
+                                            <Skeleton className="h-3 w-4" />
+                                            <Skeleton className="h-3 w-32" />
+                                        </div>
+                                        <Skeleton className="h-4 w-12" />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                 </div>
+            </div>
+            
+             {/* Search Table Skeleton */}
+             <div className="mt-8">
+                <Skeleton className="h-[400px] w-full rounded-xl" />
+            </div>
+        </div>
+      )
+  }
+
+  // Consistent Card Component
+  const StatCard = ({ title, value, sub, icon: Icon, color }: any) => (
+      <div className="rounded-xl border bg-card p-6 shadow-sm flex items-start justify-between space-y-0 h-full">
+          <div>
+              <p className="text-sm font-medium text-muted-foreground">{title}</p>
+              <div className="text-2xl font-bold mt-2 flex items-center gap-2">{value}</div>
+              {sub && <p className="text-xs text-muted-foreground mt-1">{sub}</p>}
+          </div>
+          <div className={`p-3 rounded-lg ${color}`}>
+              <Icon className="w-5 h-5 text-white" />
+          </div>
+      </div>
+  )
+
+  const Leaderboard = ({ title, data, icon: Icon, color, formatValue }: any) => (
+       <div className="rounded-xl border bg-card/50 shadow-sm col-span-1">
+            <div className="p-4 border-b">
+                <h3 className="font-semibold flex items-center gap-2 text-sm">
+                    <Icon className={`w-4 h-4 ${color}`} /> 
+                    {title}
+                </h3>
+            </div>
+            <div className="p-0">
+                <table className="w-full text-xs md:text-sm">
+                    <tbody>
+                        {data?.map((u: any, i: number) => (
+                            <tr key={i} className="border-b last:border-0 hover:bg-muted/50">
+                                <td className="p-3 font-medium truncate max-w-[120px]">{i+1}. {u.name}</td>
+                                <td className={`p-3 text-right font-bold ${color}`}>
+                                    {formatValue ? formatValue(u.value) : u.value.toLocaleString()}
+                                </td>
+                            </tr>
+                        ))}
+                         {(!data || data.length === 0) && (
+                            <tr><td colSpan={2} className="p-4 text-center text-muted-foreground">No data yet</td></tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+  )
+
+  return (
+    <div className="space-y-8 pb-10">
+        
+        {/* SECTION 0: HEADER & ACTIONS */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                 <h2 className="text-lg font-semibold">Platform Overview</h2>
+                 <p className="text-sm text-muted-foreground">Real-time stats and control.</p>
+            </div>
+            <NotifyUserModal />
+        </div>
+
+        {/* SECTION 1: PLATFORM FINANCIALS */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard 
+                title="Total Users" 
+                value={stats?.overview?.totalUsers.toLocaleString()} 
+                sub="Current Users"
+                icon={Users}
+                color="bg-blue-500"
+            />
+            <StatCard 
+                title="Joules Transactions" 
+                value={stats?.overview?.gmv30d?.toLocaleString()} 
+                sub="Total Received"
+                icon={DollarSign}
+                color="bg-green-600"
+            />
+            <StatCard 
+                title="System Liability" 
+                value={
+                    <div className="flex items-center gap-1">
+                        <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-5 h-5" alt="J" />
+                        --
+                    </div>
+                }
+                sub="Outstanding Balance (Secure)"
+                icon={ShieldCheck}
+                color="bg-slate-500"
+            />
+                <StatCard 
+                title="Platform Actions" 
+                value={(stats?.traffic?.rapps + stats?.traffic?.products + stats?.traffic?.battles).toLocaleString()} 
+                sub="Activity (30d)"
+                icon={Activity}
+                color="bg-orange-500"
+            />
+        </div>
+
+
+
+        {/* SECTION 2: CONTENT INVENTORY */}
+        <div>
+             <h2 className="text-lg font-semibold mb-4">Content Inventory</h2>
+             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="bg-card border rounded-lg p-4 flex flex-col items-center justify-center text-center gap-2">
+                    <Layers className="w-6 h-6 text-purple-500 mb-1" />
+                    <span className="text-2xl font-bold">{stats?.inventory?.products || 0}</span>
+                    <span className="text-xs text-muted-foreground">Assets/Tools</span>
+                </div>
+                <div className="bg-card border rounded-lg p-4 flex flex-col items-center justify-center text-center gap-2">
+                    <Zap className="w-6 h-6 text-blue-500 mb-1" />
+                     <span className="text-2xl font-bold">{stats?.inventory?.rapps || 0}</span>
+                    <span className="text-xs text-muted-foreground">AI Apps</span>
+                </div>
+                 <div className="bg-card border rounded-lg p-4 flex flex-col items-center justify-center text-center gap-2">
+                    <BookOpen className="w-6 h-6 text-yellow-500 mb-1" />
+                    <span className="text-2xl font-bold">{stats?.inventory?.courses || 0}</span>
+                    <span className="text-xs text-muted-foreground">Courses</span>
+                </div>
+                <div className="bg-card border rounded-lg p-4 flex flex-col items-center justify-center text-center gap-2">
+                    <Layers className="w-6 h-6 text-pink-500 mb-1" />
+                    <span className="text-2xl font-bold">{stats?.inventory?.blogs || 0}</span>
+                    <span className="text-xs text-muted-foreground">Blogs</span>
+                </div>
+                 <div className="bg-card border rounded-lg p-4 flex flex-col items-center justify-center text-center gap-2">
+                    <Award className="w-6 h-6 text-red-500 mb-1" />
+                    <span className="text-2xl font-bold">{stats?.inventory?.bounties || 0}</span>
+                    <span className="text-xs text-muted-foreground">Bounties</span>
+                </div>
+             </div>
+        </div>
+
+        {/* SECTION 3: DETAILED LEADERBOARDS */}
+        <div>
+             <h2 className="text-lg font-semibold mb-4">Rankings & Leaderboards (30d)</h2>
+             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+                <Leaderboard 
+                    title="Top Purchasers" 
+                    icon={DollarSign} 
+                    data={stats?.leaderboards?.topPurchasers} 
+                    color="text-green-600"
+                    formatValue={(v: number) => `+${v.toLocaleString()}`}
+                />
+                <Leaderboard 
+                    title="Top Spenders (Joules)" 
+                    icon={TrendingUp} 
+                    data={stats?.leaderboards?.topSpenders} 
+                    color="text-red-500"
+                    formatValue={(v: number) => (
+                        <div className="flex items-center justify-end gap-1">
+                             <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
+                             -{v.toLocaleString()}
+                        </div>
+                    )}
+                />
+                <Leaderboard 
+                    title="Top App Runners" 
+                    icon={Zap} 
+                    data={stats?.leaderboards?.topAppRunners} 
+                    color="text-blue-500" 
+                    formatValue={(v: number) => `${v} runs`}
+                />
+                <Leaderboard 
+                    title="Top Creators" 
+                    icon={Award} 
+                    data={stats?.leaderboards?.topCreators} 
+                    color="text-purple-500" 
+                    formatValue={(v: number) => `+${v.toLocaleString()}`}
+                />
+             </div>
+        </div>
+
+        {/* SECTION 4: CONTENT PERFORMANCE */}
+        <div>
+             <h2 className="text-lg font-semibold mb-4">Content Performance (Top 10)</h2>
+             <div className="grid gap-6 md:grid-cols-2">
+                 <Leaderboard 
+                    title="Top Selling Assets" 
+                    icon={ShoppingCart} 
+                    data={stats?.leaderboards?.topProducts} 
+                    color="text-emerald-600"
+                    formatValue={(v: number) => `${v} sold`}
+                />
+                 <Leaderboard 
+                    title="Most Used AI Apps" 
+                    icon={Zap} 
+                    data={stats?.leaderboards?.topApps} 
+                    color="text-blue-600"
+                    formatValue={(v: number) => `${v} runs`}
+                />
+                 <Leaderboard 
+                    title="Top Models (Token Usage)" 
+                    icon={Cpu} 
+                    data={stats?.leaderboards?.topModels} 
+                    color="text-purple-600"
+                    formatValue={(v: number) => `${v.toLocaleString()}`}
+                />
+             </div>
+             <p className="text-xs text-muted-foreground mt-4 italic">
+                * Note: Blog view tracking and Battle link analytics require additional 'View Tracking' features to be enabled in Phase 2.
+             </p>
+        </div>
+
+         {/* SECTION 5: FEATURE TRAFFIC BREAKDOWN */}
+        <div>
+             <h2 className="text-lg font-semibold mb-4">Traffic Channel Analysis (30d)</h2>
+             <div className="grid gap-4 md:grid-cols-3">
+                 {/* Feature Performance Cards */}
+                 <div className="bg-card border rounded-xl p-4 flex items-center justify-between">
+                     <span className="text-sm font-medium">Battle Votes & Rewards</span>
+                     <span className="text-xl font-bold">{stats?.traffic?.battles || 0}</span>
+                 </div>
+                 <div className="bg-card border rounded-xl p-4 flex items-center justify-between">
+                     <span className="text-sm font-medium">Remixes Created</span>
+                     <span className="text-xl font-bold">{stats?.traffic?.remix || 0}</span>
+                 </div>
+                  <div className="bg-card border rounded-xl p-4 flex items-center justify-between">
+                     <span className="text-sm font-medium">App Generations</span>
+                     <span className="text-xl font-bold">{stats?.traffic?.rapps || 0}</span>
+                 </div>
+             </div>
+        </div>
+
+            {/* --- NEW: BATTLE & REMIX PERFORMANCE --- */}
+            <div className="space-y-4 mt-8">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                    <Zap className="w-5 h-5 text-yellow-500" />
+                    Battle & Remix Intelligence
+                </h3>
+                
+                {isLoading ? (
+                    <div className="grid gap-6 md:grid-cols-3">
+                        {[1, 2, 3].map(i => (
+                            <div key={i} className="rounded-xl border bg-card/50 shadow-sm h-[320px]">
+                                <div className="p-4 border-b flex items-center gap-2">
+                                    <Skeleton className="h-4 w-4 rounded-full bg-primary/10" />
+                                    <Skeleton className="h-4 w-32 bg-slate-200 dark:bg-slate-700" />
+                                </div>
+                                <div className="p-4 space-y-4">
+                                    {[1, 2, 3].map(j => (
+                                        <div key={j} className="flex items-center gap-4">
+                                            <Skeleton className="h-10 w-10 rounded-md bg-slate-200 dark:bg-slate-700" />
+                                            <div className="flex-1 space-y-2">
+                                                <Skeleton className="h-3 w-3/4 bg-slate-200 dark:bg-slate-700" />
+                                                <Skeleton className="h-2 w-1/2 bg-slate-200 dark:bg-slate-700" />
+                                            </div>
+                                            <Skeleton className="h-4 w-12 bg-slate-200 dark:bg-slate-700" />
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="grid gap-6 md:grid-cols-3">
+                         {/* TOP BATTLES */}
+                        <Card className="col-span-1 border-orange-500/20">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-base text-orange-600 dark:text-orange-400">
+                                    <ShieldCheck className="w-4 h-4" />
+                                    Top Battles (By Votes)
+                                </CardTitle>
+                                <CardDescription>Highest voted community generations.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-0">
+                                {(!stats?.leaderboards?.topBattles || stats?.leaderboards?.topBattles?.length === 0) && (
+                                    <p className="p-4 text-sm text-muted-foreground italic">No battle data available yet.</p>
+                                )}
+                                {stats?.leaderboards?.topBattles?.map((item: any, i: number) => (
+                                    <div key={i} className="flex items-center gap-4 p-4 border-b last:border-0 hover:bg-muted/50 transition-colors">
+                                        <div className="relative h-12 w-12 rounded-md overflow-hidden bg-muted flex-shrink-0">
+                                            {item.image ? (
+                                                <img src={item.image} alt={item.name} className="object-cover w-full h-full" />
+                                            ) : (
+                                                <div className="w-full h-full flex items-center justify-center bg-secondary"><Image className="w-4 h-4 opacity-50"/></div>
+                                            )}
+                                            <div className="absolute top-0 right-0 bg-primary text-[9px] text-primary-foreground px-1 py-0.5 rounded-bl">#{i+1}</div>
+                                        </div>
+                                        <div className="flex-1 space-y-1 min-w-0">
+                                            <p className="text-sm font-medium leading-none truncate">{item.name}</p>
+                                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                                <span>by {item.user}</span>
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                                            <Badge variant="outline" className="bg-orange-500/10 text-orange-500 border-orange-200 dark:border-orange-800">
+                                                {item.value} Votes
+                                            </Badge>
+                                        </div>
+                                    </div>
+                                ))}
+                            </CardContent>
+                        </Card>
+
+                        {/* TOP REMIXES */}
+                        <Card className="col-span-1 border-purple-500/20">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-base text-purple-600 dark:text-purple-400">
+                                    <GitFork className="w-4 h-4" />
+                                    Top Remixes / Likes
+                                </CardTitle>
+                                <CardDescription>Most engaged community content.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-0">
+                                {(!stats?.leaderboards?.topRemixes || stats?.leaderboards?.topRemixes?.length === 0) && (
+                                    <p className="p-4 text-sm text-muted-foreground italic">No remix data available yet.</p>
+                                )}
+                                {stats?.leaderboards?.topRemixes?.map((item: any, i: number) => (
+                                    <div key={i} className="flex items-center gap-4 p-4 border-b last:border-0 hover:bg-muted/50 transition-colors">
+                                        <div className="relative h-12 w-12 rounded-md overflow-hidden bg-muted flex-shrink-0">
+                                            {item.image ? (
+                                                <img src={item.image} alt={item.name} className="object-cover w-full h-full" />
+                                            ) : (
+                                                 <div className="w-full h-full flex items-center justify-center bg-secondary"><Image className="w-4 h-4 opacity-50"/></div>
+                                            )}
+                                        </div>
+                                        <div className="flex-1 space-y-1 min-w-0">
+                                            <p className="text-sm font-medium leading-none truncate">{item.name}</p>
+                                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                                <span>by {item.user}</span>
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                                            <Badge variant="secondary" className="bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">
+                                                {item.value} Likes
+                                            </Badge>
+                                        </div>
+                                    </div>
+                                ))}
+                            </CardContent>
+                        </Card>
+
+                         {/* TOP EARNERS (COMMUNITY) */}
+                         <Card className="col-span-1 border-yellow-500/20">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-base text-yellow-600 dark:text-yellow-400">
+                                    <Crown className="w-4 h-4" />
+                                    Top Community Earners
+                                </CardTitle>
+                                <CardDescription>Most rewards from Battles & Remixes.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-0">
+                                <table className="w-full text-sm">
+                                    <tbody>
+                                        {(!stats?.leaderboards?.topCommunityEarners || stats?.leaderboards?.topCommunityEarners?.length === 0) && (
+                                            <tr><td className="p-6 text-center text-muted-foreground italic">No data yet.</td></tr>
+                                        )}
+                                        {stats?.leaderboards?.topCommunityEarners?.map((u: any, i: number) => (
+                                            <tr key={i} className="border-b last:border-0 hover:bg-muted/50 transition-colors">
+                                                <td className="p-4 flex items-center gap-3">
+                                                    <span className="text-xs text-muted-foreground w-4">#{i+1}</span>
+                                                    <div className="flex flex-col">
+                                                         <span className="font-medium truncate max-w-[120px]">{u.name}</span>
+                                                         {/* BREAKDOWN */}
+                                                         <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                                                            <span title="Battle Wins">{u.value?.battles || 0} Wins</span>
+                                                            <span>•</span>
+                                                            <span title="Remixes">{u.value?.remixes || 0} Remixes</span>
+                                                         </div>
+                                                    </div>
+                                                </td>
+                                                <td className="p-4 text-right font-bold text-yellow-600 dark:text-yellow-400 align-middle">
+                                                    <div className="flex flex-col items-end">
+                                                        <div className="flex items-center justify-end gap-1">
+                                                            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
+                                                            {(u.value?.amount || u.value || 0).toLocaleString()}
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </CardContent>
+                        </Card>
+                    </div>
+                )}
+            </div>
+
+            {/* SECTION 6: SEARCH INTELLIGENCE (Moved to Bottom) */}
+            <div className="mt-8">
+                 <SearchAnalyticsTable dateRange={dateRange || '30d'} />
+            </div>
+    </div>
+  )
+}

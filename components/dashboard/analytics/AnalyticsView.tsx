@@ -1,0 +1,122 @@
+'use client'
+
+import { useState } from 'react'
+import { StatsCards } from './StatsCards'
+import { EarningsTrendChart } from './EarningsTrendChart'
+import { FinancePieChart } from './FinancePieChart'
+import { TransactionsTable } from './TransactionsTable'
+import { ExportTransactionsButton } from './ExportTransactionsButton'
+import { CreatorPerformance } from './CreatorPerformance'
+import { useAnalyticsStats } from '@/app/hooks/use-analytics'
+import TopHeader from "@/components/ui/topheader"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Sparkles, ShieldAlert, PieChart, Calendar } from "lucide-react"
+import { AdminAnalyticsView } from './AdminAnalyticsView'
+import { MarketOpportunities } from './SearchAnalyticsTable'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { OrderHistoryTable } from './OrderHistoryTable'
+
+export default function AnalyticsView({ user }: { user: any }) {
+  const [dateRange, setDateRange] = useState<'30d' | '60d' | '90d' | '180d' | '365d' | 'all'>('all')
+  const { data: stats, isLoading } = useAnalyticsStats(dateRange)
+
+  return (
+    <div className="h-full flex flex-col bg-background">
+      <TopHeader user={user} title="Analytics & Earnings" />
+      
+      <div className="h-full px-4 py-4 md:px-6 md:py-6 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div className="flex flex-col gap-1.5">
+                <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[hsl(var(--card-foreground))]">
+                    Financial Overview
+                </h1>
+                <p className="text-sm md:text-base text-muted-foreground">
+                    Track your net worth, earnings, and platform activity in one place.
+                </p>
+            </div>
+            <div className="flex items-center gap-2 self-start md:self-center">
+                 <Select value={dateRange} onValueChange={(v: any) => setDateRange(v)}>
+                    <SelectTrigger className="w-[140px]">
+                        <Calendar className="w-4 h-4 mr-2" />
+                        <SelectValue placeholder="Select Range" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="30d">Last 30 Days</SelectItem>
+                        <SelectItem value="60d">Last 2 Months</SelectItem>
+                        <SelectItem value="90d">Last 3 Months</SelectItem>
+                        <SelectItem value="180d">Last 6 Months</SelectItem>
+                        <SelectItem value="365d">Last Year</SelectItem>
+                        <SelectItem value="all">All Time</SelectItem>
+                    </SelectContent>
+                 </Select>
+                 <ExportTransactionsButton dateRange={dateRange} />
+            </div>
+        </div>
+
+        <Tabs defaultValue="overview" className="w-full space-y-6">
+            <div className="overflow-x-auto pb-2 -mx-4 px-4 md:mx-0 md:px-0">
+                <TabsList className="bg-muted/50 p-1 w-inline-flex min-w-full md:min-w-0 justify-start">
+                    <TabsTrigger value="overview" className="flex items-center gap-2 px-4 md:px-6 min-w-[120px] justify-center">
+                        <PieChart className="w-4 h-4" />
+                        Overview
+                    </TabsTrigger>
+                     {user?.role === 'admin' && (
+                        <TabsTrigger value="admin" className="flex items-center gap-2 px-4 md:px-6 min-w-[120px] justify-center">
+                            <ShieldAlert className="w-4 h-4" />
+                            Admin Portal
+                        </TabsTrigger>
+                    )}
+                </TabsList>
+            </div>
+
+            {/* UNIFIED OVERVIEW CONTENT */}
+            <TabsContent value="overview" className="space-y-8 outline-none animate-in fade-in-50 duration-500">
+                
+                {/* 1. Key Financial Stats */}
+                <StatsCards stats={stats} isLoading={isLoading} variant="all" />
+
+                {/* 1.5 Market Opportunities (Creator Hints) */}
+                <MarketOpportunities />
+
+                {/* 2. Charts Section */}
+                <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3">
+                    <div className="lg:col-span-2 shadow-sm rounded-xl overflow-hidden border">
+                        <EarningsTrendChart data={stats?.earningsTrend} isLoading={isLoading} />
+                    </div>
+                     <div className="lg:col-span-1 shadow-sm rounded-xl overflow-hidden border">
+                        <FinancePieChart 
+                             incomeData={stats?.incomeSources} 
+                             expenseData={stats?.expenseSources} 
+                             isLoading={isLoading} 
+                         />
+                    </div>
+                </div>
+
+                {/* 3. Creator Performance Section */}
+                <div className="rounded-xl bg-muted/10 p-1">
+                     <CreatorPerformance stats={stats?.creatorStats} inventory={stats?.inventory} isLoading={isLoading} user={user} />
+                </div>
+
+                {/* 4. Transaction History */}
+                <div className="space-y-4">
+                     <h2 className="text-xl font-bold tracking-tight px-1">Recent Transactions</h2>
+                     <TransactionsTable />
+                </div>
+
+                {/* 5. Order History */}
+                <OrderHistoryTable />
+
+            </TabsContent>
+
+            {/* ADMIN PORTAL CONTENT */}
+            {user?.role === 'admin' && (
+                <TabsContent value="admin" className="space-y-6 outline-none">
+                    <AdminAnalyticsView dateRange={dateRange} />
+                </TabsContent>
+            )}
+        </Tabs>
+
+      </div>
+    </div>
+  )
+}
