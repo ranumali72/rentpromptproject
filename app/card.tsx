@@ -373,7 +373,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     day: "2-digit",
                     year: "numeric",
                   })}
-                  {time && ` - ${time} mins`}
+                  {time && ` - ${!isNaN(Number(time)) ? `${time} mins` : time}`}
                 </time>
               </section>
             )}
@@ -505,7 +505,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                             Model:{" "}
                           </span>
                           <span className="text-muted-foreground">
-                            {modelName}
+                            {new Date(createdAt).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "2-digit",
+                              year: "numeric",
+                            })}
+                            {time && ` - ${!isNaN(Number(time)) ? `${time} mins` : time}`}
                           </span>
                         </div>
                       )}
