@@ -7,6 +7,13 @@ import AcademyNavbar from '@/components/academy/AcademyNavbar';
 import AcademyFooter from '@/components/academy/AcademyFooter';
 import DownloadButton from '../DownloadButton';
 import Image from "next/image";
+import CourseRatingModal from '@/components/academy/CourseRatingModal';
+import Sample from '@/components/academy/PdfViewer';
+import { Dialog } from '@radix-ui/react-dialog';
+import { DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { X } from "lucide-react";
+import { Button } from '@/components/ui/button';
+
 interface Course {
   id: string;
   title: string;
@@ -23,7 +30,7 @@ export default function CourseSuccessPage() {
   const courseIdParam = search.get('courseId') || '';
   const userEmail = search.get('email') || '';
 
-  const [status, setStatus] = useState<'init'|'verifying'|'success'|'error'>('init');
+  const [status, setStatus] = useState<'init' | 'verifying' | 'success' | 'error'>('init');
   const [message, setMessage] = useState<string>('');
   const [finalOrderId, setFinalOrderId] = useState<string | null>(orderId);
   const [course, setCourse] = useState<Course | null>(null);
@@ -32,42 +39,49 @@ export default function CourseSuccessPage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [loadingPdf, setLoadingPdf] = useState<boolean>(false);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  // console.log(pdfUrl, "url????");
 
   // Auto-verify PhonePe if redirected with tx parameter
   useEffect(() => {
+
+    setTimeout(() => {
+      setModalOpen(true);
+    }, 3000);
     const verifyPhonePe = async () => {
       // Only verify if we have tx parameter and haven't verified yet
       if (!tx || !orderId || hasVerified) return;
-      
+
       try {
         setStatus('verifying');
         setHasVerified(true); // Mark as verified to prevent duplicate calls
-        
+
         const res = await fetch(`/api/courses/verify-phonepe`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ transactionId: tx, orderId }),
         });
-        
+
         const data = await res.json();
-        
+
         if (!res.ok || !data.success) {
           setStatus('error');
           setMessage(data.error || data.message || 'Payment verification failed.');
           return;
         }
-        
+
         // Check if payment was actually successful
         // Payment is successful if: isPaid is true AND status is 'completed'
-        const isPaymentSuccessful = data.isPaid === true && 
-                                    (data.status === 'completed' || data.status === 'paid');
-        
+        const isPaymentSuccessful = data.isPaid === true &&
+          (data.status === 'completed' || data.status === 'paid');
+
         if (!isPaymentSuccessful) {
           setStatus('error');
           setMessage(data.message || `Payment status: ${data.status || 'unknown'}. Please contact support if amount was deducted.`);
           return;
         }
-        
+
         // Payment verified successfully
         setFinalOrderId(data.orderId || orderId);
         setStatus('success');
@@ -105,27 +119,27 @@ export default function CourseSuccessPage() {
         setLoadingCourse(false);
         return;
       }
-      
+
       setLoadingCourse(true);
       setLoadingPdf(true);
-      
+
       try {
         // Call dedicated endpoint - returns only PDF URL
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/pdf-by-order/${orderId}`,
           { credentials: 'include' }
         );
-        
+
         if (response.ok) {
           const data = await response.json();
-          
+
           if (data.pdfUrl) {
             setPdfUrl(data.pdfUrl);
           }
-          
+
           if (data.courseTitle) {
-            setCourse({ 
-              id: data.courseId || '', 
+            setCourse({
+              id: data.courseId || '',
               title: data.courseTitle,
               attachment: [],
               image: ''
@@ -139,7 +153,7 @@ export default function CourseSuccessPage() {
         setLoadingPdf(false);
       }
     };
-    
+
     fetchCoursePDF();
   }, [orderId]);
 
@@ -169,17 +183,17 @@ export default function CourseSuccessPage() {
   // Get hero image from course data
   const heroImage = useMemo(() => {
     if (!course) return null;
-    
+
     // Try thumbnail first
     const thumbnail = (course as any).thumbnail;
     if (thumbnail) {
       if (typeof thumbnail === 'string') return thumbnail;
       if (typeof thumbnail === 'object' && thumbnail.url) return thumbnail.url;
     }
-    
+
     // Try image field
     if (typeof course.image === 'string') return course.image;
-    
+
     // Try attachment
     const firstAttachment = course.attachment?.[0];
     if (firstAttachment) {
@@ -188,27 +202,33 @@ export default function CourseSuccessPage() {
         return (firstAttachment as any).url;
       }
     }
-    
+
     return null;
   }, [course]);
+
+  const handleRatingSuccess = () => {
+    setModalOpen(false);
+  };
+  // const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isPdfFull, setIsPdfFull] = useState(false);
 
   return (
     <div className="min-h-screen bg-background">
       {/* Academy Navigation */}
       <AcademyNavbar />
-      
+
+
       {/* Main Content */}
       <main className="pt-32 md:pt-40 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto space-y-6 md:space-y-8">
           {/* Success/Error Icon & Title */}
           <div className="text-center space-y-3">
-            <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full ${
-              status === 'error' 
-                ? 'bg-red-500/10 border-2 border-red-500/20' 
-                : status === 'verifying'
+            <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full ${status === 'error'
+              ? 'bg-red-500/10 border-2 border-red-500/20'
+              : status === 'verifying'
                 ? 'bg-yellow-500/10 border-2 border-yellow-500/20'
                 : 'bg-primary/10 border-2 border-primary/20'
-            }`}>
+              }`}>
               {status === 'error' ? (
                 <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -224,9 +244,8 @@ export default function CourseSuccessPage() {
                 </svg>
               )}
             </div>
-            <h1 className={`text-2xl md:text-3xl font-bold ${
-              status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-secondary-foreground'
-            }`}>
+            <h1 className={`text-2xl md:text-3xl font-bold ${status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-secondary-foreground'
+              }`}>
               {headerTitle}
             </h1>
             {status !== 'error' && (
@@ -234,109 +253,122 @@ export default function CourseSuccessPage() {
                 {courseTitle}
               </p>
             )}
-            <p className={`text-sm md:text-base max-w-2xl mx-auto ${
-              status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'
-            }`}>
+            <p className={`text-sm md:text-base max-w-2xl mx-auto ${status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'
+              }`}>
               {info}
             </p>
           </div>
 
           {/* Course Card - Only show if not error */}
           {status !== 'error' && (
-          <div className="bg-card rounded-lg border border-border overflow-hidden">
-            {/* Only show image if we have one from backend */}
-            {heroImage && (
-              <div className="relative w-full h-40 sm:h-48 bg-muted">
-                <Image
-    src={heroImage}
-    alt={course?.title || courseTitleParam || 'Course'}
-    fill
-    className="object-cover"
-    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 70vw"
-    priority // optional: agar hero image hai toh priority true karo
-  />
-                <div className="absolute top-3 left-3">
-                  <span className="inline-block bg-primary/90 backdrop-blur-sm text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full">
-                    Enrolled
-                  </span>
-                </div>
-              </div>
-            )}
-            
-            <div className="p-4 sm:p-5 space-y-4">
-              <div>
-                <h2 className="text-lg font-semibold text-secondary-foreground">
-                  {course?.title || courseTitleParam || 'Your Course Enrollment'}
-                </h2>
-                {finalOrderId && (
-                  <div className="text-sm text-muted-foreground mt-2 space-y-1">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-1">
-                      <span>Order ID:</span>
-                      <span className="font-medium text-foreground break-all">{finalOrderId}</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Email Notification - Simple Text with Icons */}
-              <div className="flex items-start gap-3 py-2">
-                {/* Email Icon */}
-                <svg className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-                
-                <div className="flex-1 space-y-1">
-                  {/* Title with badge */}
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-base font-semibold text-foreground">
-                      Course PDF Sent to Your Email
-                    </h3>
-                    <span className="inline-flex items-center text-xs font-medium text-green-600 dark:text-green-400">
-                      ✓ Delivered
+            <div className="bg-card rounded-lg border border-border overflow-hidden">
+              {/* Only show image if we have one from backend */}
+              {heroImage && (
+                <div className="relative w-full h-40 sm:h-48 bg-muted">
+                  <Image
+                    src={heroImage}
+                    alt={course?.title || courseTitleParam || 'Course'}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 70vw"
+                    priority // optional: agar hero image hai toh priority true karo
+                  />
+                  <div className="absolute top-3 left-3">
+                    <span className="inline-block bg-primary/90 backdrop-blur-sm text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full">
+                      Enrolled
                     </span>
                   </div>
-                  
-                  {/* Email */}
-                  {userEmail && (
-                    <p className="text-sm text-muted-foreground">
-                      Check your inbox at: <span className="font-medium text-foreground">{userEmail}</span>
-                    </p>
+                </div>
+              )}
+
+
+              <div className="p-4 sm:p-5 space-y-4">
+                <div>
+                  <h2 className="text-lg font-semibold text-secondary-foreground">
+                    {course?.title || courseTitleParam || 'Your Course Enrollment'}
+                  </h2>
+                  {finalOrderId && (
+                    <div className="text-sm text-muted-foreground mt-2 space-y-1">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-1">
+                        <span>Order ID:</span>
+                        <span className="font-medium text-foreground break-all">{finalOrderId}</span>
+                      </div>
+                    </div>
                   )}
                 </div>
-              </div>
+                {/* {courseTitleParam && finalOrderId && (
+                  <CourseRatingModal
+                    isOpen={modalOpen}
+                    onClose={() => setModalOpen(false)}
+                    course={{
+                      id: course?.id,
+                      title: course?.title || courseTitleParam,
+                      orderID: finalOrderId
+                    }}
+                    onSuccess={handleRatingSuccess}
+                  />
+                )} */}
 
-              {/* Next Steps */}
-              <div className="space-y-2 pt-2">
-                <h3 className="text-sm font-semibold text-foreground">What&apos;s Next?</h3>
-                <ul className="space-y-2">
-                  <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Download PDF from your email</span>
-                  </li>
-                  <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Save the PDF for future reference</span>
-                  </li>
-                  <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Start learning at your own pace</span>
-                  </li>
-                </ul>
+                {/* Email Notification - Simple Text with Icons */}
+                <div className="flex items-start gap-3 py-2">
+                  {/* Email Icon */}
+                  <svg className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+
+                  <div className="flex-1 space-y-1">
+                    {/* Title with badge */}
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="text-base font-semibold text-foreground">
+                        Course PDF Sent to Your Email
+                      </h3>
+                      <span className="inline-flex items-center text-xs font-medium text-green-600 dark:text-green-400">
+                        ✓ Delivered
+                      </span>
+                    </div>
+
+                    {/* Email */}
+                    {userEmail && (
+                      <p className="text-sm text-muted-foreground">
+                        Check your inbox at: <span className="font-medium text-foreground">{userEmail}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Next Steps */}
+                <div className="space-y-2 pt-2">
+                  <h3 className="text-sm font-semibold text-foreground">What&apos;s Next?</h3>
+                  <ul className="space-y-2">
+                    <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                      <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                      <span>Download PDF from your email</span>
+                    </li>
+                    <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                      <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                      <span>Save the PDF for future reference</span>
+                    </li>
+                    <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                      <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                      <span>Start learning at your own pace</span>
+                    </li>
+                  </ul>
+                </div>
               </div>
             </div>
-          </div>
           )}
 
           {/* Action Buttons - Download and Browse */}
           {status === 'success' && orderId && (
-            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center ">
               {loadingPdf ? (
+
                 <button
                   disabled
                   className="w-full sm:w-auto sm:min-w-[200px] px-6 py-3.5 rounded-lg font-semibold bg-gray-400 text-gray-200 flex items-center justify-center gap-2"
@@ -347,10 +379,11 @@ export default function CourseSuccessPage() {
                   </svg>
                   Loading...
                 </button>
+
               ) : pdfUrl ? (
                 <a
                   href={pdfUrl}
-                  target="_blank"
+                  // target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto sm:min-w-[200px] bg-primary text-primary-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2"
                 >
@@ -360,7 +393,55 @@ export default function CourseSuccessPage() {
                   Download Course Files
                 </a>
               ) : null}
-              
+
+              <Button onClick={() => setIsPdfFull(true)} className='p-6'>
+                Course Details PDF
+              </Button>
+
+              {isPdfFull && (
+                <div className="fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center">
+                  {/* Close Button */}
+                  <button
+                    onClick={() => setIsPdfFull(false)}
+                    className="absolute top-4 right-4 text-white bg-white/10 hover:bg-white/20 border border-white/30 rounded-full p-2 transition"
+                    aria-label="Close PDF"
+                  >
+                    <X size={28} />
+                  </button>
+
+                  {/* PDF Viewer */}
+                  <iframe
+                    src={pdfUrl}
+                    className="w-[95vw] h-[95vh] rounded-lg shadow-xl"
+                    style={{ border: "none" }}
+                  />
+                </div>
+              )}
+
+              {/* <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen} >
+                <DialogTrigger>
+
+                  <Button >Show PDF</Button>
+                </DialogTrigger>
+
+                <DialogContent className=" w-full max-h-[90vh]  overflow-y-auto max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl  p-0 gap-0 ">
+                  <iframe
+                    src={pdfUrl}
+                    style={{ width: '100%', height: '100vh', border: 'none' }}
+                  />
+                  <button
+                    onClick={() => setIsPreviewOpen(false)}
+                    className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
+                    aria-label="Close"
+                  >
+                    <X size={25} />
+                  </button>
+                </DialogContent>
+              </Dialog> */}
+
+
+              {/* <Sample /> */}
+
               <Link
                 href="/ai-academy#courses"
                 className="w-full sm:w-auto sm:min-w-[200px] bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
@@ -390,7 +471,7 @@ export default function CourseSuccessPage() {
                   </div>
                 </div>
               </div>
-              
+
               <div className="p-6 space-y-6">
                 {/* Possible Reasons */}
                 <div>

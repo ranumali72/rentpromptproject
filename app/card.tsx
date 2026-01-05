@@ -86,6 +86,50 @@ interface GlobalCardProps {
   rupee?: boolean;
   imageFillMode?: string;
 }
+interface WorkshopSchedule {
+  id: string;
+  startDate: string;
+  endDate: string;
+  startTime: string;
+  endTime: string;
+  isRecurring: boolean;
+  timezone: string;
+  availableSeats: number;
+  totalSeats: number;
+}
+
+interface Course {
+  id: string;
+  title: string;
+  description?: string | any[];
+  shortDescription?: string;
+  cost: number;
+  isFree?: boolean;
+  level?: string;
+  slug?: string;
+  status?: string; // Added for validation
+  instructor?: {
+    name: string;
+    bio?: string;
+    image?: string | { url?: string };  // Can be string or object
+  };
+  attachment?: any[];
+  time?: string;
+  type?: string[];
+  isFeatured?: boolean;
+  image?: string;
+  thumbnail?: string | { url?: string };  // Add thumbnail field
+  whatYouWillLearn?: { point: string }[];
+  prerequisites?: { point: string }[];
+  isWorkshop?: boolean;
+  workshopSchedules?: WorkshopSchedule[];
+  location?: {
+    type: 'online' | 'in-person' | 'hybrid';
+    address?: string;
+    meetingLink?: string;
+  };
+  brochureUrl?: string;
+}
 
 const GlobalCard: React.FC<GlobalCardProps> = ({
   id,
@@ -209,9 +253,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     try {
       const endpoint = isProduct
         ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${
-            rentproductId || id
-          }`;
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${rentproductId || id
+        }`;
       const method = isProduct ? "PATCH" : "GET";
       const result = await fetch(endpoint, {
         method: method,
@@ -236,8 +279,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         // Update the likes_user_id array based on the new like state
         const updatedUserIds = body.isLikeUpdated
           ? [...(likes_user_id || []), user.id].filter(
-              (id, index, self) => self.indexOf(id) === index
-            ) // Add user ID if liked (remove duplicates)
+            (id, index, self) => self.indexOf(id) === index
+          ) // Add user ID if liked (remove duplicates)
           : (likes_user_id || []).filter((uid) => uid !== user.id); // Remove user ID if unliked
 
         onLikeChange(body.likeCount, updatedUserIds);
@@ -278,8 +321,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     return "border-1 border-violet-500/60 hover:border-pink-500 shadow-lg";
   };
 
+  // const videoUrl = "/Users/divyagupta/Documents/Rentprompt/rent-prompts-app/test.mp4"
   // Handle tooltip open change
-  //   const handleOpenChange = (open: boolean) => {
+  // const handleOpenChange = (open: boolean) => {
   //   if (open) {
   //     setTooltipContentLoader(true);
   //     timeoutRef.current = setTimeout(() => {
@@ -291,6 +335,19 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   //     }
   //   }
   // };
+
+  const resolveCourseImageUrl = (course?: Course | null): string => {
+    try {
+      // Use thumbnail if available
+      const thumbnail = (course as any)?.thumbnail;
+      if (thumbnail) {
+        if (typeof thumbnail === 'string') return thumbnail;
+        if (typeof thumbnail === 'object' && thumbnail.url) return thumbnail.url as string;
+      }
+      if (typeof (course as any)?.image === 'string') return (course as any).image as string;
+    } catch { }
+    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+  };
 
   return (
     <TooltipProvider delayDuration={0}>
@@ -383,51 +440,27 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       >
         <Link href={href} className="block">
           {/* Image Container - 75% of card height */}
-          <Card
-            key={id}
-            className={cn(
-              "grid border-1 grid-rows-[auto_auto_1fr_auto]",
-              isWorkshop && "min-h-[396px]",
-              isBlog && "min-h-[396px]",
-              profilecard && "min-h-[396px]"
-            )}
-          >
-            <div className="relative h-48 sm:h-60 overflow-hidden">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }}
-                    className={cn(
-                      "absolute top-2 right-2 z-50 inline-flex items-center justify-center rounded-full p-0 backdrop-blur-sm transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 flex-shrink-0",
-                      // isAiApp
-                      "w-7 h-7 min-w-[24px] min-h-[24px] sm:w-7 sm:h-7"
-                      // : profilecard
-                      // ? "md:w-7 md:h-7"
-                      // : "sm:w-7 sm:h-7"
-                    )}
+          <Tooltip>
+            <TooltipTrigger asChild >
+              <Card
+                key={id}
+                className={cn(
+                  "grid border-1 grid-rows-[auto_auto_1fr_auto]",
+                  isWorkshop && "min-h-[396px]",
+                  isBlog && "min-h-[396px]",
+                  profilecard && "min-h-[396px]"
+                )}
+              >
+                <div className="relative h-48 sm:h-60 overflow-hidden">
+                  <TooltipContent
+                    side="right"
+                    align="start"
+                    className="max-w-[280px] sm:max-w-xs min-w-[250px] sm:min-w-60 px-3 sm:px-5 pt-3 sm:pt-5 pb-2 text-muted-foreground bg-background border-2 border-border"
+                    sideOffset={10}
                   >
-                    <span
-                      className={cn(
-                        "font-bold leading-none",
-                        "text-[13px] sm:text-xs md:text-sm"
-                      )}
-                    >
-                      i
-                    </span>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent
-                  side="top"
-                  align="start"
-                  className="max-w-[280px] sm:max-w-xs min-w-[250px] sm:min-w-60 px-3 sm:px-5 pt-3 sm:pt-5 pb-2 text-muted-foreground bg-background border-2 border-border"
-                  sideOffset={10}
-                >
-                  <div className="max-h-96 overflow-y-auto no-scrollbar">
-                    {/* Tooltip content loader */}
-                    {/* {tooltipContentLoader ? (
+                    <div className="max-h-96 overflow-y-auto no-scrollbar">
+                      {/* Tooltip content loader */}
+                      {/* {tooltipContentLoader ? (
                     <div className="flex space-x-1">
                        
                       {[0, 1, 2].map((i) => (
@@ -441,295 +474,314 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       ))}
                     </div>
                   ) : ( */}
-                    {/* <TooltipArrow className="bg-red-500" /> */}
-                    <div className="space-y-1 mb-4">
-                      {name && (
-                        <h3 className="text-lg text-secondary-foreground font-bold capitalize">
-                          {name}
-                        </h3>
+                      {/* <TooltipArrow className="bg-red-500" /> */}
+                      <div className="space-y-1 mb-4">
+                        {name && (
+                          <h3 className="text-lg text-secondary-foreground font-bold capitalize">
+                            {name}
+                          </h3>
+                        )}
+                        {creator?.user_name && (
+                          <p className="text-sm opacity-90">
+                            @{creator.user_name}
+                          </p>
+                        )}
+                      </div>
+
+                      {organization && (
+                        <div className="text-sm mb-1">
+                          <span className="text-secondary-foreground">
+                            Organization:{" "}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {organization}
+                          </span>
+                        </div>
                       )}
-                      {creator?.user_name && (
-                        <p className="text-sm opacity-90">
-                          @{creator.user_name}
+
+                      {modelName && (
+                        <div className="text-sm mb-1">
+                          <span className="text-secondary-foreground">
+                            Model:{" "}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {modelName}
+                          </span>
+                        </div>
+                      )}
+
+                      {modelType && (
+                        <div className="text-sm">
+                          <span className="text-secondary-foreground">
+                            Output Type:{" "}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {modelType}
+                          </span>
+                        </div>
+                      )}
+
+                      {description && (
+                        <p className="text-sm text-muted-foreground mb-4 mt-2">
+                          {description.charAt(0).toUpperCase() +
+                            description.slice(1)}
                         </p>
                       )}
+
+                      {/* Info Sections */}
+                      <div className="space-y-2 mb-4 text-sm">
+                        {createdAt && (
+                          <div>
+                            <span className="text-secondary-foreground"> </span>
+                            <span className="text-muted-foreground">
+                              {new Date(createdAt).toLocaleDateString("en-US", {
+                                month: "short",
+                                day: "2-digit",
+                                year: "numeric",
+                              })}
+                              {time && ` - ${time} mins`}
+                            </span>
+                          </div>
+                        )}
+
+                        {tags && tags.length > 0 && (
+                          <div>
+                            <span className="text-secondary-foreground">
+                              Tags:{" "}
+                            </span>
+                            <span className="text-muted-foreground">
+                              {tags.join(", ")}
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     </div>
+                  </TooltipContent>
+                  {imageFillMode === "blur" ? (
+                    <>
+                      {/* Blurred Background */}
+                      {/* <video
+                        className="absolute inset-0 z-10 w-full h-full object-cover"
+                        // src={resolveCourseImageUrl(course)}
+                        src="https://video-previews.elements.envatousercontent.com/files/4d7e1742-cb30-485a-b8b2-1006e277114e/video_preview_h264.mp4"
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="auto"
+                      /> */}
 
-                    {organization && (
-                      <div className="text-sm mb-1">
-                        <span className="text-secondary-foreground">
-                          Organization:{" "}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {organization}
-                        </span>
-                      </div>
-                    )}
+                      {/* <Image
+                        src={currentImage || "./placeholder.svg"}
+                        alt={name}
+                        fill
+                        className="object-cover blur-xl scale-110 opacity-60"
+                      /> */}
+                      {/* Main Image */}
+                      {/* <Image
+                        src={currentImage || "./placeholder.svg"}
+                        alt={name}
+                        fill
+                        className="object-contain z-10"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      /> */}
+                      <video
+                        className="absolute inset-0 w-full h-full object-cover rounded-3xl"
+                        src={currentImage}
+                        poster={currentImage || "./placeholder.svg"} // webp image fallback
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                      />
 
-                    {modelName && (
-                      <div className="text-sm mb-1">
-                        <span className="text-secondary-foreground">
-                          Model:{" "}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {modelName}
-                        </span>
-                      </div>
-                    )}
-
-                    {modelType && (
-                      <div className="text-sm">
-                        <span className="text-secondary-foreground">
-                          Output Type:{" "}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {modelType}
-                        </span>
-                      </div>
-                    )}
-
-                    {description && (
-                      <p className="text-sm text-muted-foreground mb-4 mt-2">
-                        {description.charAt(0).toUpperCase() +
-                          description.slice(1)}
-                      </p>
-                    )}
-
-                    {/* Info Sections */}
-                    <div className="space-y-2 mb-4 text-sm">
-                      {createdAt && (
-                        <div>
-                          <span className="text-secondary-foreground"> </span>
-                          <span className="text-muted-foreground">
-                            {new Date(createdAt).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "2-digit",
-                              year: "numeric",
-                            })}
-                            {time && ` - ${time} mins`}
-                          </span>
-                        </div>
-                      )}
-
-                      {tags && tags.length > 0 && (
-                        <div>
-                          <span className="text-secondary-foreground">
-                            Tags:{" "}
-                          </span>
-                          <span className="text-muted-foreground">
-                            {tags.join(", ")}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </TooltipContent>
-              </Tooltip>
-              {imageFillMode === "blur" ? (
-                <>
-                  {/* Blurred Background */}
-                  <Image
-                    src={currentImage || "./placeholder.svg"}
-                    alt={name}
-                    fill
-                    className="object-cover blur-xl scale-110 opacity-60"
-                  />
-                  {/* Main Image */}
-                  <Image
-                    src={currentImage || "./placeholder.svg"}
-                    alt={name}
-                    fill
-                    className="object-contain z-10"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  />
-                </>
-              ) : (
-                <Image
-                  src={currentImage || "./placeholder.svg"}
-                  alt={name}
-                  fill
-                  className="object-cover rounded-3xl"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                />
-              )}
-              {rating && rating > 0 ? (
-                <Badge
-                  data-nprogress-disable
-                  className={cn(
-                    "absolute bottom-1 right-2 flex items-center gap-0.5 font-medium",
-                    isAiApp
-                      ? "text-[12px] px-1 py-0 leading-[0.35] sm:text-sm sm:px-2 sm:py-0.5 sm:leading-normal"
-                      : "px-2 text-sm"
+                    </>
+                  ) : (
+                    <Image
+                      src={currentImage || "./placeholder.svg"}
+                      alt={name}
+                      fill
+                      className="object-cover rounded-3xl"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    />
                   )}
-                  variant="secondary"
-                >
-                  <Star
-                    className={cn(
-                      "fill-yellow-400 text-yellow-400",
-                      isAiApp ? "w-2.5 h-2.5 sm:w-3 sm:h-3" : "w-3 h-3"
-                    )}
-                  />
-                  <span className="font-medium text-white text-xs">
-                    {rating.toFixed(1)}
-                  </span>
-                  {isProd && (
-                    <button
-                      onClick={handleLike}
-                      disabled={loading}
+                  {rating && rating > 0 ? (
+                    <Badge
+                      data-nprogress-disable
                       className={cn(
-                        " z-10 flex items-center bg-transparent gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
-                        " backdrop-blur-sm hover:bg-black/80",
-                        isLiked ? "text-red-400" : "text-white",
-                        loading && "opacity-50 cursor-not-allowed"
+                        "absolute bottom-1 right-2 flex items-center gap-0.5 font-medium",
+                        isAiApp
+                          ? "text-[12px] px-1 py-0 leading-[0.35] sm:text-sm sm:px-2 sm:py-0.5 sm:leading-normal"
+                          : "px-2 text-sm"
                       )}
+                      variant="secondary"
                     >
-                      <Heart
-                        className={cn("w-3 h-3", isLiked && "fill-red-400")}
+                      <Star
+                        className={cn(
+                          "fill-yellow-400 text-yellow-400",
+                          isAiApp ? "w-2.5 h-2.5 sm:w-3 sm:h-3" : "w-3 h-3"
+                        )}
                       />
                       <span className="font-medium text-white text-xs">
-                        {likeCount}
+                        {rating.toFixed(1)}
                       </span>
-                    </button>
-                  )}
-                </Badge>
-              ) : (
-                ""
-              )}
-
-              {isBlog && createdAt && (
-                <Badge
-                  className="absolute bottom-1 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
-                  variant="secondary"
-                >
-                  <span className="font-medium">
-                    {new Date(createdAt).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "2-digit",
-                      year: "numeric",
-                    })}{" "}
-                    {time && ` - ${time} mins`}
-                  </span>
-                </Badge>
-              )}
-            </div>
-            <Badge
-              className={`absolute ${
-                profilecard || productCard
-                  ? "top-8 left-7 md:top-2 md:left-2"
-                  : "top-4 left-4 sm:top-2 sm:left-2"
-              } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
-              variant="secondary"
-            >
-              {modelType || categoryLabel || "General"}
-            </Badge>
-            <CardContent
-              className={` ${productCard ? "my-1 sm:my-4" : "mt-4"}`}
-            >
-              {modelName && (
-                <Badge
-                  className="px-4 mb-4 text-sm font-medium shadow-sm"
-                  variant="outline"
-                >
-                  {modelName}
-                </Badge>
-              )}
-              {organization && (
-                <Badge
-                  className="px-4 mb-4 text-sm font-medium shadow-sm"
-                  variant="outline"
-                >
-                  {organization}
-                </Badge>
-              )}
-              <h3
-                className={`font-bold text-sm sm:text-base text-foreground overflow-hidden ${
-                  isBlog ? "line-clamp-2" : "line-clamp-1"
-                } capitalize`}
-              >
-                {name}
-              </h3>
-            </CardContent>
-            <CardFooter
-              className={`flex justify-between gap-2 ${
-                productCard && "pb-0 sm:pb-4"
-              } ${footerClass}`}
-            >
-              {showCostInfo && (
-                <Badge
-                  className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
-                  variant="secondary"
-                >
-                  {finalPrice === 0 ? (
-                    <span className="text-green-200 mr-1">Free</span>
-                  ) : isWorkshop || rupee ? (
-                    <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
-                      ₹{finalPrice}
-                    </span>
-                  ) : (
-                    <span className="inline-flex justify-center items-center gap-2 rounded text-sm font-bold ">
-                      <Image
-                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                        // src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
-                        alt="Coin"
-                        width={14}
-                        height={14}
-                      />
-                      {finalPrice % 1 !== 0 &&
-                      finalPrice.toString().split(".")[1]?.length > 5
-                        ? finalPrice.toFixed(5)
-                        : finalPrice}
-                    </span>
-                  )}
-                </Badge>
-              )}
-              {buybtn ? (
-                <>
-                  {productUserId && productUserId === user?.id ? (
-                    <Badge
-                      className="px-3 py-1 text-sm font-medium shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
-                      variant="default"
-                    >
-                      <span className="text-ring mr-1">
-                        <Eye size={16} />
-                      </span>
-                      <span className="relative z-10 flex items-center gap-2">
-                        View
-                      </span>
-                      {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
+                      {isProd && (
+                        <button
+                          onClick={handleLike}
+                          disabled={loading}
+                          className={cn(
+                            " z-10 flex items-center bg-transparent gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
+                            " backdrop-blur-sm hover:bg-black/80",
+                            isLiked ? "text-red-400" : "text-white",
+                            loading && "opacity-50 cursor-not-allowed"
+                          )}
+                        >
+                          <Heart
+                            className={cn("w-3 h-3", isLiked && "fill-red-400")}
+                          />
+                          <span className="font-medium text-white text-xs">
+                            {likeCount}
+                          </span>
+                        </button>
+                      )}
                     </Badge>
                   ) : (
-                    <div onClick={(e) => e.stopPropagation()}>
+                    ""
+                  )}
+
+                  {isBlog && createdAt && (
+                    <Badge
+                      className="absolute bottom-1 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
+                      variant="secondary"
+                    >
+                      <span className="font-medium">
+                        {new Date(createdAt).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "2-digit",
+                          year: "numeric",
+                        })}{" "}
+                        {time && ` - ${time} mins`}
+                      </span>
+                    </Badge>
+                  )}
+                </div>
+                <Badge
+                  className={`absolute ${profilecard || productCard
+                    ? "top-8 left-7 md:top-2 md:left-2"
+                    : "top-4 left-4 sm:top-2 sm:left-2"
+                    } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
+                  variant="secondary"
+                >
+                  {modelType || categoryLabel || "General"}
+                </Badge>
+                <CardContent
+                  className={` ${productCard ? "my-1 sm:my-4" : "mt-4"}`}
+                >
+                  {modelName && (
+                    <Badge
+                      className="px-4 mb-4 text-sm font-medium shadow-sm"
+                      variant="outline"
+                    >
+                      {modelName}
+                    </Badge>
+                  )}
+                  {organization && (
+                    <Badge
+                      className="px-4 mb-4 text-sm font-medium shadow-sm"
+                      variant="outline"
+                    >
+                      {organization}
+                    </Badge>
+                  )}
+                  <h3
+                    className={`font-bold text-sm sm:text-base text-foreground overflow-hidden ${isBlog ? "line-clamp-2" : "line-clamp-1"
+                      } capitalize`}
+                  >
+                    {name}
+                  </h3>
+                </CardContent>
+                <CardFooter
+                  className={`flex justify-between gap-2 ${productCard && "pb-0 sm:pb-4"
+                    } ${footerClass}`}
+                >
+                  {showCostInfo && (
+                    <Badge
+                      className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
+                      variant="secondary"
+                    >
+                      {finalPrice === 0 ? (
+                        <span className="text-green-200 mr-1">Free</span>
+                      ) : isWorkshop || rupee ? (
+                        <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
+                          ₹{finalPrice}
+                        </span>
+                      ) : (
+                        <span className="inline-flex justify-center items-center gap-2 rounded text-sm font-bold ">
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                            // src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
+                            alt="Coin"
+                            width={14}
+                            height={14}
+                          />
+                          {finalPrice % 1 !== 0 &&
+                            finalPrice.toString().split(".")[1]?.length > 5
+                            ? finalPrice.toFixed(5)
+                            : finalPrice}
+                        </span>
+                      )}
+                    </Badge>
+                  )}
+                  {buybtn ? (
+                    <>
+                      {productUserId && productUserId === user?.id ? (
+                        <Badge
+                          className="px-3 py-1 text-sm font-medium shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
+                          variant="default"
+                        >
+                          <span className="text-ring mr-1">
+                            <Eye size={16} />
+                          </span>
+                          <span className="relative z-10 flex items-center gap-2">
+                            View
+                          </span>
+                          {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
+                        </Badge>
+                      ) : (
+                        <div onClick={(e) => e.stopPropagation()}>
+                          <Badge
+                            className="px-3 py-1 text-sm font-semibold shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
+                            variant="default"
+                          >
+                            <span className="text-ring mr-1">
+                              <Compass size={16} />
+                            </span>
+                            <span className="relative z-10 flex items-center gap-2">
+                              Explore
+                            </span>
+                            {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
+                          </Badge>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
                       <Badge
-                        className="px-3 py-1 text-sm font-semibold shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
+                        className="px-4 py-1.5 text-sm font-medium shadow-sm"
                         variant="default"
                       >
-                        <span className="text-ring mr-1">
-                          <Compass size={16} />
-                        </span>
-                        <span className="relative z-10 flex items-center gap-2">
-                          Explore
-                        </span>
-                        {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
+                        <span className="text-ring mr-1">✦</span>{" "}
+                        {customButtonText || "Try"}
                       </Badge>
-                    </div>
+                    </>
                   )}
-                </>
-              ) : (
-                <>
-                  <Badge
-                    className="px-4 py-1.5 text-sm font-medium shadow-sm"
-                    variant="default"
-                  >
-                    <span className="text-ring mr-1">✦</span>{" "}
-                    {customButtonText || "Try"}
-                  </Badge>
-                </>
-              )}
-            </CardFooter>
-          </Card>
+                </CardFooter>
+              </Card>
+            </TooltipTrigger>
+          </Tooltip>
         </Link>
       </div>
-    </TooltipProvider>
+    </TooltipProvider >
   );
 };
 

@@ -29,6 +29,7 @@ export default async function WorkshopPage({
 }: {
   params: { slug: string };
 }) {
+  // console.log({ params });
   try {
     const slug = params.slug;
     // Use slug-based endpoint from our custom public API

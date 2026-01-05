@@ -48,7 +48,7 @@ export default function AcademyNavbar() {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
       const clickedInsideNavbar = navRef.current?.contains(target);
-      
+
       // Only close if clicked outside the entire navbar
       if (!clickedInsideNavbar) {
         setOpen(false);
@@ -67,7 +67,7 @@ export default function AcademyNavbar() {
   const fetchMenuData = async () => {
     try {
       setLoading(true);
-      
+
       // Fetch all data in parallel for better performance
       const [workshopsRes, freeCoursesRes, paidCoursesRes] = await Promise.all([
         // Fetch ONLY upcoming published workshops (not outdated)
@@ -107,7 +107,7 @@ export default function AcademyNavbar() {
   };
 
   return (
-    
+
     <nav
       ref={navRef}
       onMouseLeave={() => setOpen(false)}
@@ -117,7 +117,7 @@ export default function AcademyNavbar() {
                  w-[1400px] max-w-[98%]"
     >
       <div className="flex items-center justify-between text-white font-medium w-full">
-        
+
         {/* Logo */}
         <Link href="/ai-academy" className="flex items-center academylogo min-h-[40px]">
           <Icons.academylogo
@@ -135,15 +135,15 @@ export default function AcademyNavbar() {
         {/* Desktop Explore Dropdown */}
         <div className="hidden lg:flex gap-4 relative">
           <Link href={isMainPage ? "#business" : "/ai-academy#business"}>
-                      <Button
-                      variant="outline"
-                      size="lg"
-                        className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1"
-                      >
-                        For Business
-                        <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
-                      </Button>
-                  </Link>
+            <Button
+              variant="outline"
+              size="lg"
+              className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1"
+            >
+              For Business
+              <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+            </Button>
+          </Link>
           <button
             ref={buttonRef}
             onClick={() => setOpen(!open)}
@@ -172,8 +172,8 @@ export default function AcademyNavbar() {
       {/* Mobile Menu */}
       {mobileMenuOpen && (
         <div className="lg:hidden mt-4 w-full rounded-xl bg-secondary p-4 space-y-3">
-          <Link 
-            href={isMainPage ? "#business" : "/ai-academy#business"} 
+          <Link
+            href={isMainPage ? "#business" : "/ai-academy#business"}
             className="block py-2 px-4 hover:bg-accent rounded-lg transition-colors"
             onClick={() => setMobileMenuOpen(false)}
           >
@@ -224,7 +224,7 @@ export default function AcademyNavbar() {
 
       {/* Mega Menu Panel - Desktop Only */}
       {open && (
-        <div 
+        <div
           ref={dropdownRef}
           className="hidden lg:block mt-4 w-full rounded-xl bg-muted p-4 md:p-6"
         >
@@ -274,7 +274,7 @@ export default function AcademyNavbar() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 text-white">
-              
+
               {/* Column 1: Recent Workshops */}
               <div className="p-4 rounded-xl border border-border bg-secondary">
                 <h3 className="text-lg font-semibold flex items-center gap-2 text-secondary-foreground mb-2">
@@ -390,6 +390,6 @@ export default function AcademyNavbar() {
         </div>
       )}
     </nav>
-   
+
   );
 }

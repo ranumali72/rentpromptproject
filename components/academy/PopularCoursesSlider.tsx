@@ -163,7 +163,7 @@ export default function PopularCoursesSlider({
       <div className={containerClassName}>
         {title}
         {subtitle}
-        <div className="w-full overflow-hidden transition-all duration-300">
+        <div className="w-3/4 overflow-hidden transition-all duration-300">
           <HorizontalScrollContainer
             key={`slider-${isMobile ? "mobile" : "desktop"}-${shouldAutoScroll}`}
             className="py-2 px-4 sm:px-6 md:px-0"
