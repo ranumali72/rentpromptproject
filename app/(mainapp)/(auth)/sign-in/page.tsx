@@ -16,7 +16,7 @@ import {
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, Suspense } from "react";
 import Container from "@/components/ui/container";
 import { User } from "@/server/payload-types";
 import { signIn } from "next-auth/react";
@@ -42,19 +42,10 @@ const GithubIcon = () => (
 const ONBOARDING_CUTOFF_DATE = new Date('2025-12-19T00:00:00');
 
 const shouldShowOnboarding = (user: User): boolean => {
-  if (!user.createdAt) return false;
-  
-  const userCreatedAt = new Date(user.createdAt);
-  const isNewEnoughUser = userCreatedAt >= ONBOARDING_CUTOFF_DATE;
-  
-  // Check if user has completed onboarding
-  // When users complete or skip onboarding, interests are set
-  const hasCompletedOnboarding = user.genInfo?.interests && user.genInfo.interests.length > 0;
-  
-  return isNewEnoughUser && !hasCompletedOnboarding;
+  return !(user.onboardingCompleted === true);
 };
 
-const Page = () => {
+const SignInContent = () => {
   const searchParams = useSearchParams();
   const isSeller = searchParams.get("as") === "seller";
   const [isLoading, setIsLoading] = useState(false);
@@ -63,7 +54,29 @@ const Page = () => {
   const [user, setUser] = useState<User | null>(null);
   const redirectTo = searchParams.get("from") || "/";
   const encodedCredentials = searchParams.get("credentials");
+  const authError = searchParams.get("error");
+  const errorEmail = searchParams.get("email");
   const hasRun = useRef(false);
+
+  // Check Session on mount
+  useEffect(() => {
+    const checkUser = async () => {
+      try {
+        const { data } = await axios.get(
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/me`,
+            { withCredentials: true }
+        );
+        if (data?.user) {
+             toast.success("You are already signed in");
+             const destination = (!redirectTo || redirectTo.includes('/sign-in')) ? '/' : redirectTo;
+             window.location.replace(destination);
+        }
+      } catch (error) {
+        // Not logged in, stay here
+      }
+    };
+    checkUser();
+  }, []);
 
   const {
     register,
@@ -73,6 +86,36 @@ const Page = () => {
   } = useForm<TAuthCredentialsValidator>({
     resolver: zodResolver(AuthCredentialsValidator),
   });
+
+  // Handle Auth Errors
+  useEffect(() => {
+    if (errorEmail) {
+      setValue("email", errorEmail);
+    }
+    
+    // Add small timeout to ensure UI is ready
+    const timer = setTimeout(() => {
+      if (authError === 'email_account') {
+        toast.error(
+          `This email is registered with password. Please enter your password to login.`,
+          { duration: 5000 }
+        );
+      } else if (authError === 'use_google') {
+        toast.error(
+          `This email is registered with Google. Please login with google.`,
+          { duration: 5000 }
+        );
+      } else if (authError && authError.startsWith('use_')) {
+        const provider = authError.replace('use_', '');
+        toast.error(
+          `This email is registered with ${provider}. Please login with ${provider}.`,
+          { duration: 5000 }
+        );
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [authError, errorEmail, setValue]);
 
   // Handle OAuth callback with migration logic
   useEffect(() => {
@@ -420,4 +463,10 @@ const Page = () => {
     </React.Fragment>
   );
 };
+const Page = () => (
+  <Suspense fallback={<div className="flex h-screen w-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
+    <SignInContent />
+  </Suspense>
+);
+
 export default Page;
