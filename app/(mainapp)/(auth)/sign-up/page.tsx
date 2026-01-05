@@ -118,8 +118,22 @@ const Page = () => {
         // Continue with normal flow even if Dify setup fails
       }
 
-      toast.success(`Verification email sent to ${email}.`);
-      router.push("/verify-email?to=" + email);
+      // 3. Auto-login the user
+      const loginResponse = await axios.post('/api/auth/login', { email, password });
+    
+      if (loginResponse.data.success) {
+        toast.success('Account created! Verify your email to receive 25 credits.', {
+          duration: 5000,
+        });
+        
+        // Redirect to onboarding
+        window.location.replace('/onboarding/welcome');
+      } else {
+        // Fallback if auto-login fails
+        toast.success(`Verification email sent to ${email}.`);
+        router.push("/sign-in");
+      }
+      
       setLoading(false);
     } catch (e: any) {
       setLoading(false);
@@ -186,8 +200,8 @@ const Page = () => {
 
           {/* Right Side: Form */}
           <div className="w-full sm:w-[350px] md:w-1/2">
-            <p className="text-xl md:text-2xl font-bold mb-5">
-              ✨Sign up now and get 25
+            <p className="text-md md:text-2xl font-bold mb-5">
+              ✨Sign up now! Verify email to get 25
               <Image
                 src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                 alt="Coin"
@@ -195,7 +209,7 @@ const Page = () => {
                 height={26}
                 className="inline mb-1"
               />{" "}
-              credit!
+              credits!
             </p>
 
             <Button
