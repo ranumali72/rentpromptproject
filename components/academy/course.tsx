@@ -104,10 +104,15 @@ const CourseSection = () => {
 
   const formatDuration = (time?: string) => {
     if (!time) return 'Self-paced';
-    const hours = parseInt(time) || 0;
-    if (hours === 0) return 'Self-paced';
-    if (hours === 1) return '1 hour';
-    return `${hours} hours`;
+    // If it's just a number, assume hours (backward compatibility)
+    if (!isNaN(Number(time))) {
+      const hours = parseInt(time);
+      if (hours === 0) return 'Self-paced';
+      if (hours === 1) return '1 hour';
+      return `${hours} hours`;
+    }
+    // Otherwise return the free text
+    return time;
   };
 
   const getImageUrl = (course: Course) => {
