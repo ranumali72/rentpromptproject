@@ -197,6 +197,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
     const abortControllerRef = useRef<AbortController | null>(null); // For cancelling fetch requests
     const axiosCancelTokenRef = useRef<any>(null); // For cancelling axios requests
     const isCancelledRef = useRef(false); // Track if user cancelled generation
+    const [textareaHeight, setTextareaHeight] = useState(0); // Track textarea height for indicator positioning
     const [messages, setMessages] = useState<Message[]>([]);
     const [isLoadingMessages, setIsLoadingMessages] = useState(false);
     const [checkUser, setCheckUser] = useState<any>(null);
@@ -541,12 +542,18 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         if (!element) return;
         element.style.height = 'auto';
         element.style.height = `${element.scrollHeight}px`;
+        
+        // Track the parent container height for free tier indicator positioning
+        const container = element.closest('.w-full.max-w-3xl');
+        if (container && messages.length === 0 && !isLoadingMessages && !activeChatId) {
+            setTextareaHeight(container.clientHeight);
+        }
     };
 
     useEffect(() => {
         adjustTextareaHeight(landingTextareaRef.current);
         adjustTextareaHeight(chatTextareaRef.current);
-    }, [prompt, activeTab]);
+    }, [prompt, activeTab, messages.length, isLoadingMessages, activeChatId]);
 
 
     // Expose setActiveTab to parent
@@ -2786,7 +2793,13 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                 />
                                 {/* FREE TIER INDICATOR - Show ABOVE when new chat (centered) */}
                                 {checkUser && messages.length === 0 && !isLoadingMessages && !activeChatId && (
-                                    <div className="flex justify-center mt-6 md:mt-8 px-4 max-w-3xl mx-auto absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[120px]">
+                                    <div 
+                                        className="flex justify-center px-4 max-w-3xl mx-auto fixed left-1/2 -translate-x-1/2"
+                                        style={{
+                                            top: `calc(50% - ${textareaHeight / 2}px - 2rem)`,
+                                            transform: 'translateX(-50%)'
+                                        }}
+                                    >
                                         {activeTab === 'text' && (
                                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>

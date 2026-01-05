@@ -114,16 +114,19 @@ const TopHeader: React.FC<TopHeaderProps> = ({
             )}
           </div>
         </div>
-        <div className="flex gap-2 items-center">
-          <p className="shrink text-lg sm:text-[33px] capitalize text-navy-700 text-secondary-foreground">
-            <span className="font-bold capitalize">{displayTitle}</span>
-          </p>
-          {buttonLink && (
-            <Link prefetch={true} href={buttonLink} className="flex-shrink-0">
-              <Plus className="bg-primary text-primary-foreground hover:bg-primary/80 font-semibold h-8 w-8 p-2 rounded-full text-2xl text-[hsl(var(--primary-foreground))] transition-colors relative z-10 duration-300" />
-            </Link>
-          )}
-        </div>
+        {/* Show large title only when NOT on dashboard page */}
+        {lastSegment !== "dashboard" && (
+          <div className="flex gap-2 items-center">
+            <p className="shrink text-lg sm:text-[33px] capitalize text-navy-700 text-secondary-foreground">
+              <span className="font-bold capitalize">{displayTitle}</span>
+            </p>
+            {buttonLink && (
+              <Link prefetch={true} href={buttonLink} className="flex-shrink-0">
+                <Plus className="bg-primary text-primary-foreground hover:bg-primary/80 font-semibold h-8 w-8 p-2 rounded-full text-2xl text-[hsl(var(--primary-foreground))] transition-colors relative z-10 duration-300" />
+              </Link>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Right side: user balance */}
