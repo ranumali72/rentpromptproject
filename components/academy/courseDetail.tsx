@@ -456,7 +456,7 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
     <>
       <div className="lg:flex bg-background flex flex-col lg:flex-row justify-center">
 
-        <div className={`order-1 lg:order-2 px-4 sm:px-6 sm:pt-20 md:pt-36  lg:pt-36 `}>
+        <div className={`order-1 lg:order-2 px-4 pt-24 sm:pt-32 md:pt-36 sm:px-6 lg:pt-36 `}>
           {/* <div className={`max-w-xl w-[410px] hidden lg:flex ${show ? "opacity-100 visible" : "opacity-0 hidden"}`}>.</div> */}
           <div className={`w-full max-w-xl mx-auto text-center space-y-4 md:space-y-6 ${show ? "opacity-0 " : "opacity-100 block"}`}>
 
@@ -620,7 +620,7 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
             </div>
           </div>}
         </div>
-        <div className="lg:order-1 order-2 px-4 sm:px-6 sm:pt-20 md:pt-36  lg:pt-36 overflow-y-auto">
+        <div className="lg:order-1 order-2 px-4 sm:px-6 sm:pt-20 md:pt-36  lg:pt-36 overflow-y-auto p-4 md:p-6">
 
           <div className=" px-2">
 
