@@ -1,5 +1,7 @@
 import VerifyEmail from "@/components/VerifyEmail";
 import Image from "next/image";
+import { getServerSideUser } from "@/lib/payload-utils";
+import { cookies } from "next/headers";
 
 interface PageProps {
   searchParams: {
@@ -7,16 +9,19 @@ interface PageProps {
   };
 }
 
-const VerifyEmailPage = ({ searchParams }: PageProps) => {
+const VerifyEmailPage = async ({ searchParams }: PageProps) => {
   const token = searchParams.token;
   const toEmail = searchParams.to;
+  
+  const nextCookies = cookies();
+  const { user } = await getServerSideUser(nextCookies);
 
   return (
-    <div className="container relative flex pt-20 flex-col items-center justify-center lg:px-0">
+    <div className="container relative flex min-h-screen flex-col items-center justify-center lg:px-0">
       <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
         {token && typeof token === "string" ? (
           <div className="grid gap-6">
-            <VerifyEmail token={token} />
+            <VerifyEmail token={token} user={user} />
           </div>
         ) : (
           <div className="flex h-full flex-col items-center justify-center space-y-1">

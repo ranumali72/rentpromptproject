@@ -3,7 +3,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
 import debounce from "lodash.debounce";
 import axios from "axios";
-import { PencilIcon, Loader2 } from "lucide-react";
+import { PencilIcon, Loader2, BadgeCheck, BadgeAlert } from "lucide-react";
 import Link from "next/link";
 import { Button } from "../button";
 
@@ -28,6 +28,30 @@ const NameAndDetail = ({user}:NameAndDetailProps) => {
         formState: { errors },
         clearErrors
       } = useForm<FormData>();
+
+    const [resendLoading, setResendLoading] = useState(false);
+
+    const handleResendVerification = async () => {
+      setResendLoading(true);
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/verify-email-resend`, {
+          method: 'POST',
+          credentials: 'include',
+        });
+        const data = await response.json();
+        
+        if (response.ok && data.success) {
+          toast.success("Verification email sent! Please check your inbox.");
+        } else {
+          toast.error(data.message || "Failed to send verification email.");
+        }
+      } catch (error) {
+        console.error("Resend error:", error);
+        toast.error("Something went wrong. Please try again.");
+      } finally {
+        setResendLoading(false);
+      }
+    };
 
       const checkUsernameExists = async (user_name: string) => {
     try {
@@ -197,7 +221,36 @@ const NameAndDetail = ({user}:NameAndDetailProps) => {
                   </div>
                 </div>
               ) : (
-                <h4 className="text-xl font-bold">{username}</h4>
+                <div className="flex items-center gap-2">
+                  <h4 className="text-xl font-bold">{username}</h4>
+                   {user?.isVerified ? (
+                      <div className="group relative">
+                        <BadgeCheck className="w-5 h-5 text-green-500" />
+                        <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                          Verified
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <div className="group relative">
+                          <BadgeAlert className="w-5 h-5 text-yellow-500" />
+                           <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                            Not Verified
+                          </span>
+                        </div>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="h-7 text-xs border-yellow-500/50 text-yellow-500 hover:text-yellow-400 hover:bg-yellow-500/10"
+                          onClick={handleResendVerification}
+                          disabled={resendLoading}
+                        >
+                          {resendLoading ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
+                          {resendLoading ? 'Sending...' : 'Verify Email'}
+                        </Button>
+                      </div>
+                    )}
+                </div>
               )}
 
               {!isEditing && (

@@ -1,0 +1,60 @@
+import type { NextApiRequest, NextApiResponse } from "next";
+
+const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
+
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  try {
+    const { data } = req.query;
+    
+    if (!data || typeof data !== 'string') {
+      return res.redirect('/sign-in?error=invalid_data');
+    }
+
+    const loginData = JSON.parse(decodeURIComponent(data));
+    const { email, password, isNewUser, onboardingCompleted } = loginData;
+
+    // Call Payload CMS login API
+    const loginResponse = await fetch(`${PAYLOAD_URL}/api/users/login?depth=0`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+
+    const loginResult = await loginResponse.json();
+
+    if (!loginResponse.ok || !loginResult.token) {
+      return res.redirect('/sign-in?error=login_failed');
+    }
+
+    // Set the JWT cookie
+    const isProd = process.env.NODE_ENV === "production";
+    res.setHeader(
+      "Set-Cookie",
+      `payload-token=${loginResult.token}; Path=/; HttpOnly; ${
+        isProd ? "Secure; SameSite=None; Domain=.rentprompts.com;" : "SameSite=Lax;"
+      } Max-Age=${60 * 60 * 24 * 3}`
+    );
+
+    // Determine redirect destination
+    let redirectUrl = '/';
+    
+    if (isNewUser || !onboardingCompleted) {
+      // New user OR user hasn't completed onboarding
+      redirectUrl = '/onboarding/welcome';
+    } else {
+      // Existing user with completed onboarding - go to callback URL or home
+      const callbackUrl = req.cookies['next-auth.callback-url'] || '/';
+      redirectUrl = callbackUrl;
+      
+      // Prevent redirect loop to sign-in page
+      if (redirectUrl.includes('/sign-in') || redirectUrl.includes('/sign-up')) {
+        redirectUrl = '/';
+      }
+    }
+
+    return res.redirect(redirectUrl);
+  } catch (error) {
+    console.error("OAuth complete error:", error);
+    return res.redirect('/sign-in?error=oauth_failed');
+  }
+}
