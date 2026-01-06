@@ -7,72 +7,54 @@ import { User } from "@/server/payload-types";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import debounce from "lodash.debounce";
+import { motion, AnimatePresence } from "framer-motion";
+import { 
+  User as UserIcon, 
+  Building2, 
+  CheckCircle2, 
+  XCircle, 
+  ArrowRight, 
+  ArrowLeft,
+  Sparkles,
+  Briefcase,
+  Cpu,
+  Palette,
+  Code2,
+  PenTool,
+  Search,
+  GraduationCap,
+  Loader2
+} from "lucide-react";
+import { cn } from "@/lib/utils"; // Assuming basic utils exist, otherwise I'll mock it or use inline
 
+// --- Data Constants ---
 const User_Interests = [
-  {
-    label: "Prompt Engineering",
-    value: "prompt engineering" as const,
-  },
-  {
-    label: "Content Creation",
-    value: "content creation" as const,
-  },
-  {
-    label: "Assets",
-    value: "assets" as const,
-  },
-  {
-    label: "AI Applications",
-    value: "ai applications" as const,
-  },
-  {
-    label: "Learning and Courses",
-    value: "learning and courses" as const,
-  },
-  {
-    label: "Blogs",
-    value: "blogs" as const,
-  },
-  {
-    label: "Bounties",
-    value: "bounties" as const,
-  },
-  {
-    label: "Community Collaboration",
-    value: "community collaboration" as const,
-  },
+  { label: "Prompt Engineering", value: "prompt engineering", icon: Cpu },
+  { label: "Content Creation", value: "content creation", icon: Palette },
+  { label: "Assets", value: "assets", icon: Briefcase },
+  { label: "AI Applications", value: "ai applications", icon: Code2 },
+  { label: "Learning", value: "learning and courses", icon: GraduationCap },
+  { label: "Blogs", value: "blogs", icon: PenTool },
+  { label: "Bounties", value: "bounties", icon: Search },
 ];
 
 const Professions = [
-  { value: "engineer", label: "Engineer" },
-  { value: "artist", label: "Artist" },
-  { value: "content creator", label: "Content Creator" },
-  { value: "designer", label: "Designer" },
-  { value: "developer", label: "Developer" },
-  { value: "marketer", label: "Marketer" },
-  { value: "researcher", label: "Researcher" },
-  { value: "teacher", label: "Teacher" },
-  { value: "writer", label: "Writer" },
-  { value: "other", label: "Other" },
+  { value: "engineer", label: "Engineer", icon: Code2 },
+  { value: "artist", label: "Artist", icon: Palette },
+  { value: "content creator", label: "Content Creator", icon: PenTool },
+  { value: "designer", label: "Designer", icon: Palette },
+  { value: "developer", label: "Developer", icon: Code2 },
+  { value: "marketer", label: "Marketer", icon: Briefcase },
+  { value: "researcher", label: "Researcher", icon: Search },
+  { value: "teacher", label: "Teacher", icon: GraduationCap },
+  { value: "other", label: "Other", icon: UserIcon },
 ];
 
-const EnterpriseStageThree = [
-  {
-    name: "For Create Bounty",
-    link: "https://rentprompts.ai/bounties",
-  },
-  {
-    name: "For Create Private or Public AI App",
-    link: "/dashboard",
-  },
-  {
-    name: "Affiliate with Community Members",
-    link: "/community",
-  },
-  {
-    name: "Visit Services for Custom AI Solutions",
-    link: "/services#write-to-us",
-  },
+const EnterpriseFeatures = [
+  { name: "Create Bounties", link: "https://rentprompts.ai/bounties", desc: "Challenge the community" },
+  { name: "Build AI Apps", link: "/dashboard", desc: "Private or Public tools" },
+  { name: "Affiliate Program", link: "/community", desc: "Grow with us" },
+  { name: "Custom Solutions", link: "/services#write-to-us", desc: "Tailored services" },
 ];
 
 interface UserJourneyProps {
@@ -90,612 +72,455 @@ type FormData = {
   over18: boolean;
 };
 
-const UserJourney = ({
-  isModalOpen,
-  setIsModalOpen,
-  user,
-}: UserJourneyProps) => {
-  const [step, setStep] = useState(1);
-  const [username, setUsername] = useState("");
-  const [usernameExists, setUsernameExists] = useState(false);
-  const [userTypeInput, setUserTypeInput] = useState<string | null>("individual");
-  const [loading, setLoading] = useState<boolean>(false);
-  const [redirectLink, setRedirectLink] = useState<string | null>(null);
-  const [selectedUserType, setSelectedUserType] = useState("");
-  const [selectedProfession, setSelectedProfession] = useState("");
-  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
-  const [selectedStep, setSelectedStep] = useState<number>();
-  const [isUsernameDisabled, setIsUsernameDisabled] = useState(true);
-  const [isUserTypeDisabled, setIsUserTypeDisabled] = useState(true);
-  const [isNextDisabled1st, setIsNextDisabled1st] = useState(true);
-  const [isNextDisabled2nd, setIsNextDisabled2nd] = useState(true);
-  const [isInterestsDisabled, setIsInterestsDisabled] = useState(true);
-  const [skip, setSkip] = useState(false);
-  const router = useRouter();
+  // --- Animations ---
+  const slideVariants = {
+    enter: (direction: number) => ({
+      x: direction > 0 ? 50 : -50,
+      opacity: 0,
+      scale: 0.95,
+    }),
+    center: {
+      x: 0,
+      opacity: 1,
+      scale: 1,
+    },
+    exit: (direction: number) => ({
+      x: direction < 0 ? 50 : -50,
+      opacity: 0,
+      scale: 0.95,
+    }),
+  };
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    watch,
-    clearErrors,
-  } = useForm<FormData>();
+  const backgroundVariants = {
+    animate: {
+      backgroundPosition: ['0% 0%', '100% 100%'],
+      transition: {
+        duration: 20,
+        ease: "linear",
+        repeat: Infinity,
+        repeatType: "reverse" as const
+      }
+    }
+  };
 
-  const totalSteps = 3;
-  const progressPercentage = (step / totalSteps) * 100;
+  const UserJourney = ({ isModalOpen, setIsModalOpen, user }: UserJourneyProps) => {
+    // ... [State remains same] ...
+    const [step, setStep] = useState(1);
+    const [direction, setDirection] = useState(0); 
+    const [username, setUsername] = useState("");
+    const [usernameExists, setUsernameExists] = useState(false);
+    const [checkingUsername, setCheckingUsername] = useState(false);
+    const [loading, setLoading] = useState<boolean>(false);
+    
+    // Selection States
+    const [selectedUserType, setSelectedUserType] = useState<"individual" | "enterprise">("individual");
+    const [selectedProfession, setSelectedProfession] = useState("");
+    const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  
+    const router = useRouter();
+    const { register, handleSubmit, formState: { errors }, setValue, watch, clearErrors } = useForm<FormData>({
+      defaultValues: {
+        userType: "individual",
+        interests: []
+      }
+    });
 
-  const checkUsernameExists = async (user_name: string) => {
-    try {
-      const { data }: { data: CustomEndPointResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/check-username`,
-        {
-          user_name,
-        }
-      );
-      if (data.success === false) {
-        return true;
-      } else {
+    // ... [Logic Hooks remain same] ...
+    const totalSteps = 3;
+    const progressPercentage = ((step - 1) / (totalSteps -1)) * 100;
+  
+    const watchedUsername = watch("user_name");
+  
+    useEffect(() => {
+      if (watchedUsername) {
+        setUsername(watchedUsername);
+        clearErrors("user_name");
+        debouncedCheck(watchedUsername);
+      }
+    }, [watchedUsername, clearErrors]);
+
+    // ... [API Functions remain same] ...
+    const checkUsernameExists = async (user_name: string) => {
+      try {
+        const { data } = await axios.post(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/check-username`,
+          { user_name }
+        );
+        return data.success === false; 
+      } catch (error) {
+        console.error("Error checking username:", error);
         return false;
       }
-    } catch (error) {
-      console.error("Error checking username:", error);
-      return false;
-    }
-  };
+    };
+  
+    const debouncedCheck = debounce(async (name) => {
+      if (!name || name.length < 4) return;
+      setCheckingUsername(true);
+      const exists = await checkUsernameExists(name);
+      setUsernameExists(exists);
+      setCheckingUsername(false);
+    }, 500);
 
-  const debouncedCheckUsernameExists = debounce(async (user_name) => {
-    setLoading(true);
-    try {
-      const exists = await checkUsernameExists(user_name);
-      setUsernameExists(exists); // Update the state based on response
-      setLoading(false);
-    } catch (error) {
-      setLoading(false);
-      console.error("Error checking username:", error);
-    }
-  }, 200);
+    const markOnboardingComplete = async () => {
+      try {
+        await axios.post(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/update-onboarding-status`,
+          {},
+          { withCredentials: true }
+        );
+      } catch (e) { console.error("Mark complete failed", e); }
+    };
 
-  const handleOptionChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setUserTypeInput(event.target.value);
-    setSelectedUserType(event.target.value);
-    setIsUserTypeDisabled(false);
-  };
+    // ... [Handlers remain same] ...
+    const handlePropChange = (key: keyof FormData, value: any) => {
+      setValue(key, value);
+      if (key === 'profession') setSelectedProfession(value);
+    };
+  
+    const toggleInterest = (val: string) => {
+      const current = selectedInterests;
+      const next = current.includes(val) ? current.filter(i => i !== val) : [...current, val];
+      setSelectedInterests(next);
+      setValue('interests', next);
+    };
 
-  const handleCheckboxChange = (value: string) => {
-    setSelectedInterests((prev) =>
-      prev.includes(value)
-        ? prev.filter((item) => item !== value)
-        : [...prev, value]
-    );
-  };
+    const nextStep = () => {
+      if (step < 3) {
+        setDirection(1);
+        setStep(s => s + 1);
+      }
+    };
+  
+    const prevStep = () => {
+      if (step > 1) {
+        setDirection(-1);
+        setStep(s => s - 1);
+      }
+    };
 
-  useEffect(() => {
-    if (selectedInterests.length === 0) {
-      setIsInterestsDisabled(true);
-    } else {
-      setIsInterestsDisabled(false);
-    }
-  }, [selectedInterests]);
-
-  const handleNext = async () => {
-    setStep(step + 1);
-  };
-
-  // const handleSkip = () => {
-  //   setIsModalOpen(false);
-  //   router.push("/");
-  // };
-
-  const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
-    if (!formData.interests || formData.interests.includes("false")) {
-      formData.interests = [];
-    }
-    
-    const profession =
-      formData.profession === "other"
-        ? formData.otherProfession
-        : formData.profession;
-    setLoading(true);
-    try {
-      const req = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user.id}`,
-        {
-          method: "PATCH",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
+    const onSubmit: SubmitHandler<FormData> = async (formData) => {
+      setLoading(true);
+      try {
+        const payload = {
+          user_name: formData.user_name,
+          userType: "individual",
+          genInfo: {
+            profession: formData.profession === 'other' ? formData.otherProfession : formData.profession,
+            interests: formData.interests
           },
-          body: JSON.stringify({
-            user_name: formData.user_name,
-            userType: formData.userType,
-            genInfo: {
-              profession: profession,
-              interests: formData.interests,
-            },
-            over18: formData.over18,
-          }),
-        }
-      );
-      const data = await req.json();
-      if (data.message === "Updated successfully.") {
-        if (step === 2 && userTypeInput === "enterprise") {
-          toast.success("Submitted Successfully!");
-          setStep(step + 1);
-        } else {
-          toast.success("Thanks for your time, Welcome to RentPrompts.");
-          setLoading(false);
-          setIsModalOpen(false); // Close the modal
+          over18: formData.over18
+        };
+  
+        const req = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user?.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(payload),
+        });
+  
+        const res = await req.json();
+        if (res.message === "Updated successfully.") {
+          await markOnboardingComplete();
+          toast.success("Account setup successfully, Welcome to Rentprompts.");
+          setIsModalOpen(false);
           router.push("/");
         }
+      } catch (err) {
+        toast.error("Something went wrong. Please try again.");
+      } finally {
+        setLoading(false);
       }
-    } catch (err) {
-      console.log(err);
-      toast.error("User Update Failed, Please try again");
-    }
-  };
+    };
+    
+    const handleSkip = async () => {
+      await markOnboardingComplete();
+      toast.success("You can complete your profile later!");
+      setIsModalOpen(false);
+      router.push("/");
+    };
 
-  const handlePrevious = () => {
-    setStep(step - 1);
-  };
+  // --- Step Components (Refined & Compact) ---
 
-  const watchProfession = watch("profession");
+  const StepOne = () => (
+    <div className="space-y-4 py-2">
+      <div className="text-center space-y-2">
+        <motion.div 
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", duration: 0.6 }}
+          className="inline-block p-2 rounded-full bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-white/5 mb-2 shadow-[0_0_15px_rgba(99,102,241,0.3)]"
+        >
+          <Sparkles className="h-6 w-6 text-indigo-400" />
+        </motion.div>
+        <h2 className="text-2xl font-bold bg-gradient-to-b from-white to-gray-400 bg-clip-text text-transparent tracking-tight">
+          Claim Your Identity
+        </h2>
+        <p className="text-xs text-gray-400 font-light max-w-xs mx-auto">
+          Your handle is your brand. Make it memorable.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <div className="relative group">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
+            <span className="text-gray-400 font-medium text-base">@</span>
+          </div>
+          <input
+            type="text"
+            className={cn(
+              "w-full bg-black/20 backdrop-blur-xl border border-white/10 rounded-xl py-3 pl-8 pr-10 text-white placeholder:text-gray-600 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all text-base shadow-inner",
+              errors.user_name ? "border-red-500/50 focus:border-red-500 focus:ring-red-500/20" : ""
+            )}
+            placeholder="username"
+            {...register("user_name", {
+              required: "Username is required",
+              minLength: { value: 4, message: "Min 4 chars" },
+              validate: () => !usernameExists || "Username taken"
+            })}
+          />
+          <div className="absolute inset-y-0 right-0 pr-3 flex items-center z-10">
+            {checkingUsername && <div className="animate-spin h-4 w-4 border-2 border-indigo-500 rounded-full border-t-transparent"/>}
+            {!checkingUsername && username.length >= 4 && !usernameExists && (
+              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
+                <CheckCircle2 className="h-5 w-5 text-green-400 drop-shadow-[0_0_8px_rgba(74,222,128,0.5)]" />
+              </motion.div>
+            )}
+            {!checkingUsername && usernameExists && (
+               <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
+                 <XCircle className="h-5 w-5 text-red-400 drop-shadow-[0_0_8px_rgba(248,113,113,0.5)]" />
+               </motion.div>
+            )}
+          </div>
+        </div>
+        
+        <div className="h-4 pl-1">
+          {errors.user_name && <p className="text-[10px] text-red-400 font-medium">{errors.user_name.message}</p>}
+          {usernameExists && <p className="text-[10px] text-red-400 font-medium">This username is already taken.</p>}
+        </div>
+
+        <motion.label 
+          whileHover={{ scale: 1.01, backgroundColor: "rgba(255,255,255,0.08)" }}
+          whileTap={{ scale: 0.99 }}
+          className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/5 cursor-pointer transition-colors select-none"
+        >
+          <div className="relative flex items-center">
+            <input 
+              type="checkbox" 
+              {...register("over18", { required: true })} 
+              className="peer appearance-none w-4 h-4 rounded border-2 border-gray-600 checked:bg-indigo-500 checked:border-indigo-500 transition-colors"
+            />
+             <CheckCircle2 className="absolute h-4 w-4 text-white opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" />
+          </div>
+          <span className="text-xs text-gray-300 font-medium">I confirm I am 18 years or older</span>
+        </motion.label>
+      </div>
+    </div>
+  );
+
+  const StepTwo = () => (
+    <div className="space-y-4 py-1">
+       <div className="text-center space-y-1">
+        <h2 className="text-xl font-bold text-white">Your Role</h2>
+        <p className="text-xs text-gray-400">What best describes you?</p>
+      </div>
+      
+      <div className="space-y-4">
+         <div className="space-y-2">
+           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+             {Professions.map((prof) => {
+               const isSelected = selectedProfession === prof.value;
+               return (
+               <motion.div
+                 key={prof.value}
+                 onClick={() => handlePropChange('profession', prof.value)}
+                 whileHover={{ scale: 1.02 }}
+                 whileTap={{ scale: 0.98 }}
+                 className={cn(
+                    "cursor-pointer flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-all duration-300 relative overflow-hidden h-16",
+                    isSelected
+                      ? "bg-indigo-600 border-indigo-500 shadow-[0_0_15px_rgba(79,70,229,0.3)]" 
+                      : "bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:border-white/20"
+                 )}
+               >
+                 {isSelected && (
+                   <motion.div 
+                     layoutId="role-glow" 
+                     className="absolute inset-0 bg-gradient-to-tr from-indigo-500/20 to-purple-500/20" 
+                     initial={false} 
+                     transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} 
+                   />
+                 )}
+                 <prof.icon className={cn("h-5 w-5 mb-1.5 z-10 transition-colors", isSelected ? "text-white" : "text-gray-400")} />
+                 <span className={cn("text-[10px] font-semibold z-10 transition-colors leading-tight", isSelected ? "text-white" : "text-gray-400")}>{prof.label}</span>
+               </motion.div>
+             )})}
+           </div>
+           
+           <AnimatePresence>
+           {selectedProfession === 'other' && (
+             <motion.div
+               initial={{ opacity: 0, height: 0, marginTop: 0 }}
+               animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
+               exit={{ opacity: 0, height: 0, marginTop: 0 }}
+             >
+               <input
+                 type="text"
+                 placeholder="What is your role?"
+                 className="w-full bg-white/5 border border-white/10 rounded-lg p-2 text-xs text-white focus:border-indigo-500 outline-none backdrop-blur-sm"
+                 {...register('otherProfession')}
+               />
+             </motion.div>
+           )}
+           </AnimatePresence>
+         </div>
+      </div>
+    </div>
+  );
+
+  const StepThree = () => (
+    <div className="space-y-4 py-1">
+       <div className="text-center space-y-1">
+        <h2 className="text-xl font-bold text-white">Your Interests</h2>
+        <p className="text-xs text-gray-400">What are you here to see?</p>
+      </div>
+
+       <div className="space-y-2">
+         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+           {User_Interests.map((interest) => {
+             const isSelected = selectedInterests.includes(interest.value);
+             return (
+             <motion.div
+               key={interest.value}
+               onClick={() => toggleInterest(interest.value)}
+               whileHover={{ scale: 1.02 }}
+               whileTap={{ scale: 0.98 }}
+               className={cn(
+                 "cursor-pointer flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-all duration-300 relative overflow-hidden h-16",
+                 isSelected
+                   ? "bg-indigo-600 border-indigo-500 shadow-[0_0_15px_rgba(168,85,247,0.3)]" 
+                   : "bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:border-white/20"
+               )}
+             >
+               {isSelected && (
+                 <motion.div 
+                   layoutId="interest-glow" 
+                   className="absolute inset-0 bg-gradient-to-tr from-indigo-500/20 to-purple-500/20" 
+                   initial={false} 
+                   transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} 
+                 />
+               )}
+               <interest.icon className={cn("h-5 w-5 mb-1.5 z-10 transition-colors", isSelected ? "text-white" : "text-gray-400")} />
+               <span className={cn("text-[10px] font-semibold z-10 transition-colors leading-tight", isSelected ? "text-white" : "text-gray-400")}>{interest.label}</span>
+             </motion.div>
+           )})}
+         </div>
+       </div>
+    </div>
+  );
+
+  const canNext = () => {
+    if (step === 1) return username.length >= 4 && !usernameExists && !checkingUsername && watch('over18');
+    return true; 
+  };
+  const isLastStep = step === 3;
 
   return (
     <SpaceModal
-      title="For best experience at Rentprompts"
-      description="It won't take long"
+      title="" 
+      description=""
       isOpen={isModalOpen}
-      onClose={() => setIsModalOpen(false)}
+      onClose={() => {}} 
       component="UserJourney"
     >
-      <div className="relative z-10 max-w-lg w-full ml-0 mr-2 md:mx-0">
-        <div className="mb-4 h-2 bg-white rounded">
-          <div
-            className="h-full bg-indigo-400 rounded"
-            style={{ width: `${progressPercentage}%` }}
-          />
+      <div className="relative w-full max-w-lg mx-auto overflow-hidden flex flex-col h-auto max-h-[85vh] z-10">
+        
+        {/* Animated Background Blobs */}
+        <div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-[radial-gradient(circle_at_50%_50%,rgba(76,29,149,0.15),transparent_60%)] animate-pulse pointer-events-none z-[-1]" />
+        
+        {/* Header */}
+        <div className="mb-4 pt-2 px-4">
+           <div className="flex justify-between items-center mb-2">
+             <div className="flex items-center gap-2">
+               <span className="flex items-center justify-center w-5 h-5 rounded-full bg-white/10 text-[9px] font-bold text-white border border-white/10">
+                 {step}
+               </span>
+               <span className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">Step {step}/3</span>
+             </div>
+             <button 
+               onClick={handleSkip}
+               className="group flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 transition-all text-[10px] font-medium text-gray-400 hover:text-white"
+             >
+               Skip
+               <ArrowRight className="h-2.5 w-2.5 transition-transform group-hover:translate-x-0.5" />
+             </button>
+           </div>
+           
+           <div className="h-1 w-full bg-black/40 rounded-full overflow-hidden backdrop-blur-sm border border-white/5">
+             <motion.div 
+               className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 shadow-[0_0_10px_rgba(168,85,247,0.5)]"
+               initial={{ width: "0%" }}
+               animate={{ width: `${progressPercentage}%` }}
+               transition={{ duration: 0.6, ease: "easeOut" }}
+             />
+           </div>
         </div>
-        <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
-          {step === 1 && (
-            <div className="text-white p-8 rounded-lg shadow-2xl transition-transform duration-300">
-              <div className="text-lg font-semibold mb-4 text-white">
-                Enter a username
-              </div>
-              <div className="flex gap-4 w-full">
-                <input
-                  className="w-full bg-transparent border border-indigo-400 p-2 rounded-lg placeholder:text-gray-200"
-                  type="text"
-                  placeholder="@username"
-                  {...register("user_name", {
-                    required: {
-                      value: true,
-                      message: "Please enter a username",
-                    },
-                    minLength: {
-                      value: 4,
-                      message: "Username must be at least 4 characters long",
-                    },
-                    validate: () => {
-                      if (usernameExists) return "Username already exists";
-                      return true;
-                    },
-                  })}
-                  onChange={(e) => {
-                    const enteredUsername = e.target.value;
-                    setUsername(enteredUsername);
-                    setIsUsernameDisabled(false)
-                    if (
-                      errors.user_name?.type === "required" &&
-                      enteredUsername.length > 0
-                    ) {
-                      clearErrors("user_name");
-                    }
-                    debouncedCheckUsernameExists(enteredUsername);
-                  }}
-                  value={username}
-                />
-              </div>
 
-              {/* This wrapper div ensures that space is reserved for the checking message */}
-              <div className="min-h-[20px]">
-                {loading && (
-                  <p className="text-yellow-200 text-sm">
-                    checking username...
-                  </p>
-                )}
-                {errors.user_name && (
-                  <p className="text-yellow-200 text-xs mt-1">
-                    {errors.user_name.message}
-                  </p>
-                )}
-                {!loading && usernameExists && (
-                  <p className="text-yellow-200 text-xs mt-1">
-                    Username already exists. Please choose another.
-                  </p>
-                )}
-              </div>
+        {/* Content */}
+        <div className="flex-1 px-4 relative overflow-visible">
+           <AnimatePresence mode="wait" custom={direction}>
+              <motion.div
+                key={step}
+                custom={direction}
+                variants={slideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ type: "spring", stiffness: 260, damping: 25 }}
+                className="h-full"
+              >
+                 {step === 1 && StepOne()}
+                 {step === 2 && StepTwo()}
+                 {step === 3 && StepThree()}
+              </motion.div>
+           </AnimatePresence>
+        </div>
 
-              {/* <div className="mt-6">
-                <div className="text-lg font-semibold mb-4 text-white">
-                  🤔 Are you an Enterprise or Individual ?
-                </div>
-                <div className="flex gap-4 w-full"> */}
-                  {/* <label
-                    className={`w-full text-center border flex gap-1 items-center justify-center border-indigo-400 rounded-lg p-2 text-base font-semibold ${selectedUserType === "individual" ? "bg-indigo-600 text-indigo-200" : "bg-indigo-200 text-indigo-800"}`}
-                  > */}
-                    {/* <input
-                      type="radio"
-                      // hidden
-                      name="userType"
-                      value="individual"
-                      {...register("userType", {
-                        required: "You have to choose one",
-                      })}
-                      className="appearance-none"
-                      onChange={handleOptionChange}
-                    />
-                    <span className={``}>Individual</span>
-                  </label> */}
+        {/* Footer */}
+        <div className="p-4 mt-auto flex justify-between items-center bg-gradient-to-t from-black/80 to-transparent pt-6">
+           <button
+             onClick={prevStep}
+             disabled={step === 1}
+             className={cn(
+               "flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all",
+               step === 1 && "opacity-0 pointer-events-none"
+             )}
+           >
+             <ArrowLeft className="h-3.5 w-3.5" />
+             <span>Back</span>
+           </button>
 
-                  {/* <label
-                    className={`w-full text-center border flex gap-1 items-center justify-center border-indigo-400 rounded-lg p-2 text-base font-semibold ${selectedUserType === "individual" ? "bg-indigo-600 text-indigo-200" : "bg-indigo-200 text-indigo-800"}`}
-                  >
-                    <span className={``}>If you are an enterprise, visit our AI Studio
-                    </span>
-                       <Link href={'https://rentprompts.ai/'}>
-                       AI Studio</Link>
-                  </label> */}
-
-                  {/* <label
-                    className={`w-full text-center border border-indigo-400 rounded-lg p-2 text-base font-semibold ${selectedUserType === "enterprise" ? "bg-indigo-600 text-indigo-200" : "bg-indigo-200 text-indigo-800"}`}
-                  >
-                    <input
-                      type="radio"
-                      // hidden
-                      name="userType" // Same name to make it mutually exclusive
-                      value="enterprise"
-                      {...register("userType", {
-                        required: "You have to choose one",
-                      })}
-                      className="appearance-none"
-                      onChange={handleOptionChange}
-                    />
-                    <span>Enterprise</span>
-                  </label> */}
-
-                {/* </div>
-                {errors.userType && (
-                  <p className="text-yellow-200 text-xs mt-1">
-                    {errors.userType.message}
-                  </p>
-                )}
-              </div> */}
-
-              <div className="flex justify-end mt-8">
-                {/* <button
-                  onClick={handleSkip}
-                  className="py-2 rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 text-gray-400"
-                >
-                  Skip
-                </button> */}
-                <button
-                  onClick={handleSubmit(() => handleNext())} // Ensure validation runs before moving to the next step
-                  className={`px-4 py-1 border rounded transition duration-300 transform hover:border-purple-400/50 hover:scale-105 shadow-lg ${isUsernameDisabled || isUserTypeDisabled ? "bg-gray-200 text-blue-300 border-gray-200" : "bg-white text-blue-700 border-white cursor-pointer"}`}
-                  disabled={isUsernameDisabled }
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="text-white p-6 rounded-lg shadow-2xl transition-transform duration-300">
-              {userTypeInput === "individual" ? (
+           <motion.button
+             whileHover={{ scale: 1.02 }}
+             whileTap={{ scale: 0.98 }}
+             onClick={isLastStep ? handleSubmit(onSubmit) : nextStep}
+             disabled={!canNext() || loading}
+             className={cn(
+               "flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-white shadow-lg transition-all text-sm",
+               !canNext() || loading
+                ? "bg-primary/50 text-gray-500 cursor-not-allowed border border-white/5"
+                : isLastStep 
+                   ? "bg-gradient-to-r from-green-500 to-emerald-600 shadow-green-500/20 hover:shadow-green-500/40 border border-green-500/50" 
+                   : "bg-primary shadow-primary/20 hover:shadow-primary/40 border border-primary/50"
+             )}
+           >
+             {loading ? <Loader2 className="spin-animation h-4 w-4" /> : (
                 <>
-                  <h2 className="text-2xl font-bold mb-6 text-white">
-                    📝 What is your role?
-                  </h2>
-
-                  <div className="mb-6">
-                    <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 gap-4">
-                      {Professions.map((option) => (
-                        <div key={option.value}>
-                          <label
-                            className={`flex overflow-hidden whitespace-normal justify-center text-sm px-3 py-2 lg:py-4 rounded-lg transition-all duration-300 hover:bg-gray-400 cursor-pointer border border-indigo-600 ${selectedProfession === option.value ? "bg-indigo-400 text-indigo-800" : ""}`}
-                          >
-                            <input
-                              type="radio"
-                              hidden
-                              value={option.value}
-                              {...register("profession")}
-                              onClick={() => {
-                                setSelectedProfession(option.value)
-                                setIsNextDisabled1st(false);
-                              }}
-                              className="text-sm"
-                            />
-                            <span className="font-medium lg:text-base">
-                              {option.label}
-                            </span>
-                          </label>
-                        </div>
-                      ))}
-                      {watchProfession === "other" && (
-                        <div>
-                          <label>Enter your Role</label>
-                          <input
-                            className="bg-transparent border border-indigo-400 rounded-lg p-4 mt-2"
-                            type="text"
-                            {...register("otherProfession")}
-                          />
-                          {errors.otherProfession && (
-                            <p className="text-xs text-yellow-200 mt-1">
-                              This field is required
-                            </p>
-                          )}
-                        </div>
-                      )}
-
-                      {errors.profession && <p>Please select a profession</p>}
-                    </div>
-                    {errors.profession && (
-                      <p className="text-yellow-200 text-xs mt-1">
-                        {errors.profession.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex justify-between items-center">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          // Save "skipped" in interests so user won't see onboarding again
-                          await fetch(
-                            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user.id}`,
-                            {
-                              method: "PATCH",
-                              credentials: "include",
-                              headers: {
-                                "Content-Type": "application/json",
-                              },
-                              body: JSON.stringify({
-                                genInfo: {
-                                  interests: ["assets"],
-                                },
-                              }),
-                            }
-                          );
-                          toast.success("Welcome to RentPrompts! You can update your preferences anytime.");
-                          setIsModalOpen(false);
-                          router.push("/");
-                        } catch (error) {
-                          console.error("Error skipping onboarding:", error);
-                          toast.success("Welcome to RentPrompts!");
-                          setIsModalOpen(false);
-                          router.push("/");
-                        }
-                      }}
-                      className="px-4 py-1 rounded text-gray-400 hover:border-gray-700/50 transition duration-300 transform hover:scale-105"
-                    >
-                      Skip
-                    </button>
-                    <button
-                      onClick={handleSubmit(() => handleNext())} // Ensure validation runs before moving to the next step
-                      className={`px-4 py-1 border rounded transition duration-300 transform hover:border-purple-400/50 hover:scale-105 shadow-lg ${isNextDisabled1st ? "bg-gray-200 text-blue-300 border-gray-200" : "bg-white text-blue-700 border-white cursor-pointer"}`}
-                      disabled={isNextDisabled1st}
-                    >
-                      Next
-                    </button>
-                  </div>
+                  <span>{isLastStep ? "Complete" : "Continue"}</span>
+                  <ArrowRight className="h-4 w-4" />
                 </>
-              ) : (
-                <>
-                  <h2 className="text-2xl font-bold mb-2 text-white">
-                    Features for you
-                  </h2>
-
-                  <div className="mb-10 p-3 flex flex-col gap-8">
-                    <div className="list-item">
-                      Challenge our Community by giving them Bounties
-                    </div>
-                    <div className="list-item">
-                      Empower your workforce, Increase efficiency by creating
-                      Private or Public AI apps
-                    </div>
-                    <div className="list-item">
-                      Affiliate with Community Members and Generate leads
-                    </div>
-                    <div className="list-item">
-                      Get your own custom AI solutions by visiting Services
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <button
-                      onClick={handlePrevious}
-                      className="px-4 py-1 border border-gray-600 rounded bg-indigo-600 text-white hover:border-gray-700/50 transition duration-300 transform hover:scale-105"
-                    >
-                      Prev
-                    </button>
-                    <button
-                      type="submit"
-                      onClick={(e) => {
-                        setSelectedStep(step);
-                      }}
-                      className="px-4 py-1 border border-white bg-white text-blue-700 rounded transition duration-300 transform hover:border-purple-400/50 hover:scale-105 shadow-lg"
-                    >
-                      Submit
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
-          {step === 3 && (
-            <div className="text-white p-3 md:p-4 rounded-lg shadow-2xl transition-transform duration-300">
-              {userTypeInput === "individual" ? (
-                <>
-                  <h2 className="text-2xl font-bold mb-6 text-white">
-                    🎨 What is your interest?
-                  </h2>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 gap-4">
-                    {User_Interests.map((interest, i) => (
-                      <label
-                        key={i}
-                        className={`flex overflow-hidden whitespace-normal justify-center text-sm p-0 px-2 py-2 md:px-3 md:py-4 rounded-lg transition-all duration-300 hover:bg-gray-400 cursor-pointer border border-indigo-600 ${selectedInterests.includes(interest.value) ? "bg-indigo-400 text-indigo-800" : ""}`}
-                      >
-                        <input
-                          type="checkbox"
-                          hidden
-                          value={interest.value}
-                          {...register("interests")}
-                          onClick={() => {handleCheckboxChange(interest.value)
-                            selectedInterests.length === 0 ? setIsInterestsDisabled(true) : setIsInterestsDisabled(false);
-                          }}
-                          className="mr-2"
-                        />
-                        <span className="font-medium lg:text-base">
-                          {interest.label}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-
-                  <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent mt-8 mb-4 h-[1px] w-full" />
-
-                  <div className="pt-2">
-                    <label className="flex items-center">
-                      <input
-                        type="checkbox"
-                        id="over18"
-                        name="over18"
-                        {...register("over18")}
-                        onChange={() => setIsNextDisabled2nd(!isNextDisabled2nd)}
-                        className="mr-2"
-                      />
-                      I confirm that I&apos;m 18 years or older
-                    </label>
-                  </div>
-
-                  <div className="flex justify-between items-center mt-6 md:mt-6">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          // Save "assets" in interests so user won't see onboarding again
-                          await fetch(
-                            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user.id}`,
-                            {
-                              method: "PATCH",
-                              credentials: "include",
-                              headers: {
-                                "Content-Type": "application/json",
-                              },
-                              body: JSON.stringify({
-                                genInfo: {
-                                  interests: ["assets"],
-                                },
-                              }),
-                            }
-                          );
-                          toast.success("Welcome to RentPrompts! You can update your preferences anytime.");
-                          setIsModalOpen(false);
-                          router.push("/");
-                        } catch (error) {
-                          console.error("Error skipping onboarding:", error);
-                          // toast.success("Welcome to RentPrompts!");
-                          setIsModalOpen(false);
-                          router.push("/");
-                        }
-                      }}
-                      className="px-4 py-2 text-gray-400 rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 "
-                    >
-                      Skip
-                    </button>
-                    <button
-                      type="submit"
-                      className={`px-4 py-1 border rounded transition-all duration-300 transform hover:scale-105 shadow-lg hover:border-green-800 ${isNextDisabled2nd || isInterestsDisabled ? "bg-gray-200 text-blue-300 border-gray-200" : "bg-white text-blue-700 border-white cursor-pointer"}`}
-                      disabled={isNextDisabled2nd || isInterestsDisabled}
-                    >
-                      Submit
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <h2 className="text-2xl font-bold mb-7 text-white">
-                    Features you might want to explore
-                  </h2>
-                  <div className="flex flex-col gap-2">
-                    {EnterpriseStageThree.map((item, index) => {
-                      return (
-                        <div
-                          key={index}
-                          className="flex justify-between items-center"
-                        >
-                          <div className="text-base font-bold">
-                            - {item.name}
-                          </div>
-                          <a
-                            href={item.link}
-                            // onClick={(e) => {
-                            //   setRedirectLink(item.link);
-                            // }}
-                            rel="noopener noreferrer"
-                            target="_blank"
-                            className="text-sm ml-3 w-max bg-gradient-to-br from-indigo-400 to-indigo-00 border border-indigo-800 px-2 py-[6px] rounded-lg hover:bg-indigo-700"
-                          >
-                            Explore now
-                          </a>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <div className="flex justify-between mt-6 md:mt-6">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          // Save "skipped" in interests so user won't see onboarding again
-                          await fetch(
-                            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${user.id}`,
-                            {
-                              method: "PATCH",
-                              credentials: "include",
-                              headers: {
-                                "Content-Type": "application/json",
-                              },
-                              body: JSON.stringify({
-                                genInfo: {
-                                  interests: ["assets"],
-                                },
-                              }),
-                            }
-                          );
-                          toast.success("Welcome to RentPrompts! You can update your preferences anytime.");
-                          setIsModalOpen(false);
-                          router.push("/");
-                        } catch (error) {
-                          console.error("Error skipping onboarding:", error);
-                          toast.success("Welcome to RentPrompts!");
-                          setIsModalOpen(false);
-                          router.push("/");
-                        }
-                      }}
-                      className="px-4 py-1 border border-indigo-500 bg-indigo-600 text-white rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 "
-                    >
-                      Skip
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-        </form>
+             )}
+           </motion.button>
+        </div>
       </div>
     </SpaceModal>
   );

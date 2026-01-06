@@ -29,7 +29,7 @@ const authOptions = {
         const oauthPassword = account?.providerAccountId || 'R8f$2nZx&9pQ@6jT!mD';
         
         // Check if user exists in Payload CMS
-        const response = await fetch(`${payloadApiUrl}/api/users/getUserByEmail/${user.email}`,{ 
+        const response = await fetch(`${payloadApiUrl}/api/users/get-by-email?email=${encodeURIComponent(user.email)}`,{ 
           headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         });
 
@@ -39,16 +39,29 @@ const authOptions = {
         let isNewUser = false;
 
         if (data.success===true) {
-          // Existing user - pass providerId for migration
-          const credentials = {
+          const existingAuthProvider = users.authprovider || 'email';
+          
+          // Case 1: User signed up with email/password
+          if (existingAuthProvider === 'email' || existingAuthProvider === '') {
+            return `/sign-in?error=email_account&email=${encodeURIComponent(user.email)}`;
+          }
+
+          // Case 2: User signed up with different OAuth provider
+          if (existingAuthProvider !== account.provider) {
+             return `/sign-in?error=use_${existingAuthProvider}&email=${encodeURIComponent(user.email)}`;
+          }
+
+          // Case 3: Same OAuth provider - DIRECT SIGN-IN
+          const loginData = {
             email: user.email,
-            id: users.id,
-            providerId: oauthPassword,
-            provider: account.provider,
-            newUser: false,
+            password: oauthPassword,
+            userId: users.id,
+            isNewUser: false,
+            onboardingCompleted: users.onboardingCompleted || false,
           };
-          const encodedCredentials = encodeURIComponent(JSON.stringify(credentials));
-          return `/sign-in?credentials=${encodedCredentials}`;
+          const encodedData = encodeURIComponent(JSON.stringify(loginData));
+          return `/api/auth/oauth-complete?data=${encodedData}`;
+
         } else {
           // Create new user in Payload CMS with providerId as password
           const newUserResponse = await axios.post(
@@ -65,6 +78,7 @@ const authOptions = {
               user_name: user.name,
               AuthProvider: account.provider,
               tokens: 0,
+              onboardingCompleted: false,
             },
             { headers: { 'Content-Type': 'application/json' } }
           );
@@ -100,16 +114,16 @@ const authOptions = {
             // Continue with normal flow even if Dify setup fails
           }
 
-          // New user - pass providerId and newUser flag
-          const credentials = {
+          // New user - DIRECT SIGN-IN
+          const loginData = {
             email: user.email,
-            id: newUser?.doc?.id,
-            providerId: oauthPassword,
-            provider: account.provider,
-            newUser: true,
+            password: oauthPassword,
+            userId: newUser?.doc?.id,
+            isNewUser: true,
+            onboardingCompleted: false,
           };
-          const encodedCredentials = encodeURIComponent(JSON.stringify(credentials));
-          return `/sign-in?credentials=${encodedCredentials}`;
+          const encodedData = encodeURIComponent(JSON.stringify(loginData));
+          return `/api/auth/oauth-complete?data=${encodedData}`;
         }
       } catch (error) {
         console.error('Error communicating with Payload CMS:', error);

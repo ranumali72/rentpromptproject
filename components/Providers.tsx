@@ -6,15 +6,19 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/app/context/AuthContext';
 import { isTokenExpired } from '@/payload/utilities/isTokenExpired';
 
+import { SessionProvider } from 'next-auth/react';
+
 export const Providers: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [queryClient] = useState(() => new QueryClient());
 
   return (
-    <AuthProvider>
-      <QueryClientProvider client={queryClient}>
-        <TokenExpirationChecker>{children}</TokenExpirationChecker>
-      </QueryClientProvider>
-    </AuthProvider>
+    <SessionProvider>
+      <AuthProvider>
+        <QueryClientProvider client={queryClient}>
+          <TokenExpirationChecker>{children}</TokenExpirationChecker>
+        </QueryClientProvider>
+      </AuthProvider>
+    </SessionProvider>
   );
 };
 
