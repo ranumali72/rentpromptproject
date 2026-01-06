@@ -619,7 +619,7 @@ export default function TestCourseDetail({ params, initialCourse = null }: Cours
                         </div>
                     </div>}
                 </div>
-                <div className="lg:order-1 order-2 px-4 sm:px-6 sm:pt-20 md:pt-36  lg:pt-36 overflow-y-auto">
+                <div className="lg:order-1 order-2 px-4 sm:px-6 sm:pt-20 md:pt-36  lg:pt-36 overflow-y-auto ">
 
                     <div className=" px-2">
 
@@ -754,7 +754,7 @@ export default function TestCourseDetail({ params, initialCourse = null }: Cours
 
 
                     {/* Course Details Section */}
-                    <div className="max-w-[1400px] mx-auto px-3 sm:px-6 pt-4 sm:pt-12 md:pt-20 pb-6 sm:pb-8 md:pb-12 space-y-6 sm:space-y-8 md:space-y-10">
+                    <div className="max-w-[1400px] mx-auto px-3 sm:px-6 pt-4 ">
                         {/* Program Overview */}
                         <section className="text-left space-y-4 md:space-y-6">
                             <div className="space-y-3 md:space-y-4">
@@ -775,8 +775,6 @@ export default function TestCourseDetail({ params, initialCourse = null }: Cours
 
                                     <Button
                                         // size="sm"
-                                        // variant="gradient"
-                                        // className="font-semibold px-6 py-3 sm:px-8 sm:py-4 rounded-xl text-sm sm:text-base md:text-lg min-w-[200px] w-full sm:w-auto hover:scale-105 transition-all duration-300 shadow-lg"
                                         variant="ghost"
                                         onClick={() => setIsDemoOpen(true)}
                                         className="text-white hover:text-primary/80  font-semibold pl-9 h-auto hover:bg-transparent"
@@ -785,7 +783,7 @@ export default function TestCourseDetail({ params, initialCourse = null }: Cours
                                         {/* <Play className="w-2 h-3 text-black" /> */}
                                         <PlayCircleIcon className="w-3 h-3 text-black m-1 " />
 
-                                        <span className="text-white text-sm  hover:text-primary/100 ">
+                                        <span className="text-white text-sm underline  hover:text-primary/100 ">
                                             Demo Video</span>
                                     </Button>
 
