@@ -2,10 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { fetchModelsByType } from "@/services/models/modelServices";
 import {
-  Loader2,
   Send,
   Plus,
   X,
@@ -17,13 +15,13 @@ import {
   Image as ImageIcon,
   Expand,
   Edit2,
-  Check,
   RefreshCw,
   Mic,
   Volume2,
   Shuffle,
   SquarePen,
   History,
+  Square,
 } from "lucide-react";
 import { surprisePromptsData } from "./surprisePromptsData";
 import { ModelDropdown } from "./ModelDropdown";
@@ -91,6 +89,7 @@ const MultiModelInterface = () => {
   const [currentChatId, setCurrentChatId] = useState<string | null>(null); // Track current conversation for appending messages
   const currentChatIdRef = useRef<string | null>(null); // Ref for synchronous access
   const isSavingRef = useRef<boolean>(false); // Prevent concurrent saves
+  const isFirstSaveRef = useRef<boolean>(true); // Track if this is the first save
   const [viewState, setViewState] = useState<"hero" | "results">("hero");
   const setCoinBalance = useSetCoinBalance();
   const [openModelSelect, setOpenModelSelect] = useState(false);
@@ -100,13 +99,12 @@ const MultiModelInterface = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-  const [editingTurnId, setEditingTurnId] = useState<string | null>(null);
-  const [editedPrompt, setEditedPrompt] = useState<string>("");
 
   // New engagement states for enhanced features
   const [isListening, setIsListening] = useState(false);
   const [isEnhancing, setIsEnhancing] = useState(false);
   const recognitionRef = useRef<any>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   // History sidebar state
   const [isHistorySidebarOpen, setIsHistorySidebarOpen] = useState(false);
@@ -170,7 +168,22 @@ const MultiModelInterface = () => {
   useEffect(() => {
     fetchModels();
     fetchUser();
+
+    // Restore prompt from localStorage on mount
+    const savedPrompt = localStorage.getItem("imageArena_draftPrompt");
+    if (savedPrompt) {
+      setPrompt(savedPrompt);
+    }
   }, []);
+
+  // Save prompt to localStorage whenever it changes
+  useEffect(() => {
+    if (prompt) {
+      localStorage.setItem("imageArena_draftPrompt", prompt);
+    } else {
+      localStorage.removeItem("imageArena_draftPrompt");
+    }
+  }, [prompt]);
 
   // Auto-scroll to bottom (latest generation) when chat history loads or updates
   useEffect(() => {
@@ -278,246 +291,62 @@ const MultiModelInterface = () => {
     return selectedModels.reduce((sum, model) => sum + model.cost, 0);
   };
 
-  // Edit prompt handlers
+  // Edit prompt handler - populates bottom input area
   const handleStartEdit = (turn: ChatTurn) => {
-    setEditingTurnId(turn.id);
-    setEditedPrompt(turn.prompt);
-  };
+    // Populate the prompt in the bottom input
+    setPrompt(turn.prompt);
 
-  const handleCancelEdit = () => {
-    setEditingTurnId(null);
-    setEditedPrompt("");
-  };
-
-  const handleSaveAndRegenerate = async (turn: ChatTurn) => {
-    if (!editedPrompt.trim()) {
-      toast.error("Prompt cannot be empty");
-      return;
-    }
-
-    // Use currently selected models instead of original turn models
-    let modelsToRegenerate = selectedModels;
-
-    // If turn has an image, filter out models that don't support images
+    // If there's an input image, set it
     if (turn.base64Image) {
-      const imageCompatibleModels = modelsToRegenerate.filter(
-        (m) => m.imageinput || m.imageinputopt
-      );
-      const skippedModels = modelsToRegenerate.filter(
-        (m) => !m.imageinput && !m.imageinputopt
-      );
-
-      if (skippedModels.length > 0) {
-        const skippedNames = skippedModels.map((m) => m.name).join(", ");
-        toast.warning(
-          `Skipped ${skippedModels.length} model(s) that don't accept image input: ${skippedNames}`,
-          { duration: 5000 }
-        );
-      }
-
-      modelsToRegenerate = imageCompatibleModels;
+      setBase64Image(turn.base64Image);
     }
 
-    if (modelsToRegenerate.length === 0) {
-      toast.error("No compatible models selected for regeneration");
-      return;
-    }
-
-    // Clear editing state
-    setEditingTurnId(null);
-    setEditedPrompt("");
-
-    // Create a NEW turn for the regenerated content
-    const newTurnId = Date.now().toString();
-    const initialResults: Record<
-      string,
-      { url?: string; loading: boolean; error?: string; prompt?: string }
-    > = {};
-
-    modelsToRegenerate.forEach((model) => {
-      initialResults[model.id] = { loading: true, prompt: editedPrompt };
-    });
-
-    const newTurn: ChatTurn = {
-      id: newTurnId,
-      prompt: editedPrompt,
-      base64Image: turn.base64Image, // Preserve the image if it exists
-      results: initialResults,
-      timestamp: Date.now(),
-    };
-
-    // Add the new turn to chat history
-    setChatHistory((prev) => [...prev, newTurn]);
-
-    // Scroll to bottom to show new turn
+    // Scroll to bottom input area
     setTimeout(() => {
-      if (scrollContainerRef.current) {
-        scrollContainerRef.current.scrollTop =
-          scrollContainerRef.current.scrollHeight;
+      const inputArea = document.querySelector(
+        'textarea[placeholder="Ask me anything..."]'
+      );
+      if (inputArea) {
+        inputArea.scrollIntoView({ behavior: "smooth", block: "center" });
+        (inputArea as HTMLTextAreaElement).focus();
       }
     }, 100);
+  };
 
-    // Regenerate with edited prompt using SSE streaming
-    try {
-      const modelIds = modelsToRegenerate.map((model) => model.id);
-
-      const formObject = {
-        image: turn.base64Image || "",
-        prompt: editedPrompt,
-      };
-
-      // Use fetch with SSE streaming instead of axios
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runMultipleModels`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            conversationId: conversationId,
-            modelIds: modelIds,
-            obj: formObject,
-            url: turn.base64Image,
-          }),
-        }
-      );
-
-      if (!response.ok)
-        throw new Error(`HTTP error! status: ${response.status}`);
-
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error("No response body");
-
-      const decoder = new TextDecoder();
-      let buffer = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() || "";
-
-        for (const line of lines) {
-          if (line.startsWith("data: ")) {
-            try {
-              const data = JSON.parse(line.slice(6));
-
-              if (data.type === "result") {
-                const result = data.data;
-                const model = modelsToRegenerate.find(
-                  (m) => m.id === result.modelId
-                );
-                if (!model) continue;
-
-                if (!result.success || result.error) {
-                  setChatHistory((prev) =>
-                    prev.map((t) => {
-                      if (t.id === newTurnId) {
-                        return {
-                          ...t,
-                          results: {
-                            ...t.results,
-                            [model.id]: {
-                              ...t.results[model.id],
-                              loading: false,
-                              error: result.error || "Model unavailable",
-                            },
-                          },
-                        };
-                      }
-                      return t;
-                    })
-                  );
-                  continue;
-                }
-
-                const imageUrl = result.output?.Url;
-                if (imageUrl) {
-                  try {
-                    const imgResponse = await fetch(imageUrl);
-                    const blob = await imgResponse.blob();
-                    const fileReader = new FileReader();
-                    fileReader.onloadend = () => {
-                      const base64Result = fileReader.result as string;
-                      setChatHistory((prev) =>
-                        prev.map((t) => {
-                          if (t.id === newTurnId) {
-                            return {
-                              ...t,
-                              results: {
-                                ...t.results,
-                                [model.id]: {
-                                  ...t.results[model.id],
-                                  loading: false,
-                                  url: base64Result,
-                                },
-                              },
-                            };
-                          }
-                          return t;
-                        })
-                      );
-                    };
-                    fileReader.readAsDataURL(blob);
-                  } catch (error) {
-                    console.error(
-                      `Error fetching image for ${model.name}:`,
-                      error
-                    );
-                    setChatHistory((prev) =>
-                      prev.map((t) => {
-                        if (t.id === newTurnId) {
-                          return {
-                            ...t,
-                            results: {
-                              ...t.results,
-                              [model.id]: {
-                                ...t.results[model.id],
-                                loading: false,
-                                error: "Failed to load image",
-                              },
-                            },
-                          };
-                        }
-                        return t;
-                      })
-                    );
-                  }
-                }
-              } else if (data.type === "complete") {
-                toast.success("Regenerated successfully!");
-              } else if (data.type === "error") {
-                toast.error(data.data.message || "Failed to regenerate");
-              }
-            } catch (error) {
-              console.error("Error parsing SSE message:", error);
-            }
-          }
-        }
-      }
-    } catch (error: any) {
-      console.error("Regeneration error:", error);
-      toast.error(error.message || "Failed to regenerate");
-
-      setChatHistory((prev) =>
-        prev.map((t) => {
-          if (t.id === newTurnId) {
-            const failedResults = { ...t.results };
-            modelsToRegenerate.forEach((model) => {
-              failedResults[model.id] = {
-                ...failedResults[model.id],
-                loading: false,
-                error: "Failed to regenerate",
-              };
-            });
-            return { ...t, results: failedResults };
-          }
-          return t;
-        })
-      );
+  // Stop generation handler
+  const handleStopGeneration = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
     }
+    setIsGenerating(false);
+
+    // Update chat history to mark all loading results as cancelled
+    setChatHistory((prev) => {
+      const updated = prev.map((turn) => {
+        const updatedResults = { ...turn.results };
+        Object.keys(updatedResults).forEach((modelId) => {
+          if (updatedResults[modelId].loading) {
+            updatedResults[modelId] = {
+              ...updatedResults[modelId],
+              loading: false,
+              error: "Generation cancelled by user",
+            };
+          }
+        });
+        return { ...turn, results: updatedResults };
+      });
+
+      // Save the last turn (with cancelled results) to history
+      const latestTurn = updated[updated.length - 1];
+      if (latestTurn) {
+        saveChatToHistory(latestTurn);
+      }
+
+      return updated;
+    });
+
+    toast.info("Generation stopped");
   };
 
   const handleGenerate = async () => {
@@ -595,6 +424,53 @@ const MultiModelInterface = () => {
         const title =
           currentPrompt.slice(0, 50) + (currentPrompt.length > 50 ? "..." : "");
 
+        // Upload image first if present
+        let uploadedImageUrl: string | undefined = undefined;
+        if (currentBase64) {
+          try {
+            // Check if it's already a URL
+            if (currentBase64.startsWith("http")) {
+              uploadedImageUrl = currentBase64;
+            } else {
+              // It's base64, need to upload
+              const base64Data = currentBase64.split(",")[1];
+              if (!base64Data) {
+                throw new Error("Invalid base64 image format");
+              }
+
+              const mimeType =
+                currentBase64.match(/data:(.*?);base64/)?.[1] || "image/png";
+              const byteCharacters = atob(base64Data);
+              const byteNumbers = new Array(byteCharacters.length);
+              for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+              }
+              const byteArray = new Uint8Array(byteNumbers);
+              const blob = new Blob([byteArray], { type: mimeType });
+
+              const formData = new FormData();
+              formData.append("file", blob, `input-${Date.now()}.png`);
+
+              const uploadResponse = await axios.post(
+                `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media`,
+                formData,
+                {
+                  headers: { "Content-Type": "multipart/form-data" },
+                  withCredentials: true,
+                }
+              );
+
+              if (uploadResponse.data?.doc?.url) {
+                uploadedImageUrl = uploadResponse.data.doc.url;
+                console.log("✅ Uploaded input image:", uploadedImageUrl);
+              }
+            }
+          } catch (uploadError) {
+            console.error("Failed to upload input image:", uploadError);
+            // Continue without image if upload fails
+          }
+        }
+
         const response = await axios.post(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/create`,
           {
@@ -606,7 +482,7 @@ const MultiModelInterface = () => {
                 content: currentPrompt,
                 type: "text",
                 timestamp: Date.now(),
-                inputImageUrl: currentBase64 || undefined,
+                inputImageUrl: uploadedImageUrl,
               },
             ],
             model: selectedModels.map((m) => m.name).join(", "),
@@ -619,6 +495,19 @@ const MultiModelInterface = () => {
           // Set both state and ref immediately
           currentChatIdRef.current = chatId;
           setCurrentChatId(chatId);
+
+          // Update the chat turn to use the uploaded image URL instead of base64
+          // This prevents duplicate uploads in saveChatToHistory
+          if (uploadedImageUrl && currentBase64) {
+            setChatHistory((prev) =>
+              prev.map((turn) =>
+                turn.id === turnId
+                  ? { ...turn, base64Image: uploadedImageUrl }
+                  : turn
+              )
+            );
+          }
+
           // Trigger history sidebar refresh so chat appears immediately
           setHistoryRefreshTrigger((prev) => prev + 1);
         }
@@ -629,6 +518,9 @@ const MultiModelInterface = () => {
     }
 
     try {
+      // Create abort controller for this generation
+      abortControllerRef.current = new AbortController();
+
       const modelIds = selectedModels.map((model) => model.id);
       const formObject = {
         image: currentBase64 || "",
@@ -641,6 +533,7 @@ const MultiModelInterface = () => {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
+          signal: abortControllerRef.current.signal,
           body: JSON.stringify({
             conversationId: currentConversationId,
             modelIds,
@@ -757,7 +650,7 @@ const MultiModelInterface = () => {
                 if (usedFreeGeneration) {
                   if (freeGensRemaining === 0) {
                     toast.success(
-                      "You have used all 3 free generations. Future generations will use coins."
+                      "You have used all 2 free generations. Future generations will use coins."
                     );
                   } else {
                     toast.success(
@@ -816,9 +709,17 @@ const MultiModelInterface = () => {
         }
       }
     } catch (error: any) {
+      // Don't show error if user cancelled
+      if (error.name === "AbortError") {
+        console.log("Generation cancelled by user");
+        return;
+      }
+
       console.error("Generation error:", error);
       toast.error(error.message || "Failed to generate");
       setIsGenerating(false);
+    } finally {
+      abortControllerRef.current = null;
     }
   };
 
@@ -899,16 +800,20 @@ const MultiModelInterface = () => {
       }
 
       // Build new messages for this turn
-      // Store input image URL instead of base64 to avoid database bloat
-      const newMessages: any[] = [
-        {
+      // For the first save, don't include user message (it was saved during chat creation)
+      // For subsequent saves, include the user message
+      const newMessages: any[] = [];
+
+      if (!isFirstSaveRef.current) {
+        // This is NOT the first save, so include the user message
+        newMessages.push({
           role: "user",
           content: chatTurn.prompt,
           type: "text",
           timestamp: chatTurn.timestamp,
-          inputImageUrl: inputImageUrl, // Store URL instead of base64
-        },
-      ];
+          inputImageUrl: inputImageUrl,
+        });
+      }
 
       // Add assistant messages for each model result
       Object.entries(chatTurn.results).forEach(([modelId, result]) => {
@@ -932,6 +837,9 @@ const MultiModelInterface = () => {
           });
         }
       });
+
+      // Mark that we've done the first save
+      isFirstSaveRef.current = false;
 
       // Use ref for synchronous access to chat ID
       if (currentChatIdRef.current) {
@@ -1038,11 +946,28 @@ const MultiModelInterface = () => {
     setConversationId(null);
     setCurrentChatId(null); // Reset chat ID for new conversation
     currentChatIdRef.current = null; // Also reset ref
+    isFirstSaveRef.current = true; // Reset first save flag for new chat
     setPrompt("");
     setBase64Image(null);
     setViewState("hero");
     setIsHistorySidebarOpen(false);
-    toast.success("Started new chat");
+  };
+
+  // Delete Chat Handler - reset to new chat if deleted chat is currently active
+  const handleDeleteChat = (deletedChatId: string) => {
+    // If the deleted chat is the currently active chat, reset to new chat state
+    if (deletedChatId === currentChatId) {
+      // Reset chat state but keep sidebar open
+      setChatHistory([]);
+      setConversationId(null);
+      setCurrentChatId(null);
+      currentChatIdRef.current = null;
+      isFirstSaveRef.current = true;
+      setPrompt("");
+      setBase64Image(null);
+      setViewState("hero");
+      // Note: We don't close the sidebar here so user can continue browsing history
+    }
   };
 
   // Load Chat Handler - for loading chat from history
@@ -1068,7 +993,7 @@ const MultiModelInterface = () => {
               reconstructedHistory.push(currentTurn as ChatTurn);
             }
             currentTurn = {
-              id: `turn-${Date.now()}-${Math.random()}`,
+              id: `turn-${msg.timestamp || Date.now()}-${Math.random()}`,
               prompt: msg.content,
               base64Image: msg.inputImageUrl || null, // Use URL instead of base64
               results: {},
@@ -1308,251 +1233,254 @@ const MultiModelInterface = () => {
             {isHistorySidebarOpen && (
               <div className="hidden md:block lg:hidden absolute inset-0 bg-background/30 backdrop-blur-sm z-[5] pointer-events-none" />
             )}
-            {/* Top Bar with Selected Models, New Chat, and History */}
-            {selectedModels.length > 0 && (
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-1 md:mb-4 px-0.5 md:px-2 mt-0 relative z-30">
-                <div className="flex flex-wrap items-center gap-2">
-                  {selectedModels.map((model) => {
-                    const hasSettings =
-                      model.settings && Object.keys(model.settings).length > 0;
-                    return (
-                      <div
-                        key={model.id}
-                        className={cn(
-                          "group h-9 md:h-8 px-2 lg:px-4 flex items-center gap-1.5 transition-all rounded-lg border bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md"
-                        )}
+            {/* Top Bar with Selected Models, New Chat, and History - Always show */}
+            <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-1 md:mb-4 px-0.5 md:px-2 mt-0 relative z-30">
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedModels.map((model) => {
+                  const hasSettings =
+                    model.settings && Object.keys(model.settings).length > 0;
+                  return (
+                    <div
+                      key={model.id}
+                      className={cn(
+                        "group h-9 md:h-8 px-2 lg:px-4 flex justify-center items-center gap-1.5 transition-all rounded-lg border bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md"
+                      )}
+                    >
+                      <span className="text-[11px] font-bold">
+                        {model.name}
+                      </span>
+
+                      {/* Settings Icon - Always show, but disabled if no settings */}
+                      <Popover
+                        open={hasSettings && settingsPopoverOpen === model.id}
+                        onOpenChange={(open) =>
+                          hasSettings &&
+                          setSettingsPopoverOpen(open ? model.id : null)
+                        }
                       >
-                        <span className="text-[11px] font-bold">
-                          {model.name}
-                        </span>
-
-                        {/* Settings Icon */}
-                        {hasSettings && (
-                          <Popover
-                            open={settingsPopoverOpen === model.id}
-                            onOpenChange={(open) =>
-                              setSettingsPopoverOpen(open ? model.id : null)
+                        <PopoverTrigger asChild>
+                          <button
+                            className={`flex justify-center items-center transition-colors !p-0 !min-h-0 h-0 ${
+                              hasSettings
+                                ? "text-muted-foreground hover:text-foreground cursor-pointer"
+                                : "text-muted-foreground/30 cursor-not-allowed"
+                            }`}
+                            title={
+                              hasSettings
+                                ? "Model Settings"
+                                : "Settings not available for this model"
                             }
+                            onClick={(e) => {
+                              if (!hasSettings) {
+                                e.preventDefault();
+                                toast.info(
+                                  "Settings are not available for this model"
+                                );
+                              }
+                            }}
+                            disabled={!hasSettings}
                           >
-                            <PopoverTrigger asChild>
-                              <button
-                                className="text-muted-foreground hover:text-foreground transition-colors !p-0 !min-h-0"
-                                title="Model Settings"
-                              >
-                                <Settings2 className="w-3 h-3" />
-                              </button>
-                            </PopoverTrigger>
-                            <PopoverContent
-                              className="w-80 z-50"
-                              align="start"
-                              alignOffset={-75}
-                              sideOffset={15}
-                            >
-                              <div className="space-y-4">
-                                <div className="space-y-2">
-                                  <h4 className="font-semibold text-sm">
-                                    {model.name} Settings
-                                  </h4>
-                                  <p className="text-xs text-muted-foreground">
-                                    Configure generation parameters
-                                  </p>
-                                </div>
-
-                                <div className="space-y-3">
-                                  {Array.isArray(model.settings)
-                                    ? model.settings.map(
-                                        (setting: any, index: number) => (
-                                          <div
-                                            key={index}
-                                            className="space-y-1"
-                                          >
-                                            <label className="text-xs font-medium capitalize flex items-center justify-between">
-                                              <span>
-                                                {setting.name ||
-                                                  setting.label ||
-                                                  `Setting ${index + 1}`}
-                                              </span>
-                                              {(setting.type === "integer" ||
-                                                setting.type === "float") &&
-                                                (setting.minValue !==
-                                                  undefined ||
-                                                  setting.maxValue !==
-                                                    undefined) && (
-                                                  <span className="text-[10px] text-muted-foreground font-normal">
-                                                    Range:{" "}
-                                                    {setting.minValue !==
-                                                    undefined
-                                                      ? setting.minValue
-                                                      : "−∞"}{" "}
-                                                    -{" "}
-                                                    {setting.maxValue !==
-                                                    undefined
-                                                      ? setting.maxValue
-                                                      : "∞"}
-                                                  </span>
-                                                )}
-                                            </label>
-                                            {setting.type === "select" &&
-                                            setting.options ? (
-                                              <select
-                                                value={
-                                                  modelSettings[model.id]?.[
-                                                    setting.name
-                                                  ] || ""
-                                                }
-                                                onChange={(e) => {
-                                                  setModelSettings((prev) => ({
-                                                    ...prev,
-                                                    [model.id]: {
-                                                      ...prev[model.id],
-                                                      [setting.name]:
-                                                        e.target.value,
-                                                    },
-                                                  }));
-                                                }}
-                                                className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
-                                              >
-                                                <option value="">
-                                                  Select {setting.name}
-                                                </option>
-                                                {setting.options.map(
-                                                  (opt: any) => (
-                                                    <option
-                                                      key={opt}
-                                                      value={opt}
-                                                    >
-                                                      {opt}
-                                                    </option>
-                                                  )
-                                                )}
-                                              </select>
-                                            ) : (
-                                              <input
-                                                type={
-                                                  setting.type === "integer" ||
-                                                  setting.type === "float"
-                                                    ? "number"
-                                                    : "text"
-                                                }
-                                                value={
-                                                  modelSettings[model.id]?.[
-                                                    setting.name
-                                                  ] !== undefined
-                                                    ? modelSettings[model.id][
-                                                        setting.name
-                                                      ]
-                                                    : setting.defaultValue ?? ""
-                                                }
-                                                onChange={(e) => {
-                                                  setModelSettings((prev) => ({
-                                                    ...prev,
-                                                    [model.id]: {
-                                                      ...prev[model.id],
-                                                      [setting.name]:
-                                                        e.target.value,
-                                                    },
-                                                  }));
-                                                }}
-                                                placeholder={
-                                                  setting.placeholder ||
-                                                  (setting.defaultValue !==
-                                                  undefined
-                                                    ? `${setting.defaultValue}`
-                                                    : `Enter ${setting.name}`)
-                                                }
-                                                min={setting.minValue}
-                                                max={setting.maxValue}
-                                                step={
-                                                  setting.type === "float"
-                                                    ? "0.1"
-                                                    : "1"
-                                                }
-                                                className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
-                                              />
-                                            )}
-                                            {setting.description && (
-                                              <p className="text-[10px] text-muted-foreground">
-                                                {setting.description}
-                                              </p>
-                                            )}
-                                          </div>
-                                        )
-                                      )
-                                    : Object.entries(model.settings).map(
-                                        ([key, setting]: [string, any]) => (
-                                          <div key={key} className="space-y-1">
-                                            <label className="text-xs font-medium capitalize">
-                                              {key
-                                                .replace(/([A-Z])/g, " $1")
-                                                .trim()}
-                                            </label>
-                                            <input
-                                              type="text"
-                                              value={
-                                                modelSettings[model.id]?.[
-                                                  key
-                                                ] || ""
-                                              }
-                                              onChange={(e) => {
-                                                setModelSettings((prev) => ({
-                                                  ...prev,
-                                                  [model.id]: {
-                                                    ...prev[model.id],
-                                                    [key]: e.target.value,
-                                                  },
-                                                }));
-                                              }}
-                                              placeholder={`Enter ${key}`}
-                                              className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
-                                            />
-                                          </div>
-                                        )
-                                      )}
-                                </div>
-
-                                <div className="flex gap-2 pt-2">
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => {
-                                      setModelSettings((prev) => {
-                                        const newSettings = { ...prev };
-                                        delete newSettings[model.id];
-                                        return newSettings;
-                                      });
-                                      toast.success("Settings reset");
-                                    }}
-                                    className="flex-1 h-7 text-xs"
-                                  >
-                                    Reset
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    onClick={() => {
-                                      setSettingsPopoverOpen(null);
-                                      toast.success("Settings saved");
-                                    }}
-                                    className="flex-1 h-7 text-xs"
-                                  >
-                                    Save
-                                  </Button>
-                                </div>
-                              </div>
-                            </PopoverContent>
-                          </Popover>
-                        )}
-
-                        <button
-                          onClick={() => toggleModel(model)}
-                          className="text-muted-foreground hover:text-foreground transition-colors !p-0 !min-h-0"
+                            <Settings2 className="w-3 h-3" />
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent
+                          className="w-80 z-50"
+                          align="start"
+                          alignOffset={-75}
+                          sideOffset={15}
                         >
-                          <X className="w-3 h-3 font-bold" />
-                        </button>
-                      </div>
-                    );
-                  })}
+                          <div className="space-y-4">
+                            <div className="space-y-2">
+                              <h4 className="font-semibold text-sm">
+                                {model.name} Settings
+                              </h4>
+                              <p className="text-xs text-muted-foreground">
+                                Configure generation parameters
+                              </p>
+                            </div>
 
-                  {/* Add Model Button */}
+                            <div className="space-y-3">
+                              {Array.isArray(model.settings)
+                                ? model.settings.map(
+                                    (setting: any, index: number) => (
+                                      <div key={index} className="space-y-1">
+                                        <label className="text-xs font-medium capitalize flex items-center justify-between">
+                                          <span>
+                                            {setting.name ||
+                                              setting.label ||
+                                              `Setting ${index + 1}`}
+                                          </span>
+                                          {(setting.type === "integer" ||
+                                            setting.type === "float") &&
+                                            (setting.minValue !== undefined ||
+                                              setting.maxValue !==
+                                                undefined) && (
+                                              <span className="text-[10px] text-muted-foreground font-normal">
+                                                Range:{" "}
+                                                {setting.minValue !== undefined
+                                                  ? setting.minValue
+                                                  : "−∞"}{" "}
+                                                -{" "}
+                                                {setting.maxValue !== undefined
+                                                  ? setting.maxValue
+                                                  : "∞"}
+                                              </span>
+                                            )}
+                                        </label>
+                                        {setting.type === "select" &&
+                                        setting.options ? (
+                                          <select
+                                            value={
+                                              modelSettings[model.id]?.[
+                                                setting.name
+                                              ] || ""
+                                            }
+                                            onChange={(e) => {
+                                              setModelSettings((prev) => ({
+                                                ...prev,
+                                                [model.id]: {
+                                                  ...prev[model.id],
+                                                  [setting.name]:
+                                                    e.target.value,
+                                                },
+                                              }));
+                                            }}
+                                            className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
+                                          >
+                                            <option value="">
+                                              Select {setting.name}
+                                            </option>
+                                            {setting.options.map((opt: any) => (
+                                              <option key={opt} value={opt}>
+                                                {opt}
+                                              </option>
+                                            ))}
+                                          </select>
+                                        ) : (
+                                          <input
+                                            type={
+                                              setting.type === "integer" ||
+                                              setting.type === "float"
+                                                ? "number"
+                                                : "text"
+                                            }
+                                            value={
+                                              modelSettings[model.id]?.[
+                                                setting.name
+                                              ] !== undefined
+                                                ? modelSettings[model.id][
+                                                    setting.name
+                                                  ]
+                                                : setting.defaultValue ?? ""
+                                            }
+                                            onChange={(e) => {
+                                              setModelSettings((prev) => ({
+                                                ...prev,
+                                                [model.id]: {
+                                                  ...prev[model.id],
+                                                  [setting.name]:
+                                                    e.target.value,
+                                                },
+                                              }));
+                                            }}
+                                            placeholder={
+                                              setting.placeholder ||
+                                              (setting.defaultValue !==
+                                              undefined
+                                                ? `${setting.defaultValue}`
+                                                : `Enter ${setting.name}`)
+                                            }
+                                            min={setting.minValue}
+                                            max={setting.maxValue}
+                                            step={
+                                              setting.type === "float"
+                                                ? "0.1"
+                                                : "1"
+                                            }
+                                            className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
+                                          />
+                                        )}
+                                        {setting.description && (
+                                          <p className="text-[10px] text-muted-foreground">
+                                            {setting.description}
+                                          </p>
+                                        )}
+                                      </div>
+                                    )
+                                  )
+                                : Object.entries(model.settings).map(
+                                    ([key, setting]: [string, any]) => (
+                                      <div key={key} className="space-y-1">
+                                        <label className="text-xs font-medium capitalize">
+                                          {key
+                                            .replace(/([A-Z])/g, " $1")
+                                            .trim()}
+                                        </label>
+                                        <input
+                                          type="text"
+                                          value={
+                                            modelSettings[model.id]?.[key] || ""
+                                          }
+                                          onChange={(e) => {
+                                            setModelSettings((prev) => ({
+                                              ...prev,
+                                              [model.id]: {
+                                                ...prev[model.id],
+                                                [key]: e.target.value,
+                                              },
+                                            }));
+                                          }}
+                                          placeholder={`Enter ${key}`}
+                                          className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
+                                        />
+                                      </div>
+                                    )
+                                  )}
+                            </div>
+
+                            <div className="flex gap-2 pt-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setModelSettings((prev) => {
+                                    const newSettings = { ...prev };
+                                    delete newSettings[model.id];
+                                    return newSettings;
+                                  });
+                                  toast.success("Settings reset");
+                                }}
+                                className="flex-1 h-7 text-xs"
+                              >
+                                Reset
+                              </Button>
+                              <Button
+                                size="sm"
+                                onClick={() => {
+                                  setSettingsPopoverOpen(null);
+                                  toast.success("Settings saved");
+                                }}
+                                className="flex-1 h-7 text-xs"
+                              >
+                                Save
+                              </Button>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+
+                      <button
+                        onClick={() => toggleModel(model)}
+                        className="flex justify-center items-center text-muted-foreground hover:text-foreground transition-colors !p-0 !min-h-0 h-0"
+                      >
+                        <X className="w-3 h-3 font-bold" />
+                      </button>
+                    </div>
+                  );
+                })}
+
+                {/* Add Model Button - Hide only when exactly 4 models selected */}
+                {selectedModels.length !== 4 && (
                   <Popover
                     open={openModelSelect}
                     onOpenChange={setOpenModelSelect}
@@ -1571,63 +1499,61 @@ const MultiModelInterface = () => {
                       align="start"
                     />
                   </Popover>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {/* Total Cost Badge */}
-                  <div className="bg-secondary text-card-foreground px-2 py-1 rounded-md shadow-md">
-                    <span className="flex items-center font-bold text-[11px]">
-                      Total Cost:
-                      {getTotalCost() === 0 ? (
-                        <span className="font-bold text-card-foreground ml-1">
-                          Free
-                        </span>
-                      ) : (
-                        <>
-                          <span className="font-bold text-[11px] text-card-foreground ml-1 flex items-center">
-                            {getTotalCost()}
-                            <Image
-                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                              alt="Coin"
-                              width={17}
-                              height={20}
-                              className="h-3.5 w-3.5 inline ml-[1px]"
-                            />
-                          </span>
-                        </>
-                      )}
-                    </span>
-                  </div>
-
-                  {/* New Chat Button */}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleNewChat}
-                    className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
-                    title="New Chat"
-                  >
-                    <SquarePen className="h-[18px] w-[18px] md:h-3.5 md:w-3.5 md:hidden" />
-                    <Plus className="h-3.5 w-3.5 hidden md:block" />
-                    <span className="hidden md:inline">New Chat</span>
-                  </Button>
-
-                  {/* History Button */}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      setIsHistorySidebarOpen(!isHistorySidebarOpen)
-                    }
-                    className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
-                    title="History"
-                  >
-                    <History className="h-[18px] w-[18px] md:h-3.5 md:w-3.5" />
-                    <span className="hidden md:inline">History</span>
-                  </Button>
-                </div>
+                )}
               </div>
-            )}
+
+              <div className="flex items-center justify-between gap-2">
+                {/* Total Cost Badge */}
+                <div className="bg-secondary text-card-foreground px-2 py-1 rounded-md shadow-md">
+                  <span className="flex items-center font-bold text-[11px] whitespace-nowrap">
+                    Total Cost:
+                    {getTotalCost() === 0 ? (
+                      <span className="font-bold text-card-foreground ml-1">
+                        Free
+                      </span>
+                    ) : (
+                      <>
+                        <span className="font-bold text-[11px] text-card-foreground ml-1 flex items-center">
+                          {getTotalCost().toFixed(1)}
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                            alt="Coin"
+                            width={17}
+                            height={20}
+                            className="h-3.5 w-3.5 inline ml-[1px]"
+                          />
+                        </span>
+                      </>
+                    )}
+                  </span>
+                </div>
+
+                {/* New Chat Button */}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleNewChat}
+                  className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
+                  title="New Chat"
+                >
+                  <SquarePen className="h-[18px] w-[18px] md:h-3.5 md:w-3.5 lg:hidden" />
+                  <Plus className="h-3.5 w-3.5 hidden lg:block" />
+                  <span className="hidden lg:inline">New Chat</span>
+                </Button>
+
+                {/* History Button */}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsHistorySidebarOpen(!isHistorySidebarOpen)}
+                  className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
+                  title="History"
+                >
+                  <History className="h-[18px] w-[18px] md:h-3.5 md:w-3.5" />
+                  <span className="hidden lg:inline">History</span>
+                </Button>
+              </div>
+            </div>
 
             {/* Centered Content */}
             <div className="flex-1 flex items-center justify-center py-4">
@@ -1673,7 +1599,8 @@ const MultiModelInterface = () => {
                           onChange={(e) => setPrompt(e.target.value)}
                           onKeyDown={handleKeyDown}
                           placeholder="Ask me anything..."
-                          className="w-full !bg-transparent rounded-none border-none outline-none focus:ring-0 focus:outline-none focus-visible:outline-none focus-visible:ring-0 text-base resize-none p-0 pr-12 placeholder:text-muted-foreground/50 !min-h-[40px] !h-0 !shadow-none"
+                          maxRows={5}
+                          className="w-full !bg-transparent rounded-none border-none outline-none focus:ring-0 focus:outline-none focus-visible:outline-none focus-visible:ring-0 text-base resize-none p-0 pr-12 placeholder:text-muted-foreground/50 !min-h-[40px] !h-0 !shadow-none overflow-y-auto no-scrollbar"
                         />
 
                         {/* Enhance Prompt Button - Top Right */}
@@ -1777,7 +1704,7 @@ const MultiModelInterface = () => {
                     <div className="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-green-500/10 border border-green-500/20">
                       <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                       <span className="text-[10px] font-medium text-green-600 dark:text-green-400">
-                        Free: {freeGenerationsRemaining}/3 images left
+                        Free: {freeGenerationsRemaining}/2 images left
                       </span>
                     </div>
                   </div>
@@ -1793,9 +1720,9 @@ const MultiModelInterface = () => {
               <div className="hidden md:block lg:hidden absolute inset-0 bg-background/30 backdrop-blur-sm z-[15]" />
             )}
             {/* Selected Models Display - Fixed Header */}
-            <div className="px-4 md:px-6 pt-4 md:pt-6 pb-0 flex-shrink-0">
+            <div className="px-4 md:px-6 pb-0 flex-shrink-0">
               {/* Selected Models Display */}
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6 px-0.5 md:px-2 relative z-30">
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-4 px-0.5 md:px-2 relative z-30">
                 <div className="flex flex-wrap items-center gap-2">
                   {selectedModels.map((model) => {
                     const hasSettings =
@@ -1804,195 +1731,98 @@ const MultiModelInterface = () => {
                       <div
                         key={model.id}
                         className={cn(
-                          "group h-9 md:h-8 px-2 flex items-center gap-1.5 transition-all rounded-lg border bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md"
+                          "group h-7 px-2 flex items-center gap-1.5 transition-all rounded-lg border bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md"
                         )}
                       >
-                        <span className="text-[13px] md:text-[11px] font-bold">
+                        <span className="text-[11px] font-bold">
                           {model.name}
                         </span>
 
-                        {/* Settings Icon */}
-                        {hasSettings && (
-                          <Popover
-                            open={settingsPopoverOpen === model.id}
-                            onOpenChange={(open) =>
-                              setSettingsPopoverOpen(open ? model.id : null)
-                            }
-                          >
-                            <PopoverTrigger asChild>
-                              <button
-                                className="text-muted-foreground hover:text-foreground transition-colors !p-0 !min-h-0"
-                                title="Model Settings"
-                              >
-                                <Settings2 className="w-3 h-3" />
-                              </button>
-                            </PopoverTrigger>
-                            <PopoverContent
-                              className="w-80 z-50"
-                              align="start"
-                              alignOffset={-80}
-                              sideOffset={15}
+                        {/* Settings Icon - Always show, but disabled if no settings */}
+                        <Popover
+                          open={hasSettings && settingsPopoverOpen === model.id}
+                          onOpenChange={(open) =>
+                            hasSettings &&
+                            setSettingsPopoverOpen(open ? model.id : null)
+                          }
+                        >
+                          <PopoverTrigger asChild>
+                            <button
+                              className={`transition-colors !p-0 !min-h-0 ${
+                                hasSettings
+                                  ? "text-muted-foreground hover:text-foreground cursor-pointer"
+                                  : "text-muted-foreground/30 cursor-not-allowed"
+                              }`}
+                              title={
+                                hasSettings
+                                  ? "Model Settings"
+                                  : "Settings not available for this model"
+                              }
+                              onClick={(e) => {
+                                if (!hasSettings) {
+                                  e.preventDefault();
+                                  toast.info(
+                                    "Settings are not available for this model"
+                                  );
+                                }
+                              }}
+                              disabled={!hasSettings}
                             >
-                              <div className="space-y-4">
-                                <div className="space-y-2">
-                                  <h4 className="font-semibold text-sm">
-                                    {model.name} Settings
-                                  </h4>
-                                  <p className="text-xs text-muted-foreground">
-                                    Configure generation parameters
-                                  </p>
-                                </div>
+                              <Settings2 className="w-3 h-3" />
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent
+                            className="w-80 z-50"
+                            align="start"
+                            alignOffset={-80}
+                            sideOffset={15}
+                          >
+                            <div className="space-y-4">
+                              <div className="space-y-2">
+                                <h4 className="font-semibold text-sm">
+                                  {model.name} Settings
+                                </h4>
+                                <p className="text-xs text-muted-foreground">
+                                  Configure generation parameters
+                                </p>
+                              </div>
 
-                                <div className="space-y-3">
-                                  {Array.isArray(model.settings)
-                                    ? model.settings.map(
-                                        (setting: any, index: number) => (
-                                          <div
-                                            key={index}
-                                            className="space-y-1"
-                                          >
-                                            <label className="text-xs font-medium capitalize flex items-center justify-between">
-                                              <span>
-                                                {setting.name ||
-                                                  setting.label ||
-                                                  `Setting ${index + 1}`}
-                                              </span>
-                                              {(setting.type === "integer" ||
-                                                setting.type === "float") &&
-                                                (setting.minValue !==
-                                                  undefined ||
-                                                  setting.maxValue !==
-                                                    undefined) && (
-                                                  <span className="text-[10px] text-muted-foreground font-normal">
-                                                    Range:{" "}
-                                                    {setting.minValue !==
-                                                    undefined
-                                                      ? setting.minValue
-                                                      : "−∞"}{" "}
-                                                    -{" "}
-                                                    {setting.maxValue !==
-                                                    undefined
-                                                      ? setting.maxValue
-                                                      : "∞"}
-                                                  </span>
-                                                )}
-                                            </label>
-                                            {setting.type === "select" &&
-                                            setting.options ? (
-                                              <select
-                                                value={
-                                                  modelSettings[model.id]?.[
-                                                    setting.name
-                                                  ] || ""
-                                                }
-                                                onChange={(e) => {
-                                                  setModelSettings((prev) => ({
-                                                    ...prev,
-                                                    [model.id]: {
-                                                      ...prev[model.id],
-                                                      [setting.name]:
-                                                        e.target.value,
-                                                    },
-                                                  }));
-                                                }}
-                                                className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
-                                              >
-                                                <option value="">
-                                                  Select {setting.name}
-                                                </option>
-                                                {setting.options.map(
-                                                  (opt: any) => (
-                                                    <option
-                                                      key={opt}
-                                                      value={opt}
-                                                    >
-                                                      {opt}
-                                                    </option>
-                                                  )
-                                                )}
-                                              </select>
-                                            ) : (
-                                              <input
-                                                type={
-                                                  setting.type === "integer" ||
-                                                  setting.type === "float"
-                                                    ? "number"
-                                                    : "text"
-                                                }
-                                                value={
-                                                  modelSettings[model.id]?.[
-                                                    setting.name
-                                                  ] || ""
-                                                }
-                                                onChange={(e) => {
-                                                  setModelSettings((prev) => ({
-                                                    ...prev,
-                                                    [model.id]: {
-                                                      ...prev[model.id],
-                                                      [setting.name]:
-                                                        e.target.value,
-                                                    },
-                                                  }));
-                                                }}
-                                                placeholder={
-                                                  setting.placeholder ||
-                                                  (setting.defaultValue !==
-                                                  undefined
-                                                    ? `${setting.defaultValue}`
-                                                    : `Enter ${setting.name}`)
-                                                }
-                                                min={setting.minValue}
-                                                max={setting.maxValue}
-                                                step={
-                                                  setting.type === "float"
-                                                    ? "0.1"
-                                                    : "1"
-                                                }
-                                                className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
-                                              />
-                                            )}
-                                            {setting.description && (
-                                              <p className="text-[10px] text-muted-foreground">
-                                                {setting.description}
-                                              </p>
-                                            )}
+                              <div className="space-y-3">
+                                {Array.isArray(model.settings)
+                                  ? model.settings.map(
+                                      (setting: any, index: number) => (
+                                        <div key={index} className="space-y-1">
+                                          <label className="text-xs font-medium capitalize flex items-center justify-between">
+                                            <span>
+                                              {setting.name ||
+                                                setting.label ||
+                                                `Setting ${index + 1}`}
+                                            </span>
                                             {(setting.type === "integer" ||
                                               setting.type === "float") &&
                                               (setting.minValue !== undefined ||
                                                 setting.maxValue !==
                                                   undefined) && (
-                                                <p className="text-[10px] text-muted-foreground">
+                                                <span className="text-[10px] text-muted-foreground font-normal">
                                                   Range:{" "}
                                                   {setting.minValue !==
                                                   undefined
                                                     ? setting.minValue
                                                     : "−∞"}{" "}
-                                                  to{" "}
+                                                  -{" "}
                                                   {setting.maxValue !==
                                                   undefined
                                                     ? setting.maxValue
                                                     : "∞"}
-                                                  {setting.defaultValue !==
-                                                    undefined &&
-                                                    ` (Default: ${setting.defaultValue})`}
-                                                </p>
+                                                </span>
                                               )}
-                                          </div>
-                                        )
-                                      )
-                                    : Object.entries(model.settings).map(
-                                        ([key, setting]: [string, any]) => (
-                                          <div key={key} className="space-y-1">
-                                            <label className="text-xs font-medium capitalize">
-                                              {key
-                                                .replace(/([A-Z])/g, " $1")
-                                                .trim()}
-                                            </label>
-                                            <input
-                                              type="text"
+                                          </label>
+                                          {setting.type === "select" &&
+                                          setting.options ? (
+                                            <select
                                               value={
                                                 modelSettings[model.id]?.[
-                                                  key
+                                                  setting.name
                                                 ] || ""
                                               }
                                               onChange={(e) => {
@@ -2000,49 +1830,152 @@ const MultiModelInterface = () => {
                                                   ...prev,
                                                   [model.id]: {
                                                     ...prev[model.id],
-                                                    [key]: e.target.value,
+                                                    [setting.name]:
+                                                      e.target.value,
                                                   },
                                                 }));
                                               }}
-                                              placeholder={`Enter ${key}`}
+                                              className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
+                                            >
+                                              <option value="">
+                                                Select {setting.name}
+                                              </option>
+                                              {setting.options.map(
+                                                (opt: any) => (
+                                                  <option key={opt} value={opt}>
+                                                    {opt}
+                                                  </option>
+                                                )
+                                              )}
+                                            </select>
+                                          ) : (
+                                            <input
+                                              type={
+                                                setting.type === "integer" ||
+                                                setting.type === "float"
+                                                  ? "number"
+                                                  : "text"
+                                              }
+                                              value={
+                                                modelSettings[model.id]?.[
+                                                  setting.name
+                                                ] || ""
+                                              }
+                                              onChange={(e) => {
+                                                setModelSettings((prev) => ({
+                                                  ...prev,
+                                                  [model.id]: {
+                                                    ...prev[model.id],
+                                                    [setting.name]:
+                                                      e.target.value,
+                                                  },
+                                                }));
+                                              }}
+                                              placeholder={
+                                                setting.placeholder ||
+                                                (setting.defaultValue !==
+                                                undefined
+                                                  ? `${setting.defaultValue}`
+                                                  : `Enter ${setting.name}`)
+                                              }
+                                              min={setting.minValue}
+                                              max={setting.maxValue}
+                                              step={
+                                                setting.type === "float"
+                                                  ? "0.1"
+                                                  : "1"
+                                              }
                                               className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
                                             />
-                                          </div>
-                                        )
-                                      )}
-                                </div>
-
-                                <div className="flex gap-2 pt-2">
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => {
-                                      setModelSettings((prev) => {
-                                        const newSettings = { ...prev };
-                                        delete newSettings[model.id];
-                                        return newSettings;
-                                      });
-                                      toast.success("Settings reset");
-                                    }}
-                                    className="flex-1 h-7 text-xs"
-                                  >
-                                    Reset
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    onClick={() => {
-                                      setSettingsPopoverOpen(null);
-                                      toast.success("Settings saved");
-                                    }}
-                                    className="flex-1 h-7 text-xs"
-                                  >
-                                    Save
-                                  </Button>
-                                </div>
+                                          )}
+                                          {setting.description && (
+                                            <p className="text-[10px] text-muted-foreground">
+                                              {setting.description}
+                                            </p>
+                                          )}
+                                          {(setting.type === "integer" ||
+                                            setting.type === "float") &&
+                                            (setting.minValue !== undefined ||
+                                              setting.maxValue !==
+                                                undefined) && (
+                                              <p className="text-[10px] text-muted-foreground">
+                                                Range:{" "}
+                                                {setting.minValue !== undefined
+                                                  ? setting.minValue
+                                                  : "−∞"}{" "}
+                                                to{" "}
+                                                {setting.maxValue !== undefined
+                                                  ? setting.maxValue
+                                                  : "∞"}
+                                                {setting.defaultValue !==
+                                                  undefined &&
+                                                  ` (Default: ${setting.defaultValue})`}
+                                              </p>
+                                            )}
+                                        </div>
+                                      )
+                                    )
+                                  : Object.entries(model.settings).map(
+                                      ([key, setting]: [string, any]) => (
+                                        <div key={key} className="space-y-1">
+                                          <label className="text-xs font-medium capitalize">
+                                            {key
+                                              .replace(/([A-Z])/g, " $1")
+                                              .trim()}
+                                          </label>
+                                          <input
+                                            type="text"
+                                            value={
+                                              modelSettings[model.id]?.[key] ||
+                                              ""
+                                            }
+                                            onChange={(e) => {
+                                              setModelSettings((prev) => ({
+                                                ...prev,
+                                                [model.id]: {
+                                                  ...prev[model.id],
+                                                  [key]: e.target.value,
+                                                },
+                                              }));
+                                            }}
+                                            placeholder={`Enter ${key}`}
+                                            className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
+                                          />
+                                        </div>
+                                      )
+                                    )}
                               </div>
-                            </PopoverContent>
-                          </Popover>
-                        )}
+
+                              <div className="flex gap-2 pt-2">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => {
+                                    setModelSettings((prev) => {
+                                      const newSettings = { ...prev };
+                                      delete newSettings[model.id];
+                                      return newSettings;
+                                    });
+                                    toast.success("Settings reset");
+                                  }}
+                                  className="flex-1 h-7 text-xs"
+                                >
+                                  Reset
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  onClick={() => {
+                                    setSettingsPopoverOpen(null);
+                                    toast.success("Settings saved");
+                                  }}
+                                  className="flex-1 h-7 text-xs"
+                                >
+                                  Save
+                                </Button>
+                              </div>
+                            </div>
+                          </PopoverContent>
+                        </Popover>
 
                         <button
                           onClick={() => toggleModel(model)}
@@ -2054,33 +1987,35 @@ const MultiModelInterface = () => {
                     );
                   })}
 
-                  {/* Add Model Button */}
-                  <Popover
-                    open={openModelSelect}
-                    onOpenChange={setOpenModelSelect}
-                  >
-                    <PopoverTrigger asChild>
-                      <button className="h-9 md:h-8 px-2 md:px-4 flex items-center gap-1.5 transition-all rounded-lg border border-dashed border-[hsl(var(--border))] hover:border-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))] text-muted-foreground hover:text-foreground">
-                        <Plus className="w-3.5 h-3.5" />
-                        <span className="text-[13px] md:text-[11px] font-bold">
-                          Add Model
-                        </span>
-                      </button>
-                    </PopoverTrigger>
-                    <ModelDropdown
-                      models={models}
-                      selectedModels={selectedModels}
-                      base64Image={base64Image}
-                      onToggleModel={toggleModel}
-                      align="start"
-                    />
-                  </Popover>
+                  {/* Add Model Button - Hide only when exactly 4 models selected */}
+                  {selectedModels.length !== 4 && (
+                    <Popover
+                      open={openModelSelect}
+                      onOpenChange={setOpenModelSelect}
+                    >
+                      <PopoverTrigger asChild>
+                        <button className="h-7 px-2 md:px-4 flex items-center gap-1.5 transition-all rounded-lg border border-dashed border-[hsl(var(--border))] hover:border-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))] text-muted-foreground hover:text-foreground">
+                          <Plus className="w-3.5 h-3.5" />
+                          <span className="text-[13px] md:text-[11px] font-bold">
+                            Add Model
+                          </span>
+                        </button>
+                      </PopoverTrigger>
+                      <ModelDropdown
+                        models={models}
+                        selectedModels={selectedModels}
+                        base64Image={base64Image}
+                        onToggleModel={toggleModel}
+                        align="start"
+                      />
+                    </Popover>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2">
                   {/* Total Cost Badge */}
                   <div className="bg-secondary text-card-foreground px-2 py-1 rounded-md shadow-md">
-                    <span className="flex items-center font-bold text-[11px]">
+                    <span className="flex items-center font-bold text-[11px] whitespace-nowrap">
                       Total Cost:
                       {getTotalCost() === 0 ? (
                         <span className="font-bold text-card-foreground ml-1">
@@ -2089,7 +2024,7 @@ const MultiModelInterface = () => {
                       ) : (
                         <>
                           <span className="font-bold text-[11px] text-card-foreground ml-1 flex items-center">
-                            {getTotalCost()}
+                            {getTotalCost().toFixed(1)}
                             <Image
                               src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                               alt="Coin"
@@ -2108,12 +2043,12 @@ const MultiModelInterface = () => {
                     variant="outline"
                     size="sm"
                     onClick={handleNewChat}
-                    className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
+                    className="h-7 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
                     title="New Chat"
                   >
-                    <SquarePen className="h-[18px] w-[18px] md:h-3.5 md:w-3.5 md:hidden" />
-                    <Plus className="h-3.5 w-3.5 hidden md:block" />
-                    <span className="hidden md:inline">New Chat</span>
+                    <SquarePen className="h-[18px] w-[18px] md:h-3.5 md:w-3.5 lg:hidden" />
+                    <Plus className="h-3.5 w-3.5 hidden lg:block" />
+                    <span className="hidden lg:inline">New Chat</span>
                   </Button>
 
                   {/* History Button */}
@@ -2123,11 +2058,11 @@ const MultiModelInterface = () => {
                     onClick={() =>
                       setIsHistorySidebarOpen(!isHistorySidebarOpen)
                     }
-                    className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
+                    className="h-7 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
                     title="History"
                   >
                     <History className="h-[18px] w-[18px] md:h-3.5 md:w-3.5" />
-                    <span className="hidden md:inline">History</span>
+                    <span className="hidden lg:inline">History</span>
                   </Button>
                 </div>
               </div>
@@ -2143,80 +2078,50 @@ const MultiModelInterface = () => {
                   {/* User Prompt Bubble */}
                   <div className="flex justify-end mb-4">
                     <div className="flex flex-col items-end max-w-[80%]">
-                      <div className="flex items-end gap-2">
-                        {editingTurnId === turn.id ? (
-                          // Edit Mode
-                          <div className="flex flex-col gap-2 flex-1">
-                            <Textarea
-                              value={editedPrompt}
-                              onChange={(e) => setEditedPrompt(e.target.value)}
-                              className="min-h-[80px] resize-none"
-                              placeholder="Edit your prompt..."
-                              autoFocus
-                            />
-                            <div className="flex gap-2 justify-end">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={handleCancelEdit}
-                              >
-                                <X className="w-4 h-4 mr-1" />
-                                Cancel
-                              </Button>
-                              <Button
-                                size="sm"
-                                onClick={() => handleSaveAndRegenerate(turn)}
-                              >
-                                <Check className="w-4 h-4 mr-1" />
-                                Save & Regenerate
-                              </Button>
+                      <div className="flex items-start gap-2">
+                        {/* View Mode - Always show this now */}
+                        <div className="flex flex-col gap-2">
+                          <div className="flex items-start gap-2 justify-end">
+                            <div className="bg-white/[0.05] border border-white/10 text-primary-foreground px-4 py-2 rounded-[6px] rounded-tr-none text-sm">
+                              {turn.prompt}
                             </div>
+                            <Avatar className="w-8 h-8 flex-shrink-0">
+                              <AvatarImage
+                                src={
+                                  checkUser?.profileImage ??
+                                  "https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain"
+                                }
+                                alt="User"
+                              />
+                              <AvatarFallback>
+                                {checkUser?.email
+                                  ? checkUser.email.slice(0, 2)
+                                  : "NA"}
+                              </AvatarFallback>
+                            </Avatar>
                           </div>
-                        ) : (
-                          // View Mode
-                          <div className="flex flex-col gap-2">
-                            <div className="flex items-center gap-2 justify-end">
-                              <div className="bg-primary text-primary-foreground px-4 py-2 rounded-[6px] rounded-tr-none text-sm">
-                                {turn.prompt}
-                              </div>
-                              <Avatar className="w-8 h-8 flex-shrink-0">
-                                <AvatarImage
-                                  src={
-                                    checkUser?.profileImage ??
-                                    "https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain"
-                                  }
-                                  alt="User"
-                                />
-                                <AvatarFallback>
-                                  {checkUser?.email
-                                    ? checkUser.email.slice(0, 2)
-                                    : "NA"}
-                                </AvatarFallback>
-                              </Avatar>
-                            </div>
 
-                            {/* Edit and Copy buttons below prompt */}
-                            <div className="flex items-center gap-1 justify-end mr-10">
-                              <button
-                                onClick={() => handleStartEdit(turn)}
-                                className="p-1.5 hover:bg-muted rounded-md transition-colors flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-                                title="Edit prompt"
-                              >
-                                <Edit2 className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                onClick={() => {
-                                  navigator.clipboard.writeText(turn.prompt);
-                                  toast.success("Prompt copied!");
-                                }}
-                                className="p-1.5 hover:bg-muted rounded-md transition-colors flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-                                title="Copy prompt"
-                              >
-                                <Copy className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
+                          {/* Edit and Copy buttons below prompt */}
+                          <div className="flex items-center gap-1 justify-end mr-10">
+                            <button
+                              onClick={() => handleStartEdit(turn)}
+                              className="p-1.5 hover:bg-muted rounded-md transition-colors flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                              title="Edit prompt"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => {
+                                navigator.clipboard.writeText(turn.prompt);
+                                toast.success("Prompt copied!");
+                              }}
+                              className="p-1.5 hover:bg-muted rounded-md transition-colors flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                              title="Copy prompt"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
                           </div>
-                        )}
+                        </div>
                       </div>
                       {turn.base64Image && (
                         <div className="mt-2 mr-10 relative w-32 h-32 rounded-lg overflow-hidden border border-border">
@@ -2281,46 +2186,78 @@ const MultiModelInterface = () => {
                         >
                           {/* Image Container */}
                           <div
-                            className={`group relative overflow-hidden min-h-[250px] md:min-h-[300px] aspect-auto
-                              ${
-                                result.error
-                                  ? "border border-destructive/4 bg-destructive/4"
-                                  : "bg-muted/20"
-                              }`}
+                            className={`group relative overflow-hidden min-h-[390px] aspect-auto border border-destructive/4 bg-destructive/4 rounded-lg`}
                           >
                             {result.loading ? (
-                              <div className="flex items-center justify-center h-full gap-2 text-muted-foreground text-sm">
-                                <Loader2 className="w-4 h-4 animate-spin" />{" "}
-                                Generating...
+                              <div className="relative w-full h-full min-h-[381px] bg-gradient-to-br from-muted/20 via-muted/10 to-muted/20 overflow-hidden">
+                                {/* Animated shimmer effect */}
+                                <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite]">
+                                  <div className="h-full w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+                                </div>
+
+                                {/* Skeleton content */}
+                                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6">
+                                  {/* Generating text with gradient */}
+                                  <div className="flex flex-col items-center gap-2">
+                                    <div className="flex gap-1">
+                                      <div className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce [animation-delay:-0.3s]" />
+                                      <div className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce [animation-delay:-0.15s]" />
+                                      <div className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce" />
+                                    </div>
+                                    <div className="text-[10px] font-medium bg-gradient-to-r from-primary via-primary/80 to-primary bg-clip-text text-transparent animate-pulse">
+                                      CREATING IMAGE...
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
                             ) : result.error ? (
                               <div className="flex flex-col items-center justify-center h-full gap-3 text-muted-foreground p-6 text-center">
-                                <div className="w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center">
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="w-6 h-6 text-destructive"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                                    />
-                                  </svg>
-                                </div>
-                                <div className="space-y-1">
-                                  <div className="font-semibold text-sm text-foreground">
-                                    Model Unavailable
-                                  </div>
-                                  <div className="text-xs text-muted-foreground max-w-[200px]">
-                                    This model is currently unavailable. No
-                                    coins were deducted for this model. Please
-                                    try again later.
-                                  </div>
-                                </div>
+                                {result.error ===
+                                "Generation cancelled by user" ? (
+                                  <>
+                                    <div className="w-12 h-12 rounded-full bg-muted/20 flex items-center justify-center">
+                                      <Square className="w-6 h-6 text-muted-foreground" />
+                                    </div>
+                                    <div className="space-y-1">
+                                      <div className="font-semibold text-sm text-foreground">
+                                        Generation Stopped
+                                      </div>
+                                      <div className="text-xs text-muted-foreground max-w-[200px]">
+                                        You stopped the generation for this
+                                        model.
+                                      </div>
+                                    </div>
+                                  </>
+                                ) : (
+                                  <>
+                                    <div className="w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center">
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        className="w-6 h-6 text-destructive"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                      >
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          strokeWidth={2}
+                                          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                                        />
+                                      </svg>
+                                    </div>
+                                    <div className="space-y-1">
+                                      <div className="font-semibold text-sm text-foreground">
+                                        Model Unavailable
+                                      </div>
+                                      <div className="text-xs text-muted-foreground max-w-[200px]">
+                                        This model is currently unavailable. No
+                                        coins were deducted for this model.
+                                        Please try again later.
+                                      </div>
+                                    </div>
+                                  </>
+                                )}
                               </div>
                             ) : result.url ? (
                               <>
@@ -2446,7 +2383,7 @@ const MultiModelInterface = () => {
                     <div className="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-green-500/10 border border-green-500/20">
                       <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                       <span className="text-[10px] font-medium text-green-600 dark:text-green-400">
-                        Free: {freeGenerationsRemaining}/3 images left
+                        Free: {freeGenerationsRemaining}/2 images left
                       </span>
                     </div>
                   </div>
@@ -2502,7 +2439,8 @@ const MultiModelInterface = () => {
                           onChange={(e) => setPrompt(e.target.value)}
                           onKeyDown={handleKeyDown}
                           placeholder="Ask me anything..."
-                          className="w-full !bg-transparent rounded-none border-none outline-none focus:ring-0 focus:outline-none focus-visible:outline-none focus-visible:ring-0 text-sm resize-none p-0 pr-12 placeholder:text-muted-foreground/50 !min-h-[40px] !h-0 !shadow-none"
+                          maxRows={5}
+                          className="w-full !bg-transparent rounded-none border-none outline-none focus:ring-0 focus:outline-none focus-visible:outline-none focus-visible:ring-0 text-sm resize-none p-0 pr-7 placeholder:text-muted-foreground/50 !min-h-[30px] !h-0 !shadow-none overflow-y-auto no-scrollbar"
                         />
 
                         {/* Enhance Prompt Button - Top Right */}
@@ -2580,20 +2518,29 @@ const MultiModelInterface = () => {
                           )}
                         </button>
 
-                        {/* Send Button */}
+                        {/* Send/Stop Button */}
                         <button
-                          onClick={handleGenerate}
+                          onClick={
+                            isGenerating ? handleStopGeneration : handleGenerate
+                          }
                           disabled={
-                            !prompt.trim() || selectedModels.length === 0
+                            !isGenerating &&
+                            (!prompt.trim() || selectedModels.length === 0)
                           }
                           className={cn(
                             "flex items-center justify-center min-h-0 p-0 w-7 h-7 rounded-full transition-all duration-200 shrink-0",
-                            !prompt.trim() || selectedModels.length === 0
+                            isGenerating
+                              ? "bg-destructive text-destructive-foreground shadow-lg shadow-destructive/25 hover:shadow-destructive/40 hover:scale-105 active:scale-95"
+                              : !prompt.trim() || selectedModels.length === 0
                               ? "bg-secondary/50 text-muted-foreground/50 cursor-not-allowed"
                               : "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-95"
                           )}
                         >
-                          <Send className="w-3.5 h-3.5" />
+                          {isGenerating ? (
+                            <Square className="w-3.5 h-3.5" />
+                          ) : (
+                            <Send className="w-3.5 h-3.5" />
+                          )}
                         </button>
                       </div>
                     </div>
@@ -2601,88 +2548,6 @@ const MultiModelInterface = () => {
                 </div>
               </div>
             </div>
-
-            {/* <div className="p-4 bg-background/80 backdrop-blur-lg border-t border-border/50 mb-[10px] flex-shrink-0">
-              <div className="max-w-4xl mx-auto relative">
-                <div className="relative rounded-xl border border-border bg-card/50 focus-within:ring-1 focus-within:ring-primary/50 transition-all shadow-lg overflow-hidden"> */}
-            {/* Image Preview Inside Input Area */}
-            {/* {base64Image && (
-                    <div className="px-4 pt-3 pb-1 w-fit">
-                      <div className="relative w-14 h-14 rounded-md overflow-hidden group border border-border/50 shadow-sm">
-                        <Image
-                          src={base64Image}
-                          alt="Upload"
-                          fill
-                          className="object-cover"
-                        />
-                        <button
-                          onClick={removeImage}
-                          className="absolute top-0.5 right-0.5 bg-black/60 hover:bg-black/80 text-white rounded-full p-0.5 transition-colors opacity-0 group-hover:opacity-100"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    </div>
-                  )} */}
-
-            {/* <div className="flex items-center w-full">
-                    <input
-                      value={prompt}
-                      onChange={(e) => setPrompt(e.target.value)}
-                      onKeyDown={handleKeyDown}
-                      placeholder="Type your message..."
-                      className="flex-1 h-12 px-4 bg-transparent border-none focus:outline-none text-sm placeholder:text-muted-foreground/50"
-                    />
-                    <div className="flex items-center pr-2 gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={triggerImageUpload}
-                        className={cn(
-                          "rounded-lg w-8 h-8 text-muted-foreground hover:text-foreground",
-                          base64Image && "text-primary"
-                        )}
-                      >
-                        <ImageIcon className="w-4 h-4 shrink-0" />
-                      </Button>
-                      <input
-                        type="file"
-                        ref={fileInputRef}
-                        className="hidden"
-                        accept="image/*"
-                        onChange={handleImageUpload}
-                      />
-                      <Button
-                        onClick={handleGenerate}
-                        disabled={!prompt.trim() || isGenerating}
-                        size="icon"
-                        className="rounded-lg w-8 !h-8 !min-h-0"
-                      >
-                        {isGenerating ? (
-                          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                        ) : (
-                          <Send className="w-4 h-4 shrink-0" />
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                </div> */}
-
-            {/* <div className="text-xs text-center mt-2 text-muted-foreground flex items-center justify-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-green-500" />
-                  {selectedModels.length > 0 ? (
-                    <span>
-                      Active: {selectedModels.map((m) => m.name).join(", ")}
-                    </span>
-                  ) : (
-                    <span>No models active</span>
-                  )}
-                  <span className="hidden sm:inline text-muted-foreground/50">
-                    | Press Enter to send
-                  </span>
-                </div>
-              </div>
-            </div> */}
           </div>
         )}
 
@@ -2703,6 +2568,7 @@ const MultiModelInterface = () => {
           onClose={() => setIsHistorySidebarOpen(false)}
           onLoadChat={handleLoadChat}
           onNewChat={handleNewChat}
+          onDeleteChat={handleDeleteChat}
           source="image-arena"
           refreshTrigger={historyRefreshTrigger}
           activeChatId={currentChatId}

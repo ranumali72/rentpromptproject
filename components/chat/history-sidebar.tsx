@@ -40,6 +40,7 @@ interface HistorySidebarProps {
   onClose: () => void;
   onLoadChat: (chat: ChatHistoryItem) => void;
   onNewChat?: () => void;
+  onDeleteChat?: (chatId: string) => void; // Callback when chat is deleted
   source?: "multigen-chatbot" | "image-arena"; // Optional source filter
   refreshTrigger?: number; // Optional trigger to refresh history
   activeChatId?: string | null; // ID of currently active chat to highlight
@@ -50,6 +51,7 @@ export default function HistorySidebar({
   onClose,
   onLoadChat,
   onNewChat,
+  onDeleteChat,
   source,
   refreshTrigger,
   activeChatId,
@@ -165,6 +167,10 @@ export default function HistorySidebar({
           prev.filter((chat) => chat.id !== chatToDelete.id)
         );
         toast.success("Conversation deleted");
+
+        // Notify parent component that chat was deleted
+        onDeleteChat?.(chatToDelete.id);
+
         setIsDeleteModalOpen(false);
         setChatToDelete(null);
       } else {
@@ -279,8 +285,15 @@ export default function HistorySidebar({
         >
           <div className="px-3 py-2 space-y-2">
             {isLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[hsl(var(--primary))]"></div>
+              <div className="space-y-2 py-4">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <div key={i} className="p-2 rounded-lg bg-accent/10">
+                    {/* Shimmer effect */}
+                    <div className="relative overflow-hidden h-8 bg-accent/20 rounded-md">
+                      <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : filteredHistory.length === 0 ? (
               <div className="text-center py-8 text-[hsl(var(--muted-foreground))]">
