@@ -170,14 +170,24 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                         <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
                             <tr>
                                 <th className="p-4 font-medium">Name</th>
-                                <th className="p-4 font-medium text-right">Views</th>
+                                <th className="p-4 font-medium text-right">
+                                    <div className="flex items-center justify-end gap-1">
+                                        Tracked Views
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger><Info className="w-3 h-3 text-muted-foreground" /></TooltipTrigger>
+                                                <TooltipContent>Views recorded since Jan 1, 2026</TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+                                    </div>
+                                </th>
                                 {type !== 'blog' && <th className="p-4 font-medium text-right">Conv.</th>}
                                 {type !== 'blog' && <th className="p-4 font-medium text-right">{type === 'app' ? 'Runs' : 'Sales'}</th>}
                                 {type !== 'blog' && <th className="p-4 font-medium text-right">Earnings</th>}
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
-                            {data.map((item) => (
+                            {data.slice(0, 5).map((item) => (
                                 <tr key={item.id} className="hover:bg-muted/30 transition-colors group">
                                     <td className="p-4 font-medium truncate max-w-[200px]">
                                         <div className="flex items-center gap-3">
@@ -206,8 +216,8 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                                     {type !== 'blog' && (
                                         <td className="p-4 text-right text-green-600 font-bold">
                                             <div className="flex items-center justify-end gap-1">
-                                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
                                                 {item.earnings.toLocaleString()}
+                                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
                                             </div>
                                         </td>
                                     )}
@@ -215,6 +225,16 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                             ))}
                         </tbody>
                     </table>
+                </div>
+            )}
+             {data && data.length > 5 && (
+                <div className="bg-muted/30 p-2 text-center border-t">
+                    <Link 
+                        href={`/dashboard/analytics/view/my-${type}s`} 
+                        className="text-xs font-medium text-primary hover:underline flex items-center justify-center gap-1"
+                    >
+                        See All {type === 'app' ? 'Apps' : type === 'prompt' ? 'Prompts' : type === 'asset' ? 'Assets' : 'Items'} <ArrowRight className="w-3 h-3" />
+                    </Link>
                 </div>
             )}
         </div>
@@ -230,7 +250,6 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                     <InventoryCard title="Prompts" counts={inventory?.prompts} icon={FileText} color="text-purple-500" linkType="profile" />
                     <InventoryCard title="Assets" counts={inventory?.products} icon={Image} color="text-emerald-500" linkType="profile" />
                     <InventoryCard title="Blogs" counts={inventory?.blogs} icon={BarChart3} color="text-pink-500" linkType="profile" />
-                    <InventoryCard title="Bounties" counts={inventory?.bounties} icon={Gift} color="text-red-500" linkType="profile" />
                      <InventoryCard title="Remix/Wins" counts={inventory?.remixes} icon={Trophy} color="text-yellow-500" linkType="battles" />
                 </div>
             </div>

@@ -43,8 +43,8 @@ export const ProductPerformanceTable = ({ products, isLoading }: ProductPerforma
                         <h4 className="text-lg font-bold mt-1 line-clamp-1" title={topPerformer.title}>{topPerformer.title}</h4>
                         <div className="flex items-center gap-2 text-sm mt-1 text-green-600">
                             <span className="font-semibold flex items-center">
-                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3 mr-1" />
                                 {topPerformer.earnings.toLocaleString()}
+                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3 ml-1" />
                             </span>
                              • {topPerformer.salesCount} Sales
                         </div>
@@ -74,8 +74,8 @@ export const ProductPerformanceTable = ({ products, isLoading }: ProductPerforma
                                     <td className="p-6 align-middle text-right">{product.salesCount}</td>
                                     <td className="p-6 align-middle text-right">
                                         <div className="flex items-center justify-end gap-1 font-semibold text-green-600 dark:text-green-400">
-                                            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" />
                                             {product.earnings.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                                            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" />
                                         </div>
                                     </td>
                                 </tr>

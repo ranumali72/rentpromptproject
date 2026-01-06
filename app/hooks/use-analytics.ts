@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useInfiniteQuery } from '@tanstack/react-query'
 import axios from 'axios'
 
 const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
@@ -34,6 +34,55 @@ export const useTransactionHistory = (page = 1, limit = 10, queryParams: any = {
   }, {
       keepPreviousData: true
   })
+}
+
+export const useInfiniteTransactionHistory = (limit = 10, queryParams: any = {}) => {
+  return useInfiniteQuery(
+    ['transaction-history-infinite', limit, JSON.stringify(queryParams)],
+    async ({ pageParam = 1 }) => {
+      const params = typeof queryParams === 'string'
+        ? new URLSearchParams(queryParams)
+        : { page: pageParam, limit, ...queryParams }
+
+      if (typeof queryParams === 'string') {
+          // If string, we assume it's properly formatted query string parts but we can't easily merge page
+          // Ideally components should pass objects.
+          // For now, let's assume object usage for new infinite hook.
+      } else {
+        params.page = pageParam
+      }
+
+      const { data } = await axios.get(`${API_URL}/api/analytics/history`, {
+        params,
+        withCredentials: true
+      })
+      return data
+    },
+    {
+      getNextPageParam: (lastPage) => {
+        return lastPage.hasNextPage ? lastPage.nextPage : undefined
+      },
+    }
+  )
+}
+
+
+export const useInfiniteOrders = (limit = 10, queryParams: any = {}) => {
+  return useInfiniteQuery(
+    ['orders-history-infinite', limit, JSON.stringify(queryParams)],
+    async ({ pageParam = 1 }) => {
+      const { data } = await axios.get(`${API_URL}/api/orders/get-user-orders`, {
+        params: { page: pageParam, limit, ...queryParams },
+        withCredentials: true
+      })
+      return data
+    },
+    {
+      getNextPageParam: (lastPage) => {
+        return lastPage.hasNextPage ? lastPage.nextPage : undefined
+      },
+    }
+  )
 }
 
 export const useAdminStats = (range: string = 'all') => {

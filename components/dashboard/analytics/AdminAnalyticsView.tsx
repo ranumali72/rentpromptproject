@@ -1,12 +1,20 @@
 'use client'
 import { NotifyUserModal } from './NotifyUserModal'
+import { AnalyticsSystemNotice } from './AnalyticsSystemNotice'
 import { SearchAnalyticsTable } from './SearchAnalyticsTable'
 import { useAdminStats } from '@/app/hooks/use-analytics'
 import { motion } from 'framer-motion'
-import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image } from 'lucide-react'
+import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight } from 'lucide-react'
+import Link from 'next/link'
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+  } from "@/components/ui/tooltip"
 
 export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
   const { data: stats, isLoading, error } = useAdminStats(dateRange || 'all')
@@ -136,15 +144,15 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
       </div>
   )
 
-  const Leaderboard = ({ title, data, icon: Icon, color, formatValue }: any) => (
-       <div className="rounded-xl border bg-card/50 shadow-sm col-span-1">
-            <div className="p-4 border-b">
+  const Leaderboard = ({ title, data, icon: Icon, color, formatValue, viewId }: any) => (
+       <div className="rounded-xl border bg-card/50 shadow-sm col-span-1 flex flex-col h-full">
+            <div className="p-4 border-b flex items-center justify-between">
                 <h3 className="font-semibold flex items-center gap-2 text-sm">
                     <Icon className={`w-4 h-4 ${color}`} /> 
                     {title}
                 </h3>
             </div>
-            <div className="p-0">
+            <div className="p-0 flex-1">
                 <table className="w-full text-xs md:text-sm">
                     <tbody>
                         {data?.map((u: any, i: number) => (
@@ -161,19 +169,73 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     </tbody>
                 </table>
             </div>
+            {viewId && data && data.length > 5 && (
+                <div className="p-2 border-t text-center">
+                    <Link href={`/dashboard/analytics/view/${viewId}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1">
+                        View Full List <ArrowRight className="w-3 h-3" />
+                    </Link>
+                </div>
+            )}
         </div>
   )
+
+  // Inventory Card with Hover Details
+  const InventoryCard = ({ title, counts, icon: Icon, color }: { title: string, counts: any, icon: any, color: string }) => {
+      // Handle both raw number (legacy) and object (new)
+      const total = typeof counts === 'number' ? counts : (counts?.total || 0)
+      const approved = counts?.approved || 0
+      const pending = counts?.pending || 0
+      const denied = counts?.denied || 0
+
+      return (
+          <TooltipProvider delayDuration={200}>
+              <Tooltip>
+                  <TooltipTrigger asChild>
+                      <div className="bg-card border rounded-xl p-4 flex flex-col items-center justify-center text-center gap-2 hover:bg-muted/50 transition-colors cursor-pointer group h-full">
+                          <div className={`p-2 rounded-full bg-opacity-10 ${color.replace('text-', 'bg-')}`}>
+                              <Icon className={`w-5 h-5 ${color}`} />
+                          </div>
+                          <div>
+                              <span className="text-2xl font-bold block">{total.toLocaleString()}</span>
+                              <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{title}</span>
+                          </div>
+                      </div>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="p-3 shadow-xl border bg-popover/95 backdrop-blur-sm">
+                      <div className="space-y-2 min-w-[140px]">
+                          <p className="font-semibold text-xs text-muted-foreground uppercase border-b pb-1 mb-1">{title} Status</p>
+                          <div className="flex items-center justify-between text-sm">
+                              <span className="flex items-center gap-2 text-green-600"><div className="w-2 h-2 rounded-full bg-green-500" /> Approved</span>
+                              <span className="font-mono font-medium">{approved}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                              <span className="flex items-center gap-2 text-amber-600"><div className="w-2 h-2 rounded-full bg-amber-500" /> Pending</span>
+                              <span className="font-mono font-medium">{pending}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                              <span className="flex items-center gap-2 text-red-600"><div className="w-2 h-2 rounded-full bg-red-500" /> Denied</span>
+                              <span className="font-mono font-medium">{denied}</span>
+                          </div>
+                      </div>
+                  </TooltipContent>
+              </Tooltip>
+          </TooltipProvider>
+      )
+  }
 
   return (
     <div className="space-y-8 pb-10">
         
         {/* SECTION 0: HEADER & ACTIONS */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-                 <h2 className="text-lg font-semibold">Platform Overview</h2>
-                 <p className="text-sm text-muted-foreground">Real-time stats and control.</p>
+        <div className="flex flex-col gap-4">
+             <AnalyticsSystemNotice isAdmin={true} />
+             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                     <h2 className="text-lg font-semibold">Platform Overview</h2>
+                     <p className="text-sm text-muted-foreground">Real-time stats and control.</p>
+                </div>
+                <NotifyUserModal />
             </div>
-            <NotifyUserModal />
         </div>
 
         {/* SECTION 1: PLATFORM FINANCIALS */}
@@ -196,8 +258,8 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                 title="System Liability" 
                 value={
                     <div className="flex items-center gap-1">
-                        <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-5 h-5" alt="J" />
                         --
+                        <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-5 h-5" alt="J" />
                     </div>
                 }
                 sub="Outstanding Balance (Secure)"
@@ -206,44 +268,21 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
             />
                 <StatCard 
                 title="Platform Actions" 
-                value={(stats?.traffic?.rapps + stats?.traffic?.products + stats?.traffic?.battles).toLocaleString()} 
+                value={(stats?.overview?.platformActions || 0).toLocaleString()} 
                 sub="Activity (30d)"
                 icon={Activity}
                 color="bg-orange-500"
             />
         </div>
 
-
-
         {/* SECTION 2: CONTENT INVENTORY */}
         <div>
              <h2 className="text-lg font-semibold mb-4">Content Inventory</h2>
-             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                <div className="bg-card border rounded-lg p-4 flex flex-col items-center justify-center text-center gap-2">
-                    <Layers className="w-6 h-6 text-purple-500 mb-1" />
-                    <span className="text-2xl font-bold">{stats?.inventory?.products || 0}</span>
-                    <span className="text-xs text-muted-foreground">Assets/Tools</span>
-                </div>
-                <div className="bg-card border rounded-lg p-4 flex flex-col items-center justify-center text-center gap-2">
-                    <Zap className="w-6 h-6 text-blue-500 mb-1" />
-                     <span className="text-2xl font-bold">{stats?.inventory?.rapps || 0}</span>
-                    <span className="text-xs text-muted-foreground">AI Apps</span>
-                </div>
-                 <div className="bg-card border rounded-lg p-4 flex flex-col items-center justify-center text-center gap-2">
-                    <BookOpen className="w-6 h-6 text-yellow-500 mb-1" />
-                    <span className="text-2xl font-bold">{stats?.inventory?.courses || 0}</span>
-                    <span className="text-xs text-muted-foreground">Courses</span>
-                </div>
-                <div className="bg-card border rounded-lg p-4 flex flex-col items-center justify-center text-center gap-2">
-                    <Layers className="w-6 h-6 text-pink-500 mb-1" />
-                    <span className="text-2xl font-bold">{stats?.inventory?.blogs || 0}</span>
-                    <span className="text-xs text-muted-foreground">Blogs</span>
-                </div>
-                 <div className="bg-card border rounded-lg p-4 flex flex-col items-center justify-center text-center gap-2">
-                    <Award className="w-6 h-6 text-red-500 mb-1" />
-                    <span className="text-2xl font-bold">{stats?.inventory?.bounties || 0}</span>
-                    <span className="text-xs text-muted-foreground">Bounties</span>
-                </div>
+             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <InventoryCard title="Assets/Tools" counts={stats?.inventory?.products} icon={Layers} color="text-purple-500" />
+                <InventoryCard title="AI Apps" counts={stats?.inventory?.rapps} icon={Zap} color="text-blue-500" />
+                <InventoryCard title="Courses" counts={stats?.inventory?.courses} icon={BookOpen} color="text-yellow-500" />
+                <InventoryCard title="Blogs" counts={stats?.inventory?.blogs} icon={Layers} color="text-pink-500" />
              </div>
         </div>
 
@@ -265,10 +304,11 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     color="text-red-500"
                     formatValue={(v: number) => (
                         <div className="flex items-center justify-end gap-1">
-                             <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
                              -{v.toLocaleString()}
+                             <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
                         </div>
                     )}
+                    viewId="admin-users-spenders"
                 />
                 <Leaderboard 
                     title="Top App Runners" 
@@ -297,6 +337,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     data={stats?.leaderboards?.topProducts} 
                     color="text-emerald-600"
                     formatValue={(v: number) => `${v} sold`}
+                    viewId="admin-content-products"
                 />
                  <Leaderboard 
                     title="Most Used AI Apps" 
@@ -311,6 +352,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     data={stats?.leaderboards?.topModels} 
                     color="text-purple-600"
                     formatValue={(v: number) => `${v.toLocaleString()}`}
+                    viewId="admin-content-models"
                 />
              </div>
              <p className="text-xs text-muted-foreground mt-4 italic">
@@ -479,8 +521,8 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                                 <td className="p-4 text-right font-bold text-yellow-600 dark:text-yellow-400 align-middle">
                                                     <div className="flex flex-col items-end">
                                                         <div className="flex items-center justify-end gap-1">
-                                                            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
                                                             {(u.value?.amount || u.value || 0).toLocaleString()}
+                                                            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
                                                         </div>
                                                     </div>
                                                 </td>

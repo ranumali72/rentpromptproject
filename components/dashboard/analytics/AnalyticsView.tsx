@@ -14,15 +14,19 @@ import { Sparkles, ShieldAlert, PieChart, Calendar } from "lucide-react"
 import { AdminAnalyticsView } from './AdminAnalyticsView'
 import { MarketOpportunities } from './SearchAnalyticsTable'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { AnalyticsSystemNotice } from './AnalyticsSystemNotice'
 import { OrderHistoryTable } from './OrderHistoryTable'
 
 export default function AnalyticsView({ user }: { user: any }) {
-  const [dateRange, setDateRange] = useState<'30d' | '60d' | '90d' | '180d' | '365d' | 'all'>('all')
+  const [dateRange, setDateRange] = useState<'30d' | '60d' | '90d' | '180d' | '365d' | 'all'>('30d')
   const { data: stats, isLoading } = useAnalyticsStats(dateRange)
 
   return (
     <div className="h-full flex flex-col bg-background">
       <TopHeader user={user} title="Analytics & Earnings" />
+      <div className="px-4 md:px-6 pt-4">
+        <AnalyticsSystemNotice />
+      </div>
       
       <div className="h-full px-4 py-4 md:px-6 md:py-6 space-y-6">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
@@ -54,20 +58,20 @@ export default function AnalyticsView({ user }: { user: any }) {
         </div>
 
         <Tabs defaultValue="overview" className="w-full space-y-6">
+            {user?.role === 'admin' && (
             <div className="overflow-x-auto pb-2 -mx-4 px-4 md:mx-0 md:px-0">
                 <TabsList className="bg-muted/50 p-1 w-inline-flex min-w-full md:min-w-0 justify-start">
                     <TabsTrigger value="overview" className="flex items-center gap-2 px-4 md:px-6 min-w-[120px] justify-center">
                         <PieChart className="w-4 h-4" />
                         Overview
                     </TabsTrigger>
-                     {user?.role === 'admin' && (
-                        <TabsTrigger value="admin" className="flex items-center gap-2 px-4 md:px-6 min-w-[120px] justify-center">
-                            <ShieldAlert className="w-4 h-4" />
-                            Admin Portal
-                        </TabsTrigger>
-                    )}
+                    <TabsTrigger value="admin" className="flex items-center gap-2 px-4 md:px-6 min-w-[120px] justify-center">
+                        <ShieldAlert className="w-4 h-4" />
+                        Admin Portal
+                    </TabsTrigger>
                 </TabsList>
             </div>
+            )}
 
             {/* UNIFIED OVERVIEW CONTENT */}
             <TabsContent value="overview" className="space-y-8 outline-none animate-in fade-in-50 duration-500">
@@ -80,10 +84,10 @@ export default function AnalyticsView({ user }: { user: any }) {
 
                 {/* 2. Charts Section */}
                 <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3">
-                    <div className="lg:col-span-2 shadow-sm rounded-xl overflow-hidden border">
+                    <div className="lg:col-span-2">
                         <EarningsTrendChart data={stats?.earningsTrend} isLoading={isLoading} />
                     </div>
-                     <div className="lg:col-span-1 shadow-sm rounded-xl overflow-hidden border">
+                     <div className="lg:col-span-1">
                         <FinancePieChart 
                              incomeData={stats?.incomeSources} 
                              expenseData={stats?.expenseSources} 
@@ -100,11 +104,11 @@ export default function AnalyticsView({ user }: { user: any }) {
                 {/* 4. Transaction History */}
                 <div className="space-y-4">
                      <h2 className="text-xl font-bold tracking-tight px-1">Recent Transactions</h2>
-                     <TransactionsTable />
+<TransactionsTable isWidget={true} />
                 </div>
 
                 {/* 5. Order History */}
-                <OrderHistoryTable />
+<OrderHistoryTable isWidget={true} />
 
             </TabsContent>
 

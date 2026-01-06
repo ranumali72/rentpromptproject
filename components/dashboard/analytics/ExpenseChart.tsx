@@ -44,12 +44,12 @@ export const ExpenseChart = ({ data, isLoading }: ExpenseChartProps) => {
                 {getLabel(item.source)}
               </span>
               <span className="font-bold flex items-center gap-1">
+                 {item.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                  <img 
                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} 
                    alt="Joules" 
                    className="w-3 h-3 object-contain" 
                  />
-                 {item.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}
               </span>
             </div>
             <div className="relative h-3 w-full overflow-hidden rounded-full bg-secondary/20">

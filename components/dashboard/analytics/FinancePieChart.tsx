@@ -75,6 +75,9 @@ export const FinancePieChart = ({ incomeData, expenseData, isLoading }: FinanceP
     // Hide tiny slices labels (cleaner look)
     if (percent < 0.05) return null;
 
+    const valStr = value.toLocaleString(undefined, { maximumFractionDigits: 1 });
+    const valWidth = valStr.length * 8; // Approx width per char for font-size 13
+
     return (
       <g>
         {/* Connector Line */}
@@ -90,21 +93,21 @@ export const FinancePieChart = ({ incomeData, expenseData, isLoading }: FinanceP
 
         {/* Value with Image - Aligned nicely */}
         <image 
-            x={x + xOffset + (x > cx ? 0 : -16)} // Adjust image position based on side
+            x={x + xOffset + (x > cx ? valWidth + 4 : -16)} // Adjust image position based on side
             y={y - 5} 
             href={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} 
             height="14" 
             width="14"
         />
         <text 
-            x={x + xOffset + (x > cx ? 18 : -20)} // Text after or before image
+            x={x + xOffset + (x > cx ? 0 : -20)} // Text after or before image
             y={y + 6} 
             textAnchor={textAnchor} 
             fill="#333" 
             className="fill-foreground font-bold" 
             fontSize={13}
         >
-           {value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+           {valStr}
         </text>
         
         {/* Percentage */}
@@ -157,8 +160,12 @@ export const FinancePieChart = ({ incomeData, expenseData, isLoading }: FinanceP
 
       <div className="flex-1 w-full min-h-[300px] -ml-4">
       {!data || data.length === 0 ? (
-           <div className="h-full flex items-center justify-center text-muted-foreground">
-             No {activeTab} data available.
+           <div className="h-full flex flex-col items-center justify-center text-center gap-2 text-muted-foreground">
+             <p className="font-semibold">No {activeTab === 'income' ? 'Income' : 'Expense'} Data</p>
+             <p className="text-sm max-w-[200px]">
+                Tracking started <span className="font-medium text-foreground">Jan 1, 2026</span>.
+                Audit not available prior.
+             </p>
            </div>
         ) : (
         <ResponsiveContainer width="100%" height="100%">

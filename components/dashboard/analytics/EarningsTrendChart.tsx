@@ -8,19 +8,26 @@ interface EarningsTrendChartProps {
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
+    const date = new Date(label)
+    const isPreTracking = date < new Date('2026-01-01')
+
     return (
       <div className="bg-popover border text-popover-foreground shadow-md rounded-lg p-3 text-sm">
-        <p className="font-semibold mb-1">{new Date(label).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+        <p className="font-semibold mb-1">{date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</p>
         <div className="flex items-center gap-2">
             <span className="text-muted-foreground">Earnings:</span>
-            <div className="flex items-center gap-1 font-medium text-purple-500">
-                <img 
-                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} 
-                    alt="J"
-                    className="w-4 h-4 object-contain"
-                />
-                {payload[0].value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
-            </div>
+            {isPreTracking ? (
+                <span className="text-xs text-muted-foreground italic">Audit not available</span>
+            ) : (
+                <div className="flex items-center gap-1 font-medium text-purple-500">
+                    {payload[0].value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                    <img 
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} 
+                        alt="J"
+                        className="w-4 h-4 object-contain"
+                    />
+                </div>
+            )}
         </div>
       </div>
     )
@@ -56,8 +63,13 @@ export const EarningsTrendChart = ({ data, isLoading }: EarningsTrendChartProps)
 
   if (!data || data.length === 0) {
       return (
-          <div className="h-80 rounded-xl border bg-card p-6 flex items-center justify-center text-muted-foreground">
-              No earnings trend data available.
+          <div className="h-80 rounded-xl border bg-card p-6 flex flex-col items-center justify-center text-center gap-2 text-muted-foreground">
+              <p className="font-semibold">No Data Available for this Period</p>
+              <p className="text-sm max-w-xs">
+                  Data tracking started from <span className="font-medium text-foreground">Jan 1, 2026</span>.
+                  <br/>
+                  Before this date, detailed data audit is not available.
+              </p>
           </div>
       )
   }

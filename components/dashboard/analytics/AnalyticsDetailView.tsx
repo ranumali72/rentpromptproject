@@ -1,0 +1,308 @@
+'use client'
+
+import { useState, useEffect, useMemo, useRef } from 'react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { ArrowLeft, Search, Filter, Download, ChevronDown, ArrowUpDown, Zap, FileText, Image, BarChart3, Trophy, History, DollarSign, CheckCircle2, Clock, XCircle } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+} from "@/components/ui/dropdown-menu"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Badge } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
+import { useAnalyticsStats } from '@/app/hooks/use-analytics'
+import { TransactionsTable } from './TransactionsTable'
+import { OrderHistoryTable } from './OrderHistoryTable'
+import TopHeader from "@/components/ui/topheader"
+
+// Map view IDs to internal tab keys
+const VIEW_ID_TO_TAB: Record<string, string> = {
+    'my-apps': 'apps',
+    'my-prompts': 'prompts',
+    'my-assets': 'assets',
+    'my-blogs': 'blogs',
+    'my-battles': 'battles',
+    'my-transactions': 'history',
+    'my-orders': 'purchases'
+}
+
+type TabKey = 'apps' | 'prompts' | 'assets' | 'blogs' | 'battles' | 'history' | 'purchases'
+type SortKey = 'earnings' | 'views' | 'salesCount' | 'name'
+
+const TABS = [
+    { key: 'apps', label: 'Top Apps', icon: Zap, color: 'text-blue-500', bgColor: 'bg-blue-500/10' },
+    { key: 'prompts', label: 'Top Prompts', icon: FileText, color: 'text-purple-500', bgColor: 'bg-purple-500/10' },
+    { key: 'assets', label: 'Top Assets', icon: Image, color: 'text-emerald-500', bgColor: 'bg-emerald-500/10' },
+    { key: 'blogs', label: 'Blogs', icon: BarChart3, color: 'text-pink-500', bgColor: 'bg-pink-500/10' },
+    { key: 'battles', label: 'Remix & Battles', icon: Trophy, color: 'text-yellow-500', bgColor: 'bg-yellow-500/10' },
+    { key: 'history', label: 'Joule Transactions', icon: History, color: 'text-slate-500', bgColor: 'bg-slate-500/10' },
+    { key: 'purchases', label: 'My Orders', icon: DollarSign, color: 'text-green-600', bgColor: 'bg-green-600/10' },
+]
+
+// --- Sub-Component for Performance Lists to isolate hooks ---
+const PerformanceList = ({ data, type }: { data: any[], type: string }) => {
+    // UI State
+    const [searchTerm, setSearchTerm] = useState('')
+    const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({ key: 'earnings', direction: 'desc' })
+    const [visibleCount, setVisibleCount] = useState(15)
+    
+    // Refs
+    const observerTarget = useRef<HTMLDivElement>(null)
+
+    // Reset pagination when data/type changes
+    useEffect(() => {
+        setVisibleCount(15)
+        setSearchTerm('')
+    }, [type])
+
+    // Infinite Scroll
+    useEffect(() => {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting) {
+                    setVisibleCount((prev) => prev + 10)
+                }
+            },
+            { threshold: 0.1 }
+        )
+        if (observerTarget.current) observer.observe(observerTarget.current)
+        return () => observer.disconnect()
+    }, [])
+
+    const handleSort = (key: SortKey) => {
+        setSortConfig(current => ({
+            key,
+            direction: current.key === key && current.direction === 'desc' ? 'asc' : 'desc'
+        }))
+    }
+
+    const filteredData = useMemo(() => {
+        if (!data) return []
+        return data.filter(item => {
+            const matchesSearch = item.title?.toLowerCase().includes(searchTerm.toLowerCase()) || false
+            return matchesSearch
+        }).sort((a, b) => {
+            const aVal = a[sortConfig.key]
+            const bVal = b[sortConfig.key]
+            if (typeof aVal === 'string' && typeof bVal === 'string') {
+                return sortConfig.direction === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal)
+            }
+            return sortConfig.direction === 'asc' ? (aVal || 0) - (bVal || 0) : (bVal || 0) - (aVal || 0)
+        })
+    }, [data, searchTerm, sortConfig])
+
+    const visibleData = filteredData.slice(0, visibleCount)
+
+    return (
+        <div className="space-y-4">
+            {/* Header / Filter Toolbar */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <h3 className="text-lg font-semibold capitalize">
+                    {type === 'app' ? 'Top Apps' : type === 'prompt' ? 'Top Prompts' : type === 'asset' ? 'Top Assets' : type === 'blog' ? 'Top Blogs' : 'Battle Performance'}
+                </h3>
+
+                <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                    {/* Search */}
+                    <div className="relative w-full sm:w-60">
+                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input 
+                            placeholder="Search records..." 
+                            className="pl-9 h-9 text-sm"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                </div>
+            </div>
+
+            {/* Table */}
+            <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
+                <Table>
+                    <TableHeader>
+                        <TableRow className="bg-muted/50 hover:bg-muted/50">
+                            <TableHead className="w-[300px]">
+                                <Button variant="ghost" onClick={() => handleSort('name')} className="flex items-center p-0 hover:bg-transparent font-medium group">
+                                    Name 
+                                    {sortConfig.key === 'name' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                </Button>
+                            </TableHead>
+                            <TableHead className="text-right">
+                                <Button variant="ghost" onClick={() => handleSort('views')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                    Views 
+                                    {sortConfig.key === 'views' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                </Button>
+                            </TableHead>
+                            {type !== 'blog' && (
+                                <>
+                                    <TableHead className="text-right">Conv. Rate</TableHead>
+                                    <TableHead className="text-right">
+                                        <Button variant="ghost" onClick={() => handleSort('salesCount')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                            {type === 'app' ? 'Runs' : 'Sales'} 
+                                            {sortConfig.key === 'salesCount' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                        </Button>
+                                    </TableHead>
+                                    <TableHead className="text-right">
+                                        <Button variant="ghost" onClick={() => handleSort('earnings')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                            Earnings 
+                                            {sortConfig.key === 'earnings' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                        </Button>
+                                    </TableHead>
+                                </>
+                            )}
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {(!visibleData || visibleData.length === 0) ? (
+                            <TableRow>
+                                <TableCell colSpan={type === 'blog' ? 3 : 6} className="h-64 text-center text-muted-foreground">
+                                    <div className="flex flex-col items-center gap-2">
+                                        <Search className="w-8 h-8 opacity-20" />
+                                        <p>No records found matching your filters.</p>
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            <>
+                                {visibleData.map((item: any, idx: number) => (
+                                    <TableRow key={item.id || idx}>
+                                        <TableCell className="font-medium max-w-[250px] truncate" title={item.title}>
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-muted-foreground/50 w-6 text-xs font-mono">#{idx + 1}</span>
+                                                {item.title}
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="text-right text-muted-foreground font-mono text-xs">
+                                            {item.views?.toLocaleString() || 0}
+                                        </TableCell>
+                                        {type !== 'blog' && <TableCell className="text-right text-muted-foreground font-mono text-xs">{item.conversionRate}%</TableCell>}
+                                        {type !== 'blog' && <TableCell className="text-right font-mono text-sm">{item.salesCount}</TableCell>}
+                                        {type !== 'blog' && (
+                                            <TableCell className="text-right font-medium text-green-600 dark:text-green-400">
+                                                <div className="flex items-center justify-end gap-1">
+                                                    {item.earnings?.toLocaleString()} 
+                                                    <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
+                                                </div>
+                                            </TableCell>
+                                        )}
+                                    </TableRow>
+                                ))}
+                                {visibleData.length < filteredData.length && (
+                                    <TableRow>
+                                        <TableCell colSpan={type === 'blog' ? 3 : 6} className="h-12">
+                                            <div ref={observerTarget} className="flex items-center justify-center gap-2 text-sm text-muted-foreground w-full">
+                                                <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                                                Loading more...
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </>
+                        )}
+                    </TableBody>
+                </Table>
+            </div>
+            <div className="text-xs text-muted-foreground text-center">
+                Showing {Math.min(visibleCount, filteredData.length)} of {filteredData.length} items
+            </div>
+        </div>
+    )
+}
+
+export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: any }) => {
+    const router = useRouter()
+    
+    // Default Tab Logic
+    const defaultTab = (VIEW_ID_TO_TAB[viewId] || 'apps') as TabKey
+    const [activeTab, setActiveTab] = useState<TabKey>(defaultTab)
+    const { data: stats, isLoading } = useAnalyticsStats('all')
+
+    useEffect(() => {
+        if (VIEW_ID_TO_TAB[viewId]) {
+            setActiveTab(VIEW_ID_TO_TAB[viewId] as TabKey)
+        }
+    }, [viewId])
+
+    const handleTabChange = (key: string) => {
+        setActiveTab(key as TabKey)
+        window.history.pushState(null, '', `/dashboard/analytics/view/my-${key}`)
+    }
+
+    const renderMainContent = () => {
+        switch (activeTab) {
+            case 'apps': return <PerformanceList data={stats?.creatorStats?.appPerformance} type="app" />
+            case 'prompts': return <PerformanceList data={stats?.creatorStats?.promptPerformance} type="prompt" />
+            case 'assets': return <PerformanceList data={stats?.creatorStats?.assetPerformance} type="asset" />
+            case 'blogs': return <PerformanceList data={stats?.creatorStats?.blogPerformance} type="blog" />
+            case 'battles': return <PerformanceList data={stats?.creatorStats?.battlePerformance} type="battle" />
+            case 'history': return <TransactionsTable />
+            case 'purchases': 
+                return <OrderHistoryTable />
+            default: return null
+        }
+    }
+
+    return (
+        <div className="min-h-screen bg-muted/5 dark:bg-background">
+            <TopHeader user={user} title="Detailed Reports" />
+            
+            <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-8">
+                {/* Header Content replaced by TopHeader, but we might want the Back button still? */}
+                <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                     <Link href="/dashboard/analytics" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                        <ArrowLeft className="w-4 h-4 mr-1" /> Back to Dashboard
+                    </Link>
+                    <Button variant="outline" onClick={() => window.print()} className="hidden sm:flex ml-auto">
+                        <Download className="w-4 h-4 mr-2" />
+                        Export Report
+                    </Button>
+                </div>
+
+                {/* Main Content */}
+                <div className="space-y-6">
+                    {/* Global Category Selector */}
+                    <div className="w-full md:w-[300px]">
+                        <Select value={activeTab} onValueChange={handleTabChange}>
+                            <SelectTrigger className="h-12 bg-card text-base font-medium">
+                                <SelectValue placeholder="Select Category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {TABS.map(tab => (
+                                    <SelectItem key={tab.key} value={tab.key}>
+                                        <div className="flex items-center gap-3">
+                                            <div className={cn("p-1.5 rounded-md", tab.bgColor)}>
+                                                <tab.icon className={cn("w-4 h-4", tab.color)} />
+                                            </div>
+                                            {tab.label}
+                                        </div>
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    {renderMainContent()}
+                </div>
+            </div>
+        </div>
+    )
+}

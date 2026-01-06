@@ -22,7 +22,7 @@ export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) =>
       value: stats?.netWorth || 0,
       icon: Wallet,
       color: 'bg-blue-500/10 text-blue-500',
-      desc: 'Available Balance'
+      desc: 'Available Wallet Balance' // Explicit "Wallet"
     },
     {
       id: 'earnings',
@@ -30,7 +30,7 @@ export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) =>
       value: stats?.totalEarnings || 0,
       icon: TrendingUp,
       color: 'bg-green-500/10 text-green-500',
-      desc: 'Lifetime Earnings'
+      desc: 'Tracked Earnings (from Jan 1)' // Explicit scope
     },
     {
       id: 'spends',
@@ -38,7 +38,7 @@ export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) =>
       value: stats?.totalSpends || 0,
       icon: TrendingDown,
       color: 'bg-red-500/10 text-red-500',
-      desc: 'Lifetime Expenditure'
+      desc: 'Tracked Spends (from Jan 1)' // Explicit scope
     },
     {
       id: 'payout',
@@ -92,12 +92,12 @@ export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) =>
           </div>
           <div className="flex flex-col gap-1">
              <h2 className="text-2xl font-bold flex items-center gap-2">
+               {card.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                <img 
                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} 
                  className="w-5 h-5 object-contain"
                  alt="Joules"
                />
-               {card.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
              </h2>
              <p className="text-xs text-muted-foreground">{card.desc}</p>
           </div>

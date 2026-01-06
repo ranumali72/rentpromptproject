@@ -71,7 +71,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
   return (
 <nav className="sticky top-0 z-40 m-4 flex flex-row flex-wrap items-center justify-between rounded-xl p-2 backdrop-blur-xl bg-muted-foreground/20 px-3 sm:px-4 md:top-4"> 
       <div>
-        <div className="flex flex-wrap items-center gap-3 min-w-0 ">
+        <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-3 min-w-0">
           <div className="flex flex-wrap items-center text-sm text-muted-foreground">
             {pathSegments.length > 0 ? (
               pathSegments.map((segment, index) => {
@@ -79,6 +79,8 @@ const TopHeader: React.FC<TopHeaderProps> = ({
                 const pathToSegment =
                   "/" + pathSegments.slice(0, index + 1).join("/");
                 const isExcludedSegment = segment === "create";
+
+                if (segment === 'view') return null;
 
                 return (
                   <React.Fragment key={index}>
@@ -91,7 +93,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
                         {segment.replace(/-/g, " ").toLowerCase()}
                       </Link>
                     ) : (
-                      <span className="text-sm cursor-default font-normal text-navy-700 text-muted-foreground">
+                      <span className="text-sm cursor-default font-medium text-foreground">
                         {segment.replace(/-/g, " ").toLowerCase()}
                       </span>
                     )}
@@ -113,17 +115,19 @@ const TopHeader: React.FC<TopHeaderProps> = ({
               </Link>
             )}
           </div>
-        </div>
-        <div className="flex gap-2 items-center">
-          <p className="shrink text-lg sm:text-[33px] capitalize text-navy-700 text-secondary-foreground">
-            <span className="font-bold capitalize">{displayTitle}</span>
-          </p>
+          
           {buttonLink && (
-            <Link prefetch={true} href={buttonLink} className="flex-shrink-0">
-              <Plus className="bg-primary text-primary-foreground hover:bg-primary/80 font-semibold h-8 w-8 p-2 rounded-full text-2xl text-[hsl(var(--primary-foreground))] transition-colors relative z-10 duration-300" />
+            <Link 
+              prefetch={true} 
+              href={buttonLink} 
+              className="flex items-center gap-1 bg-primary text-primary-foreground hover:bg-primary/80 px-3 py-1.5 rounded-full transition-colors duration-300 w-fit"
+            >
+              <span className="font-medium text-sm">Create</span>
+              <Plus className="h-4 w-4" />
             </Link>
           )}
         </div>
+
       </div>
 
       {/* Right side: user balance */}
