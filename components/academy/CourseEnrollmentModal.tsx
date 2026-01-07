@@ -42,7 +42,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
 }) => {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  
+
   const {
     register,
     handleSubmit,
@@ -60,7 +60,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
 
   const onSubmit = async (formData: TCourseEnrollValidator) => {
     setLoading(true);
-    
+
     const cleanPhone = formData.phone.replace(/\D/g, "");
 
     const isPaidCourse = !course.isFree && (course.cost ?? 0) > 0;
@@ -99,8 +99,8 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
       const data = await response.json();
 
       if (!data.success) {
-        const errorMsg = typeof data.error === 'string' 
-          ? data.error 
+        const errorMsg = typeof data.error === 'string'
+          ? data.error
           : data.message || "Failed to create order";
         toast.error(errorMsg);
         throw new Error(errorMsg);
@@ -112,10 +112,10 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
         const coverUrl = encodeURIComponent(`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`); // Default image
         const titleParam = encodeURIComponent(course.title || 'Course');
         const nextUrl = `/thank-you/course-success?orderId=${data.order?.id}&title=${titleParam}&cover=${coverUrl}${formData.email ? `&email=${encodeURIComponent(formData.email)}` : ''}`;
-        
+
         // Close modal before redirect
         onClose();
-        
+
         // Small delay to show toast before redirect
         setTimeout(() => {
           window.location.href = nextUrl;
@@ -145,14 +145,14 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
                 <p className="text-lg font-bold text-primary">₹{course.cost}</p>
               )}
               <p className="text-sm">
-                {course.isFree 
+                {course.isFree
                   ? "Enter your details to receive the course materials via email."
                   : "Enter your details to proceed with payment."}
               </p>
             </div>
           </DialogDescription>
         </DialogHeader>
-        
+
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">Full Name *</Label>
@@ -167,7 +167,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
               <p className="text-sm text-red-500">{errors.name.message}</p>
             )}
           </div>
-          
+
           <div className="space-y-2">
             <Label htmlFor="email">Email Address *</Label>
             <Input
@@ -181,7 +181,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
               <p className="text-sm text-red-500">{errors.email.message}</p>
             )}
           </div>
-          
+
           <div className="space-y-2">
             <Label htmlFor="phone">Phone Number *</Label>
             <Input
@@ -198,17 +198,17 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
           </div>
 
           <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
-            <Button 
-              type="button" 
-              variant="outline" 
-              onClick={onClose} 
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
               disabled={loading}
               className="w-full sm:w-auto"
             >
               Cancel
             </Button>
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               disabled={loading}
               className="w-full sm:w-auto"
             >

@@ -34,25 +34,25 @@ export default async function CoursePage({
   try {
     const { slug } = params;
     const isPreview = searchParams?.preview === "true";
-    
+
     let course = null;
-    
+
     if (isPreview) {
       // Preview mode - use admin preview endpoint
       const cookieStore = cookies();
       const token = cookieStore.get("payload-token")?.value;
-      
-      
+
+
       if (token) {
         try {
           // Pass token as query param for server-to-server auth
           const previewUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/preview/${slug}?token=${encodeURIComponent(token)}`;
-          
+
           const res = await fetch(previewUrl, {
             cache: "no-store",
           });
-          
-          
+
+
           if (res.ok) {
             const data = await res.json();
             course = data.success ? data.data : data;
@@ -64,7 +64,7 @@ export default async function CoursePage({
           console.log('[Preview] Fetch error:', err);
         }
       }
-      
+
       // In preview mode, if we got the course, return it. Otherwise show not found.
       if (course?.id) {
         return (
@@ -78,7 +78,7 @@ export default async function CoursePage({
             <PopularCoursesSlider
               excludeId={course.id}
               title={
-                <h2 className="heading-2 text-secondary-foreground">
+                <h2 className="heading-2 text-white">
                   Popular Courses
                 </h2>
               }
@@ -97,7 +97,7 @@ export default async function CoursePage({
         return notFound();
       }
     }
-    
+
     // Normal mode - use public endpoint
     const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${slug}`;
     const res = await fetch(apiUrl, { next: { revalidate: 60 } });
@@ -111,7 +111,7 @@ export default async function CoursePage({
     if (!course?.id) {
       return notFound();
     }
-    
+
     return (
       <>
         <AcademyNavbar />
@@ -125,7 +125,7 @@ export default async function CoursePage({
         <PopularCoursesSlider
           excludeId={course.id}
           title={
-            <h2 className="heading-2 text-secondary-foreground">
+            <h2 className="heading-2 text-white">
               Popular Courses
             </h2>
           }

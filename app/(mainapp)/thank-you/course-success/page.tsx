@@ -296,7 +296,7 @@ export default function CourseSuccessPage() {
                     </div>
                   )}
                 </div>
-                {/* {courseTitleParam && finalOrderId && (
+                {courseTitleParam && finalOrderId && (
                   <CourseRatingModal
                     isOpen={modalOpen}
                     onClose={() => setModalOpen(false)}
@@ -307,7 +307,7 @@ export default function CourseSuccessPage() {
                     }}
                     onSuccess={handleRatingSuccess}
                   />
-                )} */}
+                )}
 
                 {/* Email Notification - Simple Text with Icons */}
                 <div className="flex items-start gap-3 py-2">

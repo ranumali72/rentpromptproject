@@ -60,8 +60,8 @@ const CourseRatingModal: React.FC<CourseRatingModalProps> = ({
 
         try {
             const response = await fetch(
-                // `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courseRatings`,
-                `http://localhost:3001/api/courseRatings`,
+                `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courseRatings`,
+                // `http://localhost:3001/api/courseRatings`,
                 {
                     method: 'POST',
                     headers: {
@@ -72,8 +72,8 @@ const CourseRatingModal: React.FC<CourseRatingModalProps> = ({
                         courseId: course.id,
                         title: course.title,
                         orderId: course.orderID, // ya actual orderId
-                        userRating: userRating,
-                        review: formData.review,
+                        // userRating: userRating,
+                        // review: formData.review,
                         interestedCourse: formData.interested,
                     }),
                 }
