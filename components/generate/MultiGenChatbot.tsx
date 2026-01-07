@@ -2796,7 +2796,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                     <div 
                                         className="flex justify-center px-4 max-w-3xl mx-auto fixed left-1/2 -translate-x-1/2"
                                         style={{
-                                            top: `calc(50% - ${textareaHeight / 2}px - 2rem)`,
+                                            top: `calc(50% - ${textareaHeight / 2}px - 0.5rem)`,
                                             transform: 'translateX(-50%)'
                                         }}
                                     >
