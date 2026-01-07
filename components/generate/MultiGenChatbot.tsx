@@ -307,6 +307,15 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             const urlType = searchParams.get('type') as GenerationType;
             const urlModelId = searchParams.get('modelId');
             const urlWebSearch = searchParams.get('webSearch');
+            const urlMode = searchParams.get('mode');
+
+            // Handle Deep Linking for Modes (Battle/Remix)
+            if (urlMode === 'battle') {
+                setShowBattleArena(true);
+            }
+            if (urlMode === 'remix') {
+                setShowRemixGallery(true);
+            }
 
             // 0. Sync Web Search setting
             if (urlWebSearch === 'true') {
