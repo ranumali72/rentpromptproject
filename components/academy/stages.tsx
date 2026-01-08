@@ -58,7 +58,7 @@ const StagesSection = () => (
       </div>
     </section> */}
     <div className="hidden md:block ">
-      <div className="w-full bg-[#121212] py-20">
+      <div className="w-full py-20">
         <div className="max-w-[1400px] mx-auto px-">
           <div className="mb-8">
             <p className="text-base font-figtree font-medium text-white uppercase tracking-wide mb-2">

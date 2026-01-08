@@ -455,109 +455,109 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
 
   return (
     <>
-      <div className="lg:flex bg-background flex flex-col lg:flex-row justify-center px-8 sm:px-8 lg:px-12">
+      <div className="lg:flex bg-background flex flex-col lg:flex-row justify-center px-8 sm:px-8 lg:px-12 pt-20">
 
-        <div className={`order-1 lg:order-2  min-w-[30%]  `}>
+        <div className={`order-1 lg:order-2 pt-16 lg:pt-0  mw-full lg:w-[30%] lg:mt-24 md:mt-16 sm:mt-16`}>
           {/* <div className={`max-w-xl w-[410px] hidden lg:flex ${show ? "opacity-100 visible" : "opacity-0 hidden"}`}>.</div> */}
-          <div className="pt-32 sm:pt-32 md:pt-36 lg:pt-40">
-            <div className="pt-10 sm:pt-32 md:pt-36 lg:pt-4">
-              <div className={`w-full max-w-xl mx-auto text-center space-y-4 md:space-y-6 ${show ? "opacity-0 " : "opacity-100 block"}`}>
 
-                <div className="relative w-full aspect-video rounded-t-2xl overflow-hidden shadow-2xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] ">
-                  <video
-                    ref={videoRef}
-                    src={resolveCourseImageUrl(course)}
-                    className="w-full h-full object-cover"
-                    muted
-                    loop
-                    onMouseEnter={() => handleMouseEnter()}
-                    onMouseLeave={() => handleMouseLeave()}
-                    onError={(e) => {
-                      (e.target as HTMLVideoElement).src =
-                        `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-black/50" />
+          <div className="pt-0">
+            <div className={`w-full max-w-xl mx-auto text-center ${show ? "opacity-0" : "opacity-100 block"}`}>
 
-                  {/* Play Button */}
-                  <button
-                    onMouseEnter={() => handleMouseEnter()}
-                    onMouseLeave={() => handleMouseLeave()}
-                    onClick={() => setIsPreviewOpen(true)}
-                    className="absolute inset-0 flex items-center justify-center"
-                  >
-                    {!playVideo && <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-xl">
-                      <Play className="w-8 h-8 text-black" />
-                    </div>}
-                  </button>
+              <div className="relative w-full aspect-video rounded-t-2xl overflow-hidden shadow-2xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] ">
+                <video
+                  ref={videoRef}
+                  src={resolveCourseImageUrl(course)}
+                  className="w-full h-full object-cover"
+                  muted
+                  loop
+                  onMouseEnter={() => handleMouseEnter()}
+                  onMouseLeave={() => handleMouseLeave()}
+                  onError={(e) => {
+                    (e.target as HTMLVideoElement).src =
+                      `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
+                  }}
+                />
+                <div className="absolute inset-0 bg-black/50" />
 
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm font-semibold">
-                    Preview this course
-                  </div>
+                {/* Play Button */}
+                <button
+                  onMouseEnter={() => handleMouseEnter()}
+                  onMouseLeave={() => handleMouseLeave()}
+                  onClick={() => setIsPreviewOpen(true)}
+                  className="absolute inset-0 flex items-center justify-center"
+                >
+                  {!playVideo && <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-xl">
+                    <Play className="w-8 h-8 text-black" />
+                  </div>}
+                </button>
 
-
-                  <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen} >
-                    <DialogContent className=" max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl max-h-[90vh] overflow-y-auto p-2 gap-0 ">
-                      <button
-                        onClick={() => setIsPreviewOpen(false)}
-                        className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
-                        aria-label="Close"
-                      >
-                        <X className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                      </button>
-                      <DialogHeader>
-                        <DialogTitle className="">
-                          Course Preview
-                        </DialogTitle>
-                        <DialogDescription>
-                          <div className="space-y-2 mt-2 mb-2">
-                            <p className="font-semibold">{course.title}</p>
-                          </div>
-                        </DialogDescription>
-
-                      </DialogHeader>
-
-                      <div>
-
-                        <video
-                          src={resolveCourseImageUrl(course)}
-                          className="w-full h-full object-cover"
-                          autoPlay
-                          muted
-                          controls
-                          loop
-                          playsInline
-                          preload="auto"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-                          }}
-                        />
-                      </div>
-
-                      <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
-                        <Button
-                          type="button"
-                          variant="outline"
-
-                          onClick={() => setIsPreviewOpen(false)}
-                          className="w-full sm:w-auto"
-                        >
-                          Cancel
-                        </Button>
-
-                      </DialogFooter>
-                    </DialogContent>
-
-
-                  </Dialog>
-
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm font-semibold">
+                  Preview this course
                 </div>
+
+
+                <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen} >
+                  <DialogContent className=" max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl max-h-[90vh] overflow-y-auto p-2 gap-0 ">
+                    <button
+                      onClick={() => setIsPreviewOpen(false)}
+                      className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
+                      aria-label="Close"
+                    >
+                      <X className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                    </button>
+                    <DialogHeader>
+                      <DialogTitle className="">
+                        Course Preview
+                      </DialogTitle>
+                      <DialogDescription>
+                        <div className="space-y-2 mt-2 mb-2">
+                          <p className="font-semibold">{course.title}</p>
+                        </div>
+                      </DialogDescription>
+
+                    </DialogHeader>
+
+                    <div>
+
+                      <video
+                        src={resolveCourseImageUrl(course)}
+                        className="w-full h-full object-cover"
+                        autoPlay
+                        muted
+                        controls
+                        loop
+                        playsInline
+                        preload="auto"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+                        }}
+                      />
+                    </div>
+
+                    <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+
+                        onClick={() => setIsPreviewOpen(false)}
+                        className="w-full sm:w-auto"
+                      >
+                        Cancel
+                      </Button>
+
+                    </DialogFooter>
+                  </DialogContent>
+
+
+                </Dialog>
 
               </div>
 
             </div>
+
+
           </div>
-          <div className={`w-full max-w-xl mx-auto space-y-4 md:space-y-6 ${show ? "opacity-0" : "opacity-100"}`}>
+          <div className={`w-full max-w-xl mx-auto  ${show ? "opacity-0" : "opacity-100"}`}>
             <div className="bg-[#0F0F11]/40 backdrop-blur-xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] 
                           rounded-b-2xl p-8 border border-white/10 w-full max-w-xl  ">
               {/* Price Row */}
@@ -593,7 +593,7 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
 
             </div>
           </div>
-          {show && <div ref={cardRef} className={`max-w-xl hidden lg:block fixed top-28 left-[69%] ${show ? "opacity-100 visible" : "opacity-0 hidden cursor-pointer"}`}>
+          {show && <div ref={cardRef} className={`max-w-xl mx-auto hidden lg:block fixed top-28 right-8 w-[30%] ${show ? "opacity-100 visible" : "opacity-0 hidden cursor-pointer"}`}>
             <div className="bg-[#0F0F11]/40 backdrop-blur-xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] 
                           rounded-2xl p-12 border border-white/10 w-full max-w-xl  ">
               {/* Price Row */}
@@ -629,22 +629,22 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
             </div>
           </div>}
         </div>
-        <div className="lg:order-1 order-2 pt-16 sm:pt-32 md:pt-36 lg:pt-40 overflow-y-auto lg:pr-12 ">
+        <div className="lg:order-1 pt-16 h-full lg:pt-0 order-2 w-full lg:w-[70%] lg:pr-12 lg:mt-24 md:mt-16 sm:mt-20">
 
-          <div className="pt-10 sm:pt-32 md:pt-36 lg:pt-14 lg:pb-3 lg:h-screen">
+          <div className="pt-0 lg:min-h-[36rem] h-full">
 
             {/* Title & Subtitle */}
-            <div className="text-start space-y-3 md:space-y-3">
+            <div className="text-start ">
               <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight tracking-tight">
                 {courseData.title}
               </h1>
-              <p className="text-muted-foreground text-base md:text-lg max-w-2xl text-start pt-10 sm:pt-32 md:pt-36 lg:pt-6">
+              <p className="text-muted-foreground text-base md:text-lg max-w-2xl text-start  lg:mt-10 sm:mt-2">
                 {courseData.subtitle}
               </p>
             </div>
 
             {/* Feature Icons */}
-            <div className="bg-muted/30 rounded-lg pb-4 md:p-6 shadow-inner w-full max-w-3xl text-start p-4  mx-auto pt-6 sm:pt-20 md:pt-15  lg:pt-16">
+            <div className="bg-muted/30 rounded-lg  md:p-6 shadow-inner w-full max-w-3xl text-start   mx-auto mt-6">
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-5 text-center">
 
                 <div className="flex flex-col items-center gap-1.5">
@@ -680,8 +680,8 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
             </div>
 
             {/* Action Buttons - Sticky on Mobile */}
-            <div className="sticky hidden lg:block bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border p-4 sm:relative sm:bg-transparent sm:backdrop-blur-none sm:border-0 sm:p-0 z-40">
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-[1400px] mx-auto pt-10 sm:pt-32 md:pt-36 lg:pt-6">
+            <div className="sticky hidden lg:block md:block bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border p-4 sm:relative sm:bg-transparent sm:backdrop-blur-none sm:border-0 sm:p-0 z-40">
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-[1400px] mx-auto mt-10 sm:mt-12 md:mt-16 lg:mt-10">
                 <Button
                   size="lg"
                   variant="gradient"
@@ -1035,6 +1035,7 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
         </div>
 
       </div >
+
     </>
   )
 }

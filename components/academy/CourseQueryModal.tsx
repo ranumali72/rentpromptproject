@@ -12,12 +12,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Textarea } from "../ui/textarea";
-import { query } from "express";
 
 // Zod validator for course enrollment
 const CourseEnrollValidator = z.object({
     name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
-    query: z.string().min(5, { message: 'Query must be at least 5 characters' }),
+    query: z.string(),
     phone: z.string().regex(/^\d{10}$/, { message: 'Phone number must be exactly 10 digits' }),
 });
 
@@ -171,9 +170,9 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
                             {...register("query")}
                             disabled={loading}
                         />
-                        {errors.query && (
+                        {/* {errors.query && (
                             <p className="text-sm text-red-500">{errors.query.message}</p>
-                        )}
+                        )} */}
                     </div>
 
                     <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
