@@ -457,7 +457,7 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
     <>
       <div className="lg:flex bg-background flex flex-col lg:flex-row justify-center px-8 sm:px-8 lg:px-12 pt-20">
 
-        <div className={`order-1 lg:order-2 pt-16 lg:pt-0  mw-full lg:w-[30%] lg:mt-24 md:mt-16 sm:mt-16`}>
+        <div className={`order-1 lg:order-2 pt-16 lg:pt-0  mw-full lg:w-[30%] lg:mt-20 md:mt-16 sm:mt-16`}>
           {/* <div className={`max-w-xl w-[410px] hidden lg:flex ${show ? "opacity-100 visible" : "opacity-0 hidden"}`}>.</div> */}
 
           <div className="pt-0">
@@ -554,12 +554,10 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
               </div>
 
             </div>
-
-
           </div>
           <div className={`w-full max-w-xl mx-auto  ${show ? "opacity-0" : "opacity-100"}`}>
             <div className="bg-[#0F0F11]/40 backdrop-blur-xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] 
-                          rounded-b-2xl p-8 border border-white/10 w-full max-w-xl  ">
+                          rounded-b-2xl p-4 border border-white/10 w-full max-w-xl  ">
               {/* Price Row */}
               <div className="flex items-center gap-3">
                 <h2 className="text-4xl font-extrabold bg-gradient-to-tr from-[#0166D5] via-[#7D70DD] to-[#F579E4] inline-block text-transparent bg-clip-text">₹{course.cost}</h2>
@@ -568,7 +566,7 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
 
               <h3 className="text-lg font-semibold text-white mt-4">This Course Includes :</h3>
 
-              <ul className="mt-4 space-y-3 text-gray-300 text-sm">
+              <ul className="mt-4 space-y-2 text-gray-300 text-sm">
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-500" /> No Pre-requisite Required
                 </li>
@@ -584,19 +582,182 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
                 variant="gradient"
                 size="lg"
                 className="w-full mt-6 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 shadow-lg cursor-pointer "
+                onClick={() => setModalOpen(true)}
+
+              >
+                Buy Now
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1 w-full mt-6 py-4  text-lg rounded-xl hover:scale-105  shadow-lg cursor-pointer"
                 onClick={() => setQueryModalOpen(true)}
+
               >
                 Contact
-                {/* {(course.isFree || (course.cost ?? 0) === 0) ? 'Get Free Course' : `Contact ${course.cost}`} */}
-                {/* {(course.isFree || (course.cost ?? 0) === 0) ? 'Get Free Course' : `Contact ${course.cost}`} */}
+                <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
               </Button>
+
+
+              {/* <Button
+                variant="gradient"
+                size="lg"
+                className="w-full mt-6 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 shadow-lg cursor-pointer "
+
+                onClick={() => setQueryModalOpen(true)}
+              > */}
+              {/* Contact */}
+              {/* <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" /> */}
+              {/* {(course.isFree || (course.cost ?? 0) === 0) ? 'Get Free Course' : `Contact ${course.cost}`} */}
+              {/* {(course.isFree || (course.cost ?? 0) === 0) ? 'Get Free Course' : `Contact ${course.cost}`} */}
+              {/* </Button> */}
+
+
 
             </div>
           </div>
-          {show && <div ref={cardRef} className={`max-w-xl mx-auto hidden lg:block fixed top-28 right-8 w-[30%] ${show ? "opacity-100 visible" : "opacity-0 hidden cursor-pointer"}`}>
-            <div className="bg-[#0F0F11]/40 backdrop-blur-xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] 
-                          rounded-2xl p-12 border border-white/10 w-full max-w-xl  ">
-              {/* Price Row */}
+
+
+          {show && <div ref={cardRef} className={`max-w-xl mx-auto hidden lg:block fixed top-28 right-14 w-[27%] ${show ? "opacity-100 visible" : "opacity-0 hidden cursor-pointer"}`}>
+            <div className="">
+
+              <div className="relative w-full aspect-video rounded-t-2xl overflow-hidden shadow-2xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] ">
+                <video
+                  ref={videoRef}
+                  src={resolveCourseImageUrl(course)}
+                  className="w-full h-full object-cover"
+                  muted
+                  loop
+                  onMouseEnter={() => handleMouseEnter()}
+                  onMouseLeave={() => handleMouseLeave()}
+                  onError={(e) => {
+                    (e.target as HTMLVideoElement).src =
+                      `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
+                  }}
+                />
+                <div className="absolute inset-0 bg-black/50" />
+
+                {/* Play Button */}
+                <button
+                  onMouseEnter={() => handleMouseEnter()}
+                  onMouseLeave={() => handleMouseLeave()}
+                  onClick={() => setIsPreviewOpen(true)}
+                  className="absolute inset-0 flex items-center justify-center"
+                >
+                  {!playVideo && <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-xl">
+                    <Play className="w-8 h-8 text-black" />
+                  </div>}
+                </button>
+
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm font-semibold">
+                  Preview this course
+                </div>
+
+
+                <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen} >
+                  <DialogContent className=" max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl max-h-[90vh] overflow-y-auto p-2 gap-0 ">
+                    <button
+                      onClick={() => setIsPreviewOpen(false)}
+                      className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
+                      aria-label="Close"
+                    >
+                      <X className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                    </button>
+                    <DialogHeader>
+                      <DialogTitle className="">
+                        Course Preview
+                      </DialogTitle>
+                      <DialogDescription>
+                        <div className="space-y-2 mt-2 mb-2">
+                          <p className="font-semibold">{course.title}</p>
+                        </div>
+                      </DialogDescription>
+
+                    </DialogHeader>
+
+                    <div>
+
+                      <video
+                        src={resolveCourseImageUrl(course)}
+                        className="w-full h-full object-cover"
+                        autoPlay
+                        muted
+                        controls
+                        loop
+                        playsInline
+                        preload="auto"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+                        }}
+                      />
+                    </div>
+
+                    <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+
+                        onClick={() => setIsPreviewOpen(false)}
+                        className="w-full sm:w-auto"
+                      >
+                        Cancel
+                      </Button>
+
+                    </DialogFooter>
+                  </DialogContent>
+
+
+                </Dialog>
+
+              </div>
+              <div className="bg-[#0F0F11]/40 backdrop-blur-xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] 
+                          rounded-b-2xl p-4 border border-white/10 w-full max-w-xl  ">
+                {/* Price Row */}
+                <div className="flex items-center gap-3">
+                  <h2 className="text-4xl font-extrabold bg-gradient-to-tr from-[#0166D5] via-[#7D70DD] to-[#F579E4] inline-block text-transparent bg-clip-text">₹{course.cost}</h2>
+                  <span className="text-xl text-gray-400 line-through">₹700</span>
+                </div>
+
+                <h3 className="text-lg font-semibold text-white mt-4">This Course Includes :</h3>
+
+                <ul className="mt-4 space-y-2 text-gray-300 text-sm">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500" /> No Pre-requisite Required
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500" /> 170+ hours On-Demand Video
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500" /> 400+ AI Questions (asked by Top Companies)
+                  </li>
+                </ul>
+
+                <Button
+                  variant="gradient"
+                  size="lg"
+                  className="w-full mt-6 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 shadow-lg cursor-pointer "
+                  onClick={() => setModalOpen(true)}
+
+                >
+                  Buy Now
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1 w-full mt-6 py-4  text-lg rounded-xl hover:scale-105  shadow-lg cursor-pointer"
+                  onClick={() => setQueryModalOpen(true)}
+
+                >
+                  Contact
+                  <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+                </Button>
+              </div>
+            </div>
+
+            {/* <div className="bg-[#0F0F11]/40 backdrop-blur-xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] 
+                          rounded-2xl p-6 border border-white/10 w-full max-w-xl  ">
+
+           
               <div className="flex items-center gap-3">
                 <h2 className="text-4xl font-extrabold  bg-gradient-to-tr from-[#0166D5] via-[#7D70DD] to-[#F579E4] inline-block text-transparent bg-clip-text">₹{course.cost}</h2>
                 <span className="text-xl text-gray-400 line-through">₹700</span>
@@ -619,15 +780,26 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
               <Button
                 variant="gradient"
                 size="lg"
-                className="w-full mt-6 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 shadow-lg corsor-pointer "
+                className="w-full mt-6 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 shadow-lg cursor-pointer "
+                onClick={() => setModalOpen(true)}
+
+              >
+                Buy Now
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1 w-full mt-6 py-4  text-lg rounded-xl hover:scale-105  shadow-lg cursor-pointer"
                 onClick={() => setQueryModalOpen(true)}
+
               >
                 Contact
-                {/* {(course.isFree || (course.cost ?? 0) === 0) ? 'Get Free Course' : `Contact ${course.cost}`} */}
+                <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
               </Button>
 
-            </div>
+            </div> */}
           </div>}
+          {/* sqdefergrgrtjytj */}
         </div>
         <div className="lg:order-1 pt-16 h-full lg:pt-0 order-2 w-full lg:w-[70%] lg:pr-12 lg:mt-24 md:mt-16 sm:mt-20">
 
@@ -776,6 +948,40 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
 
           {/* Course Details Section */}
           <div className="max-w-[1400px] mx-auto  pb-6 sm:pb-8 md:pb-12  space-y-6 sm:space-y-8 md:space-y-10 ">
+
+
+            {/* What You'll Learn - Only show if course has data */}
+            {courseData.whatYouLearn && courseData.whatYouLearn.length > 0 && (
+              <section className="space-y-3 md:space-y-6 mt-6">
+                <div className="space-y-3 md:space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 md:w-10 md:h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
+                      <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
+                    </div>
+                    <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">What You'll Learn</h2>
+                  </div>
+                  <div className="w-16 md:w-20 h-1 bg-green-500 rounded-full"></div>
+                </div>
+
+                <Card className="border-0 bg-gradient-to-br from-card/80 to-card/40 shadow-lg min-h-0">
+                  <CardContent className="px-4 md:px-6 py-5 md:py-8">
+                    <div className="grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-x-16">
+                      {courseData.whatYouLearn.map((item, index) => (
+                        <div key={index} className="flex items-start gap-3 md:gap-4 group">
+                          <div className="w-6 h-6 md:w-7 md:h-7 bg-green-500/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-green-500/20 transition-colors mt-0.5">
+                            <CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
+                          </div>
+                          <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
+                            {item}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </section>
+            )}
+
             {/* Program Overview */}
             <section className="text-left space-y-4 md:space-y-6 pt-10 sm:pt-32 md:pt-36 lg:pt-14 lg:pb-3 ">
               <div className="space-y-3 md:space-y-4">
@@ -794,6 +1000,7 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
                                     </div>
                                     <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">Program Overview</h2> */}
 
+
                   <Button
                     // size="sm"
                     // variant="gradient"
@@ -809,6 +1016,7 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
                     <span className="text-white text-sm underline underline-offset-4 ">
                       Demo Video</span>
                   </Button>
+
 
                   <Dialog open={isDemoOpen} onOpenChange={setIsDemoOpen} >
                     <DialogContent className=" max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl max-h-[90vh] overflow-y-auto p-2 gap-0 ">
@@ -895,38 +1103,6 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
                 </div>
               </div>
             </section>
-
-            {/* What You'll Learn - Only show if course has data */}
-            {courseData.whatYouLearn && courseData.whatYouLearn.length > 0 && (
-              <section className="space-y-3 md:space-y-6">
-                <div className="space-y-3 md:space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 md:w-10 md:h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
-                      <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
-                    </div>
-                    <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">What You'll Learn</h2>
-                  </div>
-                  <div className="w-16 md:w-20 h-1 bg-green-500 rounded-full"></div>
-                </div>
-
-                <Card className="border-0 bg-gradient-to-br from-card/80 to-card/40 shadow-lg min-h-0">
-                  <CardContent className="px-4 md:px-6 py-5 md:py-8">
-                    <div className="grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-x-16">
-                      {courseData.whatYouLearn.map((item, index) => (
-                        <div key={index} className="flex items-start gap-3 md:gap-4 group">
-                          <div className="w-6 h-6 md:w-7 md:h-7 bg-green-500/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-green-500/20 transition-colors mt-0.5">
-                            <CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
-                          </div>
-                          <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
-                            {item}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </section>
-            )}
 
             {(course.prerequisites?.length > 0 || (course.instructor?.name && course.instructor.name.trim() !== '')) && (
               <div className="grid lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12">
@@ -1029,13 +1205,9 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
                 )}
               </div>
             )}
-
-
           </div>
         </div>
-
       </div >
-
     </>
   )
 }

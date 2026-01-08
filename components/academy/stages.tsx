@@ -59,7 +59,7 @@ const StagesSection = () => (
     </section> */}
     <div className="hidden md:block ">
       <div className="w-full py-20">
-        <div className="max-w-[1400px] mx-auto px-">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
           <div className="mb-8">
             <p className="text-base font-figtree font-medium text-white uppercase tracking-wide mb-2">
               AI FOR EVERYONE
