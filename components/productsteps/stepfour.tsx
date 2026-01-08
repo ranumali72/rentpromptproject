@@ -172,14 +172,15 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       if (!response.ok) throw new Error("Failed to submit data");
 
-      await response.json();
+      const result = await response.json();
+      const productSlug = result?.doc?.slug;
 
       if (isUpdate) {
         toast.success("Product Updated Successfully and Sent for Approval!");
       } else {
         toast.success("Product Created Successfully and Sent for Approval");
       }
-      window.location.replace("/dashboard/products");
+      window.location.replace(`/dashboard/product/result?slug=${productSlug}`);
       localStorage.removeItem("productFormData");
       localStorage.removeItem("productFormStep");
     } catch (error) {

@@ -1163,6 +1163,9 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
         );
       }
       if (response.ok) {
+        const result = await response.json();
+        const blogSlug = result?.doc?.slug;
+
         toast.success(
           id
             ? "Blog Updated Successfully"
@@ -1173,7 +1176,13 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
 
         localStorage.removeItem("blogFormData");
         localStorage.removeItem("blogFormStep");
-        router.push("/dashboard/blogs");
+        
+        // Redirect to result page if publishing, otherwise go to blogs list
+        if (data.needsApproval) {
+          router.push(`/dashboard/blog/result?slug=${blogSlug}`);
+        } else {
+          router.push("/dashboard/blogs");
+        }
         router.refresh();
 
         setFormData({
