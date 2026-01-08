@@ -3,15 +3,38 @@
 
 import Link from "next/link";
 import React, { useState } from "react";
-import { Rocket } from "lucide-react";
+import { Loader2, Rocket } from "lucide-react";
 
 import { Clock4, SignalMedium } from "lucide-react";
 import Image from "next/image";
 
-const Course = ({ courses, user }) => {
+const Course = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
+  const [items, setItems] = useState(initialItems || []);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(initialItems?.length < totalDocs);
 
-  const [isExpanded, setIsExpanded] = useState(false);
-  const coursesToShow = isExpanded ? courses : courses.slice(0, 4);
+  const loadMore = async () => {
+    if (loading || !hasMore) return;
+    setLoading(true);
+    try {
+      const nextPage = page + 1;
+      const res = await fetch(`${apiEndpoint}/${userId}?page=${nextPage}&limit=10`);
+      const data = await res.json();
+      
+      if (data.docs && data.docs.length > 0) {
+        setItems((prev: any) => [...prev, ...data.docs]);
+        setPage(nextPage);
+        setHasMore(data.hasNextPage);
+      } else {
+        setHasMore(false);
+      }
+    } catch (error) {
+      console.error("Error loading more items:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <>
@@ -20,9 +43,9 @@ const Course = ({ courses, user }) => {
         <div className="sm:text-3xl text-2xl font-medium">Courses</div>
       </div>
       <div>
-      {courses?.length !== 0 ? (
+      {items?.length !== 0 ? (
         <div className="w-full grid grid-cols-1 sm:grid-cols-1  sm:gap-x-6 md:grid-cols-2 lg:grid-cols-2 md:gap-y-6 lg:gap-x-8">
-          {coursesToShow.map((course: any, index: any) => (
+          {items.map((course: any, index: any) => (
             <div key={index}>
               <Link href="/academy">
                 <div
@@ -109,14 +132,15 @@ const Course = ({ courses, user }) => {
         <p className="text-gray-200">No Courses yet.</p>
       )}
 
-      {courses.length > 2 && (
+      {hasMore && (
         <div className="text-center mt-6 flex items-center justify-center">
           <div className="flex-grow border-t border-gray-300"></div>
           <button
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="text-white font-bold cursor-pointer mx-4"
+            onClick={loadMore}
+            disabled={loading}
+            className="text-white font-bold cursor-pointer mx-4 disabled:opacity-50"
           >
-            {isExpanded ? "▲ View Less" : "▼ View More"}
+             {loading ? <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 spin-animation" /> : "▼ View More"}
           </button>
           <div className="flex-grow border-t border-gray-300"></div>
         </div>
