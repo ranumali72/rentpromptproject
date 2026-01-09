@@ -6,16 +6,23 @@ import { usePathname } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import { useState, useEffect, useRef } from "react"
 import { Button } from "../ui/button";
+import { validateCourseAccess } from "@/lib/academy-validation";
+import { Course } from "./courseDetail";
+import CourseEnrollmentModal from "./CourseEnrollmentModal";
 
 
-const AcademyFooter = () => {
+const AcademyFooter = ({ courseId }: { courseId?: string }) => {
   const currentYear = new Date().getFullYear();
   const pathname = usePathname();
   const isMainPage = pathname === '/ai-academy';
-
-
-
   const [showFooter, setShowFooter] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [course, setCourse] = useState<Course | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const handleEnrollmentSuccess = (orderId: string) => {
+    setModalOpen(false);
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,7 +36,47 @@ const AcademyFooter = () => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+  useEffect(() => {
+    if (courseId) {
+      fetchCourseDetails();
+    }
+  }, [courseId]);
 
+  const fetchCourseDetails = async () => {
+    try {
+      setLoading(true);
+
+      // Use unified backend public endpoint: /api/courses/public/:courseId (supports both ID and slug)
+      const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${courseId}?depth=2`;
+      const response = await fetch(apiUrl);
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch course: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const courseData = data.success ? data.data : data;
+
+      if (courseData && courseData.id) {
+        // Validate course access
+        const validation = validateCourseAccess(courseData, null);
+        if (!validation.canAccess) {
+          // Course access denied
+          setCourse(null);
+          return;
+        }
+        setCourse(courseData);
+      } else {
+        // No course data found
+        setCourse(null);
+      }
+    } catch (error) {
+      // Error fetching course
+      setCourse(null);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <footer className="">
@@ -243,69 +290,65 @@ const AcademyFooter = () => {
 
         {/* footer divya */}
 
-        {/* <div className={`hidden md:block fixed bottom-0 left-0 w-full bg-black/60 backdrop-blur-md border-t border-white/40 shadow-lg z-50 ${showFooter ? "translate-y-0" : "translate-y-full"}`}>
-          <div className="flex items-center justify-between">
-            <div className="flex flex-col">
-              <h3 className="text-[28px] font-mackinac font-medium text-white leading-tight">
-                2 Day Gen-AI Mastermind
-              </h3>
-              <p className="text-base font-figtree text-white/80 mt-1">
-                Final Call: Only 25 Slots Left!
-              </p>
-            </div>
-            <div className="flex items-center gap-6">
-              <button
-                aria-label="Join the free Mastermind"
-                className="bg-[#487cdc] hover:bg-[#153d87] text-black font-medium px-8 py-3 rounded-lg transition-all duration-300 ease-in-out shadow-lg hover:shadow-[0_8px_16px_-4px_rgba(184,239,67,0.4),_8px_8px_16px_-4px_rgba(184,239,67,0.4),_-8px_8px_16px_-4px_rgba(184,239,67,0.4)] text-lg whitespace-nowrap"
-              >
-                Join the free course
-              </button>
-              <div className="h-12 w-px bg-white/70 hidden md:block" />
-              <div className="flex flex-col items-start">
-                <p className="text-xl font-medium text-white">
-                  <span className="line-through">₹24,999</span>{" "}
-                  <span className="font-figtree">Free</span>
-                </p>
-                <p className="text-sm font-figtree text-gray-300 mt-1">
-                  Offer expires in&nbsp;00:00
-                </p>
-              </div>
-            </div>
-          </div>
-        </div> */}
 
-        <div
-          className={`md:hidden fixed bottom-0 left-0 w-full bg-black/80 backdrop-blur-md border-t border-white/30 shadow-lg z-50 transition-transform duration-300 ease-in-out${showFooter ? "translate-y-0" : "translate-y-full"}`}
+        {courseId && <div
+          className={`md:hidden fixed bottom-0 left-0 w-full
+          bg-black/80 backdrop-blur-md border-t border-white/30 shadow-lg z-50
+         transition-transform duration-300 ease-in-out
+          ${showFooter ? "translate-y-0" : "translate-y-full"}`}
         >
+
 
           <div className="w-full px-4 py-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="text-[13px] font-mackinac font-medium text-white leading-tight truncate">
-                  2 Day Gen-AI Mastermind
+                <h3 className=" font-mackinac font-medium text-white leading-tight truncate">
+                  {course?.title}
+
+                  {/* 2 Day Gen-AI Mastermind */}
                 </h3>
                 <div className="mt-1 flex items-center gap-3">
                   <p className="text-[10px] font-mackinac text-white">
-                    <span className="line-through">₹24,999 </span>
-                    <span className="font-figtree">Free</span>
+                    {course?.cost}
+
+                    <span className="line-through ml-1">₹700</span>
+                    {/* <span className="font-figtree">Free</span> */}
                   </p>
-                  <p className="text-[9px] font-figtree text-white/50 whitespace-nowrap">
+                  {/* <p className="text-[9px] font-figtree text-white/50 whitespace-nowrap">
                     Offer expires in:&nbsp;00:00
-                  </p>
+                  </p> */}
                 </div>
               </div>
               <Button
                 variant="gradient"
                 size="lg"
                 className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1"
+                onClick={() => setModalOpen(true)}
+
               >
-                Contect
+                Buy Now
                 {/* <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" /> */}
               </Button>
 
+              {/* Course Enrollment Modal */}
+              {course && (
+                <CourseEnrollmentModal
+                  isOpen={modalOpen}
+                  onClose={() => setModalOpen(false)}
+                  course={{
+                    id: course.id,
+                    title: course.title,
+                    cost: course.cost || 0,
+                    isFree: course.isFree || (course.cost ?? 0) === 0,
+                    status: course.status
+                  }}
+                  onSuccess={handleEnrollmentSuccess}
+                />
+              )}
+
             </div>
           </div>
-        </div>
+        </div>}
 
         {/* end footer divya */}
       </div>

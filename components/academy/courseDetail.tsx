@@ -38,7 +38,7 @@ interface WorkshopSchedule {
   totalSeats: number;
 }
 
-interface Course {
+export interface Course {
   id: string;
   title: string;
   description?: string | any[];
@@ -754,50 +754,7 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
               </div>
             </div>
 
-            {/* <div className="bg-[#0F0F11]/40 backdrop-blur-xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] 
-                          rounded-2xl p-6 border border-white/10 w-full max-w-xl  ">
 
-           
-              <div className="flex items-center gap-3">
-                <h2 className="text-4xl font-extrabold  bg-gradient-to-tr from-[#0166D5] via-[#7D70DD] to-[#F579E4] inline-block text-transparent bg-clip-text">₹{course.cost}</h2>
-                <span className="text-xl text-gray-400 line-through">₹700</span>
-              </div>
-
-              <h3 className="text-lg font-semibold text-white mt-4">This Course Includes :</h3>
-
-              <ul className="mt-4 space-y-3 text-gray-300 text-sm">
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-500" /> No Pre-requisite Required
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-500" /> 170+ hours On-Demand Video
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-500" /> 400+ AI Questions (asked by Top Companies)
-                </li>
-              </ul>
-
-              <Button
-                variant="gradient"
-                size="lg"
-                className="w-full mt-6 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 shadow-lg cursor-pointer "
-                onClick={() => setModalOpen(true)}
-
-              >
-                Buy Now
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1 w-full mt-6 py-4  text-lg rounded-xl hover:scale-105  shadow-lg cursor-pointer"
-                onClick={() => setQueryModalOpen(true)}
-
-              >
-                Contact
-                <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
-              </Button>
-
-            </div> */}
           </div>}
           {/* sqdefergrgrtjytj */}
         </div>
@@ -994,12 +951,6 @@ export default function courseDetail({ params, initialCourse = null }: CourseDet
                       Program Overview
                     </h2>
                   </div>
-
-                  {/* <div className="w-8 h-8 md:w-10 md:h-10 bg-white/10 rounded-lg flex items-center justify-center">
-                                        <BookOpen className="w-4 h-4 md:w-5 md:h-5 text-white" />
-                                    </div>
-                                    <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">Program Overview</h2> */}
-
 
                   <Button
                     // size="sm"
