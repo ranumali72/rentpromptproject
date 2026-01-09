@@ -52,15 +52,15 @@ export default function BrochureDownloadPage() {
   }, [orderId]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 via-purple-900 to-gray-900">
+    <div className="min-h-screen bg-background">
       <AcademyNavbar />
 
-      <main className="container mx-auto px-4 py-12">
+      <main className="pt-32 md:pt-40 pb-16 px-4 sm:px-6 lg:px-8">
         {loading && (
           <div className="flex items-center justify-center min-h-[60vh]">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-purple-500 mx-auto mb-4"></div>
-              <p className="text-white text-lg">Loading brochure...</p>
+              <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary mx-auto mb-4"></div>
+              <p className="text-foreground text-lg">Loading brochure...</p>
             </div>
           </div>
         )}
@@ -69,12 +69,14 @@ export default function BrochureDownloadPage() {
           <div className="flex items-center justify-center min-h-[60vh]">
             <div className="text-center max-w-md">
               <div className="bg-red-500/10 border border-red-500 rounded-lg p-6 mb-6">
-                <h2 className="text-xl font-bold text-white mb-2">Error</h2>
-                <p className="text-gray-300">{error}</p>
+                <h2 className="text-xl font-bold text-foreground mb-2">
+                  Error
+                </h2>
+                <p className="text-muted-foreground">{error}</p>
               </div>
               <Link
                 href="/ai-academy"
-                className="inline-block bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg transition-colors"
+                className="inline-block bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-lg transition-colors"
               >
                 Back to Academy
               </Link>
@@ -83,33 +85,31 @@ export default function BrochureDownloadPage() {
         )}
 
         {!loading && !error && viewUrl && (
-          <div className="max-w-2xl mx-auto">
+          <div className="max-w-3xl mx-auto space-y-6 md:space-y-8">
             {/* Success Header */}
-            <div className="text-center mb-8 pt-16">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-green-500/20 rounded-full mb-4">
-                <CheckCircle className="w-12 h-12 text-green-500" />
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-primary/10 border-2 border-primary/20 rounded-full mb-4">
+                <CheckCircle className="w-8 h-8 text-primary" />
               </div>
-              <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
+              <h1 className="text-2xl md:text-3xl font-bold text-secondary-foreground mb-2">
                 Brochure Downloaded!
               </h1>
-              <p className="text-xl text-purple-300">
+              <p className="text-lg md:text-xl font-semibold text-primary max-w-2xl mx-auto">
                 {decodeURIComponent(courseTitle)}
               </p>
             </div>
-
             {/* Success Message */}
-            <div className="bg-white/10 backdrop-blur-sm border border-purple-500/30 rounded-lg p-6 mb-6">
-              <p className="text-white text-center">
+            <div className="bg-card rounded-lg border border-border p-6 mb-6">
+              <p className="text-muted-foreground text-center">
                 Your details have been submitted successfully. Click the button
                 below to view the course brochure.
               </p>
             </div>
-
             {/* View Brochure Button */}
-            <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
               <button
                 onClick={() => setIsPdfFull(true)}
-                className="flex items-center justify-center gap-2 w-full bg-purple-600 hover:bg-purple-700 text-white px-8 py-4 rounded-lg transition-colors font-semibold text-lg shadow-lg"
+                className="w-full sm:w-auto sm:min-w-[200px] bg-primary text-primary-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2"
               >
                 <Eye className="w-5 h-5" />
                 View Brochure
@@ -117,7 +117,7 @@ export default function BrochureDownloadPage() {
 
               <Link
                 href="/ai-academy#courses"
-                className="block text-center bg-white/10 hover:bg-white/20 text-white px-6 py-3 rounded-lg transition-colors border border-purple-500/30"
+                className="w-full sm:w-auto sm:min-w-[200px] bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
               >
                 Browse More Courses
               </Link>
