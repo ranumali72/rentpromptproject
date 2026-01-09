@@ -1,20 +1,19 @@
-'use client';
+"use client";
 
 import Link from "next/link";
 import React from "react";
 import { usePathname } from "next/navigation";
 import { Icons } from "@/components/Icons";
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef } from "react";
 import { Button } from "../ui/button";
 import { validateCourseAccess } from "@/lib/academy-validation";
 import { Course } from "./courseDetail";
 import CourseEnrollmentModal from "./CourseEnrollmentModal";
 
-
 const AcademyFooter = ({ courseId }: { courseId?: string }) => {
   const currentYear = new Date().getFullYear();
   const pathname = usePathname();
-  const isMainPage = pathname === '/ai-academy';
+  const isMainPage = pathname === "/ai-academy";
   const [showFooter, setShowFooter] = useState(false);
   const [loading, setLoading] = useState(false);
   const [course, setCourse] = useState<Course | null>(null);
@@ -123,7 +122,10 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                   viewBox="0 0 512 512"
                   aria-hidden="true"
                 >
-                  <path fillRule="nonzero" d="M342.382 237.037a175.843 175.843 0 00-6.707-3.045c-3.947-72.737-43.692-114.379-110.428-114.805-38.505-.256-72.972 15.445-94.454 48.041l36.702 25.178c15.265-23.159 39.221-28.097 56.864-28.097.203 0 .408 0 .61.003 21.973.139 38.555 6.528 49.287 18.987 7.81 9.071 13.034 21.606 15.62 37.425-19.482-3.312-40.552-4.329-63.077-3.039-63.449 3.656-104.24 40.661-101.5 92.081 1.39 26.083 14.384 48.522 36.586 63.18 18.773 12.391 42.95 18.451 68.078 17.08 33.183-1.819 59.214-14.48 77.376-37.631 13.793-17.579 22.516-40.362 26.368-69.068 15.814 9.543 27.535 22.103 34.007 37.2 11.007 25.665 11.648 67.84-22.764 102.222-30.15 30.121-66.392 43.151-121.164 43.554-60.757-.45-106.707-19.934-136.582-57.914-27.976-35.563-42.434-86.93-42.973-152.675.539-65.745 14.997-117.113 42.973-152.675 29.875-37.979 75.824-57.464 136.581-57.914 61.197.455 107.948 20.033 138.967 58.195 15.21 18.713 26.677 42.248 34.236 69.688l43.011-11.476c-9.163-33.775-23.581-62.881-43.203-87.017C357.031 25.59 298.872.519 223.935 0h-.3C148.851.518 91.343 25.683 52.709 74.794 18.331 118.498.598 179.308.002 255.534l-.002.18.002.18c.596 76.226 18.329 137.037 52.707 180.741 38.634 49.11 96.142 74.277 170.926 74.794h.3c66.487-.462 113.352-17.868 151.96-56.442 50.511-50.463 48.991-113.717 32.342-152.548-11.944-27.847-34.716-50.464-65.855-65.402zm-114.795 107.93c-27.809 1.566-56.7-10.917-58.124-37.652-1.056-19.823 14.108-41.942 59.83-44.577 5.237-.302 10.375-.45 15.422-.45 16.609 0 32.146 1.613 46.272 4.702-5.268 65.798-36.173 76.483-63.4 77.977z" />
+                  <path
+                    fillRule="nonzero"
+                    d="M342.382 237.037a175.843 175.843 0 00-6.707-3.045c-3.947-72.737-43.692-114.379-110.428-114.805-38.505-.256-72.972 15.445-94.454 48.041l36.702 25.178c15.265-23.159 39.221-28.097 56.864-28.097.203 0 .408 0 .61.003 21.973.139 38.555 6.528 49.287 18.987 7.81 9.071 13.034 21.606 15.62 37.425-19.482-3.312-40.552-4.329-63.077-3.039-63.449 3.656-104.24 40.661-101.5 92.081 1.39 26.083 14.384 48.522 36.586 63.18 18.773 12.391 42.95 18.451 68.078 17.08 33.183-1.819 59.214-14.48 77.376-37.631 13.793-17.579 22.516-40.362 26.368-69.068 15.814 9.543 27.535 22.103 34.007 37.2 11.007 25.665 11.648 67.84-22.764 102.222-30.15 30.121-66.392 43.151-121.164 43.554-60.757-.45-106.707-19.934-136.582-57.914-27.976-35.563-42.434-86.93-42.973-152.675.539-65.745 14.997-117.113 42.973-152.675 29.875-37.979 75.824-57.464 136.581-57.914 61.197.455 107.948 20.033 138.967 58.195 15.21 18.713 26.677 42.248 34.236 69.688l43.011-11.476c-9.163-33.775-23.581-62.881-43.203-87.017C357.031 25.59 298.872.519 223.935 0h-.3C148.851.518 91.343 25.683 52.709 74.794 18.331 118.498.598 179.308.002 255.534l-.002.18.002.18c.596 76.226 18.329 137.037 52.707 180.741 38.634 49.11 96.142 74.277 170.926 74.794h.3c66.487-.462 113.352-17.868 151.96-56.442 50.511-50.463 48.991-113.717 32.342-152.548-11.944-27.847-34.716-50.464-65.855-65.402zm-114.795 107.93c-27.809 1.566-56.7-10.917-58.124-37.652-1.056-19.823 14.108-41.942 59.83-44.577 5.237-.302 10.375-.45 15.422-.45 16.609 0 32.146 1.613 46.272 4.702-5.268 65.798-36.173 76.483-63.4 77.977z"
+                  />
                 </svg>
               </Link>
               <Link
@@ -198,7 +200,6 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                   />
                 </svg>
               </Link>
-
             </div>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 gap-y-8 w-full sm:gap-8 lg:col-span-2">
@@ -218,7 +219,8 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                 >
                   Workshops
                 </Link>
-                <Link prefetch={true}
+                <Link
+                  prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"
                   href="/blog"
                 >
@@ -229,7 +231,8 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
             <div className="col-start-2 text-center md:text-center">
               <p className="font-medium text-secondary-foreground">Company</p>
               <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary justify-center">
-                <Link prefetch={true}
+                <Link
+                  prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"
                   href="/aboutus"
                 >
@@ -241,7 +244,8 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                 >
                   For Business
                 </Link>
-                <Link prefetch={true}
+                <Link
+                  prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"
                   href="/aboutus#write-to-us"
                 >
@@ -252,25 +256,29 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
             <div className="col-start-1 md:col-start-auto text-center md:text-center">
               <p className="font-medium text-secondary-foreground">Legal</p>
               <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary justify-center">
-                <Link prefetch={true}
+                <Link
+                  prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
                   href="/termsandconditions"
                 >
                   Terms
                 </Link>
-                <Link prefetch={true}
+                <Link
+                  prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
                   href="/privacypolicy"
                 >
                   Privacy
                 </Link>
-                <Link prefetch={true}
+                <Link
+                  prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
                   href="/refundpolicy"
                 >
                   Refund Policy
                 </Link>
-                <Link prefetch={true}
+                <Link
+                  prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
                   href="/contact"
                 >
@@ -286,75 +294,68 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
           </p>
         </div>
 
-
-
         {/* footer divya */}
 
-
-        {courseId && <div
-          className={`md:hidden fixed bottom-0 left-0 w-full
+        {courseId && (
+          <div
+            className={`md:hidden fixed bottom-0 left-0 w-full
           bg-black/80 backdrop-blur-md border-t border-white/30 shadow-lg z-50
          transition-transform duration-300 ease-in-out
           ${showFooter ? "translate-y-0" : "translate-y-full"}`}
-        >
+          >
+            <div className="w-full px-4 py-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className=" font-mackinac text-sm text-white leading-tight truncate">
+                    {course?.title}
 
+                    {/* 2 Day Gen-AI Mastermind */}
+                  </h3>
+                  <div className="mt-1 flex items-center gap-3">
+                    <p className="text-[10px] font-mackinac text-white">
+                      {course?.cost}
 
-          <div className="w-full px-4 py-3">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className=" font-mackinac font-medium text-white leading-tight truncate">
-                  {course?.title}
-
-                  {/* 2 Day Gen-AI Mastermind */}
-                </h3>
-                <div className="mt-1 flex items-center gap-3">
-                  <p className="text-[10px] font-mackinac text-white">
-                    {course?.cost}
-
-                    <span className="line-through ml-1">₹700</span>
-                    {/* <span className="font-figtree">Free</span> */}
-                  </p>
-                  {/* <p className="text-[9px] font-figtree text-white/50 whitespace-nowrap">
+                      <span className="line-through ml-1">₹700</span>
+                      {/* <span className="font-figtree">Free</span> */}
+                    </p>
+                    {/* <p className="text-[9px] font-figtree text-white/50 whitespace-nowrap">
                     Offer expires in:&nbsp;00:00
                   </p> */}
+                  </div>
                 </div>
+                <Button
+                  variant="gradient"
+                  size="lg"
+                  className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1"
+                  onClick={() => setModalOpen(true)}
+                >
+                  Buy Now
+                  {/* <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" /> */}
+                </Button>
+
+                {/* Course Enrollment Modal */}
+                {course && (
+                  <CourseEnrollmentModal
+                    isOpen={modalOpen}
+                    onClose={() => setModalOpen(false)}
+                    course={{
+                      id: course.id,
+                      title: course.title,
+                      cost: course.cost || 0,
+                      isFree: course.isFree || (course.cost ?? 0) === 0,
+                      status: course.status,
+                    }}
+                    onSuccess={handleEnrollmentSuccess}
+                  />
+                )}
               </div>
-              <Button
-                variant="gradient"
-                size="lg"
-                className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1"
-                onClick={() => setModalOpen(true)}
-
-              >
-                Buy Now
-                {/* <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" /> */}
-              </Button>
-
-              {/* Course Enrollment Modal */}
-              {course && (
-                <CourseEnrollmentModal
-                  isOpen={modalOpen}
-                  onClose={() => setModalOpen(false)}
-                  course={{
-                    id: course.id,
-                    title: course.title,
-                    cost: course.cost || 0,
-                    isFree: course.isFree || (course.cost ?? 0) === 0,
-                    status: course.status
-                  }}
-                  onSuccess={handleEnrollmentSuccess}
-                />
-              )}
-
             </div>
           </div>
-        </div>}
+        )}
 
         {/* end footer divya */}
       </div>
-
-
-    </footer >
+    </footer>
   );
 };
 
