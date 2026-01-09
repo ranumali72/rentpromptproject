@@ -302,20 +302,25 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
     // Auto-generation logic when entering from URL with prompt
     useEffect(() => {
+        if (searchParams) {
+             const urlMode = searchParams.get('mode');
+             // Handle Deep Linking for Modes (Battle/Remix) - GLOBAL ACCESS (Auth not required to view)
+             if (urlMode === 'battle') {
+                 setShowBattleArena(true);
+             }
+             if (urlMode === 'remix') {
+                 setShowRemixGallery(true);
+             }
+        }
+    }, [searchParams]);
+
+    useEffect(() => {
         if (isChatActive && searchParams && !isGenerating && messages.length === 0 && !autoGenStartedRef.current && checkUser) {
             const urlPrompt = searchParams.get('prompt');
             const urlType = searchParams.get('type') as GenerationType;
             const urlModelId = searchParams.get('modelId');
             const urlWebSearch = searchParams.get('webSearch');
-            const urlMode = searchParams.get('mode');
-
-            // Handle Deep Linking for Modes (Battle/Remix)
-            if (urlMode === 'battle') {
-                setShowBattleArena(true);
-            }
-            if (urlMode === 'remix') {
-                setShowRemixGallery(true);
-            }
+            // const urlMode = searchParams.get('mode'); // Mode handled in separate effect
 
             // 0. Sync Web Search setting
             if (urlWebSearch === 'true') {
@@ -1844,6 +1849,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                     <PromptBattleArena
                         isOpen={showBattleArena}
                         onClose={() => setShowBattleArena(false)}
+                        user={checkUser}
                     />
 
                     {/* Mobile Settings Bottom Sheet */}
