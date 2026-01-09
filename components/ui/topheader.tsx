@@ -35,6 +35,16 @@ const TopHeader: React.FC<TopHeaderProps> = ({
 }) => {
 
   const pathname = usePathname();
+  
+  // Helper function to format segment names
+  const formatSegmentName = (segment: string) => {
+    const formatted = segment.replace(/-/g, " ");
+    // Capitalize specific words
+    if (formatted.toLowerCase() === "dashboard") {
+      return "Dashboard";
+    }
+    return formatted.toLowerCase();
+  };
   // const pathSegments = pathname.split("/").filter((segment) => segment !== "");
 
   // Memoize expensive computations
@@ -69,69 +79,65 @@ const TopHeader: React.FC<TopHeaderProps> = ({
   }, [lastSegment]);
 
   return (
-<nav className="sticky top-0 z-40 m-4 flex flex-row flex-wrap items-center justify-between rounded-xl p-2 backdrop-blur-xl bg-muted-foreground/20 px-3 sm:px-4 md:top-4"> 
-      <div>
-        <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-3 min-w-0">
-          <div className="flex flex-wrap items-center text-sm text-muted-foreground">
-            {pathSegments.length > 0 ? (
-              pathSegments.map((segment, index) => {
-                const isLastSegment = index === pathSegments.length - 1;
-                const pathToSegment =
-                  "/" + pathSegments.slice(0, index + 1).join("/");
-                const isExcludedSegment = segment === "create";
+    <nav className="sticky top-0 z-40 m-4 flex flex-row flex-wrap items-center justify-between rounded-xl p-2 backdrop-blur-xl bg-muted-foreground/20 px-3 sm:px-4 md:top-4 gap-2"> 
+      {/* Left section: Breadcrumb and Create button */}
+      <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
+        {/* Breadcrumb navigation */}
+        <div className="flex flex-wrap items-center text-sm text-muted-foreground">
+          {pathSegments.length > 0 ? (
+            pathSegments.map((segment, index) => {
+              const isLastSegment = index === pathSegments.length - 1;
+              const pathToSegment =
+                "/" + pathSegments.slice(0, index + 1).join("/");
+              const isExcludedSegment = segment === "create";
 
-                if (segment === 'view') return null;
-
-                return (
-                  <React.Fragment key={index}>
-                    {!isLastSegment && !isExcludedSegment ? (
-                      <Link
-                        prefetch={true}
-                        href={pathToSegment}
-                        className="text-sm font-normal text-navy-700 hover:underline text-muted-foreground hover:text-secondary-foreground"
-                      >
-                        {segment.replace(/-/g, " ").toLowerCase()}
-                      </Link>
-                    ) : (
-                      <span className="text-sm cursor-default font-medium text-foreground">
-                        {segment.replace(/-/g, " ").toLowerCase()}
-                      </span>
-                    )}
-                    {!isLastSegment && (
-                      <span className="mx-1 cursor-default text-sm text-navy-700 hover:text-navy-700 text-muted-foreground">
-                        /
-                      </span>
-                    )}
-                  </React.Fragment>
-                );
-              })
-            ) : (
-              <Link
-                prefetch={true}
-                href="/"
-                className="text-sm font-normal text-navy-700 hover:underline text-muted-foreground"
-              >
-                Home
-              </Link>
-            )}
-          </div>
-          
-          {buttonLink && (
-            <Link 
-              prefetch={true} 
-              href={buttonLink} 
-              className="flex items-center gap-1 bg-primary text-primary-foreground hover:bg-primary/80 px-3 py-1.5 rounded-full transition-colors duration-300 w-fit"
+              return (
+                <React.Fragment key={index}>
+                  {!isLastSegment && !isExcludedSegment ? (
+                    <Link
+                      prefetch={true}
+                      href={pathToSegment}
+                      className="text-sm font-normal text-navy-700 hover:underline text-muted-foreground hover:text-secondary-foreground"
+                    >
+                      {formatSegmentName(segment)}
+                    </Link>
+                  ) : (
+                    <span className="text-sm cursor-default font-normal text-navy-700 text-muted-foreground">
+                      {formatSegmentName(segment)}
+                    </span>
+                  )}
+                  {!isLastSegment && (
+                    <span className="mx-1 cursor-default text-sm text-navy-700 hover:text-navy-700 text-muted-foreground">
+                      /
+                    </span>
+                  )}
+                </React.Fragment>
+              );
+            })
+          ) : (
+            <Link
+              prefetch={true}
+              href="/"
+              className="text-sm font-normal text-navy-700 hover:underline text-muted-foreground"
             >
-              <span className="font-medium text-sm">Create</span>
-              <Plus className="h-4 w-4" />
+              Home
             </Link>
           )}
         </div>
-
+        
+        {/* Create button - inline on desktop, wraps below on mobile */}
+        {buttonLink && (
+          <Link prefetch={true} href={buttonLink} className="flex-shrink-0 basis-full sm:basis-auto">
+            <div className="flex items-center gap-1 bg-primary text-primary-foreground hover:bg-primary/80 font-semibold px-3 py-1.5 rounded-full transition-colors w-fit">
+              <span className="text-sm font-semibold">Create</span>
+              <Plus className="h-4 w-4" />
+            </div>
+          </Link>
+        )}
       </div>
 
-      {/* Right side: user balance */}
-      <div className="flex-shrink-0">
+      {/* Right side: user balance - always stays on the right */}
+      <div className="flex-shrink-0 ml-auto">
         {user?.id ? <UserBalance /> : <StaticUserBalance />}
       </div>
       
