@@ -552,6 +552,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
               )}
+              {/* Rating and Likes Badge - Show together when both exist, or individually */}
               {rating && rating > 0 ? (
                 <Badge
                   data-nprogress-disable
@@ -572,13 +573,15 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   <span className="font-medium text-white text-xs">
                     {rating.toFixed(1)}
                   </span>
-                  {isProd && (
+                  {/* Show likes inside rating badge when both exist and likes > 0 */}
+                  {isProd && likeCount > 0 && (
                     <button
+                      data-nprogress-disable
                       onClick={handleLike}
                       disabled={loading}
                       className={cn(
-                        " z-10 flex items-center bg-transparent gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
-                        " backdrop-blur-sm hover:bg-black/80",
+                        "z-10 flex items-center bg-transparent gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
+                        "backdrop-blur-sm hover:bg-black/80",
                         isLiked ? "text-red-400" : "text-white",
                         loading && "opacity-50 cursor-not-allowed"
                       )}
@@ -593,7 +596,27 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   )}
                 </Badge>
               ) : (
-                ""
+                /* Show likes button alone when no rating but likes > 0 */
+                isProd && likeCount > 0 && (
+                  <button
+                    data-nprogress-disable
+                    onClick={handleLike}
+                    disabled={loading}
+                    className={cn(
+                      "absolute bottom-1 right-2 z-10 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
+                      "backdrop-blur-sm hover:bg-black/80 bg-black/60",
+                      isLiked ? "text-red-400" : "text-white",
+                      loading && "opacity-50 cursor-not-allowed"
+                    )}
+                  >
+                    <Heart
+                      className={cn("w-3 h-3", isLiked && "fill-red-400")}
+                    />
+                    <span className="font-medium text-white text-xs">
+                      {likeCount}
+                    </span>
+                  </button>
+                )
               )}
 
               {isBlog && createdAt && (
