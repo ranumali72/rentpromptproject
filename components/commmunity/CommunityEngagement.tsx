@@ -426,7 +426,7 @@ export default function CommunityEngagement() {
                 <div className="h-px w-8 bg-white/10" />
 
                 <div className="flex flex-col items-center gap-1 text-purple-400 font-bold text-[10px] uppercase tracking-wider text-center w-20">
-                     <div className="w-8 h-8 rounded-full bg-purple-500/10 flex items-center justify-center mb-1"><Crown className="w-4 h-4" /></div>
+                     <div className="w-8 h-8 rounded-full bg-purple-500/10 flex items-center justify-center mb-1"><Trophy className="w-4 h-4" /></div>
                     <span>Hall of Fame</span>
                 </div>
             </div>
