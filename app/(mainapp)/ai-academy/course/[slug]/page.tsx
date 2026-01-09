@@ -136,7 +136,7 @@ export default async function CoursePage({
           }
         />
         <TestimonialsSection />
-        <AcademyFooter />
+        <AcademyFooter courseId={slug} />
       </>
     );
   } catch (error) {

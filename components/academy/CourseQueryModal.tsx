@@ -163,7 +163,7 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
                         )}
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="query">Query *</Label>
+                        <Label htmlFor="query">Query </Label>
                         <Textarea
                             id="query"
                             placeholder="Enter your query"
