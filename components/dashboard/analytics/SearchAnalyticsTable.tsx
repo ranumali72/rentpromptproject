@@ -81,7 +81,7 @@ export const SearchAnalyticsTable = ({ dateRange }: { dateRange: string }) => {
             </CardHeader>
             <CardContent>
                 <div className="rounded-md border border-slate-800 min-h-[300px]">
-                    <Table>
+                    <Table containerClassName="scrollbar-hide">
                         <TableHeader className="bg-slate-900/50">
                             <TableRow className="border-slate-800 hover:bg-transparent">
                                 <TableHead className="text-slate-400">Query</TableHead>
@@ -173,7 +173,8 @@ export const MarketOpportunities = () => {
         fetchTips()
     }, [])
 
-    if (loading) return <Skeleton className="w-full h-40 rounded-xl" />
+    // Don't show skeleton to avoid layout shift if no tips are found
+    if (loading) return null
     if (tips.length === 0) return null // Don't show if no opportunities
 
     return (

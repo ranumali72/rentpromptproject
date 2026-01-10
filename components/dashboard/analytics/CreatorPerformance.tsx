@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ShoppingCart, Zap, Trophy, ArrowRight, Image, FileText, Gift, Box, BarChart3, CheckCircle2, Clock, XCircle, Info, Activity } from 'lucide-react'
 import Link from 'next/link'
@@ -18,8 +19,15 @@ interface PerformanceItem {
     salesCount: number
     views?: number
     conversionRate?: number
+    price?: number // Added
     type: string
     slug?: string
+    thumbnail?: string | null
+    battleMetrics?: {
+        battles: number
+        wins: number
+        remixes: number
+    }
 }
 
 interface CreatorStats {
@@ -157,58 +165,112 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
         )
     }
 
-    const PerformanceTable = ({ data, type }: { data: PerformanceItem[], type: 'app' | 'prompt' | 'asset' | 'blog' | 'battle' }) => (
-        <div className="rounded-xl border overflow-hidden">
-             {(!data || data.length === 0) ? (
+    const PerformanceTable = ({ data, type }: { data: PerformanceItem[], type: 'app' | 'prompt' | 'asset' | 'blog' | 'battle' }) => {
+        // TEMPORARY: Use dummy data if no real data
+        const displayData = data || [];
+        
+        return (
+        <div className="rounded-xl border overflow-hidden px-3 md:px-0">
+             {(!displayData || displayData.length === 0) ? (
                 <div className="p-12 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
                     <Box className="w-8 h-8 opacity-20" />
                     <p>No data available for this category yet.</p>
                 </div>
             ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto scrollbar-hide">
                     <table className="w-full text-sm text-left align-middle">
                         <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
                             <tr>
                                 <th className="p-4 font-medium">Name</th>
-                                <th className="p-4 font-medium text-right">
-                                    <div className="flex items-center justify-end gap-1">
-                                        Tracked Views
-                                        <TooltipProvider>
-                                            <Tooltip>
-                                                <TooltipTrigger><Info className="w-3 h-3 text-muted-foreground" /></TooltipTrigger>
-                                                <TooltipContent>Views recorded since Jan 1, 2026</TooltipContent>
-                                            </Tooltip>
-                                        </TooltipProvider>
-                                    </div>
-                                </th>
-                                {type !== 'blog' && <th className="p-4 font-medium text-right">Conv.</th>}
-                                {type !== 'blog' && <th className="p-4 font-medium text-right">{type === 'app' ? 'Runs' : 'Sales'}</th>}
+                                {type !== 'battle' && type !== 'prompt' && (
+                                    <th className="p-4 font-medium text-right">
+                                        <div className="flex items-center justify-end gap-1">
+                                            Views
+                                            <TooltipProvider>
+                                                <Tooltip>
+                                                    <TooltipTrigger><Info className="w-3 h-3 text-muted-foreground" /></TooltipTrigger>
+                                                    <TooltipContent>Views recorded since Jan 1, 2026</TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
+                                        </div>
+                                    </th>
+                                )}
+                                {type === 'prompt' && (
+                                     <th className="p-4 font-medium text-right">Price</th>
+                                )}
+                                {type === 'battle' && (
+                                    <>
+                                        <th className="p-4 font-medium text-right">Battles</th>
+                                        <th className="p-4 font-medium text-right">Wins</th>
+                                        <th className="p-4 font-medium text-right">Remixes</th>
+                                    </>
+                                )}
+                                {type !== 'blog' && type !== 'battle' && <th className="p-4 font-medium text-right">{type === 'battle' ? 'Wins' : type === 'prompt' ? 'Sales' : 'Conv.'}</th>}
+                                
+                                {type !== 'blog' && type !== 'battle' && type !== 'prompt' && <th className="p-4 font-medium text-right">{type === 'app' ? 'Runs' : 'Sales'}</th>}
+                                
                                 {type !== 'blog' && <th className="p-4 font-medium text-right">Earnings</th>}
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
-                            {data.slice(0, 5).map((item) => (
+                            {displayData.slice(0, 5).map((item) => (
                                 <tr key={item.id} className="hover:bg-muted/30 transition-colors group">
-                                    <td className="p-4 font-medium truncate max-w-[200px]">
+                                    <td className="p-5 font-medium truncate max-w-[200px]">
                                         <div className="flex items-center gap-3">
-                                            {/* Icon based on type */}
-                                            {type === 'app' && <Zap className="w-4 h-4 text-blue-500" />}
-                                            {type === 'prompt' && <FileText className="w-4 h-4 text-purple-500" />}
-                                            {type === 'asset' && <Image className="w-4 h-4 text-emerald-500" />}
-                                            {type === 'blog' && <BarChart3 className="w-4 h-4 text-orange-500" />}
-                                            {type === 'battle' && <Trophy className="w-4 h-4 text-yellow-500" />}
-                                            <span className="truncate">{item.title}</span>
+                                            {/* Icon or Thumbnail based on type */}
+                                            {item.thumbnail ? (
+                                                <div className="w-8 h-8 rounded-md overflow-hidden flex-shrink-0 bg-muted">
+                                                    <img src={item.thumbnail} alt="" className="w-full h-full object-cover" />
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    {type === 'app' && <Zap className="w-4 h-4 text-blue-500" />}
+                                                    {type === 'prompt' && <FileText className="w-4 h-4 text-purple-500" />}
+                                                    {type === 'asset' && <Image className="w-4 h-4 text-emerald-500" />}
+                                                    {type === 'blog' && <BarChart3 className="w-4 h-4 text-orange-500" />}
+                                                    {type === 'battle' && <Trophy className="w-4 h-4 text-yellow-500" />}
+                                                </>
+                                            )}
+                                            <span className="truncate text-sm min-w-0" title={item.title}>{item.title}</span>
                                         </div>
                                     </td>
-                                    <td className="p-4 text-right text-muted-foreground">
-                                        {item.views?.toLocaleString() || '-'}
-                                    </td>
-                                    {type !== 'blog' && (
+                                    {type !== 'battle' && type !== 'prompt' && (
+                                        <td className="p-4 text-right text-muted-foreground">
+                                            {item.views?.toLocaleString() || '-'}
+                                        </td>
+                                    )}
+                                    {type === 'prompt' && (
+                                        <td className="p-4 text-right text-emerald-500 font-medium">
+                                            <div className="flex items-center justify-end gap-1">
+                                                {item.price || 0}
+                                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="c" />
+                                            </div>
+                                        </td>
+                                    )}
+                                    {type === 'battle' && (
+                                        <>
+                                            <td className="p-4 text-right text-muted-foreground">
+                                                {item.battleMetrics?.battles || 0}
+                                            </td>
+                                            <td className="p-4 text-right text-emerald-600 font-medium">
+                                                {item.battleMetrics?.wins || 0}
+                                            </td>
+                                            <td className="p-4 text-right text-indigo-500 font-medium">
+                                                {item.battleMetrics?.remixes || 0}
+                                            </td>
+                                        </>
+                                    )}
+                                    {type !== 'blog' && type !== 'battle' && type !== 'prompt' && (
                                         <td className="p-4 text-right text-muted-foreground">
                                             {item.conversionRate}%
                                         </td>
                                     )}
-                                    {type !== 'blog' && (
+                                    {type === 'prompt' && (
+                                        <td className="p-4 text-right font-medium">
+                                            {item.salesCount}
+                                        </td>
+                                    )}
+                                    {type !== 'blog' && type !== 'battle' && type !== 'prompt' && (
                                         <td className="p-4 text-right font-medium">
                                             {item.salesCount}
                                         </td>
@@ -227,7 +289,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                     </table>
                 </div>
             )}
-             {data && data.length > 5 && (
+             {displayData && displayData.length > 5 && (
                 <div className="bg-muted/30 p-2 text-center border-t">
                     <Link 
                         href={`/dashboard/analytics/view/my-${type}s`} 
@@ -239,6 +301,9 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
             )}
         </div>
     )
+    }
+
+    const [activeTab, setActiveTab] = useState('apps')
 
     return (
         <div className="space-y-6">
@@ -255,10 +320,17 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
             </div>
 
             {/* 2. Detailed Performance Tabs */}
-             <div className="space-y-2">
-                <h2 className="text-lg font-semibold tracking-tight">Performance Analytics</h2>
-                <Tabs defaultValue="apps" className="w-full">
-                    <TabsList className="bg-muted/50 p-1 mb-4 w-full md:w-auto overflow-x-auto justify-start">
+             <div className="space-y-2 mt-8 md:mt-2">
+                <div className="flex items-center justify-between">
+                    <h2 className="text-lg font-semibold tracking-tight">Performance Analytics</h2>
+                     <Link href={`/dashboard/analytics/view/my-${activeTab}`}>
+                        <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center cursor-pointer">
+                            See Full List <ArrowRight className="w-3 h-3 ml-1" />
+                        </div>
+                    </Link>
+                </div>
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                    <TabsList className="bg-muted/50 p-1 mb-4 w-full md:w-auto overflow-x-auto justify-start scrollbar-hide">
                         <TabsTrigger value="apps" className="gap-2"><Zap className="w-4 h-4"/> Top Apps</TabsTrigger>
                         <TabsTrigger value="prompts" className="gap-2"><FileText className="w-4 h-4"/> Top Prompts</TabsTrigger>
                         <TabsTrigger value="assets" className="gap-2"><Image className="w-4 h-4"/> Top Assets</TabsTrigger>

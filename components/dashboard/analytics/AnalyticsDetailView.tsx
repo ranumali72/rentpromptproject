@@ -261,24 +261,70 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
         }
     }
 
+    // Helper to get current data for export
+    const getActiveData = () => {
+        switch (activeTab) {
+            case 'apps': return { data: stats?.creatorStats?.appPerformance, filename: 'top-apps' }
+            case 'prompts': return { data: stats?.creatorStats?.promptPerformance, filename: 'top-prompts' }
+            case 'assets': return { data: stats?.creatorStats?.assetPerformance, filename: 'top-assets' }
+            case 'blogs': return { data: stats?.creatorStats?.blogPerformance, filename: 'top-blogs' }
+            case 'battles': return { data: stats?.creatorStats?.battlePerformance, filename: 'battle-remix-performance' }
+            default: return { data: null, filename: '' }
+        }
+    }
+
+    const { saveAs } = require('file-saver') // Dynamic require to avoid SSR issues if needed or just standard import
+
+    const handleExportStats = () => {
+        const { data, filename } = getActiveData()
+        if (!data || data.length === 0) return
+
+        let csv = "Name,Views,Sales/Runs,Earnings,Conversion Rate\n"
+        data.forEach((item: any) => {
+             const name = `"${(item.title || 'Untitled').replace(/"/g, '""')}"`
+             const views = item.views || 0
+             const sales = item.salesCount || 0
+             const earnings = item.earnings || 0
+             const conv = item.conversionRate || 0
+             csv += `${name},${views},${sales},${earnings},${conv}%\n`
+        })
+
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" })
+        saveAs(blob, `${filename}-${new Date().toISOString().split('T')[0]}.csv`)
+    }
+
+    // Import ExportTransactionsButton dynamically or expecting it imported at top
+    // Also import ExportOrdersButton
+    const { ExportTransactionsButton } = require('./ExportTransactionsButton')
+    const { ExportOrdersButton } = require('./ExportOrdersButton')
+
     return (
         <div className="min-h-screen bg-muted/5 dark:bg-background">
             <TopHeader user={user} title="Detailed Reports" />
             
             <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-8">
-                {/* Header Content replaced by TopHeader, but we might want the Back button still? */}
+                {/* Header Content */}
                 <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                      <Link href="/dashboard/analytics" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
                         <ArrowLeft className="w-4 h-4 mr-1" /> Back to Dashboard
                     </Link>
-                    <Button variant="outline" onClick={() => window.print()} className="hidden sm:flex ml-auto">
-                        <Download className="w-4 h-4 mr-2" />
-                        Export Report
-                    </Button>
+                    
+                    <div className="hidden sm:flex ml-auto">
+                        {activeTab === 'history' ? (
+                             <ExportTransactionsButton dateRange="all" userId={user?.id} />
+                        ) : activeTab === 'purchases' ? (
+                             <ExportOrdersButton />
+                        ) : (
+                            <Button variant="outline" onClick={handleExportStats} disabled={!stats}>
+                                <Download className="w-4 h-4 mr-2" />
+                                Export Report
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 {/* Main Content */}
-                <div className="space-y-6">
+                <div className="space-y-6 px-3 md:px-0">
                     {/* Global Category Selector */}
                     <div className="w-full md:w-[300px]">
                         <Select value={activeTab} onValueChange={handleTabChange}>

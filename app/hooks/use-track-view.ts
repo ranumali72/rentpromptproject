@@ -28,7 +28,7 @@ export const useTrackView = ({
                 }
 
                 // 2. Track
-                await axios.post(`${API_URL}/api/analytics/track-view`, {
+                const response = await axios.post(`${API_URL}/api/analytics/track-view`, {
                     targetId,
                     type,
                     source: document.referrer || 'direct'
@@ -44,7 +44,7 @@ export const useTrackView = ({
 
             } catch (error) {
                 // Silently fail
-                console.error('Tracking Error (Non-fatal):', error)
+                console.error('View Tracking Error:', error)
             }
         }, 6000) // 6 Seconds Delay (Bounce Filter)
 

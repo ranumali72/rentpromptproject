@@ -21,13 +21,31 @@ import { cn } from "@/lib/utils"
 
 // Friendly Labels Mapping
 const CATEGORY_LABELS: Record<string, string> = {
-    purchase_coins: 'Purchase Joules',
-    gen_cost: 'AI Generation',
-    usage_cost: 'Asset Purchase',
-    royalty: 'Remix Reward',
-    bounty_reward: 'Battle Reward',
-    subscription: 'Subscription',
-    referral_bonus: 'Referral Bonus'
+    purchase_joules: 'Purchase Joules',
+    purchase_coins: 'Purchase Joules', // Legacy map
+    ai_generation: 'AI Generation',
+    gen_cost: 'AI Generation', // Legacy map
+    app_run: 'App Run',
+    app_run_cost: 'App Run', // Legacy
+    usage_cost: 'App Run', // Legacy map
+    apps_run_earning: 'App Run', // Legacy
+    usage_earning: 'App Run', // Legacy map
+    prompt_purchase: 'Prompt Purchase',
+    asset_purchase: 'Asset Purchase',
+    course_purchase: 'Course Purchase',
+    workshop_purchase: 'Workshop Purchase',
+    royalty: 'Content Sale', // Legacy
+    commission: 'Commission',
+    battle: 'Battle',
+    battle_reward: 'Battle', // Legacy
+    remix: 'Remix',
+    remix_reward: 'Remix', // Legacy
+    payout: 'Payout Request',
+    withdrawal: 'Payout Request', // Legacy map
+    refund: 'Refund',
+    referral: 'Referral Bonus',
+    bounty_reward: 'Bounty Reward',
+    storage_purchase: 'Storage Purchase'
 }
 
 interface TransactionsTableProps {
@@ -109,12 +127,12 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
             {!isWidget && <h3 className="text-lg font-semibold">Transaction History</h3>}
              {/* Use Link if Widget */}
              {isWidget && (
-                 <div className="flex items-center justify-between w-full">
+                 <div className="flex items-center justify-between w-full gap-4">
                      <h3 className="text-lg font-semibold">Recent Transactions</h3>
                      <Link href="/dashboard/analytics/view/my-transactions">
-                        <Button variant="ghost" size="sm" className="text-xs h-7">
-                            See Full History <ArrowRight className="w-3 h-3 ml-1" />
-                        </Button>
+                        <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center">
+                                See Full History <ArrowRight className="w-3 h-3 ml-1" />
+                            </div>
                     </Link>
                  </div>
              )}
@@ -142,8 +160,8 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Types</SelectItem>
-                    <SelectItem value="credit">Income (+)</SelectItem>
-                    <SelectItem value="debit">Expenses (-)</SelectItem>
+                    <SelectItem value="credit">Income</SelectItem>
+                    <SelectItem value="debit">Expenses</SelectItem>
                   </SelectContent>
                 </Select>
 
@@ -153,11 +171,19 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Categories</SelectItem>
-                    <SelectItem value="purchase_coins">Purchase Joules</SelectItem>
-                    <SelectItem value="gen_cost">AI Generation</SelectItem>
-                    <SelectItem value="usage_cost">Asset Purchase</SelectItem>
-                    <SelectItem value="royalty">Remix Reward</SelectItem>
-                    <SelectItem value="bounty_reward">Battle Reward</SelectItem>
+                    <SelectItem value="app_run">App Run</SelectItem>
+                    <SelectItem value="ai_generation">AI Generation</SelectItem>
+                    <SelectItem value="prompt_purchase">Prompt Purchase</SelectItem>
+                    <SelectItem value="asset_purchase">Asset Purchase</SelectItem>
+                    <SelectItem value="course_purchase">Course Purchase</SelectItem>
+                    <SelectItem value="workshop_purchase">Workshop Purchase</SelectItem>
+                    <SelectItem value="storage_purchase">Storage Purchase</SelectItem>
+                    <SelectItem value="purchase_joules">Purchase Joules</SelectItem>
+                    <SelectItem value="battle_reward">Battle Reward</SelectItem>
+                    <SelectItem value="remix_reward">Remix Reward</SelectItem>
+                    <SelectItem value="bounty_reward">Bounty Reward</SelectItem>
+                    <SelectItem value="payout">Payout Request</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
                   </SelectContent>
                 </Select>
             </div>
@@ -165,7 +191,7 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
       </div>
 
       <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-        <div className="relative w-full overflow-auto">
+        <div className="relative w-full overflow-auto scrollbar-hide">
           <table className="w-full caption-bottom text-sm text-left">
             <thead className="[&_tr]:border-b bg-muted/30">
               <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
@@ -208,9 +234,9 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
                             {/* Status Badge */}
                             <Badge variant="outline" className={cn(
                                 "capitalize px-2 py-0.5 w-fit mx-auto",
-                                txn.status === 'completed' ? "bg-green-500/10 text-green-700 border-green-200 dark:border-green-800 dark:text-green-400" :
-                                txn.status === 'pending' ? "bg-amber-500/10 text-amber-500 border-amber-200 dark:border-amber-800 dark:text-amber-400" :
-                                "bg-red-500/10 text-red-500 border-red-200 dark:border-red-800 dark:text-red-400"
+                                (txn.status === 'completed' || txn.status === 'paid') ? "bg-transparent text-green-700 dark:text-green-400" :
+                                (txn.status === 'pending' || txn.status === 'ordered' || txn.status === 'submitted' || txn.status === 'proc essing') ? "bg-transparent text-amber-500 dark:text-amber-400" :
+                                "bg-transparent text-red-500 dark:text-red-400"
                             )}>
                                 {txn.status || 'completed'}
                             </Badge>
@@ -225,7 +251,7 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
                             <div className={`flex items-center justify-end gap-1 font-bold ${txn.type === 'credit' ? 'text-green-600' : 'text-red-600'}`}>
                                 <span>{txn.type === 'credit' ? '+' : '-'}</span>
                                 <div className="flex items-center gap-1">
-                                {txn.amount?.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                                {Math.abs(txn.amount || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}
                                 <img 
                                     src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} 
                                     alt="J" 

@@ -75,9 +75,9 @@ export const EarningsTrendChart = ({ data, isLoading }: EarningsTrendChartProps)
   }
 
   return (
-    <div className="w-full rounded-xl border bg-card p-6 shadow-sm">
+    <div className="w-full h-full rounded-xl border bg-card p-6 shadow-sm flex flex-col">
       <h3 className="text-lg font-semibold mb-6">Daily Earnings - Last 30 Days</h3>
-      <div className="h-72 w-full">
+      <div className="flex-1 w-full min-h-[250px]">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={data}

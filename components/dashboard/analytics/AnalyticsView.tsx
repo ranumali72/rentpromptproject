@@ -34,7 +34,7 @@ export default function AnalyticsView({ user }: { user: any }) {
                 <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[hsl(var(--card-foreground))]">
                     Financial Overview
                 </h1>
-                <p className="text-sm md:text-base text-muted-foreground">
+                <p className="text-sm md:text-base text-muted-foreground text-wrap sm:max-w-full">
                     Track your net worth, earnings, and platform activity in one place.
                 </p>
             </div>
@@ -53,7 +53,7 @@ export default function AnalyticsView({ user }: { user: any }) {
                         <SelectItem value="all">All Time</SelectItem>
                     </SelectContent>
                  </Select>
-                 <ExportTransactionsButton dateRange={dateRange} />
+                 <ExportTransactionsButton dateRange={dateRange} userId={user?.id} />
             </div>
         </div>
 
@@ -103,7 +103,7 @@ export default function AnalyticsView({ user }: { user: any }) {
 
                 {/* 4. Transaction History */}
                 <div className="space-y-4">
-                     <h2 className="text-xl font-bold tracking-tight px-1">Recent Transactions</h2>
+                     {/* <h2 className="text-xl font-bold tracking-tight px-1">Recent Transactions</h2> */}
 <TransactionsTable isWidget={true} />
                 </div>
 

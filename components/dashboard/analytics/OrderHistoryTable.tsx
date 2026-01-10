@@ -83,10 +83,11 @@ export const OrderHistoryTable = ({ isWidget = false }: OrderHistoryTableProps) 
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'completed': return 'bg-green-500/10 text-green-500 hover:bg-green-500/20 border-green-200 dark:border-green-900'
-            case 'pending': return 'bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20 border-yellow-200 dark:border-yellow-900'
-            case 'rejected': return 'bg-red-500/10 text-red-500 hover:bg-red-500/20 border-red-200 dark:border-red-900'
-            default: return 'bg-gray-500/10 text-gray-500 hover:bg-gray-500/20 border-gray-200 dark:border-gray-800'
+            case 'completed': return 'bg-transparent text-green-500 '
+            case 'pending': return 'bg-transparent text-yellow-500 '
+            case 'init': return 'bg-transparent text-blue-500' // Distinct color for Init
+            case 'rejected': return 'bg-transparent text-red-500 '
+            default: return 'bg-transparent text-gray-500'
         }
     }
 
@@ -107,15 +108,15 @@ export const OrderHistoryTable = ({ isWidget = false }: OrderHistoryTableProps) 
         <div className="space-y-4">
             {/* Header / Filter Toolbar */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
+                <div className="flex items-center  justify-between gap-4">
                     <h3 className="text-lg font-semibold">
                         {isWidget ? "Recent Orders" : "Joule Purchase History"}
                     </h3>
                     {isWidget && (
                         <Link href="/dashboard/analytics/view/my-orders">
-                            <Button variant="ghost" size="sm" className="text-xs h-7">
+                            <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center">
                                 See Full History <ArrowRight className="w-3 h-3 ml-1" />
-                            </Button>
+                            </div>
                         </Link>
                     )}
                 </div>
@@ -140,8 +141,9 @@ export const OrderHistoryTable = ({ isWidget = false }: OrderHistoryTableProps) 
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="all">All Statuses</SelectItem>
-                                <SelectItem value="completed">Completed</SelectItem>
+                                <SelectItem value="init">Init</SelectItem>
                                 <SelectItem value="pending">Pending</SelectItem>
+                                <SelectItem value="completed">Completed</SelectItem>
                                 <SelectItem value="rejected">Rejected</SelectItem>
                             </SelectContent>
                         </Select>
@@ -149,8 +151,8 @@ export const OrderHistoryTable = ({ isWidget = false }: OrderHistoryTableProps) 
                 </div>
             </div>
             
-            <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-                <Table>
+            <div className="rounded-xl border bg-card shadow-sm overflow-hidden scrollbar-hide">
+                <Table containerClassName="scrollbar-hide">
                     <TableHeader>
                         <TableRow className="bg-muted/50 hover:bg-muted/50">
                             <TableHead>Date</TableHead>
@@ -199,11 +201,11 @@ export const OrderHistoryTable = ({ isWidget = false }: OrderHistoryTableProps) 
                                         <TableCell className="uppercase text-xs font-semibold text-muted-foreground">
                                             {order.paymentMethod}
                                         </TableCell>
-                                        <TableCell className="text-right">
+                                        <TableCell className="text-right border-none border-gray-200 capitalize">
                                             <Badge variant="outline" className={getStatusColor(order.status)}>
-                                                {order.status === 'completed' && <CheckCircle className="w-3 h-3 mr-1" />}
-                                                {order.status === 'pending' && <Clock className="w-3 h-3 mr-1" />}
-                                                {order.status === 'rejected' && <XCircle className="w-3 h-3 mr-1" />}
+                                                {order.status === 'completed'}
+                                                {order.status === 'pending'}
+                                                {order.status === 'rejected'}
                                                 {order.status}
                                             </Badge>
                                         </TableCell>

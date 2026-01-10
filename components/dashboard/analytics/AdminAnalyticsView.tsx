@@ -152,7 +152,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     {title}
                 </h3>
             </div>
-            <div className="p-0 flex-1">
+            <div className="p-0 flex-1 overflow-auto scrollbar-hide">
                 <table className="w-full text-xs md:text-sm">
                     <tbody>
                         {data?.map((u: any, i: number) => (
