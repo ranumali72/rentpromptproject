@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useAnalyticsStats } from '@/app/hooks/use-analytics'
 import { TransactionsTable } from './TransactionsTable'
 import { OrderHistoryTable } from './OrderHistoryTable'
@@ -62,34 +63,41 @@ const TABS = [
 ]
 
 // --- Sub-Component for Performance Lists to isolate hooks ---
-const PerformanceList = ({ data, type }: { data: any[], type: string }) => {
+const PerformanceList = ({ 
+    data, 
+    type,
+    onLoadMore,
+    hasMore,
+    isLoading,
+    isFetchingNextPage
+}: { 
+    data: any[], 
+    type: string,
+    onLoadMore?: () => void,
+    hasMore?: boolean,
+    isLoading?: boolean
+    isFetchingNextPage?: boolean
+}) => {
     // UI State
     const [searchTerm, setSearchTerm] = useState('')
     const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({ key: 'earnings', direction: 'desc' })
-    const [visibleCount, setVisibleCount] = useState(15)
     
     // Refs
     const observerTarget = useRef<HTMLDivElement>(null)
-
-    // Reset pagination when data/type changes
-    useEffect(() => {
-        setVisibleCount(15)
-        setSearchTerm('')
-    }, [type])
 
     // Infinite Scroll
     useEffect(() => {
         const observer = new IntersectionObserver(
             (entries) => {
-                if (entries[0].isIntersecting) {
-                    setVisibleCount((prev) => prev + 10)
+                if (entries[0].isIntersecting && hasMore && onLoadMore) {
+                    onLoadMore()
                 }
             },
             { threshold: 0.1 }
         )
         if (observerTarget.current) observer.observe(observerTarget.current)
         return () => observer.disconnect()
-    }, [])
+    }, [hasMore, onLoadMore])
 
     const handleSort = (key: SortKey) => {
         setSortConfig(current => ({
@@ -103,7 +111,7 @@ const PerformanceList = ({ data, type }: { data: any[], type: string }) => {
         return data.filter(item => {
             const matchesSearch = item.title?.toLowerCase().includes(searchTerm.toLowerCase()) || false
             return matchesSearch
-        }).sort((a, b) => {
+        }).sort((a, b) => { // Client side sort of loaded chunks
             const aVal = a[sortConfig.key]
             const bVal = b[sortConfig.key]
             if (typeof aVal === 'string' && typeof bVal === 'string') {
@@ -112,8 +120,6 @@ const PerformanceList = ({ data, type }: { data: any[], type: string }) => {
             return sortConfig.direction === 'asc' ? (aVal || 0) - (bVal || 0) : (bVal || 0) - (aVal || 0)
         })
     }, [data, searchTerm, sortConfig])
-
-    const visibleData = filteredData.slice(0, visibleCount)
 
     return (
         <div className="space-y-4">
@@ -174,7 +180,27 @@ const PerformanceList = ({ data, type }: { data: any[], type: string }) => {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {(!visibleData || visibleData.length === 0) ? (
+                        {isLoading ? (
+                             Array.from({ length: 5 }).map((_, i) => (
+                                <TableRow key={i}>
+                                    <TableCell>
+                                        <div className="flex items-center gap-3">
+                                            <Skeleton className="w-6 h-4 rounded-full bg-slate-200 dark:bg-slate-700" />
+                                            <Skeleton className="w-10 h-10 rounded-md bg-slate-200 dark:bg-slate-700" />
+                                            <Skeleton className="h-4 w-[200px] bg-slate-200 dark:bg-slate-700" />
+                                        </div>
+                                    </TableCell>
+                                    <TableCell><Skeleton className="h-4 w-16 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    {type !== 'blog' && (
+                                        <>
+                                            <TableCell><Skeleton className="h-4 w-12 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                            <TableCell><Skeleton className="h-4 w-12 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                            <TableCell><Skeleton className="h-4 w-20 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                        </>
+                                    )}
+                                </TableRow>
+                            ))
+                        ) : (!filteredData || filteredData.length === 0) ? (
                             <TableRow>
                                 <TableCell colSpan={type === 'blog' ? 3 : 6} className="h-64 text-center text-muted-foreground">
                                     <div className="flex flex-col items-center gap-2">
@@ -185,7 +211,7 @@ const PerformanceList = ({ data, type }: { data: any[], type: string }) => {
                             </TableRow>
                         ) : (
                             <>
-                                {visibleData.map((item: any, idx: number) => (
+                                {filteredData.map((item: any, idx: number) => (
                                     <TableRow key={item.id || idx}>
                                         <TableCell className="font-medium max-w-[300px]" title={item.title}>
                                             <div className="flex items-center gap-3">
@@ -215,12 +241,12 @@ const PerformanceList = ({ data, type }: { data: any[], type: string }) => {
                                         )}
                                     </TableRow>
                                 ))}
-                                {visibleData.length < filteredData.length && (
+                                {(hasMore || isFetchingNextPage) && (
                                     <TableRow>
                                         <TableCell colSpan={type === 'blog' ? 3 : 6} className="h-12">
                                             <div ref={observerTarget} className="flex items-center justify-center gap-2 text-sm text-muted-foreground w-full">
-                                                <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                                                Loading more...
+                                                {isFetchingNextPage && <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />}
+                                                {isFetchingNextPage ? 'Loading more...' : ''}
                                             </div>
                                         </TableCell>
                                     </TableRow>
@@ -231,11 +257,13 @@ const PerformanceList = ({ data, type }: { data: any[], type: string }) => {
                 </Table>
             </div>
             <div className="text-xs text-muted-foreground text-center">
-                Showing {Math.min(visibleCount, filteredData.length)} of {filteredData.length} items
+                Showing {filteredData.length} items
             </div>
         </div>
     )
 }
+
+import { useAnalyticsList } from '@/app/hooks/use-analytics'
 
 export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: any }) => {
     const router = useRouter()
@@ -243,7 +271,13 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
     // Default Tab Logic
     const defaultTab = (VIEW_ID_TO_TAB[viewId] || 'apps') as TabKey
     const [activeTab, setActiveTab] = useState<TabKey>(defaultTab)
-    const { data: stats, isLoading } = useAnalyticsStats('all')
+
+    // Separate Data Fetching for Tabs (Optimized)
+    const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isLoading: appsLoading, isFetchingNextPage: isFetchingAppsNext } = useAnalyticsList('apps', 10, { enabled: activeTab === 'apps' })
+    const { data: promptsData, fetchNextPage: fetchPrompts, hasNextPage: hasNextPrompts, isLoading: promptsLoading, isFetchingNextPage: isFetchingPromptsNext } = useAnalyticsList('prompts', 10, { enabled: activeTab === 'prompts' })
+    const { data: assetsData, fetchNextPage: fetchAssets, hasNextPage: hasNextAssets, isLoading: assetsLoading, isFetchingNextPage: isFetchingAssetsNext } = useAnalyticsList('assets', 10, { enabled: activeTab === 'assets' })
+    const { data: blogsData, fetchNextPage: fetchBlogs, hasNextPage: hasNextBlogs, isLoading: blogsLoading, isFetchingNextPage: isFetchingBlogsNext } = useAnalyticsList('blogs', 10, { enabled: activeTab === 'blogs' })
+    const { data: battlesData, fetchNextPage: fetchBattles, hasNextPage: hasNextBattles, isLoading: battlesLoading, isFetchingNextPage: isFetchingBattlesNext } = useAnalyticsList('battles', 10, { enabled: activeTab === 'battles' })
 
     useEffect(() => {
         if (VIEW_ID_TO_TAB[viewId]) {
@@ -257,11 +291,51 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
 
     const renderMainContent = () => {
         switch (activeTab) {
-            case 'apps': return <PerformanceList data={stats?.creatorStats?.appPerformance} type="app" />
-            case 'prompts': return <PerformanceList data={stats?.creatorStats?.promptPerformance} type="prompt" />
-            case 'assets': return <PerformanceList data={stats?.creatorStats?.assetPerformance} type="asset" />
-            case 'blogs': return <PerformanceList data={stats?.creatorStats?.blogPerformance} type="blog" />
-            case 'battles': return <PerformanceList data={stats?.creatorStats?.battlePerformance} type="battle" />
+            case 'apps': 
+                return <PerformanceList 
+                    data={appsData?.pages.flatMap(p => p.docs) || []} 
+                    type="app" 
+                    onLoadMore={fetchApps} 
+                    hasMore={hasNextApps} 
+                    isLoading={appsLoading}
+                    isFetchingNextPage={isFetchingAppsNext}
+                />
+            case 'prompts': 
+                return <PerformanceList 
+                    data={promptsData?.pages.flatMap(p => p.docs) || []} 
+                    type="prompt" 
+                    onLoadMore={fetchPrompts} 
+                    hasMore={hasNextPrompts} 
+                    isLoading={promptsLoading}
+                    isFetchingNextPage={isFetchingPromptsNext} 
+                />
+            case 'assets': 
+                return <PerformanceList 
+                    data={assetsData?.pages.flatMap(p => p.docs) || []} 
+                    type="asset" 
+                    onLoadMore={fetchAssets} 
+                    hasMore={hasNextAssets} 
+                    isLoading={assetsLoading}
+                    isFetchingNextPage={isFetchingAssetsNext}
+                />
+            case 'blogs': 
+                return <PerformanceList 
+                    data={blogsData?.pages.flatMap(p => p.docs) || []} 
+                    type="blog" 
+                    onLoadMore={fetchBlogs} 
+                    hasMore={hasNextBlogs} 
+                    isLoading={blogsLoading}
+                    isFetchingNextPage={isFetchingBlogsNext}
+                />
+            case 'battles': 
+                return <PerformanceList 
+                    data={battlesData?.pages.flatMap(p => p.docs) || []} 
+                    type="battle" 
+                    onLoadMore={fetchBattles} 
+                    hasMore={hasNextBattles} 
+                    isLoading={battlesLoading}
+                    isFetchingNextPage={isFetchingBattlesNext}
+                />
             case 'history': return <TransactionsTable />
             case 'purchases': 
                 return <OrderHistoryTable />
@@ -272,11 +346,11 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
     // Helper to get current data for export
     const getActiveData = () => {
         switch (activeTab) {
-            case 'apps': return { data: stats?.creatorStats?.appPerformance, filename: 'top-apps' }
-            case 'prompts': return { data: stats?.creatorStats?.promptPerformance, filename: 'top-prompts' }
-            case 'assets': return { data: stats?.creatorStats?.assetPerformance, filename: 'top-assets' }
-            case 'blogs': return { data: stats?.creatorStats?.blogPerformance, filename: 'top-blogs' }
-            case 'battles': return { data: stats?.creatorStats?.battlePerformance, filename: 'battle-remix-performance' }
+            case 'apps': return { data: appsData?.pages.flatMap(p => p.docs) || [], filename: 'top-apps' }
+            case 'prompts': return { data: promptsData?.pages.flatMap(p => p.docs) || [], filename: 'top-prompts' }
+            case 'assets': return { data: assetsData?.pages.flatMap(p => p.docs) || [], filename: 'top-assets' }
+            case 'blogs': return { data: blogsData?.pages.flatMap(p => p.docs) || [], filename: 'top-blogs' }
+            case 'battles': return { data: battlesData?.pages.flatMap(p => p.docs) || [], filename: 'battle-remix-performance' }
             default: return { data: null, filename: '' }
         }
     }
@@ -316,6 +390,8 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
     const { ExportTransactionsButton } = require('./ExportTransactionsButton')
     const { ExportOrdersButton } = require('./ExportOrdersButton')
 
+    const hasData = getActiveData().data?.length > 0
+
     return (
         <div className="min-h-screen bg-muted/5 dark:bg-background">
             <TopHeader user={user} title="Detailed Reports" />
@@ -333,7 +409,7 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
                         ) : activeTab === 'purchases' ? (
                              <ExportOrdersButton />
                         ) : (
-                            <Button variant="outline" onClick={handleExportStats} disabled={!stats}>
+                            <Button variant="outline" onClick={handleExportStats} disabled={!hasData}>
                                 <Download className="w-4 h-4 mr-2" />
                                 Export Report
                             </Button>

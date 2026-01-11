@@ -3,16 +3,44 @@ import axios from 'axios'
 
 const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
 
-export const useAnalyticsStats = (range: string = 'all') => {
-  return useQuery(['analytics-stats', range], async () => {
+export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?: boolean }) => {
+  return useQuery(['analytics-stats', range, options?.statsOnly], async () => {
     const { data } = await axios.get(`${API_URL}/api/analytics/dashboard`, {
-        params: { range },
+        params: { 
+            range,
+            statsOnly: options?.statsOnly
+        },
         withCredentials: true
     })
     return data
   }, {
-    refetchInterval: 30000 
+    retry: false,
   })
+}
+
+export const useAnalyticsList = (type: string, limit: number = 10, options?: { enabled?: boolean }) => {
+  return useInfiniteQuery(
+    ['analytics-list', type],
+    async ({ pageParam = 1 }) => {
+      const { data } = await axios.get(`${API_URL}/api/analytics/dashboard`, {
+        params: { 
+            type, 
+            page: pageParam, 
+            limit 
+        },
+        withCredentials: true
+      })
+      return data
+    },
+    {
+      getNextPageParam: (lastPage) => {
+        return lastPage.hasNextPage ? lastPage.nextPage : undefined
+      },
+      retry: false,
+      refetchOnWindowFocus: false,
+      enabled: options?.enabled !== undefined ? options.enabled : true
+    }
+  )
 }
 
 // allow generic params to pass 'where', 'sort', etc.
@@ -32,7 +60,8 @@ export const useTransactionHistory = (page = 1, limit = 10, queryParams: any = {
     })
     return data
   }, {
-      keepPreviousData: true
+      keepPreviousData: true,
+      retry: false,
   })
 }
 
@@ -62,6 +91,8 @@ export const useInfiniteTransactionHistory = (limit = 10, queryParams: any = {})
       getNextPageParam: (lastPage) => {
         return lastPage.hasNextPage ? lastPage.nextPage : undefined
       },
+      retry: false,
+      refetchOnWindowFocus: false,
     }
   )
 }
@@ -81,6 +112,8 @@ export const useInfiniteOrders = (limit = 10, queryParams: any = {}) => {
       getNextPageParam: (lastPage) => {
         return lastPage.hasNextPage ? lastPage.nextPage : undefined
       },
+      retry: false,
+      refetchOnWindowFocus: false,
     }
   )
 }
@@ -93,7 +126,6 @@ export const useAdminStats = (range: string = 'all') => {
     })
     return data
   }, {
-    refetchInterval: 60000,
     retry: false // Don't retry if 403 (not admin)
   })
 }

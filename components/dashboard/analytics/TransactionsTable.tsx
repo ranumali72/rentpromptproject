@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import { useInfiniteTransactionHistory } from '@/app/hooks/use-analytics' // Updated hook import
 import { formatPrice } from '@/lib/utils'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ArrowDownLeft, Search, ChevronLeft, ChevronRight, CheckCircle2, Clock, XCircle, Filter } from 'lucide-react'
+import { Skeleton } from "@/components/ui/skeleton"
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { Input } from '@/components/ui/input'
@@ -205,12 +206,12 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
             <tbody className="[&_tr:last-child]:border-0">
               {isLoading && transactions.length === 0 ? (
                 [...Array(isWidget ? 5 : 10)].map((_, i) => (
-                   <tr key={i} className="border-b h-16 animate-pulse bg-muted/20">
-                     <td className="p-4"><div className="h-4 w-24 bg-muted rounded" /></td>
-                     <td className="p-4"><div className="h-4 w-48 bg-muted rounded" /></td>
-                     <td className="p-4"><div className="h-4 w-20 bg-muted rounded mx-auto" /></td>
-                     <td className="p-4"><div className="h-4 w-24 bg-muted rounded" /></td>
-                     <td className="p-4"><div className="h-4 w-16 bg-muted rounded ml-auto" /></td>
+                   <tr key={i} className="border-b h-16">
+                     <td className="p-4"><Skeleton className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-700" /></td>
+                     <td className="p-4"><Skeleton className="h-4 w-48 rounded bg-slate-200 dark:bg-slate-700" /></td>
+                     <td className="p-4"><Skeleton className="h-4 w-20 rounded mx-auto bg-slate-200 dark:bg-slate-700" /></td>
+                     <td className="p-4"><Skeleton className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-700" /></td>
+                     <td className="p-4"><Skeleton className="h-4 w-16 rounded ml-auto bg-slate-200 dark:bg-slate-700" /></td>
                    </tr>
                 ))
               ) : transactions.length === 0 ? (
