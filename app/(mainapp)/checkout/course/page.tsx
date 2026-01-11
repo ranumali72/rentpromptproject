@@ -18,21 +18,24 @@ const CourseCheckout = () => {
   const userEmail = searchParams.get("userEmail");
   const userPhone = searchParams.get("userPhone");
 
-  const finalAmount = parseInt(packageAmount || "0");
+  const baseAmount = parseInt(packageAmount || "0");
+  const gatewayCharge = Math.round(baseAmount * 0.02); // 2% gateway charge
+  const finalAmount = baseAmount + gatewayCharge;
 
   const formatIndianNumber = (number: number | string) => {
     const numStr = number.toString();
-    const parts = numStr.split('.');
+    const parts = numStr.split(".");
     let wholePart = parts[0];
-    const decimalPart = parts[1] || '';
-  
+    const decimalPart = parts[1] || "";
+
     let lastThree = wholePart.slice(-3);
     let otherDigits = wholePart.slice(0, -3);
-    if (otherDigits !== '') {
-      lastThree = ',' + lastThree;
+    if (otherDigits !== "") {
+      lastThree = "," + lastThree;
     }
-    const formatted = otherDigits.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + lastThree;
-    
+    const formatted =
+      otherDigits.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + lastThree;
+
     return decimalPart ? `${formatted}.${decimalPart}` : formatted;
   };
 
@@ -55,7 +58,7 @@ const CourseCheckout = () => {
   }) => {
     try {
       await loadRazorpayScript();
-      
+
       // Create course order first
       const orderRes = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-course-order/${packageId}`,
@@ -72,7 +75,7 @@ const CourseCheckout = () => {
       );
 
       const orderData = await orderRes.json();
-      
+
       if (!orderData.success) {
         toast.error(orderData.error || "Failed to create order");
         return;
@@ -81,9 +84,13 @@ const CourseCheckout = () => {
       // If free course, redirect to success page
       if (orderData.isFree) {
         toast.success("Course enrolled successfully!");
-        const coverUrl = encodeURIComponent('/img/workshop-default.png');
-        const titleParam = encodeURIComponent(packageName || 'Course');
-        const nextUrl = `/thank-you/course-success?orderId=${orderData.order?.id}&title=${titleParam}&cover=${coverUrl}${userEmail ? `&email=${encodeURIComponent(userEmail)}` : ''}`;
+        const coverUrl = encodeURIComponent("/img/workshop-default.png");
+        const titleParam = encodeURIComponent(packageName || "Course");
+        const nextUrl = `/thank-you/course-success?orderId=${
+          orderData.order?.id
+        }&title=${titleParam}&cover=${coverUrl}${
+          userEmail ? `&email=${encodeURIComponent(userEmail)}` : ""
+        }`;
         return router.push(nextUrl);
       }
 
@@ -98,7 +105,7 @@ const CourseCheckout = () => {
       );
 
       const initData = await initRes.json();
-      
+
       if (!initRes.ok || !initData.success) {
         toast.error("Failed to initialize payment");
         return;
@@ -138,11 +145,11 @@ const CourseCheckout = () => {
 
             const verifyData = await verifyRes.json();
             toast.dismiss();
-            
+
             if (verifyRes.ok && verifyData.success) {
               toast.success("Enrollment successful!");
               const qp = new URLSearchParams({ orderId: String(orderId) });
-              if (userEmail) qp.set('email', String(userEmail));
+              if (userEmail) qp.set("email", String(userEmail));
               router.push(`/thank-you/course-success?${qp.toString()}`);
             } else {
               toast.error("Payment verification failed");
@@ -189,7 +196,7 @@ const CourseCheckout = () => {
       );
 
       const orderData = await orderRes.json();
-      
+
       if (!orderData.success) {
         toast.error(orderData.error || "Failed to create order");
         return;
@@ -198,9 +205,13 @@ const CourseCheckout = () => {
       // If free course, redirect to success page
       if (orderData.isFree) {
         toast.success("Course enrolled successfully!");
-        const coverUrl = encodeURIComponent('/img/workshop-default.png');
-        const titleParam = encodeURIComponent(packageName || 'Course');
-        const nextUrl = `/thank-you/course-success?orderId=${orderData.order?.id}&title=${titleParam}&cover=${coverUrl}${userEmail ? `&email=${encodeURIComponent(userEmail)}` : ''}`;
+        const coverUrl = encodeURIComponent("/img/workshop-default.png");
+        const titleParam = encodeURIComponent(packageName || "Course");
+        const nextUrl = `/thank-you/course-success?orderId=${
+          orderData.order?.id
+        }&title=${titleParam}&cover=${coverUrl}${
+          userEmail ? `&email=${encodeURIComponent(userEmail)}` : ""
+        }`;
         return router.push(nextUrl);
       }
 
@@ -215,25 +226,22 @@ const CourseCheckout = () => {
       );
 
       const initBody = await initRes.json();
-      
+
       if (initBody.success && initBody.paymentUrl) {
         return router.push(initBody.paymentUrl);
       }
-      
-      toast.error('Payment URL not found');
+
+      toast.error("Payment URL not found");
     } catch (error) {
       console.error("PhonePe error:", error);
       toast.error("Failed to initialize payment");
     }
   };
 
-  // const paymentGatewayCharge = (finalAmount * 0.02).toFixed(2);
-  // const gstAmount = (finalAmount * 0.18).toFixed(2);
-
   return (
     <div className="min-h-screen bg-background">
       <AcademyNavbar />
-      
+
       <main className="pt-32 md:pt-40 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto">
           <div className="bg-card border border-border shadow-lg rounded-lg p-6 space-y-6">
@@ -250,18 +258,20 @@ const CourseCheckout = () => {
                 <span className="font-semibold">{packageName}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
-                <span>Package Amount:</span>
-                <span className="font-semibold">₹{formatIndianNumber(packageAmount || "0")}</span>
+                <span>Course Price:</span>
+                <span className="font-semibold">
+                  ₹{formatIndianNumber(baseAmount)}
+                </span>
               </div>
-              
-              {/* <div className="flex justify-between text-muted-foreground">
-                <span>GST (18%):</span>
-                <span className="font-semibold">₹{gstAmount}</span>
-              </div>
-              <div className="flex justify-between text-muted-foreground">
-                <span>Payment Gateway Charge (2%):</span>
-                <span className="font-semibold">₹{paymentGatewayCharge}</span>
-              </div> */}
+
+              {baseAmount > 0 && (
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Payment Gateway Charge (2%):</span>
+                  <span className="font-semibold">
+                    ₹{formatIndianNumber(gatewayCharge)}
+                  </span>
+                </div>
+              )}
 
               <div className="border-t border-border pt-4 flex justify-between text-secondary-foreground">
                 <span className="font-bold text-lg">Total Amount:</span>
