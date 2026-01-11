@@ -111,20 +111,20 @@ interface Course {
   instructor?: {
     name: string;
     bio?: string;
-    image?: string | { url?: string };  // Can be string or object
+    image?: string | { url?: string }; // Can be string or object
   };
   attachment?: any[];
   time?: string;
   type?: string[];
   isFeatured?: boolean;
   image?: string;
-  thumbnail?: string | { url?: string };  // Add thumbnail field
+  thumbnail?: string | { url?: string }; // Add thumbnail field
   whatYouWillLearn?: { point: string }[];
   prerequisites?: { point: string }[];
   isWorkshop?: boolean;
   workshopSchedules?: WorkshopSchedule[];
   location?: {
-    type: 'online' | 'in-person' | 'hybrid';
+    type: "online" | "in-person" | "hybrid";
     address?: string;
     meetingLink?: string;
   };
@@ -253,8 +253,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     try {
       const endpoint = isProduct
         ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${rentproductId || id
-        }`;
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${
+            rentproductId || id
+          }`;
       const method = isProduct ? "PATCH" : "GET";
       const result = await fetch(endpoint, {
         method: method,
@@ -279,8 +280,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         // Update the likes_user_id array based on the new like state
         const updatedUserIds = body.isLikeUpdated
           ? [...(likes_user_id || []), user.id].filter(
-            (id, index, self) => self.indexOf(id) === index
-          ) // Add user ID if liked (remove duplicates)
+              (id, index, self) => self.indexOf(id) === index
+            ) // Add user ID if liked (remove duplicates)
           : (likes_user_id || []).filter((uid) => uid !== user.id); // Remove user ID if unliked
 
         onLikeChange(body.likeCount, updatedUserIds);
@@ -341,11 +342,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       // Use thumbnail if available
       const thumbnail = (course as any)?.thumbnail;
       if (thumbnail) {
-        if (typeof thumbnail === 'string') return thumbnail;
-        if (typeof thumbnail === 'object' && thumbnail.url) return thumbnail.url as string;
+        if (typeof thumbnail === "string") return thumbnail;
+        if (typeof thumbnail === "object" && thumbnail.url)
+          return thumbnail.url as string;
       }
-      if (typeof (course as any)?.image === 'string') return (course as any).image as string;
-    } catch { }
+      if (typeof (course as any)?.image === "string")
+        return (course as any).image as string;
+    } catch {}
     return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
   };
 
@@ -407,7 +410,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             </section>
           )}
 
-          {tags && tags.length > 0 && (
+          {tags && Array.isArray(tags) && tags.length > 0 && (
             <section>
               <h3>Tags</h3>
               <p>{tags.join(", ")}</p>
@@ -441,7 +444,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         <Link href={href} className="block">
           {/* Image Container - 75% of card height */}
           <Tooltip>
-            <TooltipTrigger asChild >
+            <TooltipTrigger asChild>
               <Card
                 key={id}
                 className={cn(
@@ -510,7 +513,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                               day: "2-digit",
                               year: "numeric",
                             })}
-                            {time && ` - ${!isNaN(Number(time)) ? `${time} mins` : time}`}
+                            {time &&
+                              ` - ${
+                                !isNaN(Number(time)) ? `${time} mins` : time
+                              }`}
                           </span>
                         </div>
                       )}
@@ -549,7 +555,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                           </div>
                         )}
 
-                        {tags && tags.length > 0 && (
+                        {tags && Array.isArray(tags) && tags.length > 0 && (
                           <div>
                             <span className="text-secondary-foreground">
                               Tags:{" "}
@@ -599,7 +605,6 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         loop
                         playsInline
                       />
-
                     </>
                   ) : (
                     <Image
@@ -671,10 +676,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   )}
                 </div>
                 <Badge
-                  className={`absolute ${profilecard || productCard
-                    ? "top-8 left-7 md:top-2 md:left-2"
-                    : "top-4 left-4 sm:top-2 sm:left-2"
-                    } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
+                  className={`absolute ${
+                    profilecard || productCard
+                      ? "top-8 left-7 md:top-2 md:left-2"
+                      : "top-4 left-4 sm:top-2 sm:left-2"
+                  } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
                   variant="secondary"
                 >
                   {modelType || categoryLabel || "General"}
@@ -699,15 +705,17 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     </Badge>
                   )}
                   <h3
-                    className={`font-bold text-sm sm:text-base text-foreground overflow-hidden ${isBlog ? "line-clamp-2" : "line-clamp-1"
-                      } capitalize`}
+                    className={`font-bold text-sm sm:text-base text-foreground overflow-hidden ${
+                      isBlog ? "line-clamp-2" : "line-clamp-1"
+                    } capitalize`}
                   >
                     {name}
                   </h3>
                 </CardContent>
                 <CardFooter
-                  className={`flex justify-between gap-2 ${productCard && "pb-0 sm:pb-4"
-                    } ${footerClass}`}
+                  className={`flex justify-between gap-2 ${
+                    productCard && "pb-0 sm:pb-4"
+                  } ${footerClass}`}
                 >
                   {showCostInfo && (
                     <Badge
@@ -730,7 +738,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                             height={14}
                           />
                           {finalPrice % 1 !== 0 &&
-                            finalPrice.toString().split(".")[1]?.length > 5
+                          finalPrice.toString().split(".")[1]?.length > 5
                             ? finalPrice.toFixed(5)
                             : finalPrice}
                         </span>
@@ -786,7 +794,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           </Tooltip>
         </Link>
       </div>
-    </TooltipProvider >
+    </TooltipProvider>
   );
 };
 
