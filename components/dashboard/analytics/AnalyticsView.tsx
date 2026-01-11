@@ -39,16 +39,15 @@ export default function AnalyticsView({ user }: { user: any }) {
             </div>
             <div className="flex items-center gap-2 self-start md:self-center">
                  <Select value={dateRange} onValueChange={(v: any) => setDateRange(v)}>
-                    <SelectTrigger className="w-[140px]">
+                    <SelectTrigger className="w-[160px]">
                         <Calendar className="w-4 h-4 mr-2" />
                         <SelectValue placeholder="Select Range" />
                     </SelectTrigger>
                     <SelectContent>
+                        <SelectItem value="7d">Last 7 Days</SelectItem>
                         <SelectItem value="30d">Last 30 Days</SelectItem>
-                        <SelectItem value="60d">Last 2 Months</SelectItem>
-                        <SelectItem value="90d">Last 3 Months</SelectItem>
-                        <SelectItem value="180d">Last 6 Months</SelectItem>
-                        <SelectItem value="365d">Last Year</SelectItem>
+                        <SelectItem value="90d">Last 90 Days</SelectItem>
+                        <SelectItem value="365d">Last 365 Days</SelectItem>
                         <SelectItem value="all">All Time</SelectItem>
                     </SelectContent>
                  </Select>

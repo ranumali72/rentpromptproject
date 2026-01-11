@@ -11,6 +11,7 @@ import {
     TooltipTrigger,
   } from "@/components/ui/tooltip"
 import { Skeleton } from "@/components/ui/skeleton"
+import { InventoryCard } from '@/components/ui/dashboard/InventoryCard'
 
 interface PerformanceItem {
     id: string
@@ -118,48 +119,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
         )
     }
 
-    const InventoryCard = ({ title, counts, icon: Icon, color }: { title: string, counts: CountDetail | undefined, icon: any, color: string }) => {
-        const total = counts?.total || 0
-        const [open, setOpen] = useState(false)
-        
-        return (
-            <TooltipProvider delayDuration={200}>
-                <Tooltip open={open} onOpenChange={setOpen}>
-                    <TooltipTrigger asChild>
-                        <div 
-                            className="bg-card border rounded-xl p-4 flex flex-col items-center justify-center text-center gap-2 relative h-full cursor-default"
-                            onClick={() => setOpen(!open)}
-                        >
-                            <div className={`p-2 rounded-full bg-opacity-10 ${color.replace('text-', 'bg-')}`}>
-                                <Icon className={`w-5 h-5 ${color}`} />
-                            </div>
-                            <div>
-                                <span className="text-2xl font-bold block">{total}</span>
-                                <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{title}</span>
-                            </div>
-                        </div>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom" className="p-3 shadow-xl border bg-popover/95 backdrop-blur-sm">
-                        <div className="space-y-2 min-w-[140px]">
-                            <p className="font-semibold text-xs text-muted-foreground uppercase border-b pb-1 mb-1">{title} Status</p>
-                            <div className="flex items-center justify-between text-sm">
-                                <span className="flex items-center gap-2 text-green-600"><CheckCircle2 className="w-3 h-3" /> Approved</span>
-                                <span className="font-mono font-medium">{counts?.approved || 0}</span>
-                            </div>
-                            <div className="flex items-center justify-between text-sm">
-                                <span className="flex items-center gap-2 text-amber-600"><Clock className="w-3 h-3" /> Pending</span>
-                                <span className="font-mono font-medium">{counts?.pending || 0}</span>
-                            </div>
-                            <div className="flex items-center justify-between text-sm">
-                                <span className="flex items-center gap-2 text-red-600"><XCircle className="w-3 h-3" /> Denied</span>
-                                <span className="font-mono font-medium">{counts?.denied || 0}</span>
-                            </div>
-                        </div>
-                    </TooltipContent>
-                </Tooltip>
-            </TooltipProvider>
-        )
-    }
+    // InventoryCard component is now imported from @/components/ui/dashboard/InventoryCard
 
     const PerformanceTable = ({ data, type }: { data: PerformanceItem[], type: 'app' | 'prompt' | 'asset' | 'blog' | 'battle' }) => {
         // TEMPORARY: Use dummy data if no real data

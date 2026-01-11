@@ -42,8 +42,10 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'my-assets': 'assets',
     'my-blogs': 'blogs',
     'my-battles': 'battles',
-    'my-transactions': 'history',
-    'my-orders': 'purchases'
+    'my-history': 'history',
+    'my-transactions': 'history', // Support legacy
+    'my-purchases': 'purchases',
+    'my-orders': 'purchases' // Support legacy
 }
 
 type TabKey = 'apps' | 'prompts' | 'assets' | 'blogs' | 'battles' | 'history' | 'purchases'
@@ -250,8 +252,7 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
     }, [viewId])
 
     const handleTabChange = (key: string) => {
-        setActiveTab(key as TabKey)
-        window.history.pushState(null, '', `/dashboard/analytics/view/my-${key}`)
+        router.push(`/dashboard/analytics/view/my-${key}`)
     }
 
     const renderMainContent = () => {
