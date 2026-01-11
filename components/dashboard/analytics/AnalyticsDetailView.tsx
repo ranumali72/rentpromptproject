@@ -185,10 +185,17 @@ const PerformanceList = ({ data, type }: { data: any[], type: string }) => {
                             <>
                                 {visibleData.map((item: any, idx: number) => (
                                     <TableRow key={item.id || idx}>
-                                        <TableCell className="font-medium max-w-[250px] truncate" title={item.title}>
+                                        <TableCell className="font-medium max-w-[300px]" title={item.title}>
                                             <div className="flex items-center gap-3">
                                                 <span className="text-muted-foreground/50 w-6 text-xs font-mono">#{idx + 1}</span>
-                                                {item.title}
+                                                {item.thumbnail && (
+                                                    <img 
+                                                        src={item.thumbnail} 
+                                                        alt="" 
+                                                        className="w-10 h-10 rounded-md object-cover flex-shrink-0"
+                                                    />
+                                                )}
+                                                <span className="truncate">{item.title}</span>
                                             </div>
                                         </TableCell>
                                         <TableCell className="text-right text-muted-foreground font-mono text-xs">
@@ -279,14 +286,24 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
         const { data, filename } = getActiveData()
         if (!data || data.length === 0) return
 
-        let csv = "Name,Views,Sales/Runs,Earnings,Conversion Rate\n"
+        // Blogs only have Name and Views
+        const isBlog = activeTab === 'blogs'
+        let csv = isBlog 
+            ? "Name,Views\n" 
+            : "Name,Views,Sales/Runs,Earnings,Conversion Rate\n"
+        
         data.forEach((item: any) => {
              const name = `"${(item.title || 'Untitled').replace(/"/g, '""')}"`
              const views = item.views || 0
-             const sales = item.salesCount || 0
-             const earnings = item.earnings || 0
-             const conv = item.conversionRate || 0
-             csv += `${name},${views},${sales},${earnings},${conv}%\n`
+             
+             if (isBlog) {
+                 csv += `${name},${views}\n`
+             } else {
+                 const sales = item.salesCount || 0
+                 const earnings = item.earnings || 0
+                 const conv = item.conversionRate || 0
+                 csv += `${name},${views},${sales},${earnings},${conv}%\n`
+             }
         })
 
         const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" })
@@ -309,7 +326,7 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
                         <ArrowLeft className="w-4 h-4 mr-1" /> Back to Dashboard
                     </Link>
                     
-                    <div className="hidden sm:flex">
+                    <div className="flex">
                         {activeTab === 'history' ? (
                              <ExportTransactionsButton dateRange="all" userId={user?.id} />
                         ) : activeTab === 'purchases' ? (
@@ -328,7 +345,7 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
                     {/* Global Category Selector */}
                     <div className="w-full md:w-[300px]">
                         <Select value={activeTab} onValueChange={handleTabChange}>
-                            <SelectTrigger className="h-12 bg-card text-base font-medium">
+                            <SelectTrigger className="h-12 bg-card text-base font-medium border border-border/50 ring-0 focus:ring-0 focus:ring-offset-0 outline-none">
                                 <SelectValue placeholder="Select Category" />
                             </SelectTrigger>
                             <SelectContent>

@@ -9,7 +9,7 @@ interface EarningsTrendChartProps {
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     const date = new Date(label)
-    const isPreTracking = date < new Date('2026-01-01')
+    const isPreTracking = date < new Date('2026-01-11') // Analytics tracking start date
 
     return (
       <div className="bg-popover border text-popover-foreground shadow-md rounded-lg p-3 text-sm">
@@ -66,7 +66,7 @@ export const EarningsTrendChart = ({ data, isLoading }: EarningsTrendChartProps)
           <div className="h-80 rounded-xl border bg-card p-6 flex flex-col items-center justify-center text-center gap-2 text-muted-foreground">
               <p className="font-semibold">No Data Available for this Period</p>
               <p className="text-sm max-w-xs">
-                  Data tracking started from <span className="font-medium text-foreground">Jan 1, 2026</span>.
+                  Data tracking started from <span className="font-medium text-foreground">Jan 11, 2026</span>.
                   <br/>
                   Before this date, detailed data audit is not available.
               </p>
