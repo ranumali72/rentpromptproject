@@ -16,6 +16,7 @@ interface ImageSliderProps {
   label?: any;
   selectedIndex?: number; // New prop for selected image
   onArrowClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  rounded?: boolean; // Control rounded corners (default: true)
 }
 
 const ImageSlider = ({
@@ -24,6 +25,7 @@ const ImageSlider = ({
   label,
   selectedIndex = 0,
   onArrowClick,
+  rounded = true,
 }: ImageSliderProps) => {
   const [swiper, setSwiper] = useState<null | SwiperType>(null);
   const [activeIndex, setActiveIndex] = useState(selectedIndex);
@@ -59,7 +61,7 @@ const ImageSlider = ({
   const inactiveStyles = "hidden text-gray-400";
 
   return (
-    <div className="group relative bg-zinc-100 h-full w-full overflow-hidden rounded-t-lg">
+    <div className={`group relative bg-zinc-100 h-full w-full overflow-hidden ${rounded ? 'rounded-t-lg' : ''}`}>
       <p className="absolute top-0 left-0 w-auto px-2 z-20 text-xl bg-gray-100 text-gray-500">
         {label}
       </p>
