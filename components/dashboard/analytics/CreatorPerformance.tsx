@@ -118,30 +118,26 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
         )
     }
 
-    const InventoryCard = ({ title, counts, icon: Icon, color, linkType }: { title: string, counts: CountDetail | undefined, icon: any, color: string, linkType: string }) => {
+    const InventoryCard = ({ title, counts, icon: Icon, color }: { title: string, counts: CountDetail | undefined, icon: any, color: string }) => {
         const total = counts?.total || 0
-        const href = linkType === 'battles' ? '/battles' : 
-                     (user?.username ? `/users/${user.username}` : '#')
+        const [open, setOpen] = useState(false)
         
         return (
             <TooltipProvider delayDuration={200}>
-                <Tooltip>
+                <Tooltip open={open} onOpenChange={setOpen}>
                     <TooltipTrigger asChild>
-                        <Link href={href} className="block h-full">
-                            <div className="bg-card border rounded-xl p-4 flex flex-col items-center justify-center text-center gap-2 hover:bg-muted/50 transition-colors cursor-pointer relative group h-full">
-                                <div className={`p-2 rounded-full bg-opacity-10 ${color.replace('text-', 'bg-')}`}>
-                                    <Icon className={`w-5 h-5 ${color}`} />
-                                </div>
-                                <div>
-                                    <span className="text-2xl font-bold block">{total}</span>
-                                    <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{title}</span>
-                                </div>
-                                {/* Mobile Hint */}
-                                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity md:hidden">
-                                    <Info className="w-3 h-3 text-muted-foreground" />
-                                </div>
+                        <div 
+                            className="bg-card border rounded-xl p-4 flex flex-col items-center justify-center text-center gap-2 relative h-full cursor-default"
+                            onClick={() => setOpen(!open)}
+                        >
+                            <div className={`p-2 rounded-full bg-opacity-10 ${color.replace('text-', 'bg-')}`}>
+                                <Icon className={`w-5 h-5 ${color}`} />
                             </div>
-                        </Link>
+                            <div>
+                                <span className="text-2xl font-bold block">{total}</span>
+                                <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{title}</span>
+                            </div>
+                        </div>
                     </TooltipTrigger>
                     <TooltipContent side="bottom" className="p-3 shadow-xl border bg-popover/95 backdrop-blur-sm">
                         <div className="space-y-2 min-w-[140px]">
@@ -310,12 +306,12 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
              {/* 1. Inventory Overview */}
              <div className="space-y-2">
                 <h2 className="text-lg font-semibold tracking-tight">Content Inventory</h2>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                    <InventoryCard title="AI Apps" counts={inventory?.rapps} icon={Zap} color="text-blue-500" linkType="profile" />
-                    <InventoryCard title="Prompts" counts={inventory?.prompts} icon={FileText} color="text-purple-500" linkType="profile" />
-                    <InventoryCard title="Assets" counts={inventory?.products} icon={Image} color="text-emerald-500" linkType="profile" />
-                    <InventoryCard title="Blogs" counts={inventory?.blogs} icon={BarChart3} color="text-pink-500" linkType="profile" />
-                     <InventoryCard title="Remix/Wins" counts={inventory?.remixes} icon={Trophy} color="text-yellow-500" linkType="battles" />
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                    <InventoryCard title="AI Apps" counts={inventory?.rapps} icon={Zap} color="text-blue-500" />
+                    <InventoryCard title="Prompts" counts={inventory?.prompts} icon={FileText} color="text-purple-500" />
+                    <InventoryCard title="Assets" counts={inventory?.products} icon={Image} color="text-emerald-500" />
+                    <InventoryCard title="Blogs" counts={inventory?.blogs} icon={BarChart3} color="text-pink-500" />
+                    <InventoryCard title="Remix/Wins" counts={inventory?.remixes} icon={Trophy} color="text-yellow-500" />
                 </div>
             </div>
 

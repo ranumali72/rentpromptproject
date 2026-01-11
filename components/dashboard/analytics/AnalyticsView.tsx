@@ -12,7 +12,6 @@ import TopHeader from "@/components/ui/topheader"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Sparkles, ShieldAlert, PieChart, Calendar } from "lucide-react"
 import { AdminAnalyticsView } from './AdminAnalyticsView'
-import { MarketOpportunities } from './SearchAnalyticsTable'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { AnalyticsSystemNotice } from './AnalyticsSystemNotice'
 import { OrderHistoryTable } from './OrderHistoryTable'
@@ -58,7 +57,7 @@ export default function AnalyticsView({ user }: { user: any }) {
         </div>
 
         <Tabs defaultValue="overview" className="w-full space-y-6">
-            {user?.role === 'admin' && (
+            {/* {user?.role === 'admin' && (
             <div className="overflow-x-auto pb-2 -mx-4 px-4 md:mx-0 md:px-0">
                 <TabsList className="bg-muted/50 p-1 w-inline-flex min-w-full md:min-w-0 justify-start">
                     <TabsTrigger value="overview" className="flex items-center gap-2 px-4 md:px-6 min-w-[120px] justify-center">
@@ -71,7 +70,7 @@ export default function AnalyticsView({ user }: { user: any }) {
                     </TabsTrigger>
                 </TabsList>
             </div>
-            )}
+            )} */}
 
             {/* UNIFIED OVERVIEW CONTENT */}
             <TabsContent value="overview" className="space-y-8 outline-none animate-in fade-in-50 duration-500">
@@ -79,8 +78,8 @@ export default function AnalyticsView({ user }: { user: any }) {
                 {/* 1. Key Financial Stats */}
                 <StatsCards stats={stats} isLoading={isLoading} variant="all" />
 
-                {/* 1.5 Market Opportunities (Creator Hints) */}
-                <MarketOpportunities />
+                {/* 1.5 Market Opportunities (Creator Hints) - DEFERRED FOR NEXT RELEASE */}
+                {/* <MarketOpportunities /> */}
 
                 {/* 2. Charts Section */}
                 <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3">

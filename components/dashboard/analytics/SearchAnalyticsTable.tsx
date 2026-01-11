@@ -157,6 +157,17 @@ export const MarketOpportunities = () => {
     const [tips, setTips] = useState<{query: string, totalCount: number, avgResults: number}[]>([])
     const [loading, setLoading] = useState(true)
 
+    // 🔧 PREVIEW MODE: Set to true to see dummy data, false for production
+    const PREVIEW_MODE = true
+    const DUMMY_DATA = [
+        { query: "midjourney character design", totalCount: 47, avgResults: 2 },
+        { query: "stable diffusion anime", totalCount: 35, avgResults: 1 },
+        { query: "gpt-4 code review prompts", totalCount: 28, avgResults: 0 },
+        { query: "dalle 3 product mockups", totalCount: 22, avgResults: 3 },
+        { query: "flux realistic portraits", totalCount: 19, avgResults: 1 },
+        { query: "chatgpt business templates", totalCount: 15, avgResults: 4 },
+    ]
+
     useEffect(() => {
         const fetchTips = async () => {
              // Fetch only once on mount
@@ -175,7 +186,10 @@ export const MarketOpportunities = () => {
 
     // Don't show skeleton to avoid layout shift if no tips are found
     if (loading) return null
-    if (tips.length === 0) return null // Don't show if no opportunities
+    
+    // Use dummy data in preview mode, otherwise use real data
+    const displayTips = PREVIEW_MODE ? DUMMY_DATA : tips
+    if (displayTips.length === 0) return null // Don't show if no opportunities
 
     return (
         <Card className="w-full bg-gradient-to-br from-indigo-950/50 to-purple-950/20 border-indigo-500/30 mb-6">
@@ -190,7 +204,7 @@ export const MarketOpportunities = () => {
             </CardHeader>
             <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {tips.map((tip, i) => (
+                    {displayTips.map((tip, i) => (
                         <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-slate-900/60 border border-indigo-500/20">
                             <div>
                                 <p className="text-sm text-slate-400 mb-1">Users are searching for...</p>

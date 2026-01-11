@@ -302,14 +302,14 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
         <div className="min-h-screen bg-muted/5 dark:bg-background">
             <TopHeader user={user} title="Detailed Reports" />
             
-            <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-8">
+            <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-6">
                 {/* Header Content */}
-                <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div className="flex flex-row items-center justify-between gap-4  px-3 md:px-0">
                      <Link href="/dashboard/analytics" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
                         <ArrowLeft className="w-4 h-4 mr-1" /> Back to Dashboard
                     </Link>
                     
-                    <div className="hidden sm:flex ml-auto">
+                    <div className="hidden sm:flex">
                         {activeTab === 'history' ? (
                              <ExportTransactionsButton dateRange="all" userId={user?.id} />
                         ) : activeTab === 'purchases' ? (
@@ -324,7 +324,7 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
                 </div>
 
                 {/* Main Content */}
-                <div className="space-y-6 px-3 md:px-0">
+                <div className="space-y-6 px-3 md:px-0 overflow-x-hidden">
                     {/* Global Category Selector */}
                     <div className="w-full md:w-[300px]">
                         <Select value={activeTab} onValueChange={handleTabChange}>
