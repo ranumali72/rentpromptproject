@@ -286,13 +286,13 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                     </Link>
                 </div>
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                    <TabsList className="bg-muted/50 p-1 mb-4 w-full md:w-auto overflow-x-auto justify-start scrollbar-hide">
-                        <TabsTrigger value="apps" className="gap-2"><Zap className="w-4 h-4"/> Top Apps</TabsTrigger>
-                        <TabsTrigger value="prompts" className="gap-2"><FileText className="w-4 h-4"/> Top Prompts</TabsTrigger>
-                        <TabsTrigger value="assets" className="gap-2"><Image className="w-4 h-4"/> Top Assets</TabsTrigger>
-                        <TabsTrigger value="blogs" className="gap-2"><BarChart3 className="w-4 h-4"/> Top Blogs</TabsTrigger>
-                        <TabsTrigger value="battles" className="gap-2"><Trophy className="w-4 h-4"/> Battle & Remix</TabsTrigger>
-                    </TabsList>
+                <TabsList className="bg-transparent p-0 mb-4 w-full md:w-auto overflow-x-auto justify-start scrollbar-hide h-auto gap-6 rounded-none">
+                    <TabsTrigger value="apps" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><Zap className="w-4 h-4"/> Top Apps</TabsTrigger>
+                    <TabsTrigger value="prompts" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><FileText className="w-4 h-4"/> Top Prompts</TabsTrigger>
+                    <TabsTrigger value="assets" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><Image className="w-4 h-4"/> Top Assets</TabsTrigger>
+                    <TabsTrigger value="blogs" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><BarChart3 className="w-4 h-4"/> Top Blogs</TabsTrigger>
+                    <TabsTrigger value="battles" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><Trophy className="w-4 h-4"/> Battle & Remix</TabsTrigger>
+                </TabsList>
 
                     <TabsContent value="apps" className="animate-in fade-in-50">
                         <PerformanceTable data={stats?.appPerformance || []} type="app" />

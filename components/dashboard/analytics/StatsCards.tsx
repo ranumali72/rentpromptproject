@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { DollarSign, Wallet, TrendingUp, TrendingDown, Clock } from 'lucide-react'
+import { DollarSign, Wallet, TrendingUp, TrendingDown, Clock, Landmark } from 'lucide-react'
 import { formatPrice } from '@/lib/utils'
 import { Skeleton } from "@/components/ui/skeleton"
 
@@ -9,6 +9,7 @@ interface StatsProps {
     totalEarnings: number
     totalSpends: number
     pendingAmount: number
+    totalWithdrawn: number
   }
   isLoading: boolean
   variant?: 'all' | 'creator'
@@ -47,6 +48,14 @@ export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) =>
       icon: Clock,
       color: 'bg-amber-500/10 text-amber-500',
       desc: 'Processing Requests'
+    },
+    {
+      id: 'withdrawn',
+      title: 'Total Withdrawn',
+      value: stats?.totalWithdrawn || 0,
+      icon: Landmark,
+      color: 'bg-purple-500/10 text-purple-500',
+      desc: 'Completed Payouts'
     }
   ]
 
@@ -56,8 +65,8 @@ export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) =>
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[...Array(4)].map((_, i) => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        {[...Array(5)].map((_, i) => (
           <div key={i} className="rounded-xl border bg-card/50 p-6 shadow-sm h-[130px] flex flex-col justify-between">
             <div className="flex items-center justify-between space-y-0 pb-2">
                <Skeleton className="h-4 w-24 bg-slate-200 dark:bg-slate-700" />
@@ -74,7 +83,7 @@ export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) =>
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
       {cards.map((card, i) => (
         <motion.div
           key={card.title}
