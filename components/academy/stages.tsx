@@ -71,21 +71,40 @@ const StagesSection = () => (
           <div
             className="relative h-[560px] rounded-xl w-full border border-white/20"
             style={{
-              backgroundImage: 'url("https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z")',
+              backgroundImage:
+                'url("https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z")',
               backgroundSize: "cover",
-              backgroundPosition: "center center"
+              backgroundPosition: "center center",
             }}
           >
             <div className="flex flex-col md:flex-row h-full w-full z-[2] relative">
               {stages.map((stage, idx) => (
                 <div
                   key={stage.years}
-                  className={`flex-1 px-6 md:px-8 py-10 md:py-14 flex flex-col justify-end items-start min-h-[280px] md:min-h-[350px] backdrop-blur-[0.5px] relative ${idx < stages.length - 1 ? 'border-b md:border-b-0 md:border-r border-white/15' : ''
-                    }`}
+                  className={`flex-1 px-6 md:px-8 py-10 md:py-14 flex flex-col justify-end items-start min-h-[280px] md:min-h-[350px] backdrop-blur-[0.5px] relative ${
+                    idx < stages.length - 1
+                      ? "border-b md:border-b-0 md:border-r border-white/15"
+                      : ""
+                  }`}
                 >
-                  <h2 className="text-4xl md:text-4xl font-bold mb-2 " style={{ textShadow: '0 4px 6px rgba(0, 0, 0, 0.7)' }}>{stage.years}</h2>
-                  <p className="text-xl md:text-xl font-bold font-semibold text-secondary-foreground mb-4 md:mb-5 text-shadow-lg" style={{ textShadow: '0 4px 6px rgba(0, 0, 0, 0.7)' }}>{stage.title}</p>
-                  <p className="text-lg md:text-xl text-muted-foreground font-bold leading-relaxed text-shadow-lg" style={{ textShadow: '0 4px 6px rgba(0, 0, 0, 0.7)' }}>{stage.desc}</p>
+                  <h2
+                    className="text-4xl md:text-4xl font-bold mb-2 "
+                    style={{ textShadow: "0 4px 6px rgba(0, 0, 0, 0.7)" }}
+                  >
+                    {stage.years}
+                  </h2>
+                  <p
+                    className="text-xl md:text-xl font-bold font-semibold text-secondary-foreground mb-4 md:mb-5 text-shadow-lg"
+                    style={{ textShadow: "0 4px 6px rgba(0, 0, 0, 0.7)" }}
+                  >
+                    {stage.title}
+                  </p>
+                  <p
+                    className="text-lg md:text-xl text-muted-foreground font-bold leading-relaxed text-shadow-lg"
+                    style={{ textShadow: "0 4px 6px rgba(0, 0, 0, 0.7)" }}
+                  >
+                    {stage.desc}
+                  </p>
                 </div>
               ))}
             </div>
@@ -129,9 +148,8 @@ const StagesSection = () => (
       </div>
     </div>
 
-
     <div className="block md:hidden lg:hidden">
-      <section className="w-full bg-[#121212] py-8 block sm:hidden">
+      <section className="w-full py-8 block sm:hidden">
         <div className="w-[90%] mx-auto">
           <div className="mb-6">
             <p className="text-sm font-medium text-white uppercase tracking-wide mb-2">
@@ -144,9 +162,10 @@ const StagesSection = () => (
           <div
             className="w-full h-[240px] overflow-hidden flex flex-col justify-end p-6 mb-6 rounded-xl border border-white/20"
             style={{
-              backgroundImage: 'url("https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z")',
+              backgroundImage:
+                'url("https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z")',
               backgroundSize: "auto",
-              backgroundPosition: "center left"
+              backgroundPosition: "center left",
             }}
           >
             <h3 className="text-white text-2xl font-mackinac font-medium mb-1">
@@ -162,9 +181,10 @@ const StagesSection = () => (
           <div
             className="w-full h-[240px] overflow-hidden flex flex-col justify-end p-6 mb-6 rounded-xl border border-white/20"
             style={{
-              backgroundImage: 'url("https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z")',
+              backgroundImage:
+                'url("https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z")',
               backgroundSize: "auto",
-              backgroundPosition: "center center"
+              backgroundPosition: "center center",
             }}
           >
             <h3 className="text-white text-2xl font-mackinac font-medium mb-1">
@@ -180,9 +200,10 @@ const StagesSection = () => (
           <div
             className="w-full h-[240px] overflow-hidden flex flex-col justify-end p-6 mb-6 rounded-xl border border-white/20"
             style={{
-              backgroundImage: 'url("https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z")',
+              backgroundImage:
+                'url("https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z")',
               backgroundSize: "auto",
-              backgroundPosition: "center right"
+              backgroundPosition: "center right",
             }}
           >
             <h3 className="text-white text-2xl font-mackinac font-medium mb-1">
@@ -198,11 +219,7 @@ const StagesSection = () => (
         </div>
       </section>
     </div>
-
-
-
   </>
-
 );
 
 export default StagesSection;

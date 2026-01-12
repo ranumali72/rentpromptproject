@@ -163,9 +163,11 @@ export default function PopularCoursesSlider({
       <div className={containerClassName}>
         {title}
         {subtitle}
-        <div className="w-3/4 overflow-hidden transition-all duration-300">
+        <div className="overflow-hidden transition-all duration-300">
           <HorizontalScrollContainer
-            key={`slider-${isMobile ? "mobile" : "desktop"}-${shouldAutoScroll}`}
+            key={`slider-${
+              isMobile ? "mobile" : "desktop"
+            }-${shouldAutoScroll}`}
             className="py-2 px-4 sm:px-6 md:px-0"
             cardWidth={isMobile ? 280 : 320}
             gap={16}
@@ -204,7 +206,8 @@ export default function PopularCoursesSlider({
               }
 
               if (imageUrl && !imageUrl.startsWith("http")) {
-                const serverUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || "";
+                const serverUrl =
+                  process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || "";
                 imageUrl = imageUrl.startsWith("/")
                   ? `${serverUrl}${imageUrl}`
                   : imageUrl;
@@ -257,4 +260,3 @@ export default function PopularCoursesSlider({
     </section>
   );
 }
-
