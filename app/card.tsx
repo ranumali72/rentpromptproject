@@ -85,6 +85,12 @@ interface GlobalCardProps {
   footerClass?: string;
   rupee?: boolean;
   imageFillMode?: string;
+  hideActionButton?: boolean;
+  showDateInFooter?: boolean;
+  fullHeightImage?: boolean;
+  showDateOnHover?: boolean;
+  votes?: number;
+  hideInfoIcon?: boolean;
 }
 
 const GlobalCard: React.FC<GlobalCardProps> = ({
@@ -131,6 +137,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   profilecard,
   productCard,
   footerClass,
+  hideActionButton = false,
+  showDateInFooter = false,
+  fullHeightImage = false,
+  showDateOnHover = false,
+  votes = 0,
+  hideInfoIcon = false,
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
@@ -386,14 +398,16 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           <Card
             key={id}
             className={cn(
-              "grid border-1 grid-rows-[auto_auto_1fr_auto]",
+              "grid border-1",
+              fullHeightImage ? "h-full block" : "grid-rows-[auto_auto_1fr_auto]",
               isWorkshop && "min-h-[396px]",
               isBlog && "min-h-[396px]",
               profilecard && "min-h-[396px]"
             )}
           >
-            <div className="relative h-48 sm:h-60 overflow-hidden">
+            <div className={cn("relative overflow-hidden", fullHeightImage ? "h-full min-h-[396px]" : "h-48 sm:h-60")}>
               <Tooltip>
+                {!hideInfoIcon && (
                 <TooltipTrigger asChild>
                   <button
                     onClick={(e) => {
@@ -419,6 +433,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     </span>
                   </button>
                 </TooltipTrigger>
+                )}
                 <TooltipContent
                   side="top"
                   align="start"
@@ -548,7 +563,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   src={currentImage || "./placeholder.svg"}
                   alt={name}
                   fill
-                  className="object-cover rounded-3xl"
+                  className={cn(
+                    "object-cover",
+                    !fullHeightImage && "rounded-3xl"
+                  )}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
               )}
@@ -634,7 +652,45 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   </span>
                 </Badge>
               )}
+
+              {/* Hover Overlay for Date and Stats */}
+              {showDateOnHover && isHovered && (
+                  <div className={cn(
+                      "absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/40 to-transparent transition-all z-20 p-4",
+                      // Ensure overlay respects border radius
+                      "rounded-[inherit]" 
+                    )}>
+                     <div className="flex flex-col gap-2 animate-in slide-in-from-bottom-2 duration-200">
+                        {/* Stats Row */}
+                        <div className="flex items-center gap-3">
+                           {/* Votes */}
+                           <div className="flex items-center gap-1.5 text-white/90">
+                              <span className="text-sm font-bold">{votes} Vote{votes <= 1 ? "" : "s"}</span>
+                           </div>
+                           
+                           {/* Remixes/Likes */}
+                           <div className="flex items-center gap-1.5 text-white/90">
+                              <span className="text-sm font-bold">{likeCount} Remix{likeCount <= 1 ? "" : "es"}</span>
+                           </div>
+                        </div>
+
+                        {/* Date */}
+                        {createdAt && (
+                          <div className="text-xs font-medium text-white/70">
+                            {new Date(createdAt).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "2-digit",
+                              year: "numeric",
+                            })}
+                          </div>
+                        )}
+                     </div>
+                  </div>
+              )}
             </div>
+            
+            {!fullHeightImage && (
+              <>
             <Badge
               className={`absolute ${
                 profilecard || productCard
@@ -705,7 +761,19 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   )}
                 </Badge>
               )}
-              {buybtn ? (
+
+              {showDateInFooter && createdAt && (
+                 <Badge variant="secondary" className="px-4 py-1.5 text-sm font-medium shadow-sm">
+                    {new Date(createdAt).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "2-digit", 
+                      year: "numeric"
+                    })}
+                 </Badge>
+              )}
+
+              {!hideActionButton && (
+                  buybtn ? (
                 <>
                   {productUserId && productUserId === user?.id ? (
                     <Badge
@@ -747,8 +815,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     {customButtonText || "Try"}
                   </Badge>
                 </>
-              )}
+              )
+            )}
             </CardFooter>
+            </>
+            )}
           </Card>
         </Link>
       </div>
