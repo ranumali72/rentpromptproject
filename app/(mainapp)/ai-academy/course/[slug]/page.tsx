@@ -16,7 +16,7 @@ export async function generateMetadata({
   const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${params?.slug}`;
   const res = await fetch(apiUrl);
   const data = await res.json();
-  const courseData = data?.data
+  const courseData = data?.data;
   return generatePageMetadata({
     data: courseData,
     type: "/ai-academy/course",
@@ -42,26 +42,26 @@ export default async function CoursePage({
       const cookieStore = cookies();
       const token = cookieStore.get("payload-token")?.value;
 
-
       if (token) {
         try {
           // Pass token as query param for server-to-server auth
-          const previewUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/preview/${slug}?token=${encodeURIComponent(token)}`;
+          const previewUrl = `${
+            process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+          }/api/courses/preview/${slug}?token=${encodeURIComponent(token)}`;
 
           const res = await fetch(previewUrl, {
             cache: "no-store",
           });
-
 
           if (res.ok) {
             const data = await res.json();
             course = data.success ? data.data : data;
           } else {
             const errorData = await res.json().catch(() => ({}));
-            console.log('[Preview] Error:', errorData);
+            console.log("[Preview] Error:", errorData);
           }
         } catch (err) {
-          console.log('[Preview] Fetch error:', err);
+          console.log("[Preview] Fetch error:", err);
         }
       }
 
@@ -77,11 +77,7 @@ export default async function CoursePage({
             <CourseDetail initialCourse={course} params={{ courseId: slug }} />
             <PopularCoursesSlider
               excludeId={course.id}
-              title={
-                <h2 className="heading-2 text-white">
-                  Popular Courses
-                </h2>
-              }
+              title={<h2 className="heading-2 text-white">Popular Courses</h2>}
               subtitle={
                 <p className="text-lg text-muted-foreground mb-6">
                   Explore other top courses our learners love.
@@ -100,7 +96,7 @@ export default async function CoursePage({
 
     // Normal mode - use public endpoint
     const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${slug}`;
-    const res = await fetch(apiUrl, { next: { revalidate: 60 } });
+    const res = await fetch(apiUrl, { next: { revalidate: 0 } });
 
     if (!res.ok) {
       return notFound();
@@ -124,11 +120,7 @@ export default async function CoursePage({
         <CourseDetail initialCourse={course} params={{ courseId: slug }} />
         <PopularCoursesSlider
           excludeId={course.id}
-          title={
-            <h2 className="heading-2 text-white">
-              Popular Courses
-            </h2>
-          }
+          title={<h2 className="heading-2 text-white">Popular Courses</h2>}
           subtitle={
             <p className="text-lg text-muted-foreground mb-6">
               Explore other top courses our learners love.
@@ -143,4 +135,3 @@ export default async function CoursePage({
     return notFound();
   }
 }
-

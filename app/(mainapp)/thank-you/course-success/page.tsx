@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
@@ -41,13 +41,15 @@ export default function CourseSuccessPage() {
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [viewUrl, setViewUrl] = useState<string | null>(null);
   const [loadingPdf, setLoadingPdf] = useState<boolean>(false);
-  const [modalOpen, setModalOpen] = useState(false);
+  // const [modalOpen, setModalOpen] = useState(false);
+  const [pdfAlreadySent, setPdfAlreadySent] = useState<boolean>(false);
+  const hasFetchedPdf = useRef<boolean>(false);
 
   // Auto-verify PhonePe if redirected with tx parameter
   useEffect(() => {
-    setTimeout(() => {
-      setModalOpen(true);
-    }, 3000);
+    // setTimeout(() => {
+    //   setModalOpen(true);
+    // }, 3000);
     const verifyPhonePe = async () => {
       // Only verify if we have tx parameter and haven't verified yet
       if (!tx || !orderId || hasVerified) return;
@@ -125,11 +127,12 @@ export default function CourseSuccessPage() {
   // Fetch PDF URL from dedicated endpoint
   useEffect(() => {
     const fetchCoursePDF = async () => {
-      if (!orderId) {
+      if (!orderId || hasFetchedPdf.current) {
         setLoadingCourse(false);
         return;
       }
 
+      hasFetchedPdf.current = true; // Mark as fetched to prevent duplicates
       setLoadingCourse(true);
       setLoadingPdf(true);
 
@@ -158,6 +161,11 @@ export default function CourseSuccessPage() {
               attachment: [],
               image: "",
             });
+          }
+
+          // Check if PDF was already sent
+          if (data.pdfAlreadySent) {
+            setPdfAlreadySent(true);
           }
         }
       } catch (error) {
@@ -220,9 +228,9 @@ export default function CourseSuccessPage() {
     return null;
   }, [course]);
 
-  const handleRatingSuccess = () => {
-    setModalOpen(false);
-  };
+  // const handleRatingSuccess = () => {
+  //   setModalOpen(false);
+  // };
   // const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isPdfFull, setIsPdfFull] = useState(false);
 
@@ -360,7 +368,7 @@ export default function CourseSuccessPage() {
                     </div>
                   )}
                 </div>
-                {courseTitleParam && finalOrderId && (
+                {/* {courseTitleParam && finalOrderId && (
                   <CourseRatingModal
                     isOpen={modalOpen}
                     onClose={() => setModalOpen(false)}
@@ -371,9 +379,21 @@ export default function CourseSuccessPage() {
                     }}
                     onSuccess={handleRatingSuccess}
                   />
-                )}
+                )} */}
 
                 {/* Email Notification - Simple Text with Icons */}
+                <div className="flex items-start gap-3 py-2">
+                  {pdfAlreadySent && (
+                    <div className="mb-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                      <p className="text-sm text-blue-800 dark:text-blue-200">
+                        ℹ️ <strong>PDF Already Sent:</strong> The course PDF was
+                        already sent to your email previously. Check your inbox
+                        or use the download button below.
+                      </p>
+                    </div>
+                  )}
+                </div>
+
                 <div className="flex items-start gap-3 py-2">
                   {/* Email Icon */}
                   <svg

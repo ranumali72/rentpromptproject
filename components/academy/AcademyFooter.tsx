@@ -4,7 +4,7 @@ import Link from "next/link";
 import React from "react";
 import { usePathname } from "next/navigation";
 import { Icons } from "@/components/Icons";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "../ui/button";
 import { validateCourseAccess } from "@/lib/academy-validation";
 import { Course } from "./courseDetail";
@@ -35,13 +35,10 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-  useEffect(() => {
-    if (courseId) {
-      fetchCourseDetails();
-    }
-  }, [courseId]);
 
-  const fetchCourseDetails = async () => {
+  const fetchCourseDetails = useCallback(async () => {
+    if (!courseId) return;
+
     try {
       setLoading(true);
 
@@ -75,7 +72,11 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [courseId]);
+
+  useEffect(() => {
+    fetchCourseDetails();
+  }, [fetchCourseDetails]);
 
   return (
     <footer className="">
