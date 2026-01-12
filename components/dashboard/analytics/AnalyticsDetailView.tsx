@@ -35,6 +35,10 @@ import { useAnalyticsStats } from '@/app/hooks/use-analytics'
 import { TransactionsTable } from './TransactionsTable'
 import { OrderHistoryTable } from './OrderHistoryTable'
 import TopHeader from "@/components/ui/topheader"
+import dynamic from 'next/dynamic'
+
+const ExportTransactionsButton = dynamic(() => import('./ExportTransactionsButton').then(mod => mod.ExportTransactionsButton), { ssr: false })
+const ExportOrdersButton = dynamic(() => import('./ExportOrdersButton').then(mod => mod.ExportOrdersButton), { ssr: false })
 
 // Map view IDs to internal tab keys
 const VIEW_ID_TO_TAB: Record<string, string> = {
@@ -50,7 +54,7 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
 }
 
 type TabKey = 'apps' | 'prompts' | 'assets' | 'blogs' | 'battles' | 'history' | 'purchases'
-type SortKey = 'earnings' | 'views' | 'salesCount' | 'name'
+type SortKey = 'earnings' | 'views' | 'salesCount' | 'name' | 'wins' | 'remixes' | 'battles'
 
 const TABS = [
     { key: 'apps', label: 'Top Apps', icon: Zap, color: 'text-blue-500', bgColor: 'bg-blue-500/10' },
@@ -112,8 +116,20 @@ const PerformanceList = ({
             const matchesSearch = item.title?.toLowerCase().includes(searchTerm.toLowerCase()) || false
             return matchesSearch
         }).sort((a, b) => { // Client side sort of loaded chunks
-            const aVal = a[sortConfig.key]
-            const bVal = b[sortConfig.key]
+            let aVal = a[sortConfig.key]
+            let bVal = b[sortConfig.key]
+
+            if (sortConfig.key === 'wins') {
+                aVal = a.battleMetrics?.wins || 0
+                bVal = b.battleMetrics?.wins || 0
+            } else if (sortConfig.key === 'remixes') {
+                aVal = a.battleMetrics?.remixes || 0
+                bVal = b.battleMetrics?.remixes || 0
+            } else if (sortConfig.key === 'battles') {
+                aVal = a.battleMetrics?.battles || 0
+                bVal = b.battleMetrics?.battles || 0
+            }
+
             if (typeof aVal === 'string' && typeof bVal === 'string') {
                 return sortConfig.direction === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal)
             }
@@ -140,6 +156,7 @@ const PerformanceList = ({
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
+                    {/* Add Filter buttons or Time Range if needed here */}
                 </div>
             </div>
 
@@ -154,19 +171,24 @@ const PerformanceList = ({
                                     {sortConfig.key === 'name' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
                                 </Button>
                             </TableHead>
-                            <TableHead className="text-right">
-                                <Button variant="ghost" onClick={() => handleSort('views')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                    Views 
-                                    {sortConfig.key === 'views' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                </Button>
-                            </TableHead>
-                            {type !== 'blog' && (
+                            {type === 'battle' ? (
                                 <>
-                                    <TableHead className="text-right">Conv. Rate</TableHead>
                                     <TableHead className="text-right">
-                                        <Button variant="ghost" onClick={() => handleSort('salesCount')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                            {type === 'app' ? 'Runs' : 'Sales'} 
-                                            {sortConfig.key === 'salesCount' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                        <Button variant="ghost" onClick={() => handleSort('battles')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                            Battles 
+                                            {sortConfig.key === 'battles' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                        </Button>
+                                    </TableHead>
+                                    <TableHead className="text-right">
+                                        <Button variant="ghost" onClick={() => handleSort('wins')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                            Wins 
+                                            {sortConfig.key === 'wins' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                        </Button>
+                                    </TableHead>
+                                    <TableHead className="text-right">
+                                        <Button variant="ghost" onClick={() => handleSort('remixes')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                            Remixes 
+                                            {sortConfig.key === 'remixes' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
                                         </Button>
                                     </TableHead>
                                     <TableHead className="text-right">
@@ -175,6 +197,40 @@ const PerformanceList = ({
                                             {sortConfig.key === 'earnings' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
                                         </Button>
                                     </TableHead>
+                                </>
+                            ) : (
+                                <>
+                                    {type !== 'prompt' && (
+                                        <TableHead className="text-right">
+                                            <Button variant="ghost" onClick={() => handleSort('views')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                                Views 
+                                                {sortConfig.key === 'views' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                            </Button>
+                                        </TableHead>
+                                    )}
+                                    {type === 'prompt' && (
+                                        <TableHead className="text-right">
+                                            Price
+                                        </TableHead>
+                                    )}
+
+                                    {type !== 'blog' && (
+                                        <>
+                                            {type !== 'prompt' && <TableHead className="text-right">Conv. Rate</TableHead>}
+                                            <TableHead className="text-right">
+                                                <Button variant="ghost" onClick={() => handleSort('salesCount')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                                    {type === 'app' ? 'Runs' : 'Sales'} 
+                                                    {sortConfig.key === 'salesCount' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                                </Button>
+                                            </TableHead>
+                                            <TableHead className="text-right">
+                                                <Button variant="ghost" onClick={() => handleSort('earnings')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                                    Earnings 
+                                                    {sortConfig.key === 'earnings' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                                </Button>
+                                            </TableHead>
+                                        </>
+                                    )}
                                 </>
                             )}
                         </TableRow>
@@ -191,10 +247,18 @@ const PerformanceList = ({
                                         </div>
                                     </TableCell>
                                     <TableCell><Skeleton className="h-4 w-16 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
-                                    {type !== 'blog' && (
+                                    {type === 'battle' ? (
                                         <>
                                             <TableCell><Skeleton className="h-4 w-12 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
                                             <TableCell><Skeleton className="h-4 w-12 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                            <TableCell><Skeleton className="h-4 w-20 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                        </>
+                                    ) : type !== 'blog' && (
+                                        <>
+                                    {type !== 'prompt' && <TableCell><Skeleton className="h-4 w-12 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>}
+                                            {/* Price Skeleton if needed, or just align */}
+                                            {type === 'prompt' && <TableCell><Skeleton className="h-4 w-12 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>}
+                                            {type !== 'blog' && type !== 'prompt' && <TableCell><Skeleton className="h-4 w-12 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>}
                                             <TableCell><Skeleton className="h-4 w-20 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
                                         </>
                                     )}
@@ -226,18 +290,54 @@ const PerformanceList = ({
                                                 <span className="truncate">{item.title}</span>
                                             </div>
                                         </TableCell>
-                                        <TableCell className="text-right text-muted-foreground font-mono text-xs">
-                                            {item.views?.toLocaleString() || 0}
-                                        </TableCell>
-                                        {type !== 'blog' && <TableCell className="text-right text-muted-foreground font-mono text-xs">{item.conversionRate}%</TableCell>}
-                                        {type !== 'blog' && <TableCell className="text-right font-mono text-sm">{item.salesCount}</TableCell>}
-                                        {type !== 'blog' && (
-                                            <TableCell className="text-right font-medium text-green-600 dark:text-green-400">
-                                                <div className="flex items-center justify-end gap-1">
-                                                    {item.earnings?.toLocaleString()} 
-                                                    <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
-                                                </div>
-                                            </TableCell>
+                                        {type === 'battle' ? (
+                                            <>
+
+                                                <TableCell className="text-right text-muted-foreground font-mono text-xs">
+                                                    {item.battleMetrics?.battles?.toLocaleString() || 0}
+                                                </TableCell>
+                                                <TableCell className="text-right text-muted-foreground font-mono text-xs">
+                                                    {item.battleMetrics?.wins?.toLocaleString() || 0}
+                                                </TableCell>
+                                                <TableCell className="text-right text-muted-foreground font-mono text-xs">
+                                                    {item.battleMetrics?.remixes?.toLocaleString() || 0}
+                                                </TableCell>
+                                                <TableCell className="text-right font-medium text-green-600 dark:text-green-400">
+                                                    <div className="flex items-center justify-end gap-1">
+                                                        {item.earnings?.toLocaleString()} 
+                                                        <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
+                                                    </div>
+                                                </TableCell>
+                                            </>
+                                        ) : (
+                                            <>
+                                                {type !== 'prompt' && (
+                                                    <TableCell className="text-right text-muted-foreground font-mono text-xs">
+                                                        {item.views?.toLocaleString() || 0}
+                                                    </TableCell>
+                                                )}
+                                                {type === 'prompt' && (
+                                                    <TableCell className="text-right text-muted-foreground font-mono text-xs">
+                                                         <div className="flex items-center justify-end gap-1">
+                                                            {item.price || 0}
+                                                            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
+                                                        </div>
+                                                    </TableCell>
+                                                )}
+
+                                                {type !== 'blog' && type !== 'prompt' && <TableCell className="text-right text-muted-foreground font-mono text-xs">{item.conversionRate}%</TableCell>}
+
+                                                {type !== 'blog' && <TableCell className="text-right font-mono text-sm">{item.salesCount}</TableCell>}
+
+                                                {type !== 'blog' && (
+                                                    <TableCell className="text-right font-medium text-green-600 dark:text-green-400">
+                                                        <div className="flex items-center justify-end gap-1">
+                                                            {item.earnings?.toLocaleString()} 
+                                                            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
+                                                        </div>
+                                                    </TableCell>
+                                                )}
+                                            </>
                                         )}
                                     </TableRow>
                                 ))}
@@ -355,11 +455,12 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
         }
     }
 
-    const { saveAs } = require('file-saver') // Dynamic require to avoid SSR issues if needed or just standard import
 
-    const handleExportStats = () => {
+    const handleExportStats = async () => {
         const { data, filename } = getActiveData()
         if (!data || data.length === 0) return
+
+        const { saveAs } = (await import('file-saver')).default
 
         // Blogs only have Name and Views
         const isBlog = activeTab === 'blogs'
@@ -387,9 +488,6 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
 
     // Import ExportTransactionsButton dynamically or expecting it imported at top
     // Also import ExportOrdersButton
-    const { ExportTransactionsButton } = require('./ExportTransactionsButton')
-    const { ExportOrdersButton } = require('./ExportOrdersButton')
-
     const hasData = getActiveData().data?.length > 0
 
     return (
