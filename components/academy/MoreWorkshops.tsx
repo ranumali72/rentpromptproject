@@ -9,9 +9,9 @@ interface MoreWorkshopsProps {
   limit?: number;
 }
 
-const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({ 
+const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
   currentWorkshopId,
-  limit = 4 
+  limit = 4
 }) => {
   const [workshops, setWorkshops] = useState<Workshop[]>([]);
   const [loading, setLoading] = useState(true);
@@ -21,7 +21,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
     const fetchWorkshops = async () => {
       try {
         setLoading(true);
-        
+
         // Use our custom public endpoint with filters
         // Backend now handles filtering - no client-side filtering needed
         const params = new URLSearchParams({
@@ -30,15 +30,15 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
           hasSpots: 'true',
           limit: limit.toString(),
         });
-        
+
         const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?${params.toString()}`);
-        
+
         if (!response.ok) {
           throw new Error('Failed to fetch workshops');
         }
-        
+
         const data = await response.json();
-        
+
         // Handle response format according to API structure
         let workshops = [];
         if (data.docs && Array.isArray(data.docs)) {
@@ -46,7 +46,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
         } else if (data.data && Array.isArray(data.data)) {
           workshops = data.data;
         }
-        
+
         // Only filter out current workshop (can't do this in backend)
         const otherWorkshops = workshops.filter(workshop => {
           if (currentWorkshopId && workshop.id === currentWorkshopId) {
@@ -54,7 +54,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
           }
           return true;
         });
-        
+
         setWorkshops(otherWorkshops as Workshop[]);
       } catch (err) {
         // console.error('Error fetching other workshops:', err);
@@ -82,7 +82,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
               Explore other workshops that might interest you
             </p>
           </div>
-          
+
           {/* Loading Skeletons */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 md:gap-6">
             {[1, 2, 3, 4].map((i) => (
@@ -106,8 +106,8 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
               More Workshops
             </h2>
             <p className="text-sm sm:text-base text-muted-foreground mb-4">Failed to load workshops</p>
-            <button 
-              onClick={() => window.location.reload()} 
+            <button
+              onClick={() => window.location.reload()}
               className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors text-sm sm:text-base"
             >
               Try Again
@@ -135,8 +135,8 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
                 No other workshops are currently available. We're preparing exciting new workshops for you. Check back soon!
               </p>
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
-                <a 
-                  href="/ai-academy" 
+                <a
+                  href="/ai-academy"
                   className="px-5 sm:px-6 py-2.5 sm:py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm sm:text-base"
                 >
                   Browse Academy
@@ -160,7 +160,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
             Explore other workshops that might interest you
           </p>
         </div>
-        
+
         <div className={isSparse ? 'grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 md:gap-10 place-items-stretch md:place-items-stretch' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 md:gap-6'}>
           {workshops.map((workshop) => (
             <div key={workshop.id} className={isSparse ? 'md:col-span-1' : ''}>
@@ -171,7 +171,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
               />
             </div>
           ))}
-        </div>  
+        </div>
       </div>
     </div>
   );

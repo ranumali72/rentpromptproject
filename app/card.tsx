@@ -92,6 +92,50 @@ interface GlobalCardProps {
   votes?: number;
   hideInfoIcon?: boolean;
 }
+interface WorkshopSchedule {
+  id: string;
+  startDate: string;
+  endDate: string;
+  startTime: string;
+  endTime: string;
+  isRecurring: boolean;
+  timezone: string;
+  availableSeats: number;
+  totalSeats: number;
+}
+
+interface Course {
+  id: string;
+  title: string;
+  description?: string | any[];
+  shortDescription?: string;
+  cost: number;
+  isFree?: boolean;
+  level?: string;
+  slug?: string;
+  status?: string; // Added for validation
+  instructor?: {
+    name: string;
+    bio?: string;
+    image?: string | { url?: string }; // Can be string or object
+  };
+  attachment?: any[];
+  time?: string;
+  type?: string[];
+  isFeatured?: boolean;
+  image?: string;
+  thumbnail?: string | { url?: string }; // Add thumbnail field
+  whatYouWillLearn?: { point: string }[];
+  prerequisites?: { point: string }[];
+  isWorkshop?: boolean;
+  workshopSchedules?: WorkshopSchedule[];
+  location?: {
+    type: "online" | "in-person" | "hybrid";
+    address?: string;
+    meetingLink?: string;
+  };
+  brochureUrl?: string;
+}
 
 const GlobalCard: React.FC<GlobalCardProps> = ({
   id,
@@ -290,8 +334,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     return "border-1 border-violet-500/60 hover:border-pink-500 shadow-lg";
   };
 
+  // const videoUrl = "/Users/divyagupta/Documents/Rentprompt/rent-prompts-app/test.mp4"
   // Handle tooltip open change
-  //   const handleOpenChange = (open: boolean) => {
+  // const handleOpenChange = (open: boolean) => {
   //   if (open) {
   //     setTooltipContentLoader(true);
   //     timeoutRef.current = setTimeout(() => {
@@ -303,6 +348,21 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   //     }
   //   }
   // };
+
+  const resolveCourseImageUrl = (course?: Course | null): string => {
+    try {
+      // Use thumbnail if available
+      const thumbnail = (course as any)?.thumbnail;
+      if (thumbnail) {
+        if (typeof thumbnail === "string") return thumbnail;
+        if (typeof thumbnail === "object" && thumbnail.url)
+          return thumbnail.url as string;
+      }
+      if (typeof (course as any)?.image === "string")
+        return (course as any).image as string;
+    } catch {}
+    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+  };
 
   return (
     <TooltipProvider delayDuration={0}>
@@ -328,7 +388,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     day: "2-digit",
                     year: "numeric",
                   })}
-                  {time && ` - ${time} mins`}
+                  {time && ` - ${!isNaN(Number(time)) ? `${time} mins` : time}`}
                 </time>
               </section>
             )}
@@ -362,7 +422,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             </section>
           )}
 
-          {tags && tags.length > 0 && (
+          {tags && Array.isArray(tags) && tags.length > 0 && (
             <section>
               <h3>Tags</h3>
               <p>{tags.join(", ")}</p>
@@ -418,9 +478,6 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       "absolute top-2 right-2 z-50 inline-flex items-center justify-center rounded-full p-0 backdrop-blur-sm transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 flex-shrink-0",
                       // isAiApp
                       "w-7 h-7 min-w-[24px] min-h-[24px] sm:w-7 sm:h-7"
-                      // : profilecard
-                      // ? "md:w-7 md:h-7"
-                      // : "sm:w-7 sm:h-7"
                     )}
                   >
                     <span
@@ -441,102 +498,76 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   sideOffset={10}
                 >
                   <div className="max-h-96 overflow-y-auto no-scrollbar">
-                    {/* Tooltip content loader */}
-                    {/* {tooltipContentLoader ? (
-                    <div className="flex space-x-1">
-                       
-                      {[0, 1, 2].map((i) => (
-                        <div
-                          key={i}
-                          className="w-2 h-2 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full"
-                          style={{
-                            animation: `bounce 1.4s ease-in-out ${i * 0.16}s infinite both`,
-                          }}
-                        />
-                      ))}
-                    </div>
-                  ) : ( */}
-                    {/* <TooltipArrow className="bg-red-500" /> */}
-                    <div className="space-y-1 mb-4">
-                      {name && (
-                        <h3 className="text-lg text-secondary-foreground font-bold capitalize">
-                          {name}
-                        </h3>
+                    
+                      <div className="space-y-1 mb-4">
+                        {name && (
+                          <h3 className="text-lg text-secondary-foreground font-bold capitalize">
+                            {name}
+                          </h3>
+                        )}
+                        {creator?.user_name && (
+                          <p className="text-sm opacity-90">
+                            @{creator.user_name}
+                          </p>
+                        )}
+                      </div>
+
+                      {organization && (
+                        <div className="text-sm mb-1">
+                          <span className="text-secondary-foreground">
+                            Organization:{" "}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {organization}
+                          </span>
+                        </div>
                       )}
-                      {creator?.user_name && (
-                        <p className="text-sm opacity-90">
-                          @{creator.user_name}
-                        </p>
-                      )}
-                    </div>
 
-                    {organization && (
-                      <div className="text-sm mb-1">
-                        <span className="text-secondary-foreground">
-                          Organization:{" "}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {organization}
-                        </span>
-                      </div>
-                    )}
-
-                    {modelName && (
-                      <div className="text-sm mb-1">
-                        <span className="text-secondary-foreground">
-                          Model:{" "}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {modelName}
-                        </span>
-                      </div>
-                    )}
-
-                    {modelType && (
-                      <div className="text-sm">
-                        <span className="text-secondary-foreground">
-                          Output Type:{" "}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {modelType}
-                        </span>
-                      </div>
-                    )}
-
-                    {description && (
-                      <p className="text-sm text-muted-foreground mb-4 mt-2">
-                        {description.charAt(0).toUpperCase() +
-                          description.slice(1)}
-                      </p>
-                    )}
-
-                    {/* Info Sections */}
-                    <div className="space-y-2 mb-4 text-sm">
-                      {createdAt && (
-                        <div>
-                          <span className="text-secondary-foreground"> </span>
+                      {modelName && (
+                        <div className="text-sm mb-1">
+                          <span className="text-secondary-foreground">
+                            Model:{" "}
+                          </span>
                           <span className="text-muted-foreground">
                             {new Date(createdAt).toLocaleDateString("en-US", {
                               month: "short",
                               day: "2-digit",
                               year: "numeric",
                             })}
-                            {time && ` - ${time} mins`}
+                            {time &&
+                              ` - ${
+                                !isNaN(Number(time)) ? `${time} mins` : time
+                              }`}
                           </span>
                         </div>
                       )}
 
-                      {tags && tags.length > 0 && (
-                        <div>
+                      {modelType && (
+                        <div className="text-sm">
                           <span className="text-secondary-foreground">
-                            Tags:{" "}
+                            Output Type:{" "}
                           </span>
                           <span className="text-muted-foreground">
-                            {tags.join(", ")}
+                            {modelType}
                           </span>
                         </div>
                       )}
-                    </div>
+
+                      {/* Merged content: Description and Tags */}
+                      {description && (
+                        <p className="text-sm text-muted-foreground mb-4 mt-2">
+                          {description.charAt(0).toUpperCase() +
+                            description.slice(1)}
+                        </p>
+                      )}
+
+                       {tags && Array.isArray(tags) && tags.length > 0 && (
+                          <div className="mt-2 text-sm">
+                             <span className="text-secondary-foreground">Tags: </span>
+                             <span className="text-muted-foreground">{tags.join(", ")}</span>
+                          </div>
+                       )}
+
                   </div>
                 </TooltipContent>
               </Tooltip>
@@ -604,12 +635,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         loading && "opacity-50 cursor-not-allowed"
                       )}
                     >
-                      <Heart
-                        className={cn("w-3 h-3", isLiked && "fill-red-400")}
-                      />
-                      <span className="font-medium text-white text-xs">
-                        {likeCount}
-                      </span>
+                        <Heart className={cn("w-3 h-3", isLiked && "fill-red-400")} />
+                        <span className="font-medium text-white text-xs">
+                           {likeCount}
+                        </span>
                     </button>
                   )}
                 </Badge>
@@ -657,7 +686,6 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               {showDateOnHover && isHovered && (
                   <div className={cn(
                       "absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/40 to-transparent transition-all z-20 p-4",
-                      // Ensure overlay respects border radius
                       "rounded-[inherit]" 
                     )}>
                      <div className="flex flex-col gap-2 animate-in slide-in-from-bottom-2 duration-200">
