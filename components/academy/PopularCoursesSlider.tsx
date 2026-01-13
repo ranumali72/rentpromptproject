@@ -35,7 +35,7 @@ export default function PopularCoursesSlider({
   title,
   subtitle,
   sectionClassName = "bg-background pt-4 pb-16 sm:pt-8 sm:pb-20 md:pt-8",
-  containerClassName = "max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 space-y-4",
+  containerClassName = "max-w-[1400px] mx-auto px-8 sm:px-6 md:px-8 space-y-4",
 }: PopularCoursesSliderProps) {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -165,10 +165,9 @@ export default function PopularCoursesSlider({
         {subtitle}
         <div className="overflow-hidden transition-all duration-300">
           <HorizontalScrollContainer
-            key={`slider-${
-              isMobile ? "mobile" : "desktop"
-            }-${shouldAutoScroll}`}
-            className="py-2 px-4 sm:px-6 md:px-0"
+            key={`slider-${isMobile ? "mobile" : "desktop"
+              }-${shouldAutoScroll}`}
+            className="py-2 px-2 sm:px-6 md:px-0"
             cardWidth={isMobile ? 280 : 320}
             gap={16}
             autoScroll={shouldAutoScroll}

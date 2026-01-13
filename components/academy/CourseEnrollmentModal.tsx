@@ -128,17 +128,42 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
         throw new Error(errorMsg);
       }
 
-      // If user clicked "Download Brochure", redirect to thank you page
+      // If user clicked "Download Brochure", fetch PDF and open directly
       if (actionType === "download") {
-        toast.success("Details submitted successfully!");
-        const titleParam = encodeURIComponent(course.title || "Course");
-        const nextUrl = `/thank-you/brochure-download?orderId=${data.order?.id}&title=${titleParam}`;
+        try {
+          // Fetch brochure URL from backend using the order ID
+          const backendUrl =
+            process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || "http://localhost:3001";
+          const brochureResponse = await fetch(
+            `${backendUrl}/api/courses/brochure-by-order/${data.order?.id}`
+          );
+          const brochureData = await brochureResponse.json();
 
-        // Close modal before redirect
-        onClose();
+          if (brochureData.success && brochureData.viewUrl) {
+            toast.success("Opening brochure...");
 
-        // Redirect to brochure download page
-        router.push(nextUrl);
+            // Close modal before redirecting
+            onClose();
+
+            // Open PDF directly in the current window
+            window.location.href = brochureData.viewUrl;
+          } else {
+            // Fallback to thank you page if brochure URL not found
+            toast.success("Details submitted successfully!");
+            const titleParam = encodeURIComponent(course.title || "Course");
+            const nextUrl = `/thank-you/brochure-download?orderId=${data.order?.id}&title=${titleParam}`;
+            onClose();
+            router.push(nextUrl);
+          }
+        } catch (error) {
+          console.error("Error fetching brochure:", error);
+          // Fallback to thank you page on error
+          toast.success("Details submitted successfully!");
+          const titleParam = encodeURIComponent(course.title || "Course");
+          const nextUrl = `/thank-you/brochure-download?orderId=${data.order?.id}&title=${titleParam}`;
+          onClose();
+          router.push(nextUrl);
+        }
         return;
       }
 
@@ -154,9 +179,8 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
           "Application submitted! We'll notify you when the course is available."
         );
         const titleParam = encodeURIComponent(course.title || "Course");
-        const nextUrl = `/thank-you/course-coming-soon?title=${titleParam}${
-          formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
-        }`;
+        const nextUrl = `/thank-you/course-coming-soon?title=${titleParam}${formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
+          }`;
 
         // Close modal before redirect
         onClose();
@@ -175,11 +199,9 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
           `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`
         ); // Default image
         const titleParam = encodeURIComponent(course.title || "Course");
-        const nextUrl = `/thank-you/course-success?orderId=${
-          data.order?.id
-        }&title=${titleParam}&cover=${coverUrl}${
-          formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
-        }`;
+        const nextUrl = `/thank-you/course-success?orderId=${data.order?.id
+          }&title=${titleParam}&cover=${coverUrl}${formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
+          }`;
 
         // Close modal before redirect
         onClose();
@@ -215,8 +237,8 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
                 {course.isFree
                   ? "Enter your details to receive the course materials via email."
                   : hasMaterials
-                  ? "Enter your details to proceed with payment."
-                  : "Course materials are being prepared. Submit your details to be notified when available."}
+                    ? "Enter your details to proceed with payment."
+                    : "Course materials are being prepared. Submit your details to be notified when available."}
               </p>
             </div>
           </DialogDescription>

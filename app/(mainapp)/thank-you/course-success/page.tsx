@@ -8,10 +8,6 @@ import AcademyFooter from "@/components/academy/AcademyFooter";
 import DownloadButton from "../DownloadButton";
 import Image from "next/image";
 import CourseRatingModal from "@/components/academy/CourseRatingModal";
-import Sample from "@/components/academy/PdfViewer";
-import { Dialog } from "@radix-ui/react-dialog";
-import { DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Course {
@@ -84,9 +80,8 @@ export default function CourseSuccessPage() {
           setStatus("error");
           setMessage(
             data.message ||
-              `Payment status: ${
-                data.status || "unknown"
-              }. Please contact support if amount was deducted.`
+            `Payment status: ${data.status || "unknown"
+            }. Please contact support if amount was deducted.`
           );
           return;
         }
@@ -232,7 +227,12 @@ export default function CourseSuccessPage() {
   //   setModalOpen(false);
   // };
   // const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const [isPdfFull, setIsPdfFull] = useState(false);
+  const handleOpenPdf = () => {
+    const url = viewUrl || pdfUrl;
+    if (url) {
+      window.location.href = url;
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -245,13 +245,12 @@ export default function CourseSuccessPage() {
           {/* Success/Error Icon & Title */}
           <div className="text-center space-y-3">
             <div
-              className={`inline-flex items-center justify-center w-16 h-16 rounded-full ${
-                status === "error"
-                  ? "bg-red-500/10 border-2 border-red-500/20"
-                  : status === "verifying"
+              className={`inline-flex items-center justify-center w-16 h-16 rounded-full ${status === "error"
+                ? "bg-red-500/10 border-2 border-red-500/20"
+                : status === "verifying"
                   ? "bg-yellow-500/10 border-2 border-yellow-500/20"
                   : "bg-primary/10 border-2 border-primary/20"
-              }`}
+                }`}
             >
               {status === "error" ? (
                 <svg
@@ -304,11 +303,10 @@ export default function CourseSuccessPage() {
               )}
             </div>
             <h1
-              className={`text-2xl md:text-3xl font-bold ${
-                status === "error"
-                  ? "text-red-600 dark:text-red-400"
-                  : "text-secondary-foreground"
-              }`}
+              className={`text-2xl md:text-3xl font-bold ${status === "error"
+                ? "text-red-600 dark:text-red-400"
+                : "text-secondary-foreground"
+                }`}
             >
               {headerTitle}
             </h1>
@@ -318,11 +316,10 @@ export default function CourseSuccessPage() {
               </p>
             )}
             <p
-              className={`text-sm md:text-base max-w-2xl mx-auto ${
-                status === "error"
-                  ? "text-red-600 dark:text-red-400"
-                  : "text-muted-foreground"
-              }`}
+              className={`text-sm md:text-base max-w-2xl mx-auto ${status === "error"
+                ? "text-red-600 dark:text-red-400"
+                : "text-muted-foreground"
+                }`}
             >
               {info}
             </p>
@@ -489,8 +486,8 @@ export default function CourseSuccessPage() {
 
           {/* Action Buttons - Download and Browse */}
           {status === "success" && orderId && (
-            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center ">
-              {loadingPdf ? (
+            <div className="flex flex-row sm:flex-row gap-3 justify-center items-center ">
+              {/* {loadingPdf ? (
                 <button
                   disabled
                   className="w-full sm:w-auto sm:min-w-[200px] px-6 py-3.5 rounded-lg font-semibold bg-gray-400 text-gray-200 flex items-center justify-center gap-2"
@@ -538,61 +535,25 @@ export default function CourseSuccessPage() {
                   </svg>
                   Download Course Files
                 </a>
-              ) : null}
+              ) : null} */}
 
-              <Button onClick={() => setIsPdfFull(true)} className="p-6">
+              <Button size="lg"
+                variant="gradient"
+                className="white font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300 shadow-lg"
+                onClick={handleOpenPdf}>
                 Course Details PDF
               </Button>
+              {/* <Browse More Courses /> */}
+              <Button size="lg"
+                variant="gradient"
+                className="white font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300 shadow-lg"
+                onClick={() => { }}>
 
-              {isPdfFull && (
-                <div className="fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center">
-                  {/* Close Button */}
-                  <button
-                    onClick={() => setIsPdfFull(false)}
-                    className="absolute top-4 right-4 text-white bg-white/10 hover:bg-white/20 border border-white/30 rounded-full p-2 transition"
-                    aria-label="Close PDF"
-                  >
-                    <X size={28} />
-                  </button>
-
-                  {/* PDF Viewer */}
-                  <iframe
-                    src={viewUrl || pdfUrl}
-                    className="w-[95vw] h-[95vh] rounded-lg shadow-xl"
-                    style={{ border: "none" }}
-                  />
-                </div>
-              )}
-
-              {/* <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen} >
-                <DialogTrigger>
-
-                  <Button >Show PDF</Button>
-                </DialogTrigger>
-
-                <DialogContent className=" w-full max-h-[90vh]  overflow-y-auto max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl  p-0 gap-0 ">
-                  <iframe
-                    src={pdfUrl}
-                    style={{ width: '100%', height: '100vh', border: 'none' }}
-                  />
-                  <button
-                    onClick={() => setIsPreviewOpen(false)}
-                    className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
-                    aria-label="Close"
-                  >
-                    <X size={25} />
-                  </button>
-                </DialogContent>
-              </Dialog> */}
-
-              {/* <Sample /> */}
-
-              <Link
-                href="/ai-academy#courses"
-                className="w-full sm:w-auto sm:min-w-[200px] bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
-              >
-                Browse More Courses
-              </Link>
+                <Link
+                  href="/ai-academy#courses"  >
+                  Browse More Courses
+                </Link>
+              </Button>
             </div>
           )}
 
