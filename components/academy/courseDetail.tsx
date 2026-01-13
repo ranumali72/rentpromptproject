@@ -94,6 +94,7 @@ export interface Course {
   };
   brochureUrl?: string;
   hasMaterials?: boolean;
+  originalPrice?: number;
 }
 interface CourseRatingModalProps {
   isOpen: boolean;
@@ -621,7 +622,12 @@ export default function courseDetail({
                 <h2 className="text-4xl font-extrabold bg-gradient-to-tr from-[#0166D5] via-[#7D70DD] to-[#F579E4] inline-block text-transparent bg-clip-text">
                   ₹{course.cost}
                 </h2>
-                <span className="text-xl text-gray-400 line-through">₹700</span>
+                {/* New code */}
+                {course.originalPrice && course.originalPrice > course.cost && (
+                  <span className="text-xl text-gray-400 line-through">
+                    ₹{course.originalPrice}
+                  </span>
+                )}
               </div>
 
               <h3 className="text-lg font-semibold text-white">
@@ -837,46 +843,63 @@ export default function courseDetail({
             </div>
 
             {/* Feature Icons */}
-            <div className="bg-muted/30 rounded-lg  md:p-6 shadow-inner w-full max-w-3xl text-start   mx-auto mt-6">
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-5 text-center">
-                <div className="flex flex-col items-center gap-1.5">
-                  <Clock className="w-5 h-5 text-white" />
-                  <span className="text-xs sm:text-sm md:text-sm text-secondary-foreground/90">
+            <div className="w-full max-w-3xl mx-auto mt-8 lg:mt-12 md:mt-8 sm:mt-6">
+              {/* Mobile: Single row without scroll */}
+              <div className="flex md:hidden gap-3 justify-between px-2">
+                <div className="flex items-center gap-1.5 flex-1 justify-center">
+                  <Clock className="w-4 h-4 text-primary flex-shrink-0" />
+                  <span className="text-[10px] text-foreground/90 font-medium">
                     {courseData.duration}
                   </span>
                 </div>
 
-                <div className="flex flex-col items-center gap-1.5">
-                  <Globe className="w-5 h-5 text-white" />
-                  <span className="text-xs sm:text-sm md:text-sm text-secondary-foreground/90">
+                <div className="flex items-center gap-1.5 flex-1 justify-center">
+                  <Globe className="w-4 h-4 text-primary flex-shrink-0" />
+                  <span className="text-[10px] text-foreground/90 font-medium">
                     {courseData.countries}
                   </span>
                 </div>
 
-                <div className="flex flex-col items-center gap-1.5">
-                  <Users className="w-5 h-5 text-white" />
-                  <span className="text-xs sm:text-sm md:text-sm text-secondary-foreground/90">
+                <div className="flex items-center gap-1.5 flex-1 justify-center">
+                  <Users className="w-4 h-4 text-primary flex-shrink-0" />
+                  <span className="text-[10px] text-foreground/90 font-medium">
                     {courseData.category}
                   </span>
                 </div>
+              </div>
 
-                {/* <div className="flex flex-col items-center gap-1.5">
-                  <Award className="w-5 h-5 text-white" />
-                  <span className="text-xs sm:text-sm md:text-sm text-secondary-foreground/90">
-                    Certificate Included
-                  
+              {/* Desktop: Grid layout */}
+              <div className="hidden md:grid md:grid-cols-3 gap-6 text-center">
+                <div className="flex flex-col items-center gap-2">
+                  <Clock className="w-6 h-6 text-primary" />
+                  <span className="text-sm text-foreground/90 font-medium">
+                    {courseData.duration}
                   </span>
-                </div> */}
+                </div>
+
+                <div className="flex flex-col items-center gap-2">
+                  <Globe className="w-6 h-6 text-primary" />
+                  <span className="text-sm text-foreground/90 font-medium">
+                    {courseData.countries}
+                  </span>
+                </div>
+
+                <div className="flex flex-col items-center gap-2">
+                  <Users className="w-6 h-6 text-primary" />
+                  <span className="text-sm text-foreground/90 font-medium">
+                    {courseData.category}
+                  </span>
+                </div>
               </div>
             </div>
 
             {/* Action Buttons - Sticky on Mobile */}
-            <div className="sticky hidden lg:block md:block bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border p-4 sm:relative sm:bg-transparent sm:backdrop-blur-none sm:border-0 sm:p-0 z-40">
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-[1400px] mx-auto mt-10 sm:mt-12 md:mt-16 lg:mt-10">
+            <div className="sticky bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm p-4 sm:relative sm:bg-transparent sm:backdrop-blur-none sm:p-0 z-40">
+              <div className="flex flex-row items-center justify-center gap-3 sm:gap-4 max-w-[1400px] mx-auto mt-8 sm:mt-12 md:mt-16 lg:mt-12">
                 <Button
                   size="lg"
-                  variant="gradient"
-                  className="font-semibold px-6 py-3 sm:px-8 sm:py-4 rounded-xl text-sm sm:text-base md:text-lg min-w-[200px] w-full sm:w-auto hover:scale-105 transition-all duration-300 shadow-lg"
+                  variant="outline"
+                  className="white font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300 shadow-lg"
                   onClick={() => {
                     setActionType("apply");
                     setModalOpen(true);
@@ -890,7 +913,7 @@ export default function courseDetail({
                 <Button
                   size="lg"
                   variant="gradient"
-                  className="font-semibold px-6 py-3 sm:px-8 sm:py-4 rounded-xl text-sm sm:text-base md:text-lg min-w-[200px] w-full sm:w-auto hover:scale-105 transition-all duration-300 shadow-lg"
+                  className="font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300 shadow-lg"
                   onClick={() => {
                     setActionType("download");
                     setModalOpen(true);
