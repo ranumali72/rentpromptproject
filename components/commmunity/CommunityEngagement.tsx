@@ -263,7 +263,7 @@ export default function CommunityEngagement() {
                 transition={{ delay: 0.1 }}
                 className="text-3xl md:text-5xl font-black tracking-tight"
             >
-                Compete, Remix & <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-600">Win Rewards</span>
+                Compete, Remix & <span className="text-secondary-foreground">Win Rewards</span>
             </motion.h2>
             
             {/* Season Badge */}
@@ -299,29 +299,29 @@ export default function CommunityEngagement() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             whileHover={{ y: -5 }}
-            className="group relative overflow-hidden rounded-3xl border border-orange-500/30 bg-gradient-to-br from-card/90 to-card/50 backdrop-blur-xl shadow-[0_0_30px_rgba(249,115,22,0.15)] hover:shadow-[0_0_50px_rgba(249,115,22,0.25)] transition-all"
+            className="group relative overflow-hidden rounded-3xl border border-purple-500/30 bg-gradient-to-br from-card/90 to-card/50 backdrop-blur-xl shadow-[0_0_30px_rgba(168,85,247,0.15)] hover:shadow-[0_0_50px_rgba(168,85,247,0.25)] transition-all"
           >
             {/* "Most Competitive" Badge */}
-            <div className="absolute top-0 right-0 bg-gradient-to-l from-red-600 to-orange-600 text-white text-[10px] px-3 py-1 rounded-bl-xl font-black uppercase tracking-wider z-20 shadow-lg">
+            <div className="absolute top-0 right-0 bg-gradient-to-l from-purple-600 to-violet-600 text-white text-[10px] px-3 py-1 rounded-bl-xl font-black uppercase tracking-wider z-20 shadow-lg">
                 Most Competitive
             </div>
 
-            <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             
             <div className="relative p-8 h-full flex flex-col justify-between min-h-[300px]">
                 <div className="space-y-4">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center shadow-lg shadow-orange-500/30 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500">
+                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500">
                         <Swords className="w-8 h-8 text-white animate-pulse" />
                     </div>
                     <div>
-                        <h3 className="text-2xl font-black mb-2 group-hover:text-orange-400 transition-colors tracking-tight">Prompt Battle Arena</h3>
+                        <h3 className="text-2xl font-black mb-2 group-hover:text-purple-400 transition-colors tracking-tight">Prompt Battle Arena</h3>
                         <ul className="space-y-2 text-muted-foreground">
                             <li className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
                                 <span>Compete with top creators</span>
                             </li>
                             <li className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
                                 <span className="text-foreground font-medium">Win votes & climb ranks</span>
                             </li>
                             <li className="flex items-center gap-2">
@@ -332,16 +332,17 @@ export default function CommunityEngagement() {
                     </div>
                 </div>
 
-                <div className="mt-8">
+                 <div className="mt-8">
                      <Link href="/generate/ai-chat?mode=battle">
-                        <Button className="w-full sm:w-auto bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white font-bold shadow-lg shadow-orange-500/25 group-hover:shadow-orange-500/50 transition-all scale-100 group-hover:scale-105">
+                        <Button variant="outline" size="lg" className="w-full sm:w-auto transition-all duration-200 ease-in-out transform hover:-translate-y-1">
                             Enter Arena <Swords className="w-4 h-4 ml-2" />
+                            <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
                         </Button>
                      </Link>
-                </div>
+                 </div>
 
                 {/* Decorative Background Elements */}
-                <Swords className="absolute -bottom-10 -right-10 w-64 h-64 text-orange-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
+                <Swords className="absolute -bottom-10 -right-10 w-64 h-64 text-purple-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
             </div>
           </motion.div>
 
@@ -351,29 +352,24 @@ export default function CommunityEngagement() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             whileHover={{ y: -5 }}
-            className="group relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl shadow-2xl"
+            className="group relative overflow-hidden rounded-3xl border border-violet-500/30 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl shadow-[0_0_30px_rgba(139,92,246,0.15)] hover:shadow-[0_0_50px_rgba(139,92,246,0.25)] transition-all"
           >
-            {/* Beginner Friendly Badge */}
-             {/* <div className="absolute top-0 right-0 bg-white/10 text-white/50 text-[10px] px-3 py-1 rounded-bl-xl font-bold uppercase tracking-wider z-20 backdrop-blur-sm">
-                Beginner Friendly
-            </div> */}
-
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             
             <div className="relative p-8 h-full flex flex-col justify-between min-h-[300px]">
                 <div className="space-y-4">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:scale-110 transition-transform duration-500">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/20 group-hover:scale-110 transition-transform duration-500">
                         <LayoutGrid className="w-7 h-7 text-white" />
                     </div>
                     <div>
-                        <h3 className="text-2xl font-bold mb-2 group-hover:text-blue-400 transition-colors">Remix Station</h3>
+                        <h3 className="text-2xl font-bold mb-2 group-hover:text-violet-400 transition-colors">Remix Station</h3>
                         <ul className="space-y-2 text-muted-foreground">
                             <li className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
                                 <span>Remix trending prompts</span>
                             </li>
                             <li className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
                                 <span className="text-foreground font-medium">Gain instant visibility</span>
                             </li>
                             <li className="flex items-center gap-2">
@@ -384,16 +380,16 @@ export default function CommunityEngagement() {
                     </div>
                 </div>
 
-                <div className="mt-8">
+                 <div className="mt-8">
                      <Link href="/generate/ai-chat?mode=remix">
-                        <Button className="w-full sm:w-auto bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold shadow-lg shadow-blue-500/25 group-hover:shadow-blue-500/40 transition-all">
-                            Start Remixing <LayoutGrid className="w-4 h-4 ml-2" />
+                        <Button variant="gradient" size="lg" className="w-full sm:w-auto inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1">
+                        Start Remixing <LayoutGrid className="w-4 h-4 ml-2" />
                         </Button>
                      </Link>
-                </div>
+                 </div>
 
                 {/* Decorative Background Elements */}
-                <LayoutGrid className="absolute -bottom-10 -right-10 w-64 h-64 text-blue-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
+                <LayoutGrid className="absolute -bottom-10 -right-10 w-64 h-64 text-violet-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
             </div>
           </motion.div>
         </div>
@@ -443,7 +439,7 @@ export default function CommunityEngagement() {
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 gap-3 md:gap-0 mb-8">
                     {/* Header Row */}
                     <div className="flex flex-col gap-0.5 w-full md:w-auto">
-                        <h3 className="text-xl md:text-3xl font-black flex items-center gap-2">
+                        <h3 className="text-xl text-secondary-foreground md:text-3xl font-black flex items-center gap-2">
                              <Crown className="w-5 h-5 md:w-8 md:h-8 text-yellow-500 fill-yellow-500/20" />
                             Top Earners
                         </h3>
@@ -615,7 +611,7 @@ export default function CommunityEngagement() {
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 gap-3 md:gap-0">
                     {/* Header Row: Title (Left) + View All (Right on Mobile) */}
                     <div className="flex items-center justify-between w-full md:w-auto">
-                        <h3 className="text-xl md:text-3xl font-black flex items-center gap-2">
+                        <h3 className="text-xl md:text-3xl text-secondary-foreground font-black flex items-center gap-2">
                             <Trophy className="w-5 h-5 md:w-8 md:h-8 text-yellow-500 fill-yellow-500/20" /> 
                             Hall of Fame
                         </h3>

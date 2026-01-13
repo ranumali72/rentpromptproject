@@ -146,7 +146,7 @@ const ProductCard = memo(
       >
         {/* Left Image Section */}
         <div className="w-full md:w-1/4 h-48 md:h-auto flex-shrink-0">
-          <ImageSlider urls={imageUrls} onArrowClick={onArrowClick} />
+          <ImageSlider urls={imageUrls} onArrowClick={onArrowClick} rounded={false} />
         </div>
 
         {/* Right Content Section */}
