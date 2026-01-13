@@ -506,9 +506,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                           </h3>
                         )}
                         {creator?.user_name && (
-                          <p className="text-sm opacity-90">
+                          <Link href={`/users/${creator.user_name}`} className="text-sm opacity-90">
                             @{creator.user_name}
-                          </p>
+                          </Link>
                         )}
                       </div>
 
@@ -523,7 +523,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         </div>
                       )}
 
-                      {modelName && (
+                      {/* {modelName && (
                         <div className="text-sm mb-1">
                           <span className="text-secondary-foreground">
                             Model:{" "}
@@ -540,7 +540,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                               }`}
                           </span>
                         </div>
-                      )}
+                      )} */}
 
                       {modelType && (
                         <div className="text-sm">
