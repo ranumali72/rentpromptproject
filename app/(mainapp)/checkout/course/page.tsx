@@ -76,6 +76,20 @@ const CourseCheckout = () => {
 
       const orderData = await orderRes.json();
 
+      // Handle duplicate enrollment - user already purchased
+      if (orderData.alreadyEnrolled) {
+        toast.success(
+          orderData.message || "You already purchased this course!"
+        );
+        const titleParam = encodeURIComponent(packageName || "Course");
+        const nextUrl = `/thank-you/course-success?orderId=${
+          orderData.order?.id
+        }&title=${titleParam}${
+          userEmail ? `&email=${encodeURIComponent(userEmail)}` : ""
+        }&alreadySent=${orderData.pdfAlreadySent ? "true" : "false"}`;
+        return router.push(nextUrl);
+      }
+
       if (!orderData.success) {
         toast.error(orderData.error || "Failed to create order");
         return;
@@ -196,6 +210,20 @@ const CourseCheckout = () => {
       );
 
       const orderData = await orderRes.json();
+
+      // Handle duplicate enrollment - user already purchased
+      if (orderData.alreadyEnrolled) {
+        toast.success(
+          orderData.message || "You already purchased this course!"
+        );
+        const titleParam = encodeURIComponent(packageName || "Course");
+        const nextUrl = `/thank-you/course-success?orderId=${
+          orderData.order?.id
+        }&title=${titleParam}${
+          userEmail ? `&email=${encodeURIComponent(userEmail)}` : ""
+        }&alreadySent=${orderData.pdfAlreadySent ? "true" : "false"}`;
+        return router.push(nextUrl);
+      }
 
       if (!orderData.success) {
         toast.error(orderData.error || "Failed to create order");

@@ -24,6 +24,8 @@ export default function CourseSuccessPage() {
   const courseTitleParam = search.get("title") || "";
   const courseIdParam = search.get("courseId") || "";
   const userEmail = search.get("email") || "";
+  const alreadySentParam = search.get("alreadySent") === "true";
+  const hasAlreadySentParam = search.has("alreadySent"); // Check if parameter exists in URL
 
   const [status, setStatus] = useState<
     "init" | "verifying" | "success" | "error"
@@ -38,8 +40,10 @@ export default function CourseSuccessPage() {
   const [viewUrl, setViewUrl] = useState<string | null>(null);
   const [loadingPdf, setLoadingPdf] = useState<boolean>(false);
   // const [modalOpen, setModalOpen] = useState(false);
-  const [pdfAlreadySent, setPdfAlreadySent] = useState<boolean>(false);
+  const [pdfAlreadySent, setPdfAlreadySent] =
+    useState<boolean>(alreadySentParam);
   const hasFetchedPdf = useRef<boolean>(false);
+  const hasAutoDownloaded = useRef<boolean>(false);
 
   // Auto-verify PhonePe if redirected with tx parameter
   useEffect(() => {
@@ -122,12 +126,20 @@ export default function CourseSuccessPage() {
   // Fetch PDF URL from dedicated endpoint
   useEffect(() => {
     const fetchCoursePDF = async () => {
-      if (!orderId || hasFetchedPdf.current) {
+      // Skip if no orderId or already fetched
+      if (!orderId) {
+        console.log("⏭️ No orderId, skipping PDF fetch");
         setLoadingCourse(false);
         return;
       }
 
-      hasFetchedPdf.current = true; // Mark as fetched to prevent duplicates
+      if (hasFetchedPdf.current) {
+        console.log("⏭️ Already fetched PDF, skipping");
+        return;
+      }
+
+      console.log("📥 Fetching PDF for order:", orderId);
+      hasFetchedPdf.current = true; // Mark as fetched BEFORE the async call
       setLoadingCourse(true);
       setLoadingPdf(true);
 
@@ -140,6 +152,10 @@ export default function CourseSuccessPage() {
 
         if (response.ok) {
           const data = await response.json();
+          console.log("✅ PDF data received:", {
+            pdfUrl: !!data.pdfUrl,
+            pdfAlreadySent: data.pdfAlreadySent,
+          });
 
           if (data.pdfUrl) {
             setPdfUrl(data.pdfUrl);
@@ -158,13 +174,15 @@ export default function CourseSuccessPage() {
             });
           }
 
-          // Check if PDF was already sent
-          if (data.pdfAlreadySent) {
+          // Only update pdfAlreadySent from backend if URL parameter wasn't explicitly provided
+          // When URL has alreadySent param (true or false), that takes precedence over backend
+          if (data.pdfAlreadySent && !hasAlreadySentParam) {
             setPdfAlreadySent(true);
           }
         }
       } catch (error) {
         console.error("Error fetching course PDF:", error);
+        // Don't reset hasFetchedPdf on error to avoid infinite retry loops
       } finally {
         setLoadingCourse(false);
         setLoadingPdf(false);
@@ -172,7 +190,32 @@ export default function CourseSuccessPage() {
     };
 
     fetchCoursePDF();
-  }, [orderId]);
+  }, [orderId, alreadySentParam, hasAlreadySentParam]);
+
+  // Define courseTitle before using it in auto-download effect
+  const courseTitle = useMemo(() => {
+    return course?.title || courseTitleParam || "Your Course";
+  }, [course, courseTitleParam]);
+
+  // Auto-download PDF on first visit (only if PDF wasn't already sent)
+  useEffect(() => {
+    if (
+      pdfUrl &&
+      !pdfAlreadySent &&
+      !hasAutoDownloaded.current &&
+      status === "success"
+    ) {
+      hasAutoDownloaded.current = true;
+      // Trigger silent download
+      const link = document.createElement("a");
+      link.href = pdfUrl;
+      link.download = `${courseTitle}.pdf`;
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  }, [pdfUrl, pdfAlreadySent, courseTitle, status]);
 
   // Mark success for free flow when orderId is present (no tx)
   useEffect(() => {
@@ -187,10 +230,6 @@ export default function CourseSuccessPage() {
     if (status === "verifying") return "Verifying your payment...";
     return message;
   }, [message, status]);
-
-  const courseTitle = useMemo(() => {
-    return course?.title || courseTitleParam || "Your Course";
-  }, [course, courseTitleParam]);
 
   const headerTitle = useMemo(() => {
     if (status === "error") return "Verification Failed";
@@ -379,17 +418,15 @@ export default function CourseSuccessPage() {
                 )} */}
 
                 {/* Email Notification - Simple Text with Icons */}
-                <div className="flex items-start gap-3 py-2">
-                  {pdfAlreadySent && (
-                    <div className="mb-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                      <p className="text-sm text-blue-800 dark:text-blue-200">
-                        ℹ️ <strong>PDF Already Sent:</strong> The course PDF was
-                        already sent to your email previously. Check your inbox
-                        or use the download button below.
-                      </p>
-                    </div>
-                  )}
-                </div>
+                {pdfAlreadySent && (
+                  <div className="mb-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                    <p className="text-sm text-blue-800 dark:text-blue-200">
+                      ℹ️ <strong>PDF Already Sent:</strong> The course PDF was
+                      already sent to your email previously. Check your inbox or
+                      use the download button below.
+                    </p>
+                  </div>
+                )}
 
                 <div className="flex items-start gap-3 py-2">
                   {/* Email Icon */}
@@ -411,7 +448,9 @@ export default function CourseSuccessPage() {
                     {/* Title with badge */}
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="text-base font-semibold text-foreground">
-                        Course PDF Sent to Your Email
+                        {pdfAlreadySent
+                          ? "Course PDF Previously Sent"
+                          : "Course PDF Sent to Your Email"}
                       </h3>
                       <span className="inline-flex items-center text-xs font-medium text-green-600 dark:text-green-400">
                         ✓ Delivered
