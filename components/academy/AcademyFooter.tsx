@@ -312,16 +312,19 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
 
                     {/* 2 Day Gen-AI Mastermind */}
                   </h3>
-                  <div className="mt-1 flex items-center gap-3">
-                    <p className="text-[10px] font-mackinac text-white">
-                      {course?.cost}
-
-                      <span className="line-through ml-1">₹700</span>
-                      {/* <span className="font-figtree">Free</span> */}
+                  <div className="mt-1 flex items-center gap-2">
+                    <p className="text-xl font-bold text-white">
+                      {course?.cost === 0 ? (
+                        "Free"
+                      ) : (
+                        `₹${course?.cost}`
+                      )}
                     </p>
-                    {/* <p className="text-[9px] font-figtree text-white/50 whitespace-nowrap">
-                    Offer expires in:&nbsp;00:00
-                  </p> */}
+                    {course?.originalPrice && course.originalPrice > (course.cost ?? 0) && (
+                      <span className="text-sm text-gray-400 line-through">
+                        ₹{course.originalPrice}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <Button

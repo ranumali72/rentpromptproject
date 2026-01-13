@@ -786,9 +786,12 @@ export default function courseDetail({
                     <h2 className="text-4xl font-extrabold bg-gradient-to-tr from-[#0166D5] via-[#7D70DD] to-[#F579E4] inline-block text-transparent bg-clip-text">
                       {course.cost === 0 ? "Free" : `₹${course.cost}`}
                     </h2>
-                    <span className="text-xl text-gray-400 line-through">
-                      ₹700
-                    </span>
+                    {/* Discounted Price */}
+                    {course.originalPrice && course.originalPrice > course.cost && (
+                      <span className="text-xl text-gray-400 line-through">
+                        ₹{course.originalPrice}
+                      </span>
+                    )}
                   </div>
 
                   <h3 className="text-lg font-semibold text-white mt-2">

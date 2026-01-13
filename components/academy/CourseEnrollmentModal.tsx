@@ -140,7 +140,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
           const brochureData = await brochureResponse.json();
 
           if (brochureData.success && brochureData.viewUrl) {
-            toast.success("Opening brochure...");
+            // Opening brochure...
 
             // Close modal before redirecting
             onClose();
@@ -149,7 +149,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
             window.location.href = brochureData.viewUrl;
           } else {
             // Fallback to thank you page if brochure URL not found
-            toast.success("Details submitted successfully!");
+            // Details submitted successfully!
             const titleParam = encodeURIComponent(course.title || "Course");
             const nextUrl = `/thank-you/brochure-download?orderId=${data.order?.id}&title=${titleParam}`;
             onClose();
