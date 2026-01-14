@@ -29,6 +29,7 @@ interface CourseCardProps {
 }
 
 export default function CourseCard({ course, index }: CourseCardProps) {
+
   const imageUrl = course.image || course.thumbnail?.url || `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
   return (
     <Link href={`/ai-academy/course/${course.slug}`} className="block">
@@ -41,14 +42,14 @@ export default function CourseCard({ course, index }: CourseCardProps) {
         {/* Course Image */}
         <div className="aspect-[4/3] overflow-hidden">
           <Image
-  src={imageUrl}
-  alt={course.title}
-  className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
-  fill
-  onError={(e) => { 
-    (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-  }}
-/>
+            src={imageUrl}
+            alt={course.title}
+            className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
+            fill
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+            }}
+          />
         </div>
 
         {/* Course Info */}

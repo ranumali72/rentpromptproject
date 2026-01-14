@@ -32,7 +32,7 @@ const resolveWorkshopImageUrl = (workshop?: Workshop | null): string | null => {
       }
     }
     if (typeof (workshop as any)?.image === 'string') return (workshop as any).image as string;
-  } catch {}
+  } catch { }
   return null;
 };
 
@@ -45,7 +45,7 @@ const WorkshopSuccessPage = () => {
   const totalParam = search.get('total') || '';
   const startDateParam = search.get('startDate') || '';
 
-  const [status, setStatus] = useState<'init'|'verifying'|'success'|'error'>('init');
+  const [status, setStatus] = useState<'init' | 'verifying' | 'success' | 'error'>('init');
   const [message, setMessage] = useState<string>('');
   const [finalOrderId, setFinalOrderId] = useState<string | null>(orderId);
   const [workshop, setWorkshop] = useState<Workshop | null>(null);
@@ -57,38 +57,38 @@ const WorkshopSuccessPage = () => {
     const verifyPhonePe = async () => {
       // Only verify if we have tx parameter and haven't verified yet
       if (!tx || !orderId || hasVerified) return;
-      
+
       try {
         setStatus('verifying');
         setHasVerified(true); // Mark as verified to prevent duplicate calls
-        
+
         const res = await fetch(`/api/workshops/verify-phonepe`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ transactionId: tx, orderId }),
         });
-        
+
         const data = await res.json();
-        
+
         console.log('[Workshop PhonePe] Verification response:', data);
-        
+
         if (!res.ok || !data.success) {
           setStatus('error');
           setMessage(data.error || data.message || 'Payment verification failed.');
           return;
         }
-        
+
         // Check if payment was actually successful
         // Payment is successful if: isPaid is true AND status is 'completed'
-        const isPaymentSuccessful = data.isPaid === true && 
-                                    (data.status === 'completed' || data.status === 'paid');
-        
+        const isPaymentSuccessful = data.isPaid === true &&
+          (data.status === 'completed' || data.status === 'paid');
+
         if (!isPaymentSuccessful) {
           setStatus('error');
           setMessage(data.message || `Payment status: ${data.status || 'unknown'}. Please contact support if amount was deducted.`);
           return;
         }
-        
+
         // Payment verified successfully
         setFinalOrderId(data.orderId || orderId);
         setStatus('success');
@@ -118,11 +118,11 @@ const WorkshopSuccessPage = () => {
         if (workshopIdParam) {
           const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/${workshopIdParam}`;
           const response = await fetch(apiUrl);
-          
+
           if (response.ok) {
             const data = await response.json();
             const workshopData = data.success ? data.data : data;
-            
+
             if (workshopData && workshopData.id) {
               setWorkshop(workshopData);
             }
@@ -134,7 +134,7 @@ const WorkshopSuccessPage = () => {
         setLoadingWorkshop(false);
       }
     };
-    
+
     if (workshopIdParam) {
       fetchWorkshop();
     } else {
@@ -178,19 +178,18 @@ const WorkshopSuccessPage = () => {
     <div className="min-h-screen bg-background">
       {/* Academy Navigation */}
       <AcademyNavbar />
-      
+
       {/* Main Content */}
       <main className="pt-32 md:pt-40 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto space-y-6 md:space-y-8">
           {/* Success/Error Icon & Title */}
           <div className="text-center space-y-3">
-            <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full ${
-              status === 'error' 
-                ? 'bg-red-500/10 border-2 border-red-500/20' 
+            <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full ${status === 'error'
+                ? 'bg-red-500/10 border-2 border-red-500/20'
                 : status === 'verifying'
-                ? 'bg-yellow-500/10 border-2 border-yellow-500/20'
-                : 'bg-primary/10 border-2 border-primary/20'
-            }`}>
+                  ? 'bg-yellow-500/10 border-2 border-yellow-500/20'
+                  : 'bg-primary/10 border-2 border-primary/20'
+              }`}>
               {status === 'error' ? (
                 <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -206,9 +205,8 @@ const WorkshopSuccessPage = () => {
                 </svg>
               )}
             </div>
-            <h1 className={`text-2xl md:text-3xl font-bold ${
-              status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-secondary-foreground'
-            }`}>
+            <h1 className={`text-2xl md:text-3xl font-bold ${status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-secondary-foreground'
+              }`}>
               {headerTitle}
             </h1>
             {status !== 'error' && (
@@ -216,94 +214,93 @@ const WorkshopSuccessPage = () => {
                 {workshopTitle}
               </p>
             )}
-            <p className={`text-sm md:text-base max-w-2xl mx-auto ${
-              status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'
-            }`}>
+            <p className={`text-sm md:text-base max-w-2xl mx-auto ${status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'
+              }`}>
               {info || "You're all set for this amazing workshop"}
             </p>
           </div>
 
           {/* Workshop Card - Only show if not error */}
           {status !== 'error' && (
-          <div className="bg-card rounded-lg border border-border overflow-hidden">
-            {/* Only show image if we have one from backend */}
-            {workshopImage && (
-              <div className="relative w-full h-40 sm:h-48 bg-muted">
-                <Image
-                src={workshopImage}
-                alt={workshopTitle}
-                className="w-full h-full object-cover"
-                width={1024}
-                height={1024}
-                />
-                <div className="absolute top-3 left-3">
-                  <span className="inline-block bg-primary/90 backdrop-blur-sm text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full">
-                    Enrolled
-                  </span>
-                </div>
-              </div>
-            )}
-            
-            <div className="p-4 sm:p-5 space-y-4">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <h2 className="text-lg font-semibold text-secondary-foreground mb-2">
-                    {workshopTitle}
-                  </h2>
-                  
-                  {(workshop?.schedule?.startDate || startDateParam) && (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                      <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                      <span>{formatDate(workshop?.schedule?.startDate || startDateParam)}</span>
-                    </div>
-                  )}
-
-                  {finalOrderId && (
-                    <div className="text-sm text-muted-foreground mt-2 space-y-1">
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-1">
-                        <span>Order ID:</span>
-                        <span className="font-medium text-foreground break-all">{finalOrderId}</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {totalParam && (
-                  <div className="text-right">
-                    <p className="text-xs text-muted-foreground mb-1">Amount Paid</p>
-                    <p className="text-xl font-bold text-primary">₹{parseFloat(totalParam).toLocaleString('en-IN')}</p>
+            <div className="bg-card rounded-lg border border-border overflow-hidden">
+              {/* Only show image if we have one from backend */}
+              {workshopImage && (
+                <div className="relative w-full h-40 sm:h-48 bg-muted">
+                  <Image
+                    src={workshopImage}
+                    alt={workshopTitle}
+                    className="w-full h-full object-cover"
+                    width={1024}
+                    height={1024}
+                  />
+                  <div className="absolute top-3 left-3">
+                    <span className="inline-block bg-primary/90 backdrop-blur-sm text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full">
+                      Enrolled
+                    </span>
                   </div>
-                )}
-              </div>
+                </div>
+              )}
 
-              {/* Next Steps */}
-              <div className="space-y-2 pt-2 border-t border-border">
-                <h3 className="text-sm font-semibold text-foreground">What&apos;s Next?</h3>
-                <ul className="space-y-2">
-                  <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Confirmation email sent to your inbox</span>
-                  </li>
-                  <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Workshop materials will be shared soon</span>
-                  </li>
-                  <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Join link will arrive 24 hours before</span>
-                  </li>
-                </ul>
+              <div className="p-4 sm:p-5 space-y-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1">
+                    <h2 className="text-lg font-semibold text-secondary-foreground mb-2">
+                      {workshopTitle}
+                    </h2>
+
+                    {(workshop?.schedule?.startDate || startDateParam) && (
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                        <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>{formatDate(workshop?.schedule?.startDate || startDateParam)}</span>
+                      </div>
+                    )}
+
+                    {finalOrderId && (
+                      <div className="text-sm text-muted-foreground mt-2 space-y-1">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1">
+                          <span>Order ID:</span>
+                          <span className="font-medium text-foreground break-all">{finalOrderId}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {totalParam && (
+                    <div className="text-right">
+                      <p className="text-xs text-muted-foreground mb-1">Amount Paid</p>
+                      <p className="text-xl font-bold text-primary">₹{parseFloat(totalParam).toLocaleString('en-IN')}</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Next Steps */}
+                <div className="space-y-2 pt-2 border-t border-border">
+                  <h3 className="text-sm font-semibold text-foreground">What&apos;s Next?</h3>
+                  <ul className="space-y-2">
+                    <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                      <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                      <span>Confirmation email sent to your inbox</span>
+                    </li>
+                    <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                      <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                      <span>Workshop materials will be shared soon</span>
+                    </li>
+                    <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                      <svg className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                      <span>Join link will arrive 24 hours before</span>
+                    </li>
+                  </ul>
+                </div>
               </div>
             </div>
-          </div>
           )}
 
           {/* Error Card - Show if payment failed */}
@@ -326,7 +323,7 @@ const WorkshopSuccessPage = () => {
                   </div>
                 </div>
               </div>
-              
+
               <div className="p-6 space-y-6">
                 {/* Possible Reasons */}
                 <div>

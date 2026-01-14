@@ -202,16 +202,20 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                         <div className="shrink-0 ml-2">
                                             {m.type === 'text' && (m.inputTokenRate || m.outputTokenRate) ? (
                                                 <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-1 rounded-full whitespace-nowrap">
-                                                    {m.outputTokenRate || m.inputTokenRate}/1K
+                                                    {parseFloat(((m.outputTokenRate || m.inputTokenRate) + (m.commision || 0)).toFixed(2))}/1K
                                                 </span>
                                             ) : m.type === 'image' && m.baseImageRate ? (
                                                 <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-1 rounded-full whitespace-nowrap">
-                                                    {m.baseImageRate}/img
+                                                    {parseFloat((m.baseImageRate + (m.commision || 0)).toFixed(2))}/img
+                                                </span>
+                                            ) : (m.type === 'audio' || m.type === 'video') && m.costPerSecond ? (
+                                                <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-1 rounded-full whitespace-nowrap">
+                                                    {parseFloat((m.costPerSecond + (m.commision || 0)).toFixed(2))}/sec
                                                 </span>
                                             ) : m.cost === 0 ? (
                                                 <span className="text-xs bg-emerald-500/10 text-emerald-600 px-2 py-1 rounded-full">Free</span>
                                             ) : (
-                                                <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-1 rounded-full">{m.cost}</span>
+                                                <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-1 rounded-full">{parseFloat((m.cost + (m.commision || 0)).toFixed(2))}</span>
                                             )}
                                         </div>
                                     </button>
@@ -586,24 +590,24 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                                     {m.type === 'text' && (m.inputTokenRate || m.outputTokenRate) ? (
                                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
                                                             <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={10} height={10} className="object-contain" />
-                                                            <span className="text-[10px] font-medium text-amber-600">{m.outputTokenRate || m.inputTokenRate}/1K</span>
+                                                            <span className="text-[10px] font-medium text-amber-600">{parseFloat(((m.outputTokenRate || m.inputTokenRate) + (m.commision || 0)).toFixed(2))}/1K</span>
                                                         </div>
                                                     ) : m.type === 'image' && m.baseImageRate ? (
                                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
                                                             <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={10} height={10} className="object-contain" />
-                                                            <span className="text-[10px] font-medium text-amber-600">{m.baseImageRate}/img</span>
+                                                            <span className="text-[10px] font-medium text-amber-600">{parseFloat((m.baseImageRate + (m.commision || 0)).toFixed(2))}/img</span>
                                                         </div>
                                                     ) : (m.type === 'audio' || m.type === 'video') && m.costPerSecond ? (
                                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
                                                             <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={10} height={10} className="object-contain" />
-                                                            <span className="text-[10px] font-medium text-amber-600">{m.costPerSecond}/sec</span>
+                                                            <span className="text-[10px] font-medium text-amber-600">{parseFloat((m.costPerSecond + (m.commision || 0)).toFixed(2))}/sec</span>
                                                         </div>
                                                     ) : m.cost === 0 ? (
                                                         <span className="shrink-0 text-[10px] bg-emerald-500/10 text-emerald-600 px-1.5 py-0.5 rounded-full">Free</span>
                                                     ) : (
                                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
                                                             <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={10} height={10} className="object-contain" />
-                                                            <span className="text-[10px] font-medium text-amber-600">{m.cost}</span>
+                                                            <span className="text-[10px] font-medium text-amber-600">{parseFloat((m.cost + (m.commision || 0)).toFixed(2))}</span>
                                                         </div>
                                                     )}
                                                 </DropdownMenuItem>

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import Footer from '@/components/Footer';
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import Footer from "@/components/Footer";
 
 export default function ConditionalFooter() {
   const pathname = usePathname();
@@ -13,26 +13,26 @@ export default function ConditionalFooter() {
     const timer = setTimeout(() => {
       setShowFooter(true);
     }, 500);
-    
-    return () => clearTimeout(timer);
-  }, [pathname]); 
 
-  
-  
+    return () => clearTimeout(timer);
+  }, [pathname]);
+
   //  // Hide footer on academy pages, checkout pages, and success pages (they have their own AcademyFooter)
-  const isHiddenPage = pathname?.startsWith('/ai-academy') || 
-                       pathname?.startsWith('/checkout/course') || 
-                       pathname?.startsWith('/checkout/workshop') ||
-                       pathname?.startsWith('/thank-you/course-success') || 
-                       pathname?.startsWith('/thank-you/workshop-success');
+  const isHiddenPage =
+    pathname?.startsWith("/ai-academy") ||
+    pathname?.startsWith("/checkout/course") ||
+    pathname?.startsWith("/checkout/workshop") ||
+    pathname?.startsWith("/thank-you/course-success") ||
+    pathname?.startsWith("/thank-you/workshop-success") ||
+    pathname?.startsWith("/thank-you/brochure-download");
 
   if (isHiddenPage) {
-    return null; 
+    return null;
   }
 
   if (!showFooter) {
     return null;
   }
-  
+
   return <Footer />;
 }
