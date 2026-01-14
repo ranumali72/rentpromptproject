@@ -1,14 +1,38 @@
 "use client";
 
 import React, { useState } from "react";
-import { Newspaper } from "lucide-react";
+import { Loader2, Newspaper } from "lucide-react";
 import { Media } from "@/server/payload-types";
 import { useRouter } from "next/navigation";
 import GlobalCard from "@/app/card";
 
-const Blog = ({ blogs, user }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const blogsToShow = isExpanded ? blogs : blogs.slice(0, 3);
+const Blog = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
+  const [items, setItems] = useState(initialItems || []);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(initialItems?.length < totalDocs);
+
+  const loadMore = async () => {
+    if (loading || !hasMore) return;
+    setLoading(true);
+    try {
+      const nextPage = page + 1;
+      const res = await fetch(`${apiEndpoint}/${userId}?page=${nextPage}&limit=10`);
+      const data = await res.json();
+      
+      if (data.docs && data.docs.length > 0) {
+        setItems((prev: any) => [...prev, ...data.docs]);
+        setPage(nextPage);
+        setHasMore(data.hasNextPage);
+      } else {
+        setHasMore(false);
+      }
+    } catch (error) {
+      console.error("Error loading more items:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const placeholderImg =
     "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
@@ -21,11 +45,11 @@ const Blog = ({ blogs, user }) => {
         <div className="sm:text-3xl text-lg font-medium">Blogs</div>
       </div>
       <div>
-      {blogs?.length !== 0 ? (
-        <div className="grid gap-4 md:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-        {blogsToShow?.map((blog) => (
+      {items?.length !== 0 ? (
+        <div className="grid gap-4 md:gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        {items?.map((blog) => (
           <GlobalCard
-            key={blog.id}
+            key={`blog-${blog.id}`}
             id={blog.id}
             showCostInfo={false}
             name={blog.title}
@@ -51,14 +75,15 @@ const Blog = ({ blogs, user }) => {
         <p className="text-gray-200">No Blogs yet.</p>
       )}
 
-      {blogs.length > 3 && (
+      {hasMore && (
         <div className="text-center mt-6 flex items-center justify-center">
           <div className="flex-grow border-t border-gray-300"></div>
           <button
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="text-white font-bold cursor-pointer mx-4"
+            onClick={loadMore}
+            disabled={loading}
+            className="text-white font-bold cursor-pointer mx-4 disabled:opacity-50"
           >
-            {isExpanded ? "▲ View Less" : "▼ View More"}
+             {loading ? <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 spin-animation" /> : "▼ View More"}
           </button>
           <div className="flex-grow border-t border-gray-300"></div>
         </div>

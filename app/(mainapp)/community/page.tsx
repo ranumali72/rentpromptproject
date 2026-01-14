@@ -13,6 +13,12 @@ const CommunityHeroSec = dynamic(
     loading: () => <Loader />,
   }
 );
+const CommunityEngagement = dynamic(
+  () => import("@/components/commmunity/CommunityEngagement"),
+  {
+    loading: () => <Loader />,
+  }
+);
 const CommunityFeatures = dynamic(
   () => import("@/components/commmunity/CommunityFeatures"),
   {
@@ -157,10 +163,15 @@ const Page = async () => {
         <CommunityHeroSec />
       </div>
 
-      {/* ----------------------  Features --------------------*/}
-      <div className="my-20">
-        <CommunityFeatures />
+      {/* ---------------------- Community Engagement (Battle/Remix/Leaderboard) --------------------*/}
+      <div className="my-16">
+        <CommunityEngagement />
       </div>
+
+      {/* ----------------------  Features --------------------*/}
+      {/* <div className="my-20">
+        <CommunityFeatures />
+      </div> */}
 
       {/* ----------------------  CommunityMembers --------------------*/}
       {/* <CommunityMembers sortedUsers={sortedUsers} /> */}

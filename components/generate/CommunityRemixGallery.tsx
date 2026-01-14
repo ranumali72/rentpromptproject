@@ -74,7 +74,8 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
 
   const handleRemixClick = async (prompt: string, model: string, id: string) => {
     if (!user?.id) {
-      setShowLoginPrompt(true);
+      toast.error("Please login to remix this prompt");
+      window.location.href = `/sign-in?from=${encodeURIComponent('/generate/ai-chat?mode=remix')}`;
       return;
     }
     
