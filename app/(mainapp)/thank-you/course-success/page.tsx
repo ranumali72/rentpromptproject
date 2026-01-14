@@ -84,8 +84,9 @@ export default function CourseSuccessPage() {
           setStatus("error");
           setMessage(
             data.message ||
-            `Payment status: ${data.status || "unknown"
-            }. Please contact support if amount was deducted.`
+              `Payment status: ${
+                data.status || "unknown"
+              }. Please contact support if amount was deducted.`
           );
           return;
         }
@@ -128,17 +129,14 @@ export default function CourseSuccessPage() {
     const fetchCoursePDF = async () => {
       // Skip if no orderId or already fetched
       if (!orderId) {
-        console.log("⏭️ No orderId, skipping PDF fetch");
         setLoadingCourse(false);
         return;
       }
 
       if (hasFetchedPdf.current) {
-        console.log("⏭️ Already fetched PDF, skipping");
         return;
       }
 
-      console.log("📥 Fetching PDF for order:", orderId);
       hasFetchedPdf.current = true; // Mark as fetched BEFORE the async call
       setLoadingCourse(true);
       setLoadingPdf(true);
@@ -152,10 +150,6 @@ export default function CourseSuccessPage() {
 
         if (response.ok) {
           const data = await response.json();
-          console.log("✅ PDF data received:", {
-            pdfUrl: !!data.pdfUrl,
-            pdfAlreadySent: data.pdfAlreadySent,
-          });
 
           if (data.pdfUrl) {
             setPdfUrl(data.pdfUrl);
@@ -199,13 +193,23 @@ export default function CourseSuccessPage() {
 
   // Auto-download PDF on first visit (only if PDF wasn't already sent)
   useEffect(() => {
+    // Create a unique key for this order's auto-download status
+    const autoDownloadKey = `pdf-auto-downloaded-${orderId}`;
+
+    // Check if already auto-downloaded in this session
+    const alreadyDownloadedInSession = sessionStorage.getItem(autoDownloadKey);
+
     if (
       pdfUrl &&
       !pdfAlreadySent &&
       !hasAutoDownloaded.current &&
+      !alreadyDownloadedInSession &&
       status === "success"
     ) {
       hasAutoDownloaded.current = true;
+      // Mark as downloaded in sessionStorage to persist across page navigations
+      sessionStorage.setItem(autoDownloadKey, "true");
+
       // Trigger silent download
       const link = document.createElement("a");
       link.href = pdfUrl;
@@ -215,7 +219,7 @@ export default function CourseSuccessPage() {
       link.click();
       document.body.removeChild(link);
     }
-  }, [pdfUrl, pdfAlreadySent, courseTitle, status]);
+  }, [pdfUrl, pdfAlreadySent, courseTitle, status, orderId]);
 
   // Mark success for free flow when orderId is present (no tx)
   useEffect(() => {
@@ -284,12 +288,13 @@ export default function CourseSuccessPage() {
           {/* Success/Error Icon & Title */}
           <div className="text-center space-y-3">
             <div
-              className={`inline-flex items-center justify-center w-16 h-16 rounded-full ${status === "error"
-                ? "bg-red-500/10 border-2 border-red-500/20"
-                : status === "verifying"
+              className={`inline-flex items-center justify-center w-16 h-16 rounded-full ${
+                status === "error"
+                  ? "bg-red-500/10 border-2 border-red-500/20"
+                  : status === "verifying"
                   ? "bg-yellow-500/10 border-2 border-yellow-500/20"
                   : "bg-primary/10 border-2 border-primary/20"
-                }`}
+              }`}
             >
               {status === "error" ? (
                 <svg
@@ -342,10 +347,11 @@ export default function CourseSuccessPage() {
               )}
             </div>
             <h1
-              className={`text-2xl md:text-3xl font-bold ${status === "error"
-                ? "text-red-600 dark:text-red-400"
-                : "text-secondary-foreground"
-                }`}
+              className={`text-2xl md:text-3xl font-bold ${
+                status === "error"
+                  ? "text-red-600 dark:text-red-400"
+                  : "text-secondary-foreground"
+              }`}
             >
               {headerTitle}
             </h1>
@@ -355,10 +361,11 @@ export default function CourseSuccessPage() {
               </p>
             )}
             <p
-              className={`text-sm md:text-base max-w-2xl mx-auto ${status === "error"
-                ? "text-red-600 dark:text-red-400"
-                : "text-muted-foreground"
-                }`}
+              className={`text-sm md:text-base max-w-2xl mx-auto ${
+                status === "error"
+                  ? "text-red-600 dark:text-red-400"
+                  : "text-muted-foreground"
+              }`}
             >
               {info}
             </p>
@@ -525,8 +532,8 @@ export default function CourseSuccessPage() {
 
           {/* Action Buttons - Download and Browse */}
           {status === "success" && orderId && (
-            <div className="flex flex-row sm:flex-row gap-3 justify-center items-center ">
-              {/* {loadingPdf ? (
+            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center ">
+              {loadingPdf ? (
                 <button
                   disabled
                   className="w-full sm:w-auto sm:min-w-[200px] px-6 py-3.5 rounded-lg font-semibold bg-gray-400 text-gray-200 flex items-center justify-center gap-2"
@@ -555,7 +562,7 @@ export default function CourseSuccessPage() {
               ) : pdfUrl ? (
                 <a
                   href={pdfUrl}
-                  // target="_blank"
+                  download
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto sm:min-w-[200px] bg-primary text-primary-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2"
                 >
@@ -574,25 +581,25 @@ export default function CourseSuccessPage() {
                   </svg>
                   Download Course Files
                 </a>
-              ) : null} */}
+              ) : null}
 
-              <Button size="lg"
-                variant="gradient"
-                className="white font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300 shadow-lg"
-                onClick={handleOpenPdf}>
-                Course Details PDF
-              </Button>
-              {/* <Browse More Courses /> */}
-              <Button size="lg"
-                variant="gradient"
-                className="white font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300 shadow-lg"
-                onClick={() => { }}>
+              {pdfUrl && (
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full sm:w-auto sm:min-w-[200px] font-semibold px-6 py-3.5 rounded-lg hover:scale-105 transition-all duration-300"
+                  onClick={handleOpenPdf}
+                >
+                  View PDF
+                </Button>
+              )}
 
-                <Link
-                  href="/ai-academy#courses"  >
-                  Browse More Courses
-                </Link>
-              </Button>
+              <Link
+                href="/ai-academy#courses"
+                className="w-full sm:w-auto sm:min-w-[200px] bg-card hover:bg-muted text-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold transition-all border-2 border-border hover:border-primary/50"
+              >
+                Browse More Courses
+              </Link>
             </div>
           )}
 

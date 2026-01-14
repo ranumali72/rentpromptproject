@@ -214,7 +214,6 @@ export default function courseDetail({
     if (videoRef.current) {
       videoRef.current.pause();
       setPlayVideo(false);
-      // videoRef.current.currentTime = 0; // Optional reset
     }
   };
 
@@ -224,20 +223,6 @@ export default function courseDetail({
     }
   }, [params.courseId]);
 
-  // useEffect(() => {
-  //     const handleScroll = () => {
-  //         console.log(window.scrollY);
-  //         if (window.scrollY > 1500) {
-  //             setShow(false);
-  //             return;
-  //         } else {
-  //             setShow(window.scrollY > 500);
-  //         }
-  //     };
-  //     window.addEventListener("scroll", handleScroll);
-  //     return () => window.removeEventListener("scroll", handleScroll);
-  // }, []);
-
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY;
@@ -246,7 +231,7 @@ export default function courseDetail({
 
       const cardHeight = cardRef.current?.offsetHeight || 0;
 
-      const maxVisibleScroll = documentHeight - windowHeight - 900;
+      const maxVisibleScroll = documentHeight - windowHeight - 1440;
 
       if (scrollY > 500 && scrollY < maxVisibleScroll) {
         setShow(true);

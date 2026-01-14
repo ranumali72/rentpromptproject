@@ -20,6 +20,7 @@ export default function LayoutWrapper({
     pathname.startsWith("/checkout/workshop") ||
     pathname.startsWith("/thank-you/course-success") ||
     pathname.startsWith("/thank-you/workshop-success") ||
+    pathname.startsWith("/thank-you/course-coming-soon") ||
     pathname.startsWith("/thank-you/brochure-download");
   const isDashboard = pathname.startsWith("/dashboard");
 
