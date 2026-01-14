@@ -36,7 +36,7 @@ export const BountySection = () => {
   };
 
   return (
-    <div className="pb-12 md:pb-24 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="container mx-auto px-4 pb-12 md:pb-24">
      <div className="flex items-center justify-between mb-10">
         <h2 className="text-3xl md:text-4xl font-medium text-secondary-foreground">
           Bounties
