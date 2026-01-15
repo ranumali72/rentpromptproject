@@ -10,7 +10,12 @@ export interface CommunityGeneration {
   isPromptTruncated?: boolean;
   imageUrl: string;
   modelName: string;
-  creatorName: string;
+  creatorName: string; // Kept for backward compat, but prefer user.user_name
+  user?: {
+    id: string;
+    user_name: string;
+    profileImage?: { url: string } | string;
+  };
   likes: number;
   votes: number;
   createdAt: string;
@@ -226,3 +231,75 @@ export const getPublishLimit = async () => {
     }
 };
 
+
+
+export const fetchTopEarners = async (page = 1, limit = 13) => {
+    try {
+        const response = await axios.get(`${API_URL}/api/community-generations/top-earners`, {
+            params: { page, limit }
+        });
+        return response.data.data;
+    } catch (error) {
+        console.error("Error fetching top earners:", error);
+        return [];
+    }
+};
+
+// ------------------------------------------------------------------
+// Time-Based Leaderboard Service
+// ------------------------------------------------------------------
+
+export interface LeaderboardUser {
+    id: string;
+    name: string;
+    username: string;
+    avatar?: { url: string } | string;
+    earnings: number;
+}
+
+export interface LeaderboardGeneration {
+    id: string;
+    imageUrl: string;
+    prompt: string;
+    votes: number;
+    totalVotes: number;
+    creatorName: string;
+    creatorUsername: string;
+    user?: any;
+}
+
+export const fetchLeaderboardStats = async (
+    metric: 'earners' | 'voted',
+    period: 'week' | 'month' | 'all',
+    limit: number = 10,
+    page: number = 1
+): Promise<{ success: boolean; data: LeaderboardUser[] | LeaderboardGeneration[] }> => {
+    try {
+        const response = await axios.get(`${API_URL}/api/community-generations/leaderboard-stats`, {
+            params: {
+              metric,
+              period,
+              limit,
+              page
+            },
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+
+        // Axios throws on 4xx/5xx by default usually, but checking data structure is good
+        return response.data;
+    } catch (error) {
+        console.error("Failed to fetch leaderboard stats:", error);
+        return { success: false, data: [] };
+    }
+};
+
+export const getMyRank = async (): Promise<{ rank: number; joulesToNext: number; nextTier: string }> => {
+    // Mock implementation until backend is ready
+    return {
+        rank: Math.floor(Math.random() * 100) + 10,
+        joulesToNext: Math.floor(Math.random() * 50) + 5,
+        nextTier: 'Top 50'
+    };
+};

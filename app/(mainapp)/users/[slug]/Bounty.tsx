@@ -1,12 +1,36 @@
 "use client";
 import Link from "next/link";
 import React, { useState } from "react";
-import { Rocket } from "lucide-react";
+import { Loader2, Rocket } from "lucide-react";
 import Image from "next/image";
 
-const Bounty = ({ bounties, user }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const bountyToShow = isExpanded ? bounties : bounties.slice(0, 4);
+const Bounty = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
+  const [items, setItems] = useState(initialItems || []);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(initialItems?.length < totalDocs);
+
+  const loadMore = async () => {
+    if (loading || !hasMore) return;
+    setLoading(true);
+    try {
+      const nextPage = page + 1;
+      const res = await fetch(`${apiEndpoint}/${userId}?page=${nextPage}&limit=10`);
+      const data = await res.json();
+      
+      if (data.docs && data.docs.length > 0) {
+        setItems((prev: any) => [...prev, ...data.docs]);
+        setPage(nextPage);
+        setHasMore(data.hasNextPage);
+      } else {
+        setHasMore(false);
+      }
+    } catch (error) {
+      console.error("Error loading more items:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const calculateDaysLeft = (completionDate: string) => {
     const completionDateObj = new Date(completionDate);
@@ -24,15 +48,15 @@ const Bounty = ({ bounties, user }) => {
       </div>
 
       <div>
-        {bounties?.length > 0 ? (
+        {items?.length > 0 ? (
         <div className="w-full grid grid-cols-1 gap-5 sm:gap-6 md:gap-8 md:grid-cols-2">
-          {bountyToShow?.map((bounty) => {
+          {items?.map((bounty) => {
               const daysLeft = calculateDaysLeft(bounty.completionDate);
               const isExpired = daysLeft < 0;
               const isCompleted = bounty.status === "completed";
 
               return (
-                <Link key={bounty.slug} href={`https://rentprompts.ai/bounties/${bounty.slug}`} target="_blank">
+                <Link key={`bounty-${bounty.slug}-${bounty.id}`} href={`https://rentprompts.ai/bounties/${bounty.slug}`} target="_blank">
                   <div className="flex w-full">
                     <div className="bg-card w-full p-4 sm:p-5 rounded-xl shadow-md border border-border hover:shadow-lg hover:border-primary transition-all transform hover:-translate-y-1">
                       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-3 mb-4 relative">
@@ -107,15 +131,16 @@ const Bounty = ({ bounties, user }) => {
         <p className="text-gray-200">No Bounties yet.</p>
       )}
 
-      {/* Expand / Collapse */}
-      {bounties?.length > 4 && (
+      {/* Load More */}
+      {hasMore && (
         <div className="text-center mt-6 flex items-center justify-center">
           <div className="flex-grow border-t border-gray-300"></div>
           <button
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="text-white font-bold cursor-pointer mx-4"
+            onClick={loadMore}
+            disabled={loading}
+            className="text-white font-bold cursor-pointer mx-4 disabled:opacity-50"
           >
-            {isExpanded ? "▲ View Less" : "▼ View More"}
+             {loading ? <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 spin-animation" /> : "▼ View More"}
           </button>
           <div className="flex-grow border-t border-gray-300"></div>
         </div>
