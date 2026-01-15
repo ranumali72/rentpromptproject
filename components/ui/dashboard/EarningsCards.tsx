@@ -65,7 +65,7 @@ export default function EarningsCards({ user }: { user: any }) {
         {
             title: 'Total Earnings',
             value: formatValue(earningsTotal),
-            tooltipMessage: 'Total earnings from Jan 11, 2026'
+            tooltipMessage: 'Total earnings from Jan 15, 2026'
         }
     ]
 

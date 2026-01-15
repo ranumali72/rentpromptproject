@@ -250,7 +250,7 @@ export const FinancePieChart = ({ incomeData, expenseData, isLoading }: FinanceP
            <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-2 text-muted-foreground p-4">
              <p className="font-semibold">No {activeTab === 'income' ? 'Income' : 'Expense'} Data</p>
              <p className="text-sm max-w-[240px] mx-auto leading-relaxed">
-                Tracking started <span className="font-medium text-foreground">Jan 11, 2026</span>.<br/>
+                Tracking started <span className="font-medium text-foreground">Jan 15, 2026</span>.<br/>
                 Audit not available prior.
              </p>
            </div>

@@ -6,7 +6,7 @@ import { useState, useEffect } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 
 // Analytics tracking start date - update when releasing
-const ANALYTICS_START_DATE = "Jan 11, 2026"
+const ANALYTICS_START_DATE = "Jan 15, 2026"
 
 export const AnalyticsSystemNotice = ({ isAdmin = false }: { isAdmin?: boolean }) => {
     const [isVisible, setIsVisible] = useState(true)

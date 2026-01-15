@@ -31,7 +31,7 @@ export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) =>
       value: stats?.totalEarnings || 0,
       icon: TrendingUp,
       color: 'bg-green-500/10 text-green-500',
-      desc: 'Tracked Earnings (from Jan 11)' // Explicit scope
+      desc: 'Tracked Earnings (from Jan 15)' // Explicit scope
     },
     {
       id: 'spends',
@@ -39,7 +39,7 @@ export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) =>
       value: stats?.totalSpends || 0,
       icon: TrendingDown,
       color: 'bg-red-500/10 text-red-500',
-      desc: 'Tracked Spends (from Jan 11)' // Explicit scope
+      desc: 'Tracked Spends (from Jan 15)' // Explicit scope
     },
     {
       id: 'payout',
