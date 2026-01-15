@@ -1040,10 +1040,22 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
 
   const handleSave = async () => {
     setIsLoading(true);
+    
+    // Determine if re-approval is needed based on current status
+    let needsApproval = formData.needsApproval;
+    let status = formData.status;
+    
+    // If editing an approved or denied blog, require re-approval
+    if (id && (formData.status === "approved" || formData.status === "denied")) {
+      needsApproval = true;
+      status = "pending";
+    }
+    
     await saveBlog(
       {
         ...formData,
-        needsApproval: formData.needsApproval,
+        needsApproval: needsApproval,
+        status: status,
       },
       false
     );
@@ -1166,13 +1178,20 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
         const result = await response.json();
         const blogSlug = result?.doc?.slug;
 
-        toast.success(
-          id
-            ? "Blog Updated Successfully"
-            : data.needsApproval
+        // Show different message based on whether re-approval was triggered
+        if (id) {
+          if (formData.status === "approved" || formData.status === "denied") {
+            toast.success("Blog Updated Successfully and Sent for Approval!");
+          } else {
+            toast.success("Blog Updated Successfully!");
+          }
+        } else {
+          toast.success(
+            data.needsApproval
               ? "Blog Created Successfully and Sent for Approval"
               : "Blog saved Successfully"
-        );
+          );
+        }
 
         localStorage.removeItem("blogFormData");
         localStorage.removeItem("blogFormStep");
