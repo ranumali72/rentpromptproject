@@ -93,6 +93,7 @@ export interface Course {
     meetingLink?: string;
   };
   brochureUrl?: string;
+  brochure?: any; // Relationship to product_files for brochure
   hasMaterials?: boolean;
   originalPrice?: number;
 }
@@ -923,17 +924,19 @@ export default function courseDetail({
                     ? "Get Free Course"
                     : `Enroll Now `}
                 </Button>
-                <Button
-                  size="lg"
-                  variant="gradient"
-                  className="font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300 shadow-lg"
-                  onClick={() => {
-                    setActionType("download");
-                    setModalOpen(true);
-                  }}
-                >
-                  Download brochure
-                </Button>
+                {(course as any)?.brochure && (
+                  <Button
+                    size="lg"
+                    variant="gradient"
+                    className="font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300 shadow-lg"
+                    onClick={() => {
+                      setActionType("download");
+                      setModalOpen(true);
+                    }}
+                  >
+                    Download brochure
+                  </Button>
+                )}
               </div>
             </div>
             {course && (
