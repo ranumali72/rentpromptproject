@@ -50,7 +50,7 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'my-history': 'history',
     'my-transactions': 'history', // Support legacy
     'my-purchases': 'purchases',
-    'my-orders': 'purchases' // Support legacy
+    // 'my-orders': 'purchases' // Support legacy
 }
 
 type TabKey = 'apps' | 'prompts' | 'assets' | 'blogs' | 'battles' | 'history' | 'purchases'
@@ -63,7 +63,7 @@ const TABS = [
     { key: 'blogs', label: 'Blogs', icon: BarChart3, color: 'text-pink-500', bgColor: 'bg-pink-500/10' },
     { key: 'battles', label: 'Remix & Battles', icon: Trophy, color: 'text-yellow-500', bgColor: 'bg-yellow-500/10' },
     { key: 'history', label: 'Joule Transactions', icon: History, color: 'text-slate-500', bgColor: 'bg-slate-500/10' },
-    { key: 'purchases', label: 'My Orders', icon: DollarSign, color: 'text-green-600', bgColor: 'bg-green-600/10' },
+    // { key: 'purchases', label: 'My Orders', icon: DollarSign, color: 'text-green-600', bgColor: 'bg-green-600/10' },
 ]
 
 // --- Sub-Component for Performance Lists to isolate hooks ---

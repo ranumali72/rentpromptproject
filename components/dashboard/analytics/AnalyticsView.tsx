@@ -105,8 +105,8 @@ export default function AnalyticsView({ user }: { user: any }) {
 <TransactionsTable isWidget={true} />
                 </div>
 
-                {/* 5. Order History */}
-<OrderHistoryTable isWidget={true} />
+                {/* 5. Order History-> commented out for users*/}
+{/* <OrderHistoryTable isWidget={true} /> */}
 
             </TabsContent>
 
