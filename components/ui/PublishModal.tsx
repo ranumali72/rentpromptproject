@@ -210,7 +210,7 @@ export const PublishModal = ({ isOpen, onClose, data }: PublishModalProps) => {
                      <Sparkles className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                      <p>
                          Sharing allows others to view, like, and remix your creation. 
-                         You will earn <span className="text-primary font-bold">Credits</span> when people remix your work!
+                         You will earn <span className="text-primary font-bold">Joules</span> when people remix your work!
                      </p>
                  </div>
              </div>

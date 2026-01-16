@@ -145,7 +145,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                                             <TooltipProvider>
                                                 <Tooltip>
                                                     <TooltipTrigger><Info className="w-3 h-3 text-muted-foreground" /></TooltipTrigger>
-                                                    <TooltipContent>Views recorded since Jan 15, 2026</TooltipContent>
+                                                    <TooltipContent>Views recorded since Jan 17, 2026</TooltipContent>
                                                 </Tooltip>
                                             </TooltipProvider>
                                         </div>
