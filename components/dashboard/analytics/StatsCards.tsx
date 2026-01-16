@@ -13,9 +13,25 @@ interface StatsProps {
   }
   isLoading: boolean
   variant?: 'all' | 'creator'
+  dateRange?: '7d' | '30d' | '60d' | '90d' | '180d' | '365d' | 'all'
 }
 
-export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) => {
+// Helper function to get human-readable date range label
+const getDateRangeLabel = (dateRange?: string): string => {
+  switch (dateRange) {
+    case '7d': return 'Last 7 Days'
+    case '30d': return 'Last 30 Days'
+    case '60d': return 'Last 60 Days'
+    case '90d': return 'Last 90 Days'
+    case '180d': return 'Last 180 Days'
+    case '365d': return 'Last 365 Days'
+    case 'all': return 'All Time'
+    default: return 'Selected Period'
+  }
+}
+
+export const StatsCards = ({ stats, isLoading, variant = 'all', dateRange }: StatsProps) => {
+  const dateLabel = getDateRangeLabel(dateRange)
   const allCards = [
     {
       id: 'netWorth',
@@ -31,7 +47,7 @@ export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) =>
       value: stats?.totalEarnings || 0,
       icon: TrendingUp,
       color: 'bg-green-500/10 text-green-500',
-      desc: 'Tracked Earnings (from Jan 15)' // Explicit scope
+      desc: `Earnings - ${dateLabel}`
     },
     {
       id: 'spends',
@@ -39,7 +55,7 @@ export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) =>
       value: stats?.totalSpends || 0,
       icon: TrendingDown,
       color: 'bg-red-500/10 text-red-500',
-      desc: 'Tracked Spends (from Jan 15)' // Explicit scope
+      desc: `Spends - ${dateLabel}`
     },
     {
       id: 'payout',
@@ -55,7 +71,7 @@ export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) =>
       value: stats?.totalWithdrawn || 0,
       icon: Landmark,
       color: 'bg-purple-500/10 text-purple-500',
-      desc: 'Completed Payouts'
+      desc: `Completed Payouts - ${dateLabel}`
     }
   ]
 
@@ -100,7 +116,7 @@ export const StatsCards = ({ stats, isLoading, variant = 'all' }: StatsProps) =>
             </div>
           </div>
           <div className="flex flex-col gap-1">
-             <h2 className="text-2xl font-bold flex items-center gap-2">
+             <h2 className="text-2xl font-bold flex items-center gap-2 text-secondary-foreground">
                {card.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                <img 
                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} 

@@ -17,9 +17,9 @@ const DashFooter = () => {
           <p className=" text-xs md:flex hidden  min-h-[1rem]">
               © {new Date().getFullYear()} CREX RentPrompts Pvt Ltd. All rights reserved.
             </p>
-        <div className="flex mt-2 lg:mt-0 items-center lg:items-center lg:justify-start justify-center space-x-6 text-primary">
+        <div className="flex mt-2 lg:mt-0 items-center lg:items-center lg:justify-start justify-center space-x-6 text-white">
               <Link
-                className="hover:text-indigo-500"
+                className="text-white hover:text-indigo-500"
                 href="https://www.facebook.com/share/TxVFGpBgLVKkNLgS/?mibextid=qi2Omg"
                 target="_blank"
                 rel="noreferrer"
@@ -39,7 +39,7 @@ const DashFooter = () => {
                 </svg>
               </Link>
               <Link
-                className="hover:text-indigo-500"
+                className="text-white hover:text-indigo-500"
                 href="https://www.instagram.com/rentprompts/"
                 target="_blank"
                 rel="noreferrer"
@@ -59,7 +59,7 @@ const DashFooter = () => {
                 </svg>
               </Link>
               <Link
-                className="hover:text-indigo-500"
+                className="text-white hover:text-indigo-500"
                 href="https://x.com/RentPrompts"
                 target="_blank"
                 rel="noreferrer"
@@ -75,7 +75,7 @@ const DashFooter = () => {
                 </svg>
               </Link>
               <Link
-                className="hover:text-indigo-500"
+                className="text-white hover:text-indigo-500"
                 href="https://www.linkedin.com/company/crex-rentprompts" // Add the LinkedIn URL here
                 target="_blank"
                 rel="noreferrer"

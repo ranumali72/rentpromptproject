@@ -226,10 +226,10 @@ export const SidebarLink = ({
 
   // Define the common class names for both link types
   const commonClasses = cn(
-    "flex items-center justify-start gap-3 group/sidebar py-2.5 px-3 rounded-lg relative hover:text-sidebar-primary transition-colors duration-200 w-fit md:w-auto",
+    "flex items-center justify-start gap-3 group/sidebar py-2.5 px-3 rounded-lg relative transition-colors duration-200 w-fit md:w-auto",
     isActive 
-      ? "bg-sidebar-primary/10 text-primary font-semibold" 
-      : "hover:bg-muted/50",
+      ? "text-secondary-foreground font-medium bg-sidebar-primary/10 rounded-md font-semibold" 
+      : "text-white hover:text-sidebar-primary hover:bg-muted/50",
     className
   );
 

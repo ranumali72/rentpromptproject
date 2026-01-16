@@ -38,9 +38,9 @@ export const AnalyticsSystemNotice = ({ isAdmin = false }: { isAdmin?: boolean }
                     className="overflow-hidden"
                 >
                     <Alert className={`${isAdmin ? 'border-yellow-500/50 bg-yellow-500/10' : 'border-blue-500/50 bg-blue-500/10'} relative`}>
-                        <Info className={`h-4 w-4 ${isAdmin ? 'text-yellow-600 dark:text-yellow-400' : 'text-blue-600 dark:text-blue-400'}`} />
-                        <AlertTitle className={`${isAdmin ? 'text-yellow-600 dark:text-yellow-400' : 'text-blue-600 dark:text-blue-400'} font-semibold mb-1`}>
-                            {isAdmin ? 'System Migration Notice' : 'System Upgrade Update'}
+                        <Info className={`h-4 w-4 ${isAdmin ? 'text-yellow-600 dark:text-yellow-400' : 'text-secondary-foreground dark:text-blue-400'}`} />
+                        <AlertTitle className={`${isAdmin ? 'text-yellow-600 dark:text-yellow-400' : 'text-secondary-foreground dark:text-blue-400'} font-semibold mb-1`}>
+                            {isAdmin ? 'System Migration Notice' : 'System Update'}
                         </AlertTitle>
                         <AlertDescription className="text-muted-foreground text-xs md:text-sm pr-6 whitespace-normal break-words">
                             {isAdmin 

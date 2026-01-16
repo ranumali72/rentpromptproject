@@ -40,6 +40,8 @@ const DataCards: React.FC<ItemsListProps> = ({ userId }) => {
   }
 
   return (
+    <>
+    <h2 className="text-lg font-semibold mb-3 text-secondary-foreground">Content Inventory</h2>
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 w-full">
         <InventoryCard 
             title="AI Apps" 
@@ -66,12 +68,13 @@ const DataCards: React.FC<ItemsListProps> = ({ userId }) => {
             color="text-pink-500" 
         />
         <InventoryCard 
-            title="Remix/Wins" 
+            title="Battle/Remixes" 
             counts={data?.remixes} 
             icon={Trophy} 
             color="text-yellow-500" 
         />
     </div>
+    </>
   );
 };
 

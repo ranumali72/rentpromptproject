@@ -4,6 +4,21 @@ import { Skeleton } from "@/components/ui/skeleton"
 interface EarningsTrendChartProps {
   data: Array<{ date: string; amount: number }>
   isLoading: boolean
+  dateRange?: '7d' | '30d' | '60d' | '90d' | '180d' | '365d' | 'all'
+}
+
+// Helper function to get human-readable date range label
+const getDateRangeLabel = (dateRange?: string): string => {
+  switch (dateRange) {
+    case '7d': return 'Last 7 Days'
+    case '30d': return 'Last 30 Days'
+    case '60d': return 'Last 60 Days'
+    case '90d': return 'Last 90 Days'
+    case '180d': return 'Last 180 Days'
+    case '365d': return 'Last 365 Days'
+    case 'all': return 'All Time'
+    default: return 'Selected Period'
+  }
 }
 
 const CustomTooltip = ({ active, payload, label }: any) => {
@@ -35,7 +50,8 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null
 }
 
-export const EarningsTrendChart = ({ data, isLoading }: EarningsTrendChartProps) => {
+export const EarningsTrendChart = ({ data, isLoading, dateRange }: EarningsTrendChartProps) => {
+  const dateLabel = getDateRangeLabel(dateRange)
   if (isLoading) {
     return (
         <div className="w-full rounded-xl border bg-card p-6 shadow-sm h-96">
@@ -76,7 +92,7 @@ export const EarningsTrendChart = ({ data, isLoading }: EarningsTrendChartProps)
 
   return (
     <div className="w-full h-full rounded-xl border bg-card p-6 shadow-sm flex flex-col">
-      <h3 className="text-lg font-semibold mb-6">Daily Earnings - Last 30 Days</h3>
+      <h3 className="text-lg font-semibold mb-6">Daily Earnings - {dateLabel}</h3>
       <div className="flex-1 w-full min-h-[250px]">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart

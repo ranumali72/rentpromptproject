@@ -17,7 +17,7 @@ import { AnalyticsSystemNotice } from './AnalyticsSystemNotice'
 import { OrderHistoryTable } from './OrderHistoryTable'
 
 export default function AnalyticsView({ user }: { user: any }) {
-  const [dateRange, setDateRange] = useState<'30d' | '60d' | '90d' | '180d' | '365d' | 'all'>('30d')
+  const [dateRange, setDateRange] = useState<'7d' | '30d' | '60d' | '90d' | '180d' | '365d' | 'all'>('7d')
   const { data: stats, isLoading } = useAnalyticsStats(dateRange)
 
   return (
@@ -30,7 +30,7 @@ export default function AnalyticsView({ user }: { user: any }) {
       <div className="h-full px-4 py-4 md:px-6 md:py-6 space-y-6">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="flex flex-col gap-1.5">
-                <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[hsl(var(--card-foreground))]">
+                <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-secondary-foreground">
                     Financial Overview
                 </h1>
                 <p className="text-sm md:text-base text-muted-foreground text-wrap sm:max-w-full">
@@ -75,7 +75,7 @@ export default function AnalyticsView({ user }: { user: any }) {
             <TabsContent value="overview" className="space-y-8 outline-none animate-in fade-in-50 duration-500">
                 
                 {/* 1. Key Financial Stats */}
-                <StatsCards stats={stats} isLoading={isLoading} variant="all" />
+                <StatsCards stats={stats} isLoading={isLoading} variant="all" dateRange={dateRange} />
 
                 {/* 1.5 Market Opportunities (Creator Hints) - DEFERRED FOR NEXT RELEASE */}
                 {/* <MarketOpportunities /> */}
@@ -83,7 +83,7 @@ export default function AnalyticsView({ user }: { user: any }) {
                 {/* 2. Charts Section */}
                 <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3">
                     <div className="lg:col-span-2">
-                        <EarningsTrendChart data={stats?.earningsTrend} isLoading={isLoading} />
+                        <EarningsTrendChart data={stats?.earningsTrend} isLoading={isLoading} dateRange={dateRange} />
                     </div>
                      <div className="lg:col-span-1">
                         <FinancePieChart 

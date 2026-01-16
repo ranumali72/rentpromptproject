@@ -39,7 +39,7 @@ export const InventoryCard = ({ title, counts, icon: Icon, color }: InventoryCar
                             <Icon className={`w-5 h-5 ${color}`} />
                         </div>
                         <div>
-                            <span className="text-2xl font-bold block text-foreground">{total}</span>
+                            <span className="text-2xl font-bold block text-secondary-foreground">{total}</span>
                             <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{title}</span>
                         </div>
                     </div>
@@ -49,15 +49,15 @@ export const InventoryCard = ({ title, counts, icon: Icon, color }: InventoryCar
                         <p className="font-semibold text-xs text-muted-foreground uppercase border-b pb-1 mb-1">{title} Status</p>
                         <div className="flex items-center justify-between text-sm">
                             <span className="flex items-center gap-2 text-green-600"><CheckCircle2 className="w-3 h-3" /> Approved</span>
-                            <span className="font-mono font-medium">{counts?.approved || 0}</span>
+                            <span className="font-mono font-medium text-secondary-foreground">{counts?.approved || 0}</span>
                         </div>
                         <div className="flex items-center justify-between text-sm">
                             <span className="flex items-center gap-2 text-amber-600"><Clock className="w-3 h-3" /> Pending</span>
-                            <span className="font-mono font-medium">{counts?.pending || 0}</span>
+                            <span className="font-mono font-medium text-secondary-foreground">{counts?.pending || 0}</span>
                         </div>
                         <div className="flex items-center justify-between text-sm">
                             <span className="flex items-center gap-2 text-red-600"><XCircle className="w-3 h-3" /> Denied</span>
-                            <span className="font-mono font-medium">{counts?.denied || 0}</span>
+                            <span className="font-mono font-medium text-secondary-foreground">{counts?.denied || 0}</span>
                         </div>
                     </div>
                 </TooltipContent>

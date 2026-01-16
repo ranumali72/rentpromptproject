@@ -271,7 +271,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                     <InventoryCard title="Prompts" counts={inventory?.prompts} icon={FileText} color="text-purple-500" />
                     <InventoryCard title="Assets" counts={inventory?.products} icon={Image} color="text-emerald-500" />
                     <InventoryCard title="Blogs" counts={inventory?.blogs} icon={BarChart3} color="text-pink-500" />
-                    <InventoryCard title="Remix/Wins" counts={inventory?.remixes} icon={Trophy} color="text-yellow-500" />
+                    <InventoryCard title="Battle/Remixes" counts={inventory?.remixes} icon={Trophy} color="text-yellow-500" />
                 </div>
             </div>
 
@@ -291,7 +291,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                     <TabsTrigger value="prompts" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><FileText className="w-4 h-4"/> Top Prompts</TabsTrigger>
                     <TabsTrigger value="assets" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><Image className="w-4 h-4"/> Top Assets</TabsTrigger>
                     <TabsTrigger value="blogs" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><BarChart3 className="w-4 h-4"/> Top Blogs</TabsTrigger>
-                    <TabsTrigger value="battles" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><Trophy className="w-4 h-4"/> Battle & Remix</TabsTrigger>
+                    <TabsTrigger value="battles" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><Trophy className="w-4 h-4"/> Battle & Remixes</TabsTrigger>
                 </TabsList>
 
                     <TabsContent value="apps" className="animate-in fade-in-50">
