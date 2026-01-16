@@ -172,21 +172,35 @@ const resolveCourseImageUrl = (course?: Course | null): string => {
       if (typeof thumbnail === "object" && thumbnail.url)
         return thumbnail.url as string;
     }
-    if (typeof (course as any)?.image === "string")
-      return (course as any).image as string;
-  } catch {}
-  return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-};
-const resolveCourseDemoVideoUrl = (course?: Course | null): string => {
-  try {
-    // Use thumbnail if available
+    // Fallback to demoVideo if thumbnail is missing
     const demoVideo = (course as any)?.demoVideo;
     if (demoVideo) {
       if (typeof demoVideo === "string") return demoVideo;
       if (typeof demoVideo === "object" && demoVideo.url)
         return demoVideo.url as string;
     }
-  } catch {}
+    if (typeof (course as any)?.image === "string")
+      return (course as any).image as string;
+  } catch { }
+  return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+};
+const resolveCourseDemoVideoUrl = (course?: Course | null): string => {
+  try {
+    // Use demoVideo if available
+    const demoVideo = (course as any)?.demoVideo;
+    if (demoVideo) {
+      if (typeof demoVideo === "string") return demoVideo;
+      if (typeof demoVideo === "object" && demoVideo.url)
+        return demoVideo.url as string;
+    }
+    // Fallback to thumbnail if demoVideo is missing
+    const thumbnail = (course as any)?.thumbnail;
+    if (thumbnail) {
+      if (typeof thumbnail === "string") return thumbnail;
+      if (typeof thumbnail === "object" && thumbnail.url)
+        return thumbnail.url as string;
+    }
+  } catch { }
   return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
 };
 
@@ -200,23 +214,10 @@ export default function courseDetail({
   const [queryModalOpen, setQueryModalOpen] = useState(false);
   const [expandedDescription, setExpandedDescription] = useState(false);
   const [show, setShow] = useState(false);
-  const [playVideo, setPlayVideo] = useState(false);
   const [actionType, setActionType] = useState<"apply" | "download">("apply");
-
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const topVideoRef = useRef<HTMLVideoElement | null>(null);
+  const stickyVideoRef = useRef<HTMLVideoElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
-
-  const handleMouseEnter = () => {
-    videoRef.current?.play();
-    setPlayVideo(true);
-  };
-
-  const handleMouseLeave = () => {
-    if (videoRef.current) {
-      videoRef.current.pause();
-      setPlayVideo(false);
-    }
-  };
 
   useEffect(() => {
     if (!initialCourse) {
@@ -283,6 +284,44 @@ export default function courseDetail({
 
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isDemoOpen, setIsDemoOpen] = useState(false);
+  const [previewPlaying, setPreviewPlaying] = useState(false);
+  const [demoPlaying, setDemoPlaying] = useState(false);
+  const previewVideoRef = useRef<HTMLVideoElement>(null);
+  const demoVideoRef = useRef<HTMLVideoElement>(null);
+
+  const startPreviewWithSound = () => {
+    if (previewVideoRef.current) {
+      if (previewVideoRef.current.paused) {
+        previewVideoRef.current.muted = false;
+        previewVideoRef.current.play();
+        setPreviewPlaying(true);
+      } else {
+        previewVideoRef.current.pause();
+        setPreviewPlaying(false);
+      }
+    }
+  };
+
+  const startDemoWithSound = () => {
+    if (demoVideoRef.current) {
+      if (demoVideoRef.current.paused) {
+        demoVideoRef.current.muted = false;
+        demoVideoRef.current.play();
+        setDemoPlaying(true);
+      } else {
+        demoVideoRef.current.pause();
+        setDemoPlaying(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!isPreviewOpen) setPreviewPlaying(false);
+  }, [isPreviewOpen]);
+
+  useEffect(() => {
+    if (!isDemoOpen) setDemoPlaying(false);
+  }, [isDemoOpen]);
 
   // Helper function to get description text
   const getDescriptionText = (
@@ -482,142 +521,92 @@ export default function courseDetail({
         typeof course.instructor?.bio === "string"
           ? course.instructor.bio
           : course.instructor?.bio
-          ? String(course.instructor.bio)
-          : "",
+            ? String(course.instructor.bio)
+            : "",
       image:
         typeof course.instructor?.image === "object" &&
-        course.instructor?.image?.url
+          course.instructor?.image?.url
           ? course.instructor.image.url
           : typeof course.instructor?.image === "string"
-          ? course.instructor.image
-          : undefined,
+            ? course.instructor.image
+            : undefined,
     },
   };
 
   return (
     <>
-      <div className="lg:flex bg-background flex flex-col lg:flex-row justify-center px-8 sm:px-8 lg:px-12 pt-20">
+      <div className="lg:flex bg-background flex flex-col lg:flex-row justify-center px-8 sm:px-8 lg:px-12 pt-16 lg:pt-20 relative z-10 min-h-[100dvh] lg:min-h-0">
         <div
-          className={`order-1 lg:order-2 pt-16 lg:pt-0  mw-full lg:w-[30%] lg:mt-24 md:mt-16 sm:mt-16`}
+          className={`order-1 lg:order-2 pt-16 lg:pt-0 w-full lg:w-[30%] lg:mt-24 md:mt-16 sm:mt-16`}
         >
           {/* <div className={`max-w-xl w-[410px] hidden lg:flex ${show ? "opacity-100 visible" : "opacity-0 hidden"}`}>.</div> */}
 
           <div className="pt-0">
-            <div
-              className={`w-full max-w-xl mx-auto text-center ${
-                show ? "opacity-0" : "opacity-100 block"
-              }`}
-            >
+            <div className="w-full max-w-xl mx-auto text-center">
               <div
-                className={`relative w-full aspect-video rounded-t-2xl overflow-hidden shadow-2xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] ${
-                  (course as any)?.demoVideo
-                    ? "cursor-pointer"
-                    : "cursor-default"
-                }`}
+                className={`relative w-full aspect-video rounded-2xl lg:rounded-b-none lg:rounded-t-2xl overflow-hidden ${(course as any)?.thumbnail || (course as any)?.demoVideo
+                  ? "cursor-pointer"
+                  : "cursor-default"
+                  }`}
               >
-                <video
-                  ref={videoRef}
-                  src={resolveCourseImageUrl(course)}
-                  className="w-full h-full object-cover"
-                  muted
-                  loop
-                  onMouseEnter={() =>
-                    (course as any)?.demoVideo && handleMouseEnter()
-                  }
-                  onMouseLeave={() =>
-                    (course as any)?.demoVideo && handleMouseLeave()
-                  }
-                  onError={(e) => {
-                    (
-                      e.target as HTMLVideoElement
-                    ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
-                  }}
-                />
+                {(course as any)?.thumbnail || (course as any)?.demoVideo ? (
+                  <video
+                    ref={topVideoRef}
+                    src={resolveCourseImageUrl(course)}
+                    className="w-full h-full object-cover"
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    onMouseEnter={() => topVideoRef.current?.play()}
+                    onMouseLeave={() => topVideoRef.current?.pause()}
+                    onError={(e) => {
+                      (
+                        e.target as HTMLVideoElement
+                      ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
+                    }}
+                  />
+                ) : (
+                  <div className="w-full h-full relative">
+                    <Image
+                      src="https://testassets.rentprompts.com/ai-neural-network-brain-a806d5d5fd1d.webp"
+                      alt={course.title}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                )}
                 <div className="absolute inset-0 bg-black/50" />
 
                 {/* Play Button - Only show if video exists */}
-                {(course as any)?.demoVideo && (
+                {((course as any)?.thumbnail || (course as any)?.demoVideo) && (
                   <button
-                    onMouseEnter={() => handleMouseEnter()}
-                    onMouseLeave={() => handleMouseLeave()}
                     onClick={() => setIsPreviewOpen(true)}
                     className="absolute inset-0 flex items-center justify-center pointer-events-auto"
                   >
-                    {!playVideo && (
-                      <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-xl">
-                        <Play className="w-8 h-8 text-black" />
-                      </div>
-                    )}
+                    <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center">
+                      <Play className="w-8 h-8 text-black" />
+                    </div>
                   </button>
                 )}
 
                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm font-semibold">
-                  {(course as any)?.demoVideo ? "Preview this course" : ""}
+                  {(course as any)?.thumbnail || (course as any)?.demoVideo
+                    ? "Preview this course"
+                    : ""}
                 </div>
 
-                <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-                  <DialogContent className=" max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl max-h-[90vh] overflow-y-auto p-2 gap-0 ">
-                    <button
-                      onClick={() => setIsPreviewOpen(false)}
-                      className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
-                      aria-label="Close"
-                    >
-                      <X className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                    </button>
-                    <DialogHeader>
-                      <DialogTitle className="">Course Preview</DialogTitle>
-                      <DialogDescription>
-                        <div className="space-y-2 mt-2 mb-2">
-                          <p className="font-semibold">{course.title}</p>
-                        </div>
-                      </DialogDescription>
-                    </DialogHeader>
-
-                    <div>
-                      <video
-                        src={resolveCourseImageUrl(course)}
-                        className="w-full h-full object-cover"
-                        autoPlay
-                        muted
-                        controls
-                        loop
-                        playsInline
-                        preload="auto"
-                        onError={(e) => {
-                          (
-                            e.target as HTMLImageElement
-                          ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-                        }}
-                      />
-                    </div>
-
-                    <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setIsPreviewOpen(false)}
-                        className="w-full sm:w-auto"
-                      >
-                        Cancel
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
-              </div>
-            </div>
-          </div>
-          <div
-            className={`w-full max-w-xl mx-auto  ${
-              show ? "opacity-0" : "opacity-100"
-            }`}
-          >
+              </div >
+            </div >
+          </div >
+          <div className="w-full max-w-xl mx-auto hidden lg:block">
             <div
-              className="bg-[#0F0F11]/40 backdrop-blur-xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] 
-                          rounded-b-2xl px-4 py-2 border border-white/10 w-full max-w-xl  "
+              className="bg-[#0F0F11]/40 backdrop-blur-xl 
+                          rounded-b-2xl px-6 py-8 border border-white/10 w-full max-w-xl shadow-2xl"
             >
               {/* Price Row */}
               <div className="flex items-center gap-3">
-                <h2 className="text-4xl font-extrabold bg-gradient-to-tr from-[#0166D5] via-[#7D70DD] to-[#F579E4] inline-block text-transparent bg-clip-text">
+                <h2 className="text-4xl font-extrabold text-white">
                   {course.cost === 0 ? "Free" : `₹${course.cost}`}
                 </h2>
                 {/* New code */}
@@ -628,7 +617,7 @@ export default function courseDetail({
                 )}
               </div>
 
-              <h3 className="text-lg font-semibold text-white">
+              <h3 className="text-xl font-bold text-white mt-6 mb-3">
                 This Course Includes :
               </h3>
 
@@ -647,22 +636,23 @@ export default function courseDetail({
                 </li>
               </ul>
 
-              <Button
+              {/* <Button
                 variant="gradient"
                 size="lg"
-                className="w-full mt-4 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 shadow-lg cursor-pointer "
+                className="w-full mt-4 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 cursor-pointer "
                 onClick={() => setModalOpen(true)}
               >
-                Buy Now
-              </Button>
+                {course.isFree || (course.cost ?? 0) === 0
+                  ? "Get Free Course"
+                  : "Enroll Now"}
+              </Button > */}
               <Button
                 variant="outline"
                 size="lg"
-                className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1 w-full mt-4 py-4  text-lg rounded-xl hover:scale-105  shadow-lg cursor-pointer"
+                className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 w-full mt-4 py-4 text-lg rounded-xl hover:scale-105 cursor-pointer"
                 onClick={() => setQueryModalOpen(true)}
               >
-                Contact
-                <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+                Send Query
               </Button>
 
               {/* <Button
@@ -677,189 +667,145 @@ export default function courseDetail({
               {/* {(course.isFree || (course.cost ?? 0) === 0) ? 'Get Free Course' : `Contact ${course.cost}`} */}
               {/* {(course.isFree || (course.cost ?? 0) === 0) ? 'Get Free Course' : `Contact ${course.cost}`} */}
               {/* </Button> */}
-            </div>
-          </div>
+            </div >
+          </div >
 
-          {show && (
-            <div
-              ref={cardRef}
-              className={`max-w-xl mx-auto hidden lg:block fixed top-28 right-14 w-[27%] ${
-                show ? "opacity-100 visible" : "opacity-0 hidden cursor-pointer"
+          <div
+            ref={cardRef}
+            className={`max-w-xl mx-auto hidden lg:block fixed top-28 right-14 w-[27%] transition-all duration-500 ease-in-out ${show ? "opacity-100 visible translate-y-0" : "opacity-0 invisible translate-y-8 pointer-events-none"
               }`}
-            >
-              <div className="">
-                <div
-                  className={`relative w-full aspect-video rounded-t-2xl overflow-hidden shadow-2xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] ${
-                    (course as any)?.demoVideo
-                      ? "cursor-pointer"
-                      : "cursor-default"
+          >
+            <div className="">
+              <div
+                className={`relative w-full aspect-video rounded-t-2xl overflow-hidden ${(course as any)?.thumbnail || (course as any)?.demoVideo
+                  ? "cursor-pointer"
+                  : "cursor-default"
                   }`}
-                >
+              >
+                {(course as any)?.thumbnail || (course as any)?.demoVideo ? (
                   <video
-                    ref={videoRef}
+                    ref={stickyVideoRef}
                     src={resolveCourseImageUrl(course)}
                     className="w-full h-full object-cover"
                     muted
                     loop
-                    onMouseEnter={() =>
-                      (course as any)?.demoVideo && handleMouseEnter()
-                    }
-                    onMouseLeave={() =>
-                      (course as any)?.demoVideo && handleMouseLeave()
-                    }
+                    playsInline
+                    preload="auto"
+                    onMouseEnter={() => stickyVideoRef.current?.play()}
+                    onMouseLeave={() => stickyVideoRef.current?.pause()}
                     onError={(e) => {
                       (
                         e.target as HTMLVideoElement
                       ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
                     }}
                   />
-                  <div className="absolute inset-0 bg-black/50" />
-
-                  {/* Play Button - Only show and allow click if video exists */}
-                  {(course as any)?.demoVideo && (
-                    <button
-                      onMouseEnter={() => handleMouseEnter()}
-                      onMouseLeave={() => handleMouseLeave()}
-                      onClick={() => setIsPreviewOpen(true)}
-                      className="absolute inset-0 flex items-center justify-center cursor-pointer"
-                    >
-                      {!playVideo && (
-                        <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-xl">
-                          <Play className="w-8 h-8 text-black" />
-                        </div>
-                      )}
-                    </button>
-                  )}
-
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm font-semibold">
-                    {(course as any)?.demoVideo ? "Preview this course" : ""}
+                ) : (
+                  <div className="w-full h-full relative">
+                    <Image
+                      src="https://testassets.rentprompts.com/ai-neural-network-brain-a806d5d5fd1d.webp"
+                      alt={course.title}
+                      fill
+                      className="object-cover"
+                    />
                   </div>
+                )}
+                <div className="absolute inset-0 bg-black/50" />
 
-                  <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-                    <DialogContent className=" max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl max-h-[90vh] overflow-y-auto p-2 gap-0 ">
-                      <button
-                        onClick={() => setIsPreviewOpen(false)}
-                        className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
-                        aria-label="Close"
-                      >
-                        <X className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                      </button>
-                      <DialogHeader>
-                        <DialogTitle className="">Course Preview</DialogTitle>
-                        <DialogDescription>
-                          <div className="space-y-2 mt-2 mb-2">
-                            <p className="font-semibold">{course.title}</p>
-                          </div>
-                        </DialogDescription>
-                      </DialogHeader>
-
-                      <div>
-                        <video
-                          src={resolveCourseImageUrl(course)}
-                          className="w-full h-full object-cover"
-                          autoPlay
-                          muted
-                          controls
-                          loop
-                          playsInline
-                          preload="auto"
-                          onError={(e) => {
-                            (
-                              e.target as HTMLImageElement
-                            ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-                          }}
-                        />
-                      </div>
-
-                      <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => setIsPreviewOpen(false)}
-                          className="w-full sm:w-auto"
-                        >
-                          Cancel
-                        </Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-                </div>
-                <div
-                  className="bg-[#0F0F11]/40 backdrop-blur-xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] 
-                          rounded-b-2xl px-4 py-2 border border-white/10 w-full max-w-xl  "
-                >
-                  {/* Price Row */}
-                  <div className="flex items-center gap-3">
-                    <h2 className="text-4xl font-extrabold bg-gradient-to-tr from-[#0166D5] via-[#7D70DD] to-[#F579E4] inline-block text-transparent bg-clip-text">
-                      {course.cost === 0 ? "Free" : `₹${course.cost}`}
-                    </h2>
-                    {/* Discounted Price */}
-                    {course.originalPrice &&
-                      course.originalPrice > course.cost && (
-                        <span className="text-xl text-gray-400 line-through">
-                          ₹{course.originalPrice}
-                        </span>
-                      )}
-                  </div>
-
-                  <h3 className="text-lg font-semibold text-white mt-2">
-                    This Course Includes :
-                  </h3>
-
-                  <ul className="mt-2 space-y-2 text-gray-300 text-sm">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-500" /> No
-                      Pre-requisite Required
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-500" /> 170+
-                      hours On-Demand Video
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-500" /> 400+ AI
-                      Questions (asked by Top Companies)
-                    </li>
-                  </ul>
-
-                  <Button
-                    variant="gradient"
-                    size="lg"
-                    className="w-full mt-4 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 shadow-lg cursor-pointer "
-                    onClick={() => setModalOpen(true)}
+                {/* Play Button - Only show and allow click if video exists */}
+                {((course as any)?.thumbnail || (course as any)?.demoVideo) && (
+                  <button
+                    onClick={() => setIsPreviewOpen(true)}
+                    className="absolute inset-0 flex items-center justify-center cursor-pointer"
                   >
-                    Buy Now
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1 w-full mt-4 py-4  text-lg rounded-xl hover:scale-105  shadow-lg cursor-pointer"
-                    onClick={() => setQueryModalOpen(true)}
-                  >
-                    Contact
-                    <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
-                  </Button>
+                    <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-xl">
+                      <Play className="w-8 h-8 text-black" />
+                    </div>
+                  </button>
+                )}
+
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm font-semibold">
+                  {(course as any)?.thumbnail || (course as any)?.demoVideo
+                    ? "Preview this course"
+                    : ""}
                 </div>
+
               </div>
-            </div>
-          )}
+              <div
+                className="bg-[#0F0F11]/40 backdrop-blur-xl 
+                          rounded-b-2xl px-6 py-8 border border-white/10 w-full max-w-xl shadow-2xl"
+              >
+                {/* Price Row */}
+                <div className="flex items-center gap-3">
+                  <h2 className="text-4xl font-extrabold text-white">
+                    {course.cost === 0 ? "Free" : `₹${course.cost}`}
+                  </h2>
+                  {/* Discounted Price */}
+                  {course.originalPrice &&
+                    course.originalPrice > course.cost && (
+                      <span className="text-xl text-gray-400 line-through">
+                        ₹{course.originalPrice}
+                      </span>
+                    )}
+                </div>
+
+                <h3 className="text-lg font-semibold text-white mt-2">
+                  This Course Includes :
+                </h3>
+
+                <ul className="mt-2 space-y-2 text-gray-300 text-sm">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500" /> No
+                    Pre-requisite Required
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500" /> 170+
+                    hours On-Demand Video
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500" /> 400+ AI
+                    Questions (asked by Top Companies)
+                  </li>
+                </ul>
+
+                <Button
+                  variant="gradient"
+                  size="lg"
+                  className="w-full mt-4 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 cursor-pointer "
+                  onClick={() => setModalOpen(true)}
+                >
+                  {course.isFree || (course.cost ?? 0) === 0
+                    ? "Get Free Course"
+                    : "Enroll Now"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 w-full mt-4 py-4 text-lg rounded-xl hover:scale-105 cursor-pointer"
+                  onClick={() => setQueryModalOpen(true)}
+                >
+                  Send Query
+                </Button>
+              </div>
+            </div >
+          </div >
           {/* sqdefergrgrtjytj */}
-        </div>
-        <div className="lg:order-1 pt-16 h-full lg:pt-0 order-2 w-full lg:w-[70%] lg:pr-12 mt-2 lg:mt-24 md:mt-16 sm:mt-20">
+        </div >
+        <div className="lg:order-1 pt-12 lg:pt-0 order-2 w-full lg:w-[70%] lg:pr-12 mt-6 lg:mt-44 md:mt-16 sm:mt-20">
           <div className="pt-0 lg:min-h-[36rem] h-full">
             {/* Title & Subtitle */}
             <div className="text-start ">
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight tracking-tight">
+              <h1 className="heading-1 text-left text-3xl md:text-5xl text-white leading-tight tracking-tight">
                 {courseData.title}
               </h1>
-              <p className="text-muted-foreground text-base md:text-lg max-w-2xl text-start mt-4 lg:mt-10 md:mt-8 sm:mt-2">
+              <p className="text-white text-lg md:text-xl font-medium max-w-2xl text-left mt-4 lg:mt-10 md:mt-8 sm:mt-2">
                 {courseData.subtitle}
               </p>
             </div>
 
             {/* Feature Icons */}
-            <div className="w-full max-w-3xl mx-auto mt-5 lg:mt-12 md:mt-8 sm:mt-6">
-              {/* Mobile: Single row without scroll */}
-              <div className="flex md:hidden gap-3 justify-between px-2">
+            {/* <div className="w-full max-w-3xl mx-auto mt-5 lg:mt-12 md:mt-8 sm:mt-6"> */}
+            {/* Mobile: Single row without scroll */}
+            {/* <div className="flex md:hidden gap-3 justify-between px-2">
                 <div className="flex items-center gap-1.5 flex-1 justify-center">
                   <Clock className="w-4 h-4 text-primary flex-shrink-0" />
                   <span className="text-[10px] text-foreground/90 font-medium">
@@ -880,40 +826,40 @@ export default function courseDetail({
                     {courseData.category}
                   </span>
                 </div>
-              </div>
+              </div> */}
 
-              {/* Desktop: Grid layout */}
-              <div className="hidden md:grid md:grid-cols-3 gap-6 text-center">
-                <div className="flex flex-col items-center gap-2">
-                  <Clock className="w-6 h-6 text-primary" />
-                  <span className="text-sm text-foreground/90 font-medium">
-                    {courseData.duration}
-                  </span>
-                </div>
+            {/* Desktop: Grid layout */}
+            {/* <div className="hidden md:grid md:grid-cols-3 gap-6 text-center">
+                  <div className="flex flex-col items-center gap-2">
+                    <Clock className="w-6 h-6 text-primary" />
+                    <span className="text-sm text-foreground/90 font-medium">
+                      {courseData.duration}
+                    </span>
+                  </div>
 
-                <div className="flex flex-col items-center gap-2">
-                  <Globe className="w-6 h-6 text-primary" />
-                  <span className="text-sm text-foreground/90 font-medium">
-                    {courseData.countries}
-                  </span>
-                </div>
+                  <div className="flex flex-col items-center gap-2">
+                    <Globe className="w-6 h-6 text-primary" />
+                    <span className="text-sm text-foreground/90 font-medium">
+                      {courseData.countries}
+                    </span>
+                  </div>
 
-                <div className="flex flex-col items-center gap-2">
-                  <Users className="w-6 h-6 text-primary" />
-                  <span className="text-sm text-foreground/90 font-medium">
-                    {courseData.category}
-                  </span>
-                </div>
-              </div>
-            </div>
+                  <div className="flex flex-col items-center gap-2">
+                    <Users className="w-6 h-6 text-primary" />
+                    <span className="text-sm text-foreground/90 font-medium">
+                      {courseData.category}
+                    </span>
+                  </div>
+                </div> */}
+            {/* </div> */}
 
             {/* Action Buttons - Sticky on Mobile */}
             <div className="sticky bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm p-4 sm:relative sm:bg-transparent sm:backdrop-blur-none sm:p-0 z-40">
-              <div className="flex flex-row items-center justify-center gap-3 sm:gap-4 max-w-[1400px] mx-auto mt-8 sm:mt-12 md:mt-16 lg:mt-12">
+              <div className="flex flex-row items-center justify-start gap-3 sm:gap-4 mt-8 sm:mt-12 md:mt-16 lg:mt-12">
                 <Button
                   size="lg"
-                  variant="outline"
-                  className="white font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300 shadow-lg"
+                  variant="gradient"
+                  className="white font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300"
                   onClick={() => {
                     setActionType("apply");
                     setModalOpen(true);
@@ -927,8 +873,8 @@ export default function courseDetail({
                 {(course as any)?.brochure && (
                   <Button
                     size="lg"
-                    variant="gradient"
-                    className="font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300 shadow-lg"
+                    variant="outline"
+                    className="font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300"
                     onClick={() => {
                       setActionType("download");
                       setModalOpen(true);
@@ -985,19 +931,18 @@ export default function courseDetail({
                             seats available
                           </span>
                           <span
-                            className={`px-2 py-1 text-xs rounded-full ${
-                              workshop.availableSeats > 5
-                                ? "bg-green-100 text-green-800"
-                                : workshop.availableSeats > 0
+                            className={`px-2 py-1 text-xs rounded-full ${workshop.availableSeats > 5
+                              ? "bg-green-100 text-green-800"
+                              : workshop.availableSeats > 0
                                 ? "bg-yellow-100 text-yellow-800"
                                 : "bg-red-100 text-red-800"
-                            }`}
+                              }`}
                           >
                             {workshop.availableSeats > 5
                               ? "Plenty of seats"
                               : workshop.availableSeats > 0
-                              ? "Limited seats"
-                              : "Fully booked"}
+                                ? "Limited seats"
+                                : "Fully booked"}
                           </span>
                         </div>
                       </div>
@@ -1025,177 +970,194 @@ export default function courseDetail({
               hasMaterials={course.hasMaterials ?? false}
             />
           )}
+        </div>
+      </div>
 
-          {/* Course Details Section */}
-          <div className="max-w-[1400px] mx-auto  pb-6 sm:pb-8 md:pb-12  space-y-6 sm:space-y-8 md:space-y-10 ">
-            {/* What You'll Learn - Only show if course has data */}
-            {courseData.whatYouLearn && courseData.whatYouLearn.length > 0 && (
-              <section className="space-y-3 md:space-y-6 mt-6">
-                <div className="space-y-3 md:space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 md:w-10 md:h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
-                      <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
-                    </div>
-                    <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">
-                      What You'll Learn
-                    </h2>
+      <div className="max-w-[1400px] mx-auto pb-6 sm:pb-8 md:pb-12 px-8 sm:px-8 lg:px-12 relative">
+        <div className="w-full lg:w-[70%] lg:pr-12 space-y-6 sm:space-y-8 md:space-y-10">
+          {/* What You'll Learn - Only show if course has data */}
+          {courseData.whatYouLearn && courseData.whatYouLearn.length > 0 && (
+            <section className="space-y-3 md:space-y-6 mt-6">
+              <div className="space-y-3 md:space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 md:w-10 md:h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
+                    <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-muted-foreground" />
                   </div>
-                  <div className="w-16 md:w-20 h-1 bg-green-500 rounded-full"></div>
+                  <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">
+                    What You'll Learn
+                  </h2>
+                </div>
+                <div className="w-16 md:w-20 h-1 text-muted-foreground rounded-full"></div>
+              </div>
+
+              <Card className="border-0 bg-gradient-to-br from-card/80 to-card/40 min-h-0">
+                <CardContent className="px-4 md:px-6 py-5 md:py-8">
+                  <div className="grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-x-16">
+                    {courseData.whatYouLearn.map((item, index) => (
+                      <div
+                        key={index}
+                        className="flex items-start gap-3 md:gap-4 group"
+                      >
+                        <div className="w-6 h-6 md:w-7 md:h-7 bg-green-500/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-green-500/20 transition-colors mt-0.5">
+                          <CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-muted-foreground" />
+                        </div>
+                        <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
+                          {item}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </section>
+          )}
+
+
+          {/* Program Overview */}
+          < section className="text-left space-y-4 md:space-y-6 pt-10 sm:pt-32 md:pt-36 lg:pt-14 lg:pb-3 " >
+            <div className="space-y-3 md:space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 md:w-10 md:h-10 bg-white/10 rounded-lg flex items-center justify-center">
+                    <BookOpen className="w-4 h-4 md:w-5 md:h-5 text-white" />
+                  </div>
+                  <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">
+                    Program Overview
+                  </h2>
                 </div>
 
-                <Card className="border-0 bg-gradient-to-br from-card/80 to-card/40 shadow-lg min-h-0">
-                  <CardContent className="px-4 md:px-6 py-5 md:py-8">
-                    <div className="grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-x-16">
-                      {courseData.whatYouLearn.map((item, index) => (
-                        <div
-                          key={index}
-                          className="flex items-start gap-3 md:gap-4 group"
-                        >
-                          <div className="w-6 h-6 md:w-7 md:h-7 bg-green-500/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-green-500/20 transition-colors mt-0.5">
-                            <CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
-                          </div>
-                          <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
-                            {item}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </section>
-            )}
+                {(course as any)?.demoVideo && (
+                  <Button
+                    // size="sm"
+                    // variant="gradient"
+                    // className="font-semibold px-6 py-3 sm:px-8 sm:py-4 rounded-xl text-sm sm:text-base md:text-lg min-w-[200px] w-full sm:w-auto hover:scale-105 transition-all duration-300 shadow-lg"
+                    variant="ghost"
+                    onClick={() => setIsDemoOpen(true)}
+                    className="text-white hover:text-primary/80  font-semibold pl-9 h-auto hover:bg-transparent "
+                  >
+                    {/* <use xlink:href="#icon-play"></use> */}
+                    {/* <Play className="w-2 h-3 text-black" /> */}
+                    <PlayCircleIcon className="w-3 h-3 text-black m-1 " />
 
-            {/* Program Overview */}
-            <section className="text-left space-y-4 md:space-y-6 pt-10 sm:pt-32 md:pt-36 lg:pt-14 lg:pb-3 ">
-              <div className="space-y-3 md:space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 md:w-10 md:h-10 bg-white/10 rounded-lg flex items-center justify-center">
-                      <BookOpen className="w-4 h-4 md:w-5 md:h-5 text-white" />
-                    </div>
-                    <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">
-                      Program Overview
-                    </h2>
-                  </div>
+                    <span className="text-white text-sm underline underline-offset-4 ">
+                      Demo Video
+                    </span>
+                  </Button>
+                )}
 
-                  {(course as any)?.demoVideo && (
-                    <Button
-                      // size="sm"
-                      // variant="gradient"
-                      // className="font-semibold px-6 py-3 sm:px-8 sm:py-4 rounded-xl text-sm sm:text-base md:text-lg min-w-[200px] w-full sm:w-auto hover:scale-105 transition-all duration-300 shadow-lg"
-                      variant="ghost"
-                      onClick={() => setIsDemoOpen(true)}
-                      className="text-white hover:text-primary/80  font-semibold pl-9 h-auto hover:bg-transparent "
+                <Dialog open={isDemoOpen} onOpenChange={setIsDemoOpen}>
+                  <DialogContent className=" max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl max-h-[90vh] overflow-y-auto p-0 gap-0 ">
+                    <button
+                      onClick={() => setIsDemoOpen(false)}
+                      className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
+                      aria-label="Close"
                     >
-                      {/* <use xlink:href="#icon-play"></use> */}
-                      {/* <Play className="w-2 h-3 text-black" /> */}
-                      <PlayCircleIcon className="w-3 h-3 text-black m-1 " />
+                      <X className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                    </button>
+                    <DialogHeader className="p-6 pb-2">
+                      <DialogTitle className="">Course Demo</DialogTitle>
+                      <DialogDescription>
+                        <div className="space-y-2 mt-2">
+                          <p className="font-semibold">{course.title}</p>
+                        </div>
+                      </DialogDescription>
+                    </DialogHeader>
 
-                      <span className="text-white text-sm underline underline-offset-4 ">
-                        Demo Video
-                      </span>
-                    </Button>
-                  )}
-
-                  <Dialog open={isDemoOpen} onOpenChange={setIsDemoOpen}>
-                    <DialogContent className=" max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl max-h-[90vh] overflow-y-auto p-2 gap-0 ">
-                      <button
-                        onClick={() => setIsDemoOpen(false)}
-                        className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
-                        aria-label="Close"
-                      >
-                        <X className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                      </button>
-                      <DialogHeader>
-                        <DialogTitle className="">Course Preview</DialogTitle>
-                        <DialogDescription>
-                          <div className="space-y-2 mt-2">
-                            <p className="font-semibold">{course.title}</p>
-                          </div>
-                        </DialogDescription>
-                      </DialogHeader>
-
-                      <div>
+                    <div className="px-6 py-4">
+                      <div className="relative group cursor-pointer aspect-video rounded-xl overflow-hidden bg-black">
                         <video
+                          ref={demoVideoRef}
                           src={resolveCourseDemoVideoUrl(course)}
-                          className="w-full h-full object-cover"
-                          autoPlay
+                          className="w-full h-full object-contain"
                           muted
                           controls
                           loop
                           playsInline
                           preload="auto"
+                          onPlay={() => setDemoPlaying(true)}
+                          onPause={() => setDemoPlaying(false)}
                           onError={(e) => {
                             (
-                              e.target as HTMLImageElement
-                            ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+                              e.target as HTMLVideoElement
+                            ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
                           }}
                         />
+                        {!demoPlaying && (
+                          <div
+                            className="absolute inset-0 flex items-center justify-center transition-all duration-300 bg-black/10"
+                            onClick={startDemoWithSound}
+                          >
+                            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/90 rounded-full flex items-center justify-center shadow-2xl transform group-hover:scale-110 transition-transform duration-300">
+                              <Play className="w-8 h-8 sm:w-10 sm:h-10 text-black fill-black ml-1" />
+                            </div>
+                          </div>
+                        )}
                       </div>
+                    </div>
 
-                      <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => setIsDemoOpen(false)}
-                          className="w-full sm:w-auto"
-                        >
-                          Cancel
-                        </Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-                </div>
-                <div className="w-16 md:w-20 h-1 bg-primary/20 rounded-full"></div>
-              </div>
+                    <DialogFooter className="p-6 pt-0 flex flex-col sm:flex-row items-end sm:justify-end gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setIsDemoOpen(false)}
+                        className="w-full sm:w-auto"
+                      >
+                        Cancel
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </div >
+              {/* <div className="w-16 md:w-20 h-1 bg-primary/20 rounded-full"></div> */}
+            </div >
 
-              <div className="space-y-4">
-                <div
-                  className={`text-base md:text-lg lg:text-xl text-muted-foreground leading-relaxed font-medium relative ${
-                    !expandedDescription
-                      ? "max-h-[300px] overflow-hidden mask-gradient"
-                      : ""
+            <div className="space-y-4">
+              <div
+                className={`text-base md:text-lg lg:text-xl text-muted-foreground leading-relaxed font-medium relative ${!expandedDescription
+                  ? "max-h-[300px] overflow-hidden mask-gradient"
+                  : ""
                   }`}
-                >
-                  {courseData.description &&
+              >
+                {courseData.description &&
                   typeof courseData.description === "object" &&
                   "root" in courseData.description ? (
-                    <RichText
-                      content={courseData.description}
-                      className="rich-text-content"
-                    />
-                  ) : typeof courseData.description === "string" ? (
-                    courseData.description
-                  ) : (
-                    getDescriptionText(courseData.description)
-                  )}
+                  <RichText
+                    content={courseData.description}
+                    className="rich-text-content"
+                  />
+                ) : typeof courseData.description === "string" ? (
+                  courseData.description
+                ) : (
+                  getDescriptionText(courseData.description)
+                )}
 
-                  {!expandedDescription && (
-                    <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent pointer-events-none" />
-                  )}
-                </div>
-
-                <div className="flex justify-start">
-                  <Button
-                    variant="ghost"
-                    onClick={() => setExpandedDescription(!expandedDescription)}
-                    className="text-white hover:text-primary/80 font-semibold p-0 h-auto hover:bg-transparent"
-                  >
-                    {expandedDescription ? (
-                      <span className="flex items-center gap-2">
-                        See Less <ChevronDown className="rotate-180 w-4 h-4" />
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-2">
-                        Read More <ChevronDown className="w-4 h-4" />
-                      </span>
-                    )}
-                  </Button>
-                </div>
+                {!expandedDescription && (
+                  <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent pointer-events-none" />
+                )}
               </div>
-            </section>
 
-            {(course.prerequisites?.length > 0 ||
+              <div className="flex justify-start">
+                <Button
+                  variant="ghost"
+                  onClick={() => setExpandedDescription(!expandedDescription)}
+                  className="text-white hover:text-muted-foreground font-semibold p-0 h-auto hover:bg-transparent"
+                >
+                  {expandedDescription ? (
+                    <span className="flex items-center gap-2">
+                      See Less <ChevronDown className="rotate-180 w-4 h-4" />
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      Read More <ChevronDown className="w-4 h-4" />
+                    </span>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </section >
+
+          {
+            (course.prerequisites?.length > 0 ||
               (course.instructor?.name &&
                 course.instructor.name.trim() !== "")) && (
               <div className="grid lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12">
@@ -1211,7 +1173,7 @@ export default function courseDetail({
                           Prerequisites
                         </h2>
                       </div>
-                      <div className="w-12 md:w-16 h-1 bg-primary/20 rounded-full"></div>
+                      {/* <div className="w-12 md:w-16 h-1 bg-primary/20 rounded-full"></div> */}
                     </div>
 
                     <Card className="border-0 bg-card shadow-md min-h-0">
@@ -1249,7 +1211,7 @@ export default function courseDetail({
                             Lead Instructor
                           </h2>
                         </div>
-                        <div className="w-12 md:w-16 h-1 bg-primary/20 rounded-full"></div>
+                        {/* <div className="w-12 md:w-16 h-1 bg-primary/20 rounded-full"></div> */}
                       </div>
 
                       <Card className="border-0 bg-card shadow-lg hover:shadow-xl transition-shadow min-h-0">
@@ -1257,22 +1219,23 @@ export default function courseDetail({
                           <div className="space-y-3 md:space-y-4">
                             <div className="flex items-start gap-3 md:gap-4">
                               {courseData.instructor.image ? (
-                                <Image
-                                  src={courseData.instructor.image}
-                                  alt={courseData.instructor.image}
-                                  className="!w-12 !h-12 !relative"
-                                  fill
-                                  onError={(e) => {
-                                    (
-                                      e.target as HTMLImageElement
-                                    ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-                                  }}
-                                />
+                                <div className="w-12 h-12 md:w-16 md:h-16 relative flex-shrink-0">
+                                  <Image
+                                    src={courseData.instructor.image}
+                                    alt={courseData.instructor.name || "Instructor"}
+                                    className="rounded-lg object-cover"
+                                    fill
+                                    onError={(e) => {
+                                      (
+                                        e.target as HTMLImageElement
+                                      ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+                                    }}
+                                  />
+                                </div>
                               ) : null}
                               <div
-                                className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-lg flex items-center justify-center shadow-lg flex-shrink-0 ${
-                                  courseData.instructor.image ? "hidden" : ""
-                                }`}
+                                className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-lg flex items-center justify-center shadow-lg flex-shrink-0 ${courseData.instructor.image ? "hidden" : ""
+                                  }`}
                               >
                                 <Users className="w-6 h-6 md:w-8 md:h-8 text-secondary-foreground" />
                               </div>
@@ -1318,9 +1281,69 @@ export default function courseDetail({
                   )}
               </div>
             )}
-          </div>
         </div>
       </div>
+
+      <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+        <DialogContent className="max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl max-h-[90vh] p-0 overflow-hidden bg-[#0F0F11] border-white/10 shadow-2xl">
+          <button
+            onClick={() => setIsPreviewOpen(false)}
+            className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
+            aria-label="Close"
+          >
+            <X className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+          </button>
+          <DialogHeader className="p-6 pb-2">
+            <DialogTitle className="">Course Preview</DialogTitle>
+            <DialogDescription>
+              <div className="space-y-2 mt-2">
+                <p className="font-semibold">{course.title}</p>
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="px-6 py-4">
+            <div className="relative group cursor-pointer aspect-video rounded-xl overflow-hidden bg-black">
+              <video
+                ref={previewVideoRef}
+                src={resolveCourseImageUrl(course)}
+                className="w-full h-full object-contain"
+                muted
+                controls
+                loop
+                playsInline
+                preload="auto"
+                onPlay={() => setPreviewPlaying(true)}
+                onPause={() => setPreviewPlaying(false)}
+                onError={(e) => {
+                  (e.target as HTMLVideoElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
+                }}
+              />
+              {!previewPlaying && (
+                <div
+                  className="absolute inset-0 flex items-center justify-center transition-all duration-300 bg-black/10"
+                  onClick={startPreviewWithSound}
+                >
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/90 rounded-full flex items-center justify-center shadow-2xl transform group-hover:scale-110 transition-transform duration-300">
+                    <Play className="w-8 h-8 sm:w-10 sm:h-10 text-black fill-black ml-1" />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <DialogFooter className="p-6 pt-0 flex flex-col sm:flex-row items-end sm:justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsPreviewOpen(false)}
+              className="w-full sm:w-auto"
+            >
+              Cancel
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
