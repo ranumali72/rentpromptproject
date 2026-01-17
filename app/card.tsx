@@ -265,9 +265,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     try {
       const endpoint = isProduct
         ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${
-            rentproductId || id
-          }`;
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${rentproductId || id
+        }`;
       const method = isProduct ? "PATCH" : "GET";
       const result = await fetch(endpoint, {
         method: method,
@@ -292,8 +291,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         // Update the likes_user_id array based on the new like state
         const updatedUserIds = body.isLikeUpdated
           ? [...(likes_user_id || []), user.id].filter(
-              (id, index, self) => self.indexOf(id) === index
-            ) // Add user ID if liked (remove duplicates)
+            (id, index, self) => self.indexOf(id) === index
+          ) // Add user ID if liked (remove duplicates)
           : (likes_user_id || []).filter((uid) => uid !== user.id); // Remove user ID if unliked
 
         onLikeChange(body.likeCount, updatedUserIds);
@@ -360,7 +359,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       }
       if (typeof (course as any)?.image === "string")
         return (course as any).image as string;
-    } catch {}
+    } catch { }
     return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
   };
 
@@ -741,11 +740,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             {!fullHeightImage && (
               <>
                 <Badge
-                  className={`absolute ${
-                    profilecard || productCard
+                  className={`absolute ${profilecard || productCard
                       ? "top-8 left-7 md:top-2 md:left-2"
                       : "top-4 left-4 sm:top-2 sm:left-2"
-                  } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
+                    } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
                   variant="secondary"
                 >
                   {modelType || categoryLabel || "General"}
@@ -770,17 +768,15 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     </Badge>
                   )}
                   <h3
-                    className={`font-bold text-sm sm:text-base text-foreground overflow-hidden ${
-                      isBlog ? "line-clamp-2" : "line-clamp-1"
-                    } capitalize`}
+                    className={`font-bold text-sm sm:text-base text-foreground overflow-hidden ${isBlog ? "line-clamp-2" : "line-clamp-1"
+                      } capitalize`}
                   >
                     {name}
                   </h3>
                 </CardContent>
                 <CardFooter
-                  className={`flex justify-between gap-2 ${
-                    productCard && "pb-0 sm:pb-4"
-                  } ${footerClass}`}
+                  className={`flex justify-between gap-2 ${productCard && "pb-0 sm:pb-4"
+                    } ${footerClass}`}
                 >
                   {showCostInfo && (
                     <Badge
@@ -803,7 +799,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                             height={14}
                           />
                           {finalPrice % 1 !== 0 &&
-                          finalPrice.toString().split(".")[1]?.length > 5
+                            finalPrice.toString().split(".")[1]?.length > 5
                             ? finalPrice.toFixed(5)
                             : finalPrice}
                         </span>

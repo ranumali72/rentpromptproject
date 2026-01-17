@@ -196,12 +196,16 @@ const resolveCourseDemoVideoUrl = (course?: Course | null): string => {
 const resolveCourseHeroBackgroundUrl = (course?: Course | null): string => {
   try {
     const heroBackgroundImage = (course as any)?.heroBackgroundImage;
+    // console.log(heroBackgroundImage, "???????????heroBackgroundImage");
 
     if (heroBackgroundImage) {
       if (typeof heroBackgroundImage === "string") return heroBackgroundImage;
       if (typeof heroBackgroundImage === "object" && heroBackgroundImage.url) {
         return heroBackgroundImage.url as string;
       }
+    } else {
+      // return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+      return "https://i.ibb.co/GQSTLZ64/back-ground-image.png";
     }
   } catch { }
   // Return empty string if no hero background is available
@@ -543,7 +547,7 @@ export default function courseDetail({
   return (
     <>
       <div
-        className="lg:flex bg-background flex flex-col lg:flex-row justify-center px-8 sm:px-8 lg:px-12 pt-16 lg:pt-20 relative z-10 min-h-[100dvh] lg:min-h-0"
+        className="lg:flex bg-background flex flex-col lg:flex-row justify-center px-0 sm:px-0 lg:px-6 pt-16 lg:pt-20 relative z-10 min-h-[100dvh] lg:min-h-0"
         style={
           heroBackgroundUrl
             ? {
@@ -555,15 +559,13 @@ export default function courseDetail({
             : {}
         }
       >
-        <div
-          className={`order-1 lg:order-2 pt-12 lg:pt-0 w-full lg:w-[30%] lg:mt-24 md:mt-16 sm:mt-16`}
-        >
+        <div className="order-1 lg:order-2 pt-12 lg:pt-0 w-full lg:w-[28%] lg:mt-24 md:mt-16 sm:mt-16">
           {/* <div className={`max-w-xl w-[410px] hidden lg:flex ${show ? "opacity-100 visible" : "opacity-0 hidden"}`}>.</div> */}
 
           <div className="pt-0">
-            <div className="w-full max-w-xl mx-auto text-center">
+            <div className="w-full mx-auto text-center">
               <div
-                className={`relative w-full aspect-video rounded-2xl lg:rounded-b-none lg:rounded-t-2xl overflow-hidden border border-white/10 lg:border-b-0 ${(course as any)?.thumbnail
+                className={`relative w-full aspect-video  lg:rounded-b-none lg:rounded-t-2xl overflow-hidden border border-white/10 lg:border-b-0 ${(course as any)?.thumbnail
                   ? "cursor-pointer"
                   : "cursor-default"
                   }`}
@@ -688,7 +690,7 @@ export default function courseDetail({
 
           <div
             ref={cardRef}
-            className={`max-w-xl mx-auto hidden lg:block fixed top-28 right-14 w-[27%] transition-all duration-500 ease-in-out ${show
+            className={`max-w-xl mx-auto hidden lg:block fixed top-28 right-6 w-[27%] transition-all duration-500 ease-in-out ${show
               ? "opacity-100 visible translate-y-0"
               : "opacity-0 invisible translate-y-8 pointer-events-none"
               }`}
@@ -805,7 +807,7 @@ export default function courseDetail({
           </div>
           {/* sqdefergrgrtjytj */}
         </div>
-        <div className="lg:order-1 pt-12 lg:pt-0 order-2 w-full lg:w-[70%] lg:pr-12 mt-6 lg:mt-44 md:mt-16 sm:mt-20">
+        <div className="lg:order-1 py-6 lg:pt-0 px-4 md:px-4 lg:px-0 order-2 w-full lg:w-[70%] lg:pr-12 mt-0 lg:mt-44 md:mt-8 sm:mt-20">
           <div className="pt-0 lg:min-h-[36rem] h-full">
             {/* Title & Subtitle */}
             <div className="text-start ">
@@ -869,7 +871,7 @@ export default function courseDetail({
             {/* </div> */}
 
             {/* Action Buttons - Sticky on Mobile */}
-            <div className="sticky bottom-0 left-0 right-0  backdrop-blur-sm p-4 sm:relative sm:bg-transparent sm:backdrop-blur-none sm:p-0 z-40">
+            <div className="sticky bottom-0 left-0 right-0 p-4 sm:relative sm:p-0 z-40">
               <div className="flex flex-row items-center justify-start gap-3 sm:gap-4 mt-4 sm:mt-12 md:mt-16 lg:mt-12">
                 <Button
                   size="lg"
@@ -988,7 +990,7 @@ export default function courseDetail({
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto pb-6 sm:pb-8 md:pb-12 px-8 sm:px-8 lg:px-12 relative">
+      <div className="max-w-full mx-auto py-6 md:py-8 lg:py-12 px-4 sm:px-4 lg:px-6 relative">
         <div className="w-full lg:w-[70%] lg:pr-12 space-y-6 sm:space-y-8 md:space-y-10">
           {/* What You'll Learn - Only show if course has data */}
           {courseData.whatYouLearn && courseData.whatYouLearn.length > 0 && (

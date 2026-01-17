@@ -35,7 +35,7 @@ export default function PopularCoursesSlider({
   title,
   subtitle,
   sectionClassName = "bg-background pt-4 pb-16 sm:pt-8 sm:pb-20 md:pt-8",
-  containerClassName = "max-w-[1400px] mx-auto px-8 sm:px-6 md:px-8 space-y-4",
+  containerClassName = "max-w-full mx-auto px-4 md:px-6 lg:px-6 space-y-4",
 }: PopularCoursesSliderProps) {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -215,7 +215,7 @@ export default function PopularCoursesSlider({
               const validUrls = imageUrl ? [imageUrl] : [];
               const courseTags = c.type || [];
               const categoryBadge =
-                courseTags.length > 0 ? courseTags[0] : "Course";
+                typeof courseTags === "string" && courseTags ? courseTags : courseTags.length > 0 ? courseTags[0] : "Course";
 
               return (
                 <div
