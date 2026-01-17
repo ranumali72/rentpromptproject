@@ -53,6 +53,7 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const query = searchParams.get('q');
+    const log = searchParams.get('log'); // Extract log param
 
     if (!query || query.trim().length < 2) {
       return NextResponse.json({ results: [] });
@@ -60,7 +61,7 @@ export async function GET(req: Request) {
 
     // Call Payload CMS global search endpoint
     const payloadResponse = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/globalSearch?query=${encodeURIComponent(query)}`,
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/globalSearch?query=${encodeURIComponent(query)}&log=${log || 'false'}`,
       {
         method: 'GET',
         headers: {

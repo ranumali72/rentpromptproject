@@ -27,14 +27,14 @@
 
   /* Hide scrollbar for horizontal scrolling */
   .scrollbar-hide {
-    -ms-overflow-style: none;
+    -ms-overflow-style: none !important;
     /* Internet Explorer 10+ */
-    scrollbar-width: none;
+    scrollbar-width: none !important;
     /* Firefox */
   }
 
   .scrollbar-hide::-webkit-scrollbar {
-    display: none;
+    display: none !important;
     /* Safari and Chrome */
   }
 

@@ -81,28 +81,20 @@ export default async function Dashboard() {
 }
 
 function DashboardContent({ user }: { user: any }) {
-  const earningsData = [
+  // Import EarningsCards dynamically since it's a client component
+  const EarningsCards = dynamic(
+    () => import("@/components/ui/dashboard/EarningsCards"),
     {
-      title: "Balance",
-      value: user?.coinBalance?.toFixed(1) || "0.0",
-      tooltipMessage: "Your Current Balance",
-    },
-    {
-      title: "Last 7 Days",
-      value: "0",
-      tooltipMessage: "Your Last 7 Days Earnings",
-    },
-    {
-      title: "Last 28 Days",
-      value: "0",
-      tooltipMessage: "Your Last 28 Days Earnings",
-    },
-    {
-      title: "Total Earnings",
-      value: "0",
-      tooltipMessage: "Your Total Earnings",
-    },
-  ];
+      ssr: false,
+      loading: () => (
+        <div className="grid grid-cols-1 w-full md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="rounded-lg p-4 bg-[hsl(var(--card))] border border-[hsl(var(--border))] h-[88px] animate-pulse" />
+          ))}
+        </div>
+      ),
+    }
+  );
 
   return (
     <div className="w-full max-w-full overflow-x-hidden">
@@ -110,19 +102,7 @@ function DashboardContent({ user }: { user: any }) {
       <div>
         <div>
           <div className="h-full px-4 py-2 md:px-6">
-            <div className="grid grid-cols-1 w-full md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <Each
-                of={earningsData}
-                render={(item, index) => (
-                  <EarningCard
-                    key={index}
-                    title={item.title}
-                    value={item.value}
-                    tooltipMessage={item.tooltipMessage}
-                  />
-                )}
-              />
-            </div>
+            <EarningsCards user={user} />
           </div>
         </div>
 
@@ -165,7 +145,7 @@ function DashboardContent({ user }: { user: any }) {
           </div>
         </div>
 
-        <div className="py-4">
+        <div className="py-4 px-4 md:px-6">
           <Suspense
             fallback={<div className="text-white">Loading your content...</div>}
           >
