@@ -596,7 +596,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     src={currentImage || "./placeholder.svg"}
                     alt={name}
                     fill
-                    className="object-contain z-10"
+                    className="z-10 aaabbcc"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
                 </>
@@ -607,7 +607,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   fill
                   className={cn(
                     "object-cover",
-                    !fullHeightImage && "rounded-3xl"
+                    !fullHeightImage && "rounded-3xl ddddff"
                   )}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
@@ -741,8 +741,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               <>
                 <Badge
                   className={`absolute ${profilecard || productCard
-                      ? "top-8 left-7 md:top-2 md:left-2"
-                      : "top-4 left-4 sm:top-2 sm:left-2"
+                    ? "top-8 left-7 md:top-2 md:left-2"
+                    : "top-4 left-4 sm:top-2 sm:left-2"
                     } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
                   variant="secondary"
                 >

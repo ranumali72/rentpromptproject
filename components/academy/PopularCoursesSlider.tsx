@@ -14,6 +14,7 @@ interface Course {
   level?: string;
   attachment?: any[];
   image?: string | { url?: string };
+  bannerImage?: string | { url?: string };
   thumbnail?: string | { url?: string };
   instructor?: { name?: string };
   isFeatured?: boolean;
@@ -179,7 +180,16 @@ export default function PopularCoursesSlider({
             {marqueeCourses.map((c, idx) => {
               let imageUrl = null;
 
-              if (c.thumbnail) {
+              // Prioritize bannerImage as the card cover photo
+              if (c.bannerImage) {
+                if (typeof c.bannerImage === "string") {
+                  imageUrl = c.bannerImage;
+                } else if (typeof c.bannerImage === "object" && c.bannerImage.url) {
+                  imageUrl = c.bannerImage.url;
+                }
+              }
+
+              if (!imageUrl && c.thumbnail) {
                 if (typeof c.thumbnail === "string") {
                   imageUrl = c.thumbnail;
                 } else if (typeof c.thumbnail === "object" && c.thumbnail.url) {
