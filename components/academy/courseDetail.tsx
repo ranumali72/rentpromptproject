@@ -172,13 +172,7 @@ const resolveCourseImageUrl = (course?: Course | null): string => {
       if (typeof thumbnail === "object" && thumbnail.url)
         return thumbnail.url as string;
     }
-    // Fallback to demoVideo if thumbnail is missing
-    const demoVideo = (course as any)?.demoVideo;
-    if (demoVideo) {
-      if (typeof demoVideo === "string") return demoVideo;
-      if (typeof demoVideo === "object" && demoVideo.url)
-        return demoVideo.url as string;
-    }
+
     if (typeof (course as any)?.image === "string")
       return (course as any).image as string;
   } catch { }
@@ -192,13 +186,6 @@ const resolveCourseDemoVideoUrl = (course?: Course | null): string => {
       if (typeof demoVideo === "string") return demoVideo;
       if (typeof demoVideo === "object" && demoVideo.url)
         return demoVideo.url as string;
-    }
-    // Fallback to thumbnail if demoVideo is missing
-    const thumbnail = (course as any)?.thumbnail;
-    if (thumbnail) {
-      if (typeof thumbnail === "string") return thumbnail;
-      if (typeof thumbnail === "object" && thumbnail.url)
-        return thumbnail.url as string;
     }
   } catch { }
   return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
@@ -537,19 +524,19 @@ export default function courseDetail({
     <>
       <div className="lg:flex bg-background flex flex-col lg:flex-row justify-center px-8 sm:px-8 lg:px-12 pt-16 lg:pt-20 relative z-10 min-h-[100dvh] lg:min-h-0">
         <div
-          className={`order-1 lg:order-2 pt-16 lg:pt-0 w-full lg:w-[30%] lg:mt-24 md:mt-16 sm:mt-16`}
+          className={`order-1 lg:order-2 pt-12 lg:pt-0 w-full lg:w-[30%] lg:mt-24 md:mt-16 sm:mt-16`}
         >
           {/* <div className={`max-w-xl w-[410px] hidden lg:flex ${show ? "opacity-100 visible" : "opacity-0 hidden"}`}>.</div> */}
 
           <div className="pt-0">
             <div className="w-full max-w-xl mx-auto text-center">
               <div
-                className={`relative w-full aspect-video rounded-2xl lg:rounded-b-none lg:rounded-t-2xl overflow-hidden ${(course as any)?.thumbnail || (course as any)?.demoVideo
+                className={`relative w-full aspect-video rounded-2xl lg:rounded-b-none lg:rounded-t-2xl overflow-hidden border border-white/10 lg:border-b-0 ${(course as any)?.thumbnail
                   ? "cursor-pointer"
                   : "cursor-default"
                   }`}
               >
-                {(course as any)?.thumbnail || (course as any)?.demoVideo ? (
+                {(course as any)?.thumbnail ? (
                   <video
                     ref={topVideoRef}
                     src={resolveCourseImageUrl(course)}
@@ -579,7 +566,7 @@ export default function courseDetail({
                 <div className="absolute inset-0 bg-black/50" />
 
                 {/* Play Button - Only show if video exists */}
-                {((course as any)?.thumbnail || (course as any)?.demoVideo) && (
+                {((course as any)?.thumbnail) && (
                   <button
                     onClick={() => setIsPreviewOpen(true)}
                     className="absolute inset-0 flex items-center justify-center pointer-events-auto"
@@ -591,7 +578,7 @@ export default function courseDetail({
                 )}
 
                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm font-semibold">
-                  {(course as any)?.thumbnail || (course as any)?.demoVideo
+                  {(course as any)?.thumbnail
                     ? "Preview this course"
                     : ""}
                 </div>
@@ -677,12 +664,12 @@ export default function courseDetail({
           >
             <div className="">
               <div
-                className={`relative w-full aspect-video rounded-t-2xl overflow-hidden ${(course as any)?.thumbnail || (course as any)?.demoVideo
+                className={`relative w-full aspect-video rounded-t-2xl overflow-hidden border border-white/10 border-b-0 ${(course as any)?.thumbnail
                   ? "cursor-pointer"
                   : "cursor-default"
                   }`}
               >
-                {(course as any)?.thumbnail || (course as any)?.demoVideo ? (
+                {(course as any)?.thumbnail ? (
                   <video
                     ref={stickyVideoRef}
                     src={resolveCourseImageUrl(course)}
@@ -712,7 +699,7 @@ export default function courseDetail({
                 <div className="absolute inset-0 bg-black/50" />
 
                 {/* Play Button - Only show and allow click if video exists */}
-                {((course as any)?.thumbnail || (course as any)?.demoVideo) && (
+                {((course as any)?.thumbnail) && (
                   <button
                     onClick={() => setIsPreviewOpen(true)}
                     className="absolute inset-0 flex items-center justify-center cursor-pointer"
@@ -724,7 +711,7 @@ export default function courseDetail({
                 )}
 
                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm font-semibold">
-                  {(course as any)?.thumbnail || (course as any)?.demoVideo
+                  {(course as any)?.thumbnail
                     ? "Preview this course"
                     : ""}
                 </div>
@@ -790,14 +777,14 @@ export default function courseDetail({
           </div >
           {/* sqdefergrgrtjytj */}
         </div >
-        <div className="lg:order-1 pt-12 lg:pt-0 order-2 w-full lg:w-[70%] lg:pr-12 mt-6 lg:mt-44 md:mt-16 sm:mt-20">
+        <div className="lg:order-1 pt-2 lg:pt-0 order-2 w-full lg:w-[70%] lg:pr-12 mt-6 lg:mt-44 md:mt-16 sm:mt-20">
           <div className="pt-0 lg:min-h-[36rem] h-full">
             {/* Title & Subtitle */}
             <div className="text-start ">
               <h1 className="heading-1 text-left text-3xl md:text-5xl text-white leading-tight tracking-tight">
                 {courseData.title}
               </h1>
-              <p className="text-white text-lg md:text-xl font-medium max-w-2xl text-left mt-4 lg:mt-10 md:mt-8 sm:mt-2">
+              <p className="text-white text-lg md:text-xl font-medium max-w-2xl text-left mt-3 lg:mt-10 md:mt-8 sm:mt-2">
                 {courseData.subtitle}
               </p>
             </div>
@@ -855,7 +842,7 @@ export default function courseDetail({
 
             {/* Action Buttons - Sticky on Mobile */}
             <div className="sticky bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm p-4 sm:relative sm:bg-transparent sm:backdrop-blur-none sm:p-0 z-40">
-              <div className="flex flex-row items-center justify-start gap-3 sm:gap-4 mt-8 sm:mt-12 md:mt-16 lg:mt-12">
+              <div className="flex flex-row items-center justify-start gap-3 sm:gap-4 mt-4 sm:mt-12 md:mt-16 lg:mt-12">
                 <Button
                   size="lg"
                   variant="gradient"
