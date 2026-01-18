@@ -146,19 +146,17 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
         if (data.comingSoon || !data.hasMaterials) {
           // Course without materials - redirect to coming soon page
           const titleParam = encodeURIComponent(course.title || "Course");
-          const nextUrl = `/thank-you/course-coming-soon?title=${titleParam}${
-            formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
-          }`;
+          const nextUrl = `/thank-you/course-coming-soon?title=${titleParam}${formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
+            }`;
           onClose();
           router.push(nextUrl);
         } else {
           // Course with materials - redirect to success page
           const titleParam = encodeURIComponent(course.title || "Course");
-          const nextUrl = `/thank-you/course-success?orderId=${
-            data.order?.id
-          }&title=${titleParam}&email=${encodeURIComponent(
-            formData.email
-          )}&alreadySent=${data.pdfAlreadySent ? "true" : "false"}`;
+          const nextUrl = `/thank-you/course-success?orderId=${data.order?.id
+            }&title=${titleParam}&email=${encodeURIComponent(
+              formData.email
+            )}&alreadySent=${data.pdfAlreadySent ? "true" : "false"}`;
           onClose();
           router.push(nextUrl);
         }
@@ -226,9 +224,8 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
           "Application submitted! We'll notify you when the course is available."
         );
         const titleParam = encodeURIComponent(course.title || "Course");
-        const nextUrl = `/thank-you/course-coming-soon?title=${titleParam}${
-          formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
-        }`;
+        const nextUrl = `/thank-you/course-coming-soon?title=${titleParam}${formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
+          }`;
 
         // Close modal before redirect
         onClose();
@@ -247,11 +244,9 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
           `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`
         ); // Default image
         const titleParam = encodeURIComponent(course.title || "Course");
-        const nextUrl = `/thank-you/course-success?orderId=${
-          data.order?.id
-        }&title=${titleParam}&cover=${coverUrl}${
-          formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
-        }&alreadySent=false`; // Mark as first-time enrollment
+        const nextUrl = `/thank-you/course-success?orderId=${data.order?.id
+          }&title=${titleParam}&cover=${coverUrl}${formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
+          }&alreadySent=false`; // Mark as first-time enrollment
 
         // Close modal before redirect
         onClose();
@@ -289,7 +284,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-hidden">
         <DialogHeader>
           <DialogTitle>
             {course.isFree ? "Get Free Course" : `Enroll in Course`}
@@ -304,8 +299,8 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
                 {course.isFree
                   ? "Enter your details to receive the course materials via email."
                   : hasMaterials
-                  ? "Enter your details to proceed with payment."
-                  : "Course materials are being prepared. Submit your details to be notified when available."}
+                    ? "Enter your details to proceed with payment."
+                    : "Course materials are being prepared. Submit your details to be notified when available."}
               </p>
             </div>
           </DialogDescription>
