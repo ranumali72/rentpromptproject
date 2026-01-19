@@ -12,6 +12,7 @@ import BlogDetailButtons from "@/components/BlogDetailButtons";
 import { notFound } from "next/navigation";
 import { BackButton } from "@/components/ui/helper/backbutton";
 import BlogPostSchema from "@/components/seo/BlogPostSchema";
+import { BlogViewTracker } from "@/components/BlogViewTracker";
 
 interface PageProps {
   params: {
@@ -181,6 +182,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
         author={authorDisplayName !== "Anonymous Author" ? authorDisplayName : undefined}
         description={blogSummary}
       />
+      {blogId && <BlogViewTracker blogId={blogId} />}
       <Loader />
       <div className="w-full relative mx-auto justify-center mt-20 px-4">
         <div className=" mt-3 ">

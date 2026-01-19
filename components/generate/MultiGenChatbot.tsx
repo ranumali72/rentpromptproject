@@ -1848,8 +1848,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                         user={checkUser}
                         onRemix={(prompt, model, genId) => {
                             handleRemix(prompt, model, genId);
-                            // In a real app, we'd find the model object by ID/name
-                            toast.success(`Remix Loaded`);
+                            toast.success('Prompt loaded');
                             setShowRemixGallery(false);
                         }}
                     />

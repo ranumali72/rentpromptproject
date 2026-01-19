@@ -40,21 +40,45 @@ const TopHeader: React.FC<TopHeaderProps> = ({
   const formatSegmentName = (segment: string) => {
     const formatted = segment.replace(/-/g, " ");
     // Capitalize specific words
-    if (formatted.toLowerCase() === "dashboard") {
-      return "Dashboard";
-    }
+    if (formatted.toLowerCase() === "dashboard") return "Dashboard";
+    
+    // Mappings for 'view' tabs
+    if (segment === 'my-history') return 'Joule Transactions';
+    if (segment === 'my-orders') return 'My Orders';
+    if (segment === 'my-battles') return 'Remix & Battles';
+    if (segment === 'my-assets') return 'Top Assets';
+    if (segment === 'my-prompts') return 'Top Prompts';
+    if (segment === 'my-apps') return 'Top Apps';
+    if (segment === 'my-blogs') return 'Blogs';
+
     return formatted.toLowerCase();
   };
   // const pathSegments = pathname.split("/").filter((segment) => segment !== "");
 
   // Memoize expensive computations
   const { pathSegments, lastSegment, breadcrumbItems } = useMemo(() => {
-    const segments = pathname.split("/").filter((segment) => segment !== "");
+    // Filter out empty segments AND 'view' segment
+    const segments = pathname.split("/").filter((segment) => segment !== "" && segment !== "view");
     const last = segments.at(-1);
 
     const items = segments.map((segment, index) => {
       const isLastSegment = index === segments.length - 1;
-      const pathToSegment = "/" + segments.slice(0, index + 1).join("/");
+
+      
+      let pathToSegment = "/" + segments.slice(0, index + 1).join("/");
+      
+      if (pathname.includes('/view/') && index >= 2) { 
+          // Assuming structure /dashboard/analytics/[view]
+          // The 'view' segment was filtered out. So if we are past 'analytics', we might need to inject 'view' back into the LINK href.
+          const parts = pathToSegment.split('/');
+          // parts = ['', 'dashboard', 'analytics', 'my-orders']
+          if (parts.length > 3) {
+             const before = parts.slice(0, 3).join('/'); // /dashboard/analytics
+             const after = parts.slice(3).join('/'); // my-orders
+             pathToSegment = `${before}/view/${after}`;
+          }
+      }
+
       const isExcludedSegment = segment === "create";
 
       return {

@@ -21,6 +21,7 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
   const [loading, setLoading] = useState(false);
   const [selectedImage, setSelectedImage] = useState<CommunityGeneration | null>(null);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+  const [remixingId, setRemixingId] = useState<string | null>(null); // Track which item is being remixed
 
   /* Newest (Default), Trending (Likes), Top Rated (Votes), My Remixes */
   const [activeTab, setActiveTab] = useState<'newest' | 'trending' | 'top' | 'myremixes'>('newest');
@@ -79,6 +80,11 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
       return;
     }
     
+    // Prevent duplicate clicks
+    if (remixingId) return;
+    
+    setRemixingId(id); // Set loading state
+    
     // Call the remix API to get the full prompt (and reward the creator)
     try {
       const { trackRemix } = await import('@/services/community/communityServices');
@@ -87,7 +93,6 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
       if (result?.prompt) {
         // Use the full prompt from the API response
         onRemix(result.prompt, result.modelName || model, id);
-        toast.success(result.message || 'Prompt copied!');
       } else {
         // Fallback to the truncated prompt if API didn't return a prompt
         onRemix(prompt, model, id);
@@ -96,6 +101,8 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
       console.error('Error remixing:', error);
       // Fallback to truncated prompt on error
       onRemix(prompt, model, id);
+    } finally {
+      setRemixingId(null); // Clear loading state
     }
     
     onClose();
@@ -279,10 +286,15 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
                               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                                 <Button 
                                     onClick={() => handleRemixClick(item.prompt, modelName, item.id)}
-                                    className="bg-white text-black hover:bg-white/90 font-bold transform scale-90 group-hover:scale-100 transition-all rounded-full pointer-events-auto"
+                                    disabled={remixingId === item.id}
+                                    className="bg-white text-black hover:bg-white/90 font-bold transform scale-90 group-hover:scale-100 transition-all rounded-full pointer-events-auto disabled:opacity-70"
                                 >
-                                    <Sparkles className="w-4 h-4 mr-2 text-purple-600" />
-                                    Remix
+                                    {remixingId === item.id ? (
+                                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                    ) : (
+                                      <Sparkles className="w-4 h-4 mr-2 text-purple-600" />
+                                    )}
+                                    {remixingId === item.id ? 'Remixing...' : 'Remix'}
                                 </Button>
                               </div>
                            </div>
@@ -339,11 +351,16 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
                                <div className="flex items-center gap-1">
                                     <button
                                         onClick={() => handleRemixClick(item.prompt, modelName, item.id)}
-                                        className="flex items-center gap-1.5 px-3 py-1 md:py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-all shadow-sm"
+                                        disabled={remixingId === item.id}
+                                        className="flex items-center gap-1.5 px-3 py-1 md:py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-all shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
                                         title="Remixing this rewards the creator with +2 Joules!"
                                     >
-                                        <Sparkles className="w-3.5 h-3.5" />
-                                        Remix
+                                        {remixingId === item.id ? (
+                                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                        ) : (
+                                          <Sparkles className="w-3.5 h-3.5" />
+                                        )}
+                                        {remixingId === item.id ? 'Remixing...' : 'Remix'}
                                     </button>
                                     
                                </div>
