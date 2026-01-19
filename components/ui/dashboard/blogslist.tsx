@@ -66,7 +66,7 @@ interface BlogListProps {
 // Memoized Blog Item component
 const BlogItem = React.memo<{
   data: Blog;
-  onBellClick: (e: React.MouseEvent, review: string | undefined) => void;
+  onBellClick: (e: React.MouseEvent, review: string | undefined, status?: string) => void;
   onNavigate: (slug: string) => void;
   onDelete?: (deletedBlogId: string) => void;
   role?: string;
@@ -218,7 +218,7 @@ const BlogItem = React.memo<{
             {data.adminReview && (
               <div
                 className="cursor-pointer hover:bg-accent/40 rounded-full p-2 prevent-navigation"
-                onClick={(e) => onBellClick(e, data.adminReview)}
+                onClick={(e) => onBellClick(e, data.adminReview, data.status)}
               >
                 <BellRing size={18} />
               </div>
@@ -268,7 +268,7 @@ const BlogList: React.FC<BlogListProps> = ({
   limit,
 }) => {
   const [blogsData, setBlogsData] = useState(initialBlogs);
-  const [adminReview, setAdminReview] = useState<string | null>(null);
+  const [adminReview, setAdminReview] = useState<{review: string, status?: string} | null>(null);
   const router = useRouter();
 
    const handleBlogDelete = useCallback((deletedBlogId: string) => {
@@ -282,10 +282,10 @@ const BlogList: React.FC<BlogListProps> = ({
   }, [initialBlogs.length]);
 
   const handleBellClick = useCallback(
-    (e: React.MouseEvent, review: string | undefined) => {
+    (e: React.MouseEvent, review: string | undefined, status?: string) => {
       e.stopPropagation();
       if (review) {
-        setAdminReview(review);
+        setAdminReview({ review, status });
       }
     },
     []
@@ -369,11 +369,15 @@ const BlogList: React.FC<BlogListProps> = ({
       {adminReview && (
         <SpaceModal
           title="Admin Review"
-          description="This blog is not approved by admin..."
+          description={
+            adminReview?.status === "approved"
+              ? "Your blog has been approved by admin."
+              : "This blog is not approved by admin..."
+          }
           isOpen={Boolean(adminReview)}
           onClose={closeModal}
         >
-          {adminReview}
+          {adminReview?.review}
         </SpaceModal>
       )}
     </div>

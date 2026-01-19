@@ -3,6 +3,8 @@
 export const dynamic = "force-dynamic";
 
 import { Suspense } from "react";
+import TopHeader from "@/components/ui/topheader";
+
 
 // Client component that uses hooks
 function BlogResultClient() {
@@ -14,7 +16,9 @@ function BlogResultClient() {
   const router = useRouter();
 
   const [blog, setBlog] = useState(null);
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
 
   useEffect(() => {
     if (!slug) return;
@@ -39,27 +43,53 @@ function BlogResultClient() {
     fetchBlog();
   }, [slug]);
 
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+          { credentials: "include" }
+        );
+        if (response.ok) {
+          const data = await response.json();
+          setUser(data.data);
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      }
+    };
+    fetchUserData();
+  }, []);
+
+
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-10 px-4">
-        <div className="w-full max-w-lg space-y-4 border p-4 rounded-xl">
-          <div className="h-6 w-40 bg-gray-400 rounded-md animate-pulse" />
-          <div className="h-4 w-3/4 bg-gray-400 rounded-md animate-pulse" />
-          <div className="h-4 w-2/3 bg-gray-400 rounded-md animate-pulse" />
-          <div className="h-32 w-full bg-gray-400 rounded-md animate-pulse" />
-          <div className="flex gap-4 justify-center">
-            <div className="h-10 w-28 bg-gray-400 rounded-lg animate-pulse" />
-            <div className="h-10 w-28 bg-gray-400 rounded-lg animate-pulse" />
+      <>
+        <TopHeader user={user} title="Review" />
+        <div className="flex flex-col items-center justify-center py-10 px-4">
+          <div className="w-full max-w-lg space-y-4 border p-4 rounded-xl">
+            <div className="h-6 w-40 bg-gray-400 rounded-md animate-pulse" />
+            <div className="h-4 w-3/4 bg-gray-400 rounded-md animate-pulse" />
+            <div className="h-4 w-2/3 bg-gray-400 rounded-md animate-pulse" />
+            <div className="h-32 w-full bg-gray-400 rounded-md animate-pulse" />
+            <div className="flex gap-4 justify-center">
+              <div className="h-10 w-28 bg-gray-400 rounded-lg animate-pulse" />
+              <div className="h-10 w-28 bg-gray-400 rounded-lg animate-pulse" />
+            </div>
           </div>
         </div>
-      </div>
+      </>
     );
   }
+
 
   if (!blog) return <p className="text-center py-10">Blog not found.</p>;
 
   return (
-    <div className="flex flex-col items-center justify-center py-8 md:py-12 px-4 md:px-6">
+    <>
+      <TopHeader user={user} title="Review" />
+      <div className="flex flex-col items-center justify-center py-8 md:py-12 px-4 md:px-6">
+
       {blog.status === "approved" ? (
         <div className="border border-green-400 rounded-xl p-6 max-w-lg text-center shadow-md">
           <h2 className="text-2xl font-bold mb-3 text-green-600">🎉 Blog Approved!</h2>
@@ -140,8 +170,10 @@ function BlogResultClient() {
         </div>
       )}
     </div>
+    </>
   );
 }
+
 
 export default function BlogResultPage() {
   return (
