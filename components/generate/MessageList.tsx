@@ -486,7 +486,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                             className="gap-2 cursor-pointer text-purple-500 font-medium"
                           >
                             <Globe className="w-4 h-4" />
-                            Publish to Community
+                            Publish to Prompt Battle
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

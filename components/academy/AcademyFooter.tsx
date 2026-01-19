@@ -299,7 +299,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
 
         {courseId && (
           <div
-            className={`md:hidden fixed bottom-0 left-0 w-full
+            className={`lg:hidden fixed bottom-0 left-0 w-full
           bg-black/80 backdrop-blur-md border-t border-white/30 shadow-lg z-50
          transition-transform duration-300 ease-in-out
           ${showFooter ? "translate-y-0" : "translate-y-full"}`}
@@ -312,16 +312,19 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
 
                     {/* 2 Day Gen-AI Mastermind */}
                   </h3>
-                  <div className="mt-1 flex items-center gap-3">
-                    <p className="text-[10px] font-mackinac text-white">
-                      {course?.cost}
-
-                      <span className="line-through ml-1">₹700</span>
-                      {/* <span className="font-figtree">Free</span> */}
+                  <div className="mt-1 flex items-center gap-2">
+                    <p className="text-xl font-bold text-white">
+                      {course?.cost === 0 ? (
+                        "Free"
+                      ) : (
+                        `₹${course?.cost}`
+                      )}
                     </p>
-                    {/* <p className="text-[9px] font-figtree text-white/50 whitespace-nowrap">
-                    Offer expires in:&nbsp;00:00
-                  </p> */}
+                    {course?.originalPrice && course.originalPrice > (course.cost ?? 0) && (
+                      <span className="text-sm text-gray-400 line-through">
+                        ₹{course.originalPrice}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <Button
@@ -330,7 +333,9 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                   className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1"
                   onClick={() => setModalOpen(true)}
                 >
-                  Buy Now
+                  {course?.isFree || (course?.cost ?? 0) === 0
+                    ? "Get Free Course"
+                    : "Enroll Now"}
                   {/* <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" /> */}
                 </Button>
 

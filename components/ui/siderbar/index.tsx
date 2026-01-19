@@ -217,12 +217,19 @@ export const SidebarLink = ({
 }) => {
   const { setSidebar } = useSidebarStore();
   const { open, animate } = useSidebar();
+  const pathname = usePathname();
 
   const isExternal = link.target === "_blank";
+  
+  // Check if this link is active (exact match only)
+  const isActive = pathname === link.href;
 
   // Define the common class names for both link types
   const commonClasses = cn(
-    "flex items-center justify-start gap-3 group/sidebar py-2.5 px-3 rounded-lg relative hover:text-sidebar-primary",
+    "flex items-center justify-start gap-3 group/sidebar py-2.5 px-3 rounded-lg relative transition-colors duration-200 w-fit md:w-auto",
+    isActive 
+      ? "text-secondary-foreground font-medium bg-sidebar-primary/10 rounded-md font-semibold" 
+      : "text-white hover:text-sidebar-primary hover:bg-muted/50",
     className
   );
 
