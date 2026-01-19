@@ -74,15 +74,11 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
   }, [isOpen, reset, hasMaterials, course]);
 
   const onSubmit = async (formData: TCourseEnrollValidator) => {
-    console.log("🔵 onSubmit called, isSubmitting:", isSubmitting.current);
-
     // Prevent duplicate submissions
     if (isSubmitting.current) {
-      console.log("🔴 Blocked duplicate submission");
       return;
     }
 
-    console.log("✅ Proceeding with submission");
     isSubmitting.current = true;
     setLoading(true);
 
@@ -118,16 +114,54 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
 
       // Handle duplicate enrollment - user already enrolled
       if (data.alreadyEnrolled) {
-        toast.success(data.message || "You already enrolled in this course!");
-        const titleParam = encodeURIComponent(course.title || "Course");
-        const nextUrl = `/thank-you/course-success?orderId=${
-          data.order?.id
-        }&title=${titleParam}&email=${encodeURIComponent(
-          formData.email
-        )}&alreadySent=${data.pdfAlreadySent ? "true" : "false"}`;
+        // If user clicked "Download Brochure", fetch PDF and open directly (even if already enrolled)
+        if (actionType === "download") {
+          try {
+            // Fetch brochure URL from backend using the order ID
+            const backendUrl =
+              process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL ||
+              "http://localhost:3001";
+            const brochureResponse = await fetch(
+              `${backendUrl}/api/courses/brochure-by-order/${data.order?.id}`
+            );
+            const brochureData = await brochureResponse.json();
 
-        onClose();
-        router.push(nextUrl);
+            if (brochureData.success && brochureData.viewUrl) {
+              // Close modal before redirecting
+              onClose();
+
+              // Open PDF directly in the current window
+              window.location.href = brochureData.viewUrl;
+              return;
+            }
+          } catch (error) {
+            console.error("Error fetching brochure:", error);
+            // Fall through to normal redirect if brochure fetch fails
+          }
+        }
+
+        toast.success(data.message || "You already enrolled in this course!");
+
+        // Check if course has materials - redirect to appropriate page
+        if (data.comingSoon || !data.hasMaterials) {
+          // Course without materials - redirect to coming soon page
+          const titleParam = encodeURIComponent(course.title || "Course");
+          const nextUrl = `/thank-you/course-coming-soon?title=${titleParam}${
+            formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
+          }`;
+          onClose();
+          router.push(nextUrl);
+        } else {
+          // Course with materials - redirect to success page
+          const titleParam = encodeURIComponent(course.title || "Course");
+          const nextUrl = `/thank-you/course-success?orderId=${
+            data.order?.id
+          }&title=${titleParam}&email=${encodeURIComponent(
+            formData.email
+          )}&alreadySent=${data.pdfAlreadySent ? "true" : "false"}`;
+          onClose();
+          router.push(nextUrl);
+        }
         return;
       }
 

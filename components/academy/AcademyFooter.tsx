@@ -299,7 +299,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
 
         {courseId && (
           <div
-            className={`md:hidden fixed bottom-0 left-0 w-full
+            className={`lg:hidden fixed bottom-0 left-0 w-full
           bg-black/80 backdrop-blur-md border-t border-white/30 shadow-lg z-50
          transition-transform duration-300 ease-in-out
           ${showFooter ? "translate-y-0" : "translate-y-full"}`}
@@ -333,7 +333,9 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                   className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1"
                   onClick={() => setModalOpen(true)}
                 >
-                  Buy Now
+                  {course?.isFree || (course?.cost ?? 0) === 0
+                    ? "Get Free Course"
+                    : "Enroll Now"}
                   {/* <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" /> */}
                 </Button>
 
