@@ -2,10 +2,13 @@
 import { NotifyUserModal } from './NotifyUserModal'
 import { AnalyticsSystemNotice } from './AnalyticsSystemNotice'
 import { SearchAnalyticsTable } from './SearchAnalyticsTable'
+import { AdminOrdersTable } from './AdminOrdersTable'
 import { useAdminStats } from '@/app/hooks/use-analytics'
 import { motion } from 'framer-motion'
-import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight } from 'lucide-react'
+import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight, Swords, Podcast, Wallet, Landmark, Video } from 'lucide-react'
 import Link from 'next/link'
+import { Leaderboard } from './AdminHeaderStats'
+import { AdminContentPerformance } from './AdminContentPerformance'
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -59,8 +62,8 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
             {/* Content Inventory Skeleton (Matches Inventory Cards) */}
             <div>
                  <Skeleton className="h-6 w-40 mb-4 bg-slate-200 dark:bg-slate-700" />
-                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                    {[1,2,3,4,5].map(i => (
+                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {[1,2,3,4,5,6].map(i => (
                         <div key={i} className="bg-card border rounded-lg p-4 flex flex-col items-center justify-center text-center gap-3 h-[120px]">
                             <Skeleton className="h-8 w-8 rounded-full bg-primary/10" />
                             <Skeleton className="h-6 w-16 bg-slate-200 dark:bg-slate-700" />
@@ -144,7 +147,11 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
       </div>
   )
 
-  const Leaderboard = ({ title, data, icon: Icon, color, formatValue, viewId }: any) => (
+  const Leaderboard = ({ title, data, icon: Icon, color, formatValue, viewId }: any) => {
+       const displayData = data?.slice(0, 5) || []
+       const hasMore = data?.length > 5
+
+       return (
        <div className="rounded-xl border bg-card/50 shadow-sm col-span-1 flex flex-col h-full">
             <div className="p-4 border-b flex items-center justify-between">
                 <h3 className="font-semibold flex items-center gap-2 text-sm">
@@ -155,7 +162,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
             <div className="p-0 flex-1 overflow-auto scrollbar-hide">
                 <table className="w-full text-xs md:text-sm">
                     <tbody>
-                        {data?.map((u: any, i: number) => (
+                        {displayData.map((u: any, i: number) => (
                             <tr key={i} className="border-b last:border-0 hover:bg-muted/50">
                                 <td className="p-3 font-medium truncate max-w-[120px]">{i+1}. {u.name}</td>
                                 <td className={`p-3 text-right font-bold ${color}`}>
@@ -169,15 +176,16 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     </tbody>
                 </table>
             </div>
-            {viewId && data && data.length > 5 && (
-                <div className="p-2 border-t text-center">
-                    <Link href={`/dashboard/analytics/view/${viewId}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1">
+            {hasMore && viewId && (
+                <div className="p-2 border-t text-center bg-muted/20">
+                    <Link href={`/dashboard/analytics/admin/view/${viewId}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
                         View Full List <ArrowRight className="w-3 h-3" />
                     </Link>
                 </div>
             )}
         </div>
-  )
+      )
+  }
 
   // Inventory Card with Hover Details
   const InventoryCard = ({ title, counts, icon: Icon, color }: { title: string, counts: any, icon: any, color: string }) => {
@@ -191,13 +199,13 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
           <TooltipProvider delayDuration={200}>
               <Tooltip>
                   <TooltipTrigger asChild>
-                      <div className="bg-card border rounded-xl p-4 flex flex-col items-center justify-center text-center gap-2 hover:bg-muted/50 transition-colors cursor-pointer group h-full">
-                          <div className={`p-2 rounded-full bg-opacity-10 ${color.replace('text-', 'bg-')}`}>
-                              <Icon className={`w-5 h-5 ${color}`} />
-                          </div>
+                      <div className="bg-card border rounded-xl p-6 flex items-start justify-between space-y-0 hover:bg-muted/50 transition-colors cursor-pointer group h-full shadow-sm">
                           <div>
-                              <span className="text-2xl font-bold block">{total.toLocaleString()}</span>
-                              <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{title}</span>
+                              <p className="text-sm font-medium text-muted-foreground">{title}</p>
+                              <div className="text-2xl font-bold mt-2">{total.toLocaleString()}</div>
+                          </div>
+                          <div className={`p-3 rounded-lg ${color.replace('text-', 'bg-').replace('500', '100')} dark:bg-opacity-10`}>
+                              <Icon className={`w-5 h-5 ${color}`} />
                           </div>
                       </div>
                   </TooltipTrigger>
@@ -228,7 +236,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
         
         {/* SECTION 0: HEADER & ACTIONS */}
         <div className="flex flex-col gap-4">
-             <AnalyticsSystemNotice isAdmin={true} />
+             {/* <AnalyticsSystemNotice isAdmin={true} /> */}
              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                      <h2 className="text-lg font-semibold">Platform Overview</h2>
@@ -243,34 +251,101 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
             <StatCard 
                 title="Total Users" 
                 value={stats?.overview?.totalUsers.toLocaleString()} 
-                sub="Current Users"
+                sub={
+                    <TooltipProvider delayDuration={200}>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <span className="cursor-pointer border-b border-dotted border-muted-foreground/50">
+                                    {stats?.overview?.verifiedUsers?.toLocaleString()} Verified
+                                </span>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Verified: {stats?.overview?.verifiedUsers?.toLocaleString()}</p>
+                                <p>Unverified: {(stats?.overview?.totalUsers - stats?.overview?.verifiedUsers)?.toLocaleString()}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                }
                 icon={Users}
                 color="bg-blue-500"
             />
+            {/* <StatCard 
+                title="New Users" 
+                value={stats?.overview?.onboarded?.total?.toLocaleString()} 
+                sub={
+                    <TooltipProvider delayDuration={200}>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <span className="cursor-pointer border-b border-dotted border-muted-foreground/50">
+                                    {stats?.overview?.onboarded?.verified?.toLocaleString()} Verified
+                                </span>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Verified: {stats?.overview?.onboarded?.verified?.toLocaleString()}</p>
+                                <p>Unverified: {stats?.overview?.onboarded?.unverified?.toLocaleString()}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                }
+                icon={ShieldCheck}
+                color="bg-indigo-500"
+            /> */}
             <StatCard 
-                title="Joules Transactions" 
+                title="Active Users" 
+                value={stats?.overview?.activeUsers30d?.toLocaleString()} 
+                sub={
+                     <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <span className="cursor-pointer">
+                                    {dateRange === 'all' ? 'All Time' : `Last ${dateRange?.replace('d', '')} Days`}
+                                </span>
+                            </TooltipTrigger>
+                            <TooltipContent>Users who have logged in or performed an action.</TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                }
+                icon={Activity}
+                color="bg-slate-500"
+            />
+            <StatCard 
+                title="Purchased Joules" 
                 value={stats?.overview?.gmv30d?.toLocaleString()} 
-                sub="Total Received"
+                sub={
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <span className="cursor-pointer">Total Received (Money In)</span>
+                            </TooltipTrigger>
+                            <TooltipContent>Total value of Joules purchased by users.</TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                }
                 icon={DollarSign}
                 color="bg-green-600"
             />
             <StatCard 
-                title="System Liability" 
+                title="Total Payouts" 
                 value={
                     <div className="flex items-center gap-1">
-                        --
+                        {(() => {
+                            const val = stats?.overview?.totalWithdrawn || 0
+                            return val === 0 ? '0' : val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                        })()} 
                         <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-5 h-5" alt="J" />
                     </div>
                 }
-                sub="Outstanding Balance (Secure)"
-                icon={ShieldCheck}
-                color="bg-slate-500"
-            />
-                <StatCard 
-                title="Platform Actions" 
-                value={(stats?.overview?.platformActions || 0).toLocaleString()} 
-                sub="Activity (30d)"
-                icon={Activity}
+                sub={
+                     <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <span className="cursor-pointer">Paid to Creators</span>
+                            </TooltipTrigger>
+                            <TooltipContent>Total value successfully paid out to creators.</TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                }
+                icon={Wallet}
                 color="bg-orange-500"
             />
         </div>
@@ -279,23 +354,32 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
         <div>
              <h2 className="text-lg font-semibold mb-4">Content Inventory</h2>
              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <InventoryCard title="Assets/Tools" counts={stats?.inventory?.products} icon={Layers} color="text-purple-500" />
+                <InventoryCard title="Assets" counts={stats?.inventory?.products} icon={Layers} color="text-purple-500" />
                 <InventoryCard title="AI Apps" counts={stats?.inventory?.rapps} icon={Zap} color="text-blue-500" />
-                <InventoryCard title="Courses" counts={stats?.inventory?.courses} icon={BookOpen} color="text-yellow-500" />
-                <InventoryCard title="Blogs" counts={stats?.inventory?.blogs} icon={Layers} color="text-pink-500" />
+                <InventoryCard title="Prompts" counts={stats?.inventory?.prompts} icon={BookOpen} color="text-indigo-500" />
+                <InventoryCard title="Courses" counts={stats?.inventory?.courses} icon={Crown} color="text-yellow-500" />
+                <InventoryCard title="Workshops" counts={stats?.inventory?.workshops} icon={Video} color="text-emerald-500" />
+                <InventoryCard title="Battle & Remixes" counts={stats?.inventory?.battles} icon={Swords} color="text-orange-500" />
+                <InventoryCard title="Blogs" counts={stats?.inventory?.blogs} icon={Image} color="text-pink-500" />
              </div>
         </div>
 
         {/* SECTION 3: DETAILED LEADERBOARDS */}
         <div>
-             <h2 className="text-lg font-semibold mb-4">Rankings & Leaderboards (30d)</h2>
+             <h2 className="text-lg font-semibold mb-4">Rankings & Leaderboards</h2>
              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
                 <Leaderboard 
-                    title="Top Purchasers" 
+                    title="Top Purchasers (By Coin Purchases)" 
                     icon={DollarSign} 
                     data={stats?.leaderboards?.topPurchasers} 
                     color="text-green-600"
-                    formatValue={(v: number) => `+${v.toLocaleString()}`}
+                    formatValue={(v: number) => (
+                        <div className="flex items-center justify-end gap-1">
+                             +{v.toLocaleString()}
+                             <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
+                        </div>
+                    )}
+                    viewId="top-purchasers"
                 />
                 <Leaderboard 
                     title="Top Spenders (Joules)" 
@@ -311,58 +395,29 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     viewId="admin-users-spenders"
                 />
                 <Leaderboard 
-                    title="Top App Runners" 
-                    icon={Zap} 
-                    data={stats?.leaderboards?.topAppRunners} 
-                    color="text-blue-500" 
-                    formatValue={(v: number) => `${v} runs`}
-                />
-                <Leaderboard 
-                    title="Top Creators" 
+                    title="Top Creators (By Earnings)" 
                     icon={Award} 
                     data={stats?.leaderboards?.topCreators} 
                     color="text-purple-500" 
-                    formatValue={(v: number) => `+${v.toLocaleString()}`}
+                    formatValue={(v: number) => (
+                        <div className="flex items-center justify-end gap-1">
+                             +{v.toLocaleString()}
+                             <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
+                        </div>
+                    )}
+                    viewId="top-creators"
                 />
              </div>
         </div>
 
         {/* SECTION 4: CONTENT PERFORMANCE */}
         <div>
-             <h2 className="text-lg font-semibold mb-4">Content Performance (Top 10)</h2>
-             <div className="grid gap-6 md:grid-cols-2">
-                 <Leaderboard 
-                    title="Top Selling Assets" 
-                    icon={ShoppingCart} 
-                    data={stats?.leaderboards?.topProducts} 
-                    color="text-emerald-600"
-                    formatValue={(v: number) => `${v} sold`}
-                    viewId="admin-content-products"
-                />
-                 <Leaderboard 
-                    title="Most Used AI Apps" 
-                    icon={Zap} 
-                    data={stats?.leaderboards?.topApps} 
-                    color="text-blue-600"
-                    formatValue={(v: number) => `${v} runs`}
-                />
-                 <Leaderboard 
-                    title="Top Models (Token Usage)" 
-                    icon={Cpu} 
-                    data={stats?.leaderboards?.topModels} 
-                    color="text-purple-600"
-                    formatValue={(v: number) => `${v.toLocaleString()}`}
-                    viewId="admin-content-models"
-                />
-             </div>
-             <p className="text-xs text-muted-foreground mt-4 italic">
-                * Note: Blog view tracking and Battle link analytics require additional 'View Tracking' features to be enabled in Phase 2.
-             </p>
+             <AdminContentPerformance stats={stats?.leaderboards} />
         </div>
 
          {/* SECTION 5: FEATURE TRAFFIC BREAKDOWN */}
         <div>
-             <h2 className="text-lg font-semibold mb-4">Traffic Channel Analysis (30d)</h2>
+             <h2 className="text-lg font-semibold mb-4">Traffic Channel Analysis</h2>
              <div className="grid gap-4 md:grid-cols-3">
                  {/* Feature Performance Cards */}
                  <div className="bg-card border rounded-xl p-4 flex items-center justify-between">
@@ -423,7 +478,9 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                             </CardHeader>
                             <CardContent className="p-0">
                                 {(!stats?.leaderboards?.topBattles || stats?.leaderboards?.topBattles?.length === 0) && (
-                                    <p className="p-4 text-sm text-muted-foreground italic">No battle data available yet.</p>
+                                    <div className="p-8 text-center">
+                                        <p className="text-sm text-muted-foreground">No battles have received votes in this period.</p>
+                                    </div>
                                 )}
                                 {stats?.leaderboards?.topBattles?.map((item: any, i: number) => (
                                     <div key={i} className="flex items-center gap-4 p-4 border-b last:border-0 hover:bg-muted/50 transition-colors">
@@ -462,7 +519,9 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                             </CardHeader>
                             <CardContent className="p-0">
                                 {(!stats?.leaderboards?.topRemixes || stats?.leaderboards?.topRemixes?.length === 0) && (
-                                    <p className="p-4 text-sm text-muted-foreground italic">No remix data available yet.</p>
+                                    <div className="p-8 text-center">
+                                         <p className="text-sm text-muted-foreground">No remixes have been created in this period.</p>
+                                    </div>
                                 )}
                                 {stats?.leaderboards?.topRemixes?.map((item: any, i: number) => (
                                     <div key={i} className="flex items-center gap-4 p-4 border-b last:border-0 hover:bg-muted/50 transition-colors">
@@ -536,10 +595,17 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                 )}
             </div>
 
-            {/* SECTION 6: SEARCH INTELLIGENCE (Moved to Bottom) */}
-            <div className="mt-8">
-                 <SearchAnalyticsTable dateRange={dateRange || '30d'} />
+            {/* SECTION 6: Order table */}
+             <div className="mt-8">
+                 <AdminOrdersTable isWidget={true} />
             </div>
+            
+
+            {/* SECTION 7: Search queries */}
+            <div className="mt-8">
+                 <SearchAnalyticsTable dateRange={dateRange || '30d'} isWidget={true} />
+            </div>
+           
     </div>
   )
 }

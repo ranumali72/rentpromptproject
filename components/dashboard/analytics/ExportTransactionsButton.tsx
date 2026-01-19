@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-export const ExportTransactionsButton = ({ dateRange, userId }: { dateRange: string, userId: string }) => {
+export const ExportTransactionsButton = ({ dateRange, userId, isAdminExport = false }: { dateRange: string, userId?: string, isAdminExport?: boolean }) => {
     const [isExporting, setIsExporting] = useState(false)
 
     const handleExport = async () => {
@@ -40,7 +40,8 @@ export const ExportTransactionsButton = ({ dateRange, userId }: { dateRange: str
             // Standard Payload REST syntax: where[field][operator]=value
             // We use [&] to separate params.
             
-            if (userId) {
+            // Only filter by user if it's NOT an admin export AND we have a userId
+            if (!isAdminExport && userId) {
                 query += `&where[user][equals]=${userId}`
             }
 

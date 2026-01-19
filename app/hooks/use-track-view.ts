@@ -9,7 +9,7 @@ export const useTrackView = ({
     enabled = true 
 }: { 
     targetId?: string
-    type: 'products' | 'rapps' | 'bounties' | 'blogs' | 'users'
+    type: 'products' | 'rapps' | 'bounties' | 'blogs' | 'users' | 'courses' | 'workshops'
     enabled?: boolean
 }) => {
     const hasTracked = useRef(false)

@@ -1,0 +1,260 @@
+'use client'
+
+import { useState, useEffect, useMemo, useRef } from 'react'
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table"
+import { Badge } from "@/components/ui/badge"
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { ShoppingCart, ArrowRight, Loader2, Search, Calendar } from 'lucide-react'
+import Link from 'next/link'
+import { Skeleton } from "@/components/ui/skeleton"
+import { useAdminOrders } from '@/app/hooks/use-analytics'
+import { cn } from "@/lib/utils"
+import { motion } from 'framer-motion'
+
+interface AdminOrdersTableProps {
+    isWidget?: boolean
+    dateRange?: string
+}
+
+export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRange }: AdminOrdersTableProps) => {
+    const observerTarget = useRef<HTMLTableRowElement>(null)
+    const [status, setStatus] = useState('all')
+    const [search, setSearch] = useState('')
+    const [internalDateRange, setInternalDateRange] = useState('7d')
+    
+    // Use external dateRange if provided (for detail view), otherwise use internal
+    const dateRange = externalDateRange || internalDateRange
+
+    const buildQuery = () => {
+        const q: any = { range: dateRange }
+        if (status !== 'all') {
+            q.status = status
+        }
+        if (search) {
+            q.search = search
+        }
+        return q
+    }
+    
+    const { 
+        data, 
+        fetchNextPage, 
+        hasNextPage, 
+        isFetchingNextPage, 
+        isLoading 
+    } = useAdminOrders(isWidget ? 5 : 15, buildQuery())
+
+    // Flatten pages
+    const orders = useMemo(() => {
+        return data?.pages.flatMap(page => page.docs) || []
+    }, [data])
+
+    // Infinite Scroll Observer
+    useEffect(() => {
+        if (isWidget) return 
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting && hasNextPage) {
+                    fetchNextPage()
+                }
+            },
+            { threshold: 0.1 }
+        )
+
+        if (observerTarget.current) {
+            observer.observe(observerTarget.current)
+        }
+
+        return () => observer.disconnect()
+    }, [hasNextPage, fetchNextPage, isWidget])
+
+    const getStatusColor = (status: string) => {
+        switch (status) {
+            case 'completed': return 'bg-transparent text-green-500 '
+            case 'pending': return 'bg-transparent text-yellow-500 '
+            case 'init': return 'bg-transparent text-blue-500'
+            case 'rejected': return 'bg-transparent text-red-500 '
+            default: return 'bg-transparent text-gray-500'
+        }
+    }
+
+    const formatDate = (dateString: string) => {
+        return new Date(dateString).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        })
+    }
+    
+    const displayOrders = isWidget ? orders.slice(0, 5) : orders
+
+    return (
+        <div className="space-y-4">
+            {/* Header / Filter Toolbar */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex items-center justify-between gap-4">
+                    <h3 className="text-lg font-semibold flex items-center gap-2">
+                        <ShoppingCart className="w-5 h-5 text-green-500" />
+                        {isWidget ? "Recent Orders" : "All Platform Orders"}
+                    </h3>
+                    {isWidget && (
+                        <Link href="/dashboard/analytics/admin/view/orders">
+                            <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center">
+                                View Full List <ArrowRight className="w-3 h-3 ml-1" />
+                            </div>
+                        </Link>
+                    )}
+                </div>
+
+                <div className={cn("flex flex-col sm:flex-row gap-3 w-full lg:w-auto", isWidget && "hidden")}>
+                    {/* Date Range - only show in detail view if no external dateRange */}
+                    {!externalDateRange && (
+                        <Select value={internalDateRange} onValueChange={setInternalDateRange}>
+                            <SelectTrigger className="w-full sm:w-[140px] h-9 text-sm">
+                                <Calendar className="w-3 h-3 mr-2" />
+                                <SelectValue placeholder="Date Range" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="7d">Last 7 Days</SelectItem>
+                                <SelectItem value="30d">Last 30 Days</SelectItem>
+                                <SelectItem value="90d">Last 90 Days</SelectItem>
+                                <SelectItem value="all">All Time</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    )}
+
+                    {/* Search */}
+                    <div className="relative w-full sm:w-60">
+                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input 
+                            placeholder="Search by email..." 
+                            className="pl-9 h-9 text-sm"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
+
+                    {/* Status Filter */}
+                    <Select value={status} onValueChange={setStatus}>
+                        <SelectTrigger className="w-full sm:w-[130px] h-9 text-sm">
+                            <SelectValue placeholder="Status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">All Statuses</SelectItem>
+                            <SelectItem value="init">Init</SelectItem>
+                            <SelectItem value="pending">Pending</SelectItem>
+                            <SelectItem value="completed">Completed</SelectItem>
+                            <SelectItem value="rejected">Rejected</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
+            
+            <div className="rounded-xl border bg-card shadow-sm overflow-hidden scrollbar-hide">
+                <Table containerClassName="scrollbar-hide">
+                    <TableHeader>
+                        <TableRow className="bg-muted/50 hover:bg-muted/50">
+                            <TableHead>Date</TableHead>
+                            <TableHead>User</TableHead>
+                            <TableHead>Amount</TableHead>
+                            <TableHead>Joules</TableHead>
+                            <TableHead>Method</TableHead>
+                            <TableHead className="text-right">Status</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {isLoading && orders.length === 0 ? (
+                             Array.from({ length: 5 }).map((_, i) => (
+                                <TableRow key={i}>
+                                    <TableCell><Skeleton className="h-4 w-32 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-24 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-16 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-16 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-20 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    <TableCell className="text-right"><Skeleton className="h-6 w-20 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                </TableRow>
+                            ))
+                        ) : orders.length === 0 ? (
+                            <TableRow>
+                                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                                    No orders found for this period.
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            <>
+                                {displayOrders.map((order: any) => (
+                                    <motion.tr 
+                                        key={order.id}
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        className="border-b hover:bg-muted/50 transition-colors"
+                                    >
+                                        <TableCell className="text-muted-foreground text-sm">
+                                            {formatDate(order.createdAt)}
+                                        </TableCell>
+                                        <TableCell className="font-medium">
+                                            <div className="flex flex-col">
+                                                <span className="truncate max-w-[150px]" title={order.userEmail}>
+                                                    {order.userEmail || 'Unknown User'}
+                                                </span>
+                                                {order.userName && (
+                                                    <span className="text-xs text-muted-foreground">
+                                                        @{order.userName}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="font-medium">₹{order.total?.toLocaleString()}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-1 font-semibold">
+                                                {order.totalCoins?.toLocaleString()}
+                                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-4 h-4" alt="J" />
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="uppercase text-xs font-semibold text-muted-foreground">
+                                            {order.paymentMethod}
+                                        </TableCell>
+                                        <TableCell className="text-right capitalize">
+                                            <Badge variant="outline" className={getStatusColor(order.status)}>
+                                                {order.status}
+                                            </Badge>
+                                        </TableCell>
+                                    </motion.tr>
+                                ))}
+
+                                {/* Infinite Scroll Anchor */}
+                                {!isWidget && hasNextPage && (
+                                    <TableRow ref={observerTarget}>
+                                        <TableCell colSpan={6} className="h-16 text-center text-muted-foreground">
+                                            <div className="flex items-center justify-center gap-2 text-sm">
+                                                <Loader2 className="w-4 h-4 animate-spin" />
+                                                Loading more orders...
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </>
+                        )}
+                    </TableBody>
+                </Table>
+            </div>
+        </div>
+    )
+}

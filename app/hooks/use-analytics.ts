@@ -18,15 +18,25 @@ export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?:
   })
 }
 
-export const useAnalyticsList = (type: string, limit: number = 10, options?: { enabled?: boolean }) => {
+export const useAnalyticsList = (
+  type: string, 
+  limit: number = 10, 
+  options?: { 
+    enabled?: boolean, 
+    mode?: 'admin' | 'creator',
+    range?: string  // Date range filter: '7d', '30d', '90d', '365d', 'all'
+  }
+) => {
   return useInfiniteQuery(
-    ['analytics-list', type],
+    ['analytics-list', type, options?.mode, options?.range], // Include range in cache key
     async ({ pageParam = 1 }) => {
-      const { data } = await axios.get(`${API_URL}/api/analytics/dashboard`, {
+      const endpoint = options?.mode === 'admin' ? `${API_URL}/api/analytics/admin` : `${API_URL}/api/analytics/dashboard`
+      const { data } = await axios.get(endpoint, {
         params: { 
             type, 
             page: pageParam, 
-            limit 
+            limit,
+            range: options?.range || 'all'  // Pass range to backend
         },
         withCredentials: true
       })
@@ -42,6 +52,7 @@ export const useAnalyticsList = (type: string, limit: number = 10, options?: { e
     }
   )
 }
+
 
 // allow generic params to pass 'where', 'sort', etc.
 export const useTransactionHistory = (page = 1, limit = 10, queryParams: any = {}) => {
@@ -129,3 +140,24 @@ export const useAdminStats = (range: string = 'all') => {
     retry: false // Don't retry if 403 (not admin)
   })
 }
+
+export const useAdminOrders = (limit = 10, queryParams: any = {}) => {
+  return useInfiniteQuery(
+    ['admin-orders-infinite', limit, JSON.stringify(queryParams)],
+    async ({ pageParam = 1 }) => {
+      const { data } = await axios.get(`${API_URL}/api/orders/admin-orders`, {
+        params: { page: pageParam, limit, ...queryParams },
+        withCredentials: true
+      })
+      return data
+    },
+    {
+      getNextPageParam: (lastPage) => {
+        return lastPage.hasNextPage ? lastPage.nextPage : undefined
+      },
+      retry: false,
+      refetchOnWindowFocus: false,
+    }
+  )
+}
+
