@@ -13,9 +13,9 @@ export interface SearchResult {
 }
 
 // globalSearch function waisa hi rahega...
-export const globalSearch = async (query: string): Promise<SearchResult[]> => {
+export const globalSearch = async (query: string, log: boolean = false): Promise<SearchResult[]> => {
   try {
-    const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+    const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&log=${log}`);
     if (!res.ok) {
       let errorMsg = 'Search failed';
       try {
