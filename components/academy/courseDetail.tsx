@@ -735,7 +735,7 @@ export default function courseDetail({
               </div>
 
               {/* Rating Row */}
-              <div className="flex items-center gap-2 mt-2">
+              <div className="flex items-center gap-1 mt-2">
                 <div className="flex items-center">
                   {[...Array(5)].map((_, i) => (
                     <Star
@@ -747,12 +747,14 @@ export default function courseDetail({
                     />
                   ))}
                 </div>
-                <span className="text-yellow-400 font-bold ml-1 text-sm">
-                  {courseData.rating || "4.8"}
-                </span>
-                <span className="text-gray-400 text-xs">
-                  ({(courseData.reviewsCount || 1024).toLocaleString()}+ reviews)
-                </span>
+                <div className="flex items-center gap-3">
+                  <span className="text-yellow-400 font-bold text-sm">
+                    ({courseData.rating || "4.8"}/5)
+                  </span>
+                  <span className="text-gray-400 text-sm">
+                    {(courseData.reviewsCount || 1024).toLocaleString()}+ reviews
+                  </span>
+                </div>
               </div>
 
               <h3 className="text-lg font-semibold text-white mt-2">
@@ -839,7 +841,7 @@ export default function courseDetail({
 
           <div
             ref={cardRef}
-            className={`max-w-xl mx-auto hidden md:block fixed top-28 right-6 w-[27%] transition-all duration-500 ease-in-out ${show
+            className={`max-w-xl mx-auto hidden  lg:block fixed top-28 right-6 w-[27%] transition-all duration-500 ease-in-out ${show
               ? "opacity-100 visible translate-y-0"
               : "opacity-0 invisible translate-y-8 pointer-events-none"
               }`}
@@ -914,6 +916,29 @@ export default function courseDetail({
                   )}
               </div>
 
+              {/* Rating Row */}
+              <div className="flex items-center gap-1 mt-2">
+                <div className="flex items-center">
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`w-4 h-4 ${i < Math.floor(courseData.rating || 4.8)
+                        ? "fill-yellow-400 text-yellow-400"
+                        : "text-gray-600"
+                        }`}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-yellow-400 font-bold text-sm">
+                    ({courseData.rating || "4.8"}/5)
+                  </span>
+                  <span className="text-gray-400 text-sm">
+                    {(courseData.reviewsCount || 1024).toLocaleString()}+ reviews
+                  </span>
+                </div>
+              </div>
+
               <h3 className="text-lg font-semibold text-white mt-2">
                 This Course Includes :
               </h3>
@@ -985,9 +1010,9 @@ export default function courseDetail({
             </div>
             {/* </div> */}
           </div>
-          {/* sqdefergrgrtjytj */}
+
         </div>
-        <div className="md:order-1 py-6 md:pt-0 px-4 md:px-0 order-2 w-full md:w-[70%] md:pr-12 mt-10 md:mt-0 sm:mt-20">
+        <div className="md:order-1 py-6 md:pt-0 px-4 md:px-0 order-2 w-full md:w-[70%] md:pr-12 mt-0 md:mt-0 sm:mt-20">
           <div className="pt-0 md:h-full md:flex md:flex-col xl:justify-end md:justify-center md:gap-6">
             {/* Title & Subtitle */}
             <div className="text-start ">
@@ -1004,7 +1029,7 @@ export default function courseDetail({
                   <p className="text-muted-foreground text-xs md:text-sm font-medium uppercase tracking-wider mb-2">
                     Start Date
                   </p>
-                  <p className="text-white text-lg md:text-2xl font-bold">
+                  <p className="text-white text-sm md:text-sm ">
                     {formatDate(courseData.startDate)}
                   </p>
                 </div>
@@ -1012,7 +1037,7 @@ export default function courseDetail({
                   <p className="text-muted-foreground text-xs md:text-sm font-medium uppercase tracking-wider mb-2">
                     Start Time
                   </p>
-                  <p className="text-white text-lg md:text-2xl font-bold">
+                  <p className="text-white text-sm md:text-sm ">
                     {formatTime(courseData.startTime, (courseData as any).startTimePeriod)}
                   </p>
                 </div>
@@ -1156,25 +1181,25 @@ export default function courseDetail({
                 )}
 
                 <Dialog open={isDemoOpen} onOpenChange={setIsDemoOpen}>
-                  <DialogContent className="w-screen h-screen md:max-w-[90vw] lg:max-w-4xl md:h-auto md:max-h-[90vh] p-0 overflow-hidden bg-[#0F0F11] border-white/10 md:border shadow-2xl md:rounded-lg flex flex-col md:block items-start justify-start">
+                  <DialogContent className="w-[95vw] md:max-w-4xl h-auto p-0 border-0 md:border md:border-white/10 bg-black md:bg-[#0F0F11] rounded-xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+                    {/* Close Button */}
                     <button
                       onClick={() => setIsDemoOpen(false)}
-                      className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
+                      className="absolute right-3 top-3 z-[70] text-white/50 hover:text-white transition-all p-2 bg-black/40 hover:bg-black/60 rounded-full backdrop-blur-md border border-white/5"
                       aria-label="Close"
                     >
-                      <X className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                      <X className="w-5 h-5" />
                     </button>
-                    <DialogHeader className="p-6 pb-2">
-                      <DialogTitle className="">Course Demo</DialogTitle>
-                      <DialogDescription>
-                        <div className="space-y-2 mt-2">
-                          <p className="font-semibold">{course.title}</p>
-                        </div>
-                      </DialogDescription>
-                    </DialogHeader>
 
-                    <div className="px-1 md:px-8 py-0 md:py-4 flex-1 overflow-hidden">
-                      <div className="relative group cursor-pointer aspect-video sm:rounded-xl overflow-hidden bg-black">
+                    {/* Header: Desktop Only - Restored as per your screenshot preference */}
+                    <div className="hidden md:block w-full p-6 pb-2">
+                      <h3 className="text-xl font-bold text-white">Course Demo</h3>
+                      <p className="text-sm text-gray-400 mt-1">{course.title}</p>
+                    </div>
+
+                    {/* Video Container - No gaps on mobile */}
+                    <div className="w-full flex-1 flex items-center justify-center px-0 md:px-8 py-0 md:py-4 bg-black">
+                      <div className="relative group cursor-pointer w-full aspect-video md:rounded-xl overflow-hidden bg-black border-0 md:border md:border-white/5">
                         <video
                           ref={demoVideoRef}
                           src={resolveCourseDemoVideoUrl(course)}
@@ -1186,15 +1211,10 @@ export default function courseDetail({
                           preload="auto"
                           onPlay={() => setDemoPlaying(true)}
                           onPause={() => setDemoPlaying(false)}
-                          onError={(e) => {
-                            (
-                              e.target as HTMLVideoElement
-                            ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
-                          }}
                         />
                         {!demoPlaying && (
                           <div
-                            className="absolute inset-0 flex items-center justify-center transition-all duration-300 bg-black/10"
+                            className="absolute inset-0 flex items-center justify-center transition-all duration-300 bg-black/20"
                             onClick={startDemoWithSound}
                           >
                             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/90 rounded-full flex items-center justify-center shadow-2xl transform group-hover:scale-110 transition-transform duration-300">
@@ -1205,16 +1225,17 @@ export default function courseDetail({
                       </div>
                     </div>
 
-                    <DialogFooter className="sticky md:relative bottom-0 left-0 right-0 bg-[#0F0F11] border-t border-white/10 md:border-0 p-4 md:p-8 md:pt-0 !flex-row justify-end items-center gap-2 mt-auto">
+                    {/* Footer: Desktop Only */}
+                    {/* <div className="hidden md:flex w-full p-6 pt-0 justify-end">
                       <Button
                         type="button"
                         variant="outline"
                         onClick={() => setIsDemoOpen(false)}
-                        className="w-full sm:w-auto"
+                        className="h-10 px-6 bg-black/40 border-white/10 text-white hover:bg-white/5 rounded-lg"
                       >
                         Cancel
                       </Button>
-                    </DialogFooter>
+                    </div> */}
                   </DialogContent>
                 </Dialog>
               </div>
@@ -1396,25 +1417,25 @@ export default function courseDetail({
       </div>
 
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-        <DialogContent className="w-screen h-screen md:max-w-[90vw] lg:max-w-4xl md:h-auto md:max-h-[90vh] p-0 overflow-hidden bg-[#0F0F11] border-white/10 md:border shadow-2xl md:rounded-lg flex flex-col md:block items-start justify-start">
+        <DialogContent className="w-[95vw] md:max-w-4xl h-auto p-0 border-0 md:border md:border-white/10 bg-black md:bg-[#0F0F11] rounded-xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+          {/* Close Button */}
           <button
             onClick={() => setIsPreviewOpen(false)}
-            className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
+            className="absolute right-3 top-3 z-[70] text-white/50 hover:text-white transition-all p-2 bg-black/40 hover:bg-black/60 rounded-full backdrop-blur-md border border-white/5"
             aria-label="Close"
           >
-            <X className="w-4 h-4  text-muted-foreground group-hover:text-foreground transition-colors" />
+            <X className="w-5 h-5" />
           </button>
-          <DialogHeader className="p-4 md:p-8 md:pb-4 pt-4 md:pt-8">
-            <DialogTitle className="text-left text-base md:text-2xl font-bold">Course Preview</DialogTitle>
-            <DialogDescription>
-              <div className="space-y-1 mt-1 sm:mt-2">
-                <p className="font-semibold text-sm sm:text-base text-left">{course.title}</p>
-              </div>
-            </DialogDescription>
-          </DialogHeader>
 
-          <div className="px-1 md:px-8 py-0 md:py-4 flex-1 overflow-hidden">
-            <div className="relative group cursor-pointer aspect-video sm:rounded-xl overflow-hidden bg-black">
+          {/* Header: Desktop Only */}
+          <div className="hidden md:block w-full p-6 pb-2">
+            <h3 className="text-xl font-bold text-white">Course Preview</h3>
+            <p className="text-sm text-gray-400 mt-1">{course.title}</p>
+          </div>
+
+          {/* Video Container - No gaps on mobile */}
+          <div className="w-full flex-1 flex items-center justify-center px-0 md:px-8 py-0 md:py-4 bg-black">
+            <div className="relative group cursor-pointer w-full aspect-video md:rounded-xl overflow-hidden bg-black border-0 md:border md:border-white/5">
               <video
                 ref={previewVideoRef}
                 src={resolveCourseImageUrl(course)}
@@ -1426,15 +1447,10 @@ export default function courseDetail({
                 preload="auto"
                 onPlay={() => setPreviewPlaying(true)}
                 onPause={() => setPreviewPlaying(false)}
-                onError={(e) => {
-                  (
-                    e.target as HTMLVideoElement
-                  ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
-                }}
               />
               {!previewPlaying && (
                 <div
-                  className="absolute inset-0 flex items-center justify-center transition-all duration-300 bg-black/10"
+                  className="absolute inset-0 flex items-center justify-center transition-all duration-300 bg-black/20"
                   onClick={startPreviewWithSound}
                 >
                   <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/90 rounded-full flex items-center justify-center shadow-2xl transform group-hover:scale-110 transition-transform duration-300">
@@ -1445,16 +1461,17 @@ export default function courseDetail({
             </div>
           </div>
 
-          <DialogFooter className="sticky md:relative bottom-0 left-0 right-0 bg-[#0F0F11] border-t border-white/10 md:border-0 p-4 md:p-8 md:pt-0 !flex-row justify-end items-center gap-2 mt-auto">
+          {/* Footer: Desktop Only */}
+          {/* <div className="hidden md:flex w-full p-6 pt-0 justify-end">
             <Button
               type="button"
               variant="outline"
               onClick={() => setIsPreviewOpen(false)}
-              className="sm:w-auto px-6"
+              className="h-10 px-6 bg-black/40 border-white/10 text-white hover:bg-white/5 rounded-lg"
             >
               Cancel
             </Button>
-          </DialogFooter>
+          </div> */}
         </DialogContent>
       </Dialog>
 
