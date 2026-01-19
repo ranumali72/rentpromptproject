@@ -160,8 +160,39 @@ const BlogMultiStepForm = ({ user }) => {
     return true;
   };
 
+  const validateStep3 = () => {
+    let isValid = true;
+    
+    // Reset errors
+    setTagError("");
+    setTimeError("");
+    setError("");
+    
+    // Validate tags
+    if (!formData.tags || formData.tags.trim() === "") {
+      setTagError("Please select a tag for your blog");
+      isValid = false;
+    }
+    
+    // Validate reading time
+    if (!formData.time || formData.time === "" || parseInt(formData.time) <= 0) {
+      setTimeError("Please enter a valid reading time (minimum 1 minute)");
+      isValid = false;
+    }
+    
+    // Validate images
+    if (!formData.images || formData.images.length === 0) {
+      setError("Please upload at least one image for your blog");
+      isValid = false;
+    }
+    
+    return isValid;
+  };
+
   const [isBlurred, setIsBlurred] = useState(true);
   const [error, setError] = useState("");
+  const [tagError, setTagError] = useState("");
+  const [timeError, setTimeError] = useState("");
   const [imageUpload, setImageUpload] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -261,6 +292,10 @@ const BlogMultiStepForm = ({ user }) => {
       const updated = { ...prev, [field]: value };
       return updated;
     });
+    
+    // Clear specific errors when user types
+    if (field === "time") setTimeError("");
+    if (field === "tags") setTagError("");
   };
 
 const payloadRichTextToHTML = (richText: any): string => {
@@ -546,6 +581,7 @@ const payloadRichTextToHTML = (richText: any): string => {
       ...prevData,
       tags: tagValue,
     }));
+    setTagError(""); // Clear error when user selects a tag
   };
 
   const nextStep = () => {
@@ -1039,6 +1075,12 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
 };
 
   const handleSave = async () => {
+    // Validate step 3 fields before saving
+    if (!validateStep3()) {
+      toast.error("Please fill in all required fields before saving.");
+      return;
+    }
+    
     setIsLoading(true);
     
     // Determine if re-approval is needed based on current status
@@ -1063,13 +1105,9 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
   };
 
   const handlePublish = async () => {
-    if (
-      !formData.time ||
-      !formData.tags ||
-      !formData.images ||
-      formData.images.length === 0
-    ) {
-      toast.error("Please fill in all fields before proceeding.");
+    // Validate step 3 fields before publishing
+    if (!validateStep3()) {
+      toast.error("Please fill in all required fields before publishing.");
       return;
     }
 
@@ -1222,7 +1260,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
       }
     } catch (error) {
       console.error("Failed to save the blog:", error);
-      alert("Failed to save the blog. Please try again.");
+      toast.error("Failed to save the blog. Please try again.");
     } finally {
       if (publishing) {
         setisPublishLoading(false);
@@ -1552,6 +1590,9 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
                     </div>
                   ))}
                 </div>
+                {tagError && (
+                  <p className="mt-2 text-sm text-red-400">{tagError}</p>
+                )}
                 <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 ms-1 whitespace-pre-wrap">
                   Please select a tag that is best suitable for the blog for
                   better user understanding.
@@ -1574,6 +1615,9 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
                     placeholder="Enter total minutes"
                   />
 
+                  {timeError && (
+                    <p className="mt-2 text-sm text-red-400">{timeError}</p>
+                  )}
                   <p className="text-sm text-gray-400 mt-1 ms-1">
                     Please mention reading time for the blog.
                   </p>
