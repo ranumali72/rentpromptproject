@@ -147,9 +147,17 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
       </div>
   )
 
-  const Leaderboard = ({ title, data, icon: Icon, color, formatValue, viewId }: any) => {
+  const Leaderboard = ({ title, data, icon: Icon, color, formatValue, viewId, leaderboardType }: any) => {
        const displayData = data?.slice(0, 5) || []
        const hasMore = data?.length > 5
+
+       // Helper to get link for leaderboard item
+       const getLeaderboardLink = (item: any): string | null => {
+           if (leaderboardType === 'users' && item.user_name) {
+               return `/users/${item.user_name}`
+           }
+           return null
+       }
 
        return (
        <div className="rounded-xl border bg-card/50 shadow-sm col-span-1 flex flex-col h-full">
@@ -162,14 +170,25 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
             <div className="p-0 flex-1 overflow-auto scrollbar-hide">
                 <table className="w-full text-xs md:text-sm">
                     <tbody>
-                        {displayData.map((u: any, i: number) => (
+                        {displayData.map((u: any, i: number) => {
+                            const link = getLeaderboardLink(u)
+                            return (
                             <tr key={i} className="border-b last:border-0 hover:bg-muted/50">
-                                <td className="p-3 font-medium truncate max-w-[120px]">{i+1}. {u.name}</td>
+                                <td className="p-3 font-medium truncate max-w-[120px]">
+                                    {link ? (
+                                        <Link href={link} className="hover:text-primary hover:underline transition-colors">
+                                            {i+1}. {u.name}
+                                        </Link>
+                                    ) : (
+                                        <>{i+1}. {u.name}</>
+                                    )}
+                                </td>
                                 <td className={`p-3 text-right font-bold ${color}`}>
                                     {formatValue ? formatValue(u.value) : u.value.toLocaleString()}
                                 </td>
                             </tr>
-                        ))}
+                            )
+                        })}
                          {(!data || data.length === 0) && (
                             <tr><td colSpan={2} className="p-4 text-center text-muted-foreground">No data yet</td></tr>
                         )}
@@ -373,6 +392,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     icon={DollarSign} 
                     data={stats?.leaderboards?.topPurchasers} 
                     color="text-green-600"
+                    leaderboardType="users"
                     formatValue={(v: number) => (
                         <div className="flex items-center justify-end gap-1">
                              +{v.toLocaleString()}
@@ -386,6 +406,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     icon={TrendingUp} 
                     data={stats?.leaderboards?.topSpenders} 
                     color="text-red-500"
+                    leaderboardType="users"
                     formatValue={(v: number) => (
                         <div className="flex items-center justify-end gap-1">
                              -{v.toLocaleString()}
@@ -398,7 +419,8 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     title="Top Creators (By Earnings)" 
                     icon={Award} 
                     data={stats?.leaderboards?.topCreators} 
-                    color="text-purple-500" 
+                    color="text-purple-500"
+                    leaderboardType="users"
                     formatValue={(v: number) => (
                         <div className="flex items-center justify-end gap-1">
                              +{v.toLocaleString()}
@@ -568,7 +590,13 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                                 <td className="p-4 flex items-center gap-3">
                                                     <span className="text-xs text-muted-foreground w-4">#{i+1}</span>
                                                     <div className="flex flex-col">
-                                                         <span className="font-medium truncate max-w-[120px]">{u.name}</span>
+                                                         {u.user_name ? (
+                                                             <Link href={`/users/${u.user_name}`} className="font-medium truncate max-w-[120px] hover:text-primary hover:underline transition-colors">
+                                                                 {u.name}
+                                                             </Link>
+                                                         ) : (
+                                                             <span className="font-medium truncate max-w-[120px]">{u.name}</span>
+                                                         )}
                                                          {/* BREAKDOWN */}
                                                          <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
                                                             <span title="Battle Wins">{u.value?.battles || 0} Wins</span>

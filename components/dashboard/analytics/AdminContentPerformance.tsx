@@ -14,6 +14,7 @@ import {
 interface PerformanceItem {
     id: string
     name: string
+    slug?: string // For clickable links
     value: number // Sales, Runs, or Views
     earnings?: number
     views?: number
@@ -42,6 +43,26 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
             if (type === 'apps' || type === 'prompts' || type === 'models') return 'Runs'
             if (type === 'blogs') return 'Views'
             return 'Count'
+        }
+
+        // Helper to get item link based on type
+        const getItemLink = (item: PerformanceItem): string | null => {
+            if (!item.slug) return null
+            switch(type) {
+                case 'assets':
+                    return `/product/${item.slug}`
+                case 'apps':
+                case 'prompts':
+                    return `/ai-apps/${item.slug}`
+                case 'courses':
+                    return `/ai-academy/course/${item.slug}`
+                case 'workshops':
+                    return `/ai-academy/workshop/${item.slug}`
+                case 'blogs':
+                    return `/blog/${item.slug}`
+                default:
+                    return null
+            }
         }
 
         return (
@@ -101,7 +122,16 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
                                                     {type === 'blogs' && <FileText className="w-4 h-4 text-rose-500" />}
                                                 </div>
                                             )}
-                                            <span className="truncate text-sm min-w-0" title={item.name}>{item.name}</span>
+                                            {(() => {
+                                                const link = getItemLink(item)
+                                                return link ? (
+                                                    <Link href={link} className="truncate text-sm min-w-0 hover:text-primary hover:underline transition-colors" title={item.name}>
+                                                        {item.name}
+                                                    </Link>
+                                                ) : (
+                                                    <span className="truncate text-sm min-w-0" title={item.name}>{item.name}</span>
+                                                )
+                                            })()}
                                         </div>
                                     </td>
                                     {type !== 'models' && type !== 'blogs' && (

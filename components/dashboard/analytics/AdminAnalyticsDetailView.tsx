@@ -27,6 +27,8 @@ import { useAnalyticsList } from '@/app/hooks/use-analytics'
 import { AdminOrdersTable } from './AdminOrdersTable'
 import { SearchAnalyticsTable } from './SearchAnalyticsTable'
 import TopHeader from "@/components/ui/topheader"
+import { ExportAnalyticsButton } from './ExportAnalyticsButton'
+import { ExportOrdersButton } from './ExportOrdersButton'
 
 // Map view IDs to internal tab keys
 const VIEW_ID_TO_TAB: Record<string, string> = {
@@ -89,6 +91,35 @@ const AdminPerformanceList = ({
     
     // Refs
     const observerTarget = useRef<HTMLDivElement>(null)
+
+    // Helper to get item link based on type
+    const getItemLink = (item: any): string | null => {
+        switch(type) {
+            case 'purchasers':
+            case 'spenders':
+            case 'creators':
+            case 'community_earners':
+                return item.user_name ? `/users/${item.user_name}` : null
+            case 'assets':
+                return item.slug ? `/product/${item.slug}` : null
+            case 'prompts':
+            case 'apps':
+                return item.slug ? `/ai-apps/${item.slug}` : null
+            case 'courses':
+                return item.slug ? `/ai-academy/course/${item.slug}` : null
+            case 'workshops':
+                return item.slug ? `/ai-academy/workshop/${item.slug}` : null
+            case 'blogs':
+                return item.slug ? `/blog/${item.slug}` : null
+            case 'battles':
+            case 'remixes':
+                // Link to user profile for battles/remixes (they have 'user' field)
+                return item.user ? `/users/${item.user}` : null
+            default:
+                return null
+        }
+    }
+
 
     // Infinite Scroll
     useEffect(() => {
@@ -285,21 +316,30 @@ const AdminPerformanceList = ({
                             <>
                                 {filteredData.map((item: any, idx: number) => (
                                     <TableRow key={item.id || idx}>
-                                        <TableCell className="font-medium max-w-[300px]" title={item.name}>
-                                            <div className="flex items-center gap-3">
-                                                <span className="text-muted-foreground/50 w-6 text-xs font-mono">#{idx + 1}</span>
+                                        <TableCell className="font-medium min-w-[120px] max-w-[200px] md:max-w-[300px]" title={item.name}>
+                                            <div className="flex items-center gap-2 md:gap-3 overflow-hidden">
+                                                <span className="text-muted-foreground/50 w-5 md:w-6 text-xs font-mono flex-shrink-0">#{idx + 1}</span>
                                                 {item.thumbnail ? (
-                                                    <img src={item.thumbnail} alt="" className="w-8 h-8 rounded-md object-cover" />
+                                                    <img src={item.thumbnail} alt="" className="w-7 h-7 md:w-8 md:h-8 rounded-md object-cover flex-shrink-0" />
                                                 ) : item.avatar ? ( // User Avatar
                                                      // If item.avatar is object with url or string url
-                                                     <img src={typeof item.avatar === 'string' ? item.avatar : item.avatar?.url || getInitials(item.name)} alt="" className="w-8 h-8 rounded-full object-cover" />
+                                                     <img src={typeof item.avatar === 'string' ? item.avatar : item.avatar?.url || getInitials(item.name)} alt="" className="w-7 h-7 md:w-8 md:h-8 rounded-full object-cover flex-shrink-0" />
                                                 ) : (
-                                                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
+                                                    <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary flex-shrink-0">
                                                         {item.name.substring(0,2).toUpperCase()}
                                                     </div>
                                                 )}
-                                                <div className="flex flex-col">
-                                                    <span className="truncate">{item.name}</span>
+                                                <div className="flex flex-col min-w-0 overflow-hidden">
+                                                    {(() => {
+                                                        const link = getItemLink(item)
+                                                        return link ? (
+                                                            <Link href={link} className="truncate text-sm hover:text-primary hover:underline transition-colors">
+                                                                {item.name}
+                                                            </Link>
+                                                        ) : (
+                                                            <span className="truncate text-sm">{item.name}</span>
+                                                        )
+                                                    })()}
                                                 </div>
                                             </div>
                                         </TableCell>
@@ -477,9 +517,9 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
 
                 {/* Main Content */}
                 <div className="space-y-6 px-3 md:px-0 overflow-x-hidden">
-                    {/* Filters Row: Category + Date Range */}
-                    <div className="flex flex-col md:flex-row gap-4">
-                        {/* Global Category Selector */}
+                    {/* Filters Row: Category on left, Date + Export on right (desktop) */}
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-4">
+                        {/* Category Selector - Full width on mobile, auto on desktop */}
                         <div className="w-full md:w-[300px]">
                             <Select value={activeTab} onValueChange={handleTabChange}>
                                 <SelectTrigger className="h-12 bg-card text-base font-medium border border-border/50 ring-0 focus:ring-0 focus:ring-offset-0 outline-none">
@@ -500,21 +540,31 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                             </Select>
                         </div>
                         
-                        {/* Date Range Selector */}
-                        <div className="w-full md:w-[180px]">
-                            <Select value={dateRange} onValueChange={setDateRange}>
-                                <SelectTrigger className="h-12 bg-card text-base font-medium border border-border/50 ring-0 focus:ring-0 focus:ring-offset-0 outline-none">
-                                    <Calendar className="w-4 h-4 mr-2 text-muted-foreground" />
-                                    <SelectValue placeholder="Date Range" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="7d">Last 7 Days</SelectItem>
-                                    <SelectItem value="30d">Last 30 Days</SelectItem>
-                                    <SelectItem value="90d">Last 90 Days</SelectItem>
-                                    <SelectItem value="365d">Last 365 Days</SelectItem>
-                                    <SelectItem value="all">All Time</SelectItem>
-                                </SelectContent>
-                            </Select>
+                        {/* Date Range + Export Button - Grouped on right */}
+                        <div className="flex flex-row gap-3 items-center">
+                            {/* Date Range Selector */}
+                            <div className="flex-1 md:flex-none md:w-[180px]">
+                                <Select value={dateRange} onValueChange={setDateRange}>
+                                    <SelectTrigger className="h-12 bg-card text-base font-medium border border-border/50 ring-0 focus:ring-0 focus:ring-offset-0 outline-none">
+                                        <Calendar className="w-4 h-4 mr-2 text-muted-foreground" />
+                                        <SelectValue placeholder="Date Range" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="7d">Last 7 Days</SelectItem>
+                                        <SelectItem value="30d">Last 30 Days</SelectItem>
+                                        <SelectItem value="90d">Last 90 Days</SelectItem>
+                                        <SelectItem value="365d">Last 365 Days</SelectItem>
+                                        <SelectItem value="all">All Time</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* Export Button */}
+                            {activeTab === 'orders' ? (
+                                <ExportOrdersButton dateRange={dateRange} isAdmin={true} />
+                            ) : activeTab !== 'search' ? (
+                                <ExportAnalyticsButton type={activeTab} dateRange={dateRange} />
+                            ) : null}
                         </div>
                     </div>
 
