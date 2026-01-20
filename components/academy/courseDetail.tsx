@@ -798,7 +798,7 @@ export default function courseDetail({
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-500" />
-                  Create Professional Portfolio
+                  Generate Consistent Revenue
                 </li>
               </ul>
               <Button
@@ -991,7 +991,7 @@ export default function courseDetail({
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-500" />
-                  Create Professional Portfolio
+                  Generate Consistent Revenue
                 </li>
               </ul>
               <Button
