@@ -636,6 +636,7 @@ export default function courseDetail({
                 <video
                   ref={topVideoRef}
                   src={resolveCourseImageUrl(course)}
+                  poster={resolveCourseThumbnailImageUrl(course)}
                   className="w-full h-full object-cover"
                   muted
                   loop
@@ -1240,6 +1241,7 @@ export default function courseDetail({
                         <video
                           ref={demoVideoRef}
                           src={resolveCourseDemoVideoUrl(course)}
+                          poster={resolveCourseThumbnailImageUrl(course)}
                           className="w-full h-full object-contain"
                           muted
                           controls
@@ -1476,6 +1478,7 @@ export default function courseDetail({
               <video
                 ref={previewVideoRef}
                 src={resolveCourseImageUrl(course)}
+                poster={resolveCourseThumbnailImageUrl(course)}
                 className="w-full h-full object-contain"
                 muted
                 controls
