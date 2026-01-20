@@ -14,6 +14,7 @@ import {
   ChevronDown,
   PlayCircleIcon,
   Star,
+
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -83,6 +84,7 @@ export interface Course {
   isFeatured?: boolean;
   image?: string;
   thumbnail?: string | { url?: string }; // Add thumbnail field
+  courseThumbnailImage?: string | { url?: string }; // Add course thumbnail image field
   demoVideo?: string | { url?: string }; // Add thumbnail field
   heroBackgroundImage?: string | { url?: string }; // Add hero background image field
   whatYouWillLearn?: { point: string }[];
@@ -185,6 +187,19 @@ const resolveCourseImageUrl = (course?: Course | null): string => {
   } catch { }
   return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
 };
+
+const resolveCourseThumbnailImageUrl = (course?: Course | null): string | undefined => {
+  try {
+    const thumbnailImage = (course as any)?.courseThumbnailImage;
+    if (thumbnailImage) {
+      if (typeof thumbnailImage === "string") return thumbnailImage;
+      if (typeof thumbnailImage === "object" && thumbnailImage.url)
+        return thumbnailImage.url as string;
+    }
+  } catch { }
+  return undefined;
+};
+
 const resolveCourseDemoVideoUrl = (course?: Course | null): string => {
   try {
     // Use demoVideo if available
@@ -211,7 +226,7 @@ const resolveCourseHeroBackgroundUrl = (course?: Course | null): string => {
       }
     } else {
       // return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-      return "https://i.ibb.co/GQSTLZ64/back-ground-image.png";
+      return "https://i.ibb.co/p6J7W29h/dithered-image.jpg";
     }
   } catch { }
   // Return empty string if no hero background is available
@@ -552,7 +567,7 @@ export default function courseDetail({
     })(),
     startTime: course.startTime || "11:00",
     startTimePeriod: course.startTimePeriod || "AM",
-    rating: course.rating || 4.8,
+    rating: course.rating || 4.5,
     reviewsCount: course.reviewsCount || 1024,
   };
 
@@ -676,6 +691,7 @@ export default function courseDetail({
                   <video
                     ref={topVideoRef}
                     src={resolveCourseImageUrl(course)}
+                    poster={resolveCourseThumbnailImageUrl(course)}
                     className="w-full h-full object-cover"
                     muted
                     loop
@@ -723,13 +739,13 @@ export default function courseDetail({
               {/* Price Row */}
               <div className="flex items-center gap-3">
                 <h2 className="text-4xl font-extrabold text-white">
-                  {course.cost === 0 ? "Free," : `₹${course.cost},`}
+                  {course.cost === 0 ? "Free" : `₹${Number(course.cost).toLocaleString('en-IN')}`}
                 </h2>
                 {/* Discounted Price */}
                 {course.originalPrice &&
                   course.originalPrice > course.cost && (
                     <span className="text-xl text-gray-400 line-through">
-                      ₹{course.originalPrice}
+                      ₹{Number(course.originalPrice).toLocaleString('en-IN')}
                     </span>
                   )}
               </div>
@@ -737,19 +753,29 @@ export default function courseDetail({
               {/* Rating Row */}
               <div className="flex items-center gap-1 mt-2">
                 <div className="flex items-center">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-4 h-4 ${i < Math.floor(courseData.rating || 4.8)
-                        ? "fill-yellow-400 text-yellow-400"
-                        : "text-gray-600"
-                        }`}
-                    />
-                  ))}
+                  {[...Array(5)].map((_, i) => {
+                    const ratingValue = Number(courseData.rating || 4.5);
+                    const fillPercentage = Math.max(0, Math.min(100, (ratingValue - i) * 100));
+
+                    return (
+                      <div key={i} className="relative w-4 h-4">
+                        {/* Base Star Outline (Always Visible) */}
+                        <Star className="w-4 h-4 text-white/30" />
+
+                        {/* Precise Percentage Fill Overlay */}
+                        <div
+                          className="absolute inset-0 overflow-hidden"
+                          style={{ width: `${fillPercentage}%` }}
+                        >
+                          <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-yellow-400 font-bold text-sm">
-                    ({courseData.rating || "4.8"}/5)
+                    ({courseData.rating || "4.5"}/5)
                   </span>
                   <span className="text-gray-400 text-sm">
                     {(courseData.reviewsCount || 1024).toLocaleString()}+ reviews
@@ -857,6 +883,7 @@ export default function courseDetail({
                 <video
                   ref={stickyVideoRef}
                   src={resolveCourseImageUrl(course)}
+                  poster={resolveCourseThumbnailImageUrl(course)}
                   className="w-full h-full object-cover"
                   muted
                   loop
@@ -905,33 +932,43 @@ export default function courseDetail({
               {/* Price Row */}
               <div className="flex items-center gap-3">
                 <h2 className="text-4xl font-extrabold text-white">
-                  {course.cost === 0 ? "Free ," : `₹${course.cost}`}
+                  {course.cost === 0 ? "Free " : `₹${Number(course.cost).toLocaleString('en-IN')}`}
                 </h2>
                 {/* Discounted Price */}
                 {course.originalPrice &&
                   course.originalPrice > course.cost && (
                     <span className="text-xl text-gray-400 line-through">
-                      ₹{course.originalPrice}
+                      ₹{Number(course.originalPrice).toLocaleString('en-IN')}
                     </span>
                   )}
               </div>
 
-              {/* Rating Row */}
+              {/* Rating Row ,reviews */}
               <div className="flex items-center gap-1 mt-2">
                 <div className="flex items-center">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-4 h-4 ${i < Math.floor(courseData.rating || 4.8)
-                        ? "fill-yellow-400 text-yellow-400"
-                        : "text-gray-600"
-                        }`}
-                    />
-                  ))}
+                  {[...Array(5)].map((_, i) => {
+                    const ratingValue = Number(courseData.rating || 4.5);
+                    const fillPercentage = Math.max(0, Math.min(100, (ratingValue - i) * 100));
+
+                    return (
+                      <div key={i} className="relative w-4 h-4">
+                        {/* Base Star Outline (Always Visible) */}
+                        <Star className="w-4 h-4 text-white/30" />
+
+                        {/* Precise Percentage Fill Overlay */}
+                        <div
+                          className="absolute inset-0 overflow-hidden"
+                          style={{ width: `${fillPercentage}%` }}
+                        >
+                          <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-yellow-400 font-bold text-sm">
-                    ({courseData.rating || "4.8"}/5)
+                    ({courseData.rating || "4.5"}/5)
                   </span>
                   <span className="text-gray-400 text-sm">
                     {(courseData.reviewsCount || 1024).toLocaleString()}+ reviews
@@ -1198,7 +1235,7 @@ export default function courseDetail({
                     </div>
 
                     {/* Video Container - No gaps on mobile */}
-                    <div className="w-full flex-1 flex items-center justify-center px-0 md:px-8 py-0 md:py-4 bg-black">
+                    <div className="w-full flex-1 flex items-center justify-center px-0 md:px-8 py-0 md:pb-4 bg-black">
                       <div className="relative group cursor-pointer w-full aspect-video md:rounded-xl overflow-hidden bg-black border-0 md:border md:border-white/5">
                         <video
                           ref={demoVideoRef}
@@ -1434,7 +1471,7 @@ export default function courseDetail({
           </div>
 
           {/* Video Container - No gaps on mobile */}
-          <div className="w-full flex-1 flex items-center justify-center px-0 md:px-8 py-0 md:py-4 bg-black">
+          <div className="w-full flex-1 flex items-center justify-center px-0 md:px-8 py-0 md:pb-4 bg-black">
             <div className="relative group cursor-pointer w-full aspect-video md:rounded-xl overflow-hidden bg-black border-0 md:border md:border-white/5">
               <video
                 ref={previewVideoRef}
