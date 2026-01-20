@@ -211,20 +211,33 @@ export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRang
                                         </TableCell>
                                         <TableCell className="font-medium">
                                             <div className="flex flex-col">
-                                                <span className="truncate max-w-[150px]" title={order.userEmail}>
-                                                    {order.userEmail || 'Unknown User'}
-                                                </span>
-                                                {order.userName && (
-                                                    <span className="text-xs text-muted-foreground">
-                                                        @{order.userName}
+                                                {order.userName ? (
+                                                    <Link 
+                                                        href={`/users/${order.userName}`}
+                                                        className="truncate max-w-[150px] hover:text-primary hover:underline transition-colors" 
+                                                        title={order.userEmail}
+                                                    >
+                                                        {order.userEmail || 'Unknown User'}
+                                                    </Link>
+                                                ) : (
+                                                    <span className="truncate max-w-[150px]" title={order.userEmail}>
+                                                        {order.userEmail || 'Unknown User'}
                                                     </span>
+                                                )}
+                                                {order.userName && (
+                                                    <Link 
+                                                        href={`/users/${order.userName}`}
+                                                        className="text-xs text-muted-foreground hover:text-primary hover:underline transition-colors"
+                                                    >
+                                                        @{order.userName}
+                                                    </Link>
                                                 )}
                                             </div>
                                         </TableCell>
-                                        <TableCell className="font-medium">₹{order.total?.toLocaleString()}</TableCell>
+                                        <TableCell className="font-medium">₹{order.total?.toLocaleString(undefined, { maximumFractionDigits: 1 })}</TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-1 font-semibold">
-                                                {order.totalCoins?.toLocaleString()}
+                                                {order.totalCoins?.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                                                 <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-4 h-4" alt="J" />
                                             </div>
                                         </TableCell>

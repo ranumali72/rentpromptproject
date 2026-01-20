@@ -55,17 +55,17 @@ type SortKey = 'value' | 'name'
 const TABS = [
     { key: 'purchasers', label: 'Top Purchasers', icon: DollarSign, color: 'text-green-600', bgColor: 'bg-green-600/10', description: 'Users who have purchased the most Joules (coins bought via payment)' },
     { key: 'spenders', label: 'Top Spenders', icon: TrendingUp, color: 'text-red-500', bgColor: 'bg-red-500/10', description: 'Users who have spent the most Joules on platform activities' },
-    { key: 'creators', label: 'Top Creators', icon: Crown, color: 'text-purple-500', bgColor: 'bg-purple-500/10', description: 'Creators earning the most from sales & royalties (excluding coin purchases)' },
+    { key: 'creators', label: 'Top Creators', icon: Crown, color: 'text-purple-500', bgColor: 'bg-purple-500/10', description: 'Creators earning the most from sales (excluding coin purchases)' },
     { key: 'assets', label: 'Top Assets', icon: Image, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Best performing digital assets ranked by sales count, views, and earnings' },
-    { key: 'apps', label: 'Top Apps', icon: Cpu, color: 'text-indigo-500', bgColor: 'bg-indigo-500/10', description: 'AI Apps ranked by number of runs (generations) and earnings' },
+    { key: 'apps', label: 'Top Apps', icon: Cpu, color: 'text-indigo-500', bgColor: 'bg-indigo-500/10', description: 'AI Apps ranked by number of runs (generations), views and earnings' },
     { key: 'prompts', label: 'Top Prompts', icon: Terminal, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Prompts for sale ranked by purchase count and earnings' },
-    { key: 'courses', label: 'Top Courses', icon: GraduationCap, color: 'text-yellow-500', bgColor: 'bg-yellow-500/10', description: 'Educational courses ranked by sales count and earnings' },
-    { key: 'workshops', label: 'Top Workshops', icon: Users, color: 'text-indigo-500', bgColor: 'bg-indigo-500/10', description: 'Live workshops ranked by enrollment count and earnings' },
+    { key: 'courses', label: 'Top Courses', icon: GraduationCap, color: 'text-yellow-500', bgColor: 'bg-yellow-500/10', description: 'Educational courses ranked by sales count, views and earnings' },
+    // { key: 'workshops', label: 'Top Workshops', icon: Users, color: 'text-indigo-500', bgColor: 'bg-indigo-500/10', description: 'Live workshops ranked by enrollment count and earnings' },
     { key: 'blogs', label: 'Top Blogs', icon: FileText, color: 'text-rose-500', bgColor: 'bg-rose-500/10', description: 'Blog articles ranked by view count' },
     { key: 'battles', label: 'Top Battles', icon: Swords, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Community generations ranked by votes received and battle rewards' },
     { key: 'remixes', label: 'Top Remixes', icon: GitFork, color: 'text-purple-500', bgColor: 'bg-purple-500/10', description: 'Creations with the most likes/remixes and remix rewards' },
     { key: 'community_earners', label: 'Community Earners', icon: Users, color: 'text-yellow-500', bgColor: 'bg-yellow-500/10', description: 'Users earning the most from Battles & Remixes (community rewards)' },
-    { key: 'models', label: 'Top Models', icon: Cpu, color: 'text-purple-600', bgColor: 'bg-purple-600/10', description: 'AI models ranked by usage count across all apps' },
+    { key: 'models', label: 'Top Models', icon: Cpu, color: 'text-purple-600', bgColor: 'bg-purple-600/10', description: 'AI models ranked by usage count across overall platform' },
     { key: 'search', label: 'Top Searches', icon: Search, color: 'text-slate-500', bgColor: 'bg-slate-500/10', description: 'Most searched terms on the platform' },
     { key: 'orders', label: 'Platform Orders', icon: ShoppingCart, color: 'text-green-500', bgColor: 'bg-green-500/10', description: 'Joule purchase transactions (payment orders)' },
 ]
@@ -198,8 +198,9 @@ const AdminPerformanceList = ({
     }
 
     // Helper to format numbers - show decimals only if they exist
+    // Helper to format numbers - show decimals only if they exist
     const formatNumber = (val: number) => {
-        return val % 1 === 0 ? val.toLocaleString() : val.toFixed(2)
+        return val.toLocaleString(undefined, { maximumFractionDigits: 1 })
     }
 
     // Show earnings column for content types (now including battles and remixes)

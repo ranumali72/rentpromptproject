@@ -33,7 +33,7 @@ export const useAnalyticsList = (
       const endpoint = options?.mode === 'admin' ? `${API_URL}/api/analytics/admin` : `${API_URL}/api/analytics/dashboard`
       const { data } = await axios.get(endpoint, {
         params: { 
-            type, 
+            type: type, 
             page: pageParam, 
             limit,
             range: options?.range || 'all'  // Pass range to backend

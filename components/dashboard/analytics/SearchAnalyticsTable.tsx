@@ -124,7 +124,7 @@ export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnal
                                 <TableRow key={item.id} className="border-b hover:bg-muted/50 transition-colors">
                                     <TableCell className="font-medium capitalize">{item.query}</TableCell>
                                     <TableCell className="text-right font-bold">{item.count}</TableCell>
-                                    <TableCell className="text-right">{Math.round(item.avgResultsFound)}</TableCell>
+                                    <TableCell className="text-right">{item.avgResultsFound.toLocaleString(undefined, { maximumFractionDigits: 1 })}</TableCell>
                                     <TableCell className="text-center">
                                         {item.avgResultsFound === 0 ? (
                                             <Badge variant="destructive" className="bg-red-900/50 text-red-300 border-red-800">Missed Opportunity</Badge>
@@ -232,7 +232,7 @@ export const MarketOpportunities = () => {
                                 <Badge className="bg-indigo-500 hover:bg-indigo-600 mb-1 block w-fit ml-auto">
                                     {tip.totalCount} Searches
                                 </Badge>
-                                <span className="text-xs text-red-400 font-medium">Only {Math.round(tip.avgResults)} results</span>
+                                <span className="text-xs text-red-400 font-medium">Only {tip.avgResults.toLocaleString(undefined, { maximumFractionDigits: 1 })} results</span>
                             </div>
                         </div>
                     ))}

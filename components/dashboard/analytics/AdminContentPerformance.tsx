@@ -18,6 +18,7 @@ interface PerformanceItem {
     value: number // Sales, Runs, or Views
     earnings?: number
     views?: number
+    price?: number
     thumbnail?: string
     avatar?: string
 }
@@ -39,8 +40,8 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
         const displayData = data || [];
         
         const getMetricLabel = () => {
-            if (type === 'assets' || type === 'courses' || type === 'workshops') return 'Sales'
-            if (type === 'apps' || type === 'prompts' || type === 'models') return 'Runs'
+            if (type === 'assets' || type === 'courses' || type === 'workshops' || type === 'prompts') return 'Sales'
+            if (type === 'apps' || type === 'models') return 'Runs'
             if (type === 'blogs') return 'Views'
             return 'Count'
         }
@@ -78,7 +79,10 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
                         <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
                             <tr>
                                 <th className="p-4 font-medium">Name</th>
-                                {type !== 'models' && type !== 'blogs' && (
+                                {type === 'prompts' && (
+                                    <th className="p-4 font-medium text-right">Price</th>
+                                )}
+                                {type !== 'models' && type !== 'blogs' && type !== 'prompts' && (
                                     <th className="p-4 font-medium text-right">
                                         <div className="flex items-center justify-end gap-1">
                                             Views
@@ -134,18 +138,26 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
                                             })()}
                                         </div>
                                     </td>
-                                    {type !== 'models' && type !== 'blogs' && (
+                                    {type === 'prompts' && (
+                                        <td className="p-4 text-right">
+                                            <div className="flex items-center justify-end gap-1 font-medium">
+                                                {(item.price ?? 0).toLocaleString()}
+                                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
+                                            </div>
+                                        </td>
+                                    )}
+                                    {type !== 'models' && type !== 'blogs' && type !== 'prompts' && (
                                         <td className="p-4 text-right text-muted-foreground">
-                                            {item.views?.toLocaleString() || '-'}
+                                            {item.views?.toLocaleString(undefined, { maximumFractionDigits: 1 }) || '-'}
                                         </td>
                                     )}
                                     <td className="p-4 text-right font-medium">
-                                        {item.value.toLocaleString()}
+                                        {item.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                                     </td>
                                     {type !== 'models' && type !== 'blogs' && (
                                         <td className="p-4 text-right text-green-600 font-bold">
                                             <div className="flex items-center justify-end gap-1">
-                                                {Number((item.earnings || 0).toFixed(1)).toLocaleString()}
+                                                {(item.earnings || 0).toLocaleString(undefined, { maximumFractionDigits: 1 })}
                                                 <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
                                             </div>
                                         </td>
@@ -181,7 +193,7 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
                     <TabsTrigger value="apps" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Zap className="w-4 h-4"/> Top Apps</TabsTrigger>
                     <TabsTrigger value="prompts" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Terminal className="w-4 h-4"/> Top Prompts</TabsTrigger>
                     <TabsTrigger value="courses" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><GraduationCap className="w-4 h-4"/> Top Courses</TabsTrigger>
-                    <TabsTrigger value="workshops" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Users className="w-4 h-4"/> Top Workshops</TabsTrigger>
+                    {/* <TabsTrigger value="workshops" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Users className="w-4 h-4"/> Top Workshops</TabsTrigger> */}
                     <TabsTrigger value="blogs" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><FileText className="w-4 h-4"/> Top Blogs</TabsTrigger>
                     <TabsTrigger value="models" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Cpu className="w-4 h-4"/> Top Models</TabsTrigger>
                 </TabsList>

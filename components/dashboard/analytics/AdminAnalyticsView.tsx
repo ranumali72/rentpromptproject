@@ -184,7 +184,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                     )}
                                 </td>
                                 <td className={`p-3 text-right font-bold ${color}`}>
-                                    {formatValue ? formatValue(u.value) : u.value.toLocaleString()}
+                                    {formatValue ? formatValue(u.value) : u.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                                 </td>
                             </tr>
                             )
@@ -261,7 +261,16 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                      <h2 className="text-lg font-semibold">Platform Overview</h2>
                      <p className="text-sm text-muted-foreground">Real-time stats and control.</p>
                 </div>
-                <NotifyUserModal />
+                <div className="flex items-center gap-2">
+                    <Link 
+                        href="/dashboard/analytics/admin/view/top-apps"
+                        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary transition-colors"
+                    >
+                        <ArrowRight className="w-4 h-4" />
+                        View All Analytics
+                    </Link>
+                    <NotifyUserModal />
+                </div>
             </div>
         </div>
 
@@ -349,7 +358,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     <div className="flex items-center gap-1">
                         {(() => {
                             const val = stats?.overview?.totalWithdrawn || 0
-                            return val === 0 ? '0' : val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                            return val === 0 ? '0' : val.toLocaleString(undefined, { maximumFractionDigits: 1 })
                         })()} 
                         <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-5 h-5" alt="J" />
                     </div>
@@ -395,7 +404,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     leaderboardType="users"
                     formatValue={(v: number) => (
                         <div className="flex items-center justify-end gap-1">
-                             +{v.toLocaleString()}
+                             +{v.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                              <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
                         </div>
                     )}
@@ -409,7 +418,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     leaderboardType="users"
                     formatValue={(v: number) => (
                         <div className="flex items-center justify-end gap-1">
-                             -{v.toLocaleString()}
+                             -{v.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                              <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
                         </div>
                     )}
@@ -423,7 +432,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     leaderboardType="users"
                     formatValue={(v: number) => (
                         <div className="flex items-center justify-end gap-1">
-                             +{v.toLocaleString()}
+                             +{v.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                              <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
                         </div>
                     )}
@@ -438,10 +447,9 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
         </div>
 
          {/* SECTION 5: FEATURE TRAFFIC BREAKDOWN */}
-        <div>
+        {/* <div>
              <h2 className="text-lg font-semibold mb-4">Traffic Channel Analysis</h2>
              <div className="grid gap-4 md:grid-cols-3">
-                 {/* Feature Performance Cards */}
                  <div className="bg-card border rounded-xl p-4 flex items-center justify-between">
                      <span className="text-sm font-medium">Battle Votes & Rewards</span>
                      <span className="text-xl font-bold">{stats?.traffic?.battles || 0}</span>
@@ -455,7 +463,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                      <span className="text-xl font-bold">{stats?.traffic?.rapps || 0}</span>
                  </div>
              </div>
-        </div>
+        </div> */}
 
             {/* --- NEW: BATTLE & REMIX PERFORMANCE --- */}
             <div className="space-y-4 mt-8">
@@ -517,7 +525,11 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                         <div className="flex-1 space-y-1 min-w-0">
                                             <p className="text-sm font-medium leading-none truncate">{item.name}</p>
                                             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                                <span>by {item.user}</span>
+                                                <span>by {item.user !== 'Anonymous' ? (
+                                                    <Link href={`/users/${item.user}`} className="hover:text-primary hover:underline transition-colors">{item.user}</Link>
+                                                ) : (
+                                                    item.user
+                                                )}</span>
                                             </div>
                                         </div>
                                         <div className="flex flex-col items-end gap-1 flex-shrink-0">
@@ -557,7 +569,11 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                         <div className="flex-1 space-y-1 min-w-0">
                                             <p className="text-sm font-medium leading-none truncate">{item.name}</p>
                                             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                                <span>by {item.user}</span>
+                                                <span>by {item.user !== 'Anonymous' ? (
+                                                    <Link href={`/users/${item.user}`} className="hover:text-primary hover:underline transition-colors">{item.user}</Link>
+                                                ) : (
+                                                    item.user
+                                                )}</span>
                                             </div>
                                         </div>
                                         <div className="flex flex-col items-end gap-1 flex-shrink-0">
@@ -608,7 +624,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                                 <td className="p-4 text-right font-bold text-yellow-600 dark:text-yellow-400 align-middle">
                                                     <div className="flex flex-col items-end">
                                                         <div className="flex items-center justify-end gap-1">
-                                                            {(u.value?.amount || u.value || 0).toLocaleString()}
+                                                            {(u.value?.amount || u.value || 0).toLocaleString(undefined, { maximumFractionDigits: 1 })}
                                                             <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
                                                         </div>
                                                     </div>
