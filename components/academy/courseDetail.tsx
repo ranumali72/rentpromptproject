@@ -609,23 +609,23 @@ export default function courseDetail({
   return (
     <>
       <div
-        className="md:flex bg-background flex flex-col md:flex-row justify-center md:items-end px-0 sm:px-0 md:px-6 pt-16 md:pt-20 md:pb-10 relative z-10 min-h-[100dvh] md:min-h-[100dvh]"
+        className="bg-background flex flex-col xl:flex-row justify-center xl:items-end px-0 sm:px-0 md:px-6 pt-24 md:pt-36 xl:pt-20 pb-20 md:pb-24 xl:pb-10 relative z-10 min-h-[100dvh] w-full overflow-x-hidden"
         style={
           heroBackgroundUrl
             ? {
               backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url("${heroBackgroundUrl}")`,
               backgroundSize: "cover",
-              backgroundPosition: "center",
+              backgroundPosition: "center top",
               backgroundRepeat: "no-repeat",
             }
             : {}
         }
       >
-        <div className="order-1 md:order-2 pt-12 md:pt-0 w-full md:w-[28%] md:mt-0 sm:mt-16">
+        <div className="order-1 xl:order-2 pt-12 md:pt-0 w-full xl:w-[28%] md:mt-0 mt-8 mb-8 md:mb-12 xl:mb-0">
           {/* <div className={`max-w-xl w-[410px] hidden lg:flex ${show ? "opacity-100 visible" : "opacity-0 hidden"}`}>.</div> */}
 
 
-          <div className="w-full mx-auto text-center px-2 md:hidden">
+          <div className="w-full mx-auto text-center px-2 xl:hidden">
             <div
               className={`relative w-full aspect-video rounded-2xl overflow-hidden border border-white/10 ${(course as any)?.thumbnail
                 ? "cursor-pointer"
@@ -680,7 +680,7 @@ export default function courseDetail({
             </div>
 
           </div>
-          <div className="w-full max-w-xl mx-auto hidden md:block">
+          <div className="w-full max-w-xl mx-auto hidden xl:block">
             <div className="w-full mx-auto">
               <div
                 className={`relative w-full aspect-video rounded-t-2xl overflow-hidden border border-white/10 border-b-0 ${(course as any)?.thumbnail
@@ -868,7 +868,7 @@ export default function courseDetail({
 
           <div
             ref={cardRef}
-            className={`max-w-xl mx-auto hidden  lg:block fixed top-28 right-6 w-[27%] transition-all duration-500 ease-in-out ${show
+            className={`max-w-xl mx-auto hidden xl:block fixed top-28 right-6 w-[27%] transition-all duration-500 ease-in-out ${show
               ? "opacity-100 visible translate-y-0"
               : "opacity-0 invisible translate-y-8 pointer-events-none"
               }`}
@@ -1050,7 +1050,7 @@ export default function courseDetail({
           </div>
 
         </div>
-        <div className="md:order-1 py-6 md:pt-0 px-4 md:px-0 order-2 w-full md:w-[70%] md:pr-12 mt-0 md:mt-0 sm:mt-20">
+        <div className="xl:order-1 py-6 md:pt-0 px-4 md:px-0 order-2 w-full xl:w-[70%] xl:pr-12 mt-4 md:mt-0">
           <div className="pt-0 md:h-full md:flex md:flex-col xl:justify-end md:justify-center md:gap-6">
             {/* Title & Subtitle */}
             <div className="text-start ">
@@ -1082,8 +1082,8 @@ export default function courseDetail({
               </div>
             </div>
 
-            {/* Action Buttons - Sticky on Mobile */}
-            <div className="sticky bottom-0 left-0 right-0 p-4 sm:relative sm:p-0 z-40  md:block sm:block lg:hidden">
+            {/* Action Buttons - Sticky on all except Desktop XL */}
+            <div className="sticky bottom-0 left-0 right-0 p-4 sm:relative sm:p-0 z-40 xl:hidden">
               <div className="flex flex-row items-center justify-start gap-3 sm:gap-4 mt-4 sm:mt-12 md:mt-16 lg:mt-0">
                 <Button
                   size="lg"
@@ -1148,7 +1148,7 @@ export default function courseDetail({
       </div>
 
       <div className="max-w-full mx-auto py-6 md:py-8 lg:py-12 px-4 sm:px-4 lg:px-6 relative">
-        <div className="w-full lg:w-[70%] lg:pr-12 space-y-6 sm:space-y-8 md:space-y-10">
+        <div className="w-full xl:w-[70%] xl:pr-12 space-y-6 sm:space-y-8 md:space-y-10">
           {/* What You'll Learn - Only show if course has data */}
           {courseData.whatYouLearn && courseData.whatYouLearn.length > 0 && (
             <section className="space-y-3 md:space-y-6 mt-6">
@@ -1242,7 +1242,7 @@ export default function courseDetail({
                           ref={demoVideoRef}
                           src={resolveCourseDemoVideoUrl(course)}
                           poster={resolveCourseThumbnailImageUrl(course)}
-                          className="w-full h-full object-contain"
+                          className="w-full h-full object-cover"
                           muted
                           controls
                           loop
@@ -1251,6 +1251,13 @@ export default function courseDetail({
                           onPlay={() => setDemoPlaying(true)}
                           onPause={() => setDemoPlaying(false)}
                         />
+                        {/* Invisible layer to catch clicks on iPad/Mobile while playing */}
+                        {demoPlaying && (
+                          <div
+                            className="absolute inset-x-0 top-0 h-[80%] z-10 cursor-pointer"
+                            onClick={startDemoWithSound}
+                          />
+                        )}
                         {!demoPlaying && (
                           <div
                             className="absolute inset-0 flex items-center justify-center transition-all duration-300 bg-black/20"
@@ -1479,7 +1486,7 @@ export default function courseDetail({
                 ref={previewVideoRef}
                 src={resolveCourseImageUrl(course)}
                 poster={resolveCourseThumbnailImageUrl(course)}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover"
                 muted
                 controls
                 loop
@@ -1488,6 +1495,13 @@ export default function courseDetail({
                 onPlay={() => setPreviewPlaying(true)}
                 onPause={() => setPreviewPlaying(false)}
               />
+              {/* Invisible layer to catch clicks on iPad/Mobile while playing */}
+              {previewPlaying && (
+                <div
+                  className="absolute inset-x-0 top-0 h-[80%] z-10 cursor-pointer"
+                  onClick={startPreviewWithSound}
+                />
+              )}
               {!previewPlaying && (
                 <div
                   className="absolute inset-0 flex items-center justify-center transition-all duration-300 bg-black/20"
