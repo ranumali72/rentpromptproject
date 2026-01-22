@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import Loader from "@/components/Loader";
 import PurchaseProduct from "@/components/PurchaseProduct";
 import PurchaseCourse from "@/components/PurchaseCourse";
+import { OrderHistoryTable } from "@/components/dashboard/analytics/OrderHistoryTable";
 
 interface PageProps {
   searchParams: {
@@ -102,6 +103,16 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
           >
             Course Purchases
           </a>
+          <a
+            href="/purchases?type=joules"
+            className={`px-6 py-2 rounded-lg font-medium transition-colors ${
+              purchaseType === "joules" 
+                ? "bg-blue-600 text-white" 
+                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+            }`}
+          >
+            Joule Purchases
+          </a>
         </div>
 
         {/* Conditional Rendering based on purchase type */}
@@ -111,12 +122,14 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
             initialPurchases={purchasesData.data}
             initialPagination={purchasesData}
           />
-        ) : (
+        ) : purchaseType === "course" ? (
           <PurchaseCourse 
             user={user} 
             initialPurchases={purchasesCourse.data}
             initialPagination={purchasesCourse}
           />
+        ) : (
+          <OrderHistoryTable />
         )}
       </div>
     </>
