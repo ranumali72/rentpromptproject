@@ -698,14 +698,14 @@ export default function CommunityEngagement() {
                                     className="group relative flex-none w-[160px] md:w-[240px] aspect-[2/3] snap-start pt-4"
                                 >
                                     {/* Big Rank Number (Left Side Overlay) */}
-                                    <div className="absolute -left-2 md:-left-6 bottom-0 z-50 text-[6rem] md:text-[9rem] leading-none font-black text-transparent  select-none transition-colors duration-300"
+                                    <div className="absolute -left-2 md:-left-6 bottom-0 z-20 text-[6rem] md:text-[9rem] leading-none font-black text-transparent select-none transition-opacity duration-300 group-hover:opacity-0"
                                          style={{ 
                                              WebkitTextStroke: '2px rgba(255,255,255,0.3)', 
                                          }}>
                                         {index + 1}
                                     </div>
                                     {/* Inner white fill for contrast if needed, or keeping it outlined as per Netflix style often implies outline or big numbering */}
-                                    <div className="absolute -left-2 md:-left-6 bottom-0 z-40 text-[6rem] md:text-[9rem] leading-none font-black text-black/50 select-none transition-opacity duration-300">
+                                    <div className="absolute -left-2 md:-left-6 bottom-0 z-40 text-[6rem] md:text-[9rem] leading-none font-black text-black/50 select-none transition-opacity duration-300 group-hover:opacity-0">
                                         {index + 1}
                                     </div>
 
