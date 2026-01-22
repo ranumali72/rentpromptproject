@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Search, Download, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart } from 'lucide-react'
+import { ArrowLeft, Search, Download, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAnalyticsList } from '@/app/hooks/use-analytics'
 import { AdminOrdersTable } from './AdminOrdersTable'
+import { AdminPayoutsTable } from './AdminPayoutsTable'
 import { SearchAnalyticsTable } from './SearchAnalyticsTable'
 import TopHeader from "@/components/ui/topheader"
 import { ExportAnalyticsButton } from './ExportAnalyticsButton'
@@ -47,9 +48,10 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'top-models': 'models',
     'orders': 'orders',
     'search': 'search',
+    'payouts': 'payouts',
 }
 
-type TabKey = 'purchasers' | 'spenders' | 'creators' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders'
+type TabKey = 'purchasers' | 'spenders' | 'creators' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts'
 type SortKey = 'value' | 'name'
 
 const TABS = [
@@ -68,6 +70,7 @@ const TABS = [
     { key: 'models', label: 'Top Models', icon: Cpu, color: 'text-purple-600', bgColor: 'bg-purple-600/10', description: 'AI models ranked by usage count across overall platform' },
     { key: 'search', label: 'Top Searches', icon: Search, color: 'text-slate-500', bgColor: 'bg-slate-500/10', description: 'Most searched terms on the platform' },
     { key: 'orders', label: 'Platform Orders', icon: ShoppingCart, color: 'text-green-500', bgColor: 'bg-green-500/10', description: 'Joule purchase transactions (payment orders)' },
+    { key: 'payouts', label: 'Payout Requests', icon: Wallet, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'View and manage user payout requests' },
 ]
 
 const AdminPerformanceList = ({ 
@@ -500,6 +503,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                 return <AdminPerformanceList data={blogsData?.pages.flatMap(p => p.docs) || []} type="blogs" onLoadMore={fetchBlogs} hasMore={hasNextBlogs} isLoading={blogsLoading} isFetchingNextPage={isFetchingBlogsNext} />
             case 'orders':
                 return <AdminOrdersTable isWidget={false} dateRange={dateRange} />
+            case 'payouts':
+                return <AdminPayoutsTable isWidget={false} dateRange={dateRange} />
             default: return null
         }
     }
@@ -511,7 +516,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
             <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-6">
                 {/* Header Content */}
                 <div className="flex flex-row items-center justify-between gap-4 px-3 md:px-0">
-                     <Link href="/dashboard/analytics" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                     <Link href="/dashboard/analytics?tab=admin" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
                         <ArrowLeft className="w-4 h-4 mr-1" /> Back to Admin Dashboard
                     </Link>
                 </div>

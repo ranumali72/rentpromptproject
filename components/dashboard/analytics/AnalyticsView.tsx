@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { StatsCards } from './StatsCards'
 import { EarningsTrendChart } from './EarningsTrendChart'
 import { FinancePieChart } from './FinancePieChart'
@@ -18,8 +19,30 @@ import { OrderHistoryTable } from './OrderHistoryTable'
 
 export default function AnalyticsView({ user }: { user: any }) {
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '60d' | '90d' | '180d' | '365d' | 'all'>('30d')
-  // Track active tab to contextualize actions (like Export)
-  const [activeTab, setActiveTab] = useState("overview")
+  
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const pathname = usePathname() // Need to import this
+
+  // Initialize from URL param or default to overview
+  const initialTab = searchParams.get('tab') || "overview"
+  const [activeTab, setActiveTab] = useState(initialTab)
+
+  // Sync state if URL changes (e.g. back button)
+  useEffect(() => {
+    const currentTab = searchParams.get('tab') || "overview"
+    if (currentTab !== activeTab) {
+        setActiveTab(currentTab)
+    }
+  }, [searchParams])
+  
+  const handleTabChange = (val: string) => {
+      setActiveTab(val)
+      // Update URL without reloading
+      const params = new URLSearchParams(searchParams.toString())
+      params.set('tab', val)
+      router.replace(`${pathname}?${params.toString()}`, { scroll: false })
+  }
   
   const { data: stats, isLoading } = useAnalyticsStats(dateRange)
 
@@ -62,15 +85,21 @@ export default function AnalyticsView({ user }: { user: any }) {
             </div>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-6">
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full space-y-6">
             {user?.role === 'admin' && (
             <div className="overflow-x-auto pb-2 -mx-4 px-4 md:mx-0 md:px-0">
-                <TabsList className="bg-muted/50 p-1 w-inline-flex min-w-full md:min-w-0 justify-start">
-                    <TabsTrigger value="overview" className="flex items-center gap-2 px-4 md:px-6 min-w-[120px] justify-center">
-                        <PieChart className="w-4 h-4" />
-                        Overview
+                <TabsList className="bg-transparent p-0 w-inline-flex min-w-full md:min-w-0 justify-start border-b border-border/40 rounded-none h-auto">
+                    <TabsTrigger 
+                        value="overview" 
+                        className="flex items-center gap-2 px-4 py-3 md:px-6 min-w-[120px] justify-center rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none transition-none"
+                    >
+                        <Sparkles className="w-4 h-4" />
+                        Creator Portal
                     </TabsTrigger>
-                    <TabsTrigger value="admin" className="flex items-center gap-2 px-4 md:px-6 min-w-[120px] justify-center">
+                    <TabsTrigger 
+                        value="admin" 
+                        className="flex items-center gap-2 px-4 py-3 md:px-6 min-w-[120px] justify-center rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none transition-none"
+                    >
                         <ShieldAlert className="w-4 h-4" />
                         Admin Portal
                     </TabsTrigger>

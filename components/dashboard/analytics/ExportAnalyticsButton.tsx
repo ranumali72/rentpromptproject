@@ -60,6 +60,8 @@ export const ExportAnalyticsButton = ({ type, dateRange }: ExportAnalyticsButton
                 headers.push("Likes", "Earnings")
             } else if (type === 'blogs') {
                 headers.push("Views")
+            } else if (type === 'payouts') {
+                headers = ["ID", "Account Holder", "Method", "Details", "Amount", "Status", "Date"]
             }
 
             csvContent += headers.join(",") + "\n"
@@ -103,6 +105,17 @@ export const ExportAnalyticsButton = ({ type, dateRange }: ExportAnalyticsButton
                 } else if (type === 'blogs') {
                     // Value is views
                     row.push(item.value)
+                } else if (type === 'payouts') {
+                    // Reset row to match headers directly
+                    // headers = ["ID", "Account Holder", "Method", "Details", "Amount", "Status", "Date"]
+                    row.length = 0 
+                    row.push(item.id)
+                    row.push(`"${(item.accountHolderName || item.name || '').replace(/"/g, '""')}"`)
+                    row.push(item.method || 'Unknown')
+                    row.push(`"${(item.methodDetails || '').replace(/"/g, '""')}"`)
+                    row.push(item.amount || 0)
+                    row.push(item.status || 'pending')
+                    row.push(new Date(item.createdAt).toLocaleDateString())
                 }
 
                 csvContent += row.join(",") + "\n"

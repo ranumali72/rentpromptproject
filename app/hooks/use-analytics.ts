@@ -161,3 +161,28 @@ export const useAdminOrders = (limit = 10, queryParams: any = {}) => {
   )
 }
 
+export const useAdminPayouts = (limit = 10, queryParams: any = {}) => {
+  return useInfiniteQuery(
+    ['admin-payouts-infinite', limit, JSON.stringify(queryParams)],
+    async ({ pageParam = 1 }) => {
+      const { data } = await axios.get(`${API_URL}/api/analytics/admin`, {
+        params: { 
+            type: 'payouts',
+            page: pageParam, 
+            limit, 
+            ...queryParams 
+        },
+        withCredentials: true
+      })
+      return data
+    },
+    {
+      getNextPageParam: (lastPage) => {
+        return lastPage.hasNextPage ? lastPage.nextPage : undefined
+      },
+      retry: false,
+      refetchOnWindowFocus: false,
+    }
+  )
+}
+

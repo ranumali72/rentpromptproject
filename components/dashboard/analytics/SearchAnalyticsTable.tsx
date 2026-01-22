@@ -85,7 +85,7 @@ export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnal
     return (
         <div className="space-y-4">
             {/* Header */}
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
                 <h3 className="text-lg font-semibold flex items-center gap-2">
                     <Search className="w-5 h-5 text-purple-500" />
                     {isWidget ? "Top Search Queries" : "All Search Queries"}

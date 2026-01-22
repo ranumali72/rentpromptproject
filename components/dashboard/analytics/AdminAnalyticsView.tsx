@@ -3,6 +3,7 @@ import { NotifyUserModal } from './NotifyUserModal'
 import { AnalyticsSystemNotice } from './AnalyticsSystemNotice'
 import { SearchAnalyticsTable } from './SearchAnalyticsTable'
 import { AdminOrdersTable } from './AdminOrdersTable'
+import { AdminPayoutsTable } from './AdminPayoutsTable'
 import { useAdminStats } from '@/app/hooks/use-analytics'
 import { motion } from 'framer-motion'
 import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight, Swords, Podcast, Wallet, Landmark, Video } from 'lucide-react'
@@ -34,16 +35,9 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
   if (isLoading) {
       return (
         <div className="space-y-8 pb-10">
-            {/* Header Skeleton */}
-            <div className="flex justify-between items-center">
-                <div className="space-y-2">
-                    <Skeleton className="h-8 w-48" />
-                    <Skeleton className="h-4 w-64" />
-                </div>
-                <Skeleton className="h-10 w-32 rounded-md" /> 
-            </div>
 
             {/* Platform Financials Skeleton (Matches StatCard) */}
+                <Skeleton className="h-6 w-40 bg-slate-200 dark:bg-slate-700" />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[1,2,3,4].map(i => (
                     <div key={i} className="rounded-xl border bg-card p-6 shadow-sm h-[130px] flex flex-col justify-between">
@@ -73,62 +67,51 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                  </div>
             </div>
 
-             {/* Leaderboards Skeleton (Matches Leaderboard Table) */}
-             <div>
-                 <Skeleton className="h-6 w-56 mb-4 bg-slate-200 dark:bg-slate-700" />
-                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-                    {[1,2,3,4].map(i => (
-                        <div key={i} className="rounded-xl border bg-card/50 shadow-sm h-[300px]">
-                            <div className="p-4 border-b flex items-center gap-2">
-                                <Skeleton className="h-4 w-4 rounded-full bg-primary/10" />
-                                <Skeleton className="h-4 w-32 bg-slate-200 dark:bg-slate-700" />
-                            </div>
-                            <div className="p-4 space-y-4">
-                                {[1,2,3,4,5].map(j => (
-                                    <div key={j} className="flex justify-between items-center">
-                                        <div className="flex items-center gap-2 w-full">
-                                            <Skeleton className="h-3 w-4 bg-slate-200 dark:bg-slate-700" />
-                                            <Skeleton className="h-3 w-24 bg-slate-200 dark:bg-slate-700" />
-                                        </div>
-                                        <Skeleton className="h-4 w-12 bg-slate-200 dark:bg-slate-700" />
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    ))}
-                 </div>
-            </div>
+            <div className="space-y-6">
             
-             {/* Content Performance Skeleton */}
-             <div>
-                 <Skeleton className="h-6 w-56 mb-4" />
-                 <div className="grid gap-6 md:grid-cols-2">
-                    {[1,2].map(i => (
-                        <div key={i} className="rounded-xl border bg-card/50 shadow-sm h-[300px]">
-                            <div className="p-4 border-b flex items-center gap-2">
-                                <Skeleton className="h-4 w-4 rounded-full" />
-                                <Skeleton className="h-4 w-32" />
-                            </div>
-                            <div className="p-4 space-y-4">
-                                {[1,2,3,4,5].map(j => (
-                                    <div key={j} className="flex justify-between items-center">
-                                        <div className="flex items-center gap-2 w-full">
-                                            <Skeleton className="h-3 w-4" />
-                                            <Skeleton className="h-3 w-32" />
-                                        </div>
-                                        <Skeleton className="h-4 w-12" />
+                             {/* Detailed Performance Skeleton */}
+                             <div className="space-y-2">
+                                <Skeleton className="h-6 w-40 bg-slate-200 dark:bg-slate-700" />
+                                <div className="space-y-4">
+                                    
+                                    {/* Table Skeleton */}
+                                    <div className="rounded-xl border overflow-hidden h-[400px]">
+                                         <div className="bg-muted/50 p-4 border-b flex justify-between">
+                                             <Skeleton className="h-4 w-24 bg-slate-200 dark:bg-slate-700" />
+                                             <div className="flex gap-4">
+                                                 <Skeleton className="h-4 w-12 bg-slate-200 dark:bg-slate-700" />
+                                             </div>
+                                             <div className="flex gap-4">
+                                                 <Skeleton className="h-4 w-12 bg-slate-200 dark:bg-slate-700" />
+                                             </div>
+                                             <div className="flex gap-4">
+                                                 <Skeleton className="h-4 w-12 bg-slate-200 dark:bg-slate-700" />
+                                             </div>
+                                         </div>
+                                         <div className="p-4 space-y-4">
+                                             {[1,2,3,4,5].map(i => (
+                                                 <div key={i} className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
+                                                     <div className="flex items-center gap-3">
+                                                         <Skeleton className="h-4 w-4 bg-primary/10 rounded-full" />
+                                                         <Skeleton className="h-4 w-40 bg-slate-200 dark:bg-slate-700" />
+                                                     </div>
+                                                     <div className="flex gap-8">
+                                                         <Skeleton className="h-4 w-20 bg-slate-200 dark:bg-slate-700" />
+                                                         {/* <Skeleton className="h-4 w-16 bg-slate-200 dark:bg-slate-700" /> */}
+                                                     </div>
+                                                     <div className="flex gap-8">
+                                                         <Skeleton className="h-4 w-20 bg-slate-200 dark:bg-slate-700" />
+                                                     </div>
+                                                     <div className="flex gap-8">
+                                                         <Skeleton className="h-4 w-20 bg-slate-200 dark:bg-slate-700" />
+                                                     </div>
+                                                 </div>
+                                             ))}
+                                         </div>
                                     </div>
-                                ))}
-                            </div>
+                                </div>
+                             </div>
                         </div>
-                    ))}
-                 </div>
-            </div>
-            
-             {/* Search Table Skeleton */}
-             <div className="mt-8">
-                <Skeleton className="h-[400px] w-full rounded-xl" />
-            </div>
         </div>
       )
   }
@@ -352,30 +335,34 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                 icon={DollarSign}
                 color="bg-green-600"
             />
-            <StatCard 
-                title="Total Payouts" 
-                value={
-                    <div className="flex items-center gap-1">
-                        {(() => {
-                            const val = stats?.overview?.totalWithdrawn || 0
-                            return val === 0 ? '0' : val.toLocaleString(undefined, { maximumFractionDigits: 1 })
-                        })()} 
-                        <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-5 h-5" alt="J" />
-                    </div>
-                }
-                sub={
-                     <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <span className="cursor-pointer">Paid to Creators</span>
-                            </TooltipTrigger>
-                            <TooltipContent>Total value successfully paid out to creators.</TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                }
-                icon={Wallet}
-                color="bg-orange-500"
-            />
+            <Link href="/dashboard/analytics/admin/view/payouts">
+                <div className="cursor-pointer transition-transform hover:scale-[1.02]">
+                    <StatCard 
+                        title="Total Payouts" 
+                        value={
+                            <div className="flex items-center gap-1">
+                                {(() => {
+                                    const val = stats?.overview?.totalWithdrawn || 0
+                                    return val === 0 ? '0' : val.toLocaleString(undefined, { maximumFractionDigits: 1 })
+                                })()} 
+                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-5 h-5" alt="J" />
+                            </div>
+                        }
+                        sub={
+                                <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <span className="cursor-pointer">Paid to Creators</span>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Total value successfully paid out to creators.</TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        }
+                        icon={Wallet}
+                        color="bg-orange-500"
+                    />
+                </div>
+            </Link>
         </div>
 
         {/* SECTION 2: CONTENT INVENTORY */}
@@ -520,7 +507,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                             ) : (
                                                 <div className="w-full h-full flex items-center justify-center bg-secondary"><Image className="w-4 h-4 opacity-50"/></div>
                                             )}
-                                            <div className="absolute top-0 right-0 bg-primary text-[9px] text-primary-foreground px-1 py-0.5 rounded-bl">#{i+1}</div>
+                                            {/* <div className="absolute top-0 right-0 bg-primary text-[9px] text-primary-foreground px-1 py-0.5 rounded-bl">#{i+1}</div> */}
                                         </div>
                                         <div className="flex-1 space-y-1 min-w-0">
                                             <p className="text-sm font-medium leading-none truncate">{item.name}</p>
@@ -641,7 +628,12 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
 
             {/* SECTION 6: Order table */}
              <div className="mt-8">
-                 <AdminOrdersTable isWidget={true} />
+                 <AdminOrdersTable isWidget={true} dateRange={dateRange} key={`orders-${dateRange}`} />
+            </div>
+
+            {/* SECTION 6.5: Payout Requests */}
+            <div className="mt-8">
+                 <AdminPayoutsTable isWidget={true} dateRange={dateRange} key={`payouts-${dateRange}`} />
             </div>
             
 
