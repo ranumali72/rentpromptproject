@@ -103,9 +103,59 @@ export interface Course {
   startDate?: string;
   startTime?: string;
   startTimePeriod?: string;
+  batchDetails?: string;
   rating?: number;
   reviewsCount?: number;
 }
+
+const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
+  const [timeLeft, setTimeLeft] = useState<{
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const calculateTimeLeft = () => {
+      const difference = +new Date(targetDate) - +new Date();
+      if (difference > 0) {
+        setTimeLeft({
+          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+          minutes: Math.floor((difference / 1000 / 60) % 60),
+          seconds: Math.floor((difference / 1000) % 60),
+        });
+      } else {
+        setTimeLeft(null);
+      }
+    };
+
+    calculateTimeLeft();
+    const timer = setInterval(calculateTimeLeft, 1000);
+    return () => clearInterval(timer);
+  }, [targetDate]);
+
+  if (!timeLeft) return <p className="text-secondary-foreground font-bold">Course has started!</p>;
+
+  return (
+    <div className="flex gap-4">
+      {[
+        { label: "Days", value: timeLeft.days },
+        { label: "Hours", value: timeLeft.hours },
+        { label: "Mins", value: timeLeft.minutes },
+        { label: "Secs", value: timeLeft.seconds },
+      ].map((item) => (
+        <div key={item.label} className="text-center">
+          <div className="bg-primary/20 rounded-full w-12 h-12 flex items-center justify-center mb-1">
+            <span className="text-sm font-bold text-primary">{String(item.value).padStart(2, '0')}</span>
+          </div>
+          <p className="text-[10px] uppercase font-bold text-muted-foreground">{item.label}</p>
+        </div>
+      ))}
+    </div>
+  );
+};
 interface CourseRatingModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -567,6 +617,7 @@ export default function courseDetail({
     })(),
     startTime: course.startTime || "11:00",
     startTimePeriod: course.startTimePeriod || "AM",
+    batchDetails: course.batchDetails || "LIVE BATCH",
     rating: course.rating || 4.5,
     reviewsCount: course.reviewsCount || 1024,
   };
