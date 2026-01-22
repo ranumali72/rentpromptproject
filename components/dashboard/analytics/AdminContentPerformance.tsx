@@ -172,7 +172,7 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
                 <div className="bg-muted/30 p-2 text-center border-t">
                     <Link 
                         href={`/dashboard/analytics/admin/view/top-${type}`} // TODO: Ensure these routes exist or map correctly in Detail View
-                        className="text-xs font-medium text-primary hover:underline flex items-center justify-center gap-1"
+                        className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline flex items-center justify-center gap-1"
                     >
                         See Full List <ArrowRight className="w-3 h-3" />
                     </Link>
