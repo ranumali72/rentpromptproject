@@ -45,7 +45,10 @@ const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
     return () => clearInterval(timer);
   }, [targetDate]);
 
-  if (!timeLeft) return <p className="text-secondary-foreground font-bold">Course has started!</p>;
+  if (!timeLeft)
+    return (
+      <p className="text-secondary-foreground font-bold">Course has started!</p>
+    );
 
   return (
     <div className="flex gap-4">
@@ -57,9 +60,13 @@ const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
       ].map((item) => (
         <div key={item.label} className="text-center">
           <div className="bg-primary/10 rounded-lg px-3 py-2 min-w-[60px]">
-            <span className="text-xl font-bold text-primary">{String(item.value).padStart(2, '0')}</span>
+            <span className="text-xl font-bold text-primary">
+              {String(item.value).padStart(2, "0")}
+            </span>
           </div>
-          <p className="text-[10px] uppercase font-bold text-muted-foreground mt-1">{item.label}</p>
+          <p className="text-[10px] uppercase font-bold text-muted-foreground mt-1">
+            {item.label}
+          </p>
         </div>
       ))}
     </div>
@@ -124,7 +131,7 @@ export default function CourseSuccessPage() {
         if (!res.ok || !data.success) {
           setStatus("error");
           setMessage(
-            data.error || data.message || "Payment verification failed."
+            data.error || data.message || "Payment verification failed.",
           );
           return;
         }
@@ -139,8 +146,9 @@ export default function CourseSuccessPage() {
           setStatus("error");
           setMessage(
             data.message ||
-            `Payment status: ${data.status || "unknown"
-            }. Please contact support if amount was deducted.`
+              `Payment status: ${
+                data.status || "unknown"
+              }. Please contact support if amount was deducted.`,
           );
           return;
         }
@@ -165,7 +173,7 @@ export default function CourseSuccessPage() {
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
           {
             credentials: "include",
-          }
+          },
         );
         if (res.ok) {
           const data = await res.json();
@@ -199,7 +207,7 @@ export default function CourseSuccessPage() {
         // Call dedicated endpoint - returns only PDF URL
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/pdf-by-order/${orderId}`,
-          { credentials: "include" }
+          { credentials: "include" },
         );
 
         if (response.ok) {
@@ -223,11 +231,13 @@ export default function CourseSuccessPage() {
           }
 
           setCourseDetails({
-            startDate: data.startDate || (() => {
-              const date = new Date();
-              date.setDate(date.getDate() + 2);
-              return date.toISOString();
-            })(),
+            startDate:
+              data.startDate ||
+              (() => {
+                const date = new Date();
+                date.setDate(date.getDate() + 2);
+                return date.toISOString();
+              })(),
             startTime: data.startTime || "11:00",
             startTimePeriod: data.startTimePeriod || "AM",
             batchDetails: data.batchDetails || "LIVE BATCH",
@@ -354,12 +364,13 @@ export default function CourseSuccessPage() {
           {/* Success/Error Icon & Title */}
           <div className="text-center space-y-3">
             <div
-              className={`inline-flex items-center justify-center w-16 h-16 rounded-full ${status === "error"
-                ? "bg-red-500/10 border-2 border-red-500/20"
-                : status === "verifying"
-                  ? "bg-yellow-500/10 border-2 border-yellow-500/20"
-                  : "bg-primary/10 border-2 border-primary/20"
-                }`}
+              className={`inline-flex items-center justify-center w-16 h-16 rounded-full ${
+                status === "error"
+                  ? "bg-red-500/10 border-2 border-red-500/20"
+                  : status === "verifying"
+                    ? "bg-yellow-500/10 border-2 border-yellow-500/20"
+                    : "bg-primary/10 border-2 border-primary/20"
+              }`}
             >
               {status === "error" ? (
                 <svg
@@ -412,10 +423,11 @@ export default function CourseSuccessPage() {
               )}
             </div>
             <h1
-              className={`text-2xl md:text-3xl font-bold ${status === "error"
-                ? "text-red-600 dark:text-red-400"
-                : "text-secondary-foreground"
-                }`}
+              className={`text-2xl md:text-3xl font-bold ${
+                status === "error"
+                  ? "text-red-600 dark:text-red-400"
+                  : "text-secondary-foreground"
+              }`}
             >
               {headerTitle}
             </h1>
@@ -425,10 +437,11 @@ export default function CourseSuccessPage() {
               </p>
             )}
             <p
-              className={`text-sm md:text-base max-w-2xl mx-auto ${status === "error"
-                ? "text-red-600 dark:text-red-400"
-                : "text-muted-foreground"
-                }`}
+              className={`text-sm md:text-base max-w-2xl mx-auto ${
+                status === "error"
+                  ? "text-red-600 dark:text-red-400"
+                  : "text-muted-foreground"
+              }`}
             >
               {info}
             </p>
@@ -501,8 +514,18 @@ export default function CourseSuccessPage() {
                 <div className="flex items-start gap-3 py-2">
                   {/* Status Icon */}
                   <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    <svg
+                      className="w-6 h-6"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M5 13l4 4L19 7"
+                      />
                     </svg>
                   </div>
 
@@ -510,7 +533,9 @@ export default function CourseSuccessPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="text-base font-semibold text-foreground">
                         {pdfUrl
-                          ? (pdfAlreadySent ? "Course PDF Previously Sent" : "Course PDF Sent to Your Email")
+                          ? pdfAlreadySent
+                            ? "Course PDF Previously Sent"
+                            : "Course PDF Sent to Your Email"
                           : "Enrollment Confirmation Sent"}
                       </h3>
                       <span className="inline-flex items-center text-xs font-medium text-green-600 dark:text-green-400">
@@ -519,98 +544,139 @@ export default function CourseSuccessPage() {
                     </div>
                     {userEmail && (
                       <p className="text-sm text-muted-foreground">
-                        {pdfUrl ? "Check your inbox at:" : "Details sent to:"} <span className="font-medium text-foreground">{userEmail}</span>
+                        {pdfUrl ? "Check your inbox at:" : "Details sent to:"}{" "}
+                        <span className="font-medium text-foreground">
+                          {userEmail}
+                        </span>
                       </p>
                     )}
                   </div>
                 </div>
 
                 {/* FEATURED: Heavy Schedule & Countdown (Only if no PDF yet) */}
-                {!pdfUrl && (courseDetails.startDate || courseDetails.batchDetails) && (
-                  <div className="relative overflow-hidden group">
-                    {/* Background Glow */}
-                    <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-primary/40 to-primary/20 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+                {!pdfUrl &&
+                  (courseDetails.startDate || courseDetails.batchDetails) && (
+                    <div className="relative overflow-hidden group">
+                      {/* Background Glow */}
+                      <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-primary/40 to-primary/20 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
 
-                    <div className="relative bg-card rounded-2xl border-2 border-primary/20 overflow-hidden">
-                      {/* Header Strip */}
-                      <div className="bg-primary/10 border-b border-primary/10 px-6 py-3 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                          <span className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">Live Course Schedule</span>
-                        </div>
-                        {courseDetails.batchDetails && (
-                          <span className="text-[10px] font-black text-foreground uppercase tracking-wider bg-background px-2 py-1 rounded border border-border/50">
-                            {courseDetails.batchDetails}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="p-6 sm:p-8 space-y-8">
-                        {/* Main Grid */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                          {/* Date Block */}
-                          <div className="space-y-3">
-                            <div className="flex items-center gap-2 text-muted-foreground">
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                              </svg>
-                              <span className="text-xs font-bold uppercase tracking-widest">Start Date</span>
-                            </div>
-                            <p className="text-2xl sm:text-3xl font-black text-foreground">
-                              {courseDetails.startDate ? new Date(courseDetails.startDate).toLocaleDateString('en-IN', {
-                                day: 'numeric',
-                                month: 'long',
-                                year: 'numeric'
-                              }) : 'TBA'}
-                            </p>
+                      <div className="relative bg-card rounded-2xl border-2 border-primary/20 overflow-hidden">
+                        {/* Header Strip */}
+                        <div className="bg-primary/10 border-b border-primary/10 px-6 py-3 flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                            <span className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">
+                              Live Course Schedule
+                            </span>
                           </div>
+                          {courseDetails.batchDetails && (
+                            <span className="text-[10px] font-black text-foreground uppercase tracking-wider bg-background px-2 py-1 rounded border border-border/50">
+                              {courseDetails.batchDetails}
+                            </span>
+                          )}
+                        </div>
 
-                          {/* Time Block */}
-                          <div className="space-y-3">
-                            <div className="flex items-center gap-2 text-muted-foreground">
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                              </svg>
-                              <span className="text-xs font-bold uppercase tracking-widest">Start Time</span>
-                            </div>
-                            <div className="space-y-1">
-                              <p className="text-2xl sm:text-3xl font-black text-foreground flex items-baseline gap-2">
-                                {courseDetails.startTime} {courseDetails.startTimePeriod}
-                                <span className="text-sm font-bold text-primary/60">IST</span>
+                        <div className="p-6 sm:p-8 space-y-8">
+                          {/* Main Grid */}
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            {/* Date Block */}
+                            <div className="space-y-3">
+                              <div className="flex items-center gap-2 text-muted-foreground">
+                                <svg
+                                  className="w-4 h-4"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                                  />
+                                </svg>
+                                <span className="text-xs font-bold uppercase tracking-widest">
+                                  Start Date
+                                </span>
+                              </div>
+                              <p className="text-2xl sm:text-3xl font-black text-foreground">
+                                {courseDetails.startDate
+                                  ? new Date(
+                                      courseDetails.startDate,
+                                    ).toLocaleDateString("en-IN", {
+                                      day: "numeric",
+                                      month: "long",
+                                      year: "numeric",
+                                    })
+                                  : "TBA"}
                               </p>
                             </div>
-                          </div>
-                        </div>
 
-                        {/* Countdown / Material Status */}
-                        {courseDetails.startDate && (
-                          <div className="pt-6 border-t border-border/50">
-                            <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-                              <div className="space-y-1 text-center sm:text-left">
-                                <p className="text-sm font-bold text-foreground">Course begins in:</p>
-                                <p className="text-xs text-muted-foreground">Materials will unlock automatically</p>
+                            {/* Time Block */}
+                            <div className="space-y-3">
+                              <div className="flex items-center gap-2 text-muted-foreground">
+                                <svg
+                                  className="w-4 h-4"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                                  />
+                                </svg>
+                                <span className="text-xs font-bold uppercase tracking-widest">
+                                  Start Time
+                                </span>
                               </div>
-                              <CountdownTimer targetDate={courseDetails.startDate} />
+                              <div className="space-y-1">
+                                <p className="text-2xl sm:text-3xl font-black text-foreground flex items-baseline gap-2">
+                                  {courseDetails.startTime}{" "}
+                                  {courseDetails.startTimePeriod}
+                                  <span className="text-sm font-bold text-primary/60">
+                                    IST
+                                  </span>
+                                </p>
+                              </div>
                             </div>
                           </div>
-                        )}
-                      </div>
 
-                      {/* Footer Info */}
-                      <div className="bg-muted/30 px-6 py-4 flex flex-col sm:flex-row items-center justify-center gap-4 text-center">
-                        <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-tighter">
-                          <span className="w-1 h-1 rounded-full bg-primary" />
-                          Live Session Link will be shared on WhatsApp
+                          {/* Countdown / Material Status */}
+                          {courseDetails.startDate && (
+                            <div className="pt-6 border-t border-border/50">
+                              <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
+                                <div className="space-y-1 text-center sm:text-left">
+                                  <p className="text-sm font-bold text-foreground">
+                                    Course begins in:
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">
+                                    Materials will unlock automatically
+                                  </p>
+                                </div>
+                                <CountdownTimer
+                                  targetDate={courseDetails.startDate}
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Footer Info */}
+                        <div className="bg-muted/30 px-6 py-4 flex flex-col sm:flex-row items-center justify-center gap-4 text-center">
+                          <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-tighter">
+                            <span className="w-1 h-1 rounded-full bg-primary" />
+                            Live Session Link will be shared on WhatsApp
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
                 {/* Next Steps */}
                 <div className="space-y-4 pt-2">
-
-
                   <div className="space-y-4 pt-4 border-t border-border/50">
                     <h3 className="text-sm font-bold text-foreground uppercase tracking-widest">
                       What&apos;s Next?
@@ -620,24 +686,48 @@ export default function CourseSuccessPage() {
                         <>
                           <li className="flex items-start gap-3 text-sm text-muted-foreground group">
                             <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0 mt-0.5 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                              <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                              <svg
+                                className="w-3 h-3"
+                                fill="currentColor"
+                                viewBox="0 0 20 20"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                  clipRule="evenodd"
+                                />
                               </svg>
                             </div>
                             <span>Download PDF from your email</span>
                           </li>
                           <li className="flex items-start gap-3 text-sm text-muted-foreground group">
                             <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0 mt-0.5 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                              <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                              <svg
+                                className="w-3 h-3"
+                                fill="currentColor"
+                                viewBox="0 0 20 20"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                  clipRule="evenodd"
+                                />
                               </svg>
                             </div>
                             <span>Save the PDF for future reference</span>
                           </li>
                           <li className="flex items-start gap-3 text-sm text-muted-foreground group">
                             <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0 mt-0.5 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                              <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                              <svg
+                                className="w-3 h-3"
+                                fill="currentColor"
+                                viewBox="0 0 20 20"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                  clipRule="evenodd"
+                                />
                               </svg>
                             </div>
                             <span>Start learning at your own pace</span>
@@ -647,28 +737,51 @@ export default function CourseSuccessPage() {
                         <>
                           <li className="flex items-start gap-3 text-sm text-muted-foreground group">
                             <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0 mt-0.5 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                              <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                              <svg
+                                className="w-3 h-3"
+                                fill="currentColor"
+                                viewBox="0 0 20 20"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                  clipRule="evenodd"
+                                />
                               </svg>
                             </div>
-                            <span>You will receive a WhatsApp and Email confirmation shortly</span>
+                            <span>
+                              You will receive a confirmation email with your
+                              payment receipt.
+                            </span>
                           </li>
                           <li className="flex items-start gap-3 text-sm text-muted-foreground group">
                             <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0 mt-0.5 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                              <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                              <svg
+                                className="w-3 h-3"
+                                fill="currentColor"
+                                viewBox="0 0 20 20"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                  clipRule="evenodd"
+                                />
                               </svg>
                             </div>
-                            <span>Course materials will be available for download on the start date</span>
+                            <span>
+                              Course details such as schedule, joining
+                              instructions, and batch information will be shared
+                              via email.
+                            </span>
                           </li>
-                          <li className="flex items-start gap-3 text-sm text-muted-foreground group">
+                          {/* <li className="flex items-start gap-3 text-sm text-muted-foreground group">
                             <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0 mt-0.5 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                               <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                               </svg>
                             </div>
                             <span>Stay tuned for further updates on WhatsApp</span>
-                          </li>
+                          </li> */}
                         </>
                       )}
                     </ul>
