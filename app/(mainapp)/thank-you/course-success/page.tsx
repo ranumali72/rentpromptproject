@@ -8,10 +8,6 @@ import AcademyFooter from "@/components/academy/AcademyFooter";
 import DownloadButton from "../DownloadButton";
 import Image from "next/image";
 import CourseRatingModal from "@/components/academy/CourseRatingModal";
-import Sample from "@/components/academy/PdfViewer";
-import { Dialog } from "@radix-ui/react-dialog";
-import { DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Course {
@@ -28,6 +24,8 @@ export default function CourseSuccessPage() {
   const courseTitleParam = search.get("title") || "";
   const courseIdParam = search.get("courseId") || "";
   const userEmail = search.get("email") || "";
+  const alreadySentParam = search.get("alreadySent") === "true";
+  const hasAlreadySentParam = search.has("alreadySent"); // Check if parameter exists in URL
 
   const [status, setStatus] = useState<
     "init" | "verifying" | "success" | "error"
@@ -42,8 +40,10 @@ export default function CourseSuccessPage() {
   const [viewUrl, setViewUrl] = useState<string | null>(null);
   const [loadingPdf, setLoadingPdf] = useState<boolean>(false);
   // const [modalOpen, setModalOpen] = useState(false);
-  const [pdfAlreadySent, setPdfAlreadySent] = useState<boolean>(false);
+  const [pdfAlreadySent, setPdfAlreadySent] =
+    useState<boolean>(alreadySentParam);
   const hasFetchedPdf = useRef<boolean>(false);
+  const hasAutoDownloaded = useRef<boolean>(false);
 
   // Auto-verify PhonePe if redirected with tx parameter
   useEffect(() => {
@@ -127,12 +127,17 @@ export default function CourseSuccessPage() {
   // Fetch PDF URL from dedicated endpoint
   useEffect(() => {
     const fetchCoursePDF = async () => {
-      if (!orderId || hasFetchedPdf.current) {
+      // Skip if no orderId or already fetched
+      if (!orderId) {
         setLoadingCourse(false);
         return;
       }
 
-      hasFetchedPdf.current = true; // Mark as fetched to prevent duplicates
+      if (hasFetchedPdf.current) {
+        return;
+      }
+
+      hasFetchedPdf.current = true; // Mark as fetched BEFORE the async call
       setLoadingCourse(true);
       setLoadingPdf(true);
 
@@ -163,13 +168,15 @@ export default function CourseSuccessPage() {
             });
           }
 
-          // Check if PDF was already sent
-          if (data.pdfAlreadySent) {
+          // Only update pdfAlreadySent from backend if URL parameter wasn't explicitly provided
+          // When URL has alreadySent param (true or false), that takes precedence over backend
+          if (data.pdfAlreadySent && !hasAlreadySentParam) {
             setPdfAlreadySent(true);
           }
         }
       } catch (error) {
         console.error("Error fetching course PDF:", error);
+        // Don't reset hasFetchedPdf on error to avoid infinite retry loops
       } finally {
         setLoadingCourse(false);
         setLoadingPdf(false);
@@ -177,7 +184,42 @@ export default function CourseSuccessPage() {
     };
 
     fetchCoursePDF();
-  }, [orderId]);
+  }, [orderId, alreadySentParam, hasAlreadySentParam]);
+
+  // Define courseTitle before using it in auto-download effect
+  const courseTitle = useMemo(() => {
+    return course?.title || courseTitleParam || "Your Course";
+  }, [course, courseTitleParam]);
+
+  // Auto-download PDF on first visit (only if PDF wasn't already sent)
+  useEffect(() => {
+    // Create a unique key for this order's auto-download status
+    const autoDownloadKey = `pdf-auto-downloaded-${orderId}`;
+
+    // Check if already auto-downloaded in this session
+    const alreadyDownloadedInSession = sessionStorage.getItem(autoDownloadKey);
+
+    if (
+      pdfUrl &&
+      !pdfAlreadySent &&
+      !hasAutoDownloaded.current &&
+      !alreadyDownloadedInSession &&
+      status === "success"
+    ) {
+      hasAutoDownloaded.current = true;
+      // Mark as downloaded in sessionStorage to persist across page navigations
+      sessionStorage.setItem(autoDownloadKey, "true");
+
+      // Trigger silent download
+      const link = document.createElement("a");
+      link.href = pdfUrl;
+      link.download = `${courseTitle}.pdf`;
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  }, [pdfUrl, pdfAlreadySent, courseTitle, status, orderId]);
 
   // Mark success for free flow when orderId is present (no tx)
   useEffect(() => {
@@ -192,10 +234,6 @@ export default function CourseSuccessPage() {
     if (status === "verifying") return "Verifying your payment...";
     return message;
   }, [message, status]);
-
-  const courseTitle = useMemo(() => {
-    return course?.title || courseTitleParam || "Your Course";
-  }, [course, courseTitleParam]);
 
   const headerTitle = useMemo(() => {
     if (status === "error") return "Verification Failed";
@@ -232,7 +270,12 @@ export default function CourseSuccessPage() {
   //   setModalOpen(false);
   // };
   // const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const [isPdfFull, setIsPdfFull] = useState(false);
+  const handleOpenPdf = () => {
+    const url = viewUrl || pdfUrl;
+    if (url) {
+      window.location.href = url;
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -382,17 +425,15 @@ export default function CourseSuccessPage() {
                 )} */}
 
                 {/* Email Notification - Simple Text with Icons */}
-                <div className="flex items-start gap-3 py-2">
-                  {pdfAlreadySent && (
-                    <div className="mb-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                      <p className="text-sm text-blue-800 dark:text-blue-200">
-                        ℹ️ <strong>PDF Already Sent:</strong> The course PDF was
-                        already sent to your email previously. Check your inbox
-                        or use the download button below.
-                      </p>
-                    </div>
-                  )}
-                </div>
+                {pdfAlreadySent && (
+                  <div className="mb-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                    <p className="text-sm text-blue-800 dark:text-blue-200">
+                      ℹ️ <strong>PDF Already Sent:</strong> The course PDF was
+                      already sent to your email previously. Check your inbox or
+                      use the download button below.
+                    </p>
+                  </div>
+                )}
 
                 <div className="flex items-start gap-3 py-2">
                   {/* Email Icon */}
@@ -414,7 +455,9 @@ export default function CourseSuccessPage() {
                     {/* Title with badge */}
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="text-base font-semibold text-foreground">
-                        Course PDF Sent to Your Email
+                        {pdfAlreadySent
+                          ? "Course PDF Previously Sent"
+                          : "Course PDF Sent to Your Email"}
                       </h3>
                       <span className="inline-flex items-center text-xs font-medium text-green-600 dark:text-green-400">
                         ✓ Delivered
@@ -519,7 +562,7 @@ export default function CourseSuccessPage() {
               ) : pdfUrl ? (
                 <a
                   href={pdfUrl}
-                  // target="_blank"
+                  download
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto sm:min-w-[200px] bg-primary text-primary-foreground px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2"
                 >
@@ -540,52 +583,16 @@ export default function CourseSuccessPage() {
                 </a>
               ) : null}
 
-              <Button onClick={() => setIsPdfFull(true)} className="p-6">
-                Course Details PDF
-              </Button>
-
-              {isPdfFull && (
-                <div className="fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center">
-                  {/* Close Button */}
-                  <button
-                    onClick={() => setIsPdfFull(false)}
-                    className="absolute top-4 right-4 text-white bg-white/10 hover:bg-white/20 border border-white/30 rounded-full p-2 transition"
-                    aria-label="Close PDF"
-                  >
-                    <X size={28} />
-                  </button>
-
-                  {/* PDF Viewer */}
-                  <iframe
-                    src={viewUrl || pdfUrl}
-                    className="w-[95vw] h-[95vh] rounded-lg shadow-xl"
-                    style={{ border: "none" }}
-                  />
-                </div>
+              {pdfUrl && (
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full sm:w-auto sm:min-w-[200px] font-semibold px-6 py-3.5 rounded-lg hover:scale-105 transition-all duration-300"
+                  onClick={handleOpenPdf}
+                >
+                  View PDF
+                </Button>
               )}
-
-              {/* <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen} >
-                <DialogTrigger>
-
-                  <Button >Show PDF</Button>
-                </DialogTrigger>
-
-                <DialogContent className=" w-full max-h-[90vh]  overflow-y-auto max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl  p-0 gap-0 ">
-                  <iframe
-                    src={pdfUrl}
-                    style={{ width: '100%', height: '100vh', border: 'none' }}
-                  />
-                  <button
-                    onClick={() => setIsPreviewOpen(false)}
-                    className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
-                    aria-label="Close"
-                  >
-                    <X size={25} />
-                  </button>
-                </DialogContent>
-              </Dialog> */}
-
-              {/* <Sample /> */}
 
               <Link
                 href="/ai-academy#courses"

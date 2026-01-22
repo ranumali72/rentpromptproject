@@ -14,6 +14,7 @@ interface Course {
   level?: string;
   attachment?: any[];
   image?: string | { url?: string };
+  bannerImage?: string | { url?: string };
   thumbnail?: string | { url?: string };
   instructor?: { name?: string };
   isFeatured?: boolean;
@@ -35,7 +36,7 @@ export default function PopularCoursesSlider({
   title,
   subtitle,
   sectionClassName = "bg-background pt-4 pb-16 sm:pt-8 sm:pb-20 md:pt-8",
-  containerClassName = "max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 space-y-4",
+  containerClassName = "max-w-full mx-auto px-4 md:px-6 lg:px-6 space-y-4",
 }: PopularCoursesSliderProps) {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -165,10 +166,9 @@ export default function PopularCoursesSlider({
         {subtitle}
         <div className="overflow-hidden transition-all duration-300">
           <HorizontalScrollContainer
-            key={`slider-${
-              isMobile ? "mobile" : "desktop"
-            }-${shouldAutoScroll}`}
-            className="py-2 px-4 sm:px-6 md:px-0"
+            key={`slider-${isMobile ? "mobile" : "desktop"
+              }-${shouldAutoScroll}`}
+            className="py-2 px-2 sm:px-6 md:px-0"
             cardWidth={isMobile ? 280 : 320}
             gap={16}
             autoScroll={shouldAutoScroll}
@@ -180,7 +180,16 @@ export default function PopularCoursesSlider({
             {marqueeCourses.map((c, idx) => {
               let imageUrl = null;
 
-              if (c.thumbnail) {
+              // Prioritize bannerImage as the card cover photo
+              if (c.bannerImage) {
+                if (typeof c.bannerImage === "string") {
+                  imageUrl = c.bannerImage;
+                } else if (typeof c.bannerImage === "object" && c.bannerImage.url) {
+                  imageUrl = c.bannerImage.url;
+                }
+              }
+
+              if (!imageUrl && c.thumbnail) {
                 if (typeof c.thumbnail === "string") {
                   imageUrl = c.thumbnail;
                 } else if (typeof c.thumbnail === "object" && c.thumbnail.url) {
@@ -216,7 +225,7 @@ export default function PopularCoursesSlider({
               const validUrls = imageUrl ? [imageUrl] : [];
               const courseTags = c.type || [];
               const categoryBadge =
-                courseTags.length > 0 ? courseTags[0] : "Course";
+                typeof courseTags === "string" && courseTags ? courseTags : courseTags.length > 0 ? courseTags[0] : "Course";
 
               return (
                 <div

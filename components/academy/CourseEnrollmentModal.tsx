@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -55,6 +55,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
 }) => {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const isSubmitting = useRef(false); // Prevent duplicate submissions
 
   const {
     register,
@@ -68,35 +69,27 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       reset();
+      isSubmitting.current = false; // Reset submission state when modal opens
     }
   }, [isOpen, reset, hasMaterials, course]);
 
   const onSubmit = async (formData: TCourseEnrollValidator) => {
+    // Prevent duplicate submissions
+    if (isSubmitting.current) {
+      return;
+    }
+
+    isSubmitting.current = true;
     setLoading(true);
 
     const cleanPhone = formData.phone.replace(/\D/g, "");
 
     const isPaidCourse = !course.isFree && (course.cost ?? 0) > 0;
-
     const canProceedToPayment =
       isPaidCourse && hasMaterials && actionType !== "download";
 
-    if (canProceedToPayment) {
-      const params = new URLSearchParams({
-        packageId: course.id,
-        packageName: course.title ?? "Course",
-        packageAmount: String(course.cost ?? 0),
-        userName: formData.name,
-        userEmail: formData.email,
-        userPhone: cleanPhone,
-        source: actionType,
-      });
-
-      onClose();
-      router.push(`/checkout/course?${params.toString()}`);
-      setLoading(false);
-      return;
-    }
+    // For paid courses with materials, we still need to check for duplicates first
+    // So we'll call the API and handle the redirect based on the response
 
     try {
       // Create course order for free course
@@ -119,6 +112,59 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
 
       const data = await response.json();
 
+      // Handle duplicate enrollment - user already enrolled
+      if (data.alreadyEnrolled) {
+        // If user clicked "Download Brochure", fetch PDF and open directly (even if already enrolled)
+        if (actionType === "download") {
+          try {
+            // Fetch brochure URL from backend using the order ID
+            const backendUrl =
+              process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL ||
+              "http://localhost:3001";
+            const brochureResponse = await fetch(
+              `${backendUrl}/api/courses/brochure-by-order/${data.order?.id}`
+            );
+            const brochureData = await brochureResponse.json();
+
+            if (brochureData.success && brochureData.viewUrl) {
+              // Close modal before redirecting
+              onClose();
+
+              // Open PDF directly in the current window
+              window.location.href = brochureData.viewUrl;
+              return;
+            }
+          } catch (error) {
+            console.error("Error fetching brochure:", error);
+            // Fall through to normal redirect if brochure fetch fails
+          }
+        }
+
+        toast.success(data.message || "You already enrolled in this course!");
+
+        // Check if course has materials - redirect to appropriate page
+        if (data.comingSoon || !data.hasMaterials) {
+          // Course without materials - redirect to coming soon page
+          const titleParam = encodeURIComponent(course.title || "Course");
+          const nextUrl = `/thank-you/course-coming-soon?title=${titleParam}${
+            formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
+          }`;
+          onClose();
+          router.push(nextUrl);
+        } else {
+          // Course with materials - redirect to success page
+          const titleParam = encodeURIComponent(course.title || "Course");
+          const nextUrl = `/thank-you/course-success?orderId=${
+            data.order?.id
+          }&title=${titleParam}&email=${encodeURIComponent(
+            formData.email
+          )}&alreadySent=${data.pdfAlreadySent ? "true" : "false"}`;
+          onClose();
+          router.push(nextUrl);
+        }
+        return;
+      }
+
       if (!data.success) {
         const errorMsg =
           typeof data.error === "string"
@@ -128,17 +174,43 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
         throw new Error(errorMsg);
       }
 
-      // If user clicked "Download Brochure", redirect to thank you page
+      // If user clicked "Download Brochure", fetch PDF and open directly
       if (actionType === "download") {
-        toast.success("Details submitted successfully!");
-        const titleParam = encodeURIComponent(course.title || "Course");
-        const nextUrl = `/thank-you/brochure-download?orderId=${data.order?.id}&title=${titleParam}`;
+        try {
+          // Fetch brochure URL from backend using the order ID
+          const backendUrl =
+            process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL ||
+            "http://localhost:3001";
+          const brochureResponse = await fetch(
+            `${backendUrl}/api/courses/brochure-by-order/${data.order?.id}`
+          );
+          const brochureData = await brochureResponse.json();
 
-        // Close modal before redirect
-        onClose();
+          if (brochureData.success && brochureData.viewUrl) {
+            // Opening brochure...
 
-        // Redirect to brochure download page
-        router.push(nextUrl);
+            // Close modal before redirecting
+            onClose();
+
+            // Open PDF directly in the current window
+            window.location.href = brochureData.viewUrl;
+          } else {
+            // Fallback to thank you page if brochure URL not found
+            // Details submitted successfully!
+            const titleParam = encodeURIComponent(course.title || "Course");
+            const nextUrl = `/thank-you/brochure-download?orderId=${data.order?.id}&title=${titleParam}`;
+            onClose();
+            router.push(nextUrl);
+          }
+        } catch (error) {
+          console.error("Error fetching brochure:", error);
+          // Fallback to thank you page on error
+          toast.success("Details submitted successfully!");
+          const titleParam = encodeURIComponent(course.title || "Course");
+          const nextUrl = `/thank-you/brochure-download?orderId=${data.order?.id}&title=${titleParam}`;
+          onClose();
+          router.push(nextUrl);
+        }
         return;
       }
 
@@ -179,13 +251,29 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
           data.order?.id
         }&title=${titleParam}&cover=${coverUrl}${
           formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
-        }`;
+        }&alreadySent=false`; // Mark as first-time enrollment
 
         // Close modal before redirect
         onClose();
 
         // Redirect to success page
         router.push(nextUrl);
+        return;
+      } else if (canProceedToPayment) {
+        // Paid course with materials - redirect to checkout for payment
+        toast.success("Redirecting to checkout...");
+        const params = new URLSearchParams({
+          packageId: course.id,
+          packageName: course.title ?? "Course",
+          packageAmount: String(course.cost ?? 0),
+          userName: formData.name,
+          userEmail: formData.email,
+          userPhone: cleanPhone,
+          source: actionType,
+        });
+
+        onClose();
+        router.push(`/checkout/course?${params.toString()}`);
         return;
       }
     } catch (error) {
@@ -195,6 +283,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
       toast.error(errorMessage);
     } finally {
       setLoading(false);
+      isSubmitting.current = false; // Reset to allow future submissions
     }
   };
 

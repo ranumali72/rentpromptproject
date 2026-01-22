@@ -20,20 +20,65 @@ const Autocomplete = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const loggedQueryRef = useRef<string | null>(null);
+  // --- ANALYTICS HELPERS ---
+  const isGibberish = (text: string) => {
+    const lower = text.toLowerCase();
+    // 1. Repeating characters like "aaaa" or "ffff" (more than 3)
+    if (/(.)\1{3,}/.test(lower)) return true;
+    
+    // 2. Alphabetical runs like "abcdef" or "zyxwv" (length > 4)
+    // Simple heuristic: check if substring exists in alphabet string
+    const alphabet = "abcdefghijklmnopqrstuvwxyz";
+    if (lower.length > 4 && (alphabet.includes(lower) || alphabet.split('').reverse().join('').includes(lower))) return true;
 
-  const debouncedSearch = useCallback(
+    // 3. No vowels in long strings (e.g. "sdfghjk") - allow simple acronyms < 5 chars
+    if (lower.length > 4 && !/[aeiouy]/.test(lower)) return true;
+
+    // 4. Common keyboard mash patterns (simple partial list)
+    const mashing = ['qwerty', 'asdfg', 'zxcvb'];
+    if (mashing.some(m => lower.includes(m))) return true;
+
+    return false;
+  };
+
+  const debouncedZeroResults = useCallback(
     debounce(async (q: string) => {
-      if (!q.trim() || q.trim().length < 2) {
+        // Strict Zero Result Logic (User Requested: > 5 chars + No Gibberish)
+        // We log "Unmet Demand" only if we are VERY sure it's a real word.
+        if (q.trim().length > 5 && !isGibberish(q)) {
+             if (loggedQueryRef.current !== q) {
+                console.log("Analytics: Zero Results (High Confidence) Logged for:", q);
+                globalSearch(q, true).catch(e => console.error("Analytics log failed", e));
+                loggedQueryRef.current = q;
+            }
+        }
+    }, 2000),
+    []
+  );
+
+  // UI Search Debounce (Fast) - 300ms
+  const debouncedUI = useCallback(
+    debounce(async (q: string) => {
+      // Logic for fetching results
+       if (!q.trim() || q.trim().length < 2) {
         setResults([]);
-        setIsLoading(false); // isLoading ko false karein
+        setIsLoading(false);
         setIsDropdownOpen(false);
         return;
       }
       setIsLoading(true);
       setIsDropdownOpen(true);
       try {
-        const data = await globalSearch(q);
+        const data = await globalSearch(q, false); // Explicitly DON'T log via API param initially
         setResults(data);
+
+        // --- INTERACTION ANALYTICS: ZERO RESULTS ---
+        // Trigger the slow debounce. If user backspaces quickly, this timer gets cancelled/overwritten by next call.
+        if (data.length === 0) {
+            debouncedZeroResults(q);
+        }
+
       } catch (err: any) {
         toast.error(err.message || "Search failed");
         setResults([]);
@@ -45,20 +90,31 @@ const Autocomplete = () => {
   );
 
   useEffect(() => {
-    // query change hone par debouncedSearch call karein, lekin initial empty query ke liye nahi.
+    // Determine if we should trigger search
     if (query.trim().length > 0 || (query.trim().length === 0 && results.length > 0) ) {
-        debouncedSearch(query);
+        debouncedUI(query);
     } else {
-        // Query khali hai aur results bhi khali hain ya nahi the, toh sab clear karein
         setResults([]);
         setIsLoading(false);
         setIsDropdownOpen(false);
+        loggedQueryRef.current = null; // Reset on clear
     }
-  }, [query, debouncedSearch]); // debouncedSearch ko dependency mein rakhein
+  }, [query, debouncedUI]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
+    
+    // Manual Submit is distinct intent. 
+    // We log it unless it's obvious gibberish (e.g. keyboard mash)
+    if (!isGibberish(query)) {
+        if (loggedQueryRef.current !== query) {
+             console.log("Analytics: Manual Submit Logged for:", query);
+             globalSearch(query, true).catch(e => console.error("Manual log failed", e));
+             loggedQueryRef.current = query;
+        }
+    }
+    
     if (results.length > 0 && results[0]?.url) {
        window.location.href = results[0].url;
     } else if (!isLoading) {
@@ -69,11 +125,10 @@ const Autocomplete = () => {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newQuery = e.target.value;
     setQuery(newQuery);
-    // Agar input khali ho jaye toh dropdown band karein
-    // if (!newQuery.trim()) { // Yeh logic ab useEffect mein hai query change par
-    //     setIsDropdownOpen(false);
-    //     setResults([]);
-    // }
+     // Reset logged state if user changes query significantly? 
+     // Actually, let the debounce handle it. 
+     // If user types "AI" (Logs) -> "AI G" (New Query) -> "AI Gen" (New Query)
+     // Yes, every distinct string that settles is a new query.
   };
 
   // Naya function query clear karne ke liye
@@ -82,6 +137,7 @@ const Autocomplete = () => {
     setResults([]);
     setIsDropdownOpen(false);
     inputRef.current?.focus(); // Optional: input field par wapas focus karein
+    loggedQueryRef.current = null;
   };
 
   useEffect(() => {
@@ -122,7 +178,7 @@ const Autocomplete = () => {
                 setIsDropdownOpen(true);
                 // Agar results pehle se nahi hain aur query valid hai, toh search trigger karein
                 if (results.length === 0 && !isLoading) {
-                    debouncedSearch(query);
+                    debouncedUI(query);
                 }
               }
           }}
@@ -180,7 +236,18 @@ const Autocomplete = () => {
                   key={`${item.type}-${item.id}-${item.slug}`}
                   href={item.url}
                   className="group block p-3 hover:bg-slate-800 dark:hover:bg-gray-800 cursor-pointer border-b-[0.5px] border-indigo-700 dark:border-gray-800 last:border-b-0 transition-colors duration-150"
-                  onClick={() => setIsDropdownOpen(false)}
+                  onClick={() => {
+                        // --- INTERACTION ANALYTICS: CLICK ---
+                        // User requested: Log the CLICKED ITEM TITLE, not the detailed query.
+                        // Navigation Intent > Search Query.
+                        console.log("Analytics: Click Action Logged for Item:", item.title);
+                        globalSearch(item.title, true).catch(e => console.error("Click log failed", e));
+                        
+                        // Mark the original input query as "Resolved" so we don't log "Zero Results" or "Dwell" later.
+                        loggedQueryRef.current = query;
+                        
+                        setIsDropdownOpen(false);
+                  }}
                 >
                   <div className="flex items-center gap-3">
                     {item.image ? ( <Image src={item.image} alt={item.title || 'Result image'} width={48} height={48} className="w-12 h-12 object-cover rounded-md border border-gray-700 flex-shrink-0" onError={(e) => (e.currentTarget.style.display = 'none')} loading="lazy" /> ) : ( <div className="w-12 h-12 bg-gray-700 dark:bg-gray-600 rounded-md flex items-center justify-center text-gray-400 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></div> )}
