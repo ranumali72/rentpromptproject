@@ -292,7 +292,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
         </div>
         <div className="pb-4 sm:pb-4 justify-center lg:justify-start gap-4   sm:flex-row">
           <p className="text-muted-foreground text-center text-xs">
-            ©{currentYear} CREX RentPrompts Pvt Ltd. All rights reserved.
+            ©{currentYear} Rentprompts, LLC. All rights reserved.
           </p>
         </div>
 

@@ -67,6 +67,9 @@ const StagesSection = () => (
             <h2 className="text-[42px] font-medium font-mackinac text-white">
               Who is Academy for?
             </h2>
+            <p className="text-base md:text-lg text-gray-300 leading-relaxed mt-4 max-w-3xl">
+              Our academy offers structured prompt engineering courses and hands-on programs tailored to different experience levels, making it one of the most accessible platforms to learn AI for free and advance professionally.
+            </p>
           </div>
           <div
             className="relative h-[560px] rounded-xl w-full border border-white/20"

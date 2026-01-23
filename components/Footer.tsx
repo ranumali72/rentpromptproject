@@ -302,7 +302,7 @@ const Footer = () => {
         </div>
         <div className="pl-0 lg:pl-12 border-border/40 flex flex-col justify-center lg:justify-start gap-4 border-t pt-8 sm:flex-row">
           <p className="text-muted-foreground text-center text-xs">
-            ©{currentYear} CREX RentPrompts Pvt Ltd. All rights reserved.
+            ©{currentYear} Rentprompts, LLC. All rights reserved.
           </p>
         </div>
       </div>

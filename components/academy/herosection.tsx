@@ -26,6 +26,13 @@ const HeroSection = () => {
                 Stop Learning About AI. Start Building with AI
               </h2>
 
+              {/* Content Section */}
+              <div className="w-full max-w-2xl mb-6 md:mb-8">
+                <p className="text-base md:text-lg text-gray-300 leading-relaxed text-left">
+                  RentPrompts Academy is designed for creators, professionals, and beginners who want to move beyond theory and actually build with AI. Whether you want to learn AI free, master tools, or enroll in the best AI online courses, our academy helps you turn knowledge into real-world impact.
+                </p>
+              </div>
+
               {/* Buttons */}
               <div className="flex flex-row items-center justify-center gap-4">                
                 <Link prefetch={true} href="#courses">
