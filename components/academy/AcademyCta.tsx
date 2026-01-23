@@ -16,7 +16,7 @@ export default function AcademyCta() {
         </h2>
         
         <p className="text-lg sm:text-xl md:text-2xl text-gray-200 mb-8 max-w-3xl">
-          Join thousands of learners transforming their careers with our comprehensive AI courses and workshops.
+         Join thousands of learners transforming their careers through the best AI online courses, hands-on workshops, and guided mentorship.
         </p>
         
         {/* Feature highlights */}
@@ -25,24 +25,25 @@ export default function AcademyCta() {
             <div className="bg-primary/20 p-3 rounded-full mb-3">
               <BookOpen className="h-6 w-6" />
             </div>
-            <h3 className="font-semibold text-lg mb-1">Expert-Led Courses</h3>
-            <p className="text-sm text-gray-300">Learn from industry professionals</p>
+            <h3 className="font-semibold text-lg mb-1">Expert-led prompt engineering courses</h3>
+            {/* <p className="text-sm text-gray-300">Learn from industry professionals</p> */}
           </div>
           
           <div className="flex flex-col items-center text-white">
             <div className="bg-primary/20 p-3 rounded-full mb-3">
               <Users className="h-6 w-6" />
             </div>
-            <h3 className="font-semibold text-lg mb-1">Community Support</h3>
-            <p className="text-sm text-gray-300">Connect with fellow learners</p>
+            <h3 className="font-semibold text-lg mb-1">Community support from peers learning together
+</h3>
+            {/* <p className="text-sm text-gray-300">Connect with fellow learners</p> */}
           </div>
           
           <div className="flex flex-col items-center text-white">
             <div className="bg-primary/20 p-3 rounded-full mb-3">
               <Award className="h-6 w-6" />
             </div>
-            <h3 className="font-semibold text-lg mb-1">Certified Completion</h3>
-            <p className="text-sm text-gray-300">Earn recognized certificates</p>
+            <h3 className="font-semibold text-lg mb-1">Certified Completion to validate your skills</h3>
+            {/* <p className="text-sm text-gray-300">Earn recognized certificates</p> */}
           </div>
         </div>
         
@@ -71,7 +72,7 @@ export default function AcademyCta() {
         
         {/* Additional info */}
         <p className="text-sm text-gray-300 mt-6">
-          No credit card required • Free introductory programs available
+       Whether you’re searching for free AI courses, a structured ai course for beginners, or an advanced ai prompt engineering course, RentPrompts Academy is built to help you learn, build, and grow — all in one place.
         </p>
       </div>
     </div>

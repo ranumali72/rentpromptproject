@@ -175,7 +175,7 @@ const StagesSection = () => (
               of Exp
             </p>
             <p className="text-[#FFFFFD99] text-sm font-normal font-figtree">
-              Stand out early by leveraging AI as your competitive edge.
+              Stand out early by leveraging AI as your competitive edge. This stage is ideal for anyone looking for an AI course for beginners, helping you understand fundamentals, tools, and workflows while you learn AI tools through practical use cases.
             </p>
           </div>
           <div

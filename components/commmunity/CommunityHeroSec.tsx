@@ -8,14 +8,11 @@ const CommunityHeroSec = () => {
       <div className="w-full md:w-11/12 mx-auto rounded-md antialiased bg-[linear-gradient(to_right,hsl(var(--foreground)/0.02)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--foreground)/0.02)_1px,transparent_1px)] bg-[size:26px_26px] xs:bg-[size:28px_28px] sm:bg-[size:32px_32px] relative p-4 sm:p-6 md:p-8">
         <div className="flex flex-col items-center">
             <h1 className="text-[clamp(1.75rem,4.2vw,2.65rem)] sm:text-4xl md:text-6xl font-bold leading-[1.2] sm:leading-[1.1] text-center">
-              <span className="text-secondary-foreground">Join the World’s Fastest-Growing </span> <br />
-              <span className="text-secondary-foreground">
-                Generative-AI Guild
-              </span>
+              <span className="text-secondary-foreground">Join RentPrompts Engineer’s Community </span> <br />
             </h1>
 
             <p className="text-sm sm:text-base leading-relaxed mt-2 text-[hsl(var(--muted-foreground))] text-left">
-              Thousands of creators already shipping AI apps and agents, sharing prompts, splitting bounties.
+              Welcome to the generative ai community built for builders, engineers, and creators shaping the future of AI. RentPrompts is a powerful ai community platform where innovation, collaboration, and cutting-edge artificial intelligence come together.
             </p>
 
             <div className="mb-4 mt-6 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-start gap-3 sm:gap-4">
