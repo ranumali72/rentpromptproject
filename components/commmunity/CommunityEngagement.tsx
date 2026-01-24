@@ -443,7 +443,7 @@ export default function CommunityEngagement() {
                              {/* <Crown className="w-5 h-5 md:w-8 md:h-8 text-secondary-foreground fill-secondary-foreground" /> */}
                             Top Earners
                         </h3>
-                         <p className="text-muted-foreground font-medium tracking-wide text-[10px] md:text-sm pl-7 md:pl-10">
+                         <p className="text-muted-foreground font-medium tracking-wide text-[10px] md:text-sm">
                             Ranked by <span className="text-foreground font-bold">Battles</span> & <span className="text-foreground font-bold">Remixes</span> Earnings.
                         </p>
                     </div>

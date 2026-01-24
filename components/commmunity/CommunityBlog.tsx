@@ -97,7 +97,7 @@ const CommunityBlog = () => {
              py-2.5 px-4 rounded-full text-sm md:text-lg 
              transition-transform transform hover:scale-105 hover:brightness-110 shadow-md"
           >
-           EXPLORE MORE →
+           Explore More →
           </Button>
         </Link>
       </div>
