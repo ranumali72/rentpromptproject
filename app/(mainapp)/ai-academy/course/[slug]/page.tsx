@@ -46,9 +46,8 @@ export default async function CoursePage({
       if (token) {
         try {
           // Pass token as query param for server-to-server auth
-          const previewUrl = `${
-            process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
-          }/api/courses/preview/${slug}?token=${encodeURIComponent(token)}`;
+          const previewUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+            }/api/courses/preview/${slug}?token=${encodeURIComponent(token)}`;
 
           const res = await fetch(previewUrl, {
             cache: "no-store",
@@ -78,7 +77,7 @@ export default async function CoursePage({
             <CourseDetail initialCourse={course} params={{ courseId: slug }} />
             <PopularCoursesSlider
               excludeId={course.id}
-              title={<h2 className="heading-2 text-white">Popular Courses</h2>}
+              title={<h2 className="heading-2 text-secondary-foreground">Popular Courses</h2>}
               subtitle={
                 <p className="text-lg text-muted-foreground mb-6">
                   Explore other top courses our learners love.
@@ -110,7 +109,7 @@ export default async function CoursePage({
     }
 
     return (
-      <>
+      <div className="px-0">
         <AcademyNavbar />
         <Loader />
         {isPreview && (
@@ -121,7 +120,7 @@ export default async function CoursePage({
         <CourseDetail initialCourse={course} params={{ courseId: slug }} />
         <PopularCoursesSlider
           excludeId={course.id}
-          title={<h2 className="heading-2 text-white">Popular Courses</h2>}
+          title={<h2 className="heading-2 text-secondary-foreground">Popular Courses</h2>}
           subtitle={
             <p className="text-lg text-muted-foreground mb-6">
               Explore other top courses our learners love.
@@ -131,7 +130,7 @@ export default async function CoursePage({
         <TestimonialsSection />
         <AcademyFooter courseId={slug} />
         <CourseViewTracker courseId={course.id} />
-      </>
+      </div>
     );
   } catch (error) {
     return notFound();

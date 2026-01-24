@@ -74,15 +74,11 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
   }, [isOpen, reset, hasMaterials, course]);
 
   const onSubmit = async (formData: TCourseEnrollValidator) => {
-    console.log("🔵 onSubmit called, isSubmitting:", isSubmitting.current);
-
     // Prevent duplicate submissions
     if (isSubmitting.current) {
-      console.log("🔴 Blocked duplicate submission");
       return;
     }
 
-    console.log("✅ Proceeding with submission");
     isSubmitting.current = true;
     setLoading(true);
 
@@ -90,7 +86,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
 
     const isPaidCourse = !course.isFree && (course.cost ?? 0) > 0;
     const canProceedToPayment =
-      isPaidCourse && hasMaterials && actionType !== "download";
+      isPaidCourse && actionType !== "download";
 
     // For paid courses with materials, we still need to check for duplicates first
     // So we'll call the API and handle the redirect based on the response
@@ -118,13 +114,57 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
 
       // Handle duplicate enrollment - user already enrolled
       if (data.alreadyEnrolled) {
-        toast.success(data.message || "You already enrolled in this course!");
+        // If user clicked "Download Brochure", fetch PDF and open directly (even if already enrolled)
+        if (actionType === "download") {
+          try {
+            // Fetch brochure URL from backend using the order ID
+            const backendUrl =
+              process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL ||
+              "http://localhost:3001";
+            const brochureResponse = await fetch(
+              `${backendUrl}/api/courses/brochure-by-order/${data.order?.id}`
+            );
+            const brochureData = await brochureResponse.json();
+
+            if (brochureData.success && brochureData.viewUrl) {
+              // Close modal before redirecting
+              onClose();
+
+              // Open PDF directly in the current window
+              window.location.href = brochureData.viewUrl;
+              return;
+            }
+          } catch (error) {
+            console.error("Error fetching brochure:", error);
+            // Fall through to normal redirect if brochure fetch fails
+          }
+        }
+
+        // Check if course requires payment (for existing pending orders)
+        if (data.paymentDetails?.requiresPayment && actionType !== "download") {
+          toast.success("Order already exists. Redirecting to payment...");
+          const params = new URLSearchParams({
+            packageId: course.id,
+            packageName: course.title ?? "Course",
+            packageAmount: String(course.cost ?? 0),
+            userName: formData.name,
+            userEmail: formData.email,
+            userPhone: cleanPhone,
+            source: actionType,
+            orderId: data.order?.id,
+          });
+
+          onClose();
+          router.push(`/checkout/course?${params.toString()}`);
+          return;
+        }
+
+        // Otherwise (already paid or free), redirect to success page
         const titleParam = encodeURIComponent(course.title || "Course");
-        const nextUrl = `/thank-you/course-success?orderId=${
-          data.order?.id
-        }&title=${titleParam}&email=${encodeURIComponent(
-          formData.email
-        )}&alreadySent=${data.pdfAlreadySent ? "true" : "false"}`;
+        const nextUrl = `/thank-you/course-success?orderId=${data.order?.id
+          }&title=${titleParam}&email=${encodeURIComponent(
+            formData.email
+          )}&alreadySent=${data.pdfAlreadySent ? "true" : "false"}`;
 
         onClose();
         router.push(nextUrl);
@@ -180,44 +220,18 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
         return;
       }
 
-      // Determine redirect based on course type and materials availability
-      const isPaidWithoutMaterials =
-        !course.isFree && (course.cost ?? 0) > 0 && !hasMaterials;
-      const isFreeWithoutMaterials =
-        (course.isFree || (course.cost ?? 0) === 0) && !hasMaterials;
-
-      if (isPaidWithoutMaterials || isFreeWithoutMaterials) {
-        // Course without materials (paid or free) - redirect to coming soon page
-        toast.success(
-          "Application submitted! We'll notify you when the course is available."
-        );
-        const titleParam = encodeURIComponent(course.title || "Course");
-        const nextUrl = `/thank-you/course-coming-soon?title=${titleParam}${
-          formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
-        }`;
-
-        // Close modal before redirect
-        onClose();
-
-        // Redirect to coming soon page
-        router.push(nextUrl);
-        return;
-      }
-
       if (course.isFree || (course.cost ?? 0) === 0) {
         // Free course - PDF sent via email, redirect to success page
         toast.success(
-          "Enrollment successful! Course materials sent to your email."
+          "Enrollment successful! Check your email for more details."
         );
         const coverUrl = encodeURIComponent(
           `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`
         ); // Default image
         const titleParam = encodeURIComponent(course.title || "Course");
-        const nextUrl = `/thank-you/course-success?orderId=${
-          data.order?.id
-        }&title=${titleParam}&cover=${coverUrl}${
-          formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
-        }&alreadySent=false`; // Mark as first-time enrollment
+        const nextUrl = `/thank-you/course-success?orderId=${data.order?.id
+          }&title=${titleParam}&cover=${coverUrl}${formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
+          }&alreadySent=false`; // Mark as first-time enrollment
 
         // Close modal before redirect
         onClose();
@@ -255,7 +269,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-hidden">
         <DialogHeader>
           <DialogTitle>
             {course.isFree ? "Get Free Course" : `Enroll in Course`}
@@ -268,10 +282,10 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
               )}
               <p className="text-sm">
                 {course.isFree
-                  ? "Enter your details to receive the course materials via email."
-                  : hasMaterials
-                  ? "Enter your details to proceed with payment."
-                  : "Course materials are being prepared. Submit your details to be notified when available."}
+                  ? (hasMaterials
+                    ? "Enter your details to receive the course materials via email."
+                    : "Course materials are being prepared. Submit your details to confirm enrollment.")
+                  : "Enter your details to proceed with payment."}
               </p>
             </div>
           </DialogDescription>
@@ -345,10 +359,8 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
                 "Download Now"
               ) : course.isFree ? (
                 "Apply Now"
-              ) : hasMaterials ? (
-                "Proceed to Payment"
               ) : (
-                "Apply Now"
+                "Proceed to Payment"
               )}
             </Button>
           </DialogFooter>

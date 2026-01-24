@@ -13,6 +13,8 @@ import {
   TrendingUp,
   ChevronDown,
   PlayCircleIcon,
+  Star,
+
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -82,7 +84,9 @@ export interface Course {
   isFeatured?: boolean;
   image?: string;
   thumbnail?: string | { url?: string }; // Add thumbnail field
+  courseThumbnailImage?: string | { url?: string }; // Add course thumbnail image field
   demoVideo?: string | { url?: string }; // Add thumbnail field
+  heroBackgroundImage?: string | { url?: string }; // Add hero background image field
   whatYouWillLearn?: { point: string }[];
   prerequisites?: { point: string }[];
   isWorkshop?: boolean;
@@ -93,9 +97,65 @@ export interface Course {
     meetingLink?: string;
   };
   brochureUrl?: string;
+  brochure?: any; // Relationship to product_files for brochure
   hasMaterials?: boolean;
   originalPrice?: number;
+  startDate?: string;
+  startTime?: string;
+  startTimePeriod?: string;
+  batchDetails?: string;
+  rating?: number;
+  reviewsCount?: number;
 }
+
+const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
+  const [timeLeft, setTimeLeft] = useState<{
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const calculateTimeLeft = () => {
+      const difference = +new Date(targetDate) - +new Date();
+      if (difference > 0) {
+        setTimeLeft({
+          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+          minutes: Math.floor((difference / 1000 / 60) % 60),
+          seconds: Math.floor((difference / 1000) % 60),
+        });
+      } else {
+        setTimeLeft(null);
+      }
+    };
+
+    calculateTimeLeft();
+    const timer = setInterval(calculateTimeLeft, 1000);
+    return () => clearInterval(timer);
+  }, [targetDate]);
+
+  if (!timeLeft) return <p className="text-secondary-foreground font-bold">Course has started!</p>;
+
+  return (
+    <div className="flex gap-4">
+      {[
+        { label: "Days", value: timeLeft.days },
+        { label: "Hours", value: timeLeft.hours },
+        { label: "Mins", value: timeLeft.minutes },
+        { label: "Secs", value: timeLeft.seconds },
+      ].map((item) => (
+        <div key={item.label} className="text-center">
+          <div className="bg-primary/20 rounded-full w-12 h-12 flex items-center justify-center mb-1">
+            <span className="text-sm font-bold text-primary">{String(item.value).padStart(2, '0')}</span>
+          </div>
+          <p className="text-[10px] uppercase font-bold text-muted-foreground">{item.label}</p>
+        </div>
+      ))}
+    </div>
+  );
+};
 interface CourseRatingModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -171,22 +231,56 @@ const resolveCourseImageUrl = (course?: Course | null): string => {
       if (typeof thumbnail === "object" && thumbnail.url)
         return thumbnail.url as string;
     }
+
     if (typeof (course as any)?.image === "string")
       return (course as any).image as string;
-  } catch {}
+  } catch { }
   return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
 };
+
+const resolveCourseThumbnailImageUrl = (course?: Course | null): string | undefined => {
+  try {
+    const thumbnailImage = (course as any)?.courseThumbnailImage;
+    if (thumbnailImage) {
+      if (typeof thumbnailImage === "string") return thumbnailImage;
+      if (typeof thumbnailImage === "object" && thumbnailImage.url)
+        return thumbnailImage.url as string;
+    }
+  } catch { }
+  return undefined;
+};
+
 const resolveCourseDemoVideoUrl = (course?: Course | null): string => {
   try {
-    // Use thumbnail if available
+    // Use demoVideo if available
     const demoVideo = (course as any)?.demoVideo;
     if (demoVideo) {
       if (typeof demoVideo === "string") return demoVideo;
       if (typeof demoVideo === "object" && demoVideo.url)
         return demoVideo.url as string;
     }
-  } catch {}
+  } catch { }
   return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+};
+
+// Resolve hero background image for the course detail page
+const resolveCourseHeroBackgroundUrl = (course?: Course | null): string => {
+  try {
+    const heroBackgroundImage = (course as any)?.heroBackgroundImage;
+    // console.log(heroBackgroundImage, "???????????heroBackgroundImage");
+
+    if (heroBackgroundImage) {
+      if (typeof heroBackgroundImage === "string") return heroBackgroundImage;
+      if (typeof heroBackgroundImage === "object" && heroBackgroundImage.url) {
+        return heroBackgroundImage.url as string;
+      }
+    } else {
+      // return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+      return "https://i.ibb.co/p6J7W29h/dithered-image.jpg";
+    }
+  } catch { }
+  // Return empty string if no hero background is available
+  return "";
 };
 
 export default function courseDetail({
@@ -199,23 +293,10 @@ export default function courseDetail({
   const [queryModalOpen, setQueryModalOpen] = useState(false);
   const [expandedDescription, setExpandedDescription] = useState(false);
   const [show, setShow] = useState(false);
-  const [playVideo, setPlayVideo] = useState(false);
   const [actionType, setActionType] = useState<"apply" | "download">("apply");
-
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const topVideoRef = useRef<HTMLVideoElement | null>(null);
+  const stickyVideoRef = useRef<HTMLVideoElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
-
-  const handleMouseEnter = () => {
-    videoRef.current?.play();
-    setPlayVideo(true);
-  };
-
-  const handleMouseLeave = () => {
-    if (videoRef.current) {
-      videoRef.current.pause();
-      setPlayVideo(false);
-    }
-  };
 
   useEffect(() => {
     if (!initialCourse) {
@@ -231,9 +312,9 @@ export default function courseDetail({
 
       const cardHeight = cardRef.current?.offsetHeight || 0;
 
-      const maxVisibleScroll = documentHeight - windowHeight - 1440;
+      const maxVisibleScroll = documentHeight - windowHeight - 1680;
 
-      if (scrollY > 500 && scrollY < maxVisibleScroll) {
+      if (scrollY > 650 && scrollY < maxVisibleScroll) {
         setShow(true);
       } else {
         setShow(false);
@@ -282,6 +363,44 @@ export default function courseDetail({
 
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isDemoOpen, setIsDemoOpen] = useState(false);
+  const [previewPlaying, setPreviewPlaying] = useState(false);
+  const [demoPlaying, setDemoPlaying] = useState(false);
+  const previewVideoRef = useRef<HTMLVideoElement>(null);
+  const demoVideoRef = useRef<HTMLVideoElement>(null);
+
+  const startPreviewWithSound = () => {
+    if (previewVideoRef.current) {
+      if (previewVideoRef.current.paused) {
+        previewVideoRef.current.muted = false;
+        previewVideoRef.current.play();
+        setPreviewPlaying(true);
+      } else {
+        previewVideoRef.current.pause();
+        setPreviewPlaying(false);
+      }
+    }
+  };
+
+  const startDemoWithSound = () => {
+    if (demoVideoRef.current) {
+      if (demoVideoRef.current.paused) {
+        demoVideoRef.current.muted = false;
+        demoVideoRef.current.play();
+        setDemoPlaying(true);
+      } else {
+        demoVideoRef.current.pause();
+        setDemoPlaying(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!isPreviewOpen) setPreviewPlaying(false);
+  }, [isPreviewOpen]);
+
+  useEffect(() => {
+    if (!isDemoOpen) setDemoPlaying(false);
+  }, [isDemoOpen]);
 
   // Helper function to get description text
   const getDescriptionText = (
@@ -481,189 +600,308 @@ export default function courseDetail({
         typeof course.instructor?.bio === "string"
           ? course.instructor.bio
           : course.instructor?.bio
-          ? String(course.instructor.bio)
-          : "",
+            ? String(course.instructor.bio)
+            : "",
       image:
         typeof course.instructor?.image === "object" &&
-        course.instructor?.image?.url
+          course.instructor?.image?.url
           ? course.instructor.image.url
           : typeof course.instructor?.image === "string"
-          ? course.instructor.image
-          : undefined,
+            ? course.instructor.image
+            : undefined,
     },
+    startDate: course.startDate || (() => {
+      const date = new Date();
+      date.setDate(date.getDate() + 2);
+      return date.toISOString();
+    })(),
+    startTime: course.startTime || "11:00",
+    startTimePeriod: course.startTimePeriod || "AM",
+    batchDetails: course.batchDetails || "LIVE BATCH",
+    rating: course.rating || 4.5,
+    reviewsCount: course.reviewsCount || 1024,
   };
+
+  const formatDate = (dateStr: string) => {
+    try {
+      const date = new Date(dateStr);
+      const day = date.getDate();
+      const month = date.toLocaleString("default", { month: "long" });
+      const year = date.getFullYear();
+
+      const getDaySuffix = (day: number) => {
+        if (day > 3 && day < 21) return "th";
+        switch (day % 10) {
+          case 1:
+            return "st";
+          case 2:
+            return "nd";
+          case 3:
+            return "rd";
+          default:
+            return "th";
+        }
+      };
+
+      return `${day}${getDaySuffix(day)} ${month}, ${year}`;
+    } catch (e) {
+      return dateStr;
+    }
+  };
+
+  const formatTime = (time: string, period: string) => {
+    if (!time) return "11:00 AM IST";
+    return `${time} ${period} IST`;
+  };
+
+  const heroBackgroundUrl = resolveCourseHeroBackgroundUrl(course);
+
 
   return (
     <>
-      <div className="lg:flex bg-background flex flex-col lg:flex-row justify-center px-8 sm:px-8 lg:px-12 pt-20">
-        <div
-          className={`order-1 lg:order-2 pt-16 lg:pt-0  mw-full lg:w-[30%] lg:mt-24 md:mt-16 sm:mt-16`}
-        >
+      <div
+        className="bg-background flex flex-col xl:flex-row justify-center xl:items-end px-0 sm:px-0 md:px-6 pt-24 md:pt-36 xl:pt-20 pb-20 md:pb-24 xl:pb-10 relative z-10 min-h-[100dvh] w-full overflow-x-hidden"
+        style={
+          heroBackgroundUrl
+            ? {
+              backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url("${heroBackgroundUrl}")`,
+              backgroundSize: "cover",
+              backgroundPosition: "center top",
+              backgroundRepeat: "no-repeat",
+            }
+            : {}
+        }
+      >
+        <div className="order-1 xl:order-2 pt-12 md:pt-0 w-full xl:w-[28%] md:mt-0 mt-8 mb-8 md:mb-12 xl:mb-0">
           {/* <div className={`max-w-xl w-[410px] hidden lg:flex ${show ? "opacity-100 visible" : "opacity-0 hidden"}`}>.</div> */}
 
-          <div className="pt-0">
+
+          <div className="w-full mx-auto text-center px-2 xl:hidden">
             <div
-              className={`w-full max-w-xl mx-auto text-center ${
-                show ? "opacity-0" : "opacity-100 block"
-              }`}
-            >
-              <div
-                className={`relative w-full aspect-video rounded-t-2xl overflow-hidden shadow-2xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] ${
-                  (course as any)?.demoVideo
-                    ? "cursor-pointer"
-                    : "cursor-default"
+              className={`relative w-full aspect-video rounded-2xl overflow-hidden border border-white/10 ${(course as any)?.thumbnail
+                ? "cursor-pointer"
+                : "cursor-default"
                 }`}
-              >
+            >
+              {(course as any)?.thumbnail ? (
                 <video
-                  ref={videoRef}
+                  ref={topVideoRef}
                   src={resolveCourseImageUrl(course)}
+                  poster={resolveCourseThumbnailImageUrl(course)}
                   className="w-full h-full object-cover"
                   muted
                   loop
-                  onMouseEnter={() =>
-                    (course as any)?.demoVideo && handleMouseEnter()
-                  }
-                  onMouseLeave={() =>
-                    (course as any)?.demoVideo && handleMouseLeave()
-                  }
+                  playsInline
+                  preload="auto"
+                  onMouseEnter={() => topVideoRef.current?.play()}
+                  onMouseLeave={() => topVideoRef.current?.pause()}
                   onError={(e) => {
                     (
                       e.target as HTMLVideoElement
                     ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
                   }}
                 />
+              ) : (
+                <div className="w-full h-full relative">
+                  <Image
+                    src="https://testassets.rentprompts.com/ai-neural-network-brain-a806d5d5fd1d.webp"
+                    alt={course.title}
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+              )}
+              <div className="absolute inset-0 bg-black/50" />
+
+              {/* Play Button - Only show if video exists */}
+              {(course as any)?.thumbnail && (
+                <button
+                  onClick={() => setIsPreviewOpen(true)}
+                  className="absolute inset-0 flex items-center justify-center pointer-events-auto"
+                >
+                  <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center">
+                    <Play className="w-8 h-8 text-black" />
+                  </div>
+                </button>
+              )}
+
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm font-semibold">
+                {(course as any)?.thumbnail ? "Preview this course" : ""}
+              </div>
+            </div>
+
+          </div>
+          <div className="w-full max-w-xl mx-auto hidden xl:block">
+            <div className="w-full mx-auto">
+              <div
+                className={`relative w-full aspect-video rounded-t-2xl overflow-hidden border border-white/10 border-b-0 ${(course as any)?.thumbnail
+                  ? "cursor-pointer"
+                  : "cursor-default"
+                  }`}
+              >
+                {(course as any)?.thumbnail ? (
+                  <video
+                    ref={topVideoRef}
+                    src={resolveCourseImageUrl(course)}
+                    poster={resolveCourseThumbnailImageUrl(course)}
+                    className="w-full h-full object-cover"
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    onMouseEnter={() => topVideoRef.current?.play()}
+                    onMouseLeave={() => topVideoRef.current?.pause()}
+                    onError={(e) => {
+                      (
+                        e.target as HTMLVideoElement
+                      ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
+                    }}
+                  />
+                ) : (
+                  <div className="w-full h-full relative">
+                    <Image
+                      src="https://testassets.rentprompts.com/ai-neural-network-brain-a806d5d5fd1d.webp"
+                      alt={course.title}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                )}
                 <div className="absolute inset-0 bg-black/50" />
 
-                {/* Play Button - Only show if video exists */}
-                {(course as any)?.demoVideo && (
+                {(course as any)?.thumbnail && (
                   <button
-                    onMouseEnter={() => handleMouseEnter()}
-                    onMouseLeave={() => handleMouseLeave()}
                     onClick={() => setIsPreviewOpen(true)}
                     className="absolute inset-0 flex items-center justify-center pointer-events-auto"
                   >
-                    {!playVideo && (
-                      <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-xl">
-                        <Play className="w-8 h-8 text-black" />
-                      </div>
-                    )}
+                    <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center">
+                      <Play className="w-8 h-8 text-black" />
+                    </div>
                   </button>
                 )}
 
                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm font-semibold">
-                  {(course as any)?.demoVideo ? "Preview this course" : ""}
+                  {(course as any)?.thumbnail ? "Preview this course" : ""}
                 </div>
-
-                <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-                  <DialogContent className=" max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl max-h-[90vh] overflow-y-auto p-2 gap-0 ">
-                    <button
-                      onClick={() => setIsPreviewOpen(false)}
-                      className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
-                      aria-label="Close"
-                    >
-                      <X className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                    </button>
-                    <DialogHeader>
-                      <DialogTitle className="">Course Preview</DialogTitle>
-                      <DialogDescription>
-                        <div className="space-y-2 mt-2 mb-2">
-                          <p className="font-semibold">{course.title}</p>
-                        </div>
-                      </DialogDescription>
-                    </DialogHeader>
-
-                    <div>
-                      <video
-                        src={resolveCourseImageUrl(course)}
-                        className="w-full h-full object-cover"
-                        autoPlay
-                        muted
-                        controls
-                        loop
-                        playsInline
-                        preload="auto"
-                        onError={(e) => {
-                          (
-                            e.target as HTMLImageElement
-                          ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-                        }}
-                      />
-                    </div>
-
-                    <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setIsPreviewOpen(false)}
-                        className="w-full sm:w-auto"
-                      >
-                        Cancel
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
               </div>
             </div>
-          </div>
-          <div
-            className={`w-full max-w-xl mx-auto  ${
-              show ? "opacity-0" : "opacity-100"
-            }`}
-          >
             <div
-              className="bg-[#0F0F11]/40 backdrop-blur-xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] 
-                          rounded-b-2xl px-4 py-2 border border-white/10 w-full max-w-xl  "
+              className="bg-background backdrop-blur-xl rounded-b-2xl px-4 py-4 border border-white/10 w-full max-w-xl shadow-2xl"
             >
               {/* Price Row */}
               <div className="flex items-center gap-3">
-                <h2 className="text-4xl font-extrabold bg-gradient-to-tr from-[#0166D5] via-[#7D70DD] to-[#F579E4] inline-block text-transparent bg-clip-text">
-                  {course.cost === 0 ? "Free" : `₹${course.cost}`}
+                <h2 className="text-4xl font-extrabold text-white">
+                  {course.cost === 0 ? "Free" : `₹${Number(course.cost).toLocaleString('en-IN')}`}
                 </h2>
-                {/* New code */}
-                {course.originalPrice && course.originalPrice > course.cost && (
-                  <span className="text-xl text-gray-400 line-through">
-                    ₹{course.originalPrice}
-                  </span>
-                )}
+                {/* Discounted Price */}
+                {course.originalPrice &&
+                  course.originalPrice > course.cost && (
+                    <span className="text-xl text-gray-400 line-through">
+                      ₹{Number(course.originalPrice).toLocaleString('en-IN')}
+                    </span>
+                  )}
               </div>
 
-              <h3 className="text-lg font-semibold text-white">
+              {/* Rating Row */}
+              <div className="flex items-center gap-1 mt-2">
+                <div className="flex items-center">
+                  {[...Array(5)].map((_, i) => {
+                    const ratingValue = Number(courseData.rating || 4.5);
+                    const fillPercentage = Math.max(0, Math.min(100, (ratingValue - i) * 100));
+
+                    return (
+                      <div key={i} className="relative w-4 h-4">
+                        {/* Base Star Outline (Always Visible) */}
+                        <Star className="w-4 h-4 text-white/30" />
+
+                        {/* Precise Percentage Fill Overlay */}
+                        <div
+                          className="absolute inset-0 overflow-hidden"
+                          style={{ width: `${fillPercentage}%` }}
+                        >
+                          <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-yellow-400 font-bold text-sm">
+                    ({courseData.rating || "4.5"}/5)
+                  </span>
+                  <span className="text-gray-400 text-sm">
+                    {(courseData.reviewsCount || 1024).toLocaleString()}+ reviews
+                  </span>
+                </div>
+              </div>
+
+              <h3 className="text-lg font-semibold text-white mt-2">
                 This Course Includes :
               </h3>
 
               <ul className="mt-2 space-y-2 text-gray-300 text-sm">
                 <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-500" /> No
-                  Pre-requisite Required
+                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  Learn by Doing
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-500" /> 170+ hours
-                  On-Demand Video
+                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  Build Real Projects to Prove your Work
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-500" /> 400+ AI
-                  Questions (asked by Top Companies)
+                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  Generate Consistent Revenue
                 </li>
               </ul>
-
               <Button
+                size="lg"
+                variant="gradient"
+                className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 w-full mt-4 py-4 text-lg rounded-xl hover:scale-105 cursor-pointer"
+
+                onClick={() => {
+                  setActionType("apply");
+                  setModalOpen(true);
+                }}
+              >
+                {/* {(course.isFree || (course.cost ?? 0) === 0) ? 'Get Free Course' : `Enroll Now - ₹ ${course.cost}`} */}
+                {course.isFree || (course.cost ?? 0) === 0
+                  ? "Get Free Course"
+                  : `Enroll Now `}
+              </Button>
+              {(course as any)?.brochure && (
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full mt-4 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 cursor-pointer "
+
+                  onClick={() => {
+                    setActionType("download");
+                    setModalOpen(true);
+                  }}
+                >
+                  Download Brochure
+                </Button>
+              )}
+
+
+              {/* <Button
                 variant="gradient"
                 size="lg"
-                className="w-full mt-4 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 shadow-lg cursor-pointer "
+                className="w-full mt-4 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 cursor-pointer "
                 onClick={() => setModalOpen(true)}
               >
-                Buy Now
+                {course.isFree || (course.cost ?? 0) === 0
+                  ? "Get Free Course"
+                  : "Enroll Now"}
               </Button>
               <Button
                 variant="outline"
                 size="lg"
-                className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1 w-full mt-4 py-4  text-lg rounded-xl hover:scale-105  shadow-lg cursor-pointer"
+                className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 w-full mt-4 py-4 text-lg rounded-xl hover:scale-105 cursor-pointer"
                 onClick={() => setQueryModalOpen(true)}
               >
-                Contact
-                <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
-              </Button>
-
+                Send Query
+              </Button> */}
               {/* <Button
                 variant="gradient"
                 size="lg"
@@ -679,263 +917,254 @@ export default function courseDetail({
             </div>
           </div>
 
-          {show && (
-            <div
-              ref={cardRef}
-              className={`max-w-xl mx-auto hidden lg:block fixed top-28 right-14 w-[27%] ${
-                show ? "opacity-100 visible" : "opacity-0 hidden cursor-pointer"
+          <div
+            ref={cardRef}
+            className={`max-w-xl mx-auto hidden xl:block fixed top-28 right-6 w-[27%] transition-all duration-500 ease-in-out ${show
+              ? "opacity-100 visible translate-y-0"
+              : "opacity-0 invisible translate-y-8 pointer-events-none"
               }`}
+          >
+            {/* <div className=""> */}
+            <div
+              className={`relative w-full aspect-video rounded-t-2xl overflow-hidden border border-white/10 border-b-0 ${(course as any)?.thumbnail
+                ? "cursor-pointer"
+                : "cursor-default"
+                }`}
             >
-              <div className="">
-                <div
-                  className={`relative w-full aspect-video rounded-t-2xl overflow-hidden shadow-2xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] ${
-                    (course as any)?.demoVideo
-                      ? "cursor-pointer"
-                      : "cursor-default"
-                  }`}
-                >
-                  <video
-                    ref={videoRef}
-                    src={resolveCourseImageUrl(course)}
-                    className="w-full h-full object-cover"
-                    muted
-                    loop
-                    onMouseEnter={() =>
-                      (course as any)?.demoVideo && handleMouseEnter()
-                    }
-                    onMouseLeave={() =>
-                      (course as any)?.demoVideo && handleMouseLeave()
-                    }
-                    onError={(e) => {
-                      (
-                        e.target as HTMLVideoElement
-                      ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
-                    }}
+              {(course as any)?.thumbnail ? (
+                <video
+                  ref={stickyVideoRef}
+                  src={resolveCourseImageUrl(course)}
+                  poster={resolveCourseThumbnailImageUrl(course)}
+                  className="w-full h-full object-cover"
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  onMouseEnter={() => stickyVideoRef.current?.play()}
+                  onMouseLeave={() => stickyVideoRef.current?.pause()}
+                  onError={(e) => {
+                    (
+                      e.target as HTMLVideoElement
+                    ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
+                  }}
+                />
+              ) : (
+                <div className="w-full h-full relative">
+                  <Image
+                    src="https://testassets.rentprompts.com/ai-neural-network-brain-a806d5d5fd1d.webp"
+                    alt={course.title}
+                    fill
+                    className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-black/50" />
-
-                  {/* Play Button - Only show and allow click if video exists */}
-                  {(course as any)?.demoVideo && (
-                    <button
-                      onMouseEnter={() => handleMouseEnter()}
-                      onMouseLeave={() => handleMouseLeave()}
-                      onClick={() => setIsPreviewOpen(true)}
-                      className="absolute inset-0 flex items-center justify-center cursor-pointer"
-                    >
-                      {!playVideo && (
-                        <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-xl">
-                          <Play className="w-8 h-8 text-black" />
-                        </div>
-                      )}
-                    </button>
-                  )}
-
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm font-semibold">
-                    {(course as any)?.demoVideo ? "Preview this course" : ""}
-                  </div>
-
-                  <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-                    <DialogContent className=" max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl max-h-[90vh] overflow-y-auto p-2 gap-0 ">
-                      <button
-                        onClick={() => setIsPreviewOpen(false)}
-                        className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
-                        aria-label="Close"
-                      >
-                        <X className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                      </button>
-                      <DialogHeader>
-                        <DialogTitle className="">Course Preview</DialogTitle>
-                        <DialogDescription>
-                          <div className="space-y-2 mt-2 mb-2">
-                            <p className="font-semibold">{course.title}</p>
-                          </div>
-                        </DialogDescription>
-                      </DialogHeader>
-
-                      <div>
-                        <video
-                          src={resolveCourseImageUrl(course)}
-                          className="w-full h-full object-cover"
-                          autoPlay
-                          muted
-                          controls
-                          loop
-                          playsInline
-                          preload="auto"
-                          onError={(e) => {
-                            (
-                              e.target as HTMLImageElement
-                            ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-                          }}
-                        />
-                      </div>
-
-                      <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => setIsPreviewOpen(false)}
-                          className="w-full sm:w-auto"
-                        >
-                          Cancel
-                        </Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
                 </div>
-                <div
-                  className="bg-[#0F0F11]/40 backdrop-blur-xl shadow-[0px_0px_35px_rgba(138,136,255,0.25)] 
-                          rounded-b-2xl px-4 py-2 border border-white/10 w-full max-w-xl  "
+              )}
+              <div className="absolute inset-0 bg-black/50" />
+
+              {/* Play Button - Only show and allow click if video exists */}
+              {(course as any)?.thumbnail && (
+                <button
+                  onClick={() => setIsPreviewOpen(true)}
+                  className="absolute inset-0 flex items-center justify-center cursor-pointer"
                 >
-                  {/* Price Row */}
-                  <div className="flex items-center gap-3">
-                    <h2 className="text-4xl font-extrabold bg-gradient-to-tr from-[#0166D5] via-[#7D70DD] to-[#F579E4] inline-block text-transparent bg-clip-text">
-                      {course.cost === 0 ? "Free" : `₹${course.cost}`}
-                    </h2>
-                    {/* Discounted Price */}
-                    {course.originalPrice &&
-                      course.originalPrice > course.cost && (
-                        <span className="text-xl text-gray-400 line-through">
-                          ₹{course.originalPrice}
-                        </span>
-                      )}
+                  <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-xl">
+                    <Play className="w-8 h-8 text-black" />
                   </div>
+                </button>
+              )}
 
-                  <h3 className="text-lg font-semibold text-white mt-2">
-                    This Course Includes :
-                  </h3>
-
-                  <ul className="mt-2 space-y-2 text-gray-300 text-sm">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-500" /> No
-                      Pre-requisite Required
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-500" /> 170+
-                      hours On-Demand Video
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-500" /> 400+ AI
-                      Questions (asked by Top Companies)
-                    </li>
-                  </ul>
-
-                  <Button
-                    variant="gradient"
-                    size="lg"
-                    className="w-full mt-4 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 shadow-lg cursor-pointer "
-                    onClick={() => setModalOpen(true)}
-                  >
-                    Buy Now
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1 w-full mt-4 py-4  text-lg rounded-xl hover:scale-105  shadow-lg cursor-pointer"
-                    onClick={() => setQueryModalOpen(true)}
-                  >
-                    Contact
-                    <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
-                  </Button>
-                </div>
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm font-semibold">
+                {(course as any)?.thumbnail ? "Preview this course" : ""}
               </div>
             </div>
-          )}
-          {/* sqdefergrgrtjytj */}
-        </div>
-        <div className="lg:order-1 pt-16 h-full lg:pt-0 order-2 w-full lg:w-[70%] lg:pr-12 mt-2 lg:mt-24 md:mt-16 sm:mt-20">
-          <div className="pt-0 lg:min-h-[36rem] h-full">
-            {/* Title & Subtitle */}
-            <div className="text-start ">
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight tracking-tight">
-                {courseData.title}
-              </h1>
-              <p className="text-muted-foreground text-base md:text-lg max-w-2xl text-start mt-4 lg:mt-10 md:mt-8 sm:mt-2">
-                {courseData.subtitle}
-              </p>
-            </div>
+            <div
+              className="bg-background backdrop-blur-xl 
+                          rounded-b-2xl px-6 py-8 border border-white/10 w-full max-w-xl shadow-2xl"
+            >
+              {/* Price Row */}
+              <div className="flex items-center gap-3">
+                <h2 className="text-4xl font-extrabold text-white">
+                  {course.cost === 0 ? "Free " : `₹${Number(course.cost).toLocaleString('en-IN')}`}
+                </h2>
+                {/* Discounted Price */}
+                {course.originalPrice &&
+                  course.originalPrice > course.cost && (
+                    <span className="text-xl text-gray-400 line-through">
+                      ₹{Number(course.originalPrice).toLocaleString('en-IN')}
+                    </span>
+                  )}
+              </div>
 
-            {/* Feature Icons */}
-            <div className="w-full max-w-3xl mx-auto mt-5 lg:mt-12 md:mt-8 sm:mt-6">
-              {/* Mobile: Single row without scroll */}
-              <div className="flex md:hidden gap-3 justify-between px-2">
-                <div className="flex items-center gap-1.5 flex-1 justify-center">
-                  <Clock className="w-4 h-4 text-primary flex-shrink-0" />
-                  <span className="text-[10px] text-foreground/90 font-medium">
-                    {courseData.duration}
-                  </span>
+              {/* Rating Row ,reviews */}
+              <div className="flex items-center gap-1 mt-2">
+                <div className="flex items-center">
+                  {[...Array(5)].map((_, i) => {
+                    const ratingValue = Number(courseData.rating || 4.5);
+                    const fillPercentage = Math.max(0, Math.min(100, (ratingValue - i) * 100));
+
+                    return (
+                      <div key={i} className="relative w-4 h-4">
+                        {/* Base Star Outline (Always Visible) */}
+                        <Star className="w-4 h-4 text-white/30" />
+
+                        {/* Precise Percentage Fill Overlay */}
+                        <div
+                          className="absolute inset-0 overflow-hidden"
+                          style={{ width: `${fillPercentage}%` }}
+                        >
+                          <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-
-                <div className="flex items-center gap-1.5 flex-1 justify-center">
-                  <Globe className="w-4 h-4 text-primary flex-shrink-0" />
-                  <span className="text-[10px] text-foreground/90 font-medium">
-                    {courseData.countries}
+                <div className="flex items-center gap-3">
+                  <span className="text-yellow-400 font-bold text-sm">
+                    ({courseData.rating || "4.5"}/5)
                   </span>
-                </div>
-
-                <div className="flex items-center gap-1.5 flex-1 justify-center">
-                  <Users className="w-4 h-4 text-primary flex-shrink-0" />
-                  <span className="text-[10px] text-foreground/90 font-medium">
-                    {courseData.category}
+                  <span className="text-gray-400 text-sm">
+                    {(courseData.reviewsCount || 1024).toLocaleString()}+ reviews
                   </span>
                 </div>
               </div>
 
-              {/* Desktop: Grid layout */}
-              <div className="hidden md:grid md:grid-cols-3 gap-6 text-center">
-                <div className="flex flex-col items-center gap-2">
-                  <Clock className="w-6 h-6 text-primary" />
-                  <span className="text-sm text-foreground/90 font-medium">
-                    {courseData.duration}
-                  </span>
-                </div>
+              <h3 className="text-lg font-semibold text-white mt-2">
+                This Course Includes :
+              </h3>
 
-                <div className="flex flex-col items-center gap-2">
-                  <Globe className="w-6 h-6 text-primary" />
-                  <span className="text-sm text-foreground/90 font-medium">
-                    {courseData.countries}
-                  </span>
-                </div>
+              <ul className="mt-2 space-y-2 text-gray-300 text-sm">
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  Learn by Doing
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  Build Real Projects to Prove your Work
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  Generate Consistent Revenue
+                </li>
+              </ul>
+              <Button
+                size="lg"
+                variant="gradient"
+                className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 w-full mt-4 py-4 text-lg rounded-xl hover:scale-105 cursor-pointer"
 
-                <div className="flex flex-col items-center gap-2">
-                  <Users className="w-6 h-6 text-primary" />
-                  <span className="text-sm text-foreground/90 font-medium">
-                    {courseData.category}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Action Buttons - Sticky on Mobile */}
-            <div className="sticky bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm p-4 sm:relative sm:bg-transparent sm:backdrop-blur-none sm:p-0 z-40">
-              <div className="flex flex-row items-center justify-center gap-3 sm:gap-4 max-w-[1400px] mx-auto mt-8 sm:mt-12 md:mt-16 lg:mt-12">
+                onClick={() => {
+                  setActionType("apply");
+                  setModalOpen(true);
+                }}
+              >
+                {/* {(course.isFree || (course.cost ?? 0) === 0) ? 'Get Free Course' : `Enroll Now - ₹ ${course.cost}`} */}
+                {course.isFree || (course.cost ?? 0) === 0
+                  ? "Get Free Course"
+                  : `Enroll Now `}
+              </Button>
+              {(course as any)?.brochure && (
                 <Button
                   size="lg"
                   variant="outline"
-                  className="white font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300 shadow-lg"
-                  onClick={() => {
-                    setActionType("apply");
-                    setModalOpen(true);
-                  }}
-                >
-                  {/* {(course.isFree || (course.cost ?? 0) === 0) ? 'Get Free Course' : `Enroll Now - ₹ ${course.cost}`} */}
-                  {course.isFree || (course.cost ?? 0) === 0
-                    ? "Get Free Course"
-                    : `Enroll Now `}
-                </Button>
-                <Button
-                  size="lg"
-                  variant="gradient"
-                  className="font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300 shadow-lg"
+                  className="w-full mt-4 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 cursor-pointer "
+
                   onClick={() => {
                     setActionType("download");
                     setModalOpen(true);
                   }}
                 >
-                  Download brochure
+                  Download Brochure
                 </Button>
+              )}
+
+              {/* <Button
+                variant="gradient"
+                size="lg"
+                className="w-full mt-4 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 cursor-pointer "
+                onClick={() => setModalOpen(true)}
+              >
+                {course.isFree || (course.cost ?? 0) === 0
+                  ? "Get Free Course"
+                  : "Enroll Now"}
+              </Button> */}
+
+
+              {/* <Button
+                variant="outline"
+                size="lg"
+                className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 w-full mt-4 py-4 text-lg rounded-xl hover:scale-105 cursor-pointer"
+                onClick={() => setQueryModalOpen(true)}
+              >
+                Send Query
+              </Button> */}
+            </div>
+            {/* </div> */}
+          </div>
+
+        </div>
+        <div className="xl:order-1 py-6 md:pt-0 px-4 md:px-0 order-2 w-full xl:w-[70%] xl:pr-12 mt-4 md:mt-0">
+          <div className="pt-0 md:h-full md:flex md:flex-col xl:justify-end md:justify-center md:gap-6">
+            {/* Title & Subtitle */}
+            <div className="text-start ">
+              <h1 className="heading-1 text-left text-2xl md:text-4xl font-bold text-secondary-foreground leading-tight tracking-tight">
+                {courseData.title}
+              </h1>
+              <p className="text-muted-foreground text-lg md:text-xl font-medium max-w-2xl text-left mt-3 md:mt-10 sm:mt-2">
+                {courseData.subtitle}
+              </p>
+
+              {/* Start Date & Time Fields */}
+              <div className="mt-8 md:mt-8  flex flex-row gap-12 md:gap-20 text-left border-t border-white/10 pt-6">
+                <div>
+                  <p className="text-muted-foreground text-xs md:text-sm font-medium uppercase tracking-wider mb-2">
+                    Start Date
+                  </p>
+                  <p className="text-white text-sm md:text-sm ">
+                    {formatDate(courseData.startDate)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground text-xs md:text-sm font-medium uppercase tracking-wider mb-2">
+                    Start Time
+                  </p>
+                  <p className="text-white text-sm md:text-sm ">
+                    {formatTime(courseData.startTime, (courseData as any).startTimePeriod)}
+                  </p>
+                </div>
               </div>
             </div>
+
+            {/* Action Buttons - Sticky on all except Desktop XL */}
+            <div className="sticky bottom-0 left-0 right-0 p-4 sm:relative sm:p-0 z-40 xl:hidden">
+              <div className="flex flex-row items-center justify-start gap-3 sm:gap-4 mt-4 sm:mt-12 md:mt-16 lg:mt-0">
+                <Button
+                  size="lg"
+                  variant="gradient"
+                  className="white font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300"
+                  onClick={() => {
+                    setActionType("apply");
+                    setModalOpen(true);
+                  }}
+                >
+                  {course.isFree || (course.cost ?? 0) === 0
+                    ? "Get Free Course"
+                    : `Enroll Now `}
+                </Button>
+                {(course as any)?.brochure && (
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300"
+                    onClick={() => {
+                      setActionType("download");
+                      setModalOpen(true);
+                    }}
+                  >
+                    Download brochure
+                  </Button>
+                )}
+              </div>
+            </div>
+
             {course && (
               <CourseQueryModal
                 isOpen={queryModalOpen}
@@ -948,62 +1177,6 @@ export default function courseDetail({
               />
             )}
           </div>
-
-          {/* Workshop Schedule */}
-          {course.isWorkshop && !!course.workshopSchedules?.length && (
-            <div className="space-y-6 w-full max-w-2xl mx-auto">
-              <h3 className="text-2xl font-bold text-secondary-foreground">
-                Workshop Schedule
-              </h3>
-              <div className="grid gap-4 md:grid-cols-2">
-                {course.workshopSchedules.map((workshop) => (
-                  <Card key={workshop.id} className="p-6 min-h-0">
-                    <CardContent className="space-y-4 p-0">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-sm text-muted-foreground">Date</p>
-                          <p className="font-medium">
-                            {new Date(workshop.startDate).toLocaleDateString()}{" "}
-                            - {new Date(workshop.endDate).toLocaleDateString()}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-sm text-muted-foreground">Time</p>
-                          <p className="font-medium">
-                            {workshop.startTime} - {workshop.endTime} (
-                            {workshop.timezone})
-                          </p>
-                        </div>
-                      </div>
-                      <div className="pt-2 border-t">
-                        <div className="flex justify-between items-center">
-                          <span className="text-sm text-muted-foreground">
-                            {workshop.availableSeats} of {workshop.totalSeats}{" "}
-                            seats available
-                          </span>
-                          <span
-                            className={`px-2 py-1 text-xs rounded-full ${
-                              workshop.availableSeats > 5
-                                ? "bg-green-100 text-green-800"
-                                : workshop.availableSeats > 0
-                                ? "bg-yellow-100 text-yellow-800"
-                                : "bg-red-100 text-red-800"
-                            }`}
-                          >
-                            {workshop.availableSeats > 5
-                              ? "Plenty of seats"
-                              : workshop.availableSeats > 0
-                              ? "Limited seats"
-                              : "Fully booked"}
-                          </span>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* Course Enrollment Modal */}
           {course && (
@@ -1022,180 +1195,199 @@ export default function courseDetail({
               hasMaterials={course.hasMaterials ?? false}
             />
           )}
+        </div>
+      </div>
 
-          {/* Course Details Section */}
-          <div className="max-w-[1400px] mx-auto  pb-6 sm:pb-8 md:pb-12  space-y-6 sm:space-y-8 md:space-y-10 ">
-            {/* What You'll Learn - Only show if course has data */}
-            {courseData.whatYouLearn && courseData.whatYouLearn.length > 0 && (
-              <section className="space-y-3 md:space-y-6 mt-6">
-                <div className="space-y-3 md:space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 md:w-10 md:h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
-                      <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
-                    </div>
-                    <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">
-                      What You'll Learn
-                    </h2>
+      <div className="max-w-full mx-auto py-6 md:py-8 lg:py-12 px-4 sm:px-4 lg:px-6 relative">
+        <div className="w-full xl:w-[70%] xl:pr-12 space-y-6 sm:space-y-8 md:space-y-10">
+          {/* What You'll Learn - Only show if course has data */}
+          {courseData.whatYouLearn && courseData.whatYouLearn.length > 0 && (
+            <section className="space-y-3 md:space-y-6 mt-6">
+              <div className="space-y-3 md:space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 md:w-10 md:h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
+                    <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-muted-foreground" />
                   </div>
-                  <div className="w-16 md:w-20 h-1 bg-green-500 rounded-full"></div>
+                  <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-secondary-foreground">
+                    What You'll Learn
+                  </h2>
+                </div>
+                <div className="w-16 md:w-20 h-1 text-muted-foreground rounded-full"></div>
+              </div>
+
+              <Card className="border-0 bg-gradient-to-br from-card/80 to-card/40 min-h-0">
+                <CardContent className="px-4 md:px-6 py-5 md:py-8">
+                  <div className="grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-x-16">
+                    {courseData.whatYouLearn.map((item, index) => (
+                      <div
+                        key={index}
+                        className="flex items-start gap-3 md:gap-4 group"
+                      >
+                        <div className="w-6 h-6 md:w-7 md:h-7 bg-green-500/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-green-500/20 transition-colors mt-0.5">
+                          <CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-muted-foreground" />
+                        </div>
+                        <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
+                          {item}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </section>
+          )}
+
+          {/* Program Overview */}
+          <section className="text-left space-y-4 md:space-y-6 pt-10 sm:pt-32 md:pt-36 lg:pt-14 lg:pb-3 ">
+            <div className="space-y-3 md:space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 md:w-10 md:h-10 bg-white/10 rounded-lg flex items-center justify-center">
+                    <BookOpen className="w-4 h-4 md:w-5 md:h-5 text-secondary-foreground" />
+                  </div>
+                  <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-secondary-foreground">
+                    Program Overview
+                  </h2>
                 </div>
 
-                <Card className="border-0 bg-gradient-to-br from-card/80 to-card/40 shadow-lg min-h-0">
-                  <CardContent className="px-4 md:px-6 py-5 md:py-8">
-                    <div className="grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-x-16">
-                      {courseData.whatYouLearn.map((item, index) => (
-                        <div
-                          key={index}
-                          className="flex items-start gap-3 md:gap-4 group"
-                        >
-                          <div className="w-6 h-6 md:w-7 md:h-7 bg-green-500/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-green-500/20 transition-colors mt-0.5">
-                            <CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
-                          </div>
-                          <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
-                            {item}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </section>
-            )}
+                {(course as any)?.demoVideo && (
+                  <Button
+                    // size="sm"
+                    // variant="gradient"
+                    // className="font-semibold px-6 py-3 sm:px-8 sm:py-4 rounded-xl text-sm sm:text-base md:text-lg min-w-[200px] w-full sm:w-auto hover:scale-105 transition-all duration-300 shadow-lg"
+                    variant="ghost"
+                    onClick={() => setIsDemoOpen(true)}
+                    className="text-white hover:text-primary/80  font-semibold pl-9 h-auto hover:bg-transparent "
+                  >
+                    {/* <use xlink:href="#icon-play"></use> */}
+                    {/* <Play className="w-2 h-3 text-black" /> */}
+                    <PlayCircleIcon className="w-3 h-3 text-black m-1 " />
 
-            {/* Program Overview */}
-            <section className="text-left space-y-4 md:space-y-6 pt-10 sm:pt-32 md:pt-36 lg:pt-14 lg:pb-3 ">
-              <div className="space-y-3 md:space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 md:w-10 md:h-10 bg-white/10 rounded-lg flex items-center justify-center">
-                      <BookOpen className="w-4 h-4 md:w-5 md:h-5 text-white" />
-                    </div>
-                    <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">
-                      Program Overview
-                    </h2>
-                  </div>
+                    <span className="text-white text-sm underline underline-offset-4 ">
+                      Demo Video
+                    </span>
+                  </Button>
+                )}
 
-                  {(course as any)?.demoVideo && (
-                    <Button
-                      // size="sm"
-                      // variant="gradient"
-                      // className="font-semibold px-6 py-3 sm:px-8 sm:py-4 rounded-xl text-sm sm:text-base md:text-lg min-w-[200px] w-full sm:w-auto hover:scale-105 transition-all duration-300 shadow-lg"
-                      variant="ghost"
-                      onClick={() => setIsDemoOpen(true)}
-                      className="text-white hover:text-primary/80  font-semibold pl-9 h-auto hover:bg-transparent "
+                <Dialog open={isDemoOpen} onOpenChange={setIsDemoOpen}>
+                  <DialogContent className="w-[95vw] md:max-w-4xl h-auto p-0 border-0 md:border md:border-white/10 bg-black md:bg-[#0F0F11] rounded-xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+                    {/* Close Button */}
+                    <button
+                      onClick={() => setIsDemoOpen(false)}
+                      className="absolute right-3 top-3 z-[70] text-white/50 hover:text-white transition-all p-2 bg-black/40 hover:bg-black/60 rounded-full backdrop-blur-md border border-white/5"
+                      aria-label="Close"
                     >
-                      {/* <use xlink:href="#icon-play"></use> */}
-                      {/* <Play className="w-2 h-3 text-black" /> */}
-                      <PlayCircleIcon className="w-3 h-3 text-black m-1 " />
+                      <X className="w-5 h-5" />
+                    </button>
 
-                      <span className="text-white text-sm underline underline-offset-4 ">
-                        Demo Video
-                      </span>
-                    </Button>
-                  )}
+                    {/* Header: Desktop Only - Restored as per your screenshot preference */}
+                    <div className="hidden md:block w-full p-6 pb-2">
+                      <h3 className="text-xl font-bold text-white">Course Demo</h3>
+                      <p className="text-sm text-gray-400 mt-1">{course.title}</p>
+                    </div>
 
-                  <Dialog open={isDemoOpen} onOpenChange={setIsDemoOpen}>
-                    <DialogContent className=" max-w-[95vw] sm:max-w-[90vw] lg:max-w-4xl max-h-[90vh] overflow-y-auto p-2 gap-0 ">
-                      <button
-                        onClick={() => setIsDemoOpen(false)}
-                        className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent transition-all duration-200 group"
-                        aria-label="Close"
-                      >
-                        <X className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                      </button>
-                      <DialogHeader>
-                        <DialogTitle className="">Course Preview</DialogTitle>
-                        <DialogDescription>
-                          <div className="space-y-2 mt-2">
-                            <p className="font-semibold">{course.title}</p>
-                          </div>
-                        </DialogDescription>
-                      </DialogHeader>
-
-                      <div>
+                    {/* Video Container - No gaps on mobile */}
+                    <div className="w-full flex-1 flex items-center justify-center px-0 md:px-8 py-0 md:pb-4 bg-black">
+                      <div className="relative group cursor-pointer w-full aspect-video md:rounded-xl overflow-hidden bg-black border-0 md:border md:border-white/5">
                         <video
+                          ref={demoVideoRef}
                           src={resolveCourseDemoVideoUrl(course)}
+                          poster={resolveCourseThumbnailImageUrl(course)}
                           className="w-full h-full object-cover"
-                          autoPlay
                           muted
                           controls
                           loop
                           playsInline
                           preload="auto"
-                          onError={(e) => {
-                            (
-                              e.target as HTMLImageElement
-                            ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-                          }}
+                          onPlay={() => setDemoPlaying(true)}
+                          onPause={() => setDemoPlaying(false)}
                         />
+                        {/* Invisible layer to catch clicks on iPad/Mobile while playing */}
+                        {demoPlaying && (
+                          <div
+                            className="absolute inset-x-0 top-0 h-[80%] z-10 cursor-pointer"
+                            onClick={startDemoWithSound}
+                          />
+                        )}
+                        {!demoPlaying && (
+                          <div
+                            className="absolute inset-0 flex items-center justify-center transition-all duration-300 bg-black/20"
+                            onClick={startDemoWithSound}
+                          >
+                            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/90 rounded-full flex items-center justify-center shadow-2xl transform group-hover:scale-110 transition-transform duration-300">
+                              <Play className="w-8 h-8 sm:w-10 sm:h-10 text-black fill-black ml-1" />
+                            </div>
+                          </div>
+                        )}
                       </div>
+                    </div>
 
-                      <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => setIsDemoOpen(false)}
-                          className="w-full sm:w-auto"
-                        >
-                          Cancel
-                        </Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-                </div>
-                <div className="w-16 md:w-20 h-1 bg-primary/20 rounded-full"></div>
+                    {/* Footer: Desktop Only */}
+                    {/* <div className="hidden md:flex w-full p-6 pt-0 justify-end">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setIsDemoOpen(false)}
+                        className="h-10 px-6 bg-black/40 border-white/10 text-white hover:bg-white/5 rounded-lg"
+                      >
+                        Cancel
+                      </Button>
+                    </div> */}
+                  </DialogContent>
+                </Dialog>
               </div>
+              {/* <div className="w-16 md:w-20 h-1 bg-primary/20 rounded-full"></div> */}
+            </div>
 
-              <div className="space-y-4">
-                <div
-                  className={`text-base md:text-lg lg:text-xl text-muted-foreground leading-relaxed font-medium relative ${
-                    !expandedDescription
-                      ? "max-h-[300px] overflow-hidden mask-gradient"
-                      : ""
+            <div className="space-y-4">
+              <div
+                className={`text-base md:text-lg lg:text-xl text-muted-foreground leading-relaxed font-medium relative ${!expandedDescription
+                  ? "max-h-[300px] overflow-hidden mask-gradient"
+                  : ""
                   }`}
-                >
-                  {courseData.description &&
+              >
+                {courseData.description &&
                   typeof courseData.description === "object" &&
                   "root" in courseData.description ? (
-                    <RichText
-                      content={courseData.description}
-                      className="rich-text-content"
-                    />
-                  ) : typeof courseData.description === "string" ? (
-                    courseData.description
-                  ) : (
-                    getDescriptionText(courseData.description)
-                  )}
+                  <RichText
+                    content={courseData.description}
+                    className="rich-text-content"
+                  />
+                ) : typeof courseData.description === "string" ? (
+                  courseData.description
+                ) : (
+                  getDescriptionText(courseData.description)
+                )}
 
-                  {!expandedDescription && (
-                    <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent pointer-events-none" />
-                  )}
-                </div>
-
-                <div className="flex justify-start">
-                  <Button
-                    variant="ghost"
-                    onClick={() => setExpandedDescription(!expandedDescription)}
-                    className="text-white hover:text-primary/80 font-semibold p-0 h-auto hover:bg-transparent"
-                  >
-                    {expandedDescription ? (
-                      <span className="flex items-center gap-2">
-                        See Less <ChevronDown className="rotate-180 w-4 h-4" />
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-2">
-                        Read More <ChevronDown className="w-4 h-4" />
-                      </span>
-                    )}
-                  </Button>
-                </div>
+                {!expandedDescription && (
+                  <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent pointer-events-none" />
+                )}
               </div>
-            </section>
 
-            {(course.prerequisites?.length > 0 ||
-              (course.instructor?.name &&
-                course.instructor.name.trim() !== "")) && (
-              <div className="grid lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12">
+              <div className="flex justify-start">
+                <Button
+                  variant="ghost"
+                  onClick={() => setExpandedDescription(!expandedDescription)}
+                  className="text-white hover:text-muted-foreground font-semibold p-0 h-auto hover:bg-transparent"
+                >
+                  {expandedDescription ? (
+                    <span className="flex items-center gap-2">
+                      See Less <ChevronDown className="rotate-180 w-4 h-4" />
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      Read More <ChevronDown className="w-4 h-4" />
+                    </span>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </section>
+
+          {(course.prerequisites?.length > 0 ||
+            (course.instructor?.name &&
+              course.instructor.name.trim() !== "")) && (
+              <div className="grid lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12 lg:mt-24">
                 {/* Prerequisites - Only show if course has prerequisites data */}
                 {course.prerequisites && course.prerequisites.length > 0 && (
                   <section className="space-y-4 md:space-y-6">
@@ -1204,11 +1396,11 @@ export default function courseDetail({
                         <div className="w-8 h-8 md:w-10 md:h-10 bg-accent rounded-lg flex items-center justify-center">
                           <Target className="w-4 h-4 md:w-5 md:h-5 text-secondary-foreground" />
                         </div>
-                        <h2 className="text-2xl md:text-3xl font-bold text-white">
+                        <h2 className="text-2xl md:text-3xl font-bold text-secondary-foreground">
                           Prerequisites
                         </h2>
                       </div>
-                      <div className="w-12 md:w-16 h-1 bg-primary/20 rounded-full"></div>
+                      {/* <div className="w-12 md:w-16 h-1 bg-primary/20 rounded-full"></div> */}
                     </div>
 
                     <Card className="border-0 bg-card shadow-md min-h-0">
@@ -1242,11 +1434,11 @@ export default function courseDetail({
                           <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center">
                             <Users className="w-4 h-4 md:w-5 md:h-5 text-secondary-foreground" />
                           </div>
-                          <h2 className="text-2xl md:text-3xl font-bold text-white">
+                          <h2 className="text-2xl md:text-3xl font-bold text-secondary-foreground">
                             Lead Instructor
                           </h2>
                         </div>
-                        <div className="w-12 md:w-16 h-1 bg-primary/20 rounded-full"></div>
+                        {/* <div className="w-12 md:w-16 h-1 bg-primary/20 rounded-full"></div> */}
                       </div>
 
                       <Card className="border-0 bg-card shadow-lg hover:shadow-xl transition-shadow min-h-0">
@@ -1254,22 +1446,25 @@ export default function courseDetail({
                           <div className="space-y-3 md:space-y-4">
                             <div className="flex items-start gap-3 md:gap-4">
                               {courseData.instructor.image ? (
-                                <Image
-                                  src={courseData.instructor.image}
-                                  alt={courseData.instructor.image}
-                                  className="!w-12 !h-12 !relative"
-                                  fill
-                                  onError={(e) => {
-                                    (
-                                      e.target as HTMLImageElement
-                                    ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-                                  }}
-                                />
+                                <div className="w-12 h-12 md:w-16 md:h-16 relative flex-shrink-0">
+                                  <Image
+                                    src={courseData.instructor.image}
+                                    alt={
+                                      courseData.instructor.name || "Instructor"
+                                    }
+                                    className="rounded-lg object-cover"
+                                    fill
+                                    onError={(e) => {
+                                      (
+                                        e.target as HTMLImageElement
+                                      ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+                                    }}
+                                  />
+                                </div>
                               ) : null}
                               <div
-                                className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-lg flex items-center justify-center shadow-lg flex-shrink-0 ${
-                                  courseData.instructor.image ? "hidden" : ""
-                                }`}
+                                className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-lg flex items-center justify-center shadow-lg flex-shrink-0 ${courseData.instructor.image ? "hidden" : ""
+                                  }`}
                               >
                                 <Users className="w-6 h-6 md:w-8 md:h-8 text-secondary-foreground" />
                               </div>
@@ -1315,9 +1510,132 @@ export default function courseDetail({
                   )}
               </div>
             )}
-          </div>
         </div>
       </div>
+
+      <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+        <DialogContent className="w-[95vw] md:max-w-4xl h-auto p-0 border-0 md:border md:border-white/10 bg-black md:bg-[#0F0F11] rounded-xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+          {/* Close Button */}
+          <button
+            onClick={() => setIsPreviewOpen(false)}
+            className="absolute right-3 top-3 z-[70] text-white/50 hover:text-white transition-all p-2 bg-black/40 hover:bg-black/60 rounded-full backdrop-blur-md border border-white/5"
+            aria-label="Close"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          {/* Header: Desktop Only */}
+          <div className="hidden md:block w-full p-6 pb-2">
+            <h3 className="text-xl font-bold text-white">Course Preview</h3>
+            <p className="text-sm text-gray-400 mt-1">{course.title}</p>
+          </div>
+
+          {/* Video Container - No gaps on mobile */}
+          <div className="w-full flex-1 flex items-center justify-center px-0 md:px-8 py-0 md:pb-4 bg-black">
+            <div className="relative group cursor-pointer w-full aspect-video md:rounded-xl overflow-hidden bg-black border-0 md:border md:border-white/5">
+              <video
+                ref={previewVideoRef}
+                src={resolveCourseImageUrl(course)}
+                poster={resolveCourseThumbnailImageUrl(course)}
+                className="w-full h-full object-cover"
+                muted
+                controls
+                loop
+                playsInline
+                preload="auto"
+                onPlay={() => setPreviewPlaying(true)}
+                onPause={() => setPreviewPlaying(false)}
+              />
+              {/* Invisible layer to catch clicks on iPad/Mobile while playing */}
+              {previewPlaying && (
+                <div
+                  className="absolute inset-x-0 top-0 h-[80%] z-10 cursor-pointer"
+                  onClick={startPreviewWithSound}
+                />
+              )}
+              {!previewPlaying && (
+                <div
+                  className="absolute inset-0 flex items-center justify-center transition-all duration-300 bg-black/20"
+                  onClick={startPreviewWithSound}
+                >
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/90 rounded-full flex items-center justify-center shadow-2xl transform group-hover:scale-110 transition-transform duration-300">
+                    <Play className="w-8 h-8 sm:w-10 sm:h-10 text-black fill-black ml-1" />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Footer: Desktop Only */}
+          {/* <div className="hidden md:flex w-full p-6 pt-0 justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsPreviewOpen(false)}
+              className="h-10 px-6 bg-black/40 border-white/10 text-white hover:bg-white/5 rounded-lg"
+            >
+              Cancel
+            </Button>
+          </div> */}
+        </DialogContent>
+      </Dialog>
+
+
+      {/* Workshop Schedule */}
+      {course.isWorkshop && !!course.workshopSchedules?.length && (
+        <div className="space-y-6 w-full max-w-2xl mx-auto">
+          <h3 className="text-2xl font-bold text-secondary-foreground">
+            Workshop Schedule
+          </h3>
+          <div className="grid gap-4 md:grid-cols-2">
+            {course.workshopSchedules.map((workshop) => (
+              <Card key={workshop.id} className="p-6 min-h-0">
+                <CardContent className="space-y-4 p-0">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Date</p>
+                      <p className="font-medium">
+                        {new Date(workshop.startDate).toLocaleDateString()}{" "}
+                        - {new Date(workshop.endDate).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-muted-foreground">Time</p>
+                      <p className="font-medium">
+                        {workshop.startTime} - {workshop.endTime} (
+                        {workshop.timezone})
+                      </p>
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">
+                        {workshop.availableSeats} of {workshop.totalSeats}{" "}
+                        seats available
+                      </span>
+                      <span
+                        className={`px-2 py-1 text-xs rounded-full ${workshop.availableSeats > 5
+                          ? "bg-green-100 text-green-800"
+                          : workshop.availableSeats > 0
+                            ? "bg-yellow-100 text-yellow-800"
+                            : "bg-red-100 text-red-800"
+                          }`}
+                      >
+                        {workshop.availableSeats > 5
+                          ? "Plenty of seats"
+                          : workshop.availableSeats > 0
+                            ? "Limited seats"
+                            : "Fully booked"}
+                      </span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
     </>
   );
 }
