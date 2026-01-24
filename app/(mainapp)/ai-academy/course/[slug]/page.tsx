@@ -76,7 +76,7 @@ export default async function CoursePage({
             <CourseDetail initialCourse={course} params={{ courseId: slug }} />
             <PopularCoursesSlider
               excludeId={course.id}
-              title={<h2 className="heading-2 text-white">Popular Courses</h2>}
+              title={<h2 className="heading-2 text-secondary-foreground">Popular Courses</h2>}
               subtitle={
                 <p className="text-lg text-muted-foreground mb-6">
                   Explore other top courses our learners love.
@@ -119,7 +119,7 @@ export default async function CoursePage({
         <CourseDetail initialCourse={course} params={{ courseId: slug }} />
         <PopularCoursesSlider
           excludeId={course.id}
-          title={<h2 className="heading-2 text-white">Popular Courses</h2>}
+          title={<h2 className="heading-2 text-secondary-foreground">Popular Courses</h2>}
           subtitle={
             <p className="text-lg text-muted-foreground mb-6">
               Explore other top courses our learners love.

@@ -139,10 +139,10 @@ const page = () => {
           </p>
           
           <ul className="list-disc pl-14 mb-4 text-left">
-          <li className="text-left">CREX RentPrompts Pvt. Ltd.</li>
+          <li className="text-left">Rentprompts, LLC</li>
             <li className="text-left">Email : support@rentprompts.com</li>
             <li className="text-left">Contact No : +918269807129</li>
-            <li className="text-left">Address : VF-29, Treasure Town, IDA State, Indore, MP,India-452012</li>
+            <li className="text-left">Address : 221 W 9th St Wilmington ,DE 19801</li>
           </ul>
           <h2 className="text-2xl font-semibold mb-2 text-card-foreground text-left">Effective Date:</h2>
           <p className="pl-4 mb-4 text-left">
