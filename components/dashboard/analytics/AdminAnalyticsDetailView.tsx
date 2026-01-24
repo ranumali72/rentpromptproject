@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Search, Download, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet } from 'lucide-react'
+import { ArrowLeft, Search, Archive, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -52,7 +52,7 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
 }
 
 type TabKey = 'purchasers' | 'spenders' | 'creators' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts'
-type SortKey = 'value' | 'name'
+type SortKey = 'value' | 'name' | 'views' | 'price' | 'earnings' | 'battles'
 
 const TABS = [
     { key: 'purchasers', label: 'Top Purchasers', icon: DollarSign, color: 'text-green-600', bgColor: 'bg-green-600/10', description: 'Users who have purchased the most Joules (coins bought via payment)' },
@@ -79,7 +79,9 @@ const AdminPerformanceList = ({
     onLoadMore,
     hasMore,
     isLoading,
-    isFetchingNextPage
+    isFetchingNextPage,
+    sortConfig,
+    onSortChange
 }: { 
     data: any[], 
     type: string,
@@ -87,10 +89,11 @@ const AdminPerformanceList = ({
     hasMore?: boolean,
     isLoading?: boolean
     isFetchingNextPage?: boolean
+    sortConfig: { key: SortKey; direction: 'asc' | 'desc' }
+    onSortChange: (key: SortKey) => void
 }) => {
     // UI State
     const [searchTerm, setSearchTerm] = useState('')
-    const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({ key: 'value', direction: 'desc' })
     
     // Refs
     const observerTarget = useRef<HTMLDivElement>(null)
@@ -139,10 +142,7 @@ const AdminPerformanceList = ({
     }, [hasMore, onLoadMore])
 
     const handleSort = (key: SortKey) => {
-        setSortConfig(current => ({
-            key,
-            direction: current.key === key && current.direction === 'desc' ? 'asc' : 'desc'
-        }))
+        onSortChange(key)
     }
 
     const filteredData = useMemo(() => {
@@ -255,12 +255,18 @@ const AdminPerformanceList = ({
                             </TableHead>
                             {(type === 'apps' || type === 'assets' || type === 'workshops' || type === 'courses') && (
                                 <TableHead className="text-right">
-                                    <span className="font-medium">Views</span>
+                                    <Button variant="ghost" onClick={() => handleSort('views')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                        Views
+                                        {sortConfig.key === 'views' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                    </Button>
                                 </TableHead>
                             )}
                             {showPriceColumn && (
                                 <TableHead className="text-right">
-                                    <span className="font-medium">Price</span>
+                                    <Button variant="ghost" onClick={() => handleSort('price')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                        Price
+                                        {sortConfig.key === 'price' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                    </Button>
                                 </TableHead>
                             )}
                             <TableHead className="text-right">
@@ -271,12 +277,18 @@ const AdminPerformanceList = ({
                             </TableHead>
                             {showBattlesColumn && (
                                 <TableHead className="text-right">
-                                    <span className="font-medium">Battles</span>
+                                    <Button variant="ghost" onClick={() => handleSort('battles')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                        Battles
+                                        {sortConfig.key === 'battles' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                    </Button>
                                 </TableHead>
                             )}
                             {showEarnings && (
                                 <TableHead className="text-right">
-                                    <span className="font-medium">Earnings</span>
+                                    <Button variant="ghost" onClick={() => handleSort('earnings')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                        Earnings
+                                        {sortConfig.key === 'earnings' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                    </Button>
                                 </TableHead>
                             )}
                         </TableRow>
@@ -363,8 +375,12 @@ const AdminPerformanceList = ({
                                         <TableCell className="text-right font-medium">
                                             <div className="flex items-center justify-end gap-1">
                                                 {getValueLabel() === 'Amount' && (
-                                                   item.value < 0 ? <span className="text-red-500">{formatNumber(item.value)}</span> : 
-                                                   <span className="text-green-500">+{formatNumber(item.value)}</span>
+                                                   type === 'spenders' ? (
+                                                       <span className="text-red-500">-{formatNumber(item.value)}</span>
+                                                   ) : (
+                                                       item.value < 0 ? <span className="text-red-500">{formatNumber(item.value)}</span> : 
+                                                       <span className="text-green-500">+{formatNumber(item.value)}</span>
+                                                   )
                                                 )}
                                                 {getValueLabel() === 'Runs' && (
                                                     <span>{item.value.toLocaleString()}</span>
@@ -428,6 +444,30 @@ const AdminPerformanceList = ({
 // Helper
 const getInitials = (name: string) => name ? name.substring(0, 2).toUpperCase() : '??'
 
+// Helper to map generic sort keys to backend keys
+// Helper to map generic sort keys to backend keys
+const getBackendSortKey = (type: string, key: SortKey, direction: 'asc' | 'desc'): string | undefined => {
+    let backendKey = key as string;
+    
+    if (key === 'value') {
+       if (['courses', 'workshops', 'assets', 'prompts', 'products'].includes(type)) backendKey = 'sales'
+       else if (type === 'apps') backendKey = 'runs'
+       else if (type === 'models') backendKey = 'usage' 
+       else if (type === 'battles') backendKey = 'votes'
+       else if (type === 'remixes') backendKey = 'likes'
+       else if (['blogs', 'search'].includes(type)) backendKey = 'views'
+       else if (['purchasers', 'spenders', 'creators'].includes(type)) backendKey = 'amount'
+       else if (type === 'community_earners') backendKey = 'amount'
+    }
+    
+    // For sorting, if direction is desc, prepend '-'
+    // Exception: some Payload sorts might use just field name for desc by default? No, usually -field.
+    // My admin.ts implementation expects 'name' for asc, so '-name' for desc makes sense if implemented.
+    if (direction === 'desc') {
+        return `-${backendKey}`
+    }
+    return backendKey
+}
 
 export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: any }) => {
     const router = useRouter()
@@ -441,21 +481,31 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     const initialRange = searchParams.get('range') || '30d'
     const [dateRange, setDateRange] = useState<string>(initialRange)
 
-    // Separate Data Fetching for Tabs (Optimized) - Now with date range
-    const { data: purchasersData, fetchNextPage: fetchPurchasers, hasNextPage: hasNextPurchasers, isLoading: purchasersLoading, isFetchingNextPage: isFetchingPurchasersNext } = useAnalyticsList('purchasers', 20, { enabled: activeTab === 'purchasers', mode: 'admin', range: dateRange })
-    const { data: spendersData, fetchNextPage: fetchSpenders, hasNextPage: hasNextSpenders, isLoading: spendersLoading, isFetchingNextPage: isFetchingSpendersNext } = useAnalyticsList('spenders', 20, { enabled: activeTab === 'spenders', mode: 'admin', range: dateRange })
-    const { data: creatorsData, fetchNextPage: fetchCreators, hasNextPage: hasNextCreators, isLoading: creatorsLoading, isFetchingNextPage: isFetchingCreatorsNext } = useAnalyticsList('creators', 20, { enabled: activeTab === 'creators', mode: 'admin', range: dateRange })
-    const { data: assetsData, fetchNextPage: fetchAssets, hasNextPage: hasNextAssets, isLoading: assetsLoading, isFetchingNextPage: isFetchingAssetsNext } = useAnalyticsList('assets', 20, { enabled: activeTab === 'assets', mode: 'admin', range: dateRange })
-    const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isLoading: appsLoading, isFetchingNextPage: isFetchingAppsNext } = useAnalyticsList('apps', 20, { enabled: activeTab === 'apps', mode: 'admin', range: dateRange })
-    const { data: battlesData, fetchNextPage: fetchBattles, hasNextPage: hasNextBattles, isLoading: battlesLoading, isFetchingNextPage: isFetchingBattlesNext } = useAnalyticsList('battles', 20, { enabled: activeTab === 'battles', mode: 'admin', range: dateRange })
-    const { data: remixesData, fetchNextPage: fetchRemixes, hasNextPage: hasNextRemixes, isLoading: remixesLoading, isFetchingNextPage: isFetchingRemixesNext } = useAnalyticsList('remixes', 20, { enabled: activeTab === 'remixes', mode: 'admin', range: dateRange })
-    const { data: communityEarnersData, fetchNextPage: fetchCommunityEarners, hasNextPage: hasNextCommunityEarners, isLoading: communityEarnersLoading, isFetchingNextPage: isFetchingCommunityEarnersNext } = useAnalyticsList('community_earners', 20, { enabled: activeTab === 'community_earners', mode: 'admin', range: dateRange })
-    const { data: modelsData, fetchNextPage: fetchModels, hasNextPage: hasNextModels, isLoading: modelsLoading, isFetchingNextPage: isFetchingModelsNext } = useAnalyticsList('models', 20, { enabled: activeTab === 'models', mode: 'admin', range: dateRange })
-    const { data: searchData, fetchNextPage: fetchSearch, hasNextPage: hasNextSearch, isLoading: searchLoading, isFetchingNextPage: isFetchingSearchNext } = useAnalyticsList('search', 20, { enabled: activeTab === 'search', mode: 'admin', range: dateRange })
-    const { data: promptsData, fetchNextPage: fetchPrompts, hasNextPage: hasNextPrompts, isLoading: promptsLoading, isFetchingNextPage: isFetchingPromptsNext } = useAnalyticsList('prompts', 20, { enabled: activeTab === 'prompts', mode: 'admin', range: dateRange })
-    const { data: coursesData, fetchNextPage: fetchCourses, hasNextPage: hasNextCourses, isLoading: coursesLoading, isFetchingNextPage: isFetchingCoursesNext } = useAnalyticsList('courses', 20, { enabled: activeTab === 'courses', mode: 'admin', range: dateRange })
-    const { data: workshopsData, fetchNextPage: fetchWorkshops, hasNextPage: hasNextWorkshops, isLoading: workshopsLoading, isFetchingNextPage: isFetchingWorkshopsNext } = useAnalyticsList('workshops', 20, { enabled: activeTab === 'workshops', mode: 'admin', range: dateRange })
-    const { data: blogsData, fetchNextPage: fetchBlogs, hasNextPage: hasNextBlogs, isLoading: blogsLoading, isFetchingNextPage: isFetchingBlogsNext } = useAnalyticsList('blogs', 20, { enabled: activeTab === 'blogs', mode: 'admin', range: dateRange })
+    // Sort State
+    const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({ key: 'value', direction: 'desc' })
+
+    // Reset sort when tab changes
+    useEffect(() => {
+        setSortConfig({ key: 'value', direction: 'desc' })
+    }, [activeTab])
+
+    const backendSort = getBackendSortKey(activeTab, sortConfig.key, sortConfig.direction)
+
+    // Separate Data Fetching for Tabs (Optimized) - Now with date range AND sort
+    const { data: purchasersData, fetchNextPage: fetchPurchasers, hasNextPage: hasNextPurchasers, isLoading: purchasersLoading, isFetchingNextPage: isFetchingPurchasersNext } = useAnalyticsList('purchasers', 20, { enabled: activeTab === 'purchasers', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: spendersData, fetchNextPage: fetchSpenders, hasNextPage: hasNextSpenders, isLoading: spendersLoading, isFetchingNextPage: isFetchingSpendersNext } = useAnalyticsList('spenders', 20, { enabled: activeTab === 'spenders', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: creatorsData, fetchNextPage: fetchCreators, hasNextPage: hasNextCreators, isLoading: creatorsLoading, isFetchingNextPage: isFetchingCreatorsNext } = useAnalyticsList('creators', 20, { enabled: activeTab === 'creators', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: assetsData, fetchNextPage: fetchAssets, hasNextPage: hasNextAssets, isLoading: assetsLoading, isFetchingNextPage: isFetchingAssetsNext } = useAnalyticsList('assets', 20, { enabled: activeTab === 'assets', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isLoading: appsLoading, isFetchingNextPage: isFetchingAppsNext } = useAnalyticsList('apps', 20, { enabled: activeTab === 'apps', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: battlesData, fetchNextPage: fetchBattles, hasNextPage: hasNextBattles, isLoading: battlesLoading, isFetchingNextPage: isFetchingBattlesNext } = useAnalyticsList('battles', 20, { enabled: activeTab === 'battles', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: remixesData, fetchNextPage: fetchRemixes, hasNextPage: hasNextRemixes, isLoading: remixesLoading, isFetchingNextPage: isFetchingRemixesNext } = useAnalyticsList('remixes', 20, { enabled: activeTab === 'remixes', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: communityEarnersData, fetchNextPage: fetchCommunityEarners, hasNextPage: hasNextCommunityEarners, isLoading: communityEarnersLoading, isFetchingNextPage: isFetchingCommunityEarnersNext } = useAnalyticsList('community_earners', 20, { enabled: activeTab === 'community_earners', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: modelsData, fetchNextPage: fetchModels, hasNextPage: hasNextModels, isLoading: modelsLoading, isFetchingNextPage: isFetchingModelsNext } = useAnalyticsList('models', 20, { enabled: activeTab === 'models', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: searchData, fetchNextPage: fetchSearch, hasNextPage: hasNextSearch, isLoading: searchLoading, isFetchingNextPage: isFetchingSearchNext } = useAnalyticsList('search', 20, { enabled: activeTab === 'search', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: promptsData, fetchNextPage: fetchPrompts, hasNextPage: hasNextPrompts, isLoading: promptsLoading, isFetchingNextPage: isFetchingPromptsNext } = useAnalyticsList('prompts', 20, { enabled: activeTab === 'prompts', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: coursesData, fetchNextPage: fetchCourses, hasNextPage: hasNextCourses, isLoading: coursesLoading, isFetchingNextPage: isFetchingCoursesNext } = useAnalyticsList('courses', 20, { enabled: activeTab === 'courses', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: workshopsData, fetchNextPage: fetchWorkshops, hasNextPage: hasNextWorkshops, isLoading: workshopsLoading, isFetchingNextPage: isFetchingWorkshopsNext } = useAnalyticsList('workshops', 20, { enabled: activeTab === 'workshops', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: blogsData, fetchNextPage: fetchBlogs, hasNextPage: hasNextBlogs, isLoading: blogsLoading, isFetchingNextPage: isFetchingBlogsNext } = useAnalyticsList('blogs', 20, { enabled: activeTab === 'blogs', mode: 'admin', range: dateRange, sort: backendSort })
 
 
     useEffect(() => {
@@ -471,36 +521,48 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
         router.push(`/dashboard/analytics/admin/view/${view}?range=${dateRange}`)
     }
 
+    const handleSortChange = (key: SortKey) => {
+        setSortConfig(current => ({
+            key,
+            direction: current.key === key && current.direction === 'desc' ? 'asc' : 'desc'
+        }))
+    }
+
     const renderMainContent = () => {
+        const commonProps = {
+            sortConfig,
+            onSortChange: handleSortChange
+        }
+
         switch (activeTab) {
             case 'purchasers': 
-                return <AdminPerformanceList data={purchasersData?.pages.flatMap(p => p.docs) || []} type="purchasers" onLoadMore={fetchPurchasers} hasMore={hasNextPurchasers} isLoading={purchasersLoading} isFetchingNextPage={isFetchingPurchasersNext} />
+                return <AdminPerformanceList data={purchasersData?.pages.flatMap(p => p.docs) || []} type="purchasers" onLoadMore={fetchPurchasers} hasMore={hasNextPurchasers} isLoading={purchasersLoading} isFetchingNextPage={isFetchingPurchasersNext} {...commonProps} />
             case 'spenders': 
-                return <AdminPerformanceList data={spendersData?.pages.flatMap(p => p.docs) || []} type="spenders" onLoadMore={fetchSpenders} hasMore={hasNextSpenders} isLoading={spendersLoading} isFetchingNextPage={isFetchingSpendersNext} />
+                return <AdminPerformanceList data={spendersData?.pages.flatMap(p => p.docs) || []} type="spenders" onLoadMore={fetchSpenders} hasMore={hasNextSpenders} isLoading={spendersLoading} isFetchingNextPage={isFetchingSpendersNext} {...commonProps} />
             case 'creators': 
-                return <AdminPerformanceList data={creatorsData?.pages.flatMap(p => p.docs) || []} type="creators" onLoadMore={fetchCreators} hasMore={hasNextCreators} isLoading={creatorsLoading} isFetchingNextPage={isFetchingCreatorsNext} />
+                return <AdminPerformanceList data={creatorsData?.pages.flatMap(p => p.docs) || []} type="creators" onLoadMore={fetchCreators} hasMore={hasNextCreators} isLoading={creatorsLoading} isFetchingNextPage={isFetchingCreatorsNext} {...commonProps} />
             case 'assets': 
-                return <AdminPerformanceList data={assetsData?.pages.flatMap(p => p.docs) || []} type="assets" onLoadMore={fetchAssets} hasMore={hasNextAssets} isLoading={assetsLoading} isFetchingNextPage={isFetchingAssetsNext} />
+                return <AdminPerformanceList data={assetsData?.pages.flatMap(p => p.docs) || []} type="assets" onLoadMore={fetchAssets} hasMore={hasNextAssets} isLoading={assetsLoading} isFetchingNextPage={isFetchingAssetsNext} {...commonProps} />
             case 'apps': 
-                return <AdminPerformanceList data={appsData?.pages.flatMap(p => p.docs) || []} type="apps" onLoadMore={fetchApps} hasMore={hasNextApps} isLoading={appsLoading} isFetchingNextPage={isFetchingAppsNext} />
+                return <AdminPerformanceList data={appsData?.pages.flatMap(p => p.docs) || []} type="apps" onLoadMore={fetchApps} hasMore={hasNextApps} isLoading={appsLoading} isFetchingNextPage={isFetchingAppsNext} {...commonProps} />
             case 'battles': 
-                return <AdminPerformanceList data={battlesData?.pages.flatMap(p => p.docs) || []} type="battles" onLoadMore={fetchBattles} hasMore={hasNextBattles} isLoading={battlesLoading} isFetchingNextPage={isFetchingBattlesNext} />
+                return <AdminPerformanceList data={battlesData?.pages.flatMap(p => p.docs) || []} type="battles" onLoadMore={fetchBattles} hasMore={hasNextBattles} isLoading={battlesLoading} isFetchingNextPage={isFetchingBattlesNext} {...commonProps} />
             case 'remixes': 
-                return <AdminPerformanceList data={remixesData?.pages.flatMap(p => p.docs) || []} type="remixes" onLoadMore={fetchRemixes} hasMore={hasNextRemixes} isLoading={remixesLoading} isFetchingNextPage={isFetchingRemixesNext} />
+                return <AdminPerformanceList data={remixesData?.pages.flatMap(p => p.docs) || []} type="remixes" onLoadMore={fetchRemixes} hasMore={hasNextRemixes} isLoading={remixesLoading} isFetchingNextPage={isFetchingRemixesNext} {...commonProps} />
             case 'community_earners': 
-                return <AdminPerformanceList data={communityEarnersData?.pages.flatMap(p => p.docs) || []} type="community_earners" onLoadMore={fetchCommunityEarners} hasMore={hasNextCommunityEarners} isLoading={communityEarnersLoading} isFetchingNextPage={isFetchingCommunityEarnersNext} />
+                return <AdminPerformanceList data={communityEarnersData?.pages.flatMap(p => p.docs) || []} type="community_earners" onLoadMore={fetchCommunityEarners} hasMore={hasNextCommunityEarners} isLoading={communityEarnersLoading} isFetchingNextPage={isFetchingCommunityEarnersNext} {...commonProps} />
             case 'models': 
-                return <AdminPerformanceList data={modelsData?.pages.flatMap(p => p.docs) || []} type="models" onLoadMore={fetchModels} hasMore={hasNextModels} isLoading={modelsLoading} isFetchingNextPage={isFetchingModelsNext} />
+                return <AdminPerformanceList data={modelsData?.pages.flatMap(p => p.docs) || []} type="models" onLoadMore={fetchModels} hasMore={hasNextModels} isLoading={modelsLoading} isFetchingNextPage={isFetchingModelsNext} {...commonProps} />
             case 'search': 
                 return <SearchAnalyticsTable dateRange={dateRange} isWidget={false} />
             case 'prompts': 
-                return <AdminPerformanceList data={promptsData?.pages.flatMap(p => p.docs) || []} type="prompts" onLoadMore={fetchPrompts} hasMore={hasNextPrompts} isLoading={promptsLoading} isFetchingNextPage={isFetchingPromptsNext} />
+                return <AdminPerformanceList data={promptsData?.pages.flatMap(p => p.docs) || []} type="prompts" onLoadMore={fetchPrompts} hasMore={hasNextPrompts} isLoading={promptsLoading} isFetchingNextPage={isFetchingPromptsNext} {...commonProps} />
             case 'courses': 
-                return <AdminPerformanceList data={coursesData?.pages.flatMap(p => p.docs) || []} type="courses" onLoadMore={fetchCourses} hasMore={hasNextCourses} isLoading={coursesLoading} isFetchingNextPage={isFetchingCoursesNext} />
+                return <AdminPerformanceList data={coursesData?.pages.flatMap(p => p.docs) || []} type="courses" onLoadMore={fetchCourses} hasMore={hasNextCourses} isLoading={coursesLoading} isFetchingNextPage={isFetchingCoursesNext} {...commonProps} />
             case 'workshops': 
-                return <AdminPerformanceList data={workshopsData?.pages.flatMap(p => p.docs) || []} type="workshops" onLoadMore={fetchWorkshops} hasMore={hasNextWorkshops} isLoading={workshopsLoading} isFetchingNextPage={isFetchingWorkshopsNext} />
+                return <AdminPerformanceList data={workshopsData?.pages.flatMap(p => p.docs) || []} type="workshops" onLoadMore={fetchWorkshops} hasMore={hasNextWorkshops} isLoading={workshopsLoading} isFetchingNextPage={isFetchingWorkshopsNext} {...commonProps} />
             case 'blogs': 
-                return <AdminPerformanceList data={blogsData?.pages.flatMap(p => p.docs) || []} type="blogs" onLoadMore={fetchBlogs} hasMore={hasNextBlogs} isLoading={blogsLoading} isFetchingNextPage={isFetchingBlogsNext} />
+                return <AdminPerformanceList data={blogsData?.pages.flatMap(p => p.docs) || []} type="blogs" onLoadMore={fetchBlogs} hasMore={hasNextBlogs} isLoading={blogsLoading} isFetchingNextPage={isFetchingBlogsNext} {...commonProps} />
             case 'orders':
                 return <AdminOrdersTable isWidget={false} dateRange={dateRange} />
             case 'payouts':

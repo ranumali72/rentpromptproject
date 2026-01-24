@@ -24,11 +24,12 @@ export const useAnalyticsList = (
   options?: { 
     enabled?: boolean, 
     mode?: 'admin' | 'creator',
-    range?: string  // Date range filter: '7d', '30d', '90d', '365d', 'all'
+    range?: string,  // Date range filter: '7d', '30d', '90d', '365d', 'all'
+    sort?: string    // Sort key (e.g. 'views', 'earnings', 'runs')
   }
 ) => {
   return useInfiniteQuery(
-    ['analytics-list', type, options?.mode, options?.range], // Include range in cache key
+    ['analytics-list', type, options?.mode, options?.range, options?.sort], // Include sort in cache key
     async ({ pageParam = 1 }) => {
       const endpoint = options?.mode === 'admin' ? `${API_URL}/api/analytics/admin` : `${API_URL}/api/analytics/dashboard`
       const { data } = await axios.get(endpoint, {
@@ -36,7 +37,8 @@ export const useAnalyticsList = (
             type: type, 
             page: pageParam, 
             limit,
-            range: options?.range || 'all'  // Pass range to backend
+            range: options?.range || 'all',  // Pass range to backend
+            sort: options?.sort // Pass sort to backend
         },
         withCredentials: true
       })
