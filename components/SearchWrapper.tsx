@@ -140,6 +140,11 @@ const Autocomplete = () => {
     loggedQueryRef.current = null;
   };
 
+  // Auto-focus the input when the component mounts
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -235,7 +240,7 @@ const Autocomplete = () => {
                 <a
                   key={`${item.type}-${item.id}-${item.slug}`}
                   href={item.url}
-                  className="group block p-3 hover:bg-slate-800 dark:hover:bg-gray-800 cursor-pointer border-b-[0.5px] border-indigo-700 dark:border-gray-800 last:border-b-0 transition-colors duration-150"
+                  className="group block p-3 hover:bg-slate-800 dark:hover:bg-gray-800 cursor-pointer border-b-[0.5px] border-indigo-700 dark:border-gray-800 last:border-b-0 first:rounded-t-lg last:rounded-b-lg transition-colors duration-150"
                   onClick={() => {
                         // --- INTERACTION ANALYTICS: CLICK ---
                         // User requested: Log the CLICKED ITEM TITLE, not the detailed query.

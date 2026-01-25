@@ -6,7 +6,7 @@ import { AdminOrdersTable } from './AdminOrdersTable'
 import { AdminPayoutsTable } from './AdminPayoutsTable'
 import { useAdminStats } from '@/app/hooks/use-analytics'
 import { motion } from 'framer-motion'
-import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight, Swords, Podcast, Wallet, Landmark, Video } from 'lucide-react'
+import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight, Swords, Podcast, Wallet, Landmark, Video, GraduationCap, Box } from 'lucide-react'
 import Link from 'next/link'
 import { Leaderboard } from './AdminHeaderStats'
 import { AdminContentPerformance } from './AdminContentPerformance'
@@ -235,8 +235,8 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                       <p className="text-sm font-medium text-muted-foreground">{title}</p>
                                       <div className="text-2xl font-bold mt-2">{total.toLocaleString()}</div>
                                   </div>
-                                  <div className={`p-3 rounded-lg ${color.replace('text-', 'bg-').replace('500', '100')} dark:bg-opacity-10`}>
-                                      <Icon className={`w-5 h-5 ${color}`} />
+                                  <div className={`p-3 rounded-lg ${color.replace('text-', 'bg-')}`}>
+                                      <Icon className="w-5 h-5 text-white" />
                                   </div>
                               </div>
                           </TooltipTrigger>
@@ -271,8 +271,8 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                           <p className="text-xs font-medium text-muted-foreground">{title}</p>
                           <div className="text-xl font-bold mt-1">{total.toLocaleString()}</div>
                       </div>
-                      <div className={`p-2 rounded-lg ${color.replace('text-', 'bg-').replace('500', '100')} dark:bg-opacity-10`}>
-                          <Icon className={`w-4 h-4 ${color}`} />
+                      <div className={`p-2 rounded-lg ${color.replace('text-', 'bg-')}`}>
+                          <Icon className="w-4 h-4 text-white" />
                       </div>
                   </div>
                   
@@ -400,7 +400,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                         </Tooltip>
                     </TooltipProvider>
                 }
-                icon={DollarSign}
+                icon={() => <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-5 h-5" alt="J" />}
                 color="bg-green-600"
             />
             <Link href="/dashboard/analytics/admin/view/payouts">
@@ -440,10 +440,11 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                 <InventoryCard title="Assets" counts={stats?.inventory?.products} icon={Layers} color="text-purple-500" />
                 <InventoryCard title="AI Apps" counts={stats?.inventory?.rapps} icon={Zap} color="text-blue-500" />
                 <InventoryCard title="Prompts" counts={stats?.inventory?.prompts} icon={BookOpen} color="text-indigo-500" />
-                <InventoryCard title="Courses" counts={stats?.inventory?.courses} icon={Crown} color="text-yellow-500" />
+                <InventoryCard title="Courses" counts={stats?.inventory?.courses} icon={GraduationCap} color="text-yellow-500" />
                 <InventoryCard title="Workshops" counts={stats?.inventory?.workshops} icon={Video} color="text-emerald-500" />
                 <InventoryCard title="Battle & Remixes" counts={stats?.inventory?.battles} icon={Swords} color="text-orange-500" />
                 <InventoryCard title="Blogs" counts={stats?.inventory?.blogs} icon={Image} color="text-pink-500" />
+                <InventoryCard title="Models" counts={stats?.inventory?.models} icon={Box} color="text-cyan-500" />
              </div>
         </div>
 
