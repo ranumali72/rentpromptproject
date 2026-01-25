@@ -203,7 +203,7 @@ const BlogItem = React.memo<{
                   Edit
                 </Link>
                 <div className="flex items-center space-x-2 hover:bg-accent/30 rounded-b-lg">
-                  {(role === "admin" || data.status !== "approved") && (
+                  {( data.status !== "approved") && (
                     <ActionBtn
                       slug={data.id}
                       collectionName="blogs"

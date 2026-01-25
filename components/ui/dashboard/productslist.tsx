@@ -174,7 +174,7 @@ const ProductCard = memo(
                       <Pencil className="text-muted-foreground h-4 w-4 mr-2" />
                       Edit
                     </Link>
-
+{product.approvedForSale !== "approved" && (
                     <div className="flex items-center space-x-2 hover:bg-accent/30 rounded-b-lg">
                       {/* <Trash className="text-gray-400 h-4" />  */}
                       <ActionBtn
@@ -186,6 +186,7 @@ const ProductCard = memo(
                         onDeleteSuccess={() => onDeleteSuccess(product.id)}
                       />
                     </div>
+                    )}
                   </div>
                 )}
               </div>
