@@ -8,6 +8,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "../ui/button";
 import { validateCourseAccess } from "@/lib/academy-validation";
 import { Course } from "./courseDetail";
+import { Star } from "lucide-react";
 import CourseEnrollmentModal from "./CourseEnrollmentModal";
 
 const AcademyFooter = ({ courseId }: { courseId?: string }) => {
@@ -291,7 +292,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
         </div>
         <div className="pb-4 sm:pb-4 justify-center lg:justify-start gap-4   sm:flex-row">
           <p className="text-muted-foreground text-center text-xs">
-            ©{currentYear} CREX RentPrompts Pvt Ltd. All rights reserved.
+            ©{currentYear} Rentprompts, LLC. All rights reserved.
           </p>
         </div>
 
@@ -299,7 +300,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
 
         {courseId && (
           <div
-            className={`lg:hidden fixed bottom-0 left-0 w-full
+            className={`xl:hidden fixed bottom-0 left-0 w-full
           bg-black/80 backdrop-blur-md border-t border-white/30 shadow-lg z-50
          transition-transform duration-300 ease-in-out
           ${showFooter ? "translate-y-0" : "translate-y-full"}`}
@@ -317,14 +318,37 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                       {course?.cost === 0 ? (
                         "Free"
                       ) : (
-                        `₹${course?.cost}`
+                        `₹${Number(course?.cost).toLocaleString('en-IN')}`
                       )}
                     </p>
                     {course?.originalPrice && course.originalPrice > (course.cost ?? 0) && (
                       <span className="text-sm text-gray-400 line-through">
-                        ₹{course.originalPrice}
+                        ₹{Number(course.originalPrice).toLocaleString('en-IN')}
                       </span>
                     )}
+                  </div>
+                  {/* Rating Section in Footer */}
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <div className="flex items-center">
+                      {[...Array(5)].map((_, i) => {
+                        const ratingValue = Number((course as any)?.rating || 4.5);
+                        const fillPercentage = Math.max(0, Math.min(100, (ratingValue - i) * 100));
+                        return (
+                          <div key={i} className="relative w-3 h-3">
+                            <Star className="w-3 h-3 text-white/30" />
+                            <div
+                              className="absolute inset-0 overflow-hidden"
+                              style={{ width: `${fillPercentage}%` }}
+                            >
+                              <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <span className="text-[10px] text-gray-400">
+                      ({(course as any)?.rating || "4.5"})
+                    </span>
                   </div>
                 </div>
                 <Button

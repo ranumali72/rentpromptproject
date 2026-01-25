@@ -826,7 +826,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
               {/* Main Heading */}
               <div className="space-y-3">
                 <h1 className="text-lg sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary-foreground leading-tight">
-                  5000+ Premium
+                  AI Marketplace for Prompts, Tools, and Agents
                   <span className="block bg-gradient-to-r from-secondary-foreground via-primary to-secondary-foreground bg-clip-text text-transparent">
                     Digital Products
                   </span>

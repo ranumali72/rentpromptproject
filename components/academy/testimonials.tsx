@@ -183,7 +183,7 @@ const TestimonialsSection = () => (
     <div className="max-w-full mx-auto px-4 md:px-6 lg:px-6">
       <div className="text-muted-foreground  font-semibold text-xs sm:text-sm mb-2 tracking-wide uppercase">HEAR IT FROM THEM</div>
       <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 mb-8 sm:mb-12">
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900">Ambitious People 🤍 Us</h2>
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-secondary-foreground">Ambitious People 🤍 Us</h2>
       </div>
     </div>
     <div className="w-full flex flex-col gap-y-4">

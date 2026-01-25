@@ -106,7 +106,7 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto">
+            <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-hidden">
                 <DialogHeader>
                     <DialogTitle>
                         Register your query
