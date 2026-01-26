@@ -15,7 +15,7 @@ const DashFooter = () => {
             </Link>
           </div>
           <p className=" text-xs md:flex hidden  min-h-[1rem]">
-              © {new Date().getFullYear()} CREX RentPrompts Pvt Ltd. All rights reserved.
+              © {new Date().getFullYear()} Rentprompts, LLC. All rights reserved.
             </p>
         <div className="flex mt-2 lg:mt-0 items-center lg:items-center lg:justify-start justify-center space-x-6 text-white">
               <Link
@@ -97,7 +97,7 @@ const DashFooter = () => {
 
             </div>
             <p className="text-xs md:hidden flex min-h-[1rem] justify-center">
-              © {new Date().getFullYear()} CREX RentPrompts Pvt Ltd. All rights reserved.
+              © {new Date().getFullYear()} Rentprompts, LLC. All rights reserved.
             </p>
       </div>
     </footer>
