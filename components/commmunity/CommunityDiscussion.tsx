@@ -30,7 +30,7 @@ const cardsData = [
 
 const CommunityDiscussion = () => {
   return (
-    <div className="mx-auto max-w-6xl py-10 px-4 sm:px-8 rounded-xl bg-background text-foreground">
+    <div className="container mx-auto px-4 py-10 rounded-xl bg-background text-foreground">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}

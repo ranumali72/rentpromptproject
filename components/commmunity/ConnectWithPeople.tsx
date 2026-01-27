@@ -13,7 +13,7 @@ import Link from "next/link";
 
 export function GlowingEffectDemo() {
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 md:pb-24">
+    <div className="container mx-auto px-4 pb-12 md:pb-24">
       <h2 className="text-3xl md:text-4xl font-medium text-secondary-foreground mb-10">
         Connect With Community
       </h2>

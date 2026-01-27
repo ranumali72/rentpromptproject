@@ -440,10 +440,10 @@ export default function CommunityEngagement() {
                     {/* Header Row */}
                     <div className="flex flex-col gap-0.5 w-full md:w-auto">
                         <h3 className="text-xl text-secondary-foreground md:text-3xl font-black flex items-center gap-2">
-                             <Crown className="w-5 h-5 md:w-8 md:h-8 text-yellow-500 fill-yellow-500/20" />
+                             {/* <Crown className="w-5 h-5 md:w-8 md:h-8 text-secondary-foreground fill-secondary-foreground" /> */}
                             Top Earners
                         </h3>
-                         <p className="text-muted-foreground font-medium tracking-wide text-[10px] md:text-sm pl-7 md:pl-10">
+                         <p className="text-muted-foreground font-medium tracking-wide text-[10px] md:text-sm">
                             Ranked by <span className="text-foreground font-bold">Battles</span> & <span className="text-foreground font-bold">Remixes</span> Earnings.
                         </p>
                     </div>
@@ -457,7 +457,7 @@ export default function CommunityEngagement() {
                                 className={cn(
                                     "px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none",
                                     timeFilter === period 
-                                        ? "bg-yellow-500/20 border-yellow-500 text-yellow-500 shadow-[0_0_10px_rgba(234,179,8,0.2)]" 
+                                        ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
                                         : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
                                 )}
                             >
@@ -612,7 +612,7 @@ export default function CommunityEngagement() {
                     {/* Header Row: Title (Left) + View All (Right on Mobile) */}
                     <div className="flex items-center justify-between w-full md:w-auto">
                         <h3 className="text-xl md:text-3xl text-secondary-foreground font-black flex items-center gap-2">
-                            <Trophy className="w-5 h-5 md:w-8 md:h-8 text-yellow-500 fill-yellow-500/20" /> 
+                            {/* <Trophy className="w-5 h-5 md:w-8 md:h-8 text-secondary-foreground fill-yellow-50/20" />  */}
                             Hall of Fame
                         </h3>
                          <Link href="/generate/ai-chat?mode=remix" className="text-xs text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 md:hidden">
@@ -705,7 +705,7 @@ export default function CommunityEngagement() {
                                         {index + 1}
                                     </div>
                                     {/* Inner white fill for contrast if needed, or keeping it outlined as per Netflix style often implies outline or big numbering */}
-                                    <div className="absolute -left-2 md:-left-6 bottom-0 z-10 text-[6rem] md:text-[9rem] leading-none font-black text-black/50 select-none transition-opacity duration-300 group-hover:opacity-0">
+                                    <div className="absolute -left-2 md:-left-6 bottom-0 z-40 text-[6rem] md:text-[9rem] leading-none font-black text-black/50 select-none transition-opacity duration-300 group-hover:opacity-0">
                                         {index + 1}
                                     </div>
 

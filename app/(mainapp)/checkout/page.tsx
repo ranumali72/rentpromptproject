@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { Loader2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -7,7 +8,7 @@ import Image from "next/image";
 
 const Checkout = () => {
   const searchParams = useSearchParams();
-  const [loading, setLoading] = useState<boolean>(true);
+  const [processingPayment, setProcessingPayment] = useState<'PHONEPE' | 'RAZORPAY' | null>(null);
   const [couponCode, setCouponCode] = useState<string>("");
   const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
   const [couponLoading, setCouponLoading] = useState<boolean>(false);
@@ -139,6 +140,7 @@ const Checkout = () => {
     pricePackageId: string;
   }) => {
     try {
+      setProcessingPayment('RAZORPAY');
       await loadRazorpayScript();
       if (type === 'workshop') {
         let orderId = existingOrderId;
@@ -165,6 +167,7 @@ const Checkout = () => {
           if (!orderRes.ok) {
             console.error("Order creation failed:", orderRes.status, orderRes.statusText);
             toast.error("Failed to create workshop order");
+            setProcessingPayment(null);
             return;
           }
           
@@ -172,6 +175,7 @@ const Checkout = () => {
           
           if (!orderBody.success || !orderBody.order) {
             toast.error("Failed to create workshop order: " + (orderBody.message || 'Unknown error'));
+            setProcessingPayment(null);
             return;
           }
           orderId = orderBody.order.id;
@@ -195,6 +199,7 @@ const Checkout = () => {
         const initBody = await initRes.json();
         if (!initBody.success) {
           toast.error("Failed to initialize payment");
+          setProcessingPayment(null);
           return;
         }
         const { id, amount, currency } = initBody.razorpayOrder || initBody.data;
@@ -249,6 +254,7 @@ const Checkout = () => {
         } as any;
         const paymentObject = new (window as any).Razorpay(options);
         paymentObject.open();
+        setProcessingPayment(null);
         return;
       }
       if (type === 'course') {
@@ -263,11 +269,13 @@ const Checkout = () => {
         );
         if (!orderRes.ok) {
           toast.error("Failed to create course order");
+          setProcessingPayment(null);
           return;
         }
         const orderBody = await orderRes.json();
         if (!orderBody.success || !orderBody.order) {
           toast.error(orderBody.message || 'Failed to create course order');
+          setProcessingPayment(null);
           return;
         }
         // Free course: redirect immediately with optional pdfUrl
@@ -276,6 +284,7 @@ const Checkout = () => {
           const qp = new URLSearchParams({ orderId: String(orderBody.order.id) });
           if (userEmail) qp.set('email', String(userEmail));
           router.push(`/thank-you/course-success?${qp.toString()}`);
+          setProcessingPayment(null);
           return;
         }
         const orderId = orderBody.order.id;
@@ -288,6 +297,7 @@ const Checkout = () => {
         const initBody = await initRes.json();
         if (!initRes.ok || !initBody.success) {
           toast.error("Failed to initialize payment");
+          setProcessingPayment(null);
           return;
         }
         const { razorpayOrderId, amount, currency, keyId } = initBody;
@@ -327,6 +337,7 @@ const Checkout = () => {
         } as any;
         const paymentObject = new (window as any).Razorpay(options);
         paymentObject.open();
+        setProcessingPayment(null);
         return;
       }
       // Coins / default flow
@@ -353,6 +364,7 @@ const Checkout = () => {
       
       if (!result) {
         console.log("Server error. Are you online?");
+        setProcessingPayment(null);
         return;
       }
       const body = await result.json();
@@ -483,7 +495,7 @@ const Checkout = () => {
       );
     } finally {
       toast.dismiss();
-      setLoading(false);
+      setProcessingPayment(null);
     }
   };
 
@@ -504,6 +516,7 @@ const Checkout = () => {
     if (packageName === "Enterprice") {
       router.push("/aboutus#write-to-us");
     } else {
+        setProcessingPayment('PHONEPE');
              if (type === 'workshop') {
          let orderId = existingOrderId;
          
@@ -529,6 +542,7 @@ const Checkout = () => {
            if (!orderRes.ok) {
              console.error("PhonePe Order creation failed:", orderRes.status, orderRes.statusText);
              toast.error("Failed to create workshop order");
+             setProcessingPayment(null);
              return;
            }
            
@@ -536,6 +550,7 @@ const Checkout = () => {
            
            if (!orderBody.success || !orderBody.order) {
              toast.error("Failed to create workshop order: " + (orderBody.message || 'Unknown error'));
+             setProcessingPayment(null);
              return;
            }
            orderId = orderBody.order.id;
@@ -558,6 +573,7 @@ const Checkout = () => {
         const initBody = await initRes.json();
         if (!initBody.success) {
           toast.error("Failed to initialize payment");
+          setProcessingPayment(null);
           return;
         }
         const paymentUrl = initBody.paymentUrl || initBody.data?.Url;
@@ -565,6 +581,7 @@ const Checkout = () => {
           return router.push(paymentUrl);
         }
         toast.error('Payment URL not found');
+        setProcessingPayment(null);
         return;
       }
       try {
@@ -580,17 +597,20 @@ const Checkout = () => {
           );
           if (!orderRes.ok) {
             toast.error("Failed to create course order");
+            setProcessingPayment(null);
             return;
           }
           const orderBody = await orderRes.json();
           if (!orderBody.success || !orderBody.order) {
             toast.error(orderBody.message || 'Failed to create course order');
+            setProcessingPayment(null);
             return;
           }
           if (orderBody.paymentDetails?.requiresPayment === false) {
             toast.success(orderBody.message || 'Enrollment successful!');
             const qp = new URLSearchParams({ orderId: String(orderBody.order.id) });
             if (userEmail) qp.set('email', String(userEmail));
+            setProcessingPayment(null);
             return router.push(`/thank-you/course-success?${qp.toString()}`);
           }
           const orderId = orderBody.order.id;
@@ -602,6 +622,7 @@ const Checkout = () => {
           const initBody = await initRes.json();
           if (!initRes.ok || !initBody.success) {
             toast.error("Failed to initialize payment");
+            setProcessingPayment(null);
             return;
           }
           const paymentUrl = initBody.paymentUrl || initBody.data?.Url;
@@ -626,12 +647,14 @@ const Checkout = () => {
           if (!orderRes.ok) {
             const error = await orderRes.json().catch(() => ({}));
             toast.error(error.message || 'Failed to create workshop order');
+            setProcessingPayment(null);
             return;
           }
           
           const orderBody = await orderRes.json();
           if (!orderBody.success || !orderBody.order) {
             toast.error(orderBody.message || 'Failed to process workshop order');
+            setProcessingPayment(null);
             return;
           }
           
@@ -639,6 +662,7 @@ const Checkout = () => {
           if (orderBody.paymentDetails?.requiresPayment === false) {
             toast.success(`Enrollment successful for ${packageName}!`);
             return router.push(`/thank-you/workshop-success?orderId=${orderBody.order.id}&title=${encodeURIComponent(packageName || '')}`);
+            // Don't setProcessingPayment(null) here because we are redirecting
           }
           
           // For paid workshops, initialize PhonePe payment
@@ -659,6 +683,7 @@ const Checkout = () => {
           const initBody = await initRes.json();
           if (!initRes.ok || !initBody.success) {
             toast.error(initBody.message || 'Failed to initialize payment');
+            setProcessingPayment(null);
             return;
           }
           
@@ -668,6 +693,7 @@ const Checkout = () => {
           }
           
           toast.error('Payment URL not found');
+          setProcessingPayment(null);
           return;
         }
         
@@ -695,6 +721,7 @@ const Checkout = () => {
 
         if (!result) {
           console.log("Server error. Are you online?");
+          setProcessingPayment(null);
           return;
         }
         const body = await result.json();
@@ -707,8 +734,9 @@ const Checkout = () => {
             "Error initiating payment, Please reach out to support team."
           );
         }
-        setLoading(false);
+        setProcessingPayment(null);
       } catch (error) {
+        setProcessingPayment(null);
         toast.error(
           "Error initiating payment, Please reach out to support team."
         );
@@ -845,7 +873,10 @@ const Checkout = () => {
 
         <div className="space-y-4">
           <button
-            className="w-full bg-indigo-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-indigo-700 transition"
+            disabled={processingPayment !== null}
+            className={`w-full bg-indigo-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-indigo-700 transition ${
+              processingPayment !== null ? "opacity-70 cursor-not-allowed" : ""
+            }`}
             onClick={() =>
               handlePhonePe({
                 pricePackageId: packageId,
@@ -853,17 +884,24 @@ const Checkout = () => {
               })
             }
           >
-            <Image
-              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/phonepe logo.png`}
-              alt="PhonePe"
-              width={24}
-              height={24}
-              className="w-6 h-6"
-            />
-            <span>Pay with PhonePe</span>
+            {processingPayment === 'PHONEPE' ? (
+              <Loader2 className="w-6 h-6 animate-spin" />
+            ) : (
+              <Image
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/phonepe logo.png`}
+                alt="PhonePe"
+                width={24}
+                height={24}
+                className="w-6 h-6"
+              />
+            )}
+            <span>{processingPayment === 'PHONEPE' ? "Processing..." : "Pay with PhonePe"}</span>
           </button>
           <button
-            className="w-full bg-blue-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-blue-700 transition"
+            disabled={processingPayment !== null}
+            className={`w-full bg-blue-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-blue-700 transition ${
+              processingPayment !== null ? "opacity-70 cursor-not-allowed" : ""
+            }`}
             onClick={() =>
               displayRazorpay({
                 pricePackageId: packageId,
@@ -871,14 +909,18 @@ const Checkout = () => {
               })
             }
           >
-            <Image
-              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/razorpay logo.png`}
-              alt="Razorpay"
-              width={24}
-              height={24}
-              className="w-6 h-6"
-            />
-            <span>Pay with Razorpay</span>
+            {processingPayment === 'RAZORPAY' ? (
+              <Loader2 className="w-6 h-6 animate-spin" />
+            ) : (
+              <Image
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/razorpay logo.png`}
+                alt="Razorpay"
+                width={24}
+                height={24}
+                className="w-6 h-6"
+              />
+            )}
+            <span>{processingPayment === 'RAZORPAY' ? "Processing..." : "Pay with Razorpay"}</span>
           </button>
         </div>
       </div>
