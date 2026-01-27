@@ -7,14 +7,37 @@ import axios from 'axios'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-export const ExportOrdersButton = () => {
+export const ExportOrdersButton = ({ dateRange, isAdmin = false }: { dateRange: string, isAdmin?: boolean }) => {
     const [isExporting, setIsExporting] = useState(false)
 
     const handleExport = async () => {
         setIsExporting(true)
         try {
-            // Fetch orders with a high limit to get "all" (or most reasonable amount)
-            const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/orders/get-user-orders?limit=1000&sort=-createdAt`, { 
+            // Calculate Date Filter
+            let startDate: Date | null = null
+            const now = new Date()
+
+            if (dateRange && dateRange !== 'all') {
+                 startDate = new Date()
+                 const days = parseInt(dateRange.replace('d', ''))
+                 if (!isNaN(days)) {
+                     startDate.setDate(now.getDate() - days)
+                 }
+            }
+
+            // Build Query - use admin-orders endpoint for admin, get-user-orders otherwise
+            const baseEndpoint = isAdmin 
+                ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/orders/admin-orders`
+                : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/orders/get-user-orders`
+            
+            let query = `${baseEndpoint}?limit=1000&sort=-createdAt`
+
+            if (startDate) {
+                query += `&where[createdAt][greater_than_equal]=${startDate.toISOString()}`
+            }
+
+            // Fetch orders
+            const response = await axios.get(query, { 
                 withCredentials: true 
             })
             
@@ -26,8 +49,10 @@ export const ExportOrdersButton = () => {
                 return
             }
 
-            // CSV Header
-            let csvContent = "Date,Order ID,Joules,Amount,Method,Status\n"
+            // CSV Header - include Email for admin export
+            let csvContent = isAdmin 
+                ? "Date,User Email,Username,Order ID,Joules,Amount,Method,Status\n"
+                : "Date,Order ID,Joules,Amount,Method,Status\n"
 
             orders.forEach((order: any) => {
                 let dateStr = 'N/A'
@@ -53,9 +78,15 @@ export const ExportOrdersButton = () => {
                 const amount = order.total || 0
                 const method = order.paymentMethod || 'N/A'
                 const status = order.status || 'pending'
+                const userEmail = order.userEmail || 'N/A'
+                const userName = order.userName || 'N/A'
 
-                // Standard CSV format
-                csvContent += `${dateStr},${id},${joules},${amount},${method},${status}\n`
+                // Standard CSV format - include email for admin export
+                if (isAdmin) {
+                    csvContent += `${dateStr},"${userEmail}","${userName}",${id},${joules},${amount},${method},${status}\n`
+                } else {
+                    csvContent += `${dateStr},${id},${joules},${amount},${method},${status}\n`
+                }
             })
 
             const fileName = `my_orders_${new Date().toISOString().split('T')[0]}.csv`

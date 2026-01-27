@@ -367,7 +367,7 @@ const page = () => {
             Policy, please contact:
           </p>
           <ul className="list-disc pl-14 mb-4">
-          <li>Rentprompts, LLC</li>
+          <li>Rentprompts</li>
             <li>Email : support@rentprompts.com</li>
             <li>Contact No : +918269807129</li>
             <li>Address : 221 W 9th St Wilmington ,DE 19801</li>

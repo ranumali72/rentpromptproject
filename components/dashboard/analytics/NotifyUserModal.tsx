@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import axios from 'axios'
-import { Send, Mail, X, Bell } from 'lucide-react'
+import { Send, Mail, X, Bell, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -12,6 +12,100 @@ export const NotifyUserModal = () => {
     const [message, setMessage] = useState('')
     const [sendEmail, setSendEmail] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
+
+    // Email autocomplete state
+    const [emailSuggestions, setEmailSuggestions] = useState<string[]>([])
+    const [showSuggestions, setShowSuggestions] = useState(false)
+    const [isSearching, setIsSearching] = useState(false)
+    const [searchError, setSearchError] = useState('')
+    const debounceRef = useRef<NodeJS.Timeout | null>(null)
+    const inputRef = useRef<HTMLInputElement>(null)
+    const dropdownRef = useRef<HTMLDivElement>(null)
+
+    // Debounced email search
+    const searchEmails = useCallback(async (query: string) => {
+        if (query.length < 3) {
+            setEmailSuggestions([])
+            setSearchError(query.length > 0 ? 'Type at least 3 characters to search' : '')
+            setShowSuggestions(query.length > 0)
+            return
+        }
+
+        setIsSearching(true)
+        setSearchError('')
+        try {
+            const res = await axios.get(
+                `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/search-emails`,
+                { 
+                    params: { query },
+                    withCredentials: true 
+                }
+            )
+            if (res.data.success) {
+                setEmailSuggestions(res.data.emails || [])
+                setShowSuggestions(true)
+                if (res.data.emails?.length === 0) {
+                    setSearchError('No matching users found')
+                }
+            }
+        } catch (error: any) {
+            console.error('Email search error:', error)
+            setSearchError('Failed to search emails')
+            setEmailSuggestions([])
+        } finally {
+            setIsSearching(false)
+        }
+    }, [])
+
+    // Handle input change with debounce
+    const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value
+        setEmail(value)
+
+        // Clear previous timeout
+        if (debounceRef.current) {
+            clearTimeout(debounceRef.current)
+        }
+
+        // Debounce the search
+        debounceRef.current = setTimeout(() => {
+            searchEmails(value.trim())
+        }, 300)
+    }
+
+    // Handle email selection from dropdown
+    const handleSelectEmail = (selectedEmail: string) => {
+        setEmail(selectedEmail)
+        setShowSuggestions(false)
+        setEmailSuggestions([])
+        setSearchError('')
+    }
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (
+                dropdownRef.current && 
+                !dropdownRef.current.contains(event.target as Node) &&
+                inputRef.current &&
+                !inputRef.current.contains(event.target as Node)
+            ) {
+                setShowSuggestions(false)
+            }
+        }
+
+        document.addEventListener('mousedown', handleClickOutside)
+        return () => document.removeEventListener('mousedown', handleClickOutside)
+    }, [])
+
+    // Cleanup debounce on unmount
+    useEffect(() => {
+        return () => {
+            if (debounceRef.current) {
+                clearTimeout(debounceRef.current)
+            }
+        }
+    }, [])
 
     const handleSend = async () => {
         if (!email || !message) {
@@ -61,10 +155,10 @@ export const NotifyUserModal = () => {
                         >
                             {/* Header */}
                             <div className="p-4 border-b flex justify-between items-center bg-muted/30">
-                                <h3 className="font-semibold flex items-center gap-2">
+                                <h4 className="font-semibold flex items-center gap-2">
                                     <Send className="w-4 h-4 text-primary" />
                                     Send Notification
-                                </h3>
+                                </h4>
                                 <button 
                                     onClick={() => setIsOpen(false)}
                                     className="p-1 hover:bg-muted rounded-full transition-colors"
@@ -80,12 +174,54 @@ export const NotifyUserModal = () => {
                                     <div className="relative">
                                         <Mail className="absolute left-3 top-2.5 w-4 h-4 text-muted-foreground" />
                                         <input 
+                                            ref={inputRef}
                                             type="email" 
-                                            placeholder="user@example.com"
-                                            className="w-full pl-9 p-2 rounded-md border bg-background text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                                            placeholder="Start typing to search..."
+                                            className={`w-full pl-9 pr-8 p-2 border bg-background text-sm focus:ring-2 focus:ring-primary/20 outline-none ${showSuggestions && (emailSuggestions.length > 0 || isSearching || searchError) ? 'rounded-t-md' : 'rounded-md'}`}
                                             value={email}
-                                            onChange={e => setEmail(e.target.value)}
+                                            onChange={handleEmailChange}
+                                            onFocus={() => {
+                                                // Only show suggestions on focus if we have content to show
+                                                if (emailSuggestions.length > 0 || searchError) {
+                                                    setShowSuggestions(true)
+                                                }
+                                            }}
+                                            autoComplete="off"
                                         />
+                                        {isSearching && (
+                                            <Loader2 className="absolute right-3 top-2.5 w-4 h-4 text-muted-foreground animate-spin" />
+                                        )}
+                                        
+                                        {/* Email suggestions dropdown */}
+                                        {showSuggestions && (
+                                            <div 
+                                                ref={dropdownRef}
+                                                className="absolute z-10 w-full bg-card border border-t-0 rounded-b-md shadow-lg max-h-48 overflow-y-auto no-scrollbar"
+                                            >
+                                                {isSearching ? (
+                                                    <div className="p-3 text-sm text-muted-foreground flex items-center gap-2">
+                                                        <Loader2 className="w-4 h-4 animate-spin" />
+                                                        Searching...
+                                                    </div>
+                                                ) : searchError ? (
+                                                    <div className="p-3 text-sm text-muted-foreground">
+                                                        {searchError}
+                                                    </div>
+                                                ) : emailSuggestions.length > 0 ? (
+                                                    emailSuggestions.map((suggestedEmail, index) => (
+                                                        <button
+                                                            key={index}
+                                                            type="button"
+                                                            onClick={() => handleSelectEmail(suggestedEmail)}
+                                                            className="w-full px-3 py-2 text-left text-sm hover:bg-muted transition-colors flex items-center gap-2"
+                                                        >
+                                                            <Mail className="w-4 h-4 text-muted-foreground" />
+                                                            {suggestedEmail}
+                                                        </button>
+                                                    ))
+                                                ) : null}
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                                 <div className="flex flex-col gap-2">
