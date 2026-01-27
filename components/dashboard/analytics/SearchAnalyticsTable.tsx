@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TrendingUp, Search, ArrowLeft, ArrowRight } from 'lucide-react'
+import Link from 'next/link'
 
 interface SearchStat {
     id: string
@@ -16,7 +17,12 @@ interface SearchStat {
 
 import { Button } from "@/components/ui/button"
 
-export const SearchAnalyticsTable = ({ dateRange }: { dateRange: string }) => {
+interface SearchAnalyticsTableProps {
+    dateRange: string
+    isWidget?: boolean
+}
+
+export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnalyticsTableProps) => {
     const [data, setData] = useState<SearchStat[]>([])
     const [loading, setLoading] = useState(true)
     const [page, setPage] = useState(1)
@@ -31,8 +37,8 @@ export const SearchAnalyticsTable = ({ dateRange }: { dateRange: string }) => {
         const fetchData = async () => {
             setLoading(true)
             try {
-                // Fetch paginated data (limit=5 as requested)
-                const res = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/analytics/search/admin?range=${dateRange}&page=${page}&limit=5`, {
+                const limit = isWidget ? 5 : 10
+                const res = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/analytics/search/admin?range=${dateRange}&page=${page}&limit=${limit}`, {
                     withCredentials: true
                 })
                 if (res.data) {
@@ -40,7 +46,7 @@ export const SearchAnalyticsTable = ({ dateRange }: { dateRange: string }) => {
                         setData(res.data.docs)
                         setTotalPages(res.data.totalPages || 1)
                     } else if (Array.isArray(res.data.data)) {
-                        setData(res.data.data.slice(0, 5))
+                        setData(res.data.data.slice(0, limit))
                     }
                 }
             } catch (e) {
@@ -50,91 +56,104 @@ export const SearchAnalyticsTable = ({ dateRange }: { dateRange: string }) => {
             }
         }
         fetchData()
-    }, [dateRange, page])
+    }, [dateRange, page, isWidget])
 
-    // REMOVED top-level loading check to prevent layout shift
-    
     // No Data State (Only if not loading)
     if (!loading && data.length === 0 && page === 1) {
         return (
-            <Card className="w-full bg-slate-950 border-slate-800">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><Search className="w-5 h-5 text-purple-400"/> Search Analytics</CardTitle>
-                </CardHeader>
-                <CardContent className="text-center text-slate-400 py-10">
+            <div className="space-y-4">
+                <div className="flex items-center justify-between gap-4">
+                    <h3 className="text-lg font-semibold flex items-center gap-2">
+                        <Search className="w-5 h-5 text-purple-500" />
+                        {isWidget ? "Top Search Queries" : "All Search Queries"}
+                    </h3>
+                    {isWidget && (
+                        <Link href="/dashboard/analytics/admin/view/search">
+                            <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center">
+                                View Full List <ArrowRight className="w-3 h-3 ml-1" />
+                            </div>
+                        </Link>
+                    )}
+                </div>
+                <div className="rounded-xl border bg-card shadow-sm p-8 text-center text-muted-foreground">
                     No search data recorded for this period.
-                </CardContent>
-            </Card>
+                </div>
+            </div>
         )
     }
 
     return (
-        <Card className="w-full bg-slate-950 border-slate-800 transition-all duration-200">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-white">
-                    <Search className="w-5 h-5 text-purple-400"/> 
-                    Top Search Queries
-                </CardTitle>
-                <CardDescription>
-                    What users are searching for and what they are finding.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="rounded-md border border-slate-800 min-h-[300px]">
-                    <Table containerClassName="scrollbar-hide">
-                        <TableHeader className="bg-slate-900/50">
-                            <TableRow className="border-slate-800 hover:bg-transparent">
-                                <TableHead className="text-slate-400">Query</TableHead>
-                                <TableHead className="text-slate-400 text-right">Volume</TableHead>
-                                <TableHead className="text-slate-400 text-right">Avg. Supply</TableHead>
-                                <TableHead className="text-slate-400 text-center">Status</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {loading ? (
-                                // SKELETON LOADING STATE (Preserves Layout)
-                                Array.from({ length: 5 }).map((_, i) => (
-                                    <TableRow key={i} className="border-slate-800">
-                                        <TableCell><Skeleton className="h-4 w-32 bg-slate-800 dark:bg-slate-700" /></TableCell>
-                                        <TableCell className="text-right"><Skeleton className="h-4 w-8 ml-auto bg-slate-800 dark:bg-slate-700" /></TableCell>
-                                        <TableCell className="text-right"><Skeleton className="h-4 w-8 ml-auto bg-slate-800 dark:bg-slate-700" /></TableCell>
-                                        <TableCell className="text-center"><Skeleton className="h-6 w-20 mx-auto bg-slate-800 dark:bg-slate-700 rounded-full" /></TableCell>
-                                    </TableRow>
-                                ))
-                            ) : (
-                                data.map((item) => (
-                                    <TableRow key={item.id} className="border-slate-800 hover:bg-slate-900/50 animate-in fade-in-50">
-                                        <TableCell className="font-medium text-slate-200 capitalize">{item.query}</TableCell>
-                                        <TableCell className="text-right text-slate-300 font-bold">{item.count}</TableCell>
-                                        <TableCell className="text-right text-slate-300">{Math.round(item.avgResultsFound)}</TableCell>
-                                        <TableCell className="text-center">
-                                            {item.avgResultsFound === 0 ? (
-                                                <Badge variant="destructive" className="bg-red-900/50 text-red-300 border-red-800">Missed Opportunity</Badge>
-                                            ) : item.avgResultsFound < 5 ? (
-                                                 <Badge variant="outline" className="border-yellow-700 text-yellow-500 bg-yellow-900/20">Low Supply</Badge>
-                                            ) : (
-                                                <Badge variant="outline" className="border-green-800 text-green-400 bg-green-900/20">Healthy</Badge>
-                                            )}
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </div>
+        <div className="space-y-4">
+            {/* Header */}
+            <div className="flex items-center justify-between md:justify-start gap-4">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                    <Search className="w-5 h-5 text-purple-500" />
+                    {isWidget ? "Top Search Queries" : "All Search Queries"}
+                </h3>
+                {isWidget && (
+                    <Link href="/dashboard/analytics/admin/view/search">
+                        <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center">
+                            View Full List <ArrowRight className="w-3 h-3 ml-1" />
+                        </div>
+                    </Link>
+                )}
+            </div>
 
-                {/* Pagination Controls */}
+            <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
+                <Table containerClassName="scrollbar-hide">
+                    <TableHeader>
+                        <TableRow className="bg-muted/50 hover:bg-muted/50">
+                            <TableHead>Query</TableHead>
+                            <TableHead className="text-right">Volume</TableHead>
+                            <TableHead className="text-right">Avg. Supply</TableHead>
+                            <TableHead className="text-center">Status</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {loading ? (
+                            Array.from({ length: 5 }).map((_, i) => (
+                                <TableRow key={i}>
+                                    <TableCell><Skeleton className="h-4 w-32 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    <TableCell className="text-right"><Skeleton className="h-4 w-8 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    <TableCell className="text-right"><Skeleton className="h-4 w-8 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    <TableCell className="text-center"><Skeleton className="h-6 w-20 mx-auto bg-slate-200 dark:bg-slate-700 rounded-full" /></TableCell>
+                                </TableRow>
+                            ))
+                        ) : (
+                            data.map((item) => (
+                                <TableRow key={item.id} className="border-b hover:bg-muted/50 transition-colors">
+                                    <TableCell className="font-medium capitalize">{item.query}</TableCell>
+                                    <TableCell className="text-right font-bold">{item.count}</TableCell>
+                                    <TableCell className="text-right">{item.avgResultsFound.toLocaleString(undefined, { maximumFractionDigits: 1 })}</TableCell>
+                                    <TableCell className="text-center">
+                                        {item.avgResultsFound === 0 ? (
+                                            <Badge variant="destructive" className="bg-red-900/50 text-red-300 border-red-800">Missed Opportunity</Badge>
+                                        ) : item.avgResultsFound < 5 ? (
+                                             <Badge variant="outline" className="border-yellow-700 text-yellow-500 bg-yellow-900/20">Low Supply</Badge>
+                                        ) : (
+                                            <Badge variant="outline" className="border-green-800 text-green-400 bg-green-900/20">Healthy</Badge>
+                                        )}
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        )}
+                    </TableBody>
+                </Table>
+            </div>
+
+            {/* Pagination Controls - Only show in non-widget mode */}
+            {!isWidget && totalPages > 1 && (
                 <div className="flex items-center justify-center gap-4 mt-4">
                      <Button 
                         variant="outline" 
                         size="icon" 
                         onClick={() => setPage(p => Math.max(1, p - 1))}
                         disabled={page === 1 || loading}
-                        className="bg-slate-900 border-slate-800 hover:bg-slate-800 text-slate-200 rounded-full shadow-sm"
+                        className="rounded-full shadow-sm"
                     >
                         <ArrowLeft className="w-4 h-4" /> 
                     </Button>
-                    <div className="text-sm font-medium text-slate-400 min-w-[100px] text-center">
+                    <div className="text-sm font-medium text-muted-foreground min-w-[100px] text-center">
                         Page {page} of {totalPages}
                     </div>
                     <Button 
@@ -142,14 +161,13 @@ export const SearchAnalyticsTable = ({ dateRange }: { dateRange: string }) => {
                         size="icon" 
                         onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                         disabled={page === totalPages || loading}
-                        className="bg-slate-900 border-slate-800 hover:bg-slate-800 text-slate-200 rounded-full shadow-sm"
+                        className="rounded-full shadow-sm"
                     >
                         <ArrowRight className="w-4 h-4" />
                     </Button>
                 </div>
-
-            </CardContent>
-        </Card>
+            )}
+        </div>
     )
 }
 
@@ -214,7 +232,7 @@ export const MarketOpportunities = () => {
                                 <Badge className="bg-indigo-500 hover:bg-indigo-600 mb-1 block w-fit ml-auto">
                                     {tip.totalCount} Searches
                                 </Badge>
-                                <span className="text-xs text-red-400 font-medium">Only {Math.round(tip.avgResults)} results</span>
+                                <span className="text-xs text-red-400 font-medium">Only {tip.avgResults.toLocaleString(undefined, { maximumFractionDigits: 1 })} results</span>
                             </div>
                         </div>
                     ))}

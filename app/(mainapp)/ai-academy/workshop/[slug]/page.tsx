@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { WorkshopViewTracker } from "@/components/WorkshopViewTracker";
 import { notFound } from "next/navigation";
 import WorkshopDetail from "@/components/academy/workshop-detail";
 import Loader from "@/components/Loader";
@@ -80,7 +82,8 @@ export default async function WorkshopPage({
         <TestimonialsSection />
 
         {/* Academy Footer */}
-        <AcademyFooter />
+        <AcademyFooter courseId={slug} />
+        <WorkshopViewTracker workshopId={workshop.id} />
       </>
     );
   } catch (error) {

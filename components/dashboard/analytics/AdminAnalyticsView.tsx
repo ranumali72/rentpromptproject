@@ -2,10 +2,14 @@
 import { NotifyUserModal } from './NotifyUserModal'
 import { AnalyticsSystemNotice } from './AnalyticsSystemNotice'
 import { SearchAnalyticsTable } from './SearchAnalyticsTable'
+import { AdminOrdersTable } from './AdminOrdersTable'
+import { AdminPayoutsTable } from './AdminPayoutsTable'
 import { useAdminStats } from '@/app/hooks/use-analytics'
 import { motion } from 'framer-motion'
-import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight } from 'lucide-react'
+import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight, Swords, Podcast, Wallet, Landmark, Video, GraduationCap, Box } from 'lucide-react'
 import Link from 'next/link'
+import { Leaderboard } from './AdminHeaderStats'
+import { AdminContentPerformance } from './AdminContentPerformance'
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -15,9 +19,30 @@ import {
     TooltipProvider,
     TooltipTrigger,
   } from "@/components/ui/tooltip"
+import { useState, useEffect, useRef } from 'react'
 
 export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
   const { data: stats, isLoading, error } = useAdminStats(dateRange || 'all')
+
+  // State to track which inventory card is showing details (only one at a time)
+  // IMPORTANT: Hooks must be at the top, before any conditional returns
+  const [activeInventoryCard, setActiveInventoryCard] = useState<string | null>(null)
+  const inventorySectionRef = useRef<HTMLDivElement>(null)
+
+  // Click outside handler to close popup
+  useEffect(() => {
+      const handleClickOutside = (event: MouseEvent) => {
+          if (inventorySectionRef.current && !inventorySectionRef.current.contains(event.target as Node)) {
+              setActiveInventoryCard(null)
+          }
+      }
+      if (activeInventoryCard) {
+          document.addEventListener('mousedown', handleClickOutside)
+      }
+      return () => {
+          document.removeEventListener('mousedown', handleClickOutside)
+      }
+  }, [activeInventoryCard])
 
   if (error) {
       return (
@@ -31,16 +56,9 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
   if (isLoading) {
       return (
         <div className="space-y-8 pb-10">
-            {/* Header Skeleton */}
-            <div className="flex justify-between items-center">
-                <div className="space-y-2">
-                    <Skeleton className="h-8 w-48" />
-                    <Skeleton className="h-4 w-64" />
-                </div>
-                <Skeleton className="h-10 w-32 rounded-md" /> 
-            </div>
 
             {/* Platform Financials Skeleton (Matches StatCard) */}
+                <Skeleton className="h-6 w-40 bg-slate-200 dark:bg-slate-700" />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[1,2,3,4].map(i => (
                     <div key={i} className="rounded-xl border bg-card p-6 shadow-sm h-[130px] flex flex-col justify-between">
@@ -59,8 +77,8 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
             {/* Content Inventory Skeleton (Matches Inventory Cards) */}
             <div>
                  <Skeleton className="h-6 w-40 mb-4 bg-slate-200 dark:bg-slate-700" />
-                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                    {[1,2,3,4,5].map(i => (
+                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {[1,2,3,4,5,6].map(i => (
                         <div key={i} className="bg-card border rounded-lg p-4 flex flex-col items-center justify-center text-center gap-3 h-[120px]">
                             <Skeleton className="h-8 w-8 rounded-full bg-primary/10" />
                             <Skeleton className="h-6 w-16 bg-slate-200 dark:bg-slate-700" />
@@ -70,62 +88,51 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                  </div>
             </div>
 
-             {/* Leaderboards Skeleton (Matches Leaderboard Table) */}
-             <div>
-                 <Skeleton className="h-6 w-56 mb-4 bg-slate-200 dark:bg-slate-700" />
-                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-                    {[1,2,3,4].map(i => (
-                        <div key={i} className="rounded-xl border bg-card/50 shadow-sm h-[300px]">
-                            <div className="p-4 border-b flex items-center gap-2">
-                                <Skeleton className="h-4 w-4 rounded-full bg-primary/10" />
-                                <Skeleton className="h-4 w-32 bg-slate-200 dark:bg-slate-700" />
-                            </div>
-                            <div className="p-4 space-y-4">
-                                {[1,2,3,4,5].map(j => (
-                                    <div key={j} className="flex justify-between items-center">
-                                        <div className="flex items-center gap-2 w-full">
-                                            <Skeleton className="h-3 w-4 bg-slate-200 dark:bg-slate-700" />
-                                            <Skeleton className="h-3 w-24 bg-slate-200 dark:bg-slate-700" />
-                                        </div>
-                                        <Skeleton className="h-4 w-12 bg-slate-200 dark:bg-slate-700" />
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    ))}
-                 </div>
-            </div>
+            <div className="space-y-6">
             
-             {/* Content Performance Skeleton */}
-             <div>
-                 <Skeleton className="h-6 w-56 mb-4" />
-                 <div className="grid gap-6 md:grid-cols-2">
-                    {[1,2].map(i => (
-                        <div key={i} className="rounded-xl border bg-card/50 shadow-sm h-[300px]">
-                            <div className="p-4 border-b flex items-center gap-2">
-                                <Skeleton className="h-4 w-4 rounded-full" />
-                                <Skeleton className="h-4 w-32" />
-                            </div>
-                            <div className="p-4 space-y-4">
-                                {[1,2,3,4,5].map(j => (
-                                    <div key={j} className="flex justify-between items-center">
-                                        <div className="flex items-center gap-2 w-full">
-                                            <Skeleton className="h-3 w-4" />
-                                            <Skeleton className="h-3 w-32" />
-                                        </div>
-                                        <Skeleton className="h-4 w-12" />
+                             {/* Detailed Performance Skeleton */}
+                             <div className="space-y-2">
+                                <Skeleton className="h-6 w-40 bg-slate-200 dark:bg-slate-700" />
+                                <div className="space-y-4">
+                                    
+                                    {/* Table Skeleton */}
+                                    <div className="rounded-xl border overflow-hidden h-[400px]">
+                                         <div className="bg-muted/50 p-4 border-b flex justify-between">
+                                             <Skeleton className="h-4 w-24 bg-slate-200 dark:bg-slate-700" />
+                                             <div className="flex gap-4">
+                                                 <Skeleton className="h-4 w-12 bg-slate-200 dark:bg-slate-700" />
+                                             </div>
+                                             <div className="flex gap-4">
+                                                 <Skeleton className="h-4 w-12 bg-slate-200 dark:bg-slate-700" />
+                                             </div>
+                                             <div className="flex gap-4">
+                                                 <Skeleton className="h-4 w-12 bg-slate-200 dark:bg-slate-700" />
+                                             </div>
+                                         </div>
+                                         <div className="p-4 space-y-4">
+                                             {[1,2,3,4,5].map(i => (
+                                                 <div key={i} className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
+                                                     <div className="flex items-center gap-3">
+                                                         <Skeleton className="h-4 w-4 bg-primary/10 rounded-full" />
+                                                         <Skeleton className="h-4 w-40 bg-slate-200 dark:bg-slate-700" />
+                                                     </div>
+                                                     <div className="flex gap-8">
+                                                         <Skeleton className="h-4 w-20 bg-slate-200 dark:bg-slate-700" />
+                                                         {/* <Skeleton className="h-4 w-16 bg-slate-200 dark:bg-slate-700" /> */}
+                                                     </div>
+                                                     <div className="flex gap-8">
+                                                         <Skeleton className="h-4 w-20 bg-slate-200 dark:bg-slate-700" />
+                                                     </div>
+                                                     <div className="flex gap-8">
+                                                         <Skeleton className="h-4 w-20 bg-slate-200 dark:bg-slate-700" />
+                                                     </div>
+                                                 </div>
+                                             ))}
+                                         </div>
                                     </div>
-                                ))}
-                            </div>
+                                </div>
+                             </div>
                         </div>
-                    ))}
-                 </div>
-            </div>
-            
-             {/* Search Table Skeleton */}
-             <div className="mt-8">
-                <Skeleton className="h-[400px] w-full rounded-xl" />
-            </div>
         </div>
       )
   }
@@ -144,7 +151,19 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
       </div>
   )
 
-  const Leaderboard = ({ title, data, icon: Icon, color, formatValue, viewId }: any) => (
+  const Leaderboard = ({ title, data, icon: Icon, color, formatValue, viewId, leaderboardType }: any) => {
+       const displayData = data?.slice(0, 5) || []
+       const hasMore = data?.length > 5
+
+       // Helper to get link for leaderboard item
+       const getLeaderboardLink = (item: any): string | null => {
+           if (leaderboardType === 'users' && item.user_name) {
+               return `/users/${item.user_name}`
+           }
+           return null
+       }
+
+       return (
        <div className="rounded-xl border bg-card/50 shadow-sm col-span-1 flex flex-col h-full">
             <div className="p-4 border-b flex items-center justify-between">
                 <h3 className="font-semibold flex items-center gap-2 text-sm">
@@ -155,71 +174,130 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
             <div className="p-0 flex-1 overflow-auto scrollbar-hide">
                 <table className="w-full text-xs md:text-sm">
                     <tbody>
-                        {data?.map((u: any, i: number) => (
+                        {displayData.map((u: any, i: number) => {
+                            const link = getLeaderboardLink(u)
+                            return (
                             <tr key={i} className="border-b last:border-0 hover:bg-muted/50">
-                                <td className="p-3 font-medium truncate max-w-[120px]">{i+1}. {u.name}</td>
+                                <td className="p-3 font-medium truncate max-w-[120px]">
+                                    {link ? (
+                                        <Link href={link} className="hover:text-primary hover:underline transition-colors">
+                                            {i+1}. {u.name}
+                                        </Link>
+                                    ) : (
+                                        <>{i+1}. {u.name}</>
+                                    )}
+                                </td>
                                 <td className={`p-3 text-right font-bold ${color}`}>
-                                    {formatValue ? formatValue(u.value) : u.value.toLocaleString()}
+                                    {formatValue ? formatValue(u.value) : u.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                                 </td>
                             </tr>
-                        ))}
+                            )
+                        })}
                          {(!data || data.length === 0) && (
                             <tr><td colSpan={2} className="p-4 text-center text-muted-foreground">No data yet</td></tr>
                         )}
                     </tbody>
                 </table>
             </div>
-            {viewId && data && data.length > 5 && (
-                <div className="p-2 border-t text-center">
-                    <Link href={`/dashboard/analytics/view/${viewId}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1">
+            {hasMore && viewId && (
+                <div className="p-2 border-t text-center bg-muted/20">
+                    <Link href={`/dashboard/analytics/admin/view/${viewId}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
                         View Full List <ArrowRight className="w-3 h-3" />
                     </Link>
                 </div>
             )}
         </div>
-  )
+      )
+  }
 
-  // Inventory Card with Hover Details
+  // Inventory Card with Hover Details (Desktop) and Click Overlay (Mobile)
   const InventoryCard = ({ title, counts, icon: Icon, color }: { title: string, counts: any, icon: any, color: string }) => {
       // Handle both raw number (legacy) and object (new)
       const total = typeof counts === 'number' ? counts : (counts?.total || 0)
       const approved = counts?.approved || 0
       const pending = counts?.pending || 0
       const denied = counts?.denied || 0
+      const isActive = activeInventoryCard === title
+
+      const handleCardClick = () => {
+          setActiveInventoryCard(isActive ? null : title)
+      }
 
       return (
-          <TooltipProvider delayDuration={200}>
-              <Tooltip>
-                  <TooltipTrigger asChild>
-                      <div className="bg-card border rounded-xl p-4 flex flex-col items-center justify-center text-center gap-2 hover:bg-muted/50 transition-colors cursor-pointer group h-full">
-                          <div className={`p-2 rounded-full bg-opacity-10 ${color.replace('text-', 'bg-')}`}>
-                              <Icon className={`w-5 h-5 ${color}`} />
-                          </div>
-                          <div>
-                              <span className="text-2xl font-bold block">{total.toLocaleString()}</span>
-                              <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{title}</span>
+          <>
+              {/* Desktop: Show Tooltip on Hover */}
+              <div className="hidden md:block">
+                  <TooltipProvider delayDuration={200}>
+                      <Tooltip>
+                          <TooltipTrigger asChild>
+                              <div className="bg-card border rounded-xl p-6 flex items-start justify-between space-y-0 hover:bg-muted/50 transition-colors cursor-pointer group h-full shadow-sm">
+                                  <div>
+                                      <p className="text-sm font-medium text-muted-foreground">{title}</p>
+                                      <div className="text-2xl font-bold mt-2">{total.toLocaleString()}</div>
+                                  </div>
+                                  <div className={`p-3 rounded-lg ${color.replace('text-', 'bg-')}`}>
+                                      <Icon className="w-5 h-5 text-white" />
+                                  </div>
+                              </div>
+                          </TooltipTrigger>
+                          <TooltipContent side="bottom" className="p-3 shadow-xl border bg-popover/95 backdrop-blur-sm">
+                              <div className="space-y-2 min-w-[140px]">
+                                  <p className="font-semibold text-xs text-muted-foreground uppercase border-b pb-1 mb-1">{title} Status</p>
+                                  <div className="flex items-center justify-between text-sm">
+                                      <span className="flex items-center gap-2 text-green-600"><div className="w-2 h-2 rounded-full bg-green-500" /> Approved</span>
+                                      <span className="font-mono font-medium">{approved}</span>
+                                  </div>
+                                  <div className="flex items-center justify-between text-sm">
+                                      <span className="flex items-center gap-2 text-amber-600"><div className="w-2 h-2 rounded-full bg-amber-500" /> Pending</span>
+                                      <span className="font-mono font-medium">{pending}</span>
+                                  </div>
+                                  <div className="flex items-center justify-between text-sm">
+                                      <span className="flex items-center gap-2 text-red-600"><div className="w-2 h-2 rounded-full bg-red-500" /> Denied</span>
+                                      <span className="font-mono font-medium">{denied}</span>
+                                  </div>
+                              </div>
+                          </TooltipContent>
+                      </Tooltip>
+                  </TooltipProvider>
+              </div>
+
+              {/* Mobile: Click to show overlay popup */}
+              <div 
+                  className="md:hidden relative bg-card border rounded-xl p-4 cursor-pointer transition-colors active:bg-muted/50"
+                  onClick={handleCardClick}
+              >
+                  <div className="flex items-start justify-between">
+                      <div>
+                          <p className="text-xs font-medium text-muted-foreground">{title}</p>
+                          <div className="text-xl font-bold mt-1">{total.toLocaleString()}</div>
+                      </div>
+                      <div className={`p-2 rounded-lg ${color.replace('text-', 'bg-')}`}>
+                          <Icon className="w-4 h-4 text-white" />
+                      </div>
+                  </div>
+                  
+                  {/* Overlay Popup */}
+                  {isActive && (
+                      <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-popover border rounded-lg p-3 shadow-xl">
+                          <p className="font-semibold text-[10px] text-muted-foreground uppercase border-b pb-1 mb-2">{title} Status</p>
+                          <div className="space-y-1.5">
+                              <div className="flex items-center justify-between text-xs">
+                                  <span className="flex items-center gap-1.5 text-green-600"><div className="w-1.5 h-1.5 rounded-full bg-green-500" /> Approved</span>
+                                  <span className="font-mono font-medium">{approved}</span>
+                              </div>
+                              <div className="flex items-center justify-between text-xs">
+                                  <span className="flex items-center gap-1.5 text-amber-600"><div className="w-1.5 h-1.5 rounded-full bg-amber-500" /> Pending</span>
+                                  <span className="font-mono font-medium">{pending}</span>
+                              </div>
+                              <div className="flex items-center justify-between text-xs">
+                                  <span className="flex items-center gap-1.5 text-red-600"><div className="w-1.5 h-1.5 rounded-full bg-red-500" /> Denied</span>
+                                  <span className="font-mono font-medium">{denied}</span>
+                              </div>
                           </div>
                       </div>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" className="p-3 shadow-xl border bg-popover/95 backdrop-blur-sm">
-                      <div className="space-y-2 min-w-[140px]">
-                          <p className="font-semibold text-xs text-muted-foreground uppercase border-b pb-1 mb-1">{title} Status</p>
-                          <div className="flex items-center justify-between text-sm">
-                              <span className="flex items-center gap-2 text-green-600"><div className="w-2 h-2 rounded-full bg-green-500" /> Approved</span>
-                              <span className="font-mono font-medium">{approved}</span>
-                          </div>
-                          <div className="flex items-center justify-between text-sm">
-                              <span className="flex items-center gap-2 text-amber-600"><div className="w-2 h-2 rounded-full bg-amber-500" /> Pending</span>
-                              <span className="font-mono font-medium">{pending}</span>
-                          </div>
-                          <div className="flex items-center justify-between text-sm">
-                              <span className="flex items-center gap-2 text-red-600"><div className="w-2 h-2 rounded-full bg-red-500" /> Denied</span>
-                              <span className="font-mono font-medium">{denied}</span>
-                          </div>
-                      </div>
-                  </TooltipContent>
-              </Tooltip>
-          </TooltipProvider>
+                  )}
+              </div>
+          </>
       )
   }
 
@@ -228,13 +306,22 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
         
         {/* SECTION 0: HEADER & ACTIONS */}
         <div className="flex flex-col gap-4">
-             <AnalyticsSystemNotice isAdmin={true} />
+             {/* <AnalyticsSystemNotice isAdmin={true} /> */}
              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                      <h2 className="text-lg font-semibold">Platform Overview</h2>
                      <p className="text-sm text-muted-foreground">Real-time stats and control.</p>
                 </div>
-                <NotifyUserModal />
+                <div className="flex items-center gap-2">
+                    <Link 
+                        href="/dashboard/analytics/admin/view/top-apps"
+                        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary transition-colors"
+                    >
+                        <ArrowRight className="w-4 h-4" />
+                        View All Analytics
+                    </Link>
+                    <NotifyUserModal />
+                </div>
             </div>
         </div>
 
@@ -243,128 +330,182 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
             <StatCard 
                 title="Total Users" 
                 value={stats?.overview?.totalUsers.toLocaleString()} 
-                sub="Current Users"
+                sub={
+                    <TooltipProvider delayDuration={200}>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <span className="cursor-pointer border-b border-dotted border-muted-foreground/50">
+                                    {stats?.overview?.verifiedUsers?.toLocaleString()} Verified
+                                </span>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Verified: {stats?.overview?.verifiedUsers?.toLocaleString()}</p>
+                                <p>Unverified: {(stats?.overview?.totalUsers - stats?.overview?.verifiedUsers)?.toLocaleString()}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                }
                 icon={Users}
                 color="bg-blue-500"
             />
-            <StatCard 
-                title="Joules Transactions" 
-                value={stats?.overview?.gmv30d?.toLocaleString()} 
-                sub="Total Received"
-                icon={DollarSign}
-                color="bg-green-600"
-            />
-            <StatCard 
-                title="System Liability" 
-                value={
-                    <div className="flex items-center gap-1">
-                        --
-                        <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-5 h-5" alt="J" />
-                    </div>
+            {/* <StatCard 
+                title="New Users" 
+                value={stats?.overview?.onboarded?.total?.toLocaleString()} 
+                sub={
+                    <TooltipProvider delayDuration={200}>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <span className="cursor-pointer border-b border-dotted border-muted-foreground/50">
+                                    {stats?.overview?.onboarded?.verified?.toLocaleString()} Verified
+                                </span>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Verified: {stats?.overview?.onboarded?.verified?.toLocaleString()}</p>
+                                <p>Unverified: {stats?.overview?.onboarded?.unverified?.toLocaleString()}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
                 }
-                sub="Outstanding Balance (Secure)"
                 icon={ShieldCheck}
+                color="bg-indigo-500"
+            /> */}
+            <StatCard 
+                title="Active Users" 
+                value={stats?.overview?.activeUsers30d?.toLocaleString()} 
+                sub={
+                     <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <span className="cursor-pointer">
+                                    {dateRange === 'all' ? 'All Time' : `Last ${dateRange?.replace('d', '')} Days`}
+                                </span>
+                            </TooltipTrigger>
+                            <TooltipContent>Users who have logged in or performed an action.</TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                }
+                icon={Activity}
                 color="bg-slate-500"
             />
-                <StatCard 
-                title="Platform Actions" 
-                value={(stats?.overview?.platformActions || 0).toLocaleString()} 
-                sub="Activity (30d)"
-                icon={Activity}
-                color="bg-orange-500"
+            <StatCard 
+                title="Purchased Joules" 
+                value={stats?.overview?.gmv30d?.toLocaleString()} 
+                sub={
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <span className="cursor-pointer">Total Received (Money In)</span>
+                            </TooltipTrigger>
+                            <TooltipContent>Total value of Joules purchased by users.</TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                }
+                icon={() => <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-5 h-5" alt="J" />}
+                color="bg-green-600"
             />
+            <Link href="/dashboard/analytics/admin/view/payouts">
+                <div className="cursor-pointer transition-transform hover:scale-[1.02]">
+                    <StatCard 
+                        title="Total Payouts" 
+                        value={
+                            <div className="flex items-center gap-1">
+                                {(() => {
+                                    const val = stats?.overview?.totalWithdrawn || 0
+                                    return val === 0 ? '0' : val.toLocaleString(undefined, { maximumFractionDigits: 1 })
+                                })()} 
+                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-5 h-5" alt="J" />
+                            </div>
+                        }
+                        sub={
+                                <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <span className="cursor-pointer">Paid to Creators</span>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Total value successfully paid out to creators.</TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        }
+                        icon={Wallet}
+                        color="bg-orange-500"
+                    />
+                </div>
+            </Link>
         </div>
 
         {/* SECTION 2: CONTENT INVENTORY */}
-        <div>
+        <div ref={inventorySectionRef}>
              <h2 className="text-lg font-semibold mb-4">Content Inventory</h2>
-             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <InventoryCard title="Assets/Tools" counts={stats?.inventory?.products} icon={Layers} color="text-purple-500" />
+             <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+                <InventoryCard title="Assets" counts={stats?.inventory?.products} icon={Layers} color="text-purple-500" />
                 <InventoryCard title="AI Apps" counts={stats?.inventory?.rapps} icon={Zap} color="text-blue-500" />
-                <InventoryCard title="Courses" counts={stats?.inventory?.courses} icon={BookOpen} color="text-yellow-500" />
-                <InventoryCard title="Blogs" counts={stats?.inventory?.blogs} icon={Layers} color="text-pink-500" />
+                <InventoryCard title="Prompts" counts={stats?.inventory?.prompts} icon={BookOpen} color="text-indigo-500" />
+                <InventoryCard title="Courses" counts={stats?.inventory?.courses} icon={GraduationCap} color="text-yellow-500" />
+                <InventoryCard title="Workshops" counts={stats?.inventory?.workshops} icon={Video} color="text-emerald-500" />
+                <InventoryCard title="Battle & Remixes" counts={stats?.inventory?.battles} icon={Swords} color="text-orange-500" />
+                <InventoryCard title="Blogs" counts={stats?.inventory?.blogs} icon={Image} color="text-pink-500" />
+                <InventoryCard title="Models" counts={stats?.inventory?.models} icon={Box} color="text-cyan-500" />
              </div>
         </div>
 
         {/* SECTION 3: DETAILED LEADERBOARDS */}
         <div>
-             <h2 className="text-lg font-semibold mb-4">Rankings & Leaderboards (30d)</h2>
+             <h2 className="text-lg font-semibold mb-4">Rankings & Leaderboards</h2>
              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
                 <Leaderboard 
-                    title="Top Purchasers" 
+                    title="Top Purchasers (By Coin Purchases)" 
                     icon={DollarSign} 
                     data={stats?.leaderboards?.topPurchasers} 
                     color="text-green-600"
-                    formatValue={(v: number) => `+${v.toLocaleString()}`}
+                    leaderboardType="users"
+                    formatValue={(v: number) => (
+                        <div className="flex items-center justify-end gap-1">
+                             +{v.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                             <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
+                        </div>
+                    )}
+                    viewId="top-purchasers"
                 />
                 <Leaderboard 
                     title="Top Spenders (Joules)" 
                     icon={TrendingUp} 
                     data={stats?.leaderboards?.topSpenders} 
                     color="text-red-500"
+                    leaderboardType="users"
                     formatValue={(v: number) => (
                         <div className="flex items-center justify-end gap-1">
-                             -{v.toLocaleString()}
+                             -{v.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                              <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
                         </div>
                     )}
                     viewId="admin-users-spenders"
                 />
                 <Leaderboard 
-                    title="Top App Runners" 
-                    icon={Zap} 
-                    data={stats?.leaderboards?.topAppRunners} 
-                    color="text-blue-500" 
-                    formatValue={(v: number) => `${v} runs`}
-                />
-                <Leaderboard 
-                    title="Top Creators" 
+                    title="Top Creators (By Earnings)" 
                     icon={Award} 
                     data={stats?.leaderboards?.topCreators} 
-                    color="text-purple-500" 
-                    formatValue={(v: number) => `+${v.toLocaleString()}`}
+                    color="text-purple-500"
+                    leaderboardType="users"
+                    formatValue={(v: number) => (
+                        <div className="flex items-center justify-end gap-1">
+                             +{v.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                             <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
+                        </div>
+                    )}
+                    viewId="top-creators"
                 />
              </div>
         </div>
 
         {/* SECTION 4: CONTENT PERFORMANCE */}
         <div>
-             <h2 className="text-lg font-semibold mb-4">Content Performance (Top 10)</h2>
-             <div className="grid gap-6 md:grid-cols-2">
-                 <Leaderboard 
-                    title="Top Selling Assets" 
-                    icon={ShoppingCart} 
-                    data={stats?.leaderboards?.topProducts} 
-                    color="text-emerald-600"
-                    formatValue={(v: number) => `${v} sold`}
-                    viewId="admin-content-products"
-                />
-                 <Leaderboard 
-                    title="Most Used AI Apps" 
-                    icon={Zap} 
-                    data={stats?.leaderboards?.topApps} 
-                    color="text-blue-600"
-                    formatValue={(v: number) => `${v} runs`}
-                />
-                 <Leaderboard 
-                    title="Top Models (Token Usage)" 
-                    icon={Cpu} 
-                    data={stats?.leaderboards?.topModels} 
-                    color="text-purple-600"
-                    formatValue={(v: number) => `${v.toLocaleString()}`}
-                    viewId="admin-content-models"
-                />
-             </div>
-             <p className="text-xs text-muted-foreground mt-4 italic">
-                * Note: Blog view tracking and Battle link analytics require additional 'View Tracking' features to be enabled in Phase 2.
-             </p>
+             <AdminContentPerformance stats={stats?.leaderboards} />
         </div>
 
          {/* SECTION 5: FEATURE TRAFFIC BREAKDOWN */}
-        <div>
-             <h2 className="text-lg font-semibold mb-4">Traffic Channel Analysis (30d)</h2>
+        {/* <div>
+             <h2 className="text-lg font-semibold mb-4">Traffic Channel Analysis</h2>
              <div className="grid gap-4 md:grid-cols-3">
-                 {/* Feature Performance Cards */}
                  <div className="bg-card border rounded-xl p-4 flex items-center justify-between">
                      <span className="text-sm font-medium">Battle Votes & Rewards</span>
                      <span className="text-xl font-bold">{stats?.traffic?.battles || 0}</span>
@@ -378,7 +519,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                      <span className="text-xl font-bold">{stats?.traffic?.rapps || 0}</span>
                  </div>
              </div>
-        </div>
+        </div> */}
 
             {/* --- NEW: BATTLE & REMIX PERFORMANCE --- */}
             <div className="space-y-4 mt-8">
@@ -411,119 +552,143 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                         ))}
                     </div>
                 ) : (
-                    <div className="grid gap-6 md:grid-cols-3">
+                    <div className="grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                          {/* TOP BATTLES */}
-                        <Card className="col-span-1 border-orange-500/20">
-                            <CardHeader>
+                        <Card className="border-orange-500/20 overflow-hidden flex flex-col">
+                            <CardHeader className="pb-3">
                                 <CardTitle className="flex items-center gap-2 text-base text-orange-600 dark:text-orange-400">
                                     <ShieldCheck className="w-4 h-4" />
                                     Top Battles (By Votes)
                                 </CardTitle>
                                 <CardDescription>Highest voted community generations.</CardDescription>
                             </CardHeader>
-                            <CardContent className="p-0">
+                            <CardContent className="p-0 overflow-y-auto flex-1 no-scrollbar">
                                 {(!stats?.leaderboards?.topBattles || stats?.leaderboards?.topBattles?.length === 0) && (
-                                    <p className="p-4 text-sm text-muted-foreground italic">No battle data available yet.</p>
+                                    <div className="p-8 text-center">
+                                        <p className="text-sm text-muted-foreground">No battles have received votes in this period.</p>
+                                    </div>
                                 )}
-                                {stats?.leaderboards?.topBattles?.map((item: any, i: number) => (
-                                    <div key={i} className="flex items-center gap-4 p-4 border-b last:border-0 hover:bg-muted/50 transition-colors">
-                                        <div className="relative h-12 w-12 rounded-md overflow-hidden bg-muted flex-shrink-0">
+                                {stats?.leaderboards?.topBattles?.slice(0, 5).map((item: any, i: number) => (
+                                    <div key={i} className="flex items-center gap-3 p-3 border-b last:border-0 hover:bg-muted/50 transition-colors">
+                                        <div className="relative h-10 w-10 rounded-md overflow-hidden bg-muted flex-shrink-0">
                                             {item.image ? (
                                                 <img src={item.image} alt={item.name} className="object-cover w-full h-full" />
                                             ) : (
                                                 <div className="w-full h-full flex items-center justify-center bg-secondary"><Image className="w-4 h-4 opacity-50"/></div>
                                             )}
-                                            <div className="absolute top-0 right-0 bg-primary text-[9px] text-primary-foreground px-1 py-0.5 rounded-bl">#{i+1}</div>
                                         </div>
-                                        <div className="flex-1 space-y-1 min-w-0">
+                                        <div className="flex-1 space-y-0.5 min-w-0">
                                             <p className="text-sm font-medium leading-none truncate">{item.name}</p>
                                             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                                <span>by {item.user}</span>
+                                                <span>by {item.user !== 'Anonymous' ? (
+                                                    <Link href={`/users/${item.user}`} className="hover:text-primary hover:underline transition-colors">{item.user}</Link>
+                                                ) : (
+                                                    item.user
+                                                )}</span>
                                             </div>
                                         </div>
-                                        <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                                            <Badge variant="outline" className="bg-orange-500/10 text-orange-500 border-orange-200 dark:border-orange-800">
-                                                {item.value} Votes
-                                            </Badge>
-                                        </div>
+                                        <Badge variant="outline" className="bg-orange-500/10 text-orange-500 border-orange-200 dark:border-orange-800 flex-shrink-0 text-xs">
+                                            {item.value} Votes
+                                        </Badge>
                                     </div>
                                 ))}
                             </CardContent>
+                            {stats?.leaderboards?.topBattles?.length > 0 && (
+                                <div className="p-2 border-t text-center bg-muted/20">
+                                    <Link href="/dashboard/analytics/admin/view/top-battles" className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
+                                        See Full List <ArrowRight className="w-3 h-3" />
+                                    </Link>
+                                </div>
+                            )}
                         </Card>
 
                         {/* TOP REMIXES */}
-                        <Card className="col-span-1 border-purple-500/20">
-                            <CardHeader>
+                        <Card className="border-purple-500/20 overflow-hidden flex flex-col">
+                            <CardHeader className="pb-3">
                                 <CardTitle className="flex items-center gap-2 text-base text-purple-600 dark:text-purple-400">
                                     <GitFork className="w-4 h-4" />
                                     Top Remixes / Likes
                                 </CardTitle>
                                 <CardDescription>Most engaged community content.</CardDescription>
                             </CardHeader>
-                            <CardContent className="p-0">
+                            <CardContent className="p-0 overflow-y-auto flex-1 no-scrollbar">
                                 {(!stats?.leaderboards?.topRemixes || stats?.leaderboards?.topRemixes?.length === 0) && (
-                                    <p className="p-4 text-sm text-muted-foreground italic">No remix data available yet.</p>
+                                    <div className="p-8 text-center">
+                                         <p className="text-sm text-muted-foreground">No remixes have been created in this period.</p>
+                                    </div>
                                 )}
-                                {stats?.leaderboards?.topRemixes?.map((item: any, i: number) => (
-                                    <div key={i} className="flex items-center gap-4 p-4 border-b last:border-0 hover:bg-muted/50 transition-colors">
-                                        <div className="relative h-12 w-12 rounded-md overflow-hidden bg-muted flex-shrink-0">
+                                {stats?.leaderboards?.topRemixes?.slice(0, 5).map((item: any, i: number) => (
+                                    <div key={i} className="flex items-center gap-3 p-3 border-b last:border-0 hover:bg-muted/50 transition-colors">
+                                        <div className="relative h-10 w-10 rounded-md overflow-hidden bg-muted flex-shrink-0">
                                             {item.image ? (
                                                 <img src={item.image} alt={item.name} className="object-cover w-full h-full" />
                                             ) : (
                                                  <div className="w-full h-full flex items-center justify-center bg-secondary"><Image className="w-4 h-4 opacity-50"/></div>
                                             )}
                                         </div>
-                                        <div className="flex-1 space-y-1 min-w-0">
+                                        <div className="flex-1 space-y-0.5 min-w-0">
                                             <p className="text-sm font-medium leading-none truncate">{item.name}</p>
                                             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                                <span>by {item.user}</span>
+                                                <span>by {item.user !== 'Anonymous' ? (
+                                                    <Link href={`/users/${item.user}`} className="hover:text-primary hover:underline transition-colors">{item.user}</Link>
+                                                ) : (
+                                                    item.user
+                                                )}</span>
                                             </div>
                                         </div>
-                                        <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                                            <Badge variant="secondary" className="bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">
-                                                {item.value} Likes
-                                            </Badge>
-                                        </div>
+                                        <Badge variant="secondary" className="bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 flex-shrink-0 text-xs">
+                                            {item.value} Likes
+                                        </Badge>
                                     </div>
                                 ))}
                             </CardContent>
+                            {stats?.leaderboards?.topRemixes?.length > 0 && (
+                                <div className="p-2 border-t text-center bg-muted/20">
+                                    <Link href="/dashboard/analytics/admin/view/top-remixes" className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
+                                        See Full List <ArrowRight className="w-3 h-3" />
+                                    </Link>
+                                </div>
+                            )}
                         </Card>
 
                          {/* TOP EARNERS (COMMUNITY) */}
-                         <Card className="col-span-1 border-yellow-500/20">
-                            <CardHeader>
+                         <Card className="border-yellow-500/20 overflow-hidden flex flex-col">
+                            <CardHeader className="pb-3">
                                 <CardTitle className="flex items-center gap-2 text-base text-yellow-600 dark:text-yellow-400">
                                     <Crown className="w-4 h-4" />
                                     Top Community Earners
                                 </CardTitle>
                                 <CardDescription>Most rewards from Battles & Remixes.</CardDescription>
                             </CardHeader>
-                            <CardContent className="p-0">
+                            <CardContent className="p-0 overflow-y-auto flex-1 no-scrollbar">
                                 <table className="w-full text-sm">
                                     <tbody>
                                         {(!stats?.leaderboards?.topCommunityEarners || stats?.leaderboards?.topCommunityEarners?.length === 0) && (
                                             <tr><td className="p-6 text-center text-muted-foreground italic">No data yet.</td></tr>
                                         )}
-                                        {stats?.leaderboards?.topCommunityEarners?.map((u: any, i: number) => (
+                                        {stats?.leaderboards?.topCommunityEarners?.slice(0, 5).map((u: any, i: number) => (
                                             <tr key={i} className="border-b last:border-0 hover:bg-muted/50 transition-colors">
-                                                <td className="p-4 flex items-center gap-3">
+                                                <td className="p-3 flex items-center gap-2">
                                                     <span className="text-xs text-muted-foreground w-4">#{i+1}</span>
-                                                    <div className="flex flex-col">
-                                                         <span className="font-medium truncate max-w-[120px]">{u.name}</span>
-                                                         {/* BREAKDOWN */}
-                                                         <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                                                    <div className="flex flex-col min-w-0">
+                                                         {u.user_name ? (
+                                                             <Link href={`/users/${u.user_name}`} className="font-medium truncate max-w-[100px] sm:max-w-[120px] hover:text-primary hover:underline transition-colors text-sm">
+                                                                 {u.name}
+                                                             </Link>
+                                                         ) : (
+                                                             <span className="font-medium truncate max-w-[100px] sm:max-w-[120px] text-sm">{u.name}</span>
+                                                         )}
+                                                         <div className="flex items-center gap-1 text-[9px] sm:text-[10px] text-muted-foreground">
                                                             <span title="Battle Wins">{u.value?.battles || 0} Wins</span>
                                                             <span>•</span>
                                                             <span title="Remixes">{u.value?.remixes || 0} Remixes</span>
                                                          </div>
                                                     </div>
                                                 </td>
-                                                <td className="p-4 text-right font-bold text-yellow-600 dark:text-yellow-400 align-middle">
-                                                    <div className="flex flex-col items-end">
-                                                        <div className="flex items-center justify-end gap-1">
-                                                            {(u.value?.amount || u.value || 0).toLocaleString()}
-                                                            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
-                                                        </div>
+                                                <td className="p-3 text-right font-bold text-yellow-600 dark:text-yellow-400 align-middle">
+                                                    <div className="flex items-center justify-end gap-1">
+                                                        {(u.value?.amount || u.value || 0).toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                                                        <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
                                                     </div>
                                                 </td>
                                             </tr>
@@ -531,15 +696,34 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                     </tbody>
                                 </table>
                             </CardContent>
+                            {stats?.leaderboards?.topCommunityEarners?.length > 0 && (
+                                <div className="p-2 border-t text-center bg-muted/20">
+                                    <Link href="/dashboard/analytics/admin/view/top-community-earners" className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
+                                        See Full List <ArrowRight className="w-3 h-3" />
+                                    </Link>
+                                </div>
+                            )}
                         </Card>
                     </div>
                 )}
             </div>
 
-            {/* SECTION 6: SEARCH INTELLIGENCE (Moved to Bottom) */}
-            <div className="mt-8">
-                 <SearchAnalyticsTable dateRange={dateRange || '30d'} />
+            {/* SECTION 6: Order table */}
+             <div className="mt-8">
+                 <AdminOrdersTable isWidget={true} dateRange={dateRange} key={`orders-${dateRange}`} />
             </div>
+
+            {/* SECTION 6.5: Payout Requests */}
+            <div className="mt-8">
+                 <AdminPayoutsTable isWidget={true} dateRange={dateRange} key={`payouts-${dateRange}`} />
+            </div>
+            
+
+            {/* SECTION 7: Search queries */}
+            <div className="mt-8">
+                 <SearchAnalyticsTable dateRange={dateRange || '30d'} isWidget={true} />
+            </div>
+           
     </div>
   )
 }

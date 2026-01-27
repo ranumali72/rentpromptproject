@@ -7,6 +7,7 @@ import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
 import TestimonialsSection from "@/components/academy/testimonials";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
 import { cookies } from "next/headers";
+import { CourseViewTracker } from "@/components/CourseViewTracker";
 
 export async function generateMetadata({
   params,
@@ -128,6 +129,7 @@ export default async function CoursePage({
         />
         <TestimonialsSection />
         <AcademyFooter courseId={slug} />
+        <CourseViewTracker courseId={course.id} />
       </div>
     );
   } catch (error) {

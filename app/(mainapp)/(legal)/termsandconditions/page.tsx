@@ -22,7 +22,7 @@ const page = () => {
           <div className="space-y-8 text-muted-foreground text-left">
             <div className="bg-muted/10 rounded-xl p-5 border border-muted/30">
               <p className="leading-relaxed">
-                Welcome to Rentprompts, LLC Website, operated by Rentprompts, LLC. By accessing or using our website, you agree to comply with and be bound by the following terms and conditions of use, which together with our privacy policy govern Rentprompts, LLC
+                Welcome to Rentprompts Website, operated by Rentprompts. By accessing or using our website, you agree to comply with and be bound by the following terms and conditions of use, which together with our privacy policy govern Rentprompts 
  Website&apos;s relationship with you in relation to this website. If you disagree with any part of these terms and conditions, please do not use our website.
               </p>
             </div>
@@ -141,7 +141,7 @@ const page = () => {
                     support@rentprompts.com
                   </a>
                 </li>
-                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">Rentprompts, LLC
+                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">Rentprompts
 </li>
                 <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">Email: support@rentprompts.com</li>
                 <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">Contact No: +918269807129</li>
