@@ -39,21 +39,21 @@ const Imgen = () => {
       {/* <Loader /> */}
       <Container>
         <MultiModelInterface />
-        <div className="px-4 py-8 relative mt-10 md:mt-12">
+        {/* <div className="px-4 py-8 relative mt-10 md:mt-12">
           <div className="flex flex-col items-start gap-2">
             {/* <div className="">
               <BackButton className="mb-0 sm:mb-2" fallbackUrl="/generate" />
             </div> */}
-            <h2 className="text-3xl md:text-5xl font-bold text-[hsl(var(--foreground))]">
+        {/* <h2 className="text-3xl md:text-5xl font-bold text-[hsl(var(--foreground))]">
               Explore AI Models
             </h2>
             <p className="text-[hsl(var(--muted-foreground))] md:text-lg mt-2">
               Generate content using advanced AI models with ease.
             </p>
           </div>
-        </div>
+        </div> */}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 px-0 md:px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
+        {/* <div className="grid grid-cols-1 sm:grid-cols-2 px-0 md:px-4 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
           {loading || !model || model.length === 0
             ? Array.from({ length: 8 }).map((_, index) => (
                 <div
@@ -77,9 +77,9 @@ const Imgen = () => {
                   productCard={true}
                 />
               ))}
-        </div>
+        </div> */}
 
-        {hasMore && (
+        {/* {hasMore && (
           <div
             ref={observerRef}
             className="h-10 flex justify-center items-center"
@@ -90,9 +90,9 @@ const Imgen = () => {
               </div>
             )}
           </div>
-        )}
+        )} */}
 
-        {!hasMore && model && model.length > 0 && (
+        {/* {!hasMore && model && model.length > 0 && (
           <div className="w-full">
             <div className="flex justify-center items-center py-4">
               <p className="text-[hsl(var(--muted-foreground))]">
@@ -100,7 +100,7 @@ const Imgen = () => {
               </p>
             </div>
           </div>
-        )}
+        )} */}
       </Container>
     </>
   );

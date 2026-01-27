@@ -307,7 +307,7 @@ const MultiModelInterface = () => {
         'textarea[placeholder="Ask me anything..."]',
       );
       if (inputArea) {
-        inputArea.scrollIntoView({ behavior: "smooth", block: "center" });
+        inputArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
         (inputArea as HTMLTextAreaElement).focus();
       }
     }, 100);
