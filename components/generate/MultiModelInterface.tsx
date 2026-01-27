@@ -113,7 +113,7 @@ const MultiModelInterface = () => {
   // Model settings state
   const [modelSettings, setModelSettings] = useState<Record<string, any>>({});
   const [settingsPopoverOpen, setSettingsPopoverOpen] = useState<string | null>(
-    null
+    null,
   );
 
   // Free generations state
@@ -129,7 +129,7 @@ const MultiModelInterface = () => {
 
         // Check if any selected models don't support image input
         const incompatibleModels = selectedModels.filter(
-          (model) => !model.imageinput && !model.imageinputopt
+          (model) => !model.imageinput && !model.imageinputopt,
         );
 
         if (incompatibleModels.length > 0) {
@@ -141,12 +141,12 @@ const MultiModelInterface = () => {
             } don't accept images: ${modelNames}. Please add ${count} more model${
               count > 1 ? "s" : ""
             }.`,
-            { duration: 5000 }
+            { duration: 5000 },
           );
 
           // Remove incompatible models from selected list
           setSelectedModels((prev) =>
-            prev.filter((model) => model.imageinput || model.imageinputopt)
+            prev.filter((model) => model.imageinput || model.imageinputopt),
           );
         }
       };
@@ -202,7 +202,7 @@ const MultiModelInterface = () => {
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-        { credentials: "include" }
+        { credentials: "include" },
       );
 
       if (!res.ok) throw new Error("Failed to fetch user data");
@@ -256,7 +256,7 @@ const MultiModelInterface = () => {
 
       if (currentPage > MAX_PAGES) {
         console.warn(
-          `Reached maximum page limit (${MAX_PAGES}). There may be more models available.`
+          `Reached maximum page limit (${MAX_PAGES}). There may be more models available.`,
         );
       }
 
@@ -304,7 +304,7 @@ const MultiModelInterface = () => {
     // Scroll to bottom input area
     setTimeout(() => {
       const inputArea = document.querySelector(
-        'textarea[placeholder="Ask me anything..."]'
+        'textarea[placeholder="Ask me anything..."]',
       );
       if (inputArea) {
         inputArea.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -405,7 +405,7 @@ const MultiModelInterface = () => {
         const { data: convData } = await axios.post(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/conversations/create`,
           { initialPrompt: currentPrompt },
-          { withCredentials: true }
+          { withCredentials: true },
         );
 
         if (convData.success) {
@@ -457,7 +457,7 @@ const MultiModelInterface = () => {
                 {
                   headers: { "Content-Type": "multipart/form-data" },
                   withCredentials: true,
-                }
+                },
               );
 
               if (uploadResponse.data?.doc?.url) {
@@ -487,7 +487,7 @@ const MultiModelInterface = () => {
             ],
             model: selectedModels.map((m) => m.name).join(", "),
           },
-          { withCredentials: true }
+          { withCredentials: true },
         );
 
         if (response.data.success) {
@@ -503,8 +503,8 @@ const MultiModelInterface = () => {
               prev.map((turn) =>
                 turn.id === turnId
                   ? { ...turn, base64Image: uploadedImageUrl }
-                  : turn
-              )
+                  : turn,
+              ),
             );
           }
 
@@ -541,7 +541,7 @@ const MultiModelInterface = () => {
             url: currentBase64,
             settingsMap: modelSettings,
           }),
-        }
+        },
       );
 
       if (!response.ok)
@@ -569,7 +569,7 @@ const MultiModelInterface = () => {
               if (data.type === "result") {
                 const result = data.data;
                 const model = selectedModels.find(
-                  (m) => m.id === result.modelId
+                  (m) => m.id === result.modelId,
                 );
                 if (!model) continue;
 
@@ -590,7 +590,7 @@ const MultiModelInterface = () => {
                         };
                       }
                       return turn;
-                    })
+                    }),
                   );
                   continue;
                 }
@@ -614,7 +614,7 @@ const MultiModelInterface = () => {
                         };
                       }
                       return turn;
-                    })
+                    }),
                   );
                 } else {
                   // Handle error case
@@ -634,7 +634,7 @@ const MultiModelInterface = () => {
                         };
                       }
                       return turn;
-                    })
+                    }),
                   );
                 }
               } else if (data.type === "complete") {
@@ -650,21 +650,32 @@ const MultiModelInterface = () => {
                 if (usedFreeGeneration) {
                   if (freeGensRemaining === 0) {
                     toast.success(
-                      "You have used all 2 free generations. Future generations will use coins."
+                      "You have used all 2 free generations. Future generations will use coins.",
                     );
                   } else {
                     toast.success(
                       `Free generation used! ${freeGensRemaining} free generation${
                         freeGensRemaining === 1 ? "" : "s"
-                      } remaining.`
+                      } remaining.`,
                     );
                   }
                 } else {
-                  const totalCost = getTotalCost();
-                  if (totalCost > 0) {
-                    toast.success("Credits have been deducted for this run");
-                  } else {
-                    toast.success("Models run successfully");
+                  const successfulCount = summary?.successful || 0;
+                  const failedCount = summary?.failed || 0;
+                  const actualCost = summary?.actualCost || 0;
+
+                  // Only show success toast if at least one model succeeded
+                  if (successfulCount > 0) {
+                    if (actualCost > 0) {
+                      toast.success(`${actualCost.toFixed(2)} coins deducted`);
+                    } else {
+                      toast.success("Models run successfully");
+                    }
+                  } else if (failedCount > 0) {
+                    // All models failed
+                    toast.error(
+                      "All models failed to generate. No credits were deducted.",
+                    );
                   }
                 }
 
@@ -684,7 +695,7 @@ const MultiModelInterface = () => {
                 try {
                   const { data: userData } = await axios.get(
                     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/me`,
-                    { withCredentials: true }
+                    { withCredentials: true },
                   );
                   if (userData.user) {
                     setCheckUser(userData.user);
@@ -748,7 +759,7 @@ const MultiModelInterface = () => {
             const base64Data = chatTurn.base64Image.split(",")[1];
             if (!base64Data) {
               throw new Error(
-                "Invalid base64 image format - no comma separator found"
+                "Invalid base64 image format - no comma separator found",
               );
             }
 
@@ -778,7 +789,7 @@ const MultiModelInterface = () => {
                 headers: {
                   "Content-Type": "multipart/form-data",
                 },
-              }
+              },
             );
 
             if (uploadResponse.data?.doc?.url) {
@@ -786,7 +797,7 @@ const MultiModelInterface = () => {
             } else {
               console.error(
                 "❌ Upload response missing URL:",
-                uploadResponse.data
+                uploadResponse.data,
               );
             }
           }
@@ -847,11 +858,11 @@ const MultiModelInterface = () => {
         const response = await axios.patch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${currentChatIdRef.current}`,
           { messages: newMessages }, // Backend will append these
-          { withCredentials: true }
+          { withCredentials: true },
         );
       } else {
         console.warn(
-          "⚠️ No chat ID found - chat should have been created before generation"
+          "⚠️ No chat ID found - chat should have been created before generation",
         );
       }
     } catch (error: any) {
@@ -922,7 +933,7 @@ const MultiModelInterface = () => {
             }),
           ]);
           toast.success(
-            "Image copied to clipboard! You can paste it in chats or emails."
+            "Image copied to clipboard! You can paste it in chats or emails.",
           );
           return;
         } catch (clipboardError) {}
@@ -976,7 +987,7 @@ const MultiModelInterface = () => {
       // Fetch full chat data
       const response = await axios.get(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${chat.id}`,
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       if (response.data) {
@@ -1024,7 +1035,7 @@ const MultiModelInterface = () => {
             } else {
               console.warn(
                 "⚠️ Could not find model in models array for:",
-                msg.modelName
+                msg.modelName,
               );
               // Still try to display it with a fallback ID
               const fallbackId = `model-${msg.modelName}`;
@@ -1161,7 +1172,7 @@ const MultiModelInterface = () => {
     try {
       // Find a text model to use for enhancement
       let enhancerModel = models.find(
-        (m) => m.name?.toLowerCase().includes("gpt-4o") || m.type === "text"
+        (m) => m.name?.toLowerCase().includes("gpt-4o") || m.type === "text",
       );
 
       if (!enhancerModel) {
@@ -1189,7 +1200,7 @@ const MultiModelInterface = () => {
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${enhancerModel.id}`,
         payload,
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       if (runResponse.success && runResponse.output) {
@@ -1243,7 +1254,7 @@ const MultiModelInterface = () => {
                     <div
                       key={model.id}
                       className={cn(
-                        "group h-9 md:h-8 px-2 lg:px-4 flex justify-center items-center gap-1.5 transition-all rounded-lg border bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md"
+                        "group h-9 md:h-8 px-2 lg:px-4 flex justify-center items-center gap-1.5 transition-all rounded-lg border bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md",
                       )}
                     >
                       <span className="text-[11px] font-bold">
@@ -1274,7 +1285,7 @@ const MultiModelInterface = () => {
                               if (!hasSettings) {
                                 e.preventDefault();
                                 toast.info(
-                                  "Settings are not available for this model"
+                                  "Settings are not available for this model",
                                 );
                               }
                             }}
@@ -1371,7 +1382,7 @@ const MultiModelInterface = () => {
                                                 ? modelSettings[model.id][
                                                     setting.name
                                                   ]
-                                                : setting.defaultValue ?? ""
+                                                : (setting.defaultValue ?? "")
                                             }
                                             onChange={(e) => {
                                               setModelSettings((prev) => ({
@@ -1406,7 +1417,7 @@ const MultiModelInterface = () => {
                                           </p>
                                         )}
                                       </div>
-                                    )
+                                    ),
                                   )
                                 : Object.entries(model.settings).map(
                                     ([key, setting]: [string, any]) => (
@@ -1434,7 +1445,7 @@ const MultiModelInterface = () => {
                                           className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
                                         />
                                       </div>
-                                    )
+                                    ),
                                   )}
                             </div>
 
@@ -1613,14 +1624,14 @@ const MultiModelInterface = () => {
                               "p-2 rounded-full transition-all duration-200 min-h-0",
                               isEnhancing
                                 ? "bg-violet-500/20 text-violet-600"
-                                : "bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 text-muted-foreground hover:from-violet-500/20 hover:to-fuchsia-500/20 hover:text-violet-600"
+                                : "bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 text-muted-foreground hover:from-violet-500/20 hover:to-fuchsia-500/20 hover:text-violet-600",
                             )}
                             title="Enhance prompt"
                           >
                             <Sparkles
                               className={cn(
                                 "w-5 h-5",
-                                isEnhancing && "animate-spin"
+                                isEnhancing && "animate-spin",
                               )}
                             />
                           </button>
@@ -1667,7 +1678,7 @@ const MultiModelInterface = () => {
                             "flex items-center justify-center min-h-0 p-0 w-9 h-9 rounded-full transition-all duration-200 hover:scale-105",
                             isListening
                               ? "bg-red-500 text-white animate-pulse shadow-md shadow-red-500/20"
-                              : "bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                              : "bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground",
                           )}
                           title={isListening ? "Stop listening" : "Voice input"}
                         >
@@ -1688,7 +1699,7 @@ const MultiModelInterface = () => {
                             "flex items-center justify-center min-h-0 p-0 w-10 h-10 rounded-full transition-all duration-200 shrink-0",
                             !prompt.trim() || selectedModels.length === 0
                               ? "bg-secondary/50 text-muted-foreground/50 cursor-not-allowed"
-                              : "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-95"
+                              : "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-95",
                           )}
                         >
                           <Send className="w-5 h-5" />
@@ -1731,7 +1742,7 @@ const MultiModelInterface = () => {
                       <div
                         key={model.id}
                         className={cn(
-                          "group h-7 px-2 flex items-center gap-1.5 transition-all rounded-lg border bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md"
+                          "group h-7 px-2 flex items-center gap-1.5 transition-all rounded-lg border bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md",
                         )}
                       >
                         <span className="text-[11px] font-bold">
@@ -1762,7 +1773,7 @@ const MultiModelInterface = () => {
                                 if (!hasSettings) {
                                   e.preventDefault();
                                   toast.info(
-                                    "Settings are not available for this model"
+                                    "Settings are not available for this model",
                                   );
                                 }
                               }}
@@ -1845,7 +1856,7 @@ const MultiModelInterface = () => {
                                                   <option key={opt} value={opt}>
                                                     {opt}
                                                   </option>
-                                                )
+                                                ),
                                               )}
                                             </select>
                                           ) : (
@@ -1913,7 +1924,7 @@ const MultiModelInterface = () => {
                                               </p>
                                             )}
                                         </div>
-                                      )
+                                      ),
                                     )
                                   : Object.entries(model.settings).map(
                                       ([key, setting]: [string, any]) => (
@@ -1942,7 +1953,7 @@ const MultiModelInterface = () => {
                                             className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
                                           />
                                         </div>
-                                      )
+                                      ),
                                     )}
                               </div>
 
@@ -2154,7 +2165,7 @@ const MultiModelInterface = () => {
                             "Using fallback model name:",
                             modelName,
                             "for ID:",
-                            modelId
+                            modelId,
                           );
                         } else {
                           console.warn("Model not found for ID:", modelId);
@@ -2171,7 +2182,7 @@ const MultiModelInterface = () => {
                             ?.map((img: any) =>
                               typeof img === "string"
                                 ? img
-                                : img?.image?.url || img?.url || img
+                                : img?.image?.url || img?.url || img,
                             )
                             .filter(Boolean) || [];
                         modelImageUrl =
@@ -2334,7 +2345,7 @@ const MultiModelInterface = () => {
                                   onClick={() =>
                                     handleDownloadImage(
                                       result.url!,
-                                      modelName || "image"
+                                      modelName || "image",
                                     )
                                   }
                                   className="p-1.5 hover:bg-muted rounded-md transition-colors"
@@ -2453,14 +2464,14 @@ const MultiModelInterface = () => {
                               "p-2 rounded-full transition-all duration-200 min-h-0",
                               isEnhancing
                                 ? "bg-violet-500/20 text-violet-600"
-                                : "bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 text-muted-foreground hover:from-violet-500/20 hover:to-fuchsia-500/20 hover:text-violet-600"
+                                : "bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 text-muted-foreground hover:from-violet-500/20 hover:to-fuchsia-500/20 hover:text-violet-600",
                             )}
                             title="Enhance prompt"
                           >
                             <Sparkles
                               className={cn(
                                 "w-3 h-3",
-                                isEnhancing && "animate-spin"
+                                isEnhancing && "animate-spin",
                               )}
                             />
                           </button>
@@ -2507,7 +2518,7 @@ const MultiModelInterface = () => {
                             "flex items-center justify-center min-h-0 p-0 w-7 h-7 rounded-full transition-all duration-200 hover:scale-105",
                             isListening
                               ? "bg-red-500 text-white animate-pulse shadow-md shadow-red-500/20"
-                              : "bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                              : "bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground",
                           )}
                           title={isListening ? "Stop listening" : "Voice input"}
                         >
@@ -2532,8 +2543,8 @@ const MultiModelInterface = () => {
                             isGenerating
                               ? "bg-destructive text-destructive-foreground shadow-lg shadow-destructive/25 hover:shadow-destructive/40 hover:scale-105 active:scale-95"
                               : !prompt.trim() || selectedModels.length === 0
-                              ? "bg-secondary/50 text-muted-foreground/50 cursor-not-allowed"
-                              : "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-95"
+                                ? "bg-secondary/50 text-muted-foreground/50 cursor-not-allowed"
+                                : "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-95",
                           )}
                         >
                           {isGenerating ? (
