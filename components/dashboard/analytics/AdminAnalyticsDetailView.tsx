@@ -381,8 +381,15 @@ const AdminPerformanceList = ({
                                                    type === 'spenders' ? (
                                                        <span className="text-red-500">-{formatNumber(item.value)}</span>
                                                    ) : (
-                                                       item.value < 0 ? <span className="text-red-500">{formatNumber(item.value)}</span> : 
-                                                       <span className="text-green-500">+{formatNumber(item.value)}</span>
+                                                       <div className="flex items-center justify-end gap-2">
+                                                            {type === 'referrers' && item.referredCount > 0 && (
+                                                                <span className="text-xs text-muted-foreground mr-1">
+                                                                    ({item.referredCount} Refs)
+                                                                </span>
+                                                            )}
+                                                            {item.value < 0 ? <span className="text-red-500">{formatNumber(item.value)}</span> : 
+                                                            <span className="text-green-500">+{formatNumber(item.value)}</span>}
+                                                       </div>
                                                    )
                                                 )}
                                                 {getValueLabel() === 'Runs' && (

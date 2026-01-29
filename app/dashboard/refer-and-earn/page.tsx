@@ -45,8 +45,13 @@ function StatsCard({ title, value, icon: Icon, className, suffix = "", showCoin 
     )
 }
 
+import { useRouter } from "next/navigation";
+
+// ... (existing imports)
+
 export default function ReferAndEarnPage() {
    const [user, setUser] = useState(null);
+   const router = useRouter();
   const [stats, setStats] = useState<ReferralStats>({
     referralCode: "LOADING...",
     totalReferred: 0,
@@ -62,16 +67,22 @@ export default function ReferAndEarnPage() {
           const response = await fetch(
             `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include'}
           );
-          if (!response.ok) throw new Error("Network response was not ok");
+          if (!response.ok) {
+             throw new Error("Unauthorized");
+          }
           const data = await response.json();
+          if (!data.data) {
+             throw new Error("No user data");
+          }
           setUser(data.data);
         } catch (error) {
           console.error("Error fetching user data:", error);
+          router.push("/sign-in");
         }
       };
   
       fetchUserData();
-    }, []);
+    }, [router]);
 
   useEffect(() => {
     const fetchReferralData = async () => {

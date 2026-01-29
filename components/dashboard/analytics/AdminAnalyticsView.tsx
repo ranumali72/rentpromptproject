@@ -188,7 +188,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                     )}
                                 </td>
                                 <td className={`p-3 text-right font-bold ${color}`}>
-                                    {formatValue ? formatValue(u.value) : u.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                                    {formatValue ? formatValue(u.value, u) : u.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                                 </td>
                             </tr>
                             )
@@ -201,7 +201,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
             </div>
             {hasMore && viewId && (
                 <div className="p-2 border-t text-center bg-muted/20">
-                    <Link href={`/dashboard/analytics/admin/view/${viewId}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
+                    <Link href={`/dashboard/analytics/admin/view/${viewId}?range=${dateRange || 'all'}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
                         View Full List <ArrowRight className="w-3 h-3" />
                     </Link>
                 </div>
@@ -500,24 +500,19 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     data={stats?.leaderboards?.topReferrers} 
                     color="text-emerald-500"
                     leaderboardType="users"
-                    formatValue={(v: number) => (
-                        <div className="flex items-center justify-end gap-1">
-                             +{v.toLocaleString(undefined, { maximumFractionDigits: 1 })}
-                             <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
-                        </div>
-                    )}
+
                     viewId="top-referrers"
                     formatValue={(v: number, item: any) => (
-                        <div className="flex flex-col items-end">
+                        <div className="flex items-center justify-end gap-2">
+                            {item?.referredCount > 0 && (
+                                <span className="text-[10px] text-muted-foreground font-normal whitespace-nowrap">
+                                    ({item.referredCount} Refs)
+                                </span>
+                            )}
                             <div className="flex items-center justify-end gap-1">
                                 +{v.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                                 <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
                             </div>
-                            {item?.referredCount > 0 && (
-                                <span className="text-[10px] text-muted-foreground font-normal">
-                                    ({item.referredCount} Refs)
-                                </span>
-                            )}
                         </div>
                     )}
                 />
@@ -622,7 +617,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                             </CardContent>
                             {stats?.leaderboards?.topBattles?.length > 0 && (
                                 <div className="p-2 border-t text-center bg-muted/20">
-                                    <Link href="/dashboard/analytics/admin/view/top-battles" className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
+                                    <Link href={`/dashboard/analytics/admin/view/top-battles?range=${dateRange || 'all'}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
                                         See Full List <ArrowRight className="w-3 h-3" />
                                     </Link>
                                 </div>
@@ -671,7 +666,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                             </CardContent>
                             {stats?.leaderboards?.topRemixes?.length > 0 && (
                                 <div className="p-2 border-t text-center bg-muted/20">
-                                    <Link href="/dashboard/analytics/admin/view/top-remixes" className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
+                                    <Link href={`/dashboard/analytics/admin/view/top-remixes?range=${dateRange || 'all'}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
                                         See Full List <ArrowRight className="w-3 h-3" />
                                     </Link>
                                 </div>
@@ -725,7 +720,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                             </CardContent>
                             {stats?.leaderboards?.topCommunityEarners?.length > 0 && (
                                 <div className="p-2 border-t text-center bg-muted/20">
-                                    <Link href="/dashboard/analytics/admin/view/top-community-earners" className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
+                                    <Link href={`/dashboard/analytics/admin/view/top-community-earners?range=${dateRange || 'all'}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
                                         See Full List <ArrowRight className="w-3 h-3" />
                                     </Link>
                                 </div>
