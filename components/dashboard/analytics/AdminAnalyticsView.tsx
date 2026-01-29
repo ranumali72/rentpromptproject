@@ -8,7 +8,7 @@ import { useAdminStats } from '@/app/hooks/use-analytics'
 import { motion } from 'framer-motion'
 import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight, Swords, Podcast, Wallet, Landmark, Video, GraduationCap, Box } from 'lucide-react'
 import Link from 'next/link'
-import { Leaderboard } from './AdminHeaderStats'
+
 import { AdminContentPerformance } from './AdminContentPerformance'
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -493,6 +493,33 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                         </div>
                     )}
                     viewId="top-creators"
+                />
+                <Leaderboard 
+                    title="Top Referrers (By Earnings)" 
+                    icon={Users} 
+                    data={stats?.leaderboards?.topReferrers} 
+                    color="text-emerald-500"
+                    leaderboardType="users"
+                    formatValue={(v: number) => (
+                        <div className="flex items-center justify-end gap-1">
+                             +{v.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                             <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
+                        </div>
+                    )}
+                    viewId="top-referrers"
+                    formatValue={(v: number, item: any) => (
+                        <div className="flex flex-col items-end">
+                            <div className="flex items-center justify-end gap-1">
+                                +{v.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
+                            </div>
+                            {item?.referredCount > 0 && (
+                                <span className="text-[10px] text-muted-foreground font-normal">
+                                    ({item.referredCount} Refs)
+                                </span>
+                            )}
+                        </div>
+                    )}
                 />
              </div>
         </div>

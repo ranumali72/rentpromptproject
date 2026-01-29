@@ -44,7 +44,8 @@ const CATEGORY_LABELS: Record<string, string> = {
     payout: 'Payout Request',
     withdrawal: 'Payout Request', // Legacy map
     refund: 'Refund',
-    referral: 'Referral Bonus',
+    referral: 'Referral Reward',
+    referral_bonus: 'Referral Milestone',
     bounty_reward: 'Bounty Reward',
     storage_purchase: 'Storage Purchase'
 }
@@ -183,6 +184,7 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
                     <SelectItem value="battle_reward">Battle Reward</SelectItem>
                     <SelectItem value="remix_reward">Remix Reward</SelectItem>
                     <SelectItem value="bounty_reward">Bounty Reward</SelectItem>
+                    <SelectItem value="referral">Referral Reward</SelectItem>
                     <SelectItem value="payout">Payout Request</SelectItem>
                     <SelectItem value="other">Other</SelectItem>
                   </SelectContent>
