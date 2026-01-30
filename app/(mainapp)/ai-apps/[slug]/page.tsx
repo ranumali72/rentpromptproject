@@ -55,7 +55,7 @@ export async function generateMetadata({
   }
   return generatePageMetadata({
     data: rapp,
-    type: "ai-app",
+    type: "ai-apps",
     slug: slug,
   });
 }
