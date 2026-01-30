@@ -51,7 +51,56 @@ const Page = () => {
   const [isTermsAccepted, setIsTermsAccepted] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [loading, setLoading] = useState(false);
+  
+  // Referral State
+  const [referralCode, setReferralCode] = useState("");
+  const [referralStatus, setReferralStatus] = useState<"idle" | "valid" | "invalid" | "checking">("idle");
+  const [referrerName, setReferrerName] = useState("");
+  const [referrerId, setReferrerId] = useState("");
+
   const router = useRouter();
+
+  // Parse URL for ref code
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get("ref");
+    if (ref) {
+      setReferralCode(ref);
+      validateReferral(ref);
+      // Set cookie for OAuth flow
+      document.cookie = `referralCode=${ref}; path=/; max-age=604800`; // 7 days
+    }
+  }, []);
+
+  const validateReferral = async (code: string) => {
+      if (!code) {
+          setReferralStatus("idle");
+          setReferrerName("");
+          setReferrerId("");
+          return;
+      }
+      setReferralStatus("checking");
+      try {
+          const res = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/check-referral-code?code=${code}`);
+          if (res.data.isValid) {
+              setReferralStatus("valid");
+              setReferrerName(res.data.referrerName);
+              setReferrerId(res.data.referrerId);
+              document.cookie = `referralCode=${code}; path=/; max-age=604800`; // Set cookie for OAuth
+              // toast.success(`Referral applied: ${res.data.referrerName}`);
+          } else {
+              setReferralStatus("invalid");
+              setReferrerName("");
+              setReferrerId("");
+              document.cookie = `referralCode=; path=/; max-age=0`; // Clear cookie
+              // toast.error("Invalid referral code");
+          }
+      } catch (e) {
+          console.error(e);
+          setReferralStatus("invalid");
+          document.cookie = `referralCode=; path=/; max-age=0`; // Clear cookie
+      }
+  };
 
   const checkSession = async () => {
     try {
@@ -76,7 +125,9 @@ const Page = () => {
           email,
           password,
           user_name: nameFromEmail,
+          user_name: nameFromEmail,
           role: "user",
+          referredBy: referrerId || undefined, // Send if valid
         },
         {
           headers: {
@@ -297,6 +348,27 @@ const Page = () => {
                       </p>
                     )}
                   </div>
+
+                  {/* Referral Code Feedback (Auto-applied from URL) */}
+                  {referralStatus === "valid" && (
+                    <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
+                           <span className="text-emerald-500 font-bold">✓</span>
+                        </div>
+                        <div className="text-sm">
+                           <p className="text-emerald-500 font-semibold">Referral Applied!</p>
+                           <p className="text-muted-foreground text-xs">
+                             Code <span className="font-mono text-foreground font-bold">{referralCode}</span> applied. Referred by: <span className="font-semibold text-foreground">{referrerName}</span>
+                           </p>
+                        </div>
+                    </div>
+                  )}
+
+                  {referralStatus === "checking" && (
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground py-2">
+                        <Loader2 className="h-3 w-3 animate-spin" /> Checking referral code...
+                      </div>
+                  )}
 
                   <div className="flex items-center space-x-2 mt-1">
                     <input

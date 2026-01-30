@@ -62,6 +62,8 @@ export const ExportAnalyticsButton = ({ type, dateRange }: ExportAnalyticsButton
                 headers.push("Views")
             } else if (type === 'contact_queries') {
                 headers = ["ID", "User Name", "Email", "Query", "Date"]
+            } else if (type === 'referrers') {
+                headers.push("Refs Count", "Earnings")
             } else if (type === 'payouts') {
                 headers = ["ID", "Account Holder", "Method", "Details", "Amount", "Status", "Date"]
             }
@@ -114,6 +116,10 @@ export const ExportAnalyticsButton = ({ type, dateRange }: ExportAnalyticsButton
                     row.push(item.email || '')
                     row.push(`"${(item.query || '').replace(/"/g, '""')}"`)
                     row.push(new Date(item.createdAt).toLocaleDateString())
+                } else if (type === 'referrers') {
+                    // Value is earnings, but we also have referredCount
+                    row.push(item.referredCount || 0)
+                    row.push(item.earnings || item.value || 0)
                 } else if (type === 'payouts') {
                     // Reset row to match headers directly
                     // headers = ["ID", "Account Holder", "Method", "Details", "Amount", "Status", "Date"]
