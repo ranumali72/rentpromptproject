@@ -124,21 +124,35 @@ const MultiModelInterface = () => {
     strictVisibility: boolean = false,
   ): boolean => {
     if (!container) return false;
+
+    // FIX: If container is not scrollable (content fits), never block clicks
+    // This fixes the Desktop issue where items wrap and don't need scrolling
+    if (container.scrollWidth <= container.clientWidth) {
+      return false;
+    }
+
     const containerWidth = container.clientWidth;
     const elementWidth = element.clientWidth;
     const elementLeft = element.offsetLeft;
     const currentScroll = container.scrollLeft;
 
     // Define a safety margin (padding) for strict visibility check
-    // This handles cases where an item is technically "visible" but right at the edge,
-    // and the user likely intends to "center" it rather than interact with it immediately.
     const safetyMargin = strictVisibility ? 24 : 0;
 
-    // Check if element is currently fully visible with margin
+    // Check if element is currently fully visible
+    // Special check: If item is at the start (within padding area) and we're at scroll 0,
+    // consider it visible even if strict margin logic would fail.
+    // (First item usually has offsetLeft around 16px due to padding)
+    const isAtStart = elementLeft <= 20 && currentScroll === 0;
+
     const isFullyVisible =
-      elementLeft >= currentScroll + safetyMargin &&
-      elementLeft + elementWidth <=
-        currentScroll + containerWidth - safetyMargin;
+      isAtStart ||
+      (elementLeft >= currentScroll + safetyMargin &&
+        elementLeft + elementWidth <=
+          currentScroll + containerWidth - safetyMargin);
+
+    // If it is fully visible, allows the click immediately
+    if (isFullyVisible) return false;
 
     // Calculate the scroll position to center the element
     const targetScrollLeft =
@@ -150,10 +164,13 @@ const MultiModelInterface = () => {
         left: targetScrollLeft,
         behavior: "smooth",
       });
+      // We triggered a scroll, so block the click
+      return true;
     }
 
-    // If it wasn't fully visible, we consider this a "scroll action"
-    // and block the dropdown. If it WAS visible, we allow the dropdown.
+    // If we didn't scroll (already centered enough) but strict check failed,
+    // we should still allow the click if it's visible "enough" (handled by isFullyVisible logic above)
+    // But sticking to original logic pattern: if not visible, block.
     return !isFullyVisible;
   };
 
@@ -247,16 +264,6 @@ const MultiModelInterface = () => {
 
   // Auto-scroll to bottom (latest generation) when chat history loads or updates
   useEffect(() => {
-    console.log("🔍 chatHistory changed:", {
-      length: chatHistory.length,
-      turns: chatHistory.map((t) => ({
-        id: t.id,
-        resultsCount: Object.keys(t.results || {}).length,
-        hasResults: !!t.results,
-        resultKeys: Object.keys(t.results || {}),
-      })),
-    });
-
     if (chatHistory.length > 0 && scrollContainerRef.current) {
       // Small delay to ensure DOM is updated
       setTimeout(() => {
@@ -277,33 +284,23 @@ const MultiModelInterface = () => {
       if (isGenerating) return;
 
       try {
-        console.log("🔄 Loading chat history for ID:", currentChatId);
-
         const response = await axios.get(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${currentChatId}`,
           { withCredentials: true },
         );
 
-        console.log("📦 API Response:", response.data);
-
         if (response.data && response.data.messages) {
           const chat = response.data;
           const messages = chat.messages || [];
-
-          console.log("📨 Messages from server:", messages);
-          console.log("📊 Chat title:", chat.title);
 
           // Convert server messages back to ChatTurn format
           const turns: ChatTurn[] = [];
           let currentTurn: ChatTurn | null = null;
 
           messages.forEach((msg: any, index: number) => {
-            console.log(`Processing message ${index}:`, msg);
-
             if (msg.role === "user") {
               // Start a new turn
               if (currentTurn) {
-                console.log("✅ Pushing completed turn:", currentTurn);
                 turns.push(currentTurn);
               }
 
@@ -314,7 +311,6 @@ const MultiModelInterface = () => {
                 results: {},
                 timestamp: msg.timestamp || Date.now(),
               };
-              console.log("🆕 Started new turn:", currentTurn);
             } else if (msg.role === "assistant" && currentTurn) {
               // Add assistant response to current turn
               // Find the actual model ID from the model name
@@ -332,34 +328,21 @@ const MultiModelInterface = () => {
                   url: msg.content,
                   loading: false,
                 };
-                console.log(
-                  `🖼️ Added image result for ${modelId} (${modelName}):`,
-                  msg.content,
-                );
               } else {
                 currentTurn.results[modelId] = {
                   loading: false,
                   error: msg.content,
                 };
-                console.log(
-                  `❌ Added error result for ${modelId} (${modelName}):`,
-                  msg.content,
-                );
               }
             }
           });
 
           // Push the last turn
           if (currentTurn) {
-            console.log("✅ Pushing final turn:", currentTurn);
             turns.push(currentTurn);
           }
 
-          console.log("🎯 Total turns created:", turns.length);
-          console.log("📋 All turns:", turns);
-
           if (turns.length > 0) {
-            console.log("💾 Setting chat history with", turns.length, "turns");
             setChatHistory(turns);
             // Don't show toast - silent load for better UX
           } else {
@@ -388,8 +371,6 @@ const MultiModelInterface = () => {
     replicateUrl: string,
   ): Promise<string> => {
     try {
-      console.log("📥 Downloading image from Replicate:", replicateUrl);
-
       // Download image from Replicate
       const response = await axios.get(replicateUrl, {
         responseType: "blob",
@@ -419,10 +400,8 @@ const MultiModelInterface = () => {
 
       if (uploadResponse.data?.doc?.url) {
         const permanentUrl = uploadResponse.data.doc.url;
-        console.log("✅ Uploaded to permanent storage:", permanentUrl);
         return permanentUrl;
       } else {
-        console.error("❌ Upload response missing URL:", uploadResponse.data);
         return replicateUrl; // Fallback to original URL
       }
     } catch (error) {
@@ -594,34 +573,21 @@ const MultiModelInterface = () => {
       let deductedCoins = 0;
 
       if (latestTurn) {
-        console.log("🔍 Calculating deducted coins for stopped generation:");
-        console.log("Latest turn results:", latestTurn.results);
-
         // Calculate coins for models that successfully generated
         // Only count models that have a URL (successful generation)
         // Models with errors or in loading state haven't been charged
         Object.keys(latestTurn.results).forEach((modelId) => {
           const result = latestTurn.results[modelId];
 
-          console.log(`Model ${modelId}:`, {
-            hasUrl: !!result.url,
-            hasError: !!result.error,
-            isLoading: result.loading,
-            willCount: !!result.url,
-          });
-
           // Only count if the model has successfully generated (has a URL)
           // Backend only charges for successful generations, not errors
           if (result.url) {
             const model = selectedModels.find((m) => m.id === modelId);
             if (model) {
-              console.log(`Adding ${model.cost} coins for model ${model.name}`);
               deductedCoins += model.cost;
             }
           }
         });
-
-        console.log(`Total deducted coins: ${deductedCoins}`);
       }
 
       // Update chat history to mark all loading results as cancelled
@@ -776,7 +742,6 @@ const MultiModelInterface = () => {
 
               if (uploadResponse.data?.doc?.url) {
                 uploadedImageUrl = uploadResponse.data.doc.url;
-                console.log("✅ Uploaded input image:", uploadedImageUrl);
               }
             }
           } catch (uploadError) {
@@ -1028,7 +993,6 @@ const MultiModelInterface = () => {
     } catch (error: any) {
       // Don't show error if user cancelled
       if (error.name === "AbortError") {
-        console.log("Generation cancelled by user");
         return;
       }
 
@@ -1179,9 +1143,6 @@ const MultiModelInterface = () => {
 
       // Wait for all image uploads to complete
       if (uploadPromises.length > 0) {
-        console.log(
-          `⏳ Uploading ${uploadPromises.length} images to permanent storage...`,
-        );
         await Promise.all(uploadPromises);
       }
 
@@ -1201,10 +1162,6 @@ const MultiModelInterface = () => {
           newMessages.push(modelMessages[modelId]);
         }
       });
-
-      console.log(
-        `✅ prepared ${newMessages.length} messages to save (ordered)`,
-      );
 
       // Use ref for synchronous access to chat ID
       if (currentChatIdRef.current) {
@@ -1357,15 +1314,6 @@ const MultiModelInterface = () => {
       if (response.data) {
         const chatData = response.data;
 
-        // DEBUG: Log messages to understand structure
-        console.log("🔍 DEBUG: Full chat data:", chatData);
-        console.log("🔍 DEBUG: Chat model metadata:", chatData.model);
-
-        console.log(
-          "🔍 DEBUG: Loaded messages from database:",
-          chatData.messages,
-        );
-
         // Extract unique models from the chat and update selectedModels
         // This ensures models appear in a stable order (same as models list)
         // rather than the order they finished generating (which causes jumping)
@@ -1384,11 +1332,6 @@ const MultiModelInterface = () => {
           newSelectedModels = modelNames
             .map((name: string) => models.find((m) => m.name === name))
             .filter((m: Model | undefined): m is Model => !!m);
-
-          console.log(
-            "🔄 Setting selected models from metadata (Exact Order):",
-            newSelectedModels,
-          );
         }
 
         // Fallback if metadata is empty or invalid
@@ -1411,10 +1354,6 @@ const MultiModelInterface = () => {
               const namesArray = Array.from(uniqueModelNames);
               return namesArray.indexOf(a.name) - namesArray.indexOf(b.name);
             });
-            console.log(
-              "🔄 Setting selected models from history (Message Order):",
-              newSelectedModels,
-            );
           }
         }
 
@@ -1449,11 +1388,6 @@ const MultiModelInterface = () => {
               const modelId = matchedModel.id;
 
               if (msg.type === "image") {
-                console.log("📸 Loading image from history:", {
-                  modelId,
-                  modelName: msg.modelName,
-                  url: msg.content,
-                });
                 currentTurn.results![modelId] = {
                   url: msg.content,
                   loading: false,
@@ -1495,8 +1429,6 @@ const MultiModelInterface = () => {
           reconstructedHistory.push(currentTurn as ChatTurn);
         }
 
-        // Update state
-        console.log("📋 Reconstructed chat history:", reconstructedHistory);
         setChatHistory(reconstructedHistory);
         setViewState("results");
         // Set the current chat ID so future generations append to this chat
@@ -2018,6 +1950,8 @@ const MultiModelInterface = () => {
                             e.currentTarget as HTMLElement,
                             heroModelListRef.current,
                           );
+                          // FIX: Ensure we are in "Add" mode, not "Replace" mode
+                          setModelToReplace(null);
                         }}
                         className="h-9 md:h-8 min-h-0 p-0 px-2 lg:px-4 flex items-center gap-1.5 transition-all rounded-lg border border-dashed border-[hsl(var(--border))] hover:border-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))] text-muted-foreground hover:text-foreground"
                       >
@@ -2598,6 +2532,8 @@ const MultiModelInterface = () => {
                               e.currentTarget as HTMLElement,
                               resultsModelListRef.current,
                             );
+                            // FIX: Ensure we are in "Add" mode, not "Replace" mode
+                            setModelToReplace(null);
                           }}
                           className="h-9 md:h-8 min-h-0 p-0 px-2 lg:px-4 flex items-center gap-1.5 transition-all rounded-lg border border-dashed border-[hsl(var(--border))] hover:border-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))] text-muted-foreground hover:text-foreground"
                         >
@@ -2751,10 +2687,6 @@ const MultiModelInterface = () => {
                   {/* Model Results Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 max-w-[1600px] mx-auto">
                     {Object.entries(turn.results).map(([modelId, result]) => {
-                      console.log("🎨 Rendering result for model:", {
-                        modelId,
-                        result,
-                      });
                       // Find the model info from the models array
                       const model = models.find((m) => m.id === modelId);
 
