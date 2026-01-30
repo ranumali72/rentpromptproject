@@ -46,6 +46,7 @@ const CATEGORY_LABELS: Record<string, string> = {
     refund: 'Refund',
     referral: 'Referral Reward',
     referral_bonus: 'Referral Milestone',
+    referee_bonus: 'Referral Bonus',
     bounty_reward: 'Bounty Reward',
     storage_purchase: 'Storage Purchase'
 }
