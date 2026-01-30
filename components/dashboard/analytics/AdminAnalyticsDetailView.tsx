@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Search, Archive, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet } from 'lucide-react'
+import { ArrowLeft, Search, Archive, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet, MessageSquare, Mail } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -30,6 +30,7 @@ import { SearchAnalyticsTable } from './SearchAnalyticsTable'
 import TopHeader from "@/components/ui/topheader"
 import { ExportAnalyticsButton } from './ExportAnalyticsButton'
 import { ExportOrdersButton } from './ExportOrdersButton'
+import { NotifyUserModal } from './NotifyUserModal'
 
 // Map view IDs to internal tab keys
 const VIEW_ID_TO_TAB: Record<string, string> = {
@@ -50,9 +51,10 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'orders': 'orders',
     'search': 'search',
     'payouts': 'payouts',
+    'contact-queries': 'contact_queries',
 }
 
-type TabKey = 'purchasers' | 'spenders' | 'creators' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers'
+type TabKey = 'purchasers' | 'spenders' | 'creators' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'contact_queries'
 type SortKey = 'value' | 'name' | 'views' | 'price' | 'earnings' | 'battles'
 
 const TABS = [
@@ -73,6 +75,7 @@ const TABS = [
     { key: 'search', label: 'Top Searches', icon: Search, color: 'text-slate-500', bgColor: 'bg-slate-500/10', description: 'Most searched terms on the platform' },
     { key: 'orders', label: 'Platform Orders', icon: ShoppingCart, color: 'text-green-500', bgColor: 'bg-green-500/10', description: 'Joule purchase transactions (payment orders)' },
     { key: 'payouts', label: 'Payout Requests', icon: Wallet, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'View and manage user payout requests' },
+    { key: 'contact_queries', label: 'Contact Inquiries', icon: MessageSquare, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'User inquiries from the Contact Us form' },
 ]
 
 const AdminPerformanceList = ({ 
@@ -479,6 +482,8 @@ const getBackendSortKey = (type: string, key: SortKey, direction: 'asc' | 'desc'
     return backendKey
 }
 
+
+
 export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: any }) => {
     const router = useRouter()
     const searchParams = useSearchParams()
@@ -493,6 +498,10 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
 
     // Sort State
     const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({ key: 'value', direction: 'desc' })
+
+    // Reply Modal
+    const [replyModalOpen, setReplyModalOpen] = useState(false)
+    const [selectedContact, setSelectedContact] = useState<any>(null)
 
     // Reset sort when tab changes
     useEffect(() => {
@@ -517,6 +526,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     const { data: coursesData, fetchNextPage: fetchCourses, hasNextPage: hasNextCourses, isLoading: coursesLoading, isFetchingNextPage: isFetchingCoursesNext } = useAnalyticsList('courses', 20, { enabled: activeTab === 'courses', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: workshopsData, fetchNextPage: fetchWorkshops, hasNextPage: hasNextWorkshops, isLoading: workshopsLoading, isFetchingNextPage: isFetchingWorkshopsNext } = useAnalyticsList('workshops', 20, { enabled: activeTab === 'workshops', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: blogsData, fetchNextPage: fetchBlogs, hasNextPage: hasNextBlogs, isLoading: blogsLoading, isFetchingNextPage: isFetchingBlogsNext } = useAnalyticsList('blogs', 20, { enabled: activeTab === 'blogs', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: contactQueriesData, fetchNextPage: fetchContactQueries, hasNextPage: hasNextContactQueries, isLoading: contactQueriesLoading, isFetchingNextPage: isFetchingContactQueriesNext } = useAnalyticsList('contact_queries', 20, { enabled: activeTab === 'contact_queries', mode: 'admin', range: dateRange })
 
 
     useEffect(() => {
@@ -580,6 +590,95 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                 return <AdminOrdersTable isWidget={false} dateRange={dateRange} />
             case 'payouts':
                 return <AdminPayoutsTable isWidget={false} dateRange={dateRange} />
+            case 'contact_queries':
+                const queries = contactQueriesData?.pages.flatMap(p => p.docs) || []
+                return (
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                             <div className="space-y-1">
+                                <h3 className="text-lg font-semibold capitalize">Contact Inquiries</h3>
+                                <p className="text-sm text-muted-foreground">User messages and feedback.</p>
+                             </div>
+                        </div>
+                        
+                        <div className="rounded-xl border bg-card shadow-sm overflow-x-auto">
+                             <Table className="table-fixed min-w-[800px]">
+                                <TableHeader>
+                                    <TableRow className="bg-muted/50">
+                                        <TableHead className="w-[120px] min-w-[120px]">Date</TableHead>
+                                        <TableHead className="w-[250px] min-w-[250px]">User / Email</TableHead>
+                                        <TableHead>Query</TableHead>
+                                        <TableHead className="text-right w-[100px]">Actions</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {contactQueriesLoading ? (
+                                        Array.from({ length: 5 }).map((_, i) => (
+                                            <TableRow key={i}>
+                                                <TableCell><Skeleton className="h-4 w-24 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-40 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-60 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                                <TableCell><Skeleton className="h-8 w-16 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                            </TableRow>
+                                        ))
+                                    ) : (!queries || queries.length === 0) ? (
+                                        <TableRow>
+                                            <TableCell colSpan={4} className="h-64 text-center text-muted-foreground">
+                                                No inquiries found for this period.
+                                            </TableCell>
+                                        </TableRow>
+                                    ) : (
+                                        queries.map((q: any) => (
+                                            <TableRow key={q.id}>
+                                                <TableCell className="align-top whitespace-nowrap text-sm text-muted-foreground">
+                                                    {new Date(q.createdAt).toLocaleDateString()}
+                                                </TableCell>
+                                                <TableCell className="align-top">
+                                                    <div className="flex flex-col">
+                                                        <span className="font-medium text-sm">{q.userName || 'Anonymous'}</span>
+                                                        <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                                            <Mail className="w-3 h-3" /> {q.email}
+                                                        </span>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="align-top">
+                                                <div className="text-sm text-muted-foreground line-clamp-1" title={q.query}>
+                                                    {q.query}
+                                                </div>
+                                                </TableCell>
+                                                <TableCell className="text-right align-top">
+                                                     <Button 
+                                                        variant="outline" 
+                                                        size="sm"
+                                                        onClick={() => {
+                                                            setSelectedContact(q)
+                                                            setReplyModalOpen(true)
+                                                        }}
+                                                     >
+                                                        Reply
+                                                     </Button>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))
+                                    )}
+                                    {(hasNextContactQueries || isFetchingContactQueriesNext) && (
+                                        <TableRow>
+                                            <TableCell colSpan={4} className="text-center py-4">
+                                                <Button 
+                                                    variant="ghost" 
+                                                    onClick={() => fetchContactQueries()} 
+                                                    disabled={isFetchingContactQueriesNext}
+                                                >
+                                                    {isFetchingContactQueriesNext ? 'Loading...' : 'Load More'}
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                </TableBody>
+                             </Table>
+                        </div>
+                    </div>
+                )
             default: return null
         }
     }
@@ -595,6 +694,18 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                         <ArrowLeft className="w-4 h-4 mr-1" /> Back to Admin Dashboard
                     </Link>
                 </div>
+
+                {/* Reply Contact Modal - Global for this view */}
+                <NotifyUserModal
+                    isOpen={replyModalOpen}
+                    onClose={() => setReplyModalOpen(false)}
+                    defaultEmail={selectedContact?.email}
+                    replyContext={selectedContact ? {
+                        name: selectedContact.userName,
+                        query: selectedContact.query,
+                        date: selectedContact.createdAt
+                    } : undefined}
+                />
 
                 {/* Main Content */}
                 <div className="space-y-6 px-3 md:px-0 overflow-x-hidden">

@@ -60,6 +60,8 @@ export const ExportAnalyticsButton = ({ type, dateRange }: ExportAnalyticsButton
                 headers.push("Likes", "Earnings")
             } else if (type === 'blogs') {
                 headers.push("Views")
+            } else if (type === 'contact_queries') {
+                headers = ["ID", "User Name", "Email", "Query", "Date"]
             } else if (type === 'referrers') {
                 headers.push("Refs Count", "Earnings")
             } else if (type === 'payouts') {
@@ -107,6 +109,13 @@ export const ExportAnalyticsButton = ({ type, dateRange }: ExportAnalyticsButton
                 } else if (type === 'blogs') {
                     // Value is views
                     row.push(item.value)
+                } else if (type === 'contact_queries') {
+                    row.length = 0 // Reset
+                    row.push(item.id)
+                    row.push(`"${(item.userName || 'Anonymous').replace(/"/g, '""')}"`)
+                    row.push(item.email || '')
+                    row.push(`"${(item.query || '').replace(/"/g, '""')}"`)
+                    row.push(new Date(item.createdAt).toLocaleDateString())
                 } else if (type === 'referrers') {
                     // Value is earnings, but we also have referredCount
                     row.push(item.referredCount || 0)
