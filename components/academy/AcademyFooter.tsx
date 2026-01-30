@@ -10,6 +10,7 @@ import { validateCourseAccess } from "@/lib/academy-validation";
 import { Course } from "./courseDetail";
 import { Star } from "lucide-react";
 import CourseEnrollmentModal from "./CourseEnrollmentModal";
+import CourseQueryModal from "./CourseQueryModal";
 
 const AcademyFooter = ({ courseId }: { courseId?: string }) => {
   const currentYear = new Date().getFullYear();
@@ -19,6 +20,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
   const [loading, setLoading] = useState(false);
   const [course, setCourse] = useState<Course | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [queryModalOpen, setQueryModalOpen] = useState(false);
 
   const handleEnrollmentSuccess = (orderId: string) => {
     setModalOpen(false);
@@ -279,18 +281,17 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                 >
                   Refund Policy
                 </Link>
-                <Link
-                  prefetch={true}
-                  className="text-muted-foreground hover:text-secondary-foreground "
-                  href="/contact"
+                <button
+                  onClick={() => setQueryModalOpen(true)}
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors mx-auto"
                 >
                   Support
-                </Link>
+                </button>
               </nav>
             </div>
           </div>
         </div>
-        <div className="pb-4 sm:pb-4 justify-center lg:justify-start gap-4   sm:flex-row">
+        <div className="pb-4 pt-2 sm:pb-10 justify-center lg:justify-start gap-4   sm:flex-row">
           <p className="text-muted-foreground text-center text-xs">
             ©{currentYear} Rentprompts, LLC. All rights reserved.
           </p>
@@ -382,6 +383,17 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
             </div>
           </div>
         )}
+
+        {/* Course Query Modal */}
+        <CourseQueryModal
+          isOpen={queryModalOpen}
+          onClose={() => setQueryModalOpen(false)}
+          course={{
+            id: course?.id || "general",
+            title: course?.title || "Academy Support",
+          }}
+          onSuccess={() => setQueryModalOpen(false)}
+        />
 
         {/* end footer divya */}
       </div>
