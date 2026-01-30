@@ -60,6 +60,8 @@ export const ExportAnalyticsButton = ({ type, dateRange }: ExportAnalyticsButton
                 headers.push("Likes", "Earnings")
             } else if (type === 'blogs') {
                 headers.push("Views")
+            } else if (type === 'referrers') {
+                headers.push("Refs Count", "Earnings")
             } else if (type === 'payouts') {
                 headers = ["ID", "Account Holder", "Method", "Details", "Amount", "Status", "Date"]
             }
@@ -105,6 +107,10 @@ export const ExportAnalyticsButton = ({ type, dateRange }: ExportAnalyticsButton
                 } else if (type === 'blogs') {
                     // Value is views
                     row.push(item.value)
+                } else if (type === 'referrers') {
+                    // Value is earnings, but we also have referredCount
+                    row.push(item.referredCount || 0)
+                    row.push(item.earnings || item.value || 0)
                 } else if (type === 'payouts') {
                     // Reset row to match headers directly
                     // headers = ["ID", "Account Holder", "Method", "Details", "Amount", "Status", "Date"]
