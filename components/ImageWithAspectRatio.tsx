@@ -5,6 +5,10 @@ import "tui-image-editor/dist/tui-image-editor.css";
 import ImageEditor from "@toast-ui/react-image-editor";
 import customTheme from "./customTheme";
 import Image from "next/image";
+import { Loader2 } from "lucide-react";
+import { createPortal } from "react-dom";
+import { toast } from "sonner";
+
 interface ImageWithEditorProps {
   imageSrc: string;
   autoOpen?: boolean;
@@ -22,6 +26,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
   const [isLoading, setIsLoading] = useState(false);
 
   const [isMobile, setIsMobile] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   // Fallback image if imageSrc is null
   const fallbackImage = "/hero.png";
@@ -78,6 +83,8 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
     // Initial check
     handleResize();
 
+    setMounted(true);
+
     // Add event listener for window resize
     window.addEventListener("resize", handleResize);
 
@@ -131,35 +138,226 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
   }, []);
 
   useEffect(() => {
+    let objectUrl: string | null = null;
+    let isCancelled = false;
+
     if (isOpen && imageSrc) {
-      setIsLoading(true); // Show loading spinner
-      setTimeout(() => {
-        if (editorRef.current) {
-          const editorInstance = editorRef.current.getInstance();
-          if (editorInstance) {
-            editorInstance
-              .loadImageFromURL(imageSrc, "Editable Image")
-              .then(() => {
-                setIsLoading(false); // Hide loading spinner
-              })
-              .catch((error) => {
-                console.error("Error loading image:", error);
-                alert("Failed to load the image. Please check the URL.");
-                setIsLoading(false); // Hide loading spinner
-              });
-          } else {
-            console.error("Editor instance is not available.");
-            setIsLoading(false); // Hide loading spinner
+      setIsLoading(true);
+
+      const loadAndInit = async () => {
+        try {
+          // Add cache buster to avoid stale CORS headers
+          const fetchUrl = `${imageSrc}${imageSrc.includes("?") ? "&" : "?"}t=${Date.now()}`;
+          console.log("Fetching image for editor:", fetchUrl);
+
+          // 1. Fetch the image as a blob to bypass CORS/Canvas tainting issues
+          const response = await fetch(fetchUrl, { mode: "cors" });
+
+          if (!response.ok) {
+            throw new Error(
+              `Failed to fetch image: ${response.status} ${response.statusText}`,
+            );
           }
-        } else {
-          console.error("Editor ref is not available.");
-          setIsLoading(false); // Hide loading spinner
+
+          const blob = await response.blob();
+          console.log("Image fetched as blob successfully, size:", blob.size);
+
+          if (isCancelled) return;
+
+          // 2. Create a local object URL
+          objectUrl = URL.createObjectURL(blob);
+          console.log("Created object URL:", objectUrl);
+
+          // 3. Wait for editor ref to be available
+          // We need a short delay to ensure the TUI editor component has fully mounted
+          // Increasing delay slightly to be safe
+          await new Promise((resolve) => setTimeout(resolve, 800));
+          if (isCancelled) return;
+
+          if (editorRef.current) {
+            const editorInstance = editorRef.current.getInstance();
+            if (editorInstance) {
+              await editorInstance.loadImageFromURL(
+                objectUrl,
+                "Editable Image",
+              );
+              console.log("Image loaded into editor successfully");
+            } else {
+              throw new Error("Editor instance is not available.");
+            }
+          } else {
+            throw new Error("Editor ref is not available.");
+          }
+        } catch (error: any) {
+          if (!isCancelled) {
+            console.error("Error loading image into editor:", error);
+            toast.error(
+              `Failed to load image: ${error.message || "Unknown error"}`,
+            );
+            // Fallback: Try loading directly if blob fetch failed (might work if CORS allows img tags but not fetch?)
+            // But this usually results in a tainted canvas which breaks saving.
+            // Better to fail loudly so we can fix the root cause (server headers).
+          }
+        } finally {
+          if (!isCancelled) {
+            setIsLoading(false);
+          }
         }
-      }, 500);
+      };
+
+      loadAndInit();
     } else {
-      setIsLoading(true); // Show spinner if imageSrc is null or undefined
+      setIsLoading(true);
     }
+
+    return () => {
+      isCancelled = true;
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
   }, [isOpen, imageSrc]);
+
+  const modalContent = isOpen ? (
+    <div
+      className="fixed inset-0 w-full h-full bg-black bg-opacity-75 z-[9999] flex items-center justify-center p-0 md:p-4"
+      onClick={closeModal}
+    >
+      <div
+        className="relative bg-white w-full h-[100vh] rounded-none md:rounded-lg shadow-2xl overflow-hidden flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Responsive Header (Visible on sm and md, Hidden on lg) */}
+        <div className="flex justify-between items-center bg-gray-800/50 backdrop-blur-sm p-2 rounded-t-lg shadow-md md:hidden">
+          {/* "Edit Image" Label */}
+          <div className="text-white text-sm font-medium p-2">Edit Image</div>
+
+          {/* Buttons */}
+          <div className="flex items-center">
+            <button
+              onClick={handleSaveAndDownload}
+              className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow transition hover:bg-primary/80 whitespace-nowrap"
+            >
+              Download
+            </button>
+            <button
+              onClick={closeModal}
+              className="ml-2 rounded-full bg-primary px-2 py-1 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-6 h-6"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M4.293 4.293a1 1 0 011.414 0L10 7.586l4.293-4.293a1 1 0 111.414 1.414L11.414 9l4.293 4.293a1 1 0 11-1.414 1.414L10 10.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 9 4.293 4.707a1 1 0 010-1.414z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* Save & Download Button (Visible on lg) */}
+        <button
+          onClick={handleSaveAndDownload}
+          className="absolute top-4 right-20 z-10 hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80 md:block"
+        >
+          Download
+        </button>
+
+        {/* Cross Button (Visible on lg) */}
+        <button
+          onClick={closeModal}
+          className="absolute top-4 right-4 z-10 hidden rounded-full bg-red-500 hover:bg-red-600 p-2 text-white shadow-lg transition md:block"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-6 h-6"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              fillRule="evenodd"
+              d="M4.293 4.293a1 1 0 011.414 0L10 7.586l4.293-4.293a1 1 0 111.414 1.414L11.414 9l4.293 4.293a1 1 0 11-1.414 1.414L10 10.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 9 4.293 4.707a1 1 0 010-1.414z"
+              clipRule="evenodd"
+            />
+          </svg>
+        </button>
+
+        {/* Image Editor Container */}
+        <div className="w-full flex-1 overflow-hidden flex items-center justify-center bg-gray-900/50">
+          {isLoading ? (
+            <div className="flex items-center justify-center h-full">
+              <Loader2 className="h-16 w-16 animate-spin text-primary" />
+            </div>
+          ) : null}
+
+          <div className={isLoading ? "hidden" : "w-full h-full"}>
+            <ImageEditor
+              ref={editorRef}
+              key={validImageSrc} // Force remount on image change
+              includeUI={{
+                // Remove automatic load to prevent race condition with manual load
+                // loadImage: { ... },
+                theme: customTheme,
+                menu: [
+                  "crop",
+                  "rotate",
+                  "flip",
+                  "filter",
+                  "text",
+                  "shape",
+                  "icon",
+                  "mask",
+                  "draw",
+                ],
+                uiSize: {
+                  width: "100%",
+                  height: "100%",
+                },
+                menuBarPosition: "bottom",
+                toolbar: {
+                  menu: [
+                    "crop",
+                    "flip",
+                    "rotate",
+                    "draw",
+                    "shape",
+                    "text",
+                    "filter",
+                  ],
+                },
+              }}
+              cssMaxHeight={
+                typeof window !== "undefined"
+                  ? Math.floor(window.innerHeight * 0.75)
+                  : isMobile
+                    ? 400
+                    : 600
+              }
+              cssMaxWidth={
+                typeof window !== "undefined"
+                  ? Math.floor(window.innerWidth * 0.85)
+                  : isMobile
+                    ? 600
+                    : 1100
+              }
+              selectionStyle={{
+                cornerSize: 20,
+                rotatingPointOffset: 70,
+              }}
+              usageStatistics={true}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : null;
 
   return (
     <div className="relative">
@@ -174,6 +372,33 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
         [data-nextjs-dialog],
         [data-nextjs-toast] {
           display: none !important;
+        }
+        /* Hide all scrollbars in image editor */
+        .tui-image-editor-container,
+        .tui-image-editor-container *,
+        .tui-image-editor-main-container,
+        .tui-image-editor-wrap {
+          scrollbar-width: none !important;
+          -ms-overflow-style: none !important;
+        }
+        .tui-image-editor-container::-webkit-scrollbar,
+        .tui-image-editor-container *::-webkit-scrollbar,
+        .tui-image-editor-main-container::-webkit-scrollbar,
+        .tui-image-editor-wrap::-webkit-scrollbar {
+          display: none !important;
+          width: 0 !important;
+          height: 0 !important;
+        }
+        /* Constrain canvas to prevent overflow */
+        .tui-image-editor-canvas-container,
+        .lower-canvas,
+        .upper-canvas {
+          max-width: 100% !important;
+          max-height: 75vh !important;
+          object-fit: contain !important;
+        }
+        .tui-image-editor-main {
+          overflow: hidden !important;
         }
       `}</style>
 
@@ -215,135 +440,8 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
         </div>
       )}
 
-      {isOpen && (
-        <div
-          className="fixed top-0 left-0 w-full h-200 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto"
-          onClick={closeModal}
-        >
-          <div
-            className="relative w-full max-w-7xl h-[600px] md:h-[700px] lg:h-[750px] rounded-2xl border border-gray-600/30 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm shadow-2xl flex flex-col overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Responsive Header (Visible on sm and md, Hidden on lg) */}
-            <div className="flex justify-between items-center bg-gray-800/50 backdrop-blur-sm p-2 rounded-t-lg shadow-md md:hidden">
-              {/* "Edit Image" Label */}
-              <div className="text-white text-sm font-medium p-2">
-                Edit Image
-              </div>
-
-              {/* Buttons */}
-              <div className="flex items-center">
-                <button
-                  onClick={handleSaveAndDownload}
-                  className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow transition hover:bg-primary/80 whitespace-nowrap"
-                >
-                  Save & Download
-                </button>
-                <button
-                  onClick={closeModal}
-                  className="ml-2 rounded-full bg-primary px-2 py-1 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="w-6 h-6"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M4.293 4.293a1 1 0 011.414 0L10 7.586l4.293-4.293a1 1 0 111.414 1.414L11.414 9l4.293 4.293a1 1 0 11-1.414 1.414L10 10.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 9 4.293 4.707a1 1 0 010-1.414z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            {/* Save & Download Button (Visible on lg) */}
-            <button
-              onClick={handleSaveAndDownload}
-              className="absolute top-4 right-20 z-10 hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80 md:block"
-            >
-              Save & Download
-            </button>
-
-            {/* Cross Button (Visible on lg) */}
-            <button
-              onClick={closeModal}
-              className="absolute top-4 right-4 z-10 hidden rounded-full bg-red-500 hover:bg-red-600 p-2 text-white shadow-lg transition md:block"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-6 h-6"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M4.293 4.293a1 1 0 011.414 0L10 7.586l4.293-4.293a1 1 0 111.414 1.414L11.414 9l4.293 4.293a1 1 0 11-1.414 1.414L10 10.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 9 4.293 4.707a1 1 0 010-1.414z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </button>
-
-            {/* Image Editor Container */}
-            <div className="w-full h-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] overflow-auto">
-              {isLoading ? (
-                <div className="flex items-center justify-center h-full">
-                  <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-indigo-500"></div>
-                </div>
-              ) : (
-                <ImageEditor
-                  ref={editorRef}
-                  includeUI={{
-                    loadImage: {
-                      path: validImageSrc,
-                      name: "Editable Image",
-                    },
-                    theme: customTheme,
-                    menu: [
-                      "crop",
-                      "rotate",
-                      "flip",
-                      "filter",
-                      "text",
-                      "shape",
-                      "icon",
-                      "mask",
-                      "draw",
-                    ],
-                    uiSize: {
-                      width: "100%",
-                      height: "100%",
-                    },
-                    menuBarPosition: "bottom",
-                    toolbar: {
-                      menu: [
-                        "crop",
-                        "flip",
-                        "rotate",
-                        "draw",
-                        "shape",
-                        "text",
-                        "filter",
-                      ],
-                    },
-                  }}
-                  cssMaxHeight={isMobile ? 500 : 700}
-                  cssMaxWidth={isMobile ? 400 : 1000}
-                  selectionStyle={{
-                    cornerSize: 20,
-                    rotatingPointOffset: 70,
-                  }}
-                  usageStatistics={true}
-                />
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Render the modal content using a Portal into document.body */}
+      {mounted && createPortal(modalContent, document.body)}
     </div>
   );
 };

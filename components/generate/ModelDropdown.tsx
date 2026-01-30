@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { Sparkles, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -28,8 +28,39 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
   onToggleModel,
   align = "start",
 }) => {
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // Filter models based on search term
+  const filteredModels = models.filter((model) =>
+    model.name.toLowerCase().includes(searchTerm.toLowerCase()),
+  );
+
+  // Helper function to extract image URL from different data structures
+  const getModelImageUrl = (model: Model): string => {
+    const imageArray = Array.isArray(model.modelImage)
+      ? model.modelImage
+      : model.modelImage
+        ? [model.modelImage]
+        : [];
+
+    const validImages = imageArray
+      .map((img: any) =>
+        typeof img === "string" ? img : img?.image?.url || img?.url || img,
+      )
+      .filter(Boolean);
+
+    return (
+      validImages[0] ||
+      `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`
+    );
+  };
+
   return (
-    <PopoverContent className="p-0 w-[300px] z-50" align={align}>
+    <PopoverContent
+      className="p-0 w-[300px] z-50"
+      align={align}
+      sideOffset={12}
+    >
       <div className="flex flex-col max-h-[300px]">
         <div className="flex items-center border-b px-3 py-2">
           <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
@@ -37,19 +68,18 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
             type="text"
             placeholder="Search models..."
             className="flex h-8 w-full rounded-md bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-            onChange={(e) => {
-              // Optional: Add search filtering here
-            }}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <div className="overflow-y-auto p-2">
+        <div className="overflow-y-auto p-2 scrollbar-hide">
           <div className="text-xs font-medium text-muted-foreground px-2 py-1.5 mb-1">
             Available Models
           </div>
-          {models.length === 0 ? (
+          {filteredModels.length === 0 ? (
             <div className="py-6 text-center text-sm">No models found.</div>
           ) : (
-            models.map((model) => {
+            filteredModels.map((model) => {
               const isSelected = selectedModels.find((m) => m.id === model.id);
               const supportsImage = model.imageinput || model.imageinputopt;
               const isDisabled = base64Image && !supportsImage;
@@ -66,7 +96,7 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
                     "flex items-center justify-between rounded-sm px-2 py-1.5 text-sm transition-colors",
                     isDisabled
                       ? "opacity-40 cursor-not-allowed blur-[0.5px]"
-                      : "cursor-pointer hover:bg-accent hover:text-accent-foreground"
+                      : "cursor-pointer hover:bg-accent hover:text-accent-foreground",
                   )}
                   title={
                     isDisabled ? "This model doesn't accept image input" : ""
@@ -74,14 +104,12 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
                 >
                   <div className="flex items-center gap-2">
                     <div className="w-6 h-6 rounded overflow-hidden bg-muted relative">
-                      {model.modelImage?.[0]?.url && (
-                        <Image
-                          src={model.modelImage[0].url}
-                          alt={model.name}
-                          fill
-                          className="object-cover"
-                        />
-                      )}
+                      <Image
+                        src={getModelImageUrl(model)}
+                        alt={model.name}
+                        fill
+                        className="object-cover"
+                      />
                     </div>
                     <div className="flex flex-col">
                       <span>{model.name}</span>

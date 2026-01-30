@@ -123,8 +123,8 @@ export default function HistorySidebar({
       if (response.ok) {
         setChatHistory((prev) =>
           prev.map((chat) =>
-            chat.id === chatId ? { ...chat, title: newTitle } : chat
-          )
+            chat.id === chatId ? { ...chat, title: newTitle } : chat,
+          ),
         );
         setEditingChatId(null);
         toast.success("Chat renamed successfully");
@@ -140,7 +140,7 @@ export default function HistorySidebar({
   const handleDeleteChat = (
     chatId: string,
     chatTitle: string,
-    e: React.MouseEvent
+    e: React.MouseEvent,
   ) => {
     e.stopPropagation();
     setChatToDelete({ id: chatId, title: chatTitle });
@@ -164,7 +164,7 @@ export default function HistorySidebar({
 
       if (response.ok) {
         setChatHistory((prev) =>
-          prev.filter((chat) => chat.id !== chatToDelete.id)
+          prev.filter((chat) => chat.id !== chatToDelete.id),
         );
         toast.success("Conversation deleted");
 
@@ -197,7 +197,7 @@ export default function HistorySidebar({
     const date = new Date(dateString);
     const now = new Date();
     const diffInDays = Math.floor(
-      (now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24)
+      (now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24),
     );
 
     if (diffInDays === 0) return "Today";
@@ -207,7 +207,7 @@ export default function HistorySidebar({
   };
 
   const filteredHistory = chatHistory.filter((chat) =>
-    chat.title.toLowerCase().includes(searchQuery.toLowerCase())
+    chat.title.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   if (!isOpen) return null;
@@ -215,7 +215,7 @@ export default function HistorySidebar({
   return (
     <>
       <div
-        className="fixed left-0 top-0 h-screen w-full md:top-16 md:h-[calc(100vh-4rem)] md:w-[225px] bg-[hsl(var(--background))] shadow-2xl z-[100] flex flex-col border-r border-[hsl(var(--border))]"
+        className="fixed left-0 h-screen w-full top-16 md:h-[calc(100vh-4rem)] md:w-[225px] bg-[hsl(var(--background))] shadow-2xl z-[100] flex flex-col border-r border-[hsl(var(--border))]"
         onWheel={(e) => {
           e.stopPropagation();
         }}
@@ -254,7 +254,7 @@ export default function HistorySidebar({
               onClick={onClose}
               className="min-h-0 p-0 h-8 w-8 rounded-full hover:bg-[hsl(var(--destructive)/0.1)] hover:text-[hsl(var(--destructive))]"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5 md:h-4 md:w-4" />
             </Button>
           </div>
         </div>

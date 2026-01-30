@@ -22,6 +22,7 @@ import {
   SquarePen,
   History,
   Square,
+  Zap,
 } from "lucide-react";
 import { surprisePromptsData } from "./surprisePromptsData";
 import { ModelDropdown } from "./ModelDropdown";
@@ -42,6 +43,7 @@ import { useRouter } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import TextareaAutosize from "react-textarea-autosize";
 import HistorySidebar from "@/components/chat/history-sidebar";
+import { BackButton } from "@/components/ui/helper/backbutton";
 
 export interface Model {
   id: string;
@@ -89,7 +91,7 @@ const MultiModelInterface = () => {
   const [currentChatId, setCurrentChatId] = useState<string | null>(null); // Track current conversation for appending messages
   const currentChatIdRef = useRef<string | null>(null); // Ref for synchronous access
   const isSavingRef = useRef<boolean>(false); // Prevent concurrent saves
-  const isFirstSaveRef = useRef<boolean>(true); // Track if this is the first save
+
   const [viewState, setViewState] = useState<"hero" | "results">("hero");
   const setCoinBalance = useSetCoinBalance();
   const [openModelSelect, setOpenModelSelect] = useState(false);
@@ -109,6 +111,51 @@ const MultiModelInterface = () => {
   // History sidebar state
   const [isHistorySidebarOpen, setIsHistorySidebarOpen] = useState(false);
   const [historyRefreshTrigger, setHistoryRefreshTrigger] = useState(0);
+  const [isLoadingChat, setIsLoadingChat] = useState(false);
+  const [modelToReplace, setModelToReplace] = useState<Model | null>(null);
+
+  // Refs for auto-scrolling
+  const heroModelListRef = useRef<HTMLDivElement>(null);
+  const resultsModelListRef = useRef<HTMLDivElement>(null);
+
+  const scrollToCenter = (
+    element: HTMLElement,
+    container: HTMLDivElement | null,
+    strictVisibility: boolean = false,
+  ): boolean => {
+    if (!container) return false;
+    const containerWidth = container.clientWidth;
+    const elementWidth = element.clientWidth;
+    const elementLeft = element.offsetLeft;
+    const currentScroll = container.scrollLeft;
+
+    // Define a safety margin (padding) for strict visibility check
+    // This handles cases where an item is technically "visible" but right at the edge,
+    // and the user likely intends to "center" it rather than interact with it immediately.
+    const safetyMargin = strictVisibility ? 24 : 0;
+
+    // Check if element is currently fully visible with margin
+    const isFullyVisible =
+      elementLeft >= currentScroll + safetyMargin &&
+      elementLeft + elementWidth <=
+        currentScroll + containerWidth - safetyMargin;
+
+    // Calculate the scroll position to center the element
+    const targetScrollLeft =
+      elementLeft - containerWidth / 2 + elementWidth / 2;
+
+    // Always smooth scroll to center for better UX
+    if (Math.abs(currentScroll - targetScrollLeft) > 5) {
+      container.scrollTo({
+        left: targetScrollLeft,
+        behavior: "smooth",
+      });
+    }
+
+    // If it wasn't fully visible, we consider this a "scroll action"
+    // and block the dropdown. If it WAS visible, we allow the dropdown.
+    return !isFullyVisible;
+  };
 
   // Model settings state
   const [modelSettings, setModelSettings] = useState<Record<string, any>>({});
@@ -174,6 +221,10 @@ const MultiModelInterface = () => {
     if (savedPrompt) {
       setPrompt(savedPrompt);
     }
+
+    // DO NOT auto-restore chatId - let it start fresh
+    // Chat will be created on first generation
+    // Only load chat when explicitly clicking from history sidebar
   }, []);
 
   // Save prompt to localStorage whenever it changes
@@ -185,8 +236,27 @@ const MultiModelInterface = () => {
     }
   }, [prompt]);
 
+  // Save chatId to localStorage whenever it changes
+  useEffect(() => {
+    if (currentChatId) {
+      localStorage.setItem("imageArena_currentChatId", currentChatId);
+    } else {
+      localStorage.removeItem("imageArena_currentChatId");
+    }
+  }, [currentChatId]);
+
   // Auto-scroll to bottom (latest generation) when chat history loads or updates
   useEffect(() => {
+    console.log("🔍 chatHistory changed:", {
+      length: chatHistory.length,
+      turns: chatHistory.map((t) => ({
+        id: t.id,
+        resultsCount: Object.keys(t.results || {}).length,
+        hasResults: !!t.results,
+        resultKeys: Object.keys(t.results || {}),
+      })),
+    });
+
     if (chatHistory.length > 0 && scrollContainerRef.current) {
       // Small delay to ensure DOM is updated
       setTimeout(() => {
@@ -197,6 +267,169 @@ const MultiModelInterface = () => {
       }, 100);
     }
   }, [chatHistory]);
+
+  // Load chat history when currentChatId is set (e.g., when navigating back to existing chat)
+  useEffect(() => {
+    const loadChatHistory = async () => {
+      if (!currentChatId) return;
+
+      // Don't load if currently generating
+      if (isGenerating) return;
+
+      try {
+        console.log("🔄 Loading chat history for ID:", currentChatId);
+
+        const response = await axios.get(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${currentChatId}`,
+          { withCredentials: true },
+        );
+
+        console.log("📦 API Response:", response.data);
+
+        if (response.data && response.data.messages) {
+          const chat = response.data;
+          const messages = chat.messages || [];
+
+          console.log("📨 Messages from server:", messages);
+          console.log("📊 Chat title:", chat.title);
+
+          // Convert server messages back to ChatTurn format
+          const turns: ChatTurn[] = [];
+          let currentTurn: ChatTurn | null = null;
+
+          messages.forEach((msg: any, index: number) => {
+            console.log(`Processing message ${index}:`, msg);
+
+            if (msg.role === "user") {
+              // Start a new turn
+              if (currentTurn) {
+                console.log("✅ Pushing completed turn:", currentTurn);
+                turns.push(currentTurn);
+              }
+
+              currentTurn = {
+                id: `turn-${Date.now()}-${index}`,
+                prompt: msg.content,
+                base64Image: msg.inputImageUrl || null,
+                results: {},
+                timestamp: msg.timestamp || Date.now(),
+              };
+              console.log("🆕 Started new turn:", currentTurn);
+            } else if (msg.role === "assistant" && currentTurn) {
+              // Add assistant response to current turn
+              // Find the actual model ID from the model name
+              const modelName = msg.modelName || `model-${index}`;
+
+              // Look up the model ID from selectedModels or models list
+              const matchedModel =
+                selectedModels.find((m) => m.name === modelName) ||
+                models.find((m) => m.name === modelName);
+
+              const modelId = matchedModel?.id || modelName;
+
+              if (msg.type === "image") {
+                currentTurn.results[modelId] = {
+                  url: msg.content,
+                  loading: false,
+                };
+                console.log(
+                  `🖼️ Added image result for ${modelId} (${modelName}):`,
+                  msg.content,
+                );
+              } else {
+                currentTurn.results[modelId] = {
+                  loading: false,
+                  error: msg.content,
+                };
+                console.log(
+                  `❌ Added error result for ${modelId} (${modelName}):`,
+                  msg.content,
+                );
+              }
+            }
+          });
+
+          // Push the last turn
+          if (currentTurn) {
+            console.log("✅ Pushing final turn:", currentTurn);
+            turns.push(currentTurn);
+          }
+
+          console.log("🎯 Total turns created:", turns.length);
+          console.log("📋 All turns:", turns);
+
+          if (turns.length > 0) {
+            console.log("💾 Setting chat history with", turns.length, "turns");
+            setChatHistory(turns);
+            // Don't show toast - silent load for better UX
+          } else {
+            console.warn("⚠️ No turns created from messages");
+          }
+        } else {
+          console.warn("⚠️ Invalid API response structure:", response.data);
+        }
+      } catch (error: any) {
+        console.error("❌ Failed to load chat history:", error);
+        console.error("Error response:", error.response?.data);
+        console.error("Error status:", error.response?.status);
+        // Don't show error toast - chat might be new
+      }
+    };
+    loadChatHistory();
+  }, []); // DISABLED: Empty deps array + early return prevents auto-loading
+  // TODO: Call loadChatHistory explicitly when clicking from history sidebar
+
+  /**
+   * Download image from Replicate URL and upload to permanent storage
+   * @param replicateUrl - The temporary Replicate delivery URL
+   * @returns Permanent URL from media collection, or original URL if upload fails
+   */
+  const downloadAndUploadImage = async (
+    replicateUrl: string,
+  ): Promise<string> => {
+    try {
+      console.log("📥 Downloading image from Replicate:", replicateUrl);
+
+      // Download image from Replicate
+      const response = await axios.get(replicateUrl, {
+        responseType: "blob",
+        timeout: 30000, // 30 second timeout
+      });
+
+      const blob = response.data;
+
+      // Create FormData for upload
+      const formData = new FormData();
+      const extension = blob.type.split("/")[1] || "png";
+      const filename = `generated-${Date.now()}.${extension}`;
+      formData.append("file", blob, filename);
+      formData.append("alt", "AI Generated Image");
+
+      // Upload to permanent storage
+      const uploadResponse = await axios.post(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media`,
+        formData,
+        {
+          withCredentials: true,
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        },
+      );
+
+      if (uploadResponse.data?.doc?.url) {
+        const permanentUrl = uploadResponse.data.doc.url;
+        console.log("✅ Uploaded to permanent storage:", permanentUrl);
+        return permanentUrl;
+      } else {
+        console.error("❌ Upload response missing URL:", uploadResponse.data);
+        return replicateUrl; // Fallback to original URL
+      }
+    } catch (error) {
+      console.error("❌ Failed to download/upload image:", error);
+      return replicateUrl; // Fallback to original URL
+    }
+  };
 
   const fetchUser = async () => {
     try {
@@ -274,12 +507,41 @@ const MultiModelInterface = () => {
   };
 
   const toggleModel = (model: Model) => {
+    // If we're in replacement mode
+    if (modelToReplace) {
+      // Check if the selected model is already in the list (excluding the one being replaced)
+      const isDuplicate = selectedModels.some(
+        (m) => m.id === model.id && m.id !== modelToReplace.id,
+      );
+
+      if (isDuplicate) {
+        toast.error("This model is already selected");
+        setModelToReplace(null);
+        setOpenModelSelect(false);
+        return;
+      }
+
+      // Replace the model
+      setSelectedModels((prev) =>
+        prev.map((m) => (m.id === modelToReplace.id ? model : m)),
+      );
+      // Clear replacement mode and close dropdown
+      setModelToReplace(null);
+      setOpenModelSelect(false);
+      return;
+    }
+
+    // Normal toggle behavior (add/remove)
     if (selectedModels.find((m) => m.id === model.id)) {
       setSelectedModels((prev) => prev.filter((m) => m.id !== model.id));
     } else {
       if (selectedModels.length < 4) {
         setSelectedModels((prev) => [...prev, model]);
-        // Keep dropdown open for multiple selections
+        // Close dropdown if we just added the 4th model
+        if (selectedModels.length === 3) {
+          setOpenModelSelect(false);
+        }
+        // Keep dropdown open for multiple selections (when less than 3)
       } else {
         toast.error("You can select up to 4 models");
       }
@@ -321,8 +583,48 @@ const MultiModelInterface = () => {
     }
     setIsGenerating(false);
 
+    // Flag to prevent showing toast multiple times
+    let toastShown = false;
+
     // Update chat history to mark all loading results as cancelled
     setChatHistory((prev) => {
+      const latestTurn = prev[prev.length - 1];
+
+      // Calculate deducted coins INSIDE the callback to avoid double-counting
+      let deductedCoins = 0;
+
+      if (latestTurn) {
+        console.log("🔍 Calculating deducted coins for stopped generation:");
+        console.log("Latest turn results:", latestTurn.results);
+
+        // Calculate coins for models that successfully generated
+        // Only count models that have a URL (successful generation)
+        // Models with errors or in loading state haven't been charged
+        Object.keys(latestTurn.results).forEach((modelId) => {
+          const result = latestTurn.results[modelId];
+
+          console.log(`Model ${modelId}:`, {
+            hasUrl: !!result.url,
+            hasError: !!result.error,
+            isLoading: result.loading,
+            willCount: !!result.url,
+          });
+
+          // Only count if the model has successfully generated (has a URL)
+          // Backend only charges for successful generations, not errors
+          if (result.url) {
+            const model = selectedModels.find((m) => m.id === modelId);
+            if (model) {
+              console.log(`Adding ${model.cost} coins for model ${model.name}`);
+              deductedCoins += model.cost;
+            }
+          }
+        });
+
+        console.log(`Total deducted coins: ${deductedCoins}`);
+      }
+
+      // Update chat history to mark all loading results as cancelled
       const updated = prev.map((turn) => {
         const updatedResults = { ...turn.results };
         Object.keys(updatedResults).forEach((modelId) => {
@@ -338,15 +640,27 @@ const MultiModelInterface = () => {
       });
 
       // Save the last turn (with cancelled results) to history
-      const latestTurn = updated[updated.length - 1];
-      if (latestTurn) {
-        saveChatToHistory(latestTurn);
+      const latestUpdatedTurn = updated[updated.length - 1];
+      if (latestUpdatedTurn) {
+        saveChatToHistory(latestUpdatedTurn);
+      }
+
+      // Show toast with deducted coins information (only once)
+      if (!toastShown) {
+        toastShown = true;
+        setTimeout(() => {
+          if (deductedCoins > 0) {
+            toast.info(
+              `Generation stopped. ${deductedCoins.toFixed(2)} coins deducted.`,
+            );
+          } else {
+            toast.info("Generation stopped");
+          }
+        }, 0);
       }
 
       return updated;
     });
-
-    toast.info("Generation stopped");
   };
 
   const handleGenerate = async () => {
@@ -476,15 +790,7 @@ const MultiModelInterface = () => {
           {
             title,
             source: "image-arena",
-            messages: [
-              {
-                role: "user",
-                content: currentPrompt,
-                type: "text",
-                timestamp: Date.now(),
-                inputImageUrl: uploadedImageUrl,
-              },
-            ],
+            messages: [], // Empty - will be populated by saveChatToHistory
             model: selectedModels.map((m) => m.name).join(", "),
           },
           { withCredentials: true },
@@ -694,7 +1000,7 @@ const MultiModelInterface = () => {
                 // Update user balance after successful generation
                 try {
                   const { data: userData } = await axios.get(
-                    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/me`,
+                    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
                     { withCredentials: true },
                   );
                   if (userData.user) {
@@ -811,53 +1117,105 @@ const MultiModelInterface = () => {
       }
 
       // Build new messages for this turn
-      // For the first save, don't include user message (it was saved during chat creation)
-      // For subsequent saves, include the user message
+      // ALWAYS include user message + assistant messages for each turn
+      // Backend will append these to existing messages
       const newMessages: any[] = [];
 
-      if (!isFirstSaveRef.current) {
-        // This is NOT the first save, so include the user message
-        newMessages.push({
-          role: "user",
-          content: chatTurn.prompt,
-          type: "text",
-          timestamp: chatTurn.timestamp,
-          inputImageUrl: inputImageUrl,
-        });
-      }
+      // 1. Add user message for this turn
+      newMessages.push({
+        role: "user",
+        content: chatTurn.prompt,
+        type: "text",
+        timestamp: chatTurn.timestamp,
+        inputImageUrl: inputImageUrl,
+      });
 
-      // Add assistant messages for each model result
+      // 2. Add assistant messages for each model result
+      // We need to ensure messages are added in the SAME ORDER as selectedModels
+      // previously, errors were added first (sync) and images later (async), messing up the order
+
+      const modelMessages: Record<string, any> = {};
+      const uploadPromises: Promise<void>[] = [];
+
       Object.entries(chatTurn.results).forEach(([modelId, result]) => {
         const model = selectedModels.find((m) => m.id === modelId);
 
         if (result.url) {
-          newMessages.push({
-            role: "assistant",
-            content: result.url,
-            type: "image",
-            modelName: model?.name || "Unknown Model",
-            timestamp: Date.now(),
-          });
+          // Upload image in background
+          const uploadPromise = downloadAndUploadImage(result.url)
+            .then((permanentUrl) => {
+              modelMessages[modelId] = {
+                role: "assistant",
+                content: permanentUrl || "", // Use permanent URL
+                type: "image",
+                modelName: model?.name || "Unknown Model",
+                timestamp: Date.now(),
+              };
+            })
+            .catch((err) => {
+              console.error(`Failed to upload image for ${modelId}`, err);
+              // Fallback to error message if upload fails
+              modelMessages[modelId] = {
+                role: "assistant",
+                content: "Failed to save generated image",
+                type: "text",
+                modelName: model?.name || "Unknown Model",
+                timestamp: Date.now(),
+              };
+            });
+
+          uploadPromises.push(uploadPromise);
         } else if (result.error) {
-          newMessages.push({
+          // Add error messages to map
+          modelMessages[modelId] = {
             role: "assistant",
             content: result.error,
             type: "text",
             modelName: model?.name || "Unknown Model",
             timestamp: Date.now(),
-          });
+          };
         }
       });
 
-      // Mark that we've done the first save
-      isFirstSaveRef.current = false;
+      // Wait for all image uploads to complete
+      if (uploadPromises.length > 0) {
+        console.log(
+          `⏳ Uploading ${uploadPromises.length} images to permanent storage...`,
+        );
+        await Promise.all(uploadPromises);
+      }
+
+      // Now append messages in the correct order (matching selectedModels)
+      // This ensures that when we load the chat later, the models appear in the correct order
+      selectedModels.forEach((model) => {
+        if (modelMessages[model.id]) {
+          newMessages.push(modelMessages[model.id]);
+        }
+      });
+
+      // Also check for any results from models that might not be in selectedModels anymore (rare edge case)
+      // or if we missed any from chatTurn.results
+      Object.keys(chatTurn.results).forEach((modelId) => {
+        const model = selectedModels.find((m) => m.id === modelId);
+        if (!model && modelMessages[modelId]) {
+          newMessages.push(modelMessages[modelId]);
+        }
+      });
+
+      console.log(
+        `✅ prepared ${newMessages.length} messages to save (ordered)`,
+      );
 
       // Use ref for synchronous access to chat ID
       if (currentChatIdRef.current) {
         // Append to existing chat
         const response = await axios.patch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${currentChatIdRef.current}`,
-          { messages: newMessages }, // Backend will append these
+          {
+            messages: newMessages,
+            // Save the current selected models order to persist User's specific arrangement
+            model: selectedModels.map((m) => m.name).join(", "),
+          },
           { withCredentials: true },
         );
       } else {
@@ -870,6 +1228,8 @@ const MultiModelInterface = () => {
       console.error("Error response:", error.response?.data);
       console.error("Error status:", error.response?.status);
       console.error("Error message:", error.message);
+      console.error("Chat ID:", currentChatIdRef.current);
+      console.error("Turn being saved:", chatTurn);
       toast.error("Failed to save chat to history");
     } finally {
       isSavingRef.current = false;
@@ -957,7 +1317,7 @@ const MultiModelInterface = () => {
     setConversationId(null);
     setCurrentChatId(null); // Reset chat ID for new conversation
     currentChatIdRef.current = null; // Also reset ref
-    isFirstSaveRef.current = true; // Reset first save flag for new chat
+
     setPrompt("");
     setBase64Image(null);
     setViewState("hero");
@@ -973,7 +1333,7 @@ const MultiModelInterface = () => {
       setConversationId(null);
       setCurrentChatId(null);
       currentChatIdRef.current = null;
-      isFirstSaveRef.current = true;
+
       setPrompt("");
       setBase64Image(null);
       setViewState("hero");
@@ -984,6 +1344,10 @@ const MultiModelInterface = () => {
   // Load Chat Handler - for loading chat from history
   const handleLoadChat = async (chat: any) => {
     try {
+      // Show blank loading state immediately to show user that click happened
+      setIsLoadingChat(true);
+      setChatHistory([]);
+
       // Fetch full chat data
       const response = await axios.get(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${chat.id}`,
@@ -992,6 +1356,71 @@ const MultiModelInterface = () => {
 
       if (response.data) {
         const chatData = response.data;
+
+        // DEBUG: Log messages to understand structure
+        console.log("🔍 DEBUG: Full chat data:", chatData);
+        console.log("🔍 DEBUG: Chat model metadata:", chatData.model);
+
+        console.log(
+          "🔍 DEBUG: Loaded messages from database:",
+          chatData.messages,
+        );
+
+        // Extract unique models from the chat and update selectedModels
+        // This ensures models appear in a stable order (same as models list)
+        // rather than the order they finished generating (which causes jumping)
+        // Determine selected models:
+        // 1. Try to use the explicit 'model' field from chat metadata (Saves user's exact order)
+        // 2. Fallback to extracting from messages + alphabetical sort (Legacy behavior)
+
+        let newSelectedModels: Model[] = [];
+
+        if (chatData.model && typeof chatData.model === "string") {
+          const modelNames = chatData.model
+            .split(",")
+            .map((s: string) => s.trim());
+
+          // Map names to actual model objects, preserving order
+          newSelectedModels = modelNames
+            .map((name: string) => models.find((m) => m.name === name))
+            .filter((m: Model | undefined): m is Model => !!m);
+
+          console.log(
+            "🔄 Setting selected models from metadata (Exact Order):",
+            newSelectedModels,
+          );
+        }
+
+        // Fallback if metadata is empty or invalid
+        if (newSelectedModels.length === 0) {
+          const uniqueModelNames = new Set<string>();
+          chatData.messages.forEach((msg: any) => {
+            if (msg.role === "assistant" && msg.modelName) {
+              uniqueModelNames.add(msg.modelName);
+            }
+          });
+
+          if (uniqueModelNames.size > 0) {
+            newSelectedModels = models.filter((m) =>
+              uniqueModelNames.has(m.name),
+            );
+
+            // Sort by the order they appeared in the messages (which is now guaranteed to be correct for new chats)
+            // We do NOT want alphabetical sort here as it destroys the user's custom order
+            newSelectedModels.sort((a, b) => {
+              const namesArray = Array.from(uniqueModelNames);
+              return namesArray.indexOf(a.name) - namesArray.indexOf(b.name);
+            });
+            console.log(
+              "🔄 Setting selected models from history (Message Order):",
+              newSelectedModels,
+            );
+          }
+        }
+
+        if (newSelectedModels.length > 0) {
+          setSelectedModels(newSelectedModels);
+        }
 
         // Reconstruct chat history from messages
         const reconstructedHistory: ChatTurn[] = [];
@@ -1006,7 +1435,7 @@ const MultiModelInterface = () => {
             currentTurn = {
               id: `turn-${msg.timestamp || Date.now()}-${Math.random()}`,
               prompt: msg.content,
-              base64Image: msg.inputImageUrl || null, // Use URL instead of base64
+              base64Image: msg.inputImageUrl || null,
               results: {},
               timestamp: msg.timestamp || Date.now(),
             };
@@ -1020,6 +1449,11 @@ const MultiModelInterface = () => {
               const modelId = matchedModel.id;
 
               if (msg.type === "image") {
+                console.log("📸 Loading image from history:", {
+                  modelId,
+                  modelName: msg.modelName,
+                  url: msg.content,
+                });
                 currentTurn.results![modelId] = {
                   url: msg.content,
                   loading: false,
@@ -1062,20 +1496,25 @@ const MultiModelInterface = () => {
         }
 
         // Update state
+        console.log("📋 Reconstructed chat history:", reconstructedHistory);
         setChatHistory(reconstructedHistory);
         setViewState("results");
         // Set the current chat ID so future generations append to this chat
         setCurrentChatId(chat.id);
         currentChatIdRef.current = chat.id;
+        // Mark that this is an existing chat, so future saves should include user messages
+
         // Auto-close sidebar after loading chat (only on mobile and medium screens)
         if (typeof window !== "undefined" && window.innerWidth < 1024) {
           setIsHistorySidebarOpen(false);
         }
-        toast.success(`Loaded chat: ${chat.title}`);
+        // toast.success(`Loaded chat: ${chat.title}`);
       }
     } catch (error) {
       console.error("Error loading chat:", error);
       toast.error("Failed to load chat");
+    } finally {
+      setIsLoadingChat(false);
     }
   };
 
@@ -1163,6 +1602,14 @@ const MultiModelInterface = () => {
 
   // Magic Prompt Handler - Enhance prompt with AI
   const handleMagicPrompt = async () => {
+    // Check authentication first
+    if (!checkUser) {
+      toast.error("Please login to continue.");
+      const currentPath = window.location.pathname;
+      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+      return;
+    }
+
     if (!prompt.trim()) {
       toast.error("Please enter a prompt to enhance.");
       return;
@@ -1234,19 +1681,35 @@ const MultiModelInterface = () => {
   };
 
   return (
-    <div className="h-screen max-h-screen flex flex-col w-full bg-background text-foreground relative">
+    <div
+      className={cn(
+        "h-screen max-h-screen flex flex-col w-full bg-background text-foreground relative transition-all duration-300",
+        isHistorySidebarOpen && "lg:ml-[192px] lg:w-[calc(100%-160px)]",
+      )}
+    >
       {/* Main Content Area */}
-      <div className="flex-1 overflow-hidden relative flex flex-col mt-[5rem]">
+      <div className="flex-1 overflow-hidden relative flex flex-col mt-[4.5rem]">
+        <div className="md:px-6">
+          <BackButton
+            className="mb-2 md:mt-2"
+            fallbackUrl="/generate"
+            file="image-arena"
+          />
+        </div>
         {viewState === "hero" ? (
           /* Hero View - Redesigned to match text page */
-          <div className="flex-1 flex flex-col p-4 pt-0 relative">
+          <div className="flex-1 flex flex-col md:p-4 pt-0 relative">
+            {/* Blur Overlay when sidebar is open - only on medium screens */}
             {/* Blur Overlay when sidebar is open - only on medium screens */}
             {isHistorySidebarOpen && (
-              <div className="hidden md:block lg:hidden absolute inset-0 bg-background/30 backdrop-blur-sm z-[5] pointer-events-none" />
+              <div className="hidden md:block lg:hidden absolute inset-0 bg-background/30 backdrop-blur-sm z-40" />
             )}
             {/* Top Bar with Selected Models, New Chat, and History - Always show */}
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-1 md:mb-4 px-0.5 md:px-2 mt-0 relative z-30">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col md:flex-row md:items-start justify-between gap-2 mb-1 md:mb-4 px-0.5 mt-0 relative z-30">
+              <div
+                ref={heroModelListRef}
+                className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0 md:pb-0 md:flex-wrap pr-12 md:pr-0 relative"
+              >
                 {selectedModels.map((model) => {
                   const hasSettings =
                     model.settings && Object.keys(model.settings).length > 0;
@@ -1254,12 +1717,65 @@ const MultiModelInterface = () => {
                     <div
                       key={model.id}
                       className={cn(
-                        "group h-9 md:h-8 px-2 lg:px-4 flex justify-center items-center gap-1.5 transition-all rounded-lg border bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md",
+                        "group h-9 md:h-8 px-2 lg:px-4 flex justify-center items-center gap-1.5 transition-all rounded-lg border bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md shrink-0",
                       )}
                     >
-                      <span className="text-[11px] font-bold">
-                        {model.name}
-                      </span>
+                      {selectedModels.length === 4 ? (
+                        <Popover
+                          open={
+                            openModelSelect && modelToReplace?.id === model.id
+                          }
+                          onOpenChange={(open) => {
+                            if (!open) {
+                              setOpenModelSelect(false);
+                              setModelToReplace(null);
+                            }
+                          }}
+                        >
+                          <PopoverTrigger asChild>
+                            <button
+                              onClick={(e) => {
+                                const scrolled = scrollToCenter(
+                                  e.currentTarget.closest(
+                                    ".group",
+                                  ) as HTMLElement,
+                                  heroModelListRef.current,
+                                );
+                                if (!scrolled) {
+                                  setModelToReplace(model);
+                                  setOpenModelSelect(true);
+                                }
+                              }}
+                              className="text-[11px] font-bold hover:underline cursor-pointer whitespace-nowrap !px-1"
+                            >
+                              {model.name}
+                            </button>
+                          </PopoverTrigger>
+                          <ModelDropdown
+                            models={models}
+                            selectedModels={selectedModels}
+                            base64Image={base64Image}
+                            onToggleModel={toggleModel}
+                            align="start"
+                          />
+                        </Popover>
+                      ) : (
+                        <button
+                          onClick={(e) => {
+                            const scrolled = scrollToCenter(
+                              e.currentTarget.closest(".group") as HTMLElement,
+                              heroModelListRef.current,
+                            );
+                            if (!scrolled) {
+                              setModelToReplace(model);
+                              setOpenModelSelect(true);
+                            }
+                          }}
+                          className="text-[11px] font-bold hover:underline cursor-pointer whitespace-nowrap !px-1"
+                        >
+                          {model.name}
+                        </button>
+                      )}
 
                       {/* Settings Icon - Always show, but disabled if no settings */}
                       <Popover
@@ -1271,7 +1787,7 @@ const MultiModelInterface = () => {
                       >
                         <PopoverTrigger asChild>
                           <button
-                            className={`flex justify-center items-center transition-colors !p-0 !min-h-0 h-0 ${
+                            className={`flex justify-center items-center transition-colors !p-0 !min-h-0 ${
                               hasSettings
                                 ? "text-muted-foreground hover:text-foreground cursor-pointer"
                                 : "text-muted-foreground/30 cursor-not-allowed"
@@ -1295,10 +1811,9 @@ const MultiModelInterface = () => {
                           </button>
                         </PopoverTrigger>
                         <PopoverContent
-                          className="w-80 z-50"
-                          align="start"
-                          alignOffset={-75}
-                          sideOffset={15}
+                          className="w-[95vw] md:w-80 z-50 p-4"
+                          align="center"
+                          sideOffset={18}
                         >
                           <div className="space-y-4">
                             <div className="space-y-2">
@@ -1482,7 +1997,7 @@ const MultiModelInterface = () => {
 
                       <button
                         onClick={() => toggleModel(model)}
-                        className="flex justify-center items-center text-muted-foreground hover:text-foreground transition-colors !p-0 !min-h-0 h-0"
+                        className="flex justify-center items-center text-muted-foreground hover:text-foreground transition-colors !p-0 !min-h-0"
                       >
                         <X className="w-3 h-3 font-bold" />
                       </button>
@@ -1490,16 +2005,26 @@ const MultiModelInterface = () => {
                   );
                 })}
 
-                {/* Add Model Button - Hide only when exactly 4 models selected */}
-                {selectedModels.length !== 4 && (
+                {/* Model Dropdown - Only render when less than 4 models */}
+                {selectedModels.length < 4 && (
                   <Popover
                     open={openModelSelect}
                     onOpenChange={setOpenModelSelect}
                   >
                     <PopoverTrigger asChild>
-                      <button className="h-9 md:h-8 min-h-0 p-0 px-2 lg:px-4 flex items-center gap-1.5 transition-all rounded-lg border border-dashed border-[hsl(var(--border))] hover:border-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))] text-muted-foreground hover:text-foreground">
+                      <button
+                        onClick={(e) => {
+                          scrollToCenter(
+                            e.currentTarget as HTMLElement,
+                            heroModelListRef.current,
+                          );
+                        }}
+                        className="h-9 md:h-8 min-h-0 p-0 px-2 lg:px-4 flex items-center gap-1.5 transition-all rounded-lg border border-dashed border-[hsl(var(--border))] hover:border-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))] text-muted-foreground hover:text-foreground"
+                      >
                         <Plus className="w-3.5 h-3.5" />
-                        <span className="text-[11px] font-bold">Add Model</span>
+                        <span className="text-[11px] font-bold hidden md:block">
+                          Add Model
+                        </span>
                       </button>
                     </PopoverTrigger>
                     <ModelDropdown
@@ -1513,7 +2038,7 @@ const MultiModelInterface = () => {
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center md:justify-between gap-2">
                 {/* Total Cost Badge */}
                 <div className="bg-secondary text-card-foreground px-2 py-1 rounded-md shadow-md">
                   <span className="flex items-center font-bold text-[11px] whitespace-nowrap">
@@ -1567,7 +2092,12 @@ const MultiModelInterface = () => {
             </div>
 
             {/* Centered Content */}
-            <div className="flex-1 flex items-center justify-center py-4">
+            <div className="flex-1 flex items-center justify-center py-4 relative">
+              {/* Blank Loading State - covers logo and input area in hero view */}
+              {isLoadingChat && (
+                <div className="absolute inset-0 z-50 bg-background" />
+              )}
+
               <div className="w-full max-w-3xl space-y-4">
                 {/* Logo Icon */}
                 <div className="text-center mb-8">
@@ -1640,7 +2170,7 @@ const MultiModelInterface = () => {
                     </div>
 
                     {/* Bottom Toolbar */}
-                    <div className="flex items-center justify-between gap-2 py-3 px-6 bg-[hsl(var(--secondary))]/30 rounded-b-[2rem] border-t border-border/50">
+                    <div className="flex flex-wrap items-center justify-between gap-y-3 gap-x-2 py-3 px-4 md:px-6 bg-[hsl(var(--secondary))]/30 rounded-b-[2rem] border-t border-border/50">
                       <div className="flex items-center gap-2 flex-wrap">
                         {/* Add Image Button */}
                         <button
@@ -1662,11 +2192,11 @@ const MultiModelInterface = () => {
                         {/* Surprise Me Button */}
                         <button
                           onClick={handleSurpriseMe}
-                          className="flex items-center gap-2 min-h-0 p-0 h-9 px-4 rounded-full text-xs font-semibold bg-secondary/60 text-muted-foreground border border-border/50 hover:bg-secondary hover:text-pink-500 transition-all hover:scale-105"
+                          className="flex items-center gap-2 min-h-0 p-0 h-9 px-3 md:px-4 rounded-full text-xs font-semibold bg-secondary/60 text-muted-foreground border border-border/50 hover:bg-secondary hover:text-pink-500 transition-all hover:scale-105"
                           title="Surprise me"
                         >
                           <Shuffle className="w-4 h-4 text-pink-500" />
-                          <span className="hidden md:inline">Surprise Me</span>
+                          <span className="inline">Surprise Me</span>
                         </button>
                       </div>
 
@@ -1727,14 +2257,18 @@ const MultiModelInterface = () => {
           /* Results View */
           <div className="flex-1 flex flex-col overflow-hidden relative">
             {/* Blur Overlay when sidebar is open - only on medium screens */}
+            {/* Blur Overlay when sidebar is open - only on medium screens */}
             {isHistorySidebarOpen && (
-              <div className="hidden md:block lg:hidden absolute inset-0 bg-background/30 backdrop-blur-sm z-[15]" />
+              <div className="hidden md:block lg:hidden absolute inset-0 bg-background/30 backdrop-blur-sm z-40" />
             )}
             {/* Selected Models Display - Fixed Header */}
             <div className="px-4 md:px-6 pb-0 flex-shrink-0">
               {/* Selected Models Display */}
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-4 px-0.5 md:px-2 relative z-30">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-2 mb-4 px-0.5 relative z-30">
+                <div
+                  ref={resultsModelListRef}
+                  className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0 md:pb-0 md:flex-wrap pr-12 md:pr-0 relative"
+                >
                   {selectedModels.map((model) => {
                     const hasSettings =
                       model.settings && Object.keys(model.settings).length > 0;
@@ -1742,12 +2276,66 @@ const MultiModelInterface = () => {
                       <div
                         key={model.id}
                         className={cn(
-                          "group h-7 px-2 flex items-center gap-1.5 transition-all rounded-lg border bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md",
+                          "group h-8 md:h-7 px-2 lg:px-4 flex justify-center items-center gap-1.5 transition-all rounded-lg border bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md shrink-0",
                         )}
                       >
-                        <span className="text-[11px] font-bold">
-                          {model.name}
-                        </span>
+                        {selectedModels.length === 4 ? (
+                          <Popover
+                            open={
+                              openModelSelect && modelToReplace?.id === model.id
+                            }
+                            onOpenChange={(open) => {
+                              if (!open) {
+                                setOpenModelSelect(false);
+                                setModelToReplace(null);
+                              }
+                            }}
+                          >
+                            <PopoverTrigger asChild>
+                              <button
+                                onClick={(e) => {
+                                  const scrolled = scrollToCenter(
+                                    e.currentTarget.closest(
+                                      ".group",
+                                    ) as HTMLElement,
+                                    resultsModelListRef.current,
+                                    true, // Strict visibility for mobile results view
+                                  );
+                                  if (!scrolled) {
+                                    setModelToReplace(model);
+                                    setOpenModelSelect(true);
+                                  }
+                                }}
+                                className="text-[11px] font-bold hover:underline cursor-pointer whitespace-nowrap !px-1"
+                              >
+                                {model.name}
+                              </button>
+                            </PopoverTrigger>
+                            <ModelDropdown
+                              models={models}
+                              selectedModels={selectedModels}
+                              base64Image={base64Image}
+                              onToggleModel={toggleModel}
+                              align="start"
+                            />
+                          </Popover>
+                        ) : (
+                          <button
+                            onClick={(e) => {
+                              scrollToCenter(
+                                e.currentTarget.closest(
+                                  ".group",
+                                ) as HTMLElement,
+                                resultsModelListRef.current,
+                              );
+                              setModelToReplace(model);
+                              setOpenModelSelect(true);
+                            }}
+                            className="text-[11px] font-bold hover:underline cursor-pointer whitespace-nowrap !px-1"
+                          >
+                            {model.name}
+                          </button>
+                        )}
 
                         {/* Settings Icon - Always show, but disabled if no settings */}
                         <Popover
@@ -1759,7 +2347,7 @@ const MultiModelInterface = () => {
                         >
                           <PopoverTrigger asChild>
                             <button
-                              className={`transition-colors !p-0 !min-h-0 ${
+                              className={`flex justify-center items-center transition-colors !p-0 !min-h-0 ${
                                 hasSettings
                                   ? "text-muted-foreground hover:text-foreground cursor-pointer"
                                   : "text-muted-foreground/30 cursor-not-allowed"
@@ -1783,10 +2371,9 @@ const MultiModelInterface = () => {
                             </button>
                           </PopoverTrigger>
                           <PopoverContent
-                            className="w-80 z-50"
-                            align="start"
-                            alignOffset={-80}
-                            sideOffset={15}
+                            className="w-[95vw] md:w-80 z-50 p-4"
+                            align="center"
+                            sideOffset={18}
                           >
                             <div className="space-y-4">
                               <div className="space-y-2">
@@ -1990,7 +2577,7 @@ const MultiModelInterface = () => {
 
                         <button
                           onClick={() => toggleModel(model)}
-                          className="text-muted-foreground hover:text-foreground transition-colors !p-0 !min-h-0"
+                          className="flex justify-center items-center text-muted-foreground hover:text-foreground transition-colors !p-0 !min-h-0"
                         >
                           <X className="w-3 h-3 font-bold" />
                         </button>
@@ -1998,16 +2585,24 @@ const MultiModelInterface = () => {
                     );
                   })}
 
-                  {/* Add Model Button - Hide only when exactly 4 models selected */}
-                  {selectedModels.length !== 4 && (
+                  {/* Model Dropdown - Only render when less than 4 models */}
+                  {selectedModels.length < 4 && (
                     <Popover
                       open={openModelSelect}
                       onOpenChange={setOpenModelSelect}
                     >
                       <PopoverTrigger asChild>
-                        <button className="h-7 px-2 md:px-4 flex items-center gap-1.5 transition-all rounded-lg border border-dashed border-[hsl(var(--border))] hover:border-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))] text-muted-foreground hover:text-foreground">
+                        <button
+                          onClick={(e) => {
+                            scrollToCenter(
+                              e.currentTarget as HTMLElement,
+                              resultsModelListRef.current,
+                            );
+                          }}
+                          className="h-9 md:h-8 min-h-0 p-0 px-2 lg:px-4 flex items-center gap-1.5 transition-all rounded-lg border border-dashed border-[hsl(var(--border))] hover:border-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))] text-muted-foreground hover:text-foreground"
+                        >
                           <Plus className="w-3.5 h-3.5" />
-                          <span className="text-[13px] md:text-[11px] font-bold">
+                          <span className="text-[11px] font-bold hidden md:block">
                             Add Model
                           </span>
                         </button>
@@ -2082,18 +2677,34 @@ const MultiModelInterface = () => {
             {/* Scrollable Results Area */}
             <div
               ref={scrollContainerRef}
-              className="flex-1 overflow-y-auto px-4 md:px-6 pb-4 pt-0 no-scrollbar"
+              className="flex-1 overflow-y-auto px-4 md:px-6 pb-4 pt-0 no-scrollbar relative"
             >
+              {/* Blank Loading State - only covers scrollable output area */}
+              {isLoadingChat && (
+                <div className="absolute inset-0 z-50 bg-background" />
+              )}
+
               {chatHistory.map((turn) => (
                 <div key={turn.id} className="mb-8">
                   {/* User Prompt Bubble */}
                   <div className="flex justify-end mb-4">
-                    <div className="flex flex-col items-end max-w-[80%]">
+                    <div className="flex flex-col items-end max-w-[82%] md:max-w-[80%]">
+                      {/* Show image FIRST (above prompt) */}
+                      {turn.base64Image && (
+                        <div className="mb-2 mr-10 relative w-32 h-32 rounded-lg overflow-hidden border border-border">
+                          <Image
+                            src={turn.base64Image}
+                            alt="User upload"
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
+                      )}
                       <div className="flex items-start gap-2">
                         {/* View Mode - Always show this now */}
                         <div className="flex flex-col gap-2">
                           <div className="flex items-start gap-2 justify-end">
-                            <div className="bg-white/[0.05] border border-white/10 text-primary-foreground px-4 py-2 rounded-[6px] rounded-tr-none text-sm">
+                            <div className="bg-white/[0.05] border border-white/10 px-4 py-2 rounded-2xl whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">
                               {turn.prompt}
                             </div>
                             <Avatar className="w-8 h-8 flex-shrink-0">
@@ -2134,22 +2745,16 @@ const MultiModelInterface = () => {
                           </div>
                         </div>
                       </div>
-                      {turn.base64Image && (
-                        <div className="mt-2 mr-10 relative w-32 h-32 rounded-lg overflow-hidden border border-border">
-                          <Image
-                            src={turn.base64Image}
-                            alt="User upload"
-                            fill
-                            className="object-cover"
-                          />
-                        </div>
-                      )}
                     </div>
                   </div>
 
                   {/* Model Results Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 max-w-[1600px] mx-auto">
                     {Object.entries(turn.results).map(([modelId, result]) => {
+                      console.log("🎨 Rendering result for model:", {
+                        modelId,
+                        result,
+                      });
                       // Find the model info from the models array
                       const model = models.find((m) => m.id === modelId);
 
@@ -2197,7 +2802,7 @@ const MultiModelInterface = () => {
                         >
                           {/* Image Container */}
                           <div
-                            className={`group relative overflow-hidden min-h-[390px] aspect-auto border border-destructive/4 bg-destructive/4 rounded-lg`}
+                            className={`group relative overflow-hidden min-h-[390px] aspect-auto border border-destructive/4 bg-destructive/4 rounded-2xl`}
                           >
                             {result.loading ? (
                               <div className="relative w-full h-full min-h-[381px] bg-gradient-to-br from-muted/20 via-muted/10 to-muted/20 overflow-hidden">
@@ -2291,14 +2896,22 @@ const MultiModelInterface = () => {
                                   alt="Generated Image"
                                   fill
                                   className="object-contain"
+                                  priority
+                                  unoptimized
+                                  onError={(e) => {
+                                    console.error("❌ Image failed to load:", {
+                                      url: result.url,
+                                      error: e,
+                                    });
+                                  }}
                                 />
                               </>
                             ) : null}
                           </div>
 
-                          <div className="flex">
+                          <div className="flex justify-between gap-1">
                             {/* Model Name */}
-                            <div className="flex items-center gap-2 px-1">
+                            <div className="flex items-center gap-2 px-0 md:px-1">
                               <div className="w-5 h-5 rounded-full overflow-hidden bg-muted relative border border-border flex-shrink-0">
                                 {modelImageUrl ? (
                                   <Image
@@ -2318,7 +2931,7 @@ const MultiModelInterface = () => {
 
                             {/* Action Buttons */}
                             {result.url && (
-                              <div className="flex items-center gap-1 px-1 flex-wrap">
+                              <div className="flex items-center px-1 flex-wrap">
                                 {/* Copy */}
                                 <button
                                   onClick={() => {
@@ -2541,14 +3154,14 @@ const MultiModelInterface = () => {
                           className={cn(
                             "flex items-center justify-center min-h-0 p-0 w-7 h-7 rounded-full transition-all duration-200 shrink-0",
                             isGenerating
-                              ? "bg-destructive text-destructive-foreground shadow-lg shadow-destructive/25 hover:shadow-destructive/40 hover:scale-105 active:scale-95"
+                              ? "flex items-center justify-center w-7 h-7 rounded-lg transition-all duration-200 shrink-0 bg-red-500 text-white shadow-md shadow-red-500/25 hover:bg-red-600 active:scale-95"
                               : !prompt.trim() || selectedModels.length === 0
                                 ? "bg-secondary/50 text-muted-foreground/50 cursor-not-allowed"
                                 : "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-95",
                           )}
                         >
                           {isGenerating ? (
-                            <Square className="w-3.5 h-3.5" />
+                            <Square className="w-3.5 h-3.5 fill-current" />
                           ) : (
                             <Send className="w-3.5 h-3.5" />
                           )}
