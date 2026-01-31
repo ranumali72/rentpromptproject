@@ -273,7 +273,7 @@ const MultiModelInterface = () => {
         });
       }, 100);
     }
-  }, [chatHistory]);
+  }, [chatHistory.length, currentChatId]);
 
   // Load chat history when currentChatId is set (e.g., when navigating back to existing chat)
   useEffect(() => {
