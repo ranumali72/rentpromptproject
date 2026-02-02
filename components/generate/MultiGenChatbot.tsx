@@ -304,14 +304,14 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
     // Auto-generation logic when entering from URL with prompt
     useEffect(() => {
         if (searchParams) {
-             const urlMode = searchParams.get('mode');
-             // Handle Deep Linking for Modes (Battle/Remix) - GLOBAL ACCESS (Auth not required to view)
-             if (urlMode === 'battle') {
-                 setShowBattleArena(true);
-             }
-             if (urlMode === 'remix') {
-                 setShowRemixGallery(true);
-             }
+            const urlMode = searchParams.get('mode');
+            // Handle Deep Linking for Modes (Battle/Remix) - GLOBAL ACCESS (Auth not required to view)
+            if (urlMode === 'battle') {
+                window.location.href = '/community/battle';
+            }
+            if (urlMode === 'remix') {
+                setShowRemixGallery(true);
+            }
         }
     }, [searchParams]);
 
@@ -384,25 +384,20 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             if (pendingData) {
                 try {
                     const data = JSON.parse(pendingData);
-                    
                     // Restore prompt
                     if (data.prompt) {
                         setPrompt(data.prompt);
                     }
-                    
                     // Restore tab/type
                     if (data.type && data.type !== activeTab) {
                         setActiveTab(data.type);
                     }
-                    
                     // Restore images
                     if (data.images && data.images.length > 0) {
                         setAttachedImages(data.images);
                     }
-                    
                     // Clear the pending data
                     sessionStorage.removeItem('pendingGenerateData');
-                    
                 } catch (e) {
                     console.error('Failed to parse pending generate data:', e);
                     sessionStorage.removeItem('pendingGenerateData');
@@ -556,7 +551,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         if (!element) return;
         element.style.height = 'auto';
         element.style.height = `${element.scrollHeight}px`;
-        
+
         // Track the parent container height for free tier indicator positioning
         const container = element.closest('.w-full.max-w-3xl');
         if (container && messages.length === 0 && !isLoadingMessages && !activeChatId) {
@@ -940,13 +935,10 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         const userBalance = checkUser?.coinBalance || 0;
         const freeTextTokensUsed = checkUser?.freeTextTokensUsed || 0;
         const freeImageGenerationsUsed = checkUser?.freeImageGenerationsUsed || 0;
-
         const FREE_TEXT_TOKEN_LIMIT = 250000; // 250K tokens free
         const FREE_IMAGE_LIMIT = 2; // 2 free image generations
-
         let estimatedCost = 0;
         let useFreeTier = false;
-
         if (activeTab === 'text') {
             // TEXT: Check if within free tier (10M tokens)
             if (freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT) {
@@ -978,7 +970,6 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             const costPerSecond = selectedModel.costPerSecond || 1;
             estimatedCost = costPerSecond * 10; // 10 seconds minimum check
         }
-
         // Check if model is truly free (no cost and no rates)
         const isTrulyFree = selectedModel.cost === 0 &&
             !selectedModel.inputTokenRate &&
@@ -1017,7 +1008,6 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             // Separate already-permanent URLs from base64 images that need uploading
             const permanentUrls: string[] = [];
             const base64Images: string[] = [];
-            
             allImages.forEach(img => {
                 // R2 URLs start with http, base64 starts with "data:" or is raw base64
                 if (img.startsWith('http://') || img.startsWith('https://')) {
@@ -1072,11 +1062,11 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
         if (fileInputRef.current) fileInputRef.current.value = "";
 
-        
+
         // Create chat EARLY if not exists - RUNS IN BACKGROUND (non-blocking)
         // Using a ref to capture the chat ID for the DB save that happens later
         const chatIdRef = { current: activeChatId };
-        
+
         if (!activeChatId && checkUser?.id) {
             let title = effectivePrompt.trim();
             if (!title) {
@@ -1295,7 +1285,6 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                 try {
                     // Use chatIdRef.current which captures the background-created chat ID
                     const saveChatId = chatIdRef.current;
-                    
                     if (saveChatId) {
                         const currentChat = chats.find(c => c.id === saveChatId);
                         let newTitle = undefined;
@@ -1479,7 +1468,6 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
                         // Use chatIdRef.current which captures the background-created chat ID
                         const saveChatId = chatIdRef.current;
-                        
                         if (saveChatId) {
                             const currentChat = chats.find(c => c.id === saveChatId);
                             let newTitle = undefined;
@@ -1779,7 +1767,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                     images: attachedImages
                 };
                 sessionStorage.setItem('pendingGenerateData', JSON.stringify(pendingData));
-                
+
                 toast.error("Please login to continue");
                 router.push(`/sign-in?from=${encodeURIComponent('/generate/ai-chat')}`);
                 return;
@@ -1831,7 +1819,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                     onUpdateChat={(chatId, newTitle) => {
                         setChats(prev => prev.map(c => c.id === chatId ? { ...c, title: newTitle } : c));
                     }}
-                    onShowBattleArena={() => setShowBattleArena(true)}
+                    onShowBattleArena={() => window.location.href = '/community/battle'}
                     onShowRemixGallery={() => setShowRemixGallery(true)}
                 />
             )}
@@ -2334,7 +2322,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                             <span>Community Remix</span>
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem
-                                                            onSelect={() => setShowBattleArena(true)}
+                                                            onSelect={() => window.location.href = '/community/battle'}
                                                             className="cursor-pointer gap-2 md:hidden"
                                                         >
                                                             <Swords className="w-4 h-4" />
@@ -2528,7 +2516,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                                         className="object-contain"
                                                                                     />
                                                                                     <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                                                                                        {parseFloat((m.baseImageRate + (m.commision|| 0)).toFixed(2))}/img
+                                                                                        {parseFloat((m.baseImageRate + (m.commision || 0)).toFixed(2))}/img
                                                                                     </span>
                                                                                 </div>
                                                                             ) : (m.type === 'audio' || m.type === 'video') && m.costPerSecond ? (
@@ -2807,7 +2795,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                 />
                                 {/* FREE TIER INDICATOR - Show ABOVE when new chat (centered) */}
                                 {checkUser && messages.length === 0 && !isLoadingMessages && !activeChatId && (
-                                    <div 
+                                    <div
                                         className="flex justify-center px-4 max-w-3xl mx-auto fixed left-1/2 -translate-x-1/2"
                                         style={{
                                             top: `calc(50% - ${textareaHeight / 2}px - 0.5rem)`,
