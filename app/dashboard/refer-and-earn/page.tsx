@@ -5,18 +5,84 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { Calculator, Copy, Share2, Users, Wallet, Gift, Loader2, Trophy, Clock, BadgeCheck, Check } from "lucide-react";
+import { Calculator, Copy, Share2, Users, Wallet, Gift, Loader2, Trophy, Clock, BadgeCheck, Check, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import TopHeader from "@/components/ui/topheader";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useRouter } from "next/navigation";
+
+// Type definitions for config from backend
+interface Milestone {
+  referralCount: number;
+  bonusAmount: number;
+}
+
+interface ReferralConfig {
+  campaignName: string;
+  // Referrer reward settings
+  referrerRewardCalcType: 'fixed' | 'percentage';
+  baseReward: number;
+  referrerRewardPercentage: number;
+  minimumPurchase: number;
+  // Referee bonus settings
+  refereeBonusEnabled: boolean;
+  refereeBonusCalcType: 'fixed' | 'percentage';
+  refereeBonusPercentage: number;
+  refereeBonusFixedAmount: number;
+  refereeBonusType: 'first_purchase' | 'every_purchase' | 'first_n_purchases';
+  refereeBonusMaxCount: number;
+  refereeBonusMinPurchase: number;
+  // Milestones
+  milestonesEnabled: boolean;
+  milestones: Milestone[];
+}
+
+interface NextMilestone {
+  current: number;
+  target: number;
+  bonus: number;
+  percentage: number;
+}
+
+interface ReferralStats {
+  referralCode: string;
+  totalReferred: number;
+  totalEarned: number;
+  referralLink: string;
+  config: ReferralConfig | null;
+  nextMilestone: NextMilestone | null;
+}
+
+// Default config in case API doesn't return one
+const DEFAULT_CONFIG: ReferralConfig = {
+  campaignName: "Referral Program",
+  referrerRewardCalcType: 'fixed',
+  baseReward: 25,
+  referrerRewardPercentage: 10,
+  minimumPurchase: 50,
+  refereeBonusEnabled: true,
+  refereeBonusCalcType: 'percentage',
+  refereeBonusPercentage: 10,
+  refereeBonusFixedAmount: 25,
+  refereeBonusType: 'first_purchase',
+  refereeBonusMaxCount: 1,
+  refereeBonusMinPurchase: 20,
+  milestonesEnabled: true,
+  milestones: [
+    { referralCount: 3, bonusAmount: 25 },
+    { referralCount: 5, bonusAmount: 50 },
+    { referralCount: 10, bonusAmount: 100 },
+  ],
+};
 
 function StatsCard({ title, value, icon: Icon, className, suffix = "", showCoin = false }: any) {
     return (
@@ -45,10 +111,6 @@ function StatsCard({ title, value, icon: Icon, className, suffix = "", showCoin 
     )
 }
 
-import { useRouter } from "next/navigation";
-
-// ... (existing imports)
-
 export default function ReferAndEarnPage() {
    const [user, setUser] = useState(null);
    const router = useRouter();
@@ -57,9 +119,26 @@ export default function ReferAndEarnPage() {
     totalReferred: 0,
     totalEarned: 0,
     referralLink: "",
+    config: null,
+    nextMilestone: null,
   });
   const [loadingCode, setLoadingCode] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
+  
+  // My Referrals state
+  interface ReferralItem {
+    id: string;
+    name: string;
+    joinedAt: string;
+    hasPurchased: boolean;
+    purchaseCount: number;
+    earned: number;
+  }
+  const [referrals, setReferrals] = useState<ReferralItem[]>([]);
+  const [loadingReferrals, setLoadingReferrals] = useState(true);
+
+  // Get config with fallback to defaults
+  const config = stats.config || DEFAULT_CONFIG;
 
     useEffect(() => {
       const fetchUserData = async () => {
@@ -99,6 +178,8 @@ export default function ReferAndEarnPage() {
               totalReferred: data.referralCounts || 0,
               totalEarned: data.referralTotalEarned || 0,
               referralLink: code !== "Generate" ? `${window.location.origin}/sign-up?ref=${code}` : "",
+              config: data.currentConfig || null,
+              nextMilestone: data.nextMilestone || null,
            });
         }
       } catch (error) {
@@ -109,6 +190,28 @@ export default function ReferAndEarnPage() {
     };
     
     fetchReferralData();
+  }, []);
+
+  // Fetch my referrals list
+  useEffect(() => {
+    const fetchMyReferrals = async () => {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/my-referrals`, {
+          method: "GET",
+          credentials: "include",
+        });
+        if (res.ok) {
+          const { data } = await res.json();
+          setReferrals(data?.referrals || []);
+        }
+      } catch (error) {
+        console.error("Failed to fetch referrals list", error);
+      } finally {
+        setLoadingReferrals(false);
+      }
+    };
+    
+    fetchMyReferrals();
   }, []);
 
   const generateCode = async () => {
@@ -140,11 +243,16 @@ export default function ReferAndEarnPage() {
   };
 
   const shareLink = async () => {
+    // Build share message based on calc type
+    const referrerRewardText = config.referrerRewardCalcType === 'percentage'
+      ? `${config.referrerRewardPercentage}% bonus`
+      : `${config.baseReward} bonus credits`;
+      
     if (navigator.share) {
       try {
         await navigator.share({
           title: "Join RentPrompts & Earn!",
-          text: "Use my referral code to get 25 bonus credits instantly on RentPrompts!",
+          text: `Use my referral code to get ${referrerRewardText} instantly on RentPrompts!`,
           url: stats.referralLink,
         });
       } catch (err) {
@@ -155,13 +263,15 @@ export default function ReferAndEarnPage() {
     }
   };
 
+  // Get the max milestone for progress calculation
+  const maxMilestoneCount = config.milestones.length > 0 
+    ? config.milestones[config.milestones.length - 1].referralCount 
+    : 10;
+
   return (
    <>
    <TopHeader user={user} title="Refer & Earn" buttonName="Refer & Earn" />
     <div className="w-full h-full flex flex-col">
-       {/* Manually including simplified header in case layout doesn't provide what we need, 
-           or integrating smoothly if it does. Layout seems to have sidebar but no top header rendered? 
-           We'll stick to content layout. */}
        
         <div className="flex-1 p-4 md:p-8 space-y-8 pb-32">
            
@@ -186,8 +296,22 @@ export default function ReferAndEarnPage() {
                        <span>Invite Friends & Earn</span>
                     </CardTitle>
                      <CardDescription className="text-base text-gray-400 break-words whitespace-normal mt-2">
-                         Give friends a <span className="text-white font-bold">10% Bonus</span> on their first purchase of minimum 50 Joules, and earn <span className="text-white font-bold inline-flex items-center gap-1">25 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={16} height={16} className="object-contain" /> credit</span> for yourself!
-                     </CardDescription>
+                          {/* Referee bonus display - fixed or percentage */}
+                          Give friends a <span className="text-white font-bold">
+                            {config.refereeBonusCalcType === 'percentage' 
+                              ? `${config.refereeBonusPercentage}% Bonus`
+                              : `${config.refereeBonusFixedAmount} Joule Bonus`}
+                          </span> on {config.refereeBonusType === 'every_purchase' ? 'every purchase' : config.refereeBonusType === 'first_n_purchases' ? `their first ${config.refereeBonusMaxCount} purchases` : 'their first purchase'} of minimum {config.refereeBonusMinPurchase} Joules, and earn {' '}
+                          {/* Referrer reward display - fixed or percentage */}
+                          <span className="text-white font-bold inline-flex items-center gap-1">
+                            {config.referrerRewardCalcType === 'percentage'
+                              ? `${config.referrerRewardPercentage}%`
+                              : config.baseReward}
+                            {config.referrerRewardCalcType === 'fixed' && (
+                              <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={16} height={16} className="object-contain" />
+                            )} credit
+                          </span> for yourself!
+                      </CardDescription>
                   </div>
                   <CardContent className="space-y-8 relative z-10">
                      <div className="p-5 rounded-xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-transparent border border-indigo-500/20 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
@@ -222,7 +346,8 @@ export default function ReferAndEarnPage() {
                         </div>
                      </div>
                      
-                     {/* Milestone Timeline */}
+                     {/* Milestone Timeline - Dynamic */}
+                     {config.milestonesEnabled && config.milestones.length > 0 && (
                      <div className="space-y-6 pt-2">
                          <div className="flex flex-wrap items-center justify-between gap-y-2">
                             <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
@@ -231,11 +356,11 @@ export default function ReferAndEarnPage() {
                             </h3>
                             <span className={cn(
                                 "text-xs font-medium transition-colors",
-                                stats.totalReferred >= 10 ? "text-emerald-400 font-bold" : "text-muted-foreground"
+                                stats.totalReferred >= maxMilestoneCount ? "text-emerald-400 font-bold" : "text-muted-foreground"
                             )}>
-                                {stats.totalReferred >= 10 
+                                {stats.totalReferred >= maxMilestoneCount 
                                     ? "Max Milestones Unlocked! 🎉" 
-                                    : `${stats.totalReferred} / 10 Referrals to max bonus`
+                                    : `${stats.totalReferred} / ${maxMilestoneCount} Referrals to max bonus`
                                 }
                             </span>
                          </div>
@@ -247,39 +372,38 @@ export default function ReferAndEarnPage() {
                                      <div className="w-full h-full opacity-0" />
                                  </div>
                                  
-                                 {/* Active Progress Bar */}
+                                 {/* Active Progress Bar - Dynamic calculation */}
                                  {(() => {
                                      const count = stats.totalReferred;
+                                     const milestones = [0, ...config.milestones.map(m => m.referralCount)];
+                                     const totalSegments = milestones.length - 1;
+                                     
                                      let width = '0%';
                                      
-                                     // Correct interpolation for justify-between (0%, 33.3%, 66.6%, 100%)
-                                     // Milestones: 0, 3, 5, 10
-                                     
-                                     if (count <= 3) {
-                                        // 0 -> 3 maps to 0% -> 33.3%
-                                        width = `${(count / 3) * 33.33}%`;
-                                     }
-                                     else if (count <= 5) {
-                                         // 3 -> 5 maps to 33.3% -> 66.6%
-                                         // Range is 2 (5-3). Width range is 33.33%
-                                         width = `${33.33 + ((count - 3) / 2) * 33.33}%`;
-                                     }
-                                     else if (count <= 10) {
-                                         // 5 -> 10 maps to 66.6% -> 100%
-                                         // Range is 5 (10-5). Width range is 33.33%
-                                         width = `${66.66 + ((count - 5) / 5) * 33.34}%`;
-                                     }
-                                     else {
+                                     // Find which segment we're in
+                                     for (let i = 0; i < milestones.length - 1; i++) {
+                                       const start = milestones[i];
+                                       const end = milestones[i + 1];
+                                       const segmentWidth = 100 / totalSegments;
+                                       
+                                       if (count <= start) {
+                                         width = `${i * segmentWidth}%`;
+                                         break;
+                                       } else if (count < end) {
+                                         const progress = (count - start) / (end - start);
+                                         width = `${(i + progress) * segmentWidth}%`;
+                                         break;
+                                       } else if (i === milestones.length - 2) {
                                          width = '100%';
+                                       }
                                      }
-    
+   
                                      return (
                                          <div className="absolute top-1/2 left-6 right-6 -translate-y-1/2 h-1.5 pointer-events-none">
                                               <div 
                                                   className="absolute top-0 left-0 h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full transition-all duration-1000 shadow-[0_0_15px_rgba(168,85,247,0.4)]"
                                                   style={{ width }}
                                               >
-                                                 {/* Only show tip if width > 0 to avoid overlapping start node awkwardness, or let it sit on top if distinct */}
                                                  <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 bg-white rounded-full shadow-[0_0_10px_rgba(255,255,255,0.8)] flex items-center justify-center">
                                                      <div className="w-1.5 h-1.5 bg-purple-600 rounded-full animate-pulse" />
                                                  </div>
@@ -287,7 +411,7 @@ export default function ReferAndEarnPage() {
                                          </div>
                                      )
                                  })()}
-    
+   
                                  <div className="relative flex justify-between items-center z-10 w-full">
                                      {/* Start */}
                                      <TimelineStep 
@@ -298,59 +422,34 @@ export default function ReferAndEarnPage() {
                                         description="Start your earning journey!"
                                      />
                                      
-                                     {/* Milestone 1: 3 Refs */}
-                                     <TimelineStep 
-                                        count={3} 
-                                        current={stats.totalReferred} 
-                                        reward={25} 
-                                        label="3 Refs" 
-                                        description={
-                                            <span className="inline-flex items-center gap-1">
-                                                Unlock +25 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={12} height={12} className="object-contain" /> Bonus after 3 verified referrals!
-                                            </span>
-                                        }
-                                     />
-                                     
-                                     {/* Milestone 2: 5 Refs */}
-                                     <TimelineStep 
-                                        count={5} 
-                                        current={stats.totalReferred} 
-                                        reward={50} 
-                                        label="5 Refs" 
-                                        shouldPulse={stats.totalReferred >= 3 && stats.totalReferred < 5} 
-                                        description={
-                                            <span className="inline-flex items-center gap-1">
-                                                Unlock +50 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={12} height={12} className="object-contain" /> Bonus after 5 verified referrals!
-                                            </span>
-                                        }
-                                     />
-                                     
-                                     {/* Milestone 3: 10 Refs */}
-                                     <TimelineStep 
-                                        count={10} 
-                                        current={stats.totalReferred} 
-                                        reward={100} 
-                                        label="10 Refs" 
-                                        isLast 
-                                        shouldPulse={stats.totalReferred >= 5 && stats.totalReferred < 10}
-                                        description={
-                                            <span className="inline-flex items-center gap-1">
-                                                Unlock massive +100 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={12} height={12} className="object-contain" /> Bonus after 10 verified referrals!
-                                            </span>
-                                        }
-                                     />
+                                     {/* Dynamic Milestones */}
+                                     {config.milestones.map((milestone, index) => (
+                                       <TimelineStep 
+                                          key={milestone.referralCount}
+                                          count={milestone.referralCount} 
+                                          current={stats.totalReferred} 
+                                          reward={milestone.bonusAmount} 
+                                          label={`${milestone.referralCount} Refs`}
+                                          isLast={index === config.milestones.length - 1}
+                                          shouldPulse={
+                                            index === 0 
+                                              ? stats.totalReferred > 0 && stats.totalReferred < milestone.referralCount
+                                              : stats.totalReferred >= config.milestones[index - 1].referralCount && stats.totalReferred < milestone.referralCount
+                                          }
+                                          description={
+                                              <span className="inline-flex items-center gap-1">
+                                                  Unlock +{milestone.bonusAmount} <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={12} height={12} className="object-contain" /> Bonus after {milestone.referralCount} verified referrals!
+                                              </span>
+                                          }
+                                       />
+                                     ))}
                                  </div>
                              </div>
                          </div>
                      </div>
+                     )}
 
                      <div className="flex pb-2 flex-wrap items-center justify-center gap-3 text-xs md:text-sm text-muted-foreground pt-2">
-                        {/* <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/10 whitespace-nowrap font-medium">
-                           <Wallet className="h-3.5 w-3.5" /> Instant Payouts
-                        </span> */}
-                        {/* <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/10 whitespace-nowrap font-medium">
-                           <Clock className="h-3.5 w-3.5" /> Limit: 5 referrals/day
-                        </span> */}
                      </div>
                   </CardContent>
                </Card>
@@ -373,6 +472,166 @@ export default function ReferAndEarnPage() {
              </div>
           </div>
 
+          {/* My Referrals Section */}
+          <div className="rounded-xl card-border bg-card p-4 md:p-6">
+             <div className="mb-4">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                   <UserCheck className="h-5 w-5 text-indigo-400" />
+                   My Referrals
+                </h3>
+                <p className="text-sm text-muted-foreground mt-1 break-words whitespace-normal">
+                   Track your referred friends and earnings from each
+                </p>
+             </div>
+             <div>
+                {loadingReferrals ? (
+                   // Loading skeleton with table structure
+                   <div className="space-y-3">
+                      {/* Row skeletons */}
+                      {[1, 2, 3].map((i) => (
+                         <div key={i} className="flex items-center justify-between p-4 rounded-lg border border-border/30 bg-muted/30">
+                            <div className="flex items-center gap-3">
+                               <div className="h-10 w-10 rounded-full bg-muted animate-pulse" />
+                               <div className="space-y-2">
+                                  <div className="h-4 w-28 bg-muted rounded animate-pulse" />
+                                  <div className="h-3 w-20 bg-muted rounded animate-pulse" />
+                               </div>
+                            </div>
+                            <div className="flex items-center gap-6">
+                               <div className="h-7 w-10 bg-muted rounded-full animate-pulse" />
+                               <div className="h-5 w-14 bg-muted rounded animate-pulse" />
+                            </div>
+                         </div>
+                      ))}
+                   </div>
+                ) : referrals.length === 0 ? (
+                   // Empty state
+                   <div className="text-center py-12 px-4">
+                      <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-indigo-500/10 flex items-center justify-center">
+                         <Users className="h-8 w-8 text-indigo-400/50" />
+                      </div>
+                      <h4 className="text-base font-semibold text-muted-foreground mb-2">No referrals yet</h4>
+                      <p className="text-sm text-muted-foreground/70 max-w-xs mx-auto">
+                         Share your referral code with friends to start earning rewards!
+                      </p>
+                   </div>
+                ) : (
+                   <>
+                      {/* Desktop Table View */}
+                      <div className="hidden md:block overflow-x-auto">
+                         <table className="w-full">
+                            <thead>
+                               <tr className="border-b border-border/50">
+                                  <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Friend</th>
+                                  <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Joined</th>
+                                  <th className="text-center py-3 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Purchases</th>
+                                  <th className="text-right py-3 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Earned</th>
+                               </tr>
+                            </thead>
+                            <tbody>
+                               {referrals.map((ref, idx) => (
+                                  <tr key={ref.id} className={cn(
+                                     "transition-colors hover:bg-muted/20",
+                                     idx !== referrals.length - 1 && "border-b border-border/30",
+                                     idx % 2 === 0 ? "bg-transparent" : "bg-muted/10"
+                                  )}>
+                                     <td className="py-3 px-4">
+                                        <div className="flex items-center gap-3">
+                                           <div className="h-8 w-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white text-sm font-bold">
+                                              {ref.name[0]?.toUpperCase() || "?"}
+                                           </div>
+                                           <span className="font-medium text-foreground">{ref.name}</span>
+                                        </div>
+                                     </td>
+                                     <td className="py-3 px-4 text-sm text-muted-foreground">
+                                        {new Date(ref.joinedAt).toLocaleDateString('en-US', {
+                                           month: 'short',
+                                           day: 'numeric',
+                                           year: 'numeric'
+                                        })}
+                                     </td>
+                                     <td className="py-3 px-4 text-center">
+                                        <span className={cn(
+                                           "inline-flex items-center justify-center h-7 min-w-[28px] px-2 rounded-full text-sm font-semibold",
+                                           ref.purchaseCount > 0 
+                                              ? "bg-emerald-500/10 text-emerald-400"
+                                              : "bg-muted/50 text-muted-foreground"
+                                        )}>
+                                           {ref.purchaseCount}
+                                        </span>
+                                     </td>
+                                     <td className="py-3 px-4 text-right">
+                                        <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+                                           {ref.earned}
+                                           <Image 
+                                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                              alt="J"
+                                              width={14}
+                                              height={14}
+                                              className="object-contain"
+                                           />
+                                        </span>
+                                     </td>
+                                  </tr>
+                               ))}
+                            </tbody>
+                         </table>
+                      </div>
+                      
+                      {/* Mobile Card View */}
+                      <div className="md:hidden space-y-3">
+                         {referrals.map((ref) => (
+                            <div key={ref.id} className="p-4 rounded-xl bg-muted/20 border border-border/30 space-y-3">
+                               <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-3">
+                                     <div className="h-10 w-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white text-sm font-bold">
+                                        {ref.name[0]?.toUpperCase() || "?"}
+                                     </div>
+                                     <div>
+                                        <p className="font-medium text-foreground">{ref.name}</p>
+                                        <p className="text-xs text-muted-foreground">
+                                           Joined {new Date(ref.joinedAt).toLocaleDateString('en-US', {
+                                              month: 'short',
+                                              day: 'numeric',
+                                              year: 'numeric'
+                                           })}
+                                        </p>
+                                     </div>
+                                  </div>
+                                  <span className={cn(
+                                     "inline-flex items-center justify-center h-8 min-w-[32px] px-2 rounded-full text-sm font-bold",
+                                     ref.purchaseCount > 0 
+                                        ? "bg-emerald-500/10 text-emerald-400"
+                                        : "bg-muted/50 text-muted-foreground"
+                                  )}>
+                                     {ref.purchaseCount}
+                                  </span>
+                               </div>
+                               <div className="flex items-center justify-between pt-2 border-t border-border/30">
+                                  <span className="text-xs text-muted-foreground">Purchases</span>
+                                  <span className="text-xs text-muted-foreground">{ref.purchaseCount} order{ref.purchaseCount !== 1 ? 's' : ''}</span>
+                               </div>
+                               <div className="flex items-center justify-between">
+                                  <span className="text-xs text-muted-foreground">Your Earnings</span>
+                                  <span className="inline-flex items-center gap-1 font-bold text-foreground">
+                                     {ref.earned}
+                                     <Image 
+                                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                        alt="J"
+                                        width={14}
+                                        height={14}
+                                        className="object-contain"
+                                     />
+                                  </span>
+                               </div>
+                            </div>
+                         ))}
+                      </div>
+                   </>
+                )}
+             </div>
+          </div>
+
           {/* Steps / Info */}
           <div className="grid md:grid-cols-2 gap-8">
               <div className="space-y-6">
@@ -387,15 +646,27 @@ export default function ReferAndEarnPage() {
                        description="Send your referral link or code to friends, family, or your audience." 
                     />
                     <StepItem 
-                       number="2" 
-                       title="Friend signs up & buys Joules" 
-                       description="They get a 10% Bonus on their first purchase (min 50 Joules)." 
-                    />
-                    <StepItem 
-                       number="3" 
-                       title="Get paid instantly" 
-                       description="You earn 25 Joules + Milestone Bonuses as soon as they make a purchase of min 50 Joules!" 
-                    />
+                      number="2" 
+                      title="Friend signs up & buys Joules" 
+                      description={(() => {
+                        const bonusText = config.refereeBonusCalcType === 'percentage' 
+                          ? `${config.refereeBonusPercentage}% Bonus`
+                          : `${config.refereeBonusFixedAmount} Joule Bonus`;
+                        const frequency = config.refereeBonusType === 'every_purchase' 
+                          ? 'every purchase' 
+                          : config.refereeBonusType === 'first_n_purchases'
+                            ? `their first ${config.refereeBonusMaxCount} purchases`
+                            : 'their first purchase';
+                        return `They get a ${bonusText} on ${frequency} (min ${config.refereeBonusMinPurchase} Joules).`;
+                      })()}
+                   />
+                   <StepItem 
+                      number="3" 
+                      title="Get paid instantly" 
+                      description={config.referrerRewardCalcType === 'percentage'
+                        ? `You earn ${config.referrerRewardPercentage}% of purchase + Milestone Bonuses as soon as they make a purchase of min ${config.minimumPurchase} Joules!`
+                        : `You earn ${config.baseReward} Joules + Milestone Bonuses as soon as they make a purchase of min ${config.minimumPurchase} Joules!`}
+                   />
                  </div>
               </div>
 
@@ -411,36 +682,42 @@ export default function ReferAndEarnPage() {
                            <Check className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
                            <div className="flex-1 min-w-0">
                                <p className="break-words whitespace-normal leading-relaxed">
-                                   Referrers earn <strong className="text-foreground inline-flex items-center gap-1">25 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={14} height={14} className="object-contain" /></strong> when a friend makes their first purchase of minimum 50 Joules.
+                                   Referrers earn <strong className="text-foreground inline-flex items-center gap-1">
+                                     {config.referrerRewardCalcType === 'percentage' 
+                                       ? `${config.referrerRewardPercentage}%`
+                                       : <>{config.baseReward} <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={14} height={14} className="object-contain" /></>}
+                                   </strong> when a friend makes their first purchase of minimum {config.minimumPurchase} Joules.
                                </p>
                            </div>
                         </li>
+                        {config.milestonesEnabled && config.milestones.length > 0 && (
                         <li className="flex gap-3 items-start">
                            <Check className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
                            <div className="flex-1 min-w-0 flex flex-col gap-2 w-full">
                               <span className="break-words whitespace-normal leading-relaxed">Milestone Bonuses:</span>
                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                  <div className="flex items-center gap-2 bg-purple-500/10 border border-purple-500/20 rounded-lg p-2">
-                                    <span className="text-xs font-bold text-purple-300">3 Refs</span>
-                                    <span className="flex-1 text-right font-bold text-white inline-flex items-center justify-end gap-1">+25 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={12} height={12} /></span>
-                                 </div>
-                                 <div className="flex items-center gap-2 bg-purple-500/10 border border-purple-500/20 rounded-lg p-2">
-                                    <span className="text-xs font-bold text-purple-300">5 Refs</span>
-                                    <span className="flex-1 text-right font-bold text-white inline-flex items-center justify-end gap-1">+50 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={12} height={12} /></span>
-                                 </div>
-                                 <div className="flex items-center gap-2 bg-purple-500/10 border border-purple-500/20 rounded-lg p-2">
-                                    <span className="text-xs font-bold text-purple-300">10 Refs</span>
-                                    <span className="flex-1 text-right font-bold text-white inline-flex items-center justify-end gap-1">+100 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={12} height={12} /></span>
-                                 </div>
+                                  {config.milestones.map((milestone) => (
+                                    <div key={milestone.referralCount} className="flex items-center gap-2 bg-purple-500/10 border border-purple-500/20 rounded-lg p-2">
+                                      <span className="text-xs font-bold text-purple-300">{milestone.referralCount} Refs</span>
+                                      <span className="flex-1 text-right font-bold text-white inline-flex items-center justify-end gap-1">+{milestone.bonusAmount} <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={12} height={12} /></span>
+                                   </div>
+                                  ))}
                               </div>
                            </div>
                         </li>
+                        )}
+                        {config.refereeBonusEnabled && (
                         <li className="flex gap-3 items-start">
                            <Check className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
                            <div className="flex-1 min-w-0">
-                               <p className="break-words whitespace-normal leading-relaxed">New users get a <strong className="text-foreground inline-flex items-center gap-1">25 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={14} height={14} className="object-contain" /></strong> Welcome Bonus + <strong>10% Extra</strong> on 1st purchase.</p>
+                               <p className="break-words whitespace-normal leading-relaxed">
+                                 {config.refereeBonusCalcType === 'percentage' 
+                                   ? <>New users get <strong className="text-foreground">{config.refereeBonusPercentage}% Bonus</strong> on {config.refereeBonusType === 'every_purchase' ? 'every purchase' : config.refereeBonusType === 'first_n_purchases' ? `their first ${config.refereeBonusMaxCount} purchases` : 'their first purchase'} (min {config.refereeBonusMinPurchase} Joules).</>
+                                   : <>New users get a <strong className="text-foreground inline-flex items-center gap-1">{config.refereeBonusFixedAmount} <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={14} height={14} className="object-contain" /></strong> Bonus on {config.refereeBonusType === 'every_purchase' ? 'every purchase' : config.refereeBonusType === 'first_n_purchases' ? `their first ${config.refereeBonusMaxCount} purchases` : 'their first purchase'} (min {config.refereeBonusMinPurchase} Joules).</>}
+                               </p>
                            </div>
                         </li>
+                        )}
                     </ul>
                  </CardContent>
               </Card>

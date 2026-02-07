@@ -229,6 +229,17 @@ const AccountDropdown4 = ({ user }) => {
           <div>
             <Link
               prefetch={true}
+              href="/dashboard/refer-and-earn"
+              onClick={() => setDropdownOpen(false)}
+              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:text-indigo-300 transition-colors"
+            >
+              <span className="flex items-center gap-2">
+                <Gift className="h-5 w-5" />
+                Refer & Earn
+              </span>
+            </Link>
+            <Link
+              prefetch={true}
               href="/profile"
               onClick={() => setDropdownOpen(false)}
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:text-indigo-300 transition-colors"
@@ -258,6 +269,9 @@ const AccountDropdown4 = ({ user }) => {
                 Notifications
               </span>
             </Link>
+            
+          </div>
+          <div>
             <Link
               prefetch={true}
               href="/dashboard/my-assets"
@@ -268,19 +282,7 @@ const AccountDropdown4 = ({ user }) => {
                 My Assets
               </span>
             </Link>
-          </div>
-          <div>
-            <Link
-              prefetch={true}
-              href="/dashboard/refer-and-earn"
-              onClick={() => setDropdownOpen(false)}
-              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:text-indigo-300 transition-colors"
-            >
-              <span className="flex items-center gap-2">
-                <Gift className="h-5 w-5" />
-                Refer & Earn
-              </span>
-            </Link>
+            
             <Link
               prefetch={true}
               href="/purchases"

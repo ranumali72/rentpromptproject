@@ -297,7 +297,7 @@ const PurchasePrompt = ({ user, purchases }: any) => {
 
               <div className="mt-8 text-right px-4 md:px-8">
                 <Link
-                  href="/"
+                  href="/marketplace"
                   className="text-sm font-medium text-blue-500 hover:text-blue-600 transition"
                 >
                   Continue Shopping →
