@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function ImageArenaPage() {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 bg-background">
+    <div className="fixed inset-0 z-40 bg-background">
       <Container>
         <MultiModelInterface />
       </Container>

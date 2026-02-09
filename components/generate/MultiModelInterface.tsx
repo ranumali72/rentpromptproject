@@ -359,7 +359,7 @@ const MultiModelInterface = () => {
       }
     };
     loadChatHistory();
-  }, []); // DISABLED: Empty deps array + early return prevents auto-loading
+  }, [currentChatId]); // DISABLED: Empty deps array + early return prevents auto-loading
   // TODO: Call loadChatHistory explicitly when clicking from history sidebar
 
   /**
@@ -554,43 +554,29 @@ const MultiModelInterface = () => {
     }, 100);
   };
 
+  // History button handler with auth check
+  const handleHistoryClick = () => {
+    if (!checkUser) {
+      toast.error("Please login to continue.");
+      const currentPath = window.location.pathname;
+      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+      return;
+    }
+    setIsHistorySidebarOpen(!isHistorySidebarOpen);
+  };
+
   // Stop generation handler
-  const handleStopGeneration = () => {
+  const handleStopGeneration = async () => {
+    console.log("🛑 Stop generation clicked");
+
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
     }
     setIsGenerating(false);
 
-    // Flag to prevent showing toast multiple times
-    let toastShown = false;
-
     // Update chat history to mark all loading results as cancelled
     setChatHistory((prev) => {
-      const latestTurn = prev[prev.length - 1];
-
-      // Calculate deducted coins INSIDE the callback to avoid double-counting
-      let deductedCoins = 0;
-
-      if (latestTurn) {
-        // Calculate coins for models that successfully generated
-        // Only count models that have a URL (successful generation)
-        // Models with errors or in loading state haven't been charged
-        Object.keys(latestTurn.results).forEach((modelId) => {
-          const result = latestTurn.results[modelId];
-
-          // Only count if the model has successfully generated (has a URL)
-          // Backend only charges for successful generations, not errors
-          if (result.url) {
-            const model = selectedModels.find((m) => m.id === modelId);
-            if (model) {
-              deductedCoins += model.cost;
-            }
-          }
-        });
-      }
-
-      // Update chat history to mark all loading results as cancelled
       const updated = prev.map((turn) => {
         const updatedResults = { ...turn.results };
         Object.keys(updatedResults).forEach((modelId) => {
@@ -611,22 +597,61 @@ const MultiModelInterface = () => {
         saveChatToHistory(latestUpdatedTurn);
       }
 
-      // Show toast with deducted coins information (only once)
-      if (!toastShown) {
-        toastShown = true;
-        setTimeout(() => {
-          if (deductedCoins > 0) {
-            toast.info(
-              `Generation stopped. ${deductedCoins.toFixed(2)} coins deducted.`,
-            );
-          } else {
-            toast.info("Generation stopped");
-          }
-        }, 0);
-      }
-
       return updated;
     });
+
+    // Wait a bit for backend cancel() handler to complete
+    // This ensures the balance is updated before we fetch it
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    // Fetch actual balance from backend to get accurate deduction
+    // This prevents race condition where frontend state is stale
+    try {
+      const balanceBefore = checkUser?.coinBalance || 0;
+      console.log("💰 Balance before stop:", balanceBefore);
+
+      const { data: userData } = await axios.get(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+        { withCredentials: true },
+      );
+
+      console.log("📦 API Response:", userData);
+
+      if (userData.data) {
+        const balanceAfter = userData.data.coinBalance;
+        console.log("💰 Balance after stop:", balanceAfter);
+
+        setCheckUser(userData.data);
+
+        // Update global coin balance state
+        if (userData.data.coinBalance !== undefined) {
+          setCoinBalance(userData.data.coinBalance);
+
+          // Calculate actual deducted amount from balance difference
+          const actualDeducted = balanceBefore - balanceAfter;
+          console.log("💸 Actual deducted:", actualDeducted);
+
+          // Show toast with accurate deduction amount
+          if (actualDeducted > 0) {
+            toast.info(
+              `Generation stopped. ${actualDeducted.toFixed(2)} coins deducted for completed models.`,
+            );
+          } else {
+            toast.info("Generation stopped. No coins deducted.");
+          }
+        } else {
+          console.warn("⚠️ coinBalance is undefined in user data");
+          toast.info("Generation stopped");
+        }
+      } else {
+        console.warn("⚠️ No data in response:", userData);
+        toast.info("Generation stopped");
+      }
+    } catch (error) {
+      console.error("❌ Failed to fetch updated balance:", error);
+      // Fallback toast if balance fetch fails
+      toast.info("Generation stopped");
+    }
   };
 
   const handleGenerate = async () => {
@@ -2015,7 +2040,7 @@ const MultiModelInterface = () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setIsHistorySidebarOpen(!isHistorySidebarOpen)}
+                  onClick={handleHistoryClick}
                   className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
                   title="History"
                 >
@@ -2597,9 +2622,7 @@ const MultiModelInterface = () => {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() =>
-                      setIsHistorySidebarOpen(!isHistorySidebarOpen)
-                    }
+                    onClick={handleHistoryClick}
                     className="h-7 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
                     title="History"
                   >
