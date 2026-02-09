@@ -151,7 +151,11 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
           console.log("Fetching image for editor:", fetchUrl);
 
           // 1. Fetch the image as a blob to bypass CORS/Canvas tainting issues
-          const response = await fetch(fetchUrl, { mode: "cors" });
+          // Include credentials for authenticated image URLs
+          const response = await fetch(fetchUrl, {
+            mode: "cors",
+            credentials: "include", // Send cookies with request for authenticated URLs
+          });
 
           if (!response.ok) {
             throw new Error(

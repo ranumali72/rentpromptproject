@@ -567,8 +567,6 @@ const MultiModelInterface = () => {
 
   // Stop generation handler
   const handleStopGeneration = async () => {
-    console.log("🛑 Stop generation clicked");
-
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
@@ -608,18 +606,14 @@ const MultiModelInterface = () => {
     // This prevents race condition where frontend state is stale
     try {
       const balanceBefore = checkUser?.coinBalance || 0;
-      console.log("💰 Balance before stop:", balanceBefore);
 
       const { data: userData } = await axios.get(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
         { withCredentials: true },
       );
 
-      console.log("📦 API Response:", userData);
-
       if (userData.data) {
         const balanceAfter = userData.data.coinBalance;
-        console.log("💰 Balance after stop:", balanceAfter);
 
         setCheckUser(userData.data);
 
@@ -629,7 +623,6 @@ const MultiModelInterface = () => {
 
           // Calculate actual deducted amount from balance difference
           const actualDeducted = balanceBefore - balanceAfter;
-          console.log("💸 Actual deducted:", actualDeducted);
 
           // Show toast with accurate deduction amount
           if (actualDeducted > 0) {
@@ -2221,9 +2214,9 @@ const MultiModelInterface = () => {
               <div className="hidden md:block lg:hidden absolute inset-0 bg-background/30 backdrop-blur-sm z-40" />
             )}
             {/* Selected Models Display - Fixed Header */}
-            <div className="px-4 md:px-6 pb-0 flex-shrink-0">
+            <div className="md:px-6 pb-0 flex-shrink-0">
               {/* Selected Models Display */}
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-2 mb-4 px-0.5 relative z-30">
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-2 mb-4 px-0.5 mt-0 relative z-30">
                 <div
                   ref={resultsModelListRef}
                   className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0 md:pb-0 md:flex-wrap pr-12 md:pr-0 relative"
@@ -2636,7 +2629,7 @@ const MultiModelInterface = () => {
             {/* Scrollable Results Area */}
             <div
               ref={scrollContainerRef}
-              className="flex-1 overflow-y-auto px-4 md:px-6 pb-4 pt-0 no-scrollbar relative"
+              className="flex-1 overflow-y-auto md:px-6 pb-4 pt-0 no-scrollbar relative"
             >
               {/* Blank Loading State - only covers scrollable output area */}
               {isLoadingChat && (
