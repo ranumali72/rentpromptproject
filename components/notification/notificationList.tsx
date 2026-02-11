@@ -73,6 +73,8 @@ const NotificationList = ({
         prefetch={true}
         href={notif.link || "#"}
         className="flex items-start gap-3"
+        target={notif.link?.includes('/bounties/') || notif.link?.includes('rentprompts.ai') ? "_blank" : undefined}
+        rel={notif.link?.includes('/bounties/') || notif.link?.includes('rentprompts.ai') ? "noopener noreferrer" : undefined}
       >
         <div className="flex-grow">
           <div
