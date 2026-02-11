@@ -592,7 +592,7 @@ export default function CommunityEngagement() {
                                     <span className="flex items-center gap-1"><LayoutGrid className="w-3 h-3 text-blue-400" /> Get Remixed by Others</span>
                                     <span className="flex items-center gap-1"><Sparkles className="w-3 h-3 text-yellow-400" /> Publish High-Performing Prompts</span>
                                 </div>
-                                <Button className="bg-primary text-white border-0 shadow-lg shadow-orange-900/20 font-bold" onClick={() => window.location.href='/generate/ai-chat?mode=battle'}>
+                                <Button className="bg-primary text-white border-0 shadow-lg shadow-orange-900/20 font-bold" onClick={() => window.location.href='/community/battle'}>
                                     <Flame className="w-4 h-4 mr-2 fill-white" /> Start a Prompt Battle
                                 </Button>
                             </div>

@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, Swords, Loader2, Sparkles, Info, Copy, Check, User, Cpu, Zap, Users, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Trophy, Crown, Swords, Loader2, Sparkles, Info, Copy, Check, User, Cpu, Zap, Users, Star, ChevronLeft, ChevronRight, TrendingUp, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import confetti from 'canvas-confetti';
 import { fetchBattlePairs, voteBattle, fetchLeaderboardStats, getMyRank, fetchBattleHistory, LeaderboardUser, LeaderboardGeneration, BattleHistoryItem } from '@/services/community/communityServices';
 import { toast } from 'sonner';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 interface BattlePair {
     left: any;
@@ -39,7 +40,9 @@ export default function BattlePage() {
     const [leaderboardPeriod, setLeaderboardPeriod] = useState<'week' | 'month' | 'all'>('week');
     const [myRank, setMyRank] = useState<{ rank: number; joulesToNext: number; nextTier: string } | null>(null);
     const [history, setHistory] = useState<BattleHistoryItem[]>([]);
-    const [historyLoading, setHistoryLoading] = useState(false);
+        const [historyLoading, setHistoryLoading] = useState(false);
+    const [selectedEarner, setSelectedEarner] = useState<LeaderboardUser | null>(null);
+    const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
     // Carousel Scroll Logic
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
@@ -780,8 +783,9 @@ export default function BattlePage() {
                         </div>
                         <div className="pt-8 border-t border-white/5 space-y-6">
                             <div className="flex items-center justify-between flex-wrap gap-2">
-                                <h3 className="text-xl md:text-3xl font-black text-purple-400">
-                                    Top Earners
+                                <h3 className="text-xl md:text-3xl font-black text-purple-400 flex items-center gap-2">
+                                    <Sparkles className="w-6 h-6 md:w-8 md:h-8 text-yellow-500" />
+                                    Top Creators
                                 </h3>
                                 <div className="flex items-center gap-2">
                                     {(['week', 'month', 'all'] as const).map((period) => (
@@ -810,62 +814,75 @@ export default function BattlePage() {
                                     No data available for this period
                                 </div>
                             ) : (
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                                    {topEarners.map((earner, index) => (
-                                        <motion.div
-                                            key={earner.id}
-                                            initial={{ opacity: 0, x: -20 }}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            transition={{ delay: index * 0.05 }}
-                                            whileHover={{ x: 5 }}
-                                            className="group relative"
-                                        >
-                                            <div className={cn(
-                                                "flex items-center gap-4 p-3 rounded-xl transition-all",
-                                                index < 3
-                                                    ? "bg-gradient-to-r from-purple-500/15 to-purple-600/5 border border-purple-400/30"
-                                                    : "bg-card/40 border border-white/5 hover:border-purple-400/20"
-                                            )}>
-                                                {/* Rank */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {topEarners.map((earner, index) => {
+                                        const rank = index + 1;
+                                        const isChampion = rank === 1;
+                                        const isTop3 = rank <= 3;
+                                        
+                                        return (
+                                            <motion.div
+                                                key={earner.id}
+                                                initial={{ opacity: 0, y: 20 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                transition={{ delay: index * 0.05 }}
+                                                className="relative flex flex-col items-center p-6 rounded-2xl border border-white/5 transition-all duration-300 hover:-translate-y-1 bg-white/5 hover:bg-white/10"
+                                            >
+                                                {/* Rank Badge */}
                                                 <div className={cn(
-                                                    "flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm",
-                                                    index === 0 && "bg-yellow-500 text-white",
-                                                    index === 1 && "bg-slate-400 text-white",
-                                                    index === 2 && "bg-amber-600 text-white",
-                                                    index > 2 && "bg-purple-600/50 text-white"
+                                                    "absolute top-4 right-4 h-7 min-w-[28px] px-2 rounded-lg flex items-center justify-center font-bold text-xs border backdrop-blur-md",
+                                                    rank === 1 ? "bg-yellow-500/10 border-yellow-500/20 text-yellow-500" :
+                                                    rank === 2 ? "bg-slate-300/10 border-slate-300/20 text-slate-300" :
+                                                    rank === 3 ? "bg-amber-700/10 border-amber-700/20 text-amber-700" :
+                                                    "bg-white/5 border-white/10 text-muted-foreground"
                                                 )}>
-                                                    {index + 1}
+                                                    #{rank}
                                                 </div>
 
                                                 {/* Avatar */}
-                                                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center overflow-hidden">
-                                                    {earner.avatar && (typeof earner.avatar === 'object' && 'url' in earner.avatar) ? (
-                                                        <Image
-                                                            src={(earner.avatar as any).url}
-                                                            alt={earner.name}
-                                                            width={40}
-                                                            height={40}
-                                                            className="object-cover"
-                                                        />
-                                                    ) : (
-                                                        <User className="w-5 h-5 text-white" />
-                                                    )}
+                                                <div className={cn(
+                                                    "relative w-24 h-24 rounded-full p-1 mb-4",
+                                                    isChampion ? "bg-gradient-to-br from-yellow-500/20 to-amber-600/20" : 
+                                                    "bg-gradient-to-br from-purple-500/10 to-blue-500/10"
+                                                )}>
+                                                    <div className="w-full h-full rounded-full overflow-hidden bg-black border-2 border-white/5">
+                                                        {earner.avatar && (typeof earner.avatar === 'object' && 'url' in earner.avatar) ? (
+                                                            <Image src={(earner.avatar as any).url} alt={earner.name} width={96} height={96} className="object-cover w-full h-full" />
+                                                        ) : <User className="w-full h-full p-6 text-muted-foreground" />}
+                                                    </div>
+                                                    {isChampion && <Crown className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 text-yellow-500 fill-yellow-500 drop-shadow-lg" />}
                                                 </div>
 
-                                                {/* Info */}
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="font-bold text-white text-sm truncate">{earner.name}</p>
-                                                    <p className="text-xs text-muted-foreground truncate">@{earner.username}</p>
+                                                {/* Name & Handle */}
+                                                <h3 className={cn("text-lg font-bold mb-1 text-center truncate w-full px-2", isChampion ? "text-yellow-400" : "text-white")}>
+                                                    {earner.name}
+                                                </h3>
+                                                <p className="text-xs text-muted-foreground mb-6 text-center">@{earner.username}</p>
+
+                                                {/* Stats - Focused Display */}
+                                                <div className="w-full mb-6 py-4 border-t border-b border-white/5 flex flex-col items-center justify-center bg-white/[0.02] rounded-xl">
+                                                    <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1">Total Earnings</span>
+                                                    <div className="flex items-baseline gap-1">
+                                                        <span className={cn("text-3xl font-black tracking-tight", isChampion ? "text-yellow-400 drop-shadow-[0_2px_10px_rgba(250,204,21,0.2)]" : "text-white")}>
+                                                            {earner.earnings.toLocaleString()}
+                                                        </span>
+                                                        <span className="text-xs font-bold text-muted-foreground/70">J</span>
+                                                    </div>
                                                 </div>
 
-                                                {/* Joules */}
-                                                <div className="flex-shrink-0 text-right">
-                                                    <p className="text-lg font-black text-purple-400">{earner.earnings.toLocaleString()}</p>
-                                                    <p className="text-[10px] text-muted-foreground uppercase">Joules</p>
-                                                </div>
-                                            </div>
-                                        </motion.div>
-                                    ))}
+                                                {/* Action Button - Opens Modal */}
+                                                <Button 
+                                                    onClick={() => {
+                                                        setSelectedEarner(earner);
+                                                        setIsProfileModalOpen(true);
+                                                    }}
+                                                    className="w-full h-10 rounded-xl bg-white/5 hover:bg-white/10 text-white border border-white/10 font-medium transition-all group-hover:border-purple-500/30"
+                                                >
+                                                    View Stats
+                                                </Button>
+                                            </motion.div>
+                                        );
+                                    })}
                                 </div>
                             )}
                         </div>
@@ -954,6 +971,66 @@ export default function BattlePage() {
                     </div>
                 </div>
             </div>
+
+            {/* User Profile Quick View Modal */}
+            <Dialog open={isProfileModalOpen} onOpenChange={setIsProfileModalOpen}>
+                <DialogContent className="sm:max-w-md bg-[#0A0A0B] border border-white/10 text-white p-0 overflow-hidden shadow-2xl">
+                    {selectedEarner && (
+                        <div className="flex flex-col items-center pt-10 pb-6 px-6 relative">
+                            {/* Close Button */}
+                            <button 
+                                onClick={() => setIsProfileModalOpen(false)}
+                                className="absolute top-4 right-4 p-2 text-white/50 hover:text-white transition-colors z-50 rounded-full hover:bg-white/10"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+
+                            {/* Background Glow */}
+                            <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-purple-500/10 to-transparent pointer-events-none" />
+                            
+                            {/* Avatar */}
+                            <div className="relative w-24 h-24 rounded-full p-1 mb-4 bg-gradient-to-br from-purple-500/20 to-blue-500/20 z-10">
+                                <div className="w-full h-full rounded-full overflow-hidden bg-black border-2 border-white/10">
+                                    {selectedEarner.avatar && (typeof selectedEarner.avatar === 'object' && 'url' in selectedEarner.avatar) ? (
+                                        <Image src={(selectedEarner.avatar as any).url} alt={selectedEarner.name} width={96} height={96} className="object-cover w-full h-full" />
+                                    ) : <User className="w-full h-full p-6 text-muted-foreground" />}
+                                </div>
+                            </div>
+                            
+                            <h2 className="text-xl font-bold text-white mb-1 z-10">{selectedEarner.name}</h2>
+                            <p className="text-sm text-muted-foreground mb-8 z-10">@{selectedEarner.username}</p>
+                            
+                            {/* Stats Grid */}
+                            <div className="grid grid-cols-2 gap-4 w-full mb-8 z-10">
+                                <div className="bg-white/5 rounded-xl p-4 text-center border border-white/5">
+                                    <p className="text-[10px] text-muted-foreground uppercase tracking-widest mb-1 font-bold">Rank</p>
+                                    <p className="text-3xl font-black text-white">#{topEarners.findIndex(e => e.id === selectedEarner.id) + 1}</p>
+                                </div>
+                                <div className="bg-white/5 rounded-xl p-4 text-center border border-white/5">
+                                     <p className="text-[10px] text-muted-foreground uppercase tracking-widest mb-1 font-bold">Earnings</p>
+                                     <div className="flex justify-center items-baseline gap-1">
+                                        <p className="text-3xl font-black text-yellow-400">{selectedEarner.earnings.toLocaleString()}</p>
+                                        <span className="text-[10px] text-yellow-600 font-bold">J</span>
+                                     </div>
+                                </div>
+                            </div>
+
+                            {/* Action Button */}
+                            {selectedEarner.username && selectedEarner.username !== 'anonymous' ? (
+                                <Link href={`/users/${selectedEarner.username}`} className="w-full z-10">
+                                    <Button className="w-full bg-white text-black hover:bg-white/90 font-bold h-11 rounded-xl">
+                                        Visit Full Profile
+                                    </Button>
+                                </Link>
+                            ) : (
+                                <Button disabled className="w-full bg-white/5 text-muted-foreground border border-white/5 cursor-not-allowed h-11 rounded-xl font-medium">
+                                    Full Profile Unavailable
+                                </Button>
+                            )}
+                        </div>
+                    )}
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
