@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2 } from "lucide-react";
+import { Loader2, Tag, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
@@ -56,6 +56,14 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const isSubmitting = useRef(false); // Prevent duplicate submissions
+  
+  // Coupon state
+  const [hasCoupons, setHasCoupons] = useState(false);
+  const [checkingCoupons, setCheckingCoupons] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
+  const [validatingCoupon, setValidatingCoupon] = useState(false);
+  const [discountedPrice, setDiscountedPrice] = useState<number | null>(null);
 
   const {
     register,
@@ -70,8 +78,88 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
     if (isOpen) {
       reset();
       isSubmitting.current = false; // Reset submission state when modal opens
+      setCouponCode("");
+      setAppliedCoupon(null);
+      setDiscountedPrice(null);
+      
+      // Check if coupons are available for this course
+      checkCouponAvailability();
     }
   }, [isOpen, reset, hasMaterials, course]);
+  
+  const checkCouponAvailability = async () => {
+    if (!course.id || course.isFree) {
+      setHasCoupons(false);
+      return;
+    }
+    
+    setCheckingCoupons(true);
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/check-coupons?courseId=${course.id}`,
+        {
+          credentials: "include",
+        }
+      );
+      const data = await response.json();
+      setHasCoupons(data.hasCoupons || false);
+    } catch (error) {
+      console.error("Error checking coupons:", error);
+      setHasCoupons(false);
+    } finally {
+      setCheckingCoupons(false);
+    }
+  };
+  
+  const validateCoupon = async () => {
+    if (!couponCode.trim()) {
+      toast.error("Please enter a coupon code");
+      return;
+    }
+    
+    setValidatingCoupon(true);
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/validate-coupon`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            code: couponCode,
+            courseId: course.id,
+            originalPrice: course.cost,
+          }),
+        }
+      );
+      
+      const data = await response.json();
+      
+      if (data.valid) {
+        setAppliedCoupon(data.coupon);
+        setDiscountedPrice(data.finalPrice);
+        toast.success(`Coupon applied! You save ₹${data.discountAmount}`);
+      } else {
+        toast.error(data.message || "Invalid coupon code");
+        setAppliedCoupon(null);
+        setDiscountedPrice(null);
+      }
+    } catch (error) {
+      console.error("Error validating coupon:", error);
+      toast.error("Failed to validate coupon");
+    } finally {
+      setValidatingCoupon(false);
+    }
+  };
+  
+  const removeCoupon = () => {
+    setCouponCode("");
+    setAppliedCoupon(null);
+    setDiscountedPrice(null);
+    toast.info("Coupon removed");
+  };
 
   const onSubmit = async (formData: TCourseEnrollValidator) => {
     // Prevent duplicate submissions
@@ -106,6 +194,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
             email: formData.email,
             phone: cleanPhone,
             source: actionType,
+            couponCode: appliedCoupon ? couponCode : undefined,
           }),
         }
       );
@@ -143,16 +232,27 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
         // Check if course requires payment (for existing pending orders)
         if (data.paymentDetails?.requiresPayment && actionType !== "download") {
           toast.success("Order already exists. Redirecting to payment...");
+          
+          // Use discounted price if available from response
+          const finalAmount = data.paymentDetails?.amount || course.cost || 0;
+          
           const params = new URLSearchParams({
             packageId: course.id,
             packageName: course.title ?? "Course",
-            packageAmount: String(course.cost ?? 0),
+            packageAmount: String(finalAmount),
             userName: formData.name,
             userEmail: formData.email,
             userPhone: cleanPhone,
             source: actionType,
             orderId: data.order?.id,
           });
+          
+          // Add coupon info if applied
+          if (data.paymentDetails?.couponApplied) {
+            params.append('couponCode', data.paymentDetails.couponApplied.code);
+            params.append('originalAmount', String(data.paymentDetails.originalAmount || course.cost));
+            params.append('discountAmount', String(data.paymentDetails.discountAmount || 0));
+          }
 
           onClose();
           router.push(`/checkout/course?${params.toString()}`);
@@ -242,15 +342,26 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
       } else if (canProceedToPayment) {
         // Paid course with materials - redirect to checkout for payment
         toast.success("Redirecting to checkout...");
+        
+        // Use discounted price if available from response
+        const finalAmount = data.paymentDetails?.amount || course.cost || 0;
+        
         const params = new URLSearchParams({
           packageId: course.id,
           packageName: course.title ?? "Course",
-          packageAmount: String(course.cost ?? 0),
+          packageAmount: String(finalAmount),
           userName: formData.name,
           userEmail: formData.email,
           userPhone: cleanPhone,
           source: actionType,
         });
+        
+        // Add coupon info if applied
+        if (data.paymentDetails?.couponApplied) {
+          params.append('couponCode', data.paymentDetails.couponApplied.code);
+          params.append('originalAmount', String(data.paymentDetails.originalAmount || course.cost));
+          params.append('discountAmount', String(data.paymentDetails.discountAmount || 0));
+        }
 
         onClose();
         router.push(`/checkout/course?${params.toString()}`);
@@ -278,7 +389,17 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
             <div className="space-y-2 mt-2">
               <p className="font-semibold">{course.title}</p>
               {!course.isFree && (
-                <p className="text-lg font-bold text-primary">₹{course.cost}</p>
+                <div className="space-y-1">
+                  {appliedCoupon && discountedPrice !== null ? (
+                    <div>
+                      <p className="text-sm text-muted-foreground line-through">₹{course.cost}</p>
+                      <p className="text-lg font-bold text-green-600">₹{discountedPrice}</p>
+                      <p className="text-xs text-green-600">Coupon applied: {appliedCoupon.code}</p>
+                    </div>
+                  ) : (
+                    <p className="text-lg font-bold text-primary">₹{course.cost}</p>
+                  )}
+                </div>
               )}
               <p className="text-sm">
                 {course.isFree
@@ -334,6 +455,66 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
               <p className="text-sm text-red-500">{errors.phone.message}</p>
             )}
           </div>
+          
+          {/* Coupon Section - Only show for paid courses if coupons are available */}
+          {!course.isFree && hasCoupons && (
+            <div className="space-y-2 pt-2 border-t">
+              <Label htmlFor="coupon" className="flex items-center gap-2">
+                <Tag className="h-4 w-4" />
+                Have a Coupon Code?
+              </Label>
+              
+              {appliedCoupon ? (
+                <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-md">
+                  <Tag className="h-4 w-4 text-green-600" />
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-green-700">
+                      {appliedCoupon.code}
+                    </p>
+                    <p className="text-xs text-green-600">
+                      {appliedCoupon.discountType === 'percentage' 
+                        ? `${appliedCoupon.discountValue}% off`
+                        : `₹${appliedCoupon.discountValue} off`}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={removeCoupon}
+                    disabled={loading}
+                    className="h-8 w-8 p-0"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <Input
+                    id="coupon"
+                    type="text"
+                    placeholder="Enter coupon code"
+                    value={couponCode}
+                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                    disabled={loading || validatingCoupon}
+                    className="flex-1"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={validateCoupon}
+                    disabled={loading || validatingCoupon || !couponCode.trim()}
+                  >
+                    {validatingCoupon ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      "Apply"
+                    )}
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
 
           <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
             <Button
