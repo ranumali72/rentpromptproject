@@ -133,6 +133,7 @@ export default function ReferAndEarnPage() {
     hasPurchased: boolean;
     purchaseCount: number;
     earned: number;
+    isVerified: boolean;
   }
   const [referrals, setReferrals] = useState<ReferralItem[]>([]);
   const [loadingReferrals, setLoadingReferrals] = useState(true);
@@ -524,6 +525,7 @@ export default function ReferAndEarnPage() {
                                <tr className="border-b border-border/50">
                                   <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Friend</th>
                                   <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Joined</th>
+                                  <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</th>
                                   <th className="text-center py-3 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Purchases</th>
                                   <th className="text-right py-3 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Earned</th>
                                </tr>
@@ -550,6 +552,17 @@ export default function ReferAndEarnPage() {
                                            year: 'numeric'
                                         })}
                                      </td>
+                                           <td className="py-3 px-4">
+                                               {ref.isVerified ? (
+                                                   <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20">
+                                                       Verified
+                                                   </Badge>
+                                               ) : (
+                                                   <Badge variant="outline" className="bg-yellow-500/10 text-yellow-400 border-yellow-500/20 hover:bg-yellow-500/20">
+                                                       Pending
+                                                   </Badge>
+                                               )}
+                                           </td>
                                      <td className="py-3 px-4 text-center">
                                         <span className={cn(
                                            "inline-flex items-center justify-center h-7 min-w-[28px] px-2 rounded-full text-sm font-semibold",
@@ -598,20 +611,23 @@ export default function ReferAndEarnPage() {
                                         </p>
                                      </div>
                                   </div>
-                                  <span className={cn(
-                                     "inline-flex items-center justify-center h-8 min-w-[32px] px-2 rounded-full text-sm font-bold",
-                                     ref.purchaseCount > 0 
-                                        ? "bg-emerald-500/10 text-emerald-400"
-                                        : "bg-muted/50 text-muted-foreground"
-                                  )}>
-                                     {ref.purchaseCount}
-                                  </span>
+                                  <div className="flex flex-col items-end gap-1">
+                                    <span className={cn(
+                                       "inline-flex items-center justify-center h-6 min-w-[26px] px-2 rounded-full text-xs font-bold",
+                                       ref.purchaseCount > 0 
+                                          ? "bg-emerald-500/10 text-emerald-400"
+                                          : "bg-muted/50 text-muted-foreground"
+                                    )}>
+                                       {ref.purchaseCount} Orders
+                                    </span>
+                                    {ref.isVerified ? (
+                                         <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">Verified</span>
+                                     ) : (
+                                         <span className="text-[10px] text-yellow-400 bg-yellow-500/10 px-1.5 py-0.5 rounded border border-yellow-500/20">Pending</span>
+                                     )}
+                                  </div>
                                </div>
                                <div className="flex items-center justify-between pt-2 border-t border-border/30">
-                                  <span className="text-xs text-muted-foreground">Purchases</span>
-                                  <span className="text-xs text-muted-foreground">{ref.purchaseCount} order{ref.purchaseCount !== 1 ? 's' : ''}</span>
-                               </div>
-                               <div className="flex items-center justify-between">
                                   <span className="text-xs text-muted-foreground">Your Earnings</span>
                                   <span className="inline-flex items-center gap-1 font-bold text-foreground">
                                      {ref.earned}
