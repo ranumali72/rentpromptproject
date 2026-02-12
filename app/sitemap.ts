@@ -8,35 +8,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Use current date for lastModified
   const lastmod = new Date();
 
-  // Determine the API URL - use production URL in production
-  const apiUrl = process.env.NODE_ENV === 'production'
-    ? 'https://api.rentprompts.com'
-    : (process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001');
-
-  console.log('[Sitemap] Using API URL:', apiUrl);
-  console.log('[Sitemap] Environment:', process.env.NODE_ENV);
-
   // Fetch AI apps dynamically
   let aiApps: Array<{ slug: string }> = [];
   try {
-    const fetchUrl = `${apiUrl}/api/rapps?limit=1000`;
-    console.log('[Sitemap] Fetching AI apps from:', fetchUrl);
-
-    const response = await fetch(fetchUrl, {
-      next: { revalidate: 3600 }, // Cache for 1 hour
-    });
-
-    console.log('[Sitemap] AI apps response status:', response.status);
-
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps?limit=1000`,
+      {
+        next: { revalidate: 3600 }, // Cache for 1 hour
+      }
+    );
     if (response.ok) {
       const data = await response.json();
       aiApps = data.docs || [];
-      console.log('[Sitemap] Successfully fetched', aiApps.length, 'AI apps');
-    } else {
-      console.error('[Sitemap] Failed to fetch AI apps, status:', response.status);
     }
   } catch (error) {
-    console.error("[Sitemap] Error fetching AI apps:", error);
+    console.error("Error fetching AI apps for sitemap:", error);
   }
 
   return [
@@ -237,23 +223,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
 
     // Dynamic Blog URLs (priority 0.70)
-    ...blogData.blogs.map((blog) => {
-      console.log('[Sitemap] Adding blog:', blog.slug);
-      return {
-        url: `${url}/blog/${blog.slug}`,
-        lastModified: lastmod,
-        priority: 0.7,
-      };
-    }),
+    ...blogData.blogs.map((blog) => ({
+      url: `${url}/blog/${blog.slug}`,
+      lastModified: lastmod,
+      priority: 0.7,
+    })),
 
     // Dynamic AI App URLs (priority 0.75)
-    ...aiApps.map((app) => {
-      console.log('[Sitemap] Adding AI app:', app.slug);
-      return {
-        url: `${url}/ai-apps/${app.slug}`,
-        lastModified: lastmod,
-        priority: 0.75,
-      };
-    }),
+    ...aiApps.map((app) => ({
+      url: `${url}/ai-apps/${app.slug}`,
+      lastModified: lastmod,
+      priority: 0.75,
+    })),
   ];
 }
