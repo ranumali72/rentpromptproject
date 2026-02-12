@@ -126,6 +126,10 @@ export default async function CoursePage({
               Explore other top courses our learners love.
             </p>
           }
+          popularCoursesSliderWidth="xl:max-w-[70%]"
+          sliderWidth={"max-w-[1400px] mx-auto px-4 sm:px-6 pt-10 lg:pt-14"}
+          mobileAutoScrollAt2={true}
+          showAsGrid={true}
         />
         <TestimonialsSection />
         <AcademyFooter courseId={slug} />
