@@ -388,7 +388,8 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
           <DialogDescription>
             <div className="space-y-2 mt-2">
               <p className="font-semibold">{course.title}</p>
-              {!course.isFree && (
+              {/* Hide price for brochure downloads */}
+              {!course.isFree && actionType !== "download" && (
                 <div className="space-y-1">
                   {appliedCoupon && discountedPrice !== null ? (
                     <div>
@@ -402,7 +403,9 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
                 </div>
               )}
               <p className="text-sm">
-                {course.isFree
+                {actionType === "download"
+                  ? "Enter your details to download the course brochure."
+                  : course.isFree
                   ? (hasMaterials
                     ? "Enter your details to receive the course materials via email."
                     : "Course materials are being prepared. Submit your details to confirm enrollment.")
@@ -456,8 +459,8 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
             )}
           </div>
           
-          {/* Coupon Section - Only show for paid courses if coupons are available */}
-          {!course.isFree && hasCoupons && (
+          {/* Coupon Section - Only show for paid courses if coupons are available and NOT downloading brochure */}
+          {!course.isFree && hasCoupons && actionType !== "download" && (
             <div className="space-y-2 pt-2 border-t">
               <Label htmlFor="coupon" className="flex items-center gap-2">
                 <Tag className="h-4 w-4" />

@@ -145,7 +145,9 @@ const CourseCheckout = () => {
   }, [packageId, userEmail, userName, userPhone, packageName, router]);
 
   const formatIndianNumber = (number: number | string) => {
-    const numStr = number.toString();
+    // Round to 2 decimal places first to avoid floating point precision issues
+    const rounded = typeof number === 'number' ? parseFloat(number.toFixed(2)) : parseFloat(parseFloat(number).toFixed(2));
+    const numStr = rounded.toString();
     const parts = numStr.split(".");
     let wholePart = parts[0];
     const decimalPart = parts[1] || "";
