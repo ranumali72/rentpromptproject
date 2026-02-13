@@ -17,6 +17,7 @@ import {
 import axios from 'axios'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { BulkRewardModal } from './BulkRewardModal'
 
 interface Referee {
   id: string
@@ -25,6 +26,7 @@ interface Referee {
   joinedAt: string
   isVerified: boolean
   hasPurchased: boolean
+  coinBalance: number
 }
 
 interface ReferrerDoc {
@@ -54,6 +56,12 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
   const [sort, setSort] = useState('-referralCounts')
   const debounceRef = useRef<NodeJS.Timeout | null>(null)
+
+  // Modal State
+  const [isRewardModalOpen, setIsRewardModalOpen] = useState(false)
+  const [selectedReferrer, setSelectedReferrer] = useState<{ id: string, name: string } | null>(null)
+  const [rewardMode, setRewardMode] = useState<'bulk' | 'single'>('bulk')
+  const [selectedReferee, setSelectedReferee] = useState<{ id: string, name: string } | null>(null)
 
   // Debounce search
   useEffect(() => {
@@ -122,6 +130,21 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
     return ''
   }
 
+  // Action Handlers
+  const openBulkReward = (referrer: ReferrerDoc) => {
+    setSelectedReferrer({ id: referrer.id, name: referrer.name || 'Unknown' })
+    setRewardMode('bulk')
+    setSelectedReferee(null)
+    setIsRewardModalOpen(true)
+  }
+
+  const openSingleReward = (referrer: ReferrerDoc, referee: Referee) => {
+    setSelectedReferrer({ id: referrer.id, name: referrer.name || 'Unknown' })
+    setRewardMode('single')
+    setSelectedReferee({ id: referee.id, name: referee.name || 'Unknown' })
+    setIsRewardModalOpen(true)
+  }
+
   // CSV Export handler
   const handleExport = async () => {
     try {
@@ -137,13 +160,13 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
         return
       }
 
-      let csv = 'Referrer Name,Email,Referral Code,Refs Count,Total Earned,Referee Name,Referee Email,Joined Date,Verified,Purchased\n'
+      let csv = 'Referrer Name,Email,Referral Code,Refs Count,Total Earned,Referee Name,Referee Email,Joined Date,Verified,Purchased,Admin Rewards\n'
       for (const referrer of response.data.data.docs) {
         if (referrer.referees.length === 0) {
           csv += `"${referrer.name}","${referrer.email}","${referrer.referralCode}",${referrer.referralCounts},${referrer.referralTotalEarned},,,,, \n`
         } else {
           for (const referee of referrer.referees) {
-            csv += `"${referrer.name}","${referrer.email}","${referrer.referralCode}",${referrer.referralCounts},${referrer.referralTotalEarned},"${referee.name}","${referee.email}","${new Date(referee.joinedAt).toLocaleDateString()}",${referee.isVerified ? 'Yes' : 'No'},${referee.hasPurchased ? 'Yes' : 'No'}\n`
+            csv += `"${referrer.name}","${referrer.email}","${referrer.referralCode}",${referrer.referralCounts},${referrer.referralTotalEarned},"${referee.name}","${referee.email}","${new Date(referee.joinedAt).toLocaleDateString()}",${referee.isVerified ? 'Yes' : 'No'},${referee.hasPurchased ? 'Yes' : 'No'},${referee.adminBonusTotal || 0}\n`
           }
         }
       }
@@ -210,6 +233,7 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
                   {dateRange && dateRange !== 'all' ? 'Period Earned' : 'Total Earned'} {getSortIcon('referralTotalEarned')}
                 </Button>
               </TableHead>
+              <TableHead className="w-[120px] text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -222,11 +246,12 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
                   <TableCell><Skeleton className="h-4 w-[80px] bg-slate-200 dark:bg-slate-700" /></TableCell>
                   <TableCell><Skeleton className="h-4 w-12 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
                   <TableCell><Skeleton className="h-4 w-16 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                  <TableCell><Skeleton className="h-8 w-20 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
                 </TableRow>
               ))
             ) : data.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-64">
+                <TableCell colSpan={7} className="h-64">
                   <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground w-full">
                     <Users className="w-8 h-8 opacity-20" />
                     <p className="font-medium">No referral users found</p>
@@ -293,12 +318,26 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
                           />
                         </div>
                       </TableCell>
+                      <TableCell className="text-right">
+                         <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-7 text-xs border-amber-500/50 text-amber-600 hover:bg-amber-50 hover:text-amber-700 dark:text-amber-500 dark:hover:bg-amber-950/30"
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                openBulkReward(referrer)
+                            }}
+                         >
+                            <Zap className="w-3 h-3 mr-1" />
+                            Bulk Reward
+                         </Button>
+                      </TableCell>
                     </TableRow>
 
                     {/* Expanded Referee Rows */}
                     {isExpanded && referrer.referees.length > 0 && (
                       <TableRow key={`${referrer.id}-referees`} className="hover:bg-transparent">
-                        <TableCell colSpan={6} className="p-0">
+                        <TableCell colSpan={7} className="p-0">
                           <div className="bg-muted/20 border-y border-border/30">
                             <div className="px-6 py-2">
                               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2 flex items-center gap-1.5">
@@ -314,6 +353,8 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
                                       <TableHead className="text-xs h-8">Joined</TableHead>
                                       <TableHead className="text-xs text-center h-8">Verified</TableHead>
                                       <TableHead className="text-xs text-center h-8">Purchased</TableHead>
+                                      <TableHead className="text-xs text-right h-8">Admin Rewards</TableHead>
+                                      <TableHead className="text-xs text-right h-8">Action</TableHead>
                                     </TableRow>
                                   </TableHeader>
                                   <TableBody>
@@ -348,6 +389,26 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
                                             <span className="text-xs text-muted-foreground">No</span>
                                           )}
                                         </TableCell>
+                                        <TableCell className="py-2 text-right font-medium">
+                                            <div className="flex items-center justify-end gap-1">
+                                                <span className="text-amber-500">{referee.adminBonusTotal?.toLocaleString() || 0}</span>
+                                                <img
+                                                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                                    className="w-3 h-3"
+                                                    alt="J"
+                                                />
+                                            </div>
+                                        </TableCell>
+                                         <TableCell className="py-2 text-right">
+                                            <Button 
+                                                variant="ghost" 
+                                                size="sm" 
+                                                className="h-6 text-[10px] px-2 text-muted-foreground hover:text-primary"
+                                                onClick={() => openSingleReward(referrer, referee)}
+                                            >
+                                                Reward
+                                            </Button>
+                                         </TableCell>
                                       </TableRow>
                                     ))}
                                   </TableBody>
@@ -362,7 +423,7 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
                     {/* Expanded but no referees */}
                     {isExpanded && referrer.referees.length === 0 && (
                       <TableRow key={`${referrer.id}-empty`} className="hover:bg-transparent">
-                        <TableCell colSpan={6} className="p-0">
+                        <TableCell colSpan={7} className="p-0">
                           <div className="bg-muted/20 border-y border-border/30 px-6 py-4 text-center text-sm text-muted-foreground">
                             No verified referees yet.
                           </div>
@@ -402,6 +463,18 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
             </Button>
           </div>
         </div>
+      )}
+
+      {selectedReferrer && (
+        <BulkRewardModal 
+            isOpen={isRewardModalOpen}
+            onClose={() => setIsRewardModalOpen(false)}
+            referrerId={selectedReferrer.id}
+            referrerName={selectedReferrer.name}
+            mode={rewardMode}
+            singleRefereeId={selectedReferee?.id}
+            singleRefereeName={selectedReferee?.name}
+        />
       )}
     </div>
   )
