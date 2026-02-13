@@ -37,8 +37,9 @@ export default function BattlePage() {
     const [mostVoted, setMostVoted] = useState<LeaderboardGeneration[]>([]);
     const [earnersLoading, setEarnersLoading] = useState(true);
     const [votedLoading, setVotedLoading] = useState(true);
-    const [leaderboardPeriod, setLeaderboardPeriod] = useState<'week' | 'month' | 'all'>('week');
-    const [myRank, setMyRank] = useState<{ rank: number; joulesToNext: number; nextTier: string } | null>(null);
+    const [leaderboardPeriod, setLeaderboardPeriod] = useState<'week' | 'month' | 'all'>('all');
+    const [mostVotedPeriod, setMostVotedPeriod] = useState<'week' | 'month' | 'all'>('all');
+    const [myRank, setMyRank] = useState<{ rank: number; joulesToNext: number; nextTier: string; earnings: number; slug: string } | null>(null);
     const [history, setHistory] = useState<BattleHistoryItem[]>([]);
         const [historyLoading, setHistoryLoading] = useState(false);
     const [selectedEarner, setSelectedEarner] = useState<LeaderboardUser | null>(null);
@@ -48,6 +49,7 @@ export default function BattlePage() {
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
     const [showLeftScroll, setShowLeftScroll] = useState(false);
     const [showRightScroll, setShowRightScroll] = useState(true);
+    const [selectedHistoryBattle, setSelectedHistoryBattle] = useState<any>(null);
 
     const checkScrollButtons = () => {
         if (scrollContainerRef.current) {
@@ -99,7 +101,8 @@ export default function BattlePage() {
         const fetchEarners = async () => {
             setEarnersLoading(true);
             try {
-                const earnersResponse = await fetchLeaderboardStats('earners', leaderboardPeriod, 10, 1);
+                // Increased limit to 100 to support scrolling list
+                const earnersResponse = await fetchLeaderboardStats('earners', leaderboardPeriod, 100, 1);
                 if (earnersResponse.success) {
                     setTopEarners(earnersResponse.data as LeaderboardUser[]);
                 }
@@ -112,12 +115,12 @@ export default function BattlePage() {
         fetchEarners();
     }, [leaderboardPeriod]);
 
-    // Fetch Most Voted once on mount (All Time)
+    // Fetch Most Voted whenever period changes
     useEffect(() => {
         const fetchVoted = async () => {
             setVotedLoading(true);
             try {
-                const votedResponse = await fetchLeaderboardStats('voted', 'all', 12, 1);
+                const votedResponse = await fetchLeaderboardStats('voted', mostVotedPeriod, 100, 1);
                 if (votedResponse.success) {
                     setMostVoted(votedResponse.data as LeaderboardGeneration[]);
                 }
@@ -128,7 +131,7 @@ export default function BattlePage() {
             }
         };
         fetchVoted();
-    }, []);
+    }, [mostVotedPeriod]);
 
     // Fetch user rank
     useEffect(() => {
@@ -345,304 +348,284 @@ export default function BattlePage() {
                 <div className="absolute top-[20%] right-[-5%] w-[30%] h-[30%] bg-indigo-600/5 rounded-full blur-[100px]"></div>
             </div>
 
-            <div className="relative z-10 min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center pt-24 pb-20 px-4">
-                <div className="max-w-5xl mx-auto w-full">
-                    {/* Header - same as modal */}
-                    <div className="text-center mb-10 relative">
-                        <motion.div
-                            initial={{ opacity: 0, y: -20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="flex items-center justify-center gap-4 mb-2"
-                        >
-                            <h1 className="text-xl md:text-2xl font-black uppercase tracking-[0.2em] text-white flex items-center gap-4">
-                                <span className="text-lg">⚔️</span>
-                                PROMPT BATTLE ARENA
-                                <span className="text-lg">⚔️</span>
-                            </h1>
-                        </motion.div>
-                        <div className="flex items-center justify-center gap-2">
-                            <p className="text-muted-foreground text-sm">Theme: <span className="text-blue-500 font-bold">Best Generation Wins</span></p>
-                            <div className="relative group">
-                                <Info className="w-4 h-4 text-muted-foreground/70 hover:text-primary transition-colors cursor-help" />
-                                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-64 p-3 bg-background/95 backdrop-blur-md border border-primary/30 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                                    <div className="text-sm space-y-2">
-                                        <p className="font-semibold text-primary flex items-center gap-1.5">
-                                            <Trophy className="w-4 h-4 text-yellow-500" />
-                                            Win Rewards!
-                                        </p>
-                                        <p className="text-muted-foreground text-xs leading-relaxed">
-                                            When your creation wins a battle, you'll earn{" "}
-                                            <span className="inline-flex items-center gap-1 font-bold text-emerald-400">
-                                                2
-                                                <Image
-                                                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                                    alt="Joule"
-                                                    width={14}
-                                                    height={14}
-                                                    className="w-4 h-4"
-                                                />
-                                            </span>{" "}
-                                            as a reward!
-                                        </p>
+            <div className="relative z-10 flex flex-col items-center justify-start xl:justify-center min-h-0 xl:min-h-[calc(100vh-4rem)] w-full max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4 md:pt-20">
+                <div className="max-w-md md:max-w-5xl mx-auto w-full">
+                    
+                    {/* Battle Card Container */}
+                    {/* Battle Card Container */}
+                    <div className="relative shadow-2xl p-3 md:p-10 overflow-hidden">
+                        
+                        {/* Header inside Card */}
+                        <div className="text-center mb-4 md:mb-10 relative z-10">
+                            <motion.div
+                                initial={{ opacity: 0, y: -20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="flex items-center justify-center gap-2 md:gap-4 mb-2"
+                            >
+                                <h1 className="font-black uppercase tracking-wider text-white flex flex-row flex-wrap items-center justify-center gap-x-2 gap-y-0 md:gap-4 text-center leading-none">
+                                    <span className="text-xl md:text-5xl text-yellow-500">⚔️</span>
+                                    <span className="text-xl sm:text-2xl md:text-5xl">PROMPT</span>
+                                    <span className="text-xl sm:text-2xl md:text-5xl text-secondary-foreground">BATTLE ARENA</span>
+                                    <span className="text-xl md:text-5xl text-yellow-500">⚔️</span>
+                                </h1>
+                            </motion.div>
+                            <div className="flex items-center justify-center gap-2">
+                                <p className="text-muted-foreground text-[10px] md:text-sm">Theme: <span className="text-blue-500 font-bold">Best Generation Wins</span></p>
+                                <div className="relative group">
+                                    <Info className="w-3 h-3 md:w-4 md:h-4 text-muted-foreground/70 hover:text-primary transition-colors cursor-help" />
+                                    
+                                    {/* Hover Modal */}
+                                    <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-64 p-4 bg-[#0F0A1F] border border-white/10 rounded-2xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 pointer-events-none group-hover:pointer-events-auto">
+                                        <div className="space-y-3">
+                                            <div className="flex items-center gap-2 text-primary font-bold">
+                                                <Trophy className="w-4 h-4 text-yellow-500" />
+                                                <span className="text-[#6366f1]">Win Rewards!</span>
+                                            </div>
+                                            
+                                            <p className="text-xs text-muted-foreground leading-relaxed">
+                                                When your creation wins a battle, you'll earn{" "}
+                                                <span className="inline-flex items-center gap-1 font-bold text-white">
+                                                    2
+                                                    <Image
+                                                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                                        alt="Joule"
+                                                        width={14}
+                                                        height={14}
+                                                        className="w-3.5 h-3.5"
+                                                    />
+                                                </span>{" "}
+                                                as a reward! Keep creating amazing content to earn more.
+                                            </p>
+                                            
+                                            <div className="h-px bg-white/10 w-full" />
+                                            
+                                            <p className="text-[10px] text-muted-foreground/60 italic text-center">
+                                                Vote for the best generation to help decide the winner!
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    {/* Arena Content */}
-                    {loading || userLoading ? (
-                        <div className="flex justify-center items-center py-32">
-                            <Loader2 className="w-10 h-10 animate-spin text-primary" />
-                        </div>
-                    ) : !battlePair ? (
-                        <div className="text-center py-32 bg-secondary/10 rounded-2xl border border-border/30">
-                            <p className="text-muted-foreground mb-4">No battles available right now.</p>
-                            <Button variant="outline" onClick={loadBattle}>Refresh</Button>
-                        </div>
-                    ) : (
-                        <div className="relative flex flex-col lg:flex-row gap-8 lg:gap-12 items-center lg:items-stretch justify-center">
-                            {/* Left Fighter */}
-                            <div className="flex-1 flex flex-col gap-4">
-                                <motion.div
-                                    whileHover={{ scale: 1.02 }}
-                                    whileTap={{ scale: 0.98 }}
-                                    onClick={() => handleVote("left")}
-                                    className={cn(
-                                        "relative group rounded-2xl overflow-hidden min-h-[300px] md:min-h-[450px] border-2 transition-all duration-500 cursor-pointer flex items-center justify-center bg-black/40 backdrop-blur-sm",
-                                        hasVoted === "left"
-                                            ? "border-green-500 shadow-[0_0_40px_rgba(34,197,94,0.4)]"
-                                            : "border-white/10 hover:border-primary/50"
-                                    )}
-                                >
-                                    {!leftImageLoaded && (
-                                        <div className="absolute inset-0 flex items-center justify-center bg-secondary/30">
-                                            <Loader2 className="w-12 h-12 animate-spin text-primary" />
-                                        </div>
-                                    )}
-                                    <Image
-                                        src={getImage(battlePair.left)}
-                                        alt="Left"
-                                        width={600}
-                                        height={600}
-                                        className={cn(
-                                            "object-contain max-h-[400px] w-auto transition-opacity duration-300",
-                                            !leftImageLoaded && "opacity-0"
-                                        )}
-                                        onLoad={() => setLeftImageLoaded(true)}
-                                    />
-                                    {hasVoted && (
-                                        <motion.div
-                                            initial={{ opacity: 0 }}
-                                            animate={{ opacity: 1 }}
-                                            className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center p-6 z-10"
-                                        >
-                                            <motion.div
-                                                initial={{ y: 20 }}
-                                                animate={{ y: 0 }}
-                                                className="text-center"
-                                            >
-                                                <p className="text-6xl font-black text-white mb-2 tracking-tighter drop-shadow-lg leading-none">{getVoteCount(battlePair.left, "left")}</p>
-                                                <p className="text-sm text-primary font-bold uppercase tracking-[0.2em] mb-6">VOTES</p>
-
-                                                <div className="flex flex-col items-center gap-4">
-                                                    <div className="flex items-center gap-2">
-                                                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/5 backdrop-blur-sm">
-                                                            <div className="w-5 h-5 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center">
-                                                                <User className="w-3 h-3 text-white" />
-                                                            </div>
-                                                            <span className="text-xs font-bold text-white/90">{getCreatorName(battlePair.left)}</span>
-                                                        </div>
-                                                        {battlePair.left.modelName && (
-                                                            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/5 backdrop-blur-sm">
-                                                                <Cpu className="w-3 h-3 text-white/70" />
-                                                                <span className="text-xs font-bold text-white/80">{battlePair.left.modelName}</span>
-                                                            </div>
-                                                        )}
-                                                    </div>
-
-                                                    <p className="text-sm text-white/90 font-medium italic max-w-[280px] line-clamp-3 leading-relaxed text-center">
-                                                        "{battlePair.left?.prompt || 'No prompt info'}"
-                                                    </p>
-
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={(e) => { e.stopPropagation(); handleCopyPrompt("left"); }}
-                                                        className={cn(
-                                                            "rounded-full border transition-all",
-                                                            copiedSide === "left"
-                                                                ? "bg-green-500/20 border-green-500/50 text-green-400"
-                                                                : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10"
-                                                        )}
-                                                    >
-                                                        {copiedSide === "left" ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
-                                                        {copiedSide === "left" ? "Copied!" : "Copy Prompt"}
-                                                    </Button>
-                                                </div>
-                                            </motion.div>
-                                        </motion.div>
-                                    )}
-                                </motion.div>
-                                <Button
-                                    onClick={() => showNextButton ? loadBattle() : handleVote("left")}
-                                    disabled={loading || (!!hasVoted && !showNextButton)}
-                                    className={cn(
-                                        "w-full py-7 text-lg font-black tracking-wider rounded-2xl transition-all duration-300 transform",
-                                        hasVoted === "left"
-                                            ? "bg-green-600 shadow-[0_0_20px_rgba(22,163,74,0.4)]"
-                                            : "bg-secondary hover:bg-primary hover:scale-[1.02] shadow-xl"
-                                    )}
-                                >
-                                    {hasVoted === "left" ? "✓ SELECTED" : "VOTELEFT"}
-                                </Button>
+                        {/* Arena Content */}
+                        {loading || userLoading ? (
+                            <div className="flex justify-center items-center py-20">
+                                <Loader2 className="w-10 h-10 animate-spin text-primary" />
                             </div>
-
-                            {/* VS Badge / Next Battle - Responsive Positioning */}
-                            <div className="lg:absolute left-1/2 top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 z-30 flex items-center justify-center py-2 lg:py-0">
-                                {!showNextButton ? (
+                        ) : !battlePair ? (
+                            <div className="text-center py-20 bg-white/5 rounded-2xl border border-white/5">
+                                <p className="text-muted-foreground mb-4">No battles available right now.</p>
+                                <Button variant="outline" onClick={loadBattle}>Refresh</Button>
+                            </div>
+                        ) : (
+                            <div className="relative flex flex-row gap-2 md:gap-8 lg:gap-12 items-center lg:items-stretch justify-center">
+                                {/* Left Fighter */}
+                                <div className="flex-1 flex flex-col gap-3 md:gap-4">
                                     <motion.div
-                                        initial={{ scale: 0.8, opacity: 0 }}
-                                        animate={{ scale: 1, opacity: 1 }}
-                                        className="relative"
+                                        whileHover={{ scale: 1.02 }}
+                                        whileTap={{ scale: 0.98 }}
+                                        onClick={() => handleVote("left")}
+                                        className={cn(
+                                            "relative group rounded-2xl md:rounded-3xl overflow-hidden aspect-square border-2 transition-all duration-500 cursor-pointer flex items-center justify-center bg-black/40",
+                                            hasVoted === "left"
+                                                ? "border-green-500 shadow-[0_0_40px_rgba(34,197,94,0.4)]"
+                                                : "border-white/10 hover:border-primary/50"
+                                        )}
                                     >
+                                        {!leftImageLoaded && (
+                                            <div className="absolute inset-0 flex items-center justify-center bg-secondary/30">
+                                                <Loader2 className="w-6 h-6 md:w-12 md:h-12 animate-spin text-primary" />
+                                            </div>
+                                        )}
+                                        <Image
+                                            src={getImage(battlePair.left)}
+                                            alt="Left"
+                                            width={600}
+                                            height={600}
+                                            className={cn(
+                                                "object-cover w-full h-full transition-opacity duration-300",
+                                                !leftImageLoaded && "opacity-0"
+                                            )}
+                                            onLoad={() => setLeftImageLoaded(true)}
+                                        />
+                                        {hasVoted && (
+                                            /* Voted Overlay Left */
+                                            <motion.div
+                                                initial={{ opacity: 0 }}
+                                                animate={{ opacity: 1 }}
+                                                className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center p-2 z-10"
+                                            >
+                                                <div className="text-2xl md:text-5xl font-black text-white mb-1">{getVoteCount(battlePair.left, "left")}</div>
+                                                <div className="text-[8px] md:text-xs text-primary font-bold uppercase tracking-widest mb-4">VOTES</div>
+                                                
+                                                <div className="flex flex-wrap justify-center items-center gap-2 mb-4">
+                                                    <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full border border-white/5 backdrop-blur-md">
+                                                         <User className="w-3 h-3 text-white" />
+                                                         <span className="text-[10px] md:text-xs font-bold text-white max-w-[80px] truncate">{getCreatorName(battlePair.left)}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full border border-white/5 backdrop-blur-md">
+                                                         <Cpu className="w-3 h-3 text-white" />
+                                                         <span className="text-[10px] md:text-xs font-bold text-white max-w-[80px] truncate">{getModelName(battlePair.left)}</span>
+                                                    </div>
+                                                </div>
+
+                                                <p className="text-[10px] md:text-xs text-white/90 text-center line-clamp-3 px-2 md:px-6 mb-4 italic font-medium leading-relaxed max-w-full overflow-hidden">
+                                                    "{battlePair.left.prompt}"
+                                                </p>
+
+                                                <Button 
+                                                    size="sm" 
+                                                    variant="secondary" 
+                                                    className="h-7 md:h-8 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/10 gap-2 text-[10px] md:text-xs font-medium"
+                                                    onClick={(e) => { e.stopPropagation(); handleCopyPrompt("left"); }}
+                                                >
+                                                    {copiedSide === "left" ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                                                    {copiedSide === "left" ? "Copied" : "Copy"}
+                                                </Button>
+                                            </motion.div>
+                                        )}
+                                    </motion.div>
+                                    <Button
+                                        onClick={() => showNextButton ? loadBattle() : handleVote("left")}
+                                        disabled={loading || (!!hasVoted && !showNextButton)}
+                                        className={cn(
+                                            "w-full py-1.5 md:py-6 text-[10px] md:text-lg font-black tracking-normal md:tracking-wider rounded-xl md:rounded-2xl transition-all duration-300",
+                                            hasVoted === "left"
+                                                ? "bg-green-600"
+                                                : "bg-[#1a1625] hover:bg-primary border border-white/5"
+                                        )}
+                                    >
+                                        {hasVoted === "left" ? "✓" : (
+                                            <>
+                                                <span className="md:hidden">LEFT</span>
+                                                <span className="hidden md:inline">VOTE LEFT</span>
+                                            </>
+                                        )}
+                                    </Button>
+                                </div>
+
+                                {/* VS Badge - Absolute Center */}
+                                <div className="absolute left-1/2 top-[40%] md:top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none">
+                                    {!showNextButton ? (
                                         <div className={cn(
-                                            "relative w-12 h-12 rounded-full bg-red-600 text-white font-italic text-xl shadow-xl flex items-center justify-center transition-all duration-300 italic",
+                                            "w-8 h-8 md:w-14 md:h-14 rounded-full bg-red-600 border-2 border-[#0F0A1F] text-white font-black italic text-xs md:text-xl shadow-xl flex items-center justify-center transition-all duration-300 transform rotate-12",
                                             hasVoted ? "scale-0 opacity-0" : "scale-100 opacity-100"
                                         )}>
                                             VS
                                         </div>
-                                    </motion.div>
-                                ) : (
-                                    <motion.div
-                                        initial={{ scale: 0.9, opacity: 0 }}
-                                        animate={{ scale: 1, opacity: 1 }}
-                                    >
-                                        <Button
-                                            onClick={async () => {
-                                                await loadBattle();
-                                            }}
-                                            disabled={loading}
-                                            className="rounded-full px-8 py-6 bg-[#6366f1] hover:bg-[#4f46e5] text-white shadow-[0_0_20px_rgba(99,102,241,0.5)] border-0 transition-all scale-100 hover:scale-105"
-                                        >
-                                            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (
-                                                <div className="flex items-center gap-2">
-                                                    <Sparkles className="w-5 h-5 fill-white text-white" />
-                                                    <span className="text-lg font-bold">Next Battle</span>
-                                                </div>
-                                            )}
-                                        </Button>
-                                    </motion.div>
-                                )}
-                            </div>
-
-                            {/* Right Fighter */}
-                            <div className="flex-1 flex flex-col gap-4">
-                                <motion.div
-                                    whileHover={{ scale: 1.02 }}
-                                    whileTap={{ scale: 0.98 }}
-                                    onClick={() => handleVote("right")}
-                                    className={cn(
-                                        "relative group rounded-2xl overflow-hidden min-h-[300px] md:min-h-[450px] border-2 transition-all duration-500 cursor-pointer flex items-center justify-center bg-black/40 backdrop-blur-sm",
-                                        hasVoted === "right"
-                                            ? "border-green-500 shadow-[0_0_40px_rgba(34,197,94,0.4)]"
-                                            : "border-white/10 hover:border-primary/50"
-                                    )}
-                                >
-                                    {!rightImageLoaded && (
-                                        <div className="absolute inset-0 flex items-center justify-center bg-secondary/30">
-                                            <Loader2 className="w-12 h-12 animate-spin text-primary" />
+                                    ) : (
+                                        <div className="pointer-events-auto">
+                                            <Button
+                                                onClick={async () => { await loadBattle(); }}
+                                                disabled={loading}
+                                                className="rounded-full h-10 md:h-14 px-4 md:px-8 bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg border-2 border-[#0F0A1F] animate-in zoom-in duration-300"
+                                            >
+                                                <span className="text-xs md:text-lg font-bold flex items-center gap-2">
+                                                    Next <Sparkles className="w-3 h-3 md:w-4 md:h-4" />
+                                                </span>
+                                            </Button>
                                         </div>
                                     )}
-                                    <Image
-                                        src={getImage(battlePair.right)}
-                                        alt="Right"
-                                        width={600}
-                                        height={600}
+                                </div>
+
+                                {/* Right Fighter */}
+                                <div className="flex-1 flex flex-col gap-3 md:gap-4">
+                                    <motion.div
+                                        whileHover={{ scale: 1.02 }}
+                                        whileTap={{ scale: 0.98 }}
+                                        onClick={() => handleVote("right")}
                                         className={cn(
-                                            "object-contain max-h-[400px] w-auto transition-opacity duration-300",
-                                            !rightImageLoaded && "opacity-0"
+                                            "relative group rounded-2xl md:rounded-3xl overflow-hidden aspect-square border-2 transition-all duration-500 cursor-pointer flex items-center justify-center bg-black/40",
+                                            hasVoted === "right"
+                                                ? "border-green-500 shadow-[0_0_40px_rgba(34,197,94,0.4)]"
+                                                : "border-white/10 hover:border-primary/50"
                                         )}
-                                        onLoad={() => setRightImageLoaded(true)}
-                                    />
-                                    {hasVoted && (
-                                        <motion.div
-                                            initial={{ opacity: 0, scale: 0.9 }}
-                                            animate={{ opacity: 1, scale: 1 }}
-                                            className="absolute inset-0 bg-black/60 backdrop-blur-md flex flex-col items-center justify-center p-6 z-10"
-                                        >
+                                    >
+                                        {!rightImageLoaded && (
+                                            <div className="absolute inset-0 flex items-center justify-center bg-secondary/30">
+                                                <Loader2 className="w-6 h-6 md:w-12 md:h-12 animate-spin text-primary" />
+                                            </div>
+                                        )}
+                                        <Image
+                                            src={getImage(battlePair.right)}
+                                            alt="Right"
+                                            width={600}
+                                            height={600}
+                                            className={cn(
+                                                "object-cover w-full h-full transition-opacity duration-300",
+                                                !rightImageLoaded && "opacity-0"
+                                            )}
+                                            onLoad={() => setRightImageLoaded(true)}
+                                        />
+                                        {hasVoted && (
+                                            /* Voted Overlay Right */
                                             <motion.div
-                                                initial={{ y: 20 }}
-                                                animate={{ y: 0 }}
-                                                className="text-center"
+                                                initial={{ opacity: 0 }}
+                                                animate={{ opacity: 1 }}
+                                                className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center p-2 z-10"
                                             >
-                                                <p className="text-6xl font-black text-white mb-2 tracking-tighter drop-shadow-lg leading-none">{getVoteCount(battlePair.right, "right")}</p>
-                                                <p className="text-sm text-primary font-bold uppercase tracking-[0.2em] mb-6">VOTES</p>
-
-                                                <div className="flex flex-col items-center gap-4">
-                                                    <div className="flex items-center gap-2">
-                                                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/5 backdrop-blur-sm">
-                                                            <div className="w-5 h-5 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center">
-                                                                <User className="w-3 h-3 text-white" />
-                                                            </div>
-                                                            <span className="text-xs font-bold text-white/90">{getCreatorName(battlePair.right)}</span>
-                                                        </div>
-                                                        {battlePair.right.modelName && (
-                                                            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/5 backdrop-blur-sm">
-                                                                <Cpu className="w-3 h-3 text-white/70" />
-                                                                <span className="text-xs font-bold text-white/80">{battlePair.right.modelName}</span>
-                                                            </div>
-                                                        )}
+                                                <div className="text-2xl md:text-5xl font-black text-white mb-1">{getVoteCount(battlePair.right, "right")}</div>
+                                                <div className="text-[8px] md:text-xs text-primary font-bold uppercase tracking-widest mb-4">VOTES</div>
+                                                
+                                                <div className="flex flex-wrap justify-center items-center gap-2 mb-4">
+                                                    <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full border border-white/5 backdrop-blur-md">
+                                                         <User className="w-3 h-3 text-white" />
+                                                         <span className="text-[10px] md:text-xs font-bold text-white max-w-[80px] truncate">{getCreatorName(battlePair.right)}</span>
                                                     </div>
-
-                                                    <p className="text-sm text-white/90 font-medium italic max-w-[280px] line-clamp-3 leading-relaxed text-center">
-                                                        "{battlePair.right?.prompt || 'No prompt info'}"
-                                                    </p>
-
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={(e) => { e.stopPropagation(); handleCopyPrompt("right"); }}
-                                                        className={cn(
-                                                            "rounded-full border transition-all",
-                                                            copiedSide === "right"
-                                                                ? "bg-green-500/20 border-green-500/50 text-green-400"
-                                                                : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10"
-                                                        )}
-                                                    >
-                                                        {copiedSide === "right" ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
-                                                        {copiedSide === "right" ? "Copied!" : "Copy Prompt"}
-                                                    </Button>
+                                                    <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full border border-white/5 backdrop-blur-md">
+                                                         <Cpu className="w-3 h-3 text-white" />
+                                                         <span className="text-[10px] md:text-xs font-bold text-white max-w-[80px] truncate">{getModelName(battlePair.right)}</span>
+                                                    </div>
                                                 </div>
+
+                                                <p className="text-[10px] md:text-xs text-white/90 text-center line-clamp-3 px-2 md:px-6 mb-4 italic font-medium leading-relaxed max-w-full overflow-hidden">
+                                                    "{battlePair.right.prompt}"
+                                                </p>
+
+                                                <Button 
+                                                    size="sm" 
+                                                    variant="secondary" 
+                                                    className="h-7 md:h-8 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/10 gap-2 text-[10px] md:text-xs font-medium"
+                                                    onClick={(e) => { e.stopPropagation(); handleCopyPrompt("right"); }}
+                                                >
+                                                    {copiedSide === "right" ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                                                    {copiedSide === "right" ? "Copied" : "Copy"}
+                                                </Button>
                                             </motion.div>
-                                        </motion.div>
-                                    )}
-                                </motion.div>
-                                <Button
-                                    onClick={() => showNextButton ? loadBattle() : handleVote("right")}
-                                    disabled={loading || (!!hasVoted && !showNextButton)}
-                                    className={cn(
-                                        "w-full py-7 text-lg font-black tracking-wider rounded-2xl transition-all duration-300 transform",
-                                        hasVoted === "right"
-                                            ? "bg-green-600 shadow-[0_0_20px_rgba(22,163,74,0.4)]"
-                                            : "bg-secondary hover:bg-primary hover:scale-[1.02] shadow-xl"
-                                    )}
-                                >
-                                    {hasVoted === "right" ? "✓ SELECTED" : "VOTERIGHT"}
-                                </Button>
+                                        )}
+                                    </motion.div>
+                                    <Button
+                                        onClick={() => showNextButton ? loadBattle() : handleVote("right")}
+                                        disabled={loading || (!!hasVoted && !showNextButton)}
+                                        className={cn(
+                                            "w-full py-1.5 md:py-6 text-[10px] md:text-lg font-black tracking-normal md:tracking-wider rounded-xl md:rounded-2xl transition-all duration-300",
+                                            hasVoted === "right"
+                                                ? "bg-green-600"
+                                                : "bg-[#1a1625] hover:bg-primary border border-white/5"
+                                        )}
+                                    >
+                                        {hasVoted === "right" ? "✓" : (
+                                            <>
+                                                <span className="md:hidden">RIGHT</span>
+                                                <span className="hidden md:inline">VOTE RIGHT</span>
+                                            </>
+                                        )}
+                                    </Button>
+                                </div>
                             </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
                 </div>
             </div>
 
             {/* BATTLE ARENA DASHBOARD */}
-            <div className="relative border-t border-white/5 py-16 px-4 bg-black/20 backdrop-blur-3xl">
-                <div className="max-w-7xl mx-auto space-y-12">
+            <div className="relative py-10 w-full max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="space-y-16">
 
                     {/* Header */}
                     <div className="text-center space-y-2">
-                        <h2 className="text-3xl md:text-5xl font-black tracking-tight">
+                        <h2 className="text-2xl md:text-5xl font-black tracking-tight">
                             Battle <span className="text-secondary-foreground">Hub</span>
                         </h2>
                         <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -653,12 +636,371 @@ export default function BattlePage() {
                     {/* Vertical Layout Sections */}
                     <div className="space-y-16">
 
-                        {/* TOP: Most Voted Prompts */}
+                        {/* TOP: Top Creators (Swapped Up) */}
                         <div className="space-y-6">
-                            <div className="flex items-center justify-between">
-                                <h3 className="text-xl md:text-3xl font-black text-purple-400">
-                                    Most Voted
+                            <div className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 gap-3 md:gap-0 mb-6">
+                                <div className="flex flex-col gap-0.5 w-full md:w-auto">
+                                    <h3 className="text-xl md:text-3xl font-black text-secondary-foreground flex items-center gap-2">
+                                        Top Earners
+                                    </h3>
+                                    <p className="text-muted-foreground font-medium tracking-wide text-[10px] md:text-sm">
+                                        Ranked by <span className="text-foreground font-bold">Battles</span> & <span className="text-foreground font-bold">Remixes</span> Earnings.
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    {(['week', 'month', 'all'] as const).map((period) => (
+                                        <button
+                                            key={period}
+                                            onClick={() => setLeaderboardPeriod(period)}
+                                            className={cn(
+                                                "px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none",
+                                                leaderboardPeriod === period
+                                                    ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
+                                                    : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
+                                            )}
+                                        >
+                                            {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {earnersLoading ? (
+                                <div className="flex items-center justify-center py-20">
+                                    <Loader2 className="w-8 h-8 text-purple-400 animate-spin" />
+                                </div>
+                            ) : topEarners.length === 0 ? (
+                                <div className="text-center py-20 text-muted-foreground bg-card/40 rounded-xl border border-dashed border-white/5">
+                                    No data available for this period
+                                </div>
+                            ) : (
+                                <div className="space-y-2">
+                                    {/* 1. Top 3 'Banner Podium' (Independent Section) */}
+                                    <div className="w-full max-w-4xl mx-auto mb-2 relative z-10 px-2">
+                                         <div className="flex flex-row items-end justify-center w-full min-h-[200px] md:min-h-[340px] shrink-0 gap-2 md:gap-6">
+                                            
+                                            {/* Rank 2 (Left) */}
+                                            {topEarners[1] && (
+                                                <motion.div
+                                                    initial={{ opacity: 0, y: 50 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    transition={{ delay: 0.2 }}
+                                                    className="relative w-[30%] max-w-[160px] h-[195px] md:h-[260px] flex flex-col hover:scale-105 transition-transform duration-300 group"
+                                                >
+                                                    {/* Banner Shape Container */}
+                                                    <div className="absolute inset-0 bg-[#0f0f10] border-t-2 border-x border-slate-600 shadow-xl" 
+                                                         style={{ clipPath: 'polygon(0% 0%, 100% 0%, 100% 88%, 50% 100%, 0% 88%)' }}>
+                                                        {/* Gradient Removed */}
+                                                    </div>
+
+                                                    <div className="relative z-10 flex flex-col items-center h-full pt-3 md:pt-6 pb-5 md:pb-8 px-1 text-center justify-start">
+                                                        {/* Avatar with Badge */}
+                                                        <div className="relative mb-3 group-hover:-translate-y-1 transition-transform duration-300">
+                                                            <Link href={`/users/${topEarners[1].name}`}>
+                                                                <div className="w-10 h-10 md:w-16 md:h-16 rounded-full border-2 border-slate-500 bg-black overflow-hidden shadow-lg group-hover:shadow-slate-500/30 transition-shadow">
+                                                                    {topEarners[1].avatar && (typeof topEarners[1].avatar === 'object' && 'url' in topEarners[1].avatar) ? (
+                                                                        <Image src={(topEarners[1].avatar as any).url} alt={topEarners[1].name} width={80} height={80} className="object-cover w-full h-full" />
+                                                                    ) : <User className="w-full h-full p-2 text-muted-foreground" />}
+                                                                </div>
+                                                            </Link>
+                                                            {/* Rank Badge */}
+                                                            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-slate-500 text-white text-[10px] md:text-sm font-black w-5 h-5 md:w-7 md:h-7 rounded-full flex items-center justify-center border-2 border-[#0f0f10] shadow-sm z-20">
+                                                                2
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Name */}
+                                                        <Link href={`/users/${topEarners[1].name}`} className="w-full px-1">
+                                                            <h3 className="text-slate-200 font-bold text-[10px] md:text-base truncate hover:text-white hover:underline transition-colors">
+                                                                {topEarners[1].name}
+                                                            </h3>
+                                                        </Link>
+                                                        
+                                                        {/* Score Block */}
+                                                        <div className="flex flex-col items-center mt-auto w-full pb-2">
+                                                            <div className="flex items-center gap-1">
+                                                                <span className="text-white font-black text-xs md:text-lg">{topEarners[1].earnings.toLocaleString()}</span>
+                                                                <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={14} height={14} className="w-3 h-3 md:w-4 md:h-4" />
+                                                            </div>
+                                                            <span className="text-[8px] text-slate-500 font-medium uppercase tracking-wider mt-1 scale-90">Joules Earned</span>
+                                                            
+                                                            <span className="text-[8px] md:text-[10px] text-slate-400/80 font-medium leading-tight px-1 mt-1 block w-full truncate">
+                                                                 {/* Mobile: Short Text */}
+                                                                 <span className="md:hidden">
+                                                                     +{Math.max(0, topEarners[0].earnings - topEarners[1].earnings + 1).toLocaleString()} to #1
+                                                                 </span>
+                                                                 {/* Desktop: Full Text */}
+                                                                 <span className="hidden md:inline">
+                                                                     +{Math.max(0, topEarners[0].earnings - topEarners[1].earnings + 1).toLocaleString()} Joules to overtake #1
+                                                                 </span>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </motion.div>
+                                            )}
+
+                                            {/* Rank 1 (Center) */}
+                                            {topEarners[0] && (
+                                                <motion.div
+                                                    initial={{ opacity: 0, y: -20 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    transition={{ delay: 0.1 }}
+                                                    className="relative w-[36%] max-w-[200px] h-[235px] md:h-[320px] flex flex-col z-20 -mx-2 hover:scale-105 transition-transform duration-300 group"
+                                                >
+                                                    {/* Banner Shape */}
+                                                    <div className="absolute inset-0 bg-[#0f0f10] border-t-4 border-x border-yellow-500 shadow-[0_0_40px_rgba(234,179,8,0.1)]"
+                                                         style={{ clipPath: 'polygon(0% 0%, 100% 0%, 100% 88%, 50% 100%, 0% 88%)' }}>
+                                                        {/* Gradient Removed */}
+                                                    </div>
+
+                                                    <div className="relative z-10 flex flex-col items-center h-full pt-4 md:pt-10 pb-5 md:pb-12 px-1 text-center justify-start">
+                                                        {/* Crown & Avatar with Badge */}
+                                                        <div className="relative mb-3 group-hover:-translate-y-1 transition-transform duration-300">
+                                                            <div className="absolute -top-5 left-1/2 -translate-x-1/2 text-yellow-500 drop-shadow-lg z-20 animate-bounce-slow">
+                                                                <Crown className="w-6 h-6 md:w-8 md:h-8 fill-yellow-500" />
+                                                            </div>
+                                                            <Link href={`/users/${topEarners[0].name}`}>
+                                                                <div className="w-16 h-16 md:w-24 md:h-24 rounded-full border-[3px] border-yellow-500 bg-black overflow-hidden shadow-[0_0_20px_rgba(234,179,8,0.3)] relative z-10 group-hover:shadow-[0_0_30px_rgba(234,179,8,0.5)] transition-shadow">
+                                                                    {topEarners[0].avatar && (typeof topEarners[0].avatar === 'object' && 'url' in topEarners[0].avatar) ? (
+                                                                        <Image src={(topEarners[0].avatar as any).url} alt={topEarners[0].name} width={100} height={100} className="object-cover w-full h-full" />
+                                                                    ) : <User className="w-full h-full p-4 text-muted-foreground" />}
+                                                                </div>
+                                                            </Link>
+                                                            {/* Rank Badge Resequenced */}
+                                                            <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-yellow-500 text-black text-xs md:text-lg font-black w-6 h-6 md:w-9 md:h-9 rounded-full flex items-center justify-center border-[3px] border-[#0f0f10] shadow-lg z-30">
+                                                                1
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div className="mb-2 mt-1">
+                                                            <span className="text-[8px] md:text-[10px] font-bold text-yellow-500 bg-yellow-500/10 px-2 py-0.5 rounded-full border border-yellow-500/20 uppercase">
+                                                                {leaderboardPeriod === 'week' ? 'Weekly Champion' : leaderboardPeriod === 'month' ? 'Monthly Champion' : 'All-Time Champion'}
+                                                            </span>
+                                                        </div>
+
+                                                        {/* Name */}
+                                                        <Link href={`/users/${topEarners[0].name}`} className="w-full px-2 mb-1">
+                                                            <h3 className="text-white font-black text-sm md:text-xl truncate hover:underline transition-colors">
+                                                                {topEarners[0].name}
+                                                            </h3>
+                                                        </Link>
+
+                                                        {/* Score Block */}
+                                                        <div className="flex flex-col items-center mt-auto w-full pb-3">
+                                                            <div className="flex items-center gap-1">
+                                                                <span className="text-white font-black text-lg md:text-2xl">{topEarners[0].earnings.toLocaleString()}</span>
+                                                                <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={18} height={18} className="w-4 h-4 md:w-5 md:h-5" />
+                                                            </div>
+                                                            <span className="text-[8px] text-slate-500 font-medium uppercase tracking-wider mt-1 scale-90">Joules Earned</span>
+
+                                                            <span className="text-[8px] md:text-[10px] text-yellow-500/80 font-medium tracking-wide leading-tight mt-1">
+                                                                Leading by <span className="text-yellow-400 font-bold">Many</span> Joules
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </motion.div>
+                                            )}
+
+                                            {/* Rank 3 (Right) */}
+                                            {topEarners[2] && (
+                                                <motion.div
+                                                    initial={{ opacity: 0, y: 50 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    transition={{ delay: 0.3 }}
+                                                    className="relative w-[30%] max-w-[160px] h-[195px] md:h-[260px] flex flex-col hover:scale-105 transition-transform duration-300 group"
+                                                >
+                                                    {/* Banner Shape */}
+                                                    <div className="absolute inset-0 bg-[#0f0f10] border-t-2 border-x border-orange-700 shadow-xl" 
+                                                         style={{ clipPath: 'polygon(0% 0%, 100% 0%, 100% 88%, 50% 100%, 0% 88%)' }}>
+                                                        {/* Gradient Removed */}
+                                                    </div>
+
+                                                    <div className="relative z-10 flex flex-col items-center h-full pt-3 md:pt-6 pb-5 md:pb-8 px-1 text-center justify-start">
+                                                        {/* Avatar with Badge */}
+                                                        <div className="relative mb-3 group-hover:-translate-y-1 transition-transform duration-300">
+                                                            <Link href={`/users/${topEarners[2].name}`}>
+                                                                <div className="w-10 h-10 md:w-16 md:h-16 rounded-full border-2 border-orange-700 bg-black overflow-hidden shadow-lg group-hover:shadow-orange-700/30 transition-shadow">
+                                                                    {topEarners[2].avatar && (typeof topEarners[2].avatar === 'object' && 'url' in topEarners[2].avatar) ? (
+                                                                        <Image src={(topEarners[2].avatar as any).url} alt={topEarners[2].name} width={80} height={80} className="object-cover w-full h-full" />
+                                                                    ) : <User className="w-full h-full p-2 text-muted-foreground" />}
+                                                                </div>
+                                                            </Link>
+                                                            {/* Rank Badge */}
+                                                            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-orange-700 text-white text-[10px] md:text-sm font-black w-5 h-5 md:w-7 md:h-7 rounded-full flex items-center justify-center border-2 border-[#0f0f10] shadow-sm z-20">
+                                                                3
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Name */}
+                                                        <Link href={`/users/${topEarners[2].name}`} className="w-full px-1">
+                                                            <h3 className="text-slate-200 font-bold text-[10px] md:text-base truncate hover:text-white hover:underline transition-colors">
+                                                                {topEarners[2].name}
+                                                            </h3>
+                                                        </Link>
+                                                        
+                                                        {/* Score Block */}
+                                                        <div className="flex flex-col items-center mt-auto w-full pb-2">
+                                                            <div className="flex items-center gap-1">
+                                                                <span className="text-white font-black text-xs md:text-lg">{topEarners[2].earnings.toLocaleString()}</span>
+                                                                <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={14} height={14} className="w-3 h-3 md:w-4 md:h-4" />
+                                                            </div>
+                                                            <span className="text-[8px] text-slate-500 font-medium uppercase tracking-wider mt-1 scale-90">Joules Earned</span>
+
+                                                            <span className="text-[8px] md:text-[10px] text-orange-500/80 font-medium leading-tight px-1 mt-1 block w-full truncate">
+                                                                 {/* Mobile: Short Text */}
+                                                                 <span className="md:hidden">
+                                                                     +{Math.max(0, topEarners[1].earnings - topEarners[2].earnings + 1).toLocaleString()} to #2
+                                                                 </span>
+                                                                 {/* Desktop: Full Text */}
+                                                                 <span className="hidden md:inline">
+                                                                     +{Math.max(0, topEarners[1].earnings - topEarners[2].earnings + 1).toLocaleString()} Joules to overtake #2
+                                                                 </span>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </motion.div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* 2. Remaining Users List (Boxed Container) */}
+                                    <div className="mx-auto max-w-4xl bg-[#0A0A0B] rounded-2xl border border-white/20 shadow-xl overflow-hidden flex flex-col relative z-0">
+                                        
+                                        {/* Scrollable List */}
+                                        {topEarners.length > 3 && (
+                                            <div className="divide-y divide-white/20 overflow-hidden relative z-0 bg-[#0A0A0B]">
+                                                <div className="max-h-[300px] md:max-h-[400px] overflow-y-auto custom-scrollbar">
+                                                    {topEarners.slice(3).map((earner, i) => {
+                                                        const index = i + 3;
+                                                        const nextEarner = topEarners[index - 1];
+                                                        const joulesToOvertake = nextEarner ? Math.max(0, nextEarner.earnings - earner.earnings + 1) : 0;
+                                                        return (
+                                                            <motion.div
+                                                                key={earner.id}
+                                                                initial={{ opacity: 0, y: 10 }}
+                                                                animate={{ opacity: 1, y: 0 }}
+                                                                transition={{ delay: (i + 3) * 0.05 }}
+                                                                className="block transition-all duration-300"
+                                                            >
+                                                                <div className="flex items-center justify-between px-3 md:px-6 py-2 md:py-3 w-full h-full hover:bg-white/5 transition-colors group">
+                                                                    {/* Rank */}
+                                                                    <div className="text-xs md:text-sm font-bold text-white/60 w-5 md:w-6 text-center shrink-0 group-hover:text-white transition-colors">
+                                                                        #{index + 1}
+                                                                    </div>
+                                                                    
+                                                                    {/* Avatar */}
+                                                                    <Link href={`/users/${earner.name}`} className="shrink-0 mx-2 md:mx-3">
+                                                                        <Avatar className="w-6 h-6 md:w-8 md:h-8 border border-white/10 group-hover:border-primary/50 transition-colors">
+                                                                            <AvatarImage src={(earner.avatar && typeof earner.avatar === 'object' && 'url' in earner.avatar) ? earner.avatar.url : ''} alt={earner.name} />
+                                                                            <AvatarFallback className="bg-primary/20 text-primary text-[10px] md:text-xs font-bold">{earner.name.charAt(0).toUpperCase()}</AvatarFallback>
+                                                                        </Avatar>
+                                                                    </Link>
+
+                                                                    {/* Name & Mobile Stats */}
+                                                                    <div className="flex-1 min-w-0 flex flex-col justify-center">
+                                                                        <Link href={`/users/${earner.name}`} className="hover:underline underline-offset-2 decoration-primary/50 w-fit">
+                                                                            <span className="text-[10px] md:text-sm font-bold text-white truncate block">
+                                                                                {earner.name}
+                                                                            </span>
+                                                                        </Link>
+                                                                    </div>
+
+                                                                    {/* Comparison Text (Desktop) */}
+                                                                    <div className="hidden md:block text-xs font-medium text-white/50 text-right mr-4 shrink-0">
+                                                                        +{joulesToOvertake.toLocaleString()} Joules to overtake #{index}
+                                                                    </div>
+                                                                    
+                                                                    {/* Simple Joules Pill */}
+                                                                    <div className="flex items-center gap-1 bg-white/5 px-1.5 py-0.5 md:px-2 md:py-1 rounded-full border border-white/5 shrink-0">
+                                                                        <span className="font-bold text-white text-[10px] md:text-sm">{earner.earnings.toLocaleString()}</span>
+                                                                        <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joule" width={14} height={14} className="w-3 h-3 md:w-4 md:h-4" />
+                                                                    </div>
+                                                                </div>
+                                                            </motion.div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* Sticky My Rank Footer */}
+                                        {myRank && myRank.rank > 3 && (
+                                            <div className="border-t border-yellow-500/20 bg-[#1a0b2e]/95 backdrop-blur-xl p-3 md:p-4 sticky bottom-0 z-30 shadow-[0_-5px_20px_rgba(0,0,0,0.5)]">
+                                                <div className="flex items-center justify-between w-full hover:bg-white/5 transition-colors group rounded-lg px-2 py-1.5 -mx-2">
+                                                    {/* Rank (Not Clickable) */}
+                                                    <span className="text-xs md:text-sm font-bold text-white/60 w-5 md:w-6 text-center shrink-0 group-hover:text-white transition-colors">
+                                                        #{myRank.rank}
+                                                    </span>
+                                                    
+                                                    {/* Avatar (Clickable) */}
+                                                    <Link href={`/users/${myRank.slug || user?.email?.split('@')[0] || user?.user_name}`} className="shrink-0 mx-2 md:mx-3">
+                                                        <Avatar className="w-6 h-6 md:w-8 md:h-8 border border-purple-500/50 group-hover:border-purple-400 transition-colors">
+                                                            <AvatarImage src={user?.profileImage && (typeof user.profileImage === 'string' ? user.profileImage : user.profileImage.url)} />
+                                                            <AvatarFallback className="bg-purple-500/20 text-purple-300 text-[10px] md:text-xs font-bold">
+                                                                {(user?.user_name || user?.email || "?").charAt(0).toUpperCase()}
+                                                            </AvatarFallback>
+                                                        </Avatar>
+                                                    </Link>
+
+                                                    {/* Name (Clickable with hover underline) */}
+                                                    <div className="flex-1 min-w-0 flex flex-col justify-center">
+                                                        <Link 
+                                                            href={`/users/${myRank.slug || user?.email?.split('@')[0] || user?.user_name}`} 
+                                                            className="hover:underline underline-offset-2 decoration-purple-500/50 w-fit"
+                                                        >
+                                                            <span className="text-[10px] md:text-sm font-bold text-white truncate block">
+                                                                {user?.user_name || user?.email?.split('@')[0] || "User"}
+                                                            </span>
+                                                        </Link>
+                                                    </div>
+
+                                                    {/* Right Side: Overtake Stats + Total Earnings (Not Clickable) */}
+                                                    <div className="flex items-center gap-2 text-xs font-medium shrink-0">
+                                                        {myRank.joulesToNext > 0 && (
+                                                            <span className="hidden md:block text-white/50 text-center leading-tight">
+                                                                +{myRank.joulesToNext.toLocaleString()} Joules to overtake #{myRank.rank - 1}
+                                                            </span>
+                                                        )}
+
+                                                        {/* Total Earnings Pill */}
+                                                        <div className="flex items-center gap-1 bg-purple-500/20 px-1.5 py-0.5 md:px-2 md:py-1 rounded-full border border-purple-500/30">
+                                                            <span className="font-bold text-purple-100 text-[10px] md:text-sm">
+                                                                {myRank.earnings?.toLocaleString() || 0}
+                                                            </span>
+                                                            <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joule" width={14} height={14} className="w-3 h-3 md:w-4 md:h-4" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Most Voted Prompts (Swapped Down) */}
+                        <div className="pt-8 border-t border-white/5 space-y-6">
+                            <div className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 gap-3 md:gap-0 mb-6">
+                                <h3 className="text-xl md:text-3xl font-black text-secondary-foreground">
+                                    Top Generations
                                 </h3>
+                                <div className="flex items-center gap-2">
+                                    {(['week', 'month', 'all'] as const).map((period) => (
+                                        <button
+                                            key={period}
+                                            onClick={() => setMostVotedPeriod(period)}
+                                            className={cn(
+                                                "px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none",
+                                                mostVotedPeriod === period
+                                                    ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
+                                                    : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
+                                            )}
+                                        >
+                                            {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
 
                             {votedLoading ? (
@@ -781,119 +1123,21 @@ export default function BattlePage() {
                                 </div>
                             )}
                         </div>
-                        <div className="pt-8 border-t border-white/5 space-y-6">
-                            <div className="flex items-center justify-between flex-wrap gap-2">
-                                <h3 className="text-xl md:text-3xl font-black text-purple-400 flex items-center gap-2">
-                                    <Sparkles className="w-6 h-6 md:w-8 md:h-8 text-yellow-500" />
-                                    Top Creators
-                                </h3>
-                                <div className="flex items-center gap-2">
-                                    {(['week', 'month', 'all'] as const).map((period) => (
-                                        <button
-                                            key={period}
-                                            onClick={() => setLeaderboardPeriod(period)}
-                                            className={cn(
-                                                "px-3 py-1 rounded-full text-xs font-bold transition-all",
-                                                leaderboardPeriod === period
-                                                    ? "bg-purple-500/30 text-purple-300 border border-purple-400/50"
-                                                    : "bg-purple-500/10 text-muted-foreground border border-purple-400/20 hover:border-purple-400/40"
-                                            )}
-                                        >
-                                            {period === 'week' ? 'Week' : period === 'month' ? 'Month' : 'All Time'}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {earnersLoading ? (
-                                <div className="flex items-center justify-center py-20">
-                                    <Loader2 className="w-8 h-8 text-purple-400 animate-spin" />
-                                </div>
-                            ) : topEarners.length === 0 ? (
-                                <div className="text-center py-20 text-muted-foreground bg-card/40 rounded-xl border border-dashed border-white/5">
-                                    No data available for this period
-                                </div>
-                            ) : (
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    {topEarners.map((earner, index) => {
-                                        const rank = index + 1;
-                                        const isChampion = rank === 1;
-                                        const isTop3 = rank <= 3;
-                                        
-                                        return (
-                                            <motion.div
-                                                key={earner.id}
-                                                initial={{ opacity: 0, y: 20 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                transition={{ delay: index * 0.05 }}
-                                                className="relative flex flex-col items-center p-6 rounded-2xl border border-white/5 transition-all duration-300 hover:-translate-y-1 bg-white/5 hover:bg-white/10"
-                                            >
-                                                {/* Rank Badge */}
-                                                <div className={cn(
-                                                    "absolute top-4 right-4 h-7 min-w-[28px] px-2 rounded-lg flex items-center justify-center font-bold text-xs border backdrop-blur-md",
-                                                    rank === 1 ? "bg-yellow-500/10 border-yellow-500/20 text-yellow-500" :
-                                                    rank === 2 ? "bg-slate-300/10 border-slate-300/20 text-slate-300" :
-                                                    rank === 3 ? "bg-amber-700/10 border-amber-700/20 text-amber-700" :
-                                                    "bg-white/5 border-white/10 text-muted-foreground"
-                                                )}>
-                                                    #{rank}
-                                                </div>
-
-                                                {/* Avatar */}
-                                                <div className={cn(
-                                                    "relative w-24 h-24 rounded-full p-1 mb-4",
-                                                    isChampion ? "bg-gradient-to-br from-yellow-500/20 to-amber-600/20" : 
-                                                    "bg-gradient-to-br from-purple-500/10 to-blue-500/10"
-                                                )}>
-                                                    <div className="w-full h-full rounded-full overflow-hidden bg-black border-2 border-white/5">
-                                                        {earner.avatar && (typeof earner.avatar === 'object' && 'url' in earner.avatar) ? (
-                                                            <Image src={(earner.avatar as any).url} alt={earner.name} width={96} height={96} className="object-cover w-full h-full" />
-                                                        ) : <User className="w-full h-full p-6 text-muted-foreground" />}
-                                                    </div>
-                                                    {isChampion && <Crown className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 text-yellow-500 fill-yellow-500 drop-shadow-lg" />}
-                                                </div>
-
-                                                {/* Name & Handle */}
-                                                <h3 className={cn("text-lg font-bold mb-1 text-center truncate w-full px-2", isChampion ? "text-yellow-400" : "text-white")}>
-                                                    {earner.name}
-                                                </h3>
-                                                <p className="text-xs text-muted-foreground mb-6 text-center">@{earner.username}</p>
-
-                                                {/* Stats - Focused Display */}
-                                                <div className="w-full mb-6 py-4 border-t border-b border-white/5 flex flex-col items-center justify-center bg-white/[0.02] rounded-xl">
-                                                    <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1">Total Earnings</span>
-                                                    <div className="flex items-baseline gap-1">
-                                                        <span className={cn("text-3xl font-black tracking-tight", isChampion ? "text-yellow-400 drop-shadow-[0_2px_10px_rgba(250,204,21,0.2)]" : "text-white")}>
-                                                            {earner.earnings.toLocaleString()}
-                                                        </span>
-                                                        <span className="text-xs font-bold text-muted-foreground/70">J</span>
-                                                    </div>
-                                                </div>
-
-                                                {/* Action Button - Opens Modal */}
-                                                <Button 
-                                                    onClick={() => {
-                                                        setSelectedEarner(earner);
-                                                        setIsProfileModalOpen(true);
-                                                    }}
-                                                    className="w-full h-10 rounded-xl bg-white/5 hover:bg-white/10 text-white border border-white/10 font-medium transition-all group-hover:border-purple-500/30"
-                                                >
-                                                    View Stats
-                                                </Button>
-                                            </motion.div>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                        </div>
 
                         {/* BOTTOM: Battle History Section */}
-                        <div className="pt-8 border-t border-white/5 space-y-6">
-                            <div className="flex items-center justify-between">
-                                <h3 className="text-xl md:text-3xl font-black text-purple-400">
+                        {user && (
+                        <div className="pt-4 border-t border-white/5 space-y-6">
+                            <div className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 gap-3 md:gap-0 mb-6">
+                                <h3 className="text-xl md:text-3xl font-black text-secondary-foreground">
                                     Your Battle History
                                 </h3>
-                                {user && history.length > 0 && <span className="text-xs text-muted-foreground">Showing last 10 battles</span>}
+                                {user && history.length > 0 && (
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-xs text-muted-foreground font-medium bg-white/5 px-3 py-1 rounded-full border border-white/5">
+                                            Showing last 10 battles
+                                        </span>
+                                    </div>
+                                )}
                             </div>
 
                             {!user ? (
@@ -915,7 +1159,8 @@ export default function BattlePage() {
                                             key={item.id}
                                             initial={{ opacity: 0, scale: 0.95 }}
                                             animate={{ opacity: 1, scale: 1 }}
-                                            className="group relative p-3 rounded-xl bg-white/5 border border-white/10 hover:border-purple-500/30 transition-all overflow-hidden"
+                                            onClick={() => setSelectedHistoryBattle(item)}
+                                            className="group relative p-3 rounded-xl bg-white/5 border border-white/10 hover:border-purple-500/30 hover:scale-[1.02] hover:bg-white/10 transition-all duration-300 overflow-hidden cursor-pointer shadow-lg hover:shadow-purple-500/10"
                                         >
                                             <div className="flex items-center gap-3">
                                                 <div className="flex-1 flex gap-1 items-center">
@@ -967,6 +1212,7 @@ export default function BattlePage() {
                                 </div>
                             )}
                         </div>
+                        )}
 
                     </div>
                 </div>
@@ -977,14 +1223,6 @@ export default function BattlePage() {
                 <DialogContent className="sm:max-w-md bg-[#0A0A0B] border border-white/10 text-white p-0 overflow-hidden shadow-2xl">
                     {selectedEarner && (
                         <div className="flex flex-col items-center pt-10 pb-6 px-6 relative">
-                            {/* Close Button */}
-                            <button 
-                                onClick={() => setIsProfileModalOpen(false)}
-                                className="absolute top-4 right-4 p-2 text-white/50 hover:text-white transition-colors z-50 rounded-full hover:bg-white/10"
-                            >
-                                <X className="w-5 h-5" />
-                            </button>
-
                             {/* Background Glow */}
                             <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-purple-500/10 to-transparent pointer-events-none" />
                             
@@ -1027,6 +1265,98 @@ export default function BattlePage() {
                                     Full Profile Unavailable
                                 </Button>
                             )}
+                        </div>
+                    )}
+                </DialogContent>
+            </Dialog>
+
+            {/* Battle History Recap Modal */}
+            <Dialog open={!!selectedHistoryBattle} onOpenChange={(open) => !open && setSelectedHistoryBattle(null)}>
+                <DialogContent className="sm:max-w-4xl bg-[#0F0A1F] border border-white/10 text-white p-0 overflow-hidden shadow-2xl">
+                    {selectedHistoryBattle && (
+                        <div className="p-6 relative">
+                            {/* Close Button */}
+                            <button 
+                                onClick={() => setSelectedHistoryBattle(null)}
+                                className="absolute top-2 right-2 p-2 rounded-full bg-black/50 hover:bg-red-500/20 text-white hover:text-red-500 transition-colors z-[100]"
+                            >
+                                <X className="w-6 h-6" />
+                            </button>
+                             {/* Header */}
+                             <div className="text-center mb-8">
+                                <h2 className="text-2xl font-black uppercase tracking-wider mb-2 text-white">Battle Check</h2>
+                                <p className="text-sm text-muted-foreground">
+                                    You voted for <span className="text-green-500 font-bold uppercase">{selectedHistoryBattle.winner}</span> • {getTimeAgo(selectedHistoryBattle.votedAt)}
+                                </p>
+                             </div>
+
+                             <div className="flex flex-row gap-2 md:gap-12 items-center justify-center relative">
+                                {/* Left Side */}
+                                <div className={cn(
+                                    "relative group flex-1 md:flex-none w-full md:w-[280px] aspect-square rounded-2xl overflow-hidden border-2 md:border-4 transition-all duration-300",
+                                    selectedHistoryBattle.winner === 'left' 
+                                        ? "border-green-500 shadow-[0_0_30px_rgba(34,197,94,0.3)] ring-4 ring-green-500/20" 
+                                        : "border-white/5 opacity-50 grayscale hover:grayscale-0 hover:opacity-100"
+                                )}>
+                                    <Image 
+                                        src={selectedHistoryBattle.left?.imageUrl || ''} 
+                                        alt="Left" 
+                                        fill 
+                                        className="object-cover" 
+                                    />
+                                    {selectedHistoryBattle.winner === 'left' && (
+                                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-green-500 text-black text-[10px] md:text-sm font-black px-2 md:px-4 py-1 md:py-1.5 rounded-full flex items-center gap-1 md:gap-1.5 z-10 shadow-lg shadow-green-500/40 pointer-events-none whitespace-nowrap">
+                                            <Check className="w-3 h-3 md:w-4 md:h-4" /> YOUR VOTE
+                                        </div>
+                                    )}
+                                    {/* Overlay info */}
+                                    <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-6 text-center backdrop-blur-sm">
+                                         <p className="text-sm font-medium italic text-gray-200 leading-relaxed mb-3 line-clamp-4">"{selectedHistoryBattle.left?.prompt}"</p>
+                                         <div className="flex items-center gap-2 mt-auto">
+                                            <div className="bg-white/10 p-1.5 rounded-full">
+                                                <User className="w-3 h-3 text-primary" />
+                                            </div>
+                                            <p className="text-xs text-primary font-bold">{selectedHistoryBattle.left?.creator}</p>
+                                         </div>
+                                    </div>
+                                </div>
+
+                                {/* VS Badge - Absolute Center */}
+                                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
+                                      <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-red-600 border-4 border-[#0F0A1F] flex items-center justify-center shadow-xl rotate-12">
+                                        <span className="text-white font-black italic text-lg md:text-2xl">VS</span>
+                                      </div>
+                                 </div>
+
+                                {/* Right Side */}
+                                <div className={cn(
+                                    "relative group flex-1 md:flex-none w-full md:w-[280px] aspect-square rounded-2xl overflow-hidden border-2 md:border-4 transition-all duration-300",
+                                    selectedHistoryBattle.winner === 'right' 
+                                        ? "border-green-500 shadow-[0_0_30px_rgba(34,197,94,0.3)] ring-4 ring-green-500/20" 
+                                        : "border-white/5 opacity-50 grayscale hover:grayscale-0 hover:opacity-100"
+                                )}>
+                                    <Image 
+                                        src={selectedHistoryBattle.right?.imageUrl || ''} 
+                                        alt="Right" 
+                                        fill 
+                                        className="object-cover" 
+                                    />
+                                    {selectedHistoryBattle.winner === 'right' && (
+                                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-green-500 text-black text-[10px] md:text-sm font-black px-2 md:px-4 py-1 md:py-1.5 rounded-full flex items-center gap-1 md:gap-1.5 z-10 shadow-lg shadow-green-500/40 pointer-events-none whitespace-nowrap">
+                                            YOUR VOTE <Check className="w-3 h-3 md:w-4 md:h-4" />
+                                        </div>
+                                    )}
+                                     <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-6 text-center backdrop-blur-sm">
+                                         <p className="text-sm font-medium italic text-gray-200 leading-relaxed mb-3 line-clamp-4">"{selectedHistoryBattle.right?.prompt}"</p>
+                                         <div className="flex items-center gap-2 mt-auto">
+                                            <div className="bg-white/10 p-1.5 rounded-full">
+                                                <User className="w-3 h-3 text-primary" />
+                                            </div>
+                                            <p className="text-xs text-primary font-bold">{selectedHistoryBattle.right?.creator}</p>
+                                         </div>
+                                    </div>
+                                </div>
+                             </div>
                         </div>
                     )}
                 </DialogContent>

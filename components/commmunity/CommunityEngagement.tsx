@@ -81,8 +81,8 @@ export default function CommunityEngagement() {
   const [topEarners, setTopEarners] = useState<TopEarner[]>([]);
   const [loadingEarners, setLoadingEarners] = useState(true);
   
-  const [timeFilter, setTimeFilter] = useState<'week' | 'month' | 'all'>('week');
-  const [hallOfFameFilter, setHallOfFameFilter] = useState<'week' | 'month' | 'all'>('week');
+  const [timeFilter, setTimeFilter] = useState<'week' | 'month' | 'all'>('all');
+  const [hallOfFameFilter, setHallOfFameFilter] = useState<'week' | 'month' | 'all'>('all');
   
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
