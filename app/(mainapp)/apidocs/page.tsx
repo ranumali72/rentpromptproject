@@ -43,7 +43,7 @@ const modelsData = [
     unit: "/ 1k tokens"
   },
   {
-    name: "llama3.3-70b",
+    name: "LLAMA3.3-70B",
     type: "Text Model",
     task: "Fast Chat",
     description: "Very fast and efficient open-source model.",
@@ -64,7 +64,7 @@ const modelsData = [
     unit: " per image"
   },
   {
-    name: "flux-2 pro",
+    name: "flux-2-pro",
     type: "Image Model",
     task: "Pro Image Gen",
     description: "Professional grade realistic images.",
