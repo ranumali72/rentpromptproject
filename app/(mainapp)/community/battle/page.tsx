@@ -341,17 +341,10 @@ export default function BattlePage() {
 
     return (
         <div className="min-h-screen bg-background pt-16 relative overflow-hidden">
-            {/* Premium Animated Background Elements */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-purple-600/5 rounded-full blur-[120px]"></div>
-                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-600/5 rounded-full blur-[120px]"></div>
-                <div className="absolute top-[20%] right-[-5%] w-[30%] h-[30%] bg-indigo-600/5 rounded-full blur-[100px]"></div>
-            </div>
 
             <div className="relative z-10 flex flex-col items-center justify-start xl:justify-center min-h-0 xl:min-h-[calc(100vh-4rem)] w-full max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4 md:pt-20">
                 <div className="max-w-md md:max-w-5xl mx-auto w-full">
                     
-                    {/* Battle Card Container */}
                     {/* Battle Card Container */}
                     <div className="relative shadow-2xl p-3 md:p-10 overflow-hidden">
                         
@@ -1284,7 +1277,7 @@ export default function BattlePage() {
                             </button>
                              {/* Header */}
                              <div className="text-center mb-8">
-                                <h2 className="text-2xl font-black uppercase tracking-wider mb-2 text-white">Battle Check</h2>
+                                <h2 className="text-xl md:text-2xl font-black uppercase tracking-wider mb-2 text-white">Battle Recap</h2>
                                 <p className="text-sm text-muted-foreground">
                                     You voted for <span className="text-green-500 font-bold uppercase">{selectedHistoryBattle.winner}</span> • {getTimeAgo(selectedHistoryBattle.votedAt)}
                                 </p>
