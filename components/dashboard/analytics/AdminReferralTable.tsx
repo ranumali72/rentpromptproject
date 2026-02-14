@@ -27,6 +27,7 @@ interface Referee {
   isVerified: boolean
   hasPurchased: boolean
   coinBalance: number
+  adminBonusTotal?: number
 }
 
 interface ReferrerDoc {
@@ -38,6 +39,10 @@ interface ReferrerDoc {
   referralTotalEarned: number
   actualRefereesCount: number
   referees: Referee[]
+  // Pagination extensions
+  hasMoreReferees?: boolean
+  nextRefereePage?: number
+  refereePage?: number
 }
 
 interface AdminReferralTableProps {
@@ -56,6 +61,9 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
   const [sort, setSort] = useState('-referralCounts')
   const debounceRef = useRef<NodeJS.Timeout | null>(null)
+
+  // Loading state for specific referrer's pagination
+  const [loadingReferees, setLoadingReferees] = useState<Set<string>>(new Set())
 
   // Modal State
   const [isRewardModalOpen, setIsRewardModalOpen] = useState(false)
@@ -128,6 +136,55 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
     if (sort === `-${field}`) return '↓'
     if (sort === field) return '↑'
     return ''
+  }
+
+  // Load More Referees Handler
+  const handleLoadMoreReferees = async (referrerId: string) => {
+      const referrer = data.find(r => r.id === referrerId)
+      if (!referrer || !referrer.nextRefereePage) return
+
+      setLoadingReferees(prev => new Set(prev).add(referrerId))
+
+      try {
+          const response = await axios.get(
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/admin-referees`,
+              {
+                  params: {
+                      referrerId,
+                      page: referrer.nextRefereePage,
+                      limit: 20
+                  },
+                  withCredentials: true
+              }
+          )
+
+          if (response.data.success) {
+              const newReferees = response.data.data.docs
+              const { hasNextPage, nextPage } = response.data.data
+
+              setData(prevData => prevData.map(r => {
+                  if (r.id === referrerId) {
+                      return {
+                          ...r,
+                          referees: [...r.referees, ...newReferees],
+                          hasMoreReferees: hasNextPage,
+                          nextRefereePage: nextPage,
+                          refereePage: referrer.nextRefereePage
+                      }
+                  }
+                  return r
+              }))
+          }
+      } catch (error) {
+          console.error("Failed to load more referees:", error)
+          toast.error("Failed to load more referees")
+      } finally {
+          setLoadingReferees(prev => {
+              const next = new Set(prev)
+              next.delete(referrerId)
+              return next
+          })
+      }
   }
 
   // Action Handlers
@@ -411,6 +468,27 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
                                          </TableCell>
                                       </TableRow>
                                     ))}
+                                    
+                                    {/* Load More Button Row */}
+                                    {referrer.hasMoreReferees && (
+                                        <TableRow>
+                                            <TableCell colSpan={7} className="text-center py-2">
+                                                <Button 
+                                                    variant="ghost" 
+                                                    size="sm" 
+                                                    className="w-full text-xs text-muted-foreground hover:text-primary h-8"
+                                                    onClick={() => handleLoadMoreReferees(referrer.id)}
+                                                    disabled={loadingReferees.has(referrer.id)}
+                                                >
+                                                    {loadingReferees.has(referrer.id) ? (
+                                                        <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                                                    ) : (
+                                                        "Show More Referees"
+                                                    )}
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
                                   </TableBody>
                                 </Table>
                               </div>
