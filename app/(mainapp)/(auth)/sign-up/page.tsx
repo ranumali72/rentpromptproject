@@ -349,26 +349,84 @@ const Page = () => {
                     )}
                   </div>
 
-                  {/* Referral Code Feedback (Auto-applied from URL) */}
-                  {referralStatus === "valid" && (
-                    <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
-                           <span className="text-emerald-500 font-bold">✓</span>
-                        </div>
-                        <div className="text-sm">
-                           <p className="text-emerald-500 font-semibold">Referral Applied!</p>
-                           <p className="text-muted-foreground text-xs">
-                             Code <span className="font-mono text-foreground font-bold">{referralCode}</span> applied. Referred by: <span className="font-semibold text-foreground">{referrerName}</span>
-                           </p>
-                        </div>
+                  {/* Referral Code Logic */}
+                  <div className="space-y-2">
+                    {/* 1. Header / Toggle Link */}
+                    <div className="flex items-center justify-start gap-1">
+                       <Label>Referral Code</Label>
+                       {referralStatus === "idle" && !referralCode && (
+                          <span 
+                            onClick={() => setReferralStatus("idle")} // keeps it idle, just focus intention
+                            className="text-xs text-muted-foreground cursor-pointer hover:underline"
+                          >
+                            (Optional)
+                          </span>
+                       )}
                     </div>
-                  )}
 
-                  {referralStatus === "checking" && (
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground py-2">
-                        <Loader2 className="h-3 w-3 animate-spin" /> Checking referral code...
+                    {/* 2. Success State (Smart Field) */}
+                    {referralStatus === "valid" ? (
+                      <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 flex items-center justify-between group">
+                          <div className="flex items-center gap-3">
+                              <div className="h-8 w-8 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
+                                <span className="text-emerald-500 font-bold">✓</span>
+                              </div>
+                              <div className="text-sm">
+                                <p className="text-emerald-500 font-semibold">Referral Applied</p>
+                                <p className="text-muted-foreground text-xs">
+                                  Code <span className="font-mono text-foreground font-bold">{referralCode}</span>
+                                </p>
+                              </div>
+                          </div>
+                          <Button 
+                            type="button" 
+                            variant="ghost" 
+                            size="sm"
+                            className="text-muted-foreground hover:text-destructive h-8 px-2"
+                            onClick={() => {
+                              setReferralStatus("idle");
+                              setReferralCode("");
+                              setReferrerId("");
+                              setReferrerName("");
+                              document.cookie = `referralCode=; path=/; max-age=0`;
+                            }}
+                          >
+                            Change
+                          </Button>
                       </div>
-                  )}
+                    ) : (
+                      /* 3. Input State (Idle / Invalid / Checking) */
+                      <div className="flex gap-2">
+                        <Input 
+                            placeholder="Enter code" 
+                            value={referralCode}
+                            onChange={(e) => setReferralCode(e.target.value)}
+                            disabled={referralStatus === "checking"}
+                            className={cn(
+                              referralStatus === "invalid" && "border-destructive focus-visible:ring-destructive"
+                            )}
+                        />
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          disabled={!referralCode || referralStatus === "checking"}
+                          onClick={() => validateReferral(referralCode)}
+                        >
+                          {referralStatus === "checking" ? <Loader2 className="h-4 w-4 animate-spin"/> : "Apply"}
+                        </Button>
+                      </div>
+                    )}
+
+                    {/* 4. Feedback Messages */}
+                    {referralStatus === "invalid" && (
+                       <p className="text-xs text-destructive mt-1">Invalid referral code. Please check and try again.</p>
+                    )}
+                    {referralStatus === "valid" && referrerName && (
+                       <p className="text-xs text-muted-foreground mt-1">
+                          Referred by: <span className="font-semibold text-foreground">{referrerName}</span>
+                       </p>
+                    )}
+                  </div>
 
                   <div className="flex items-center space-x-2 mt-1">
                     <input

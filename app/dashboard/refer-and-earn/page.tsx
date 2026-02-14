@@ -332,6 +332,14 @@ export default function ReferAndEarnPage() {
                            <Button 
                               variant="outline" 
                               className="flex-1 md:flex-none gap-2 border-indigo-500/30 hover:bg-indigo-500/10 hover:text-indigo-400 min-w-[130px] h-10 transition-colors"
+                              onClick={() => copyToClipboard(stats.referralCode, "Referral Code")}
+                              disabled={stats.referralCode === "Generate"}
+                           >
+                              <Copy className="h-4 w-4" /> Copy Code
+                           </Button>
+                           <Button 
+                              variant="outline" 
+                              className="flex-1 md:flex-none gap-2 border-indigo-500/30 hover:bg-indigo-500/10 hover:text-indigo-400 min-w-[130px] h-10 transition-colors"
                               onClick={() => copyToClipboard(stats.referralLink, "Referral Link")}
                              disabled={stats.referralCode === "Generate"}
                            >
