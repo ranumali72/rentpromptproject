@@ -42,7 +42,7 @@ import { Play } from "lucide-react";
 import { X } from "lucide-react";
 import Link from "next/link";
 import CourseQueryModal from "./CourseQueryModal";
-// import { Icon } from "@radix-ui/react-select";
+import CourseCurriculum from "./CourseDescription";
 
 interface CourseDetailProps {
   params: {
@@ -106,6 +106,14 @@ export interface Course {
   batchDetails?: string;
   rating?: number;
   reviewsCount?: number;
+  curriculum?: {
+    chapterTitle: string;
+    lectures: {
+      title: string;
+      duration?: string;
+      isPreview?: boolean;
+    }[];
+  }[];
 }
 
 const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
@@ -1190,6 +1198,8 @@ export default function courseDetail({
               </section>
             )}
 
+
+
             {/* Program Overview */}
             <section className="text-left space-y-4 md:space-y-6 pt-10 lg:pt-14 lg:pb-3 ">
               <div className="space-y-3 md:space-y-4">
@@ -1336,6 +1346,12 @@ export default function courseDetail({
                 </div>
               </div>
             </section>
+
+            {/* Course Curriculum - Moved below Program Overview */}
+            <CourseCurriculum 
+              curriculum={course?.curriculum || []} 
+              courseTitle={course?.title}
+            />
 
             {(course.prerequisites?.length > 0 ||
               (course.instructor?.name &&
