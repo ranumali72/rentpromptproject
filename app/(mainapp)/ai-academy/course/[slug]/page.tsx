@@ -6,6 +6,8 @@ import AcademyFooter from "@/components/academy/AcademyFooter";
 import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
 import TestimonialsSection from "@/components/academy/testimonials";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
+import { cookies } from "next/headers";
+import { CourseViewTracker } from "@/components/CourseViewTracker";
 
 export async function generateMetadata({
   params,
@@ -15,7 +17,7 @@ export async function generateMetadata({
   const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${params?.slug}`;
   const res = await fetch(apiUrl);
   const data = await res.json();
-  const courseData = data?.data
+  const courseData = data?.data;
   return generatePageMetadata({
     data: courseData,
     type: "/ai-academy/course",
@@ -25,44 +27,114 @@ export async function generateMetadata({
 
 export default async function CoursePage({
   params,
+  searchParams,
 }: {
   params: { slug: string };
+  searchParams: { preview?: string };
 }) {
   try {
     const { slug } = params;
+    const isPreview = searchParams?.preview === "true";
+
+    let course = null;
+
+    if (isPreview) {
+      // Preview mode - use admin preview endpoint
+      const cookieStore = cookies();
+      const token = cookieStore.get("payload-token")?.value;
+
+      if (token) {
+        try {
+          // Pass token as query param for server-to-server auth
+          const previewUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+            }/api/courses/preview/${slug}?token=${encodeURIComponent(token)}`;
+
+          const res = await fetch(previewUrl, {
+            cache: "no-store",
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            course = data.success ? data.data : data;
+          } else {
+            const errorData = await res.json().catch(() => ({}));
+            console.log("[Preview] Error:", errorData);
+          }
+        } catch (err) {
+          console.log("[Preview] Fetch error:", err);
+        }
+      }
+
+      // In preview mode, if we got the course, return it. Otherwise show not found.
+      if (course?.id) {
+        return (
+          <>
+            <AcademyNavbar />
+            <Loader />
+            <div className="fixed top-0 left-0 right-0 bg-amber-500 text-black text-center py-2 text-sm font-medium z-50">
+              🔍 Preview Mode
+            </div>
+            <CourseDetail initialCourse={course} params={{ courseId: slug }} />
+            <PopularCoursesSlider
+              excludeId={course.id}
+              title={<h2 className="heading-2 text-secondary-foreground">Popular Courses</h2>}
+              subtitle={
+                <p className="text-lg text-muted-foreground mb-6">
+                  Explore other top courses our learners love.
+                </p>
+              }
+            />
+            <TestimonialsSection />
+            <AcademyFooter />
+          </>
+        );
+      } else {
+        // Preview failed - don't fallback to public, show not found
+        return notFound();
+      }
+    }
+
+    // Normal mode - use public endpoint
     const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${slug}`;
-    const res = await fetch(apiUrl, { next: { revalidate: 60 } });
+    const res = await fetch(apiUrl, { next: { revalidate: 0 } });
 
     if (!res.ok) {
       return notFound();
     }
 
     const data = await res.json();
-    const course = data.success ? data.data : data;
+    course = data.success ? data.data : data;
     if (!course?.id) {
       return notFound();
     }
+
     return (
-      <>
+      <div className="px-0">
         <AcademyNavbar />
         <Loader />
+        {isPreview && (
+          <div className="fixed top-0 left-0 right-0 bg-amber-500 text-black text-center py-2 text-sm font-medium z-50">
+            🔍 Preview Mode
+          </div>
+        )}
         <CourseDetail initialCourse={course} params={{ courseId: slug }} />
         <PopularCoursesSlider
           excludeId={course.id}
-          title={
-            <h2 className="heading-2 text-secondary-foreground">
-              Popular Courses
-            </h2>
-          }
+          title={<h2 className="heading-2 text-secondary-foreground">Popular Courses</h2>}
           subtitle={
             <p className="text-lg text-muted-foreground mb-6">
               Explore other top courses our learners love.
             </p>
           }
+          popularCoursesSliderWidth="xl:max-w-[70%]"
+          sliderWidth={"max-w-[1400px] mx-auto px-4 sm:px-6 pt-10 lg:pt-14"}
+          mobileAutoScrollAt2={true}
+          showAsGrid={true}
         />
         <TestimonialsSection />
-        <AcademyFooter />
-      </>
+        <AcademyFooter courseId={slug} />
+        <CourseViewTracker courseId={course.id} />
+      </div>
     );
   } catch (error) {
     return notFound();

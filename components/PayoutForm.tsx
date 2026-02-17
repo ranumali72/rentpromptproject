@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { Input } from "../components/services/servicesinput";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 
 interface FormData {
   userName?: string;
@@ -34,6 +35,7 @@ export default function PayoutForm() {
   const [user, setUser] = useState<User | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -186,6 +188,7 @@ export default function PayoutForm() {
     }
 
     if (validateForm(filteredData)) {
+      setIsSubmitting(true);
       try {
         toast.loading("Submitting...");
         const res = await fetch(
@@ -245,6 +248,8 @@ export default function PayoutForm() {
       } catch (error) {
         toast.dismiss();
         console.error("There was a problem with the fetch operation:", error);
+      } finally {
+        setIsSubmitting(false);
       }
     }
   };
@@ -585,9 +590,17 @@ export default function PayoutForm() {
 
       <button
         type="submit"
-        className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600"
+        disabled={isSubmitting}
+        className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-all"
       >
-        Submit Request
+        {isSubmitting ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Submitting...
+          </>
+        ) : (
+          "Submit Request"
+        )}
       </button>
     </form>
   );

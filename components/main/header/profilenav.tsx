@@ -276,7 +276,7 @@ const AccountDropdown4 = ({ user }) => {
             >
               <span className="flex items-center gap-2">
                 <ShoppingBag className="h-5 w-5" />
-                Purchases
+                My Purchases
               </span>
             </Link>
             <Link

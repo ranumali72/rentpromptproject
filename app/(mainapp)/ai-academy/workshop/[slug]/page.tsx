@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { WorkshopViewTracker } from "@/components/WorkshopViewTracker";
 import { notFound } from "next/navigation";
 import WorkshopDetail from "@/components/academy/workshop-detail";
 import Loader from "@/components/Loader";
@@ -29,6 +31,7 @@ export default async function WorkshopPage({
 }: {
   params: { slug: string };
 }) {
+  // console.log({ params });
   try {
     const slug = params.slug;
     // Use slug-based endpoint from our custom public API
@@ -79,7 +82,8 @@ export default async function WorkshopPage({
         <TestimonialsSection />
 
         {/* Academy Footer */}
-        <AcademyFooter />
+        <AcademyFooter courseId={slug} />
+        <WorkshopViewTracker workshopId={workshop.id} />
       </>
     );
   } catch (error) {

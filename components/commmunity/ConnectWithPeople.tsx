@@ -13,7 +13,7 @@ import Link from "next/link";
 
 export function GlowingEffectDemo() {
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 md:pb-24">
+    <div className="container mx-auto px-4 pb-12 md:pb-24">
       <h2 className="text-3xl md:text-4xl font-medium text-secondary-foreground mb-10">
         Connect With Community
       </h2>
@@ -22,7 +22,7 @@ export function GlowingEffectDemo() {
           area="md:[grid-area:1/1/2/7] xl:[grid-area:1/1/2/5]"
           icon={<Award className="h-10 w-10 text-foreground" />}
           title="Bounties"
-          description="Explore rewarding opportunities and incentives through our diverse array of bounties."
+          description="Explore high-value AI bounties within a results-driven ai community. Solve real challenges, contribute meaningful solutions, and earn rewards."
           href="https://rentprompts.ai/bounties"
         />
 
@@ -30,7 +30,7 @@ export function GlowingEffectDemo() {
           area="md:[grid-area:1/7/2/13] xl:[grid-area:2/1/3/5]"
           icon={<Newspaper className="h-10 w-10 text-foreground" />}
           title="Blog"
-          description="Exploring blogs with insights, tips, and inspiration."
+          description="Discover insights, tutorials, and trends written by contributors from our prompt community."
           href="/blog"
         />
 
@@ -38,7 +38,7 @@ export function GlowingEffectDemo() {
           area="md:[grid-area:2/1/3/7] xl:[grid-area:1/5/3/8]"
           icon={<GraduationCap className="h-10 w-10 text-foreground" />}
           title="Academy"
-          description="Empowering learners with comprehensive courses and expert guidance to unlock their full potential."
+          description="Grow your skills with expert-led courses designed for members of our artificial intelligence community. From fundamentals to advanced workflows, our academy empowers learners to unlock their full potential."
           href="/ai-academy"
           target="_blank"
           rel="noopener noreferrer"
@@ -48,7 +48,7 @@ export function GlowingEffectDemo() {
           area="md:[grid-area:2/7/3/13] xl:[grid-area:1/8/2/13]"
           icon={<Trophy className="h-10 w-10 text-foreground" />}
           title="Events"
-          description="Join us for virtual and in-person events, hack nights, workshops and more."
+          description="Join exclusive virtual and in-person events hosted by our generative ai community. Participate in hack nights, workshops, and networking sessions with industry leaders and innovators."
           href="https://discord.gg/kPkYbzMvN3"
         />
 
@@ -56,7 +56,7 @@ export function GlowingEffectDemo() {
           area="md:[grid-area:3/1/4/13] xl:[grid-area:2/8/3/13]"
           icon={<MessagesSquare className="h-10 w-10 text-foreground" />}
           title="Discussion"
-          description="Engage, share insights, and connect with a vibrant community of like-minded individuals on our discussion platform."
+          description="Engage in meaningful conversations inside our chatgpt community forum. Ask questions, share insights, and collaborate with a global network of AI builders inside a trusted ai community platform."
           href="https://discord.gg/kPkYbzMvN3"
         />
       </ul>

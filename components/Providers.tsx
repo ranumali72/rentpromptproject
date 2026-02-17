@@ -7,17 +7,19 @@ import { AuthProvider, useAuth } from '@/app/context/AuthContext';
 import { UserProvider } from '@/app/context/UserContext';
 import { isTokenExpired } from '@/payload/utilities/isTokenExpired';
 
+import { SessionProvider } from 'next-auth/react';
+
 export const Providers: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [queryClient] = useState(() => new QueryClient());
 
   return (
-    <AuthProvider>
-      <UserProvider>
+    <SessionProvider>
+      <AuthProvider>
         <QueryClientProvider client={queryClient}>
           <TokenExpirationChecker>{children}</TokenExpirationChecker>
         </QueryClientProvider>
-      </UserProvider>
-    </AuthProvider>
+      </AuthProvider>
+    </SessionProvider>
   );
 };
 

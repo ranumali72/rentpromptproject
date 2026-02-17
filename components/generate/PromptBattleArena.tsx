@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 interface PromptBattleArenaProps {
   isOpen: boolean;
   onClose: () => void;
+  user?: any;
 }
 
 interface BattlePair {
@@ -19,7 +20,7 @@ interface BattlePair {
   right: any;
 }
 
-export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) => {
+export const PromptBattleArena = ({ isOpen, onClose, user }: PromptBattleArenaProps) => {
   const [hasVoted, setHasVoted] = useState<"left" | "right" | null>(null);
   const [battlePair, setBattlePair] = useState<BattlePair | null>(null);
   const [loading, setLoading] = useState(false);
@@ -88,6 +89,14 @@ export const PromptBattleArena = ({ isOpen, onClose }: PromptBattleArenaProps) =
   };
 
   const handleVote = async (side: "left" | "right") => {
+    // Guest Guard
+    if (!user) {
+        toast.error("Please login to vote in battle");
+        // Immediate redirect
+        window.location.href = `/sign-in?from=${encodeURIComponent('/generate/ai-chat?mode=battle')}`;
+        return;
+    }
+
     if (hasVoted || !battlePair || submittingVote) return;
     
     // Add to session tracking

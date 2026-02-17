@@ -367,10 +367,10 @@ const page = () => {
             Policy, please contact:
           </p>
           <ul className="list-disc pl-14 mb-4">
-          <li>CREX RentPrompts Pvt. Ltd.</li>
+          <li>Rentprompts</li>
             <li>Email : support@rentprompts.com</li>
             <li>Contact No : +918269807129</li>
-            <li>Address : VF-29, Treasure Town, IDA State, Indore, MP, India - 452012</li>
+            <li>Address : 221 W 9th St Wilmington ,DE 19801</li>
           </ul>
 
           <p className="pl-4 mb-4">

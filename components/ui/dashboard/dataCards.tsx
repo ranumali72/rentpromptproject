@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { InventoryCard } from "@/components/ui/dashboard/InventoryCard";
+import { ShoppingCart, FileText, Box, Zap, Image, BarChart3, Trophy } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ItemsListProps {
   userId: string;
@@ -13,80 +16,65 @@ const DataCards: React.FC<ItemsListProps> = ({ userId }) => {
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/dashboard-metrics/${userId}`)
       .then((res) => res.json())
-      .then((data) => {
-        setData([
-          { type: "Products", counts: data.products },
-          // { type: "Bounties", counts: data.bounties },
-          { type: "Blogs", counts: data.blogs },
-        ]);
+      .then((responseData) => {
+        setData(responseData);
       })
+      .catch(err => console.error("Failed to fetch dashboard metrics", err))
       .finally(() => setLoading(false));
   }, [userId]);
 
-  const cardsToRender = loading
-    ? [...Array(3)].map((_, i) => (
-        <div
-          key={i}
-          className="p-4 bg-dash-foreground rounded-lg border border-[hsl(var(--border))] shadow-md text-white animate-pulse"
-        >
-          <div className="h-6 bg-gray-300 rounded w-1/2 mb-6 mx-auto"></div>
-          <div className="space-y-4">
-            {[...Array(2)].map((_, j) => (
-              <div key={j}>
-                <div className="flex justify-between mb-1">
-                  <div className="h-4 bg-gray-300 rounded w-1/4"></div>
-                  <div className="h-4 bg-gray-300 rounded w-1/6"></div>
+  if (loading) {
+      return (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 w-full">
+            {[1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="bg-card border rounded-xl p-4 flex flex-col items-center justify-center text-center gap-2 h-[110px]">
+                    <Skeleton className="h-9 w-9 rounded-full bg-primary/10" />
+                    <div className="space-y-1 flex flex-col items-center w-full">
+                        <Skeleton className="h-7 w-12 bg-slate-200 dark:bg-slate-700" />
+                        <Skeleton className="h-3 w-16 bg-slate-200 dark:bg-slate-700" />
+                    </div>
                 </div>
-                <div className="w-full bg-gray-700 rounded-full h-2.5">
-                  <div className="h-2.5 rounded-full bg-gray-400 w-1/2"></div>
-                </div>
-              </div>
             ))}
           </div>
-        </div>
-      ))
-    : data.map((item: any, index: number) => (
-        <div
-          key={index}
-          className="p-4 bg-dash-foreground rounded-lg border border-[hsl(var(--border))] shadow-md text-white"
-        >
-          <h4 className="text-lg font-bold mb-4 text-center text-[hsl(var(--card-foreground))]">{item.type}</h4>
-          <div className="space-y-4">
-            {["approved", "pending", "denied"].map((status) => {
-              const percentage =
-                (item.counts[status] / item.counts.total) * 100 || 0;
-
-              return (
-                <div key={status}>
-                  <div className="flex justify-between mb-1">
-                    <span className="text-sm capitalize text-[hsl(var(--card-foreground))]">{status}</span>
-                    <span className="text-sm font-semibold text-[hsl(var(--card-foreground))]">
-                      {item.counts[status]}
-                    </span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2.5">
-                    <div
-                      className={`h-2.5 rounded-full ${
-                        status === "approved"
-                          ? "bg-green-500"
-                          : status === "pending"
-                          ? "bg-yellow-500"
-                          : "bg-red-500"
-                      }`}
-                      style={{ width: `${percentage}%` }}
-                    ></div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      ));
+      )
+  }
 
   return (
-    <div className="relative overflow-x-hidden">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4  px-4 md:px-6">{cardsToRender}</div>
+    <>
+    <h2 className="text-lg font-semibold mb-3 text-secondary-foreground">Content Inventory</h2>
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 w-full">
+        <InventoryCard 
+            title="AI Apps" 
+            counts={data?.rapps} 
+            icon={Zap} 
+            color="text-blue-500" 
+        />
+        <InventoryCard 
+            title="Prompts" 
+            counts={data?.prompts} 
+            icon={FileText} 
+            color="text-purple-500" 
+        />
+        <InventoryCard 
+            title="Assets" 
+            counts={data?.products} 
+            icon={Image} 
+            color="text-emerald-500" 
+        />
+        <InventoryCard 
+            title="Blogs" 
+            counts={data?.blogs} 
+            icon={BarChart3} 
+            color="text-pink-500" 
+        />
+        <InventoryCard 
+            title="Battle/Remixes" 
+            counts={data?.remixes} 
+            icon={Trophy} 
+            color="text-yellow-500" 
+        />
     </div>
+    </>
   );
 };
 

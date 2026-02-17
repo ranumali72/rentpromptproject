@@ -176,10 +176,10 @@ const page = () => {
             contact us at:
           </p>
           <ul className="list-disc pl-10 mb-4">
-            <li>CREX RentPrompts Pvt. Ltd.</li>
+            <li>Rentprompts</li>
             <li>Email : support@rentprompts.com</li>
             <li>Contact No : +918269807129</li>
-            <li>Address : VF-29, Treasure Town, IDA State, Indore, MP, India - 452012</li>
+            <li>Address : 221 W 9th St Wilmington ,DE 19801</li>
           </ul>
           <p className="pl-4 mb-6">
             This Privacy Policy was last updated on 16/08/2024.
@@ -188,8 +188,8 @@ const page = () => {
           <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">1. Purpose:</h2>
           <p className="pl-8 mb-4">
             1.1. The purpose of this Cyber Security Policy is to outline the
-            principles and guidelines for safeguarding CREX RentPrompts Pvt.
-            Ltd. information systems, data, and assets from cyber threats and
+            principles and guidelines for safeguarding Rentprompts
+            information systems, data, and assets from cyber threats and
             ensuring the confidentiality, integrity, and availability of
             information.
           </p>
@@ -197,7 +197,7 @@ const page = () => {
           <p className="pl-8 mb-4">
             2.1. This policy applies to all employees, contractors, consultants,
             temporary workers, and other personnel affiliated with RentPrompts
-            who have access to CREX RentPrompts Pvt. Ltd. information systems
+            who have access to Rentprompts information systems
             and data.
           </p>
           <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">
@@ -304,8 +304,8 @@ const page = () => {
             5. Compliance and Monitoring:
           </h2>
           <p className="pl-8 mb-4">
-            5.1. Conducting regular audits and assessments of CREX RentPrompts
-            Pvt. Ltd. cyber security controls to ensure compliance with this
+            5.1. Conducting regular audits and assessments of Rentprompts
+            cyber security controls to ensure compliance with this
             policy and relevant legal and regulatory requirements.
           </p>
           <p className="pl-8 mb-4">
@@ -355,10 +355,10 @@ const page = () => {
             Policy, please contact:
           </p>
           <ul className="list-disc pl-14 mb-4">
-          <li>CREX RentPrompts Pvt. Ltd.</li>
+          <li>Rentprompts</li>
             <li>Email : support@rentprompts.com</li>
             <li>Contact No : +918269807129</li>
-            <li>Address : VF-29, Treasure Town, IDA State, Indore, MP, India - 452012</li>
+            <li>Address : 221 W 9th St Wilmington ,DE 19801</li>
           </ul>
           <p className="pl-4 mb-4">
             This Cyber Security Policy was last updated on 16/08/2024.
@@ -581,7 +581,7 @@ const page = () => {
             4. Asset Management{" "}
           </h2>
           <p className="pl-8 mb-4">
-            4.1. Ownership: All AI assets developed or acquired by CREX RentPrompts Pvt. Ltd. are the property of User and must be used solely for
+            4.1. Ownership: All AI assets developed or acquired by Rentprompts. are the property of User and must be used solely for
             authorized business purposes.
           </p>
           <p className="pl-8 mb-4">
@@ -716,17 +716,17 @@ const page = () => {
             Policy, please contact:
           </p>
           <ul className="list-disc pl-14 mb-4">
-          <li>CREX RentPrompts Pvt. Ltd.</li>
+          <li>Rentprompts</li>
             <li>Email : support@rentprompts.com</li>
             <li>Contact No : +918269807129</li>
-            <li>Address : VF-29, Treasure Town, IDA State, Indore, MP, India - 452012</li>
+            <li>Address : 221 W 9th St Wilmington ,DE 19801</li>
           </ul>
           <p className="pl-4 mb-6">
             This AI World Asset Policy was last updated on 16/08/2024.
           </p>
           <h2 className="text-3xl font-semibold mb-2 text-card-foreground "> Disclaimer </h2>
           <p className="pl-4 mb-4">
-            The information provided by CREX RentPrompts Pvt. Ltd. (&quot;the
+            The information provided by Rentprompts(&quot;the
             Company&quot;) on this website is for general informational purposes
             only. All information on the website is provided in good faith;
             however, we make no representation or warranty of any kind, express

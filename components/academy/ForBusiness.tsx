@@ -15,22 +15,22 @@ const features: Feature[] = [
   {
     icon: <Video className="w-8 h-8 text-lime-400" />,
     title: "Self-paced video content",
-    desc: "Master new skills on your schedule with our flexible, self-paced video content.",
+    desc: "Learn on your own schedule with flexible lessons from our ai courses online free library and premium tracks.",
   },
   {
     icon: <Users className="w-8 h-8 text-lime-400" />,
-    title: "Office hours with Mentors for clearing blockers",
-    desc: "Overcome challenges fast with dedicated mentor office hours.",
+    title: "Office hours with Mentors",
+    desc: "Clear blockers quickly with expert guidance from industry professionals.",
   },
   {
     icon: <Crown className="w-8 h-8 text-lime-400" />,
-    title: "Project driven approach to achieve outcomes",
-    desc: "Gain practical skills through our project-driven approach for real results.",
+    title: "Project driven approach",
+    desc: "Gain practical, job-ready skills through real-world projects — not just theory.",
   },
   {
     icon: <Handshake className="w-8 h-8 text-lime-400" />,
     title: "Access to network of 1000+ learners",
-    desc: "Tap into our vibrant network of learners, enhancing your learning experience.",
+    desc: "Join a growing network of learners who want to learn AI free and build meaningful AI-powered solutions.",
   },
 ];
 
@@ -44,7 +44,7 @@ const Forbusiness: React.FC = () => {
             Upgrade your Team;<br className="hidden md:block" /> Upscale your Business
           </h2>
           <p className="text-gray-400 mt-4 max-w-2xl">
-            Elevate your team's to fuel efficiency and ongoing innovation for sustained business growth.
+          Empower your organization with tailored AI learning paths. Our enterprise programs combine ai prompt engineering courses and practical training to drive efficiency, innovation, and growth.
           </p>
         </div>
    
@@ -63,7 +63,7 @@ const Forbusiness: React.FC = () => {
 
       {/* Features Section */}
       <div className="max-w-[1400px] mx-auto mt-16">
-        <h3 className="text-xl font-semibold mb-8">Why learn with Rentprompts?</h3>
+        <h3 className="text-xl font-semibold mb-8">Why learn with Rentprompts Academy ?</h3>
 
         <div className="grid sm:grid-cols-2 gap-10">
           {features.map((feature, i) => (

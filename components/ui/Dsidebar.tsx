@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { IconArrowLeft, IconUserBolt } from "@tabler/icons-react";
 import {
+  BarChart3,
   Box,
   Home,
   Kanban,
@@ -48,13 +49,13 @@ export function SidebarComponent() {
         <LayoutDashboard className="text-white dark:text-neutral-200 h-6 w-6 sm:h-5 sm:w-5 flex-shrink-0" />
       ),
     },
-    // {
-    //   label: "AI Apps",
-    //   href: "/dashboard/AI-Apps",
-    //   icon: (
-    //     <Icons.renticon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
-    //   ),
-    // },
+    {
+      label: "ANALYTICS",
+      href: "/dashboard/analytics",
+      icon: (
+        <BarChart3 className="text-white dark:text-neutral-200 h-6 w-6 sm:h-5 sm:w-5 flex-shrink-0" />
+      ),
+    },
     {
       label: "PRODUCTS",
       href: "/dashboard/products",

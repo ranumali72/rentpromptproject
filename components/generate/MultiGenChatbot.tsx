@@ -197,6 +197,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
     const abortControllerRef = useRef<AbortController | null>(null); // For cancelling fetch requests
     const axiosCancelTokenRef = useRef<any>(null); // For cancelling axios requests
     const isCancelledRef = useRef(false); // Track if user cancelled generation
+    const [textareaHeight, setTextareaHeight] = useState(0); // Track textarea height for indicator positioning
     const [messages, setMessages] = useState<Message[]>([]);
     const [isLoadingMessages, setIsLoadingMessages] = useState(false);
     const [checkUser, setCheckUser] = useState<any>(null);
@@ -302,11 +303,25 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
     // Auto-generation logic when entering from URL with prompt
     useEffect(() => {
+        if (searchParams) {
+             const urlMode = searchParams.get('mode');
+             // Handle Deep Linking for Modes (Battle/Remix) - GLOBAL ACCESS (Auth not required to view)
+             if (urlMode === 'battle') {
+                 setShowBattleArena(true);
+             }
+             if (urlMode === 'remix') {
+                 setShowRemixGallery(true);
+             }
+        }
+    }, [searchParams]);
+
+    useEffect(() => {
         if (isChatActive && searchParams && !isGenerating && messages.length === 0 && !autoGenStartedRef.current && checkUser) {
             const urlPrompt = searchParams.get('prompt');
             const urlType = searchParams.get('type') as GenerationType;
             const urlModelId = searchParams.get('modelId');
             const urlWebSearch = searchParams.get('webSearch');
+            // const urlMode = searchParams.get('mode'); // Mode handled in separate effect
 
             // 0. Sync Web Search setting
             if (urlWebSearch === 'true') {
@@ -541,12 +556,18 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
         if (!element) return;
         element.style.height = 'auto';
         element.style.height = `${element.scrollHeight}px`;
+        
+        // Track the parent container height for free tier indicator positioning
+        const container = element.closest('.w-full.max-w-3xl');
+        if (container && messages.length === 0 && !isLoadingMessages && !activeChatId) {
+            setTextareaHeight(container.clientHeight);
+        }
     };
 
     useEffect(() => {
         adjustTextareaHeight(landingTextareaRef.current);
         adjustTextareaHeight(chatTextareaRef.current);
-    }, [prompt, activeTab]);
+    }, [prompt, activeTab, messages.length, isLoadingMessages, activeChatId]);
 
 
     // Expose setActiveTab to parent
@@ -1827,14 +1848,14 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                         user={checkUser}
                         onRemix={(prompt, model, genId) => {
                             handleRemix(prompt, model, genId);
-                            // In a real app, we'd find the model object by ID/name
-                            toast.success(`Remix Loaded`);
+                            toast.success('Prompt loaded');
                             setShowRemixGallery(false);
                         }}
                     />
                     <PromptBattleArena
                         isOpen={showBattleArena}
                         onClose={() => setShowBattleArena(false)}
+                        user={checkUser}
                     />
 
                     {/* Mobile Settings Bottom Sheet */}
@@ -2228,13 +2249,13 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                             {m.cost === 0 ? (
                                                                                 <span className="text-[10px] bg-emerald-500/10 text-emerald-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">Free</span>
                                                                             ) : m.type === 'image' && m.baseImageRate ? (
-                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{m.baseImageRate}/img</span>
+                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{parseFloat((m.baseImageRate + (m.commision || 0)).toFixed(2))}/img</span>
                                                                             ) : (m.type === 'audio' || m.type === 'video') && m.costPerSecond ? (
-                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{m.costPerSecond}/sec</span>
+                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{parseFloat((m.costPerSecond + (m.commision || 0)).toFixed(2))}/sec</span>
                                                                             ) : m.type === 'text' && m.outputTokenRate ? (
-                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{m.outputTokenRate}/1K</span>
+                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{parseFloat((m.outputTokenRate + (m.commision || 0)).toFixed(2))}/1K</span>
                                                                             ) : (
-                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{m.cost}</span>
+                                                                                <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">{parseFloat((m.cost + (m.commision || 0)).toFixed(2))}</span>
                                                                             )}
                                                                         </DropdownMenuItem>
                                                                     ))
@@ -2453,14 +2474,14 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                             ) : (
                                                                 filteredModels.map(m => {
                                                                     // Debug all models
-                                                                    console.log('ðŸ” Debug Model in List:', {
-                                                                        name: m.name,
-                                                                        type: m.type,
-                                                                        baseImageRate: m.baseImageRate,
-                                                                        inputTokenRate: m.inputTokenRate,
-                                                                        outputTokenRate: m.outputTokenRate,
-                                                                        costPerSecond: m.costPerSecond
-                                                                    });
+                                                                    // console.log('ðŸ” Debug Model in List:', {
+                                                                    //     name: m.name,
+                                                                    //     type: m.type,
+                                                                    //     baseImageRate: m.baseImageRate,
+                                                                    //     inputTokenRate: m.inputTokenRate,
+                                                                    //     outputTokenRate: m.outputTokenRate,
+                                                                    //     costPerSecond: m.costPerSecond
+                                                                    // });
 
                                                                     return (
                                                                         <DropdownMenuItem
@@ -2494,7 +2515,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                                         className="object-contain"
                                                                                     />
                                                                                     <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                                                                                        {m.outputTokenRate || m.inputTokenRate}/1K
+                                                                                        {parseFloat(((m.outputTokenRate || m.inputTokenRate) + (m.commision || 0)).toFixed(2))}/1K
                                                                                     </span>
                                                                                 </div>
                                                                             ) : m.type === 'image' && m.baseImageRate ? (
@@ -2507,7 +2528,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                                         className="object-contain"
                                                                                     />
                                                                                     <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                                                                                        {m.baseImageRate}/img
+                                                                                        {parseFloat((m.baseImageRate + (m.commision|| 0)).toFixed(2))}/img
                                                                                     </span>
                                                                                 </div>
                                                                             ) : (m.type === 'audio' || m.type === 'video') && m.costPerSecond ? (
@@ -2520,7 +2541,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                                         className="object-contain"
                                                                                     />
                                                                                     <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                                                                                        {m.costPerSecond}/sec
+                                                                                        {parseFloat((m.costPerSecond + (m.commision || 0)).toFixed(2))}/sec
                                                                                     </span>
                                                                                 </div>
                                                                             ) : m.cost === 0 ? (
@@ -2534,7 +2555,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                                                         height={10}
                                                                                         className="object-contain"
                                                                                     />
-                                                                                    <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">{m.cost}</span>
+                                                                                    <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">{parseFloat((m.cost + (m.commision || 0)).toFixed(2))}</span>
                                                                                 </div>
                                                                             )}
                                                                         </DropdownMenuItem>
@@ -2786,7 +2807,13 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                 />
                                 {/* FREE TIER INDICATOR - Show ABOVE when new chat (centered) */}
                                 {checkUser && messages.length === 0 && !isLoadingMessages && !activeChatId && (
-                                    <div className="flex justify-center mt-6 md:mt-8 px-4 max-w-3xl mx-auto absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[120px]">
+                                    <div 
+                                        className="flex justify-center px-4 max-w-3xl mx-auto fixed left-1/2 -translate-x-1/2"
+                                        style={{
+                                            top: `calc(50% - ${textareaHeight / 2}px - 0.5rem)`,
+                                            transform: 'translateX(-50%)'
+                                        }}
+                                    >
                                         {activeTab === 'text' && (
                                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>

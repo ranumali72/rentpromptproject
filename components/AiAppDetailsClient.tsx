@@ -18,6 +18,7 @@ import AiAppStickyHeader from "@/components/AiAppStickyHeader";
 import dynamic from "next/dynamic";
 import BuyPrompt from "@/components/ui/GetPrompt";
 import { BackButton } from "./ui/helper/backbutton";
+import { useTrackView } from "@/app/hooks/use-track-view";
 
 // Skeleton loader component for RentForm
 const RentFormSkeleton = () => (
@@ -119,6 +120,13 @@ const AiAppDetailsClient = ({
   const generateSectionRef = useRef<HTMLDivElement | null>(null);
   const creatorSectionRef = useRef<HTMLDivElement | null>(null);
   const router = useRouter();
+
+  // Analytics: Track Views
+  useTrackView({
+    targetId: rapp.id,
+    type: 'rapps',
+    enabled: true // Always track, backend handles dedupe
+  });
 
   const handleLikeChange = useCallback((nextLikes: number, isLike: boolean) => {
     setLikeCount(nextLikes);

@@ -10,9 +10,11 @@ interface StarRatingProps {
   productId?: string; // ID for products
   user?: User; // The logged-in user
   initialRating?: number; // Pre-fetched rating from server
+  asOutputComp?: boolean;
+  outRating?: React.Dispatch<React.SetStateAction<number>>;
 }
 
-const StarRating = ({ rappId, productId, user, initialRating = 0 }: StarRatingProps) => {
+const StarRating = ({ rappId, productId, user, initialRating = 0, asOutputComp, outRating }: StarRatingProps) => {
   const [rating, setRating] = useState(initialRating); // Current rating for the entity (rapp/product)
   const [hover, setHover] = useState(0); // Hover state for stars
   const redirectToSignIn = useRedirectToSignIn();
@@ -24,6 +26,13 @@ const StarRating = ({ rappId, productId, user, initialRating = 0 }: StarRatingPr
 
   // Handle rating submission based on rapp or product
   const handleRatingClick = async (rate: number) => {
+
+    if (asOutputComp) {
+      outRating(rate)
+      setRating(rate)
+      return;
+    }
+
     if (!user?.id || (!rappId && !productId)) {
       toast.error("You are not logged in.");
       redirectToSignIn();
@@ -66,11 +75,10 @@ const StarRating = ({ rappId, productId, user, initialRating = 0 }: StarRatingPr
         return (
           <Star
             key={index}
-            className={`cursor-pointer transition-colors duration-200 ${
-              starRating <= (hover || rating)
-                ? "fill-yellow-500 text-yellow-500"
-                : "fill-gray-300 text-gray-300"
-            }`}
+            className={`cursor-pointer transition-colors duration-200 ${starRating <= (hover || rating)
+              ? "fill-yellow-500 text-yellow-500"
+              : "fill-gray-300 text-gray-300"
+              }`}
             onClick={() => handleRatingClick(starRating)}
             onMouseEnter={() => setHover(starRating)}
             onMouseLeave={() => setHover(0)}

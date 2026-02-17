@@ -54,19 +54,18 @@ export async function generateMetadata(): Promise<Metadata> {
       keywords: (Array.isArray(meta?.metaKeywords) &&
         meta.metaKeywords.length > 0 &&
         meta.metaKeywords.map((kw: string) => kw.trim())) || [
-        "Online Learning Academy",
-        "Generative AI Courses",
-        "AI Education",
-        "Rentprompts Academy",
-        "RentPrompts Academy",
-        "Learn AI Online",
-        "AI Courses",
-        "Learn Generative AI",
-      ],
+          "Online Learning Academy",
+          "Generative AI Courses",
+          "AI Education",
+          "Rentprompts Academy",
+          "RentPrompts Academy",
+          "Learn AI Online",
+          "AI Courses",
+          "Learn Generative AI",
+        ],
       alternates: {
-        canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.canonicalURL || "ai-academy"
-        }`,
+        canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${meta?.canonicalURL || "ai-academy"
+          }`,
       },
       description:
         meta?.metaDescription ||
@@ -78,9 +77,8 @@ export async function generateMetadata(): Promise<Metadata> {
         description:
           meta?.metaDescription ||
           "Explore cutting-edge courses on AI and Generative AI at RentPrompts Academy. Start learning today and advance your career.",
-        url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.canonicalURL ||"ai-academy"
-        }`,
+        url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${meta?.canonicalURL || "ai-academy"
+          }`,
         siteName: "Rentprompts Academy",
         images: [
           {

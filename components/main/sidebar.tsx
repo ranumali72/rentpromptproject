@@ -12,6 +12,8 @@ import {
   Tent,
   PanelLeftClose,
   PanelLeftOpen,
+  PanelLeft,
+  PanelRight,
 } from "lucide-react";
 
 import { Sidebar, SidebarBody, SidebarLink } from "../ui/siderbar";
@@ -172,21 +174,29 @@ export function SidebarComponent() {
       </div>
 
       {/* ✅ Floating Toggle Button */}
-      <button
-        onClick={toggleSidebar}
-        data-sidebar="trigger"
-        className="fixed top-[100px] left-4 z-[60] flex items-center justify-center 
-        bg-background text-muted-foreground hover:text-foreground 
-        rounded-full shadow-md w-6 h-6 transition-all duration-200"
-        aria-label="Toggle sidebar"
-        title={`${open ? "Close" : "Open"} sidebar (⌘B)`}
-      >
-        {open ? (
-          <PanelLeftClose className="h-4 w-4" />
-        ) : (
-          <PanelLeftOpen className="h-4 w-4" />
-        )}
-      </button>
+      {!pathname?.startsWith("/onboarding") && (
+        <button
+          onClick={toggleSidebar}
+          data-sidebar="trigger"
+          className="fixed top-[100px] left-4 z-[60] flex items-center justify-center 
+          bg-background text-muted-foreground hover:text-foreground 
+          rounded-full shadow-md w-6 h-6 transition-all duration-200"
+          aria-label="Toggle sidebar"
+          title={`${open ? "Close" : "Open"} sidebar `}
+        >
+          {open ? (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-4 h-4">
+              <path d="M21.9707 15V9C21.9707 4 19.9707 2 14.9707 2H8.9707C3.9707 2 1.9707 4 1.9707 9V15C1.9707 20 3.9707 22 8.9707 22H14.9707C19.9707 22 21.9707 20 21.9707 15Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              <path opacity="1" d="M7.9707 2V22" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          ) : (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-4 h-4">
+              <path d="M21.9707 15V9C21.9707 4 19.9707 2 14.9707 2H8.9707C3.9707 2 1.9707 4 1.9707 9V15C1.9707 20 3.9707 22 8.9707 22H14.9707C19.9707 22 21.9707 20 21.9707 15Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              <path opacity="1" d="M7.9707 2V22" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          )}
+        </button>
+      )}
 
       {/* ✅ Page Content */}
       <div

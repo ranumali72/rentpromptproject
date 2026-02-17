@@ -23,6 +23,51 @@ export default async function handler(
 
     if (!response.ok || !data.token) {
       const message = data?.message ?? "Login failed";
+      
+      // Handle lockout specifically
+      if (message === 'Logged out due to too many failed attempts' || data.error === 'Locked' || message.includes('locked')) {
+        return res.status(401).json({
+          success: false,
+          message: "User has been locked. Please contact admin.",
+          errors: [{ message: "User has been locked. Please contact admin." }]
+        });
+      }
+
+      // Check if user exists with a different provider
+      try {
+        const email = body.email;
+        if (email) {
+            const userCheckResponse = await fetch(`${PAYLOAD_URL}/api/users/get-by-email?email=${encodeURIComponent(email)}`, {
+                method: "GET",
+                headers: { "Content-Type": "application/json" },
+            });
+            
+            if (userCheckResponse.status === 404) {
+                 return res.status(401).json({
+                    success: false,
+                    message: "Account does not exist, please signup",
+                    errors: [{ message: "Account does not exist, please signup" }]
+                  });
+            }
+
+            if (userCheckResponse.ok) {
+                const userData = await userCheckResponse.json();
+                const provider = userData.formattedUser?.authprovider; // Note: lowercase from getUserByEmail
+
+                if (provider && provider !== 'email' && provider !== '') {
+                     return res.status(401).json({
+                        success: false,
+                        message: `This email is registered with ${provider}. Please login with ${provider}.`,
+                        errors: [{ message: `This email is registered with ${provider}. Please login with ${provider}.` }]
+                      });
+                }
+            }
+        }
+      } catch (checkError) {
+        console.error("Error checking user provider:", checkError);
+        // Fall through to generic error
+      }
+
       const errors = Array.isArray(data?.errors) && data.errors.length > 0
         ? data.errors
         : [{ message }];
@@ -67,7 +112,11 @@ export default async function handler(
       coverImage ,
       genInfo : user?.genInfo ,
       socialMediaLinks ,
-      productFiles: user.product_files,    
+      productFiles: user.product_files, 
+      createdAt: user.createdAt, // For old user detection
+      onboardingCompleted: user.onboardingCompleted || false,
+      isVerified: user.isVerified || user._verified || false,
+      authProvider: user.AuthProvider || 'email',    
     }
 
     return res.status(200).json({

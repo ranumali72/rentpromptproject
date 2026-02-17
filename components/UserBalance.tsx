@@ -44,7 +44,7 @@ const UserBalance = () => {
     <Link
       prefetch={true}
       href="/pricing?openModal=true"
-      className="cursor-pointer"
+      className="cursor-pointer no-underline hover:no-underline"
     >
       <Button
         className={cn(

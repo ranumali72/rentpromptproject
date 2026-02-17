@@ -1,0 +1,131 @@
+'use client'
+
+import { Button } from '@/components/ui/button'
+import { Download, Loader2 } from 'lucide-react'
+import { saveAs } from 'file-saver'
+import axios from 'axios'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+
+export const ExportTransactionsButton = ({ dateRange, userId, isAdminExport = false }: { dateRange: string, userId?: string, isAdminExport?: boolean }) => {
+    const [isExporting, setIsExporting] = useState(false)
+
+    const handleExport = async () => {
+        setIsExporting(true)
+        try {
+            // Calculate Date Filter
+            let startDate: Date | null = null
+            const now = new Date()
+
+            if (dateRange !== 'all') {
+                 startDate = new Date()
+                 const days = parseInt(dateRange.replace('d', ''))
+                 if (!isNaN(days)) {
+                     startDate.setDate(now.getDate() - days)
+                 }
+            }
+            // 'all' = null start date
+            
+            // Build Query
+            // Explicitly filter by USER ID to ensure we only get this user's data
+            let query = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/transactions?limit=5000&depth=0&sort=-createdAt`
+            
+            // Standard Payload REST syntax: where[field][operator]=value
+            // We use [&] to separate params.
+            
+            // Only filter by user if it's NOT an admin export AND we have a userId
+            if (!isAdminExport && userId) {
+                query += `&where[user][equals]=${userId}`
+            }
+
+            if (startDate) {
+                // strict ISO date string
+                query += `&where[createdAt][greater_than_equal]=${startDate.toISOString()}`
+            }
+
+
+            const response = await axios.get(query, { withCredentials: true }) 
+            const transactions = response.data.docs
+
+            if (!transactions || transactions.length === 0) {
+                if (dateRange !== 'all') {
+                    toast.error("No transactions found for this period. Try selecting 'All Time'.")
+                } else {
+                    toast.error("No transactions found on your account.")
+                }
+                setIsExporting(false)
+                return
+            }
+
+            // CSV Header
+            let csvContent = "Date,Description,Type,Category,Amount,Status\n"
+
+            transactions.forEach((txn: any, index: number) => {
+                let dateStr = 'N/A'
+                try {
+                    if (txn.createdAt) {
+                        const d = new Date(txn.createdAt)
+                        if (!isNaN(d.getTime())) {
+                             dateStr = d.getFullYear() + '-' +
+                                String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                                String(d.getDate()).padStart(2, '0') + ' ' +
+                                String(d.getHours()).padStart(2, '0') + ':' +
+                                String(d.getMinutes()).padStart(2, '0') + ':' +
+                                String(d.getSeconds()).padStart(2, '0')
+                        } else {
+                            console.warn(`[Export] Row ${index}: Invalid Date - ${txn.createdAt}`)
+                        }
+                    } else {
+                         console.warn(`[Export] Row ${index}: Missing createdAt`)
+                    }
+                } catch (e) {
+                    console.error(`[Export] Date Error Row ${index}:`, e)
+                }
+                
+                // Let's ensure description is safe
+                const desc = `"${(txn.description || '').replace(/"/g, '""')}"` 
+                const type = txn.type
+                const category = txn.category
+                const amount = txn.amount
+                const status = txn.status || 'completed'
+
+                // Using standard CSV format. 
+                csvContent += `${dateStr},${desc},${type},${category},${amount},${status}\n`
+            })
+
+
+            const fileName = `transactions_${dateRange}_${new Date().toISOString().split('T')[0]}.csv`
+            // Add BOM (Byte Order Mark) \uFEFF so Excel treats it as UTF-8 handles special chars better
+            const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8" })
+            saveAs(blob, fileName)
+            toast.success("Export successful")
+
+        } catch (error) {
+            console.error(error)
+            toast.error("Failed to export. Please try again.")
+        } finally {
+            setIsExporting(false)
+        }
+    }
+
+    return (
+        <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={handleExport} 
+            disabled={isExporting}
+            className="flex items-center gap-2 h-9"
+        >
+            {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+            Export
+        </Button>
+    )
+}
+

@@ -21,6 +21,7 @@ import { CheckCircleIcon } from "@heroicons/react/outline";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { BackButton } from "./ui/helper/backbutton";
 import dynamic from "next/dynamic";
+import { useTrackView } from "@/app/hooks/use-track-view";
 const ProductShareButton = dynamic(() => import("./ProductShareButton"), {
   ssr: false,
 });
@@ -95,6 +96,13 @@ const ProductDetailsClient = ({
     typeof product?.user === "object" && product?.user ? product.user.id : null;
   const isOwner = ownerId && user?.id ? ownerId === user.id : false;
   const productAny = product as unknown as Record<string, unknown>;
+
+  // Analytics: Track Views (Safe, Deduplicated)
+  useTrackView({
+    targetId: product.id,
+    type: 'products',
+    enabled: !isOwner // Don't track owner's own views
+  });
 
   const normalizeCategoryValue = (value: unknown): string | null => {
     if (!value) return null;

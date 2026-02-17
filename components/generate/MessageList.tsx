@@ -329,7 +329,10 @@ export const MessageList: React.FC<MessageListProps> = ({
                     {/* Image - Clean without border */}
                     <div className="relative max-w-lg w-full aspect-square">
                       <AnimatePresence mode="wait">
-                        {(!msg.content || !msg.content.startsWith('http')) ? (
+                        {(() => {
+                          const isValidUrl = msg.content && typeof msg.content === 'string' && msg.content.startsWith('http');
+                          return !isValidUrl;
+                        })() ? (
                           <motion.div
                             key="placeholder"
                             initial={{ opacity: 0 }}
@@ -483,7 +486,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                             className="gap-2 cursor-pointer text-purple-500 font-medium"
                           >
                             <Globe className="w-4 h-4" />
-                            Publish to Community
+                            Publish to Prompt Battle
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

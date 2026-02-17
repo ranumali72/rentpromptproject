@@ -22,7 +22,8 @@ const page = () => {
           <div className="space-y-8 text-muted-foreground text-left">
             <div className="bg-muted/10 rounded-xl p-5 border border-muted/30">
               <p className="leading-relaxed">
-                Welcome to CREX RentPrompts Website, operated by CREX RentPrompts. By accessing or using our website, you agree to comply with and be bound by the following terms and conditions of use, which together with our privacy policy govern CREX RentPrompts Website&apos;s relationship with you in relation to this website. If you disagree with any part of these terms and conditions, please do not use our website.
+                Welcome to Rentprompts Website, operated by Rentprompts. By accessing or using our website, you agree to comply with and be bound by the following terms and conditions of use, which together with our privacy policy govern Rentprompts 
+ Website&apos;s relationship with you in relation to this website. If you disagree with any part of these terms and conditions, please do not use our website.
               </p>
             </div>
 
@@ -140,11 +141,12 @@ const page = () => {
                     support@rentprompts.com
                   </a>
                 </li>
-                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">CREX RentPrompts Pvt. Ltd.</li>
+                <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">Rentprompts
+</li>
                 <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">Email: support@rentprompts.com</li>
                 <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">Contact No: +918269807129</li>
                 <li className="bg-muted/5 p-3 rounded-lg border border-muted/10">
-                  Address: VF-29, Treasure Town, IDA State, Indore, MP, India - 452012
+                  221 W 9th St Wilmington ,DE 19801
                 </li>
               </ul>
             </div>
@@ -264,7 +266,8 @@ const page = () => {
 
           {/* Footer */}
           <div className="mt-10 pt-6 border-t border-border/30 text-left text-sm text-muted-foreground">
-            <p>© {new Date().getFullYear()} CREX RentPrompts Pvt. Ltd. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} Rentprompts, LLC
+ All rights reserved.</p>
             <p className="mt-1">Last updated: August 12, 2025</p>
           </div>
         </div>

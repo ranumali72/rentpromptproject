@@ -1,0 +1,243 @@
+import { useState, useEffect } from 'react'
+import axios from 'axios'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
+import { TrendingUp, Search, ArrowLeft, ArrowRight } from 'lucide-react'
+import Link from 'next/link'
+
+interface SearchStat {
+    id: string
+    query: string
+    count: number
+    avgResultsFound: number
+    date: string
+}
+
+import { Button } from "@/components/ui/button"
+
+interface SearchAnalyticsTableProps {
+    dateRange: string
+    isWidget?: boolean
+}
+
+export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnalyticsTableProps) => {
+    const [data, setData] = useState<SearchStat[]>([])
+    const [loading, setLoading] = useState(true)
+    const [page, setPage] = useState(1)
+    const [totalPages, setTotalPages] = useState(1)
+
+    // Reset page when date range changes
+    useEffect(() => {
+        setPage(1)
+    }, [dateRange])
+
+    useEffect(() => {
+        const fetchData = async () => {
+            setLoading(true)
+            try {
+                const limit = isWidget ? 5 : 10
+                const res = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/analytics/search/admin?range=${dateRange}&page=${page}&limit=${limit}`, {
+                    withCredentials: true
+                })
+                if (res.data) {
+                    if (Array.isArray(res.data.docs)) {
+                        setData(res.data.docs)
+                        setTotalPages(res.data.totalPages || 1)
+                    } else if (Array.isArray(res.data.data)) {
+                        setData(res.data.data.slice(0, limit))
+                    }
+                }
+            } catch (e) {
+                console.error("Failed to fetch search stats", e)
+            } finally {
+                setLoading(false)
+            }
+        }
+        fetchData()
+    }, [dateRange, page, isWidget])
+
+    // No Data State (Only if not loading)
+    if (!loading && data.length === 0 && page === 1) {
+        return (
+            <div className="space-y-4">
+                <div className="flex items-center justify-between gap-4">
+                    <h3 className="text-lg font-semibold flex items-center gap-2">
+                        <Search className="w-5 h-5 text-purple-500" />
+                        {isWidget ? "Top Search Queries" : "All Search Queries"}
+                    </h3>
+                    {isWidget && (
+                        <Link href="/dashboard/analytics/admin/view/search">
+                            <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center">
+                                View Full List <ArrowRight className="w-3 h-3 ml-1" />
+                            </div>
+                        </Link>
+                    )}
+                </div>
+                <div className="rounded-xl border bg-card shadow-sm p-8 text-center text-muted-foreground">
+                    No search data recorded for this period.
+                </div>
+            </div>
+        )
+    }
+
+    return (
+        <div className="space-y-4">
+            {/* Header */}
+            <div className="flex items-center justify-between md:justify-start gap-4">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                    <Search className="w-5 h-5 text-purple-500" />
+                    {isWidget ? "Top Search Queries" : "All Search Queries"}
+                </h3>
+                {isWidget && (
+                    <Link href="/dashboard/analytics/admin/view/search">
+                        <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center">
+                            View Full List <ArrowRight className="w-3 h-3 ml-1" />
+                        </div>
+                    </Link>
+                )}
+            </div>
+
+            <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
+                <Table containerClassName="scrollbar-hide">
+                    <TableHeader>
+                        <TableRow className="bg-muted/50 hover:bg-muted/50">
+                            <TableHead>Query</TableHead>
+                            <TableHead className="text-right">Volume</TableHead>
+                            <TableHead className="text-right">Avg. Supply</TableHead>
+                            <TableHead className="text-center">Status</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {loading ? (
+                            Array.from({ length: 5 }).map((_, i) => (
+                                <TableRow key={i}>
+                                    <TableCell><Skeleton className="h-4 w-32 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    <TableCell className="text-right"><Skeleton className="h-4 w-8 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    <TableCell className="text-right"><Skeleton className="h-4 w-8 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    <TableCell className="text-center"><Skeleton className="h-6 w-20 mx-auto bg-slate-200 dark:bg-slate-700 rounded-full" /></TableCell>
+                                </TableRow>
+                            ))
+                        ) : (
+                            data.map((item) => (
+                                <TableRow key={item.id} className="border-b hover:bg-muted/50 transition-colors">
+                                    <TableCell className="font-medium capitalize">{item.query}</TableCell>
+                                    <TableCell className="text-right font-bold">{item.count}</TableCell>
+                                    <TableCell className="text-right">{item.avgResultsFound.toLocaleString(undefined, { maximumFractionDigits: 1 })}</TableCell>
+                                    <TableCell className="text-center">
+                                        {item.avgResultsFound === 0 ? (
+                                            <Badge variant="destructive" className="bg-red-900/50 text-red-300 border-red-800">Missed Opportunity</Badge>
+                                        ) : item.avgResultsFound < 5 ? (
+                                             <Badge variant="outline" className="border-yellow-700 text-yellow-500 bg-yellow-900/20">Low Supply</Badge>
+                                        ) : (
+                                            <Badge variant="outline" className="border-green-800 text-green-400 bg-green-900/20">Healthy</Badge>
+                                        )}
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        )}
+                    </TableBody>
+                </Table>
+            </div>
+
+            {/* Pagination Controls - Only show in non-widget mode */}
+            {!isWidget && totalPages > 1 && (
+                <div className="flex items-center justify-center gap-4 mt-4">
+                     <Button 
+                        variant="outline" 
+                        size="icon" 
+                        onClick={() => setPage(p => Math.max(1, p - 1))}
+                        disabled={page === 1 || loading}
+                        className="rounded-full shadow-sm"
+                    >
+                        <ArrowLeft className="w-4 h-4" /> 
+                    </Button>
+                    <div className="text-sm font-medium text-muted-foreground min-w-[100px] text-center">
+                        Page {page} of {totalPages}
+                    </div>
+                    <Button 
+                        variant="outline" 
+                        size="icon" 
+                        onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                        disabled={page === totalPages || loading}
+                        className="rounded-full shadow-sm"
+                    >
+                        <ArrowRight className="w-4 h-4" />
+                    </Button>
+                </div>
+            )}
+        </div>
+    )
+}
+
+export const MarketOpportunities = () => {
+    const [tips, setTips] = useState<{query: string, totalCount: number, avgResults: number}[]>([])
+    const [loading, setLoading] = useState(true)
+
+    // 🔧 PREVIEW MODE: Set to true to see dummy data, false for production
+    const PREVIEW_MODE = true
+    const DUMMY_DATA = [
+        { query: "midjourney character design", totalCount: 47, avgResults: 2 },
+        { query: "stable diffusion anime", totalCount: 35, avgResults: 1 },
+        { query: "gpt-4 code review prompts", totalCount: 28, avgResults: 0 },
+        { query: "dalle 3 product mockups", totalCount: 22, avgResults: 3 },
+        { query: "flux realistic portraits", totalCount: 19, avgResults: 1 },
+        { query: "chatgpt business templates", totalCount: 15, avgResults: 4 },
+    ]
+
+    useEffect(() => {
+        const fetchTips = async () => {
+             // Fetch only once on mount
+             try {
+                const res = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/analytics/search/insights`, {
+                    withCredentials: true
+                })
+                if (res.data && res.data.tips) {
+                    setTips(res.data.tips)
+                }
+             } catch(e) { console.error(e) } 
+             finally { setLoading(false) }
+        }
+        fetchTips()
+    }, [])
+
+    // Don't show skeleton to avoid layout shift if no tips are found
+    if (loading) return null
+    
+    // Use dummy data in preview mode, otherwise use real data
+    const displayTips = PREVIEW_MODE ? DUMMY_DATA : tips
+    if (displayTips.length === 0) return null // Don't show if no opportunities
+
+    return (
+        <Card className="w-full bg-gradient-to-br from-indigo-950/50 to-purple-950/20 border-indigo-500/30 mb-6">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-indigo-300">
+                    <TrendingUp className="w-5 h-5 text-indigo-400" />
+                    Market Opportunities
+                </CardTitle>
+                <CardDescription className="text-indigo-200/70">
+                    These are high-demand keywords with low competition. Create content for these to rank higher!
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {displayTips.map((tip, i) => (
+                        <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-slate-900/60 border border-indigo-500/20">
+                            <div>
+                                <p className="text-sm text-slate-400 mb-1">Users are searching for...</p>
+                                <p className="text-lg font-bold text-white capitalize">"{tip.query}"</p>
+                            </div>
+                            <div className="text-right">
+                                <Badge className="bg-indigo-500 hover:bg-indigo-600 mb-1 block w-fit ml-auto">
+                                    {tip.totalCount} Searches
+                                </Badge>
+                                <span className="text-xs text-red-400 font-medium">Only {tip.avgResults.toLocaleString(undefined, { maximumFractionDigits: 1 })} results</span>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
+    )
+}

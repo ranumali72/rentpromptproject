@@ -35,16 +35,50 @@ const TopHeader: React.FC<TopHeaderProps> = ({
 }) => {
 
   const pathname = usePathname();
+  
+  // Helper function to format segment names
+  const formatSegmentName = (segment: string) => {
+    const formatted = segment.replace(/-/g, " ");
+    // Capitalize specific words
+    if (formatted.toLowerCase() === "dashboard") return "Dashboard";
+    
+    // Mappings for 'view' tabs
+    if (segment === 'my-history') return 'Joule Transactions';
+    if (segment === 'my-orders') return 'My Orders';
+    if (segment === 'my-battles') return 'Remix & Battles';
+    if (segment === 'my-assets') return 'Top Assets';
+    if (segment === 'my-prompts') return 'Top Prompts';
+    if (segment === 'my-apps') return 'Top Apps';
+    if (segment === 'my-blogs') return 'Blogs';
+
+    return formatted.toLowerCase();
+  };
   // const pathSegments = pathname.split("/").filter((segment) => segment !== "");
 
   // Memoize expensive computations
   const { pathSegments, lastSegment, breadcrumbItems } = useMemo(() => {
-    const segments = pathname.split("/").filter((segment) => segment !== "");
+    // Filter out empty segments AND 'view' segment
+    const segments = pathname.split("/").filter((segment) => segment !== "" && segment !== "view");
     const last = segments.at(-1);
 
     const items = segments.map((segment, index) => {
       const isLastSegment = index === segments.length - 1;
-      const pathToSegment = "/" + segments.slice(0, index + 1).join("/");
+
+      
+      let pathToSegment = "/" + segments.slice(0, index + 1).join("/");
+      
+      if (pathname.includes('/view/') && index >= 2) { 
+          // Assuming structure /dashboard/analytics/[view]
+          // The 'view' segment was filtered out. So if we are past 'analytics', we might need to inject 'view' back into the LINK href.
+          const parts = pathToSegment.split('/');
+          // parts = ['', 'dashboard', 'analytics', 'my-orders']
+          if (parts.length > 3) {
+             const before = parts.slice(0, 3).join('/'); // /dashboard/analytics
+             const after = parts.slice(3).join('/'); // my-orders
+             pathToSegment = `${before}/view/${after}`;
+          }
+      }
+
       const isExcludedSegment = segment === "create";
 
       return {
@@ -69,65 +103,65 @@ const TopHeader: React.FC<TopHeaderProps> = ({
   }, [lastSegment]);
 
   return (
-<nav className="sticky top-0 z-40 m-4 flex flex-row flex-wrap items-center justify-between rounded-xl p-2 backdrop-blur-xl bg-muted-foreground/20 px-3 sm:px-4 md:top-4"> 
-      <div>
-        <div className="flex flex-wrap items-center gap-3 min-w-0 ">
-          <div className="flex flex-wrap items-center text-sm text-muted-foreground">
-            {pathSegments.length > 0 ? (
-              pathSegments.map((segment, index) => {
-                const isLastSegment = index === pathSegments.length - 1;
-                const pathToSegment =
-                  "/" + pathSegments.slice(0, index + 1).join("/");
-                const isExcludedSegment = segment === "create";
+    <nav className="sticky top-0 z-40 m-4 flex flex-row flex-wrap items-center justify-between rounded-xl p-2 backdrop-blur-xl bg-muted-foreground/20 px-3 sm:px-4 md:top-4 gap-2"> 
+      {/* Left section: Breadcrumb and Create button */}
+      <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
+        {/* Breadcrumb navigation */}
+        <div className="flex flex-wrap items-center text-sm text-muted-foreground">
+          {pathSegments.length > 0 ? (
+            pathSegments.map((segment, index) => {
+              const isLastSegment = index === pathSegments.length - 1;
+              const pathToSegment =
+                "/" + pathSegments.slice(0, index + 1).join("/");
+              const isExcludedSegment = segment === "create";
 
-                return (
-                  <React.Fragment key={index}>
-                    {!isLastSegment && !isExcludedSegment ? (
-                      <Link
-                        prefetch={true}
-                        href={pathToSegment}
-                        className="text-sm font-normal text-navy-700 hover:underline text-muted-foreground hover:text-secondary-foreground"
-                      >
-                        {segment.replace(/-/g, " ").toLowerCase()}
-                      </Link>
-                    ) : (
-                      <span className="text-sm cursor-default font-normal text-navy-700 text-muted-foreground">
-                        {segment.replace(/-/g, " ").toLowerCase()}
-                      </span>
-                    )}
-                    {!isLastSegment && (
-                      <span className="mx-1 cursor-default text-sm text-navy-700 hover:text-navy-700 text-muted-foreground">
-                        /
-                      </span>
-                    )}
-                  </React.Fragment>
-                );
-              })
-            ) : (
-              <Link
-                prefetch={true}
-                href="/"
-                className="text-sm font-normal text-navy-700 hover:underline text-muted-foreground"
-              >
-                Home
-              </Link>
-            )}
-          </div>
-        </div>
-        <div className="flex gap-2 items-center">
-          <p className="shrink text-lg sm:text-[33px] capitalize text-navy-700 text-secondary-foreground">
-            <span className="font-bold capitalize">{displayTitle}</span>
-          </p>
-          {buttonLink && (
-            <Link prefetch={true} href={buttonLink} className="flex-shrink-0">
-              <Plus className="bg-primary text-primary-foreground hover:bg-primary/80 font-semibold h-8 w-8 p-2 rounded-full text-2xl text-[hsl(var(--primary-foreground))] transition-colors relative z-10 duration-300" />
+              return (
+                <React.Fragment key={index}>
+                  {!isLastSegment && !isExcludedSegment ? (
+                    <Link
+                      prefetch={true}
+                      href={pathToSegment}
+                      className="text-sm font-normal text-navy-700 hover:underline text-muted-foreground hover:text-secondary-foreground"
+                    >
+                      {formatSegmentName(segment)}
+                    </Link>
+                  ) : (
+                    <span className="text-sm cursor-default font-normal text-navy-700 text-muted-foreground">
+                      {formatSegmentName(segment)}
+                    </span>
+                  )}
+                  {!isLastSegment && (
+                    <span className="mx-1 cursor-default text-sm text-navy-700 hover:text-navy-700 text-muted-foreground">
+                      /
+                    </span>
+                  )}
+                </React.Fragment>
+              );
+            })
+          ) : (
+            <Link
+              prefetch={true}
+              href="/"
+              className="text-sm font-normal text-navy-700 hover:underline text-muted-foreground"
+            >
+              Home
             </Link>
           )}
         </div>
+        
+        {/* Create button - inline on desktop, wraps below on mobile */}
+        {buttonLink && (
+          <Link prefetch={true} href={buttonLink} className="flex-shrink-0 basis-full sm:basis-auto">
+            <div className="flex items-center gap-1 bg-primary text-primary-foreground hover:bg-primary/80 font-semibold px-3 py-1.5 rounded-full transition-colors w-fit">
+              <span className="text-sm font-semibold">Create</span>
+              <Plus className="h-4 w-4" />
+            </div>
+          </Link>
+        )}
       </div>
 
-      {/* Right side: user balance */}
-      <div className="flex-shrink-0">
+      {/* Right side: user balance - always stays on the right */}
+      <div className="flex-shrink-0 ml-auto">
         {user?.id ? <UserBalance /> : <StaticUserBalance />}
       </div>
       
