@@ -135,7 +135,7 @@ const PurchaseProduct = ({
               </div>
               <p className="text-lg">No purchases available</p>
               <Link
-                href="/"
+                href="/marketplace?displayProducts=true"
                 className="text-sm font-medium text-primary hover:text-primary/80 transition"
               >
                 Start Shopping →
@@ -272,7 +272,7 @@ const PurchaseProduct = ({
         {/* Continue shopping */}
         <div className="mt-6 sm:mt-8 text-center sm:text-right px-4 sm:px-0">
           <Link
-            href="/"
+            href="/marketplace?displayProducts=true"
             className="inline-flex items-center gap-1 sm:gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
           >
             Continue Shopping

@@ -51,7 +51,56 @@ const Page = () => {
   const [isTermsAccepted, setIsTermsAccepted] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [loading, setLoading] = useState(false);
+  
+  // Referral State
+  const [referralCode, setReferralCode] = useState("");
+  const [referralStatus, setReferralStatus] = useState<"idle" | "valid" | "invalid" | "checking">("idle");
+  const [referrerName, setReferrerName] = useState("");
+  const [referrerId, setReferrerId] = useState("");
+
   const router = useRouter();
+
+  // Parse URL for ref code
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get("ref");
+    if (ref) {
+      setReferralCode(ref);
+      validateReferral(ref);
+      // Set cookie for OAuth flow
+      document.cookie = `referralCode=${ref}; path=/; max-age=604800`; // 7 days
+    }
+  }, []);
+
+  const validateReferral = async (code: string) => {
+      if (!code) {
+          setReferralStatus("idle");
+          setReferrerName("");
+          setReferrerId("");
+          return;
+      }
+      setReferralStatus("checking");
+      try {
+          const res = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/check-referral-code?code=${code}`);
+          if (res.data.isValid) {
+              setReferralStatus("valid");
+              setReferrerName(res.data.referrerName);
+              setReferrerId(res.data.referrerId);
+              document.cookie = `referralCode=${code}; path=/; max-age=604800`; // Set cookie for OAuth
+              // toast.success(`Referral applied: ${res.data.referrerName}`);
+          } else {
+              setReferralStatus("invalid");
+              setReferrerName("");
+              setReferrerId("");
+              document.cookie = `referralCode=; path=/; max-age=0`; // Clear cookie
+              // toast.error("Invalid referral code");
+          }
+      } catch (e) {
+          console.error(e);
+          setReferralStatus("invalid");
+          document.cookie = `referralCode=; path=/; max-age=0`; // Clear cookie
+      }
+  };
 
   const checkSession = async () => {
     try {
@@ -76,7 +125,9 @@ const Page = () => {
           email,
           password,
           user_name: nameFromEmail,
+          user_name: nameFromEmail,
           role: "user",
+          referredBy: referrerId || undefined, // Send if valid
         },
         {
           headers: {
@@ -295,6 +346,85 @@ const Page = () => {
                       <p className="text-sm text-destructive">
                         {errors.password.message}
                       </p>
+                    )}
+                  </div>
+
+                  {/* Referral Code Logic */}
+                  <div className="space-y-2">
+                    {/* 1. Header / Toggle Link */}
+                    <div className="flex items-center justify-start gap-1">
+                       <Label>Referral Code</Label>
+                       {referralStatus === "idle" && !referralCode && (
+                          <span 
+                            onClick={() => setReferralStatus("idle")} // keeps it idle, just focus intention
+                            className="text-xs text-muted-foreground cursor-pointer hover:underline"
+                          >
+                            (Optional)
+                          </span>
+                       )}
+                    </div>
+
+                    {/* 2. Success State (Smart Field) */}
+                    {referralStatus === "valid" ? (
+                      <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 flex items-center justify-between group">
+                          <div className="flex items-center gap-3">
+                              <div className="h-8 w-8 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
+                                <span className="text-emerald-500 font-bold">✓</span>
+                              </div>
+                              <div className="text-sm">
+                                <p className="text-emerald-500 font-semibold">Referral Applied</p>
+                                <p className="text-muted-foreground text-xs">
+                                  Code <span className="font-mono text-foreground font-bold">{referralCode}</span>
+                                </p>
+                              </div>
+                          </div>
+                          <Button 
+                            type="button" 
+                            variant="ghost" 
+                            size="sm"
+                            className="text-muted-foreground hover:text-destructive h-8 px-2"
+                            onClick={() => {
+                              setReferralStatus("idle");
+                              setReferralCode("");
+                              setReferrerId("");
+                              setReferrerName("");
+                              document.cookie = `referralCode=; path=/; max-age=0`;
+                            }}
+                          >
+                            Change
+                          </Button>
+                      </div>
+                    ) : (
+                      /* 3. Input State (Idle / Invalid / Checking) */
+                      <div className="flex gap-2">
+                        <Input 
+                            placeholder="Enter code" 
+                            value={referralCode}
+                            onChange={(e) => setReferralCode(e.target.value)}
+                            disabled={referralStatus === "checking"}
+                            className={cn(
+                              referralStatus === "invalid" && "border-destructive focus-visible:ring-destructive"
+                            )}
+                        />
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          disabled={!referralCode || referralStatus === "checking"}
+                          onClick={() => validateReferral(referralCode)}
+                        >
+                          {referralStatus === "checking" ? <Loader2 className="h-4 w-4 animate-spin"/> : "Apply"}
+                        </Button>
+                      </div>
+                    )}
+
+                    {/* 4. Feedback Messages */}
+                    {referralStatus === "invalid" && (
+                       <p className="text-xs text-destructive mt-1">Invalid referral code. Please check and try again.</p>
+                    )}
+                    {referralStatus === "valid" && referrerName && (
+                       <p className="text-xs text-muted-foreground mt-1">
+                          Referred by: <span className="font-semibold text-foreground">{referrerName}</span>
+                       </p>
                     )}
                   </div>
 
