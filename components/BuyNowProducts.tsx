@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { ShoppingCartIcon } from "@heroicons/react/outline";
 import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
+import ProductEnrollmentModal from "@/components/ProductEnrollmentModal";
 
 type BuyNowButtonSize = "lg" | "md" | "sm" | "fit";
 
@@ -30,6 +31,9 @@ interface BuyNowProductsProps {
 interface Product {
   price?: number;
   id: string;
+  name?: string;
+  slug?: string;
+  images?: Array<{ image?: { url?: string } }>;
 }
 
 interface User {
@@ -52,6 +56,7 @@ const BuyNowProducts = ({
   icon,
 }: BuyNowProductsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isGuestModalOpen, setIsGuestModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const setCoinBalance = useSetCoinBalance();
@@ -59,10 +64,14 @@ const BuyNowProducts = ({
 
   const router = useRouter();
 
-  const handleBuyNow = (e) => {
+  // Get product image for modal
+  const productImage = (product as any)?.images?.[0]?.image?.url || "";
+
+  const handleBuyNow = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (user) {
+      // Logged-in user: existing credit-based flow
       const availableCredits = user.coinBalance ?? 0;
       if (availableCredits >= (product.price ?? 0)) {
         setIsModalOpen(true);
@@ -71,8 +80,8 @@ const BuyNowProducts = ({
         router.push(`/pricing`);
       }
     } else {
-      toast.error("Please login to Buy Product");
-      redirectToSignIn();
+      // Guest user: open enrollment modal for Razorpay payment
+      setIsGuestModalOpen(true);
     }
   };
 
@@ -134,14 +143,15 @@ const BuyNowProducts = ({
     <>
       <button
         onClick={(e) => handleBuyNow(e)}
-        className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden border border-border border-transparent rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90 tracking-wide shadow-lg transition duration-300 ${
-          SIZE_CLASS_MAP[size]
-        } ${className ?? ""}`}
+        className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden border border-border border-transparent rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90 tracking-wide shadow-lg transition duration-300 ${SIZE_CLASS_MAP[size]
+          } ${className ?? ""}`}
       >
         {/* {icon && <ShoppingCart className="w-4 h-4" />} */}
         <span className="relative z-10 flex items-center gap-2">Buy Now</span>
         {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
       </button>
+
+      {/* Logged-in user modal (credit-based purchase) */}
       {isModalOpen && (
         <SpaceModal
           title=""
@@ -202,8 +212,22 @@ const BuyNowProducts = ({
           </div>
         </SpaceModal>
       )}
+
+      {/* Guest user modal (Razorpay payment) */}
+      <ProductEnrollmentModal
+        isOpen={isGuestModalOpen}
+        onClose={() => setIsGuestModalOpen(false)}
+        product={{
+          id: product.id,
+          name: (product as any)?.name || "Product",
+          price: product.price ?? 0,
+          slug: (product as any)?.slug,
+          image: productImage,
+        }}
+      />
     </>
   );
 };
 
 export default BuyNowProducts;
+
