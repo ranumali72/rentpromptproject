@@ -1,0 +1,2708 @@
+"use client";
+
+import axios from "axios";
+import { useRouter } from "next/navigation";
+import React, { useEffect, useRef, useState } from "react";
+import Loader from "@/components/Loader";
+import { toast } from "sonner";
+import { v4 as uuidv4 } from "uuid";
+import Container from "@/components/ui/container";
+import { useSetCoinBalance } from "@/lib/userStore";
+
+import { BackButton } from "@/components/ui/helper/backbutton";
+import { useUser } from "@/app/context/UserContext";
+import { BackgroundBeams } from "@/components/ui/background-beams";
+import { ArrowLeft, SendHorizonal, StopCircleIcon, Paperclip, Image as ImageIcon, FileText, Plus, Mic, History, Zap, Sparkles, Shuffle, Volume2, Square, Send, Wand2, Globe, Wrench, Search, X, Settings2, MessageSquare, ChevronDown, SquarePen } from "lucide-react";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { Icons } from "@/components/Icons";
+import { fetchModelsByType } from "@/services/models/modelServices";
+import MultiModelSelector from "@/components/chat/multi-model-selector";
+import ModelSettingsComponent, { ModelSettings } from "@/components/chat/model-settings";
+import ComparisonOutput from "@/components/chat/comparison-output";
+import HistorySidebar from "@/components/chat/history-sidebar";
+import TextareaAutosize from "react-textarea-autosize";
+import { motion, AnimatePresence } from "framer-motion";
+import { cn } from "@/lib/utils";
+import { surprisePromptsData } from "@/components/generate/surprisePromptsData";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Input } from "@/components/ui/input";
+import { PromptSuggestions } from "@/components/generate/PromptSuggestions";
+
+type ModelBehaviorOverrides = Record<string, any>;
+
+const FREE_TEXT_TOKEN_LIMIT = 250000;
+
+interface ComparisonOutputState {
+  modelId: string;
+  modelName: string;
+  output: string;
+  loading: boolean;
+  error?: string;
+  cost: number;
+  overrides?: ModelBehaviorOverrides;
+  usage?: {
+    inputTokens?: number;
+    outputTokens?: number;
+    totalTokens?: number;
+  };
+}
+
+const Chatgpt = () => {
+  const router = useRouter();
+  const setCoinBalance = useSetCoinBalance();
+  const { user } = useUser();
+
+  // Free tier tracking - 2 inputs for text arena
+  const [freeInputsRemaining, setFreeInputsRemaining] = useState<number>(2);
+  const checkAuth = () => {
+    if (!user) {
+      toast.info("please login to continue");
+      router.push(`/sign-in?from=${encodeURIComponent(window.location.pathname)}`);
+      return false;
+    }
+    return true;
+  };
+
+  const [mode, setMode] = useState<'compare' | 'single'>('compare');
+  const [input, setInput] = useState("");
+  const [currentPrompt, setCurrentPrompt] = useState("");
+  const [selectedModels, setSelectedModels] = useState<string[]>([]);
+  const [allModels, setAllModels] = useState<any[]>([]);
+  const [comparisonOutputs, setComparisonOutputs] = useState<ComparisonOutputState[]>([]);
+  const [conversationMessages, setConversationMessages] = useState<{
+    id: string;
+    prompt: string;
+    images?: string[];
+    outputs: ComparisonOutputState[];
+    timestamp: string;
+  }[]>([]);
+
+  // Store chat histories per model combination
+  const [chatHistories, setChatHistories] = useState<Record<string, {
+    id: string;
+    prompt: string;
+    images?: string[];
+    outputs: ComparisonOutputState[];
+    timestamp: string;
+  }[]>>({});
+  const [modelOverrides, setModelOverrides] = useState<Record<string, ModelBehaviorOverrides>>({});
+  const [hasStartedChat, setHasStartedChat] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [currentChatId, setCurrentChatId] = useState<string | null>(null);
+  const [chatBaselineModels, setChatBaselineModels] = useState<string[]>([]);
+  const [isHistorySidebarOpen, setIsHistorySidebarOpen] = useState(false);
+  const [historyRefreshTrigger, setHistoryRefreshTrigger] = useState(0);
+  const [settings, setSettings] = useState<ModelSettings>({
+    systemPrompt: "",
+    temperature: 0.7,
+    maxTokens: 2000,
+    topP: 0.9,
+  });
+  const [isEnhancing, setIsEnhancing] = useState(false);
+  const [webSearchEnabled, setWebSearchEnabled] = useState(false);
+  const [zoomedModelId, setZoomedModelId] = useState<string | null>(null);
+  const [showMobileModelSelector, setShowMobileModelSelector] = useState(false);
+  const [modelSearch, setModelSearch] = useState("");
+  const abortControllersRef = useRef<Map<string, AbortController>>(new Map());
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const recognitionRef = useRef<any>(null);
+
+  // Attachment state
+  const [attachedFiles, setAttachedFiles] = useState<{ name: string; type: string; data: string; size: number }[]>([]);
+
+  // Helper function to get auth token from cookies
+  const getAuthToken = () => {
+    const cookies = document.cookie.split('; ');
+    const tokenCookie = cookies.find(cookie => cookie.startsWith('payload-token='));
+    return tokenCookie ? tokenCookie.split('=')[1] : null;
+  };
+
+  // Generate unique key for model combination
+  const getModelKey = (models: string[]) => {
+    return [...models].sort().join('|');
+  };
+
+
+  // Fetch all models
+  useEffect(() => {
+    const fetchModels = async () => {
+      try {
+        const response = await fetchModelsByType('text', 1, 100);
+        if (response.data) {
+          setAllModels(response.data);
+
+          // Set GPT-4o as default selected model
+          const gpt4oModel = response.data.find((model: any) =>
+            model.name.toLowerCase().includes('gpt-4o') ||
+            model.name.toLowerCase().includes('gpt4o')
+          );
+
+          if (gpt4oModel && selectedModels.length === 0) {
+            setSelectedModels([gpt4oModel.id]);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch models:', error);
+      }
+    };
+    fetchModels();
+  }, []);
+
+  // Helper function to generate a proper title from user message
+  // Generate intelligent chat title using AI
+  const generateChatTitle = async (userMessage: string): Promise<string> => {
+    try {
+      // Use a fast model (GPT-4o-mini or similar) to generate title
+      const titleModel = allModels.find(m => m.id === 'gpt-4o-mini') || allModels[0];
+      if (!titleModel) {
+        return userMessage.slice(0, 50) + (userMessage.length > 50 ? '...' : '');
+      }
+
+      const titlePrompt = `Generate a concise, descriptive title (15-20 words maximum) for a conversation that starts with this user message. The title should capture the main topic or question. Return ONLY the title, nothing else.\n\nUser message: "${userMessage}"`;
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${titleModel.id}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({
+            prompt: titlePrompt,
+            temperature: 0.3,
+            maxTokens: 50,
+          }),
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        let title = data.result || data.text || '';
+        // Clean up the title
+        title = title.replace(/^["']|["']$/g, '').trim();
+        // Limit to reasonable length
+        if (title.length > 100) {
+          title = title.slice(0, 100) + '...';
+        }
+        return title || userMessage.slice(0, 50) + (userMessage.length > 50 ? '...' : '');
+      }
+    } catch (error) {
+      console.error('Failed to generate title:', error);
+    }
+
+    // Fallback to simple truncation
+    return userMessage.slice(0, 50) + (userMessage.length > 50 ? '...' : '');
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!checkAuth()) return;
+    if (!input.trim() || selectedModels.length === 0) {
+      if (selectedModels.length === 0) {
+        toast.info("Please select at least one model");
+      }
+      return;
+    }
+
+    const prompt = input.trim();
+    setCurrentPrompt(prompt);
+    setInput("");
+    const filesToSubmit = [...attachedFiles];
+    setAttachedFiles([]);
+    setHasStartedChat(true);
+
+    await handleComparisonSubmit(prompt, selectedModels, settings, filesToSubmit);
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmit(e as any);
+    }
+  };
+
+  // Voice input handlers
+  const startVoiceInput = () => {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      toast.error('Voice input is not supported in your browser');
+      return;
+    }
+
+    try {
+      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+      const recognition = new SpeechRecognition();
+
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US'; // English language support
+
+      recognition.onstart = () => {
+        setIsListening(true);
+        toast.success('Listening... Speak now');
+      };
+
+      recognition.onresult = (event: any) => {
+        let interimTranscript = '';
+        let finalTranscript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript + ' ';
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+
+        if (finalTranscript) {
+          setInput(prev => prev + finalTranscript);
+        }
+      };
+
+      recognition.onerror = (event: any) => {
+        console.error('Speech recognition error:', event.error);
+        setIsListening(false);
+
+        if (event.error === 'no-speech') {
+          toast.error('No speech detected. Please try again.');
+        } else if (event.error === 'not-allowed') {
+          toast.error('Microphone access denied. Please allow microphone access.');
+        } else {
+          toast.error('Voice input error. Please try again.');
+        }
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch (error) {
+      console.error('Failed to start voice input:', error);
+      toast.error('Failed to start voice input');
+      setIsListening(false);
+    }
+  };
+
+  const stopVoiceInput = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
+      setIsListening(false);
+      toast.info('Voice input stopped');
+    }
+  };
+
+  const toggleVoiceInput = () => {
+    if (isListening) {
+      stopVoiceInput();
+    } else {
+      startVoiceInput();
+    }
+  };
+
+  // File Upload Handlers
+  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      Array.from(files).forEach((file) => {
+        // Limit total attachments
+        if (attachedFiles.length >= 5) {
+          toast.warning("Maximum 5 files allowed");
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setAttachedFiles((prev) => [
+            ...prev,
+            {
+              name: file.name,
+              type: file.type,
+              data: reader.result as string,
+              size: file.size,
+            },
+          ]);
+        };
+        reader.readAsDataURL(file);
+      });
+      // Reset input
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const removeFile = (index: number) => {
+    setAttachedFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  // Surprise Me Handler
+  const handleSurpriseMe = () => {
+    if (!checkAuth()) return;
+    const prompts = surprisePromptsData.text;
+    if (prompts && prompts.length > 0) {
+      const randomPrompt = prompts[Math.floor(Math.random() * prompts.length)];
+      setInput(randomPrompt);
+    } else {
+      toast.error("No surprise prompts available.");
+    }
+  };
+
+  // Magic Prompt Handler
+  const handleMagicPrompt = async () => {
+    if (!checkAuth()) return;
+    if (!input.trim()) {
+      toast.error("Please enter a prompt to enhance.");
+      return;
+    }
+
+    setIsEnhancing(true);
+    try {
+      // Use the first selected model or a default text model
+      let enhancerModelId = selectedModels[0];
+
+      if (!enhancerModelId) {
+        // Fallback to searching for a GPT-4o model if available
+        const gptModel = allModels.find(m => m.name.toLowerCase().includes('gpt-4o'));
+        enhancerModelId = gptModel?.id;
+      }
+
+      if (!enhancerModelId) {
+        toast.error("No model available for enhancement.");
+        setIsEnhancing(false);
+        return;
+      }
+
+      const magicPrompt = `Rewrite the following user prompt to be more descriptive, detailed, and optimized for an AI assistant. Keep the core intent but add clarity and richness. Return ONLY the enhanced prompt, no conversational filler.\n\nUser Prompt: "${input}"`;
+
+      const token = getAuthToken();
+      const headers: any = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const { data: runResponse } = await axios.post(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${enhancerModelId}`,
+        {
+          obj: { prompt: magicPrompt, key: 'prod', source: 'text-arena' },
+          settings: { temperature: 0.7, max_tokens: 500 },
+        },
+        { headers, withCredentials: true }
+      );
+
+      if (runResponse.success && runResponse.output) {
+        let enhancedText = "";
+        const raw = runResponse.output;
+        if (typeof raw === 'string') {
+          try {
+            const parsed = JSON.parse(raw);
+            enhancedText = parsed.result || parsed.text || raw;
+          } catch {
+            enhancedText = raw;
+          }
+        } else {
+          enhancedText = raw.result || raw.text || JSON.stringify(raw);
+        }
+
+        enhancedText = enhancedText.replace(/^"|"$/g, '').trim();
+        setInput(enhancedText);
+        toast.success("Prompt enhanced magically! ✨");
+      } else {
+        toast.error("Could not enhance prompt.");
+      }
+    } catch (error) {
+      console.error("Magic prompt failed", error);
+      toast.error("Magic prompt failed.");
+    } finally {
+      setIsEnhancing(false);
+    }
+  };
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+    };
+  }, []);
+
+  // Comparison mode submit handler
+  const handleComparisonSubmit = async (
+    prompt: string,
+    selectedModels: string[],
+    settings: ModelSettings,
+    files: { name: string; type: string; data: string; size: number }[] = []
+  ) => {
+    // Determine which models should run (only the zoomed one if it exists)
+    const isAnyZoomed = !!zoomedModelId;
+
+    // Initialize outputs: 
+    // Selected models get a loading state and cleared output.
+    // Unselected models (that were previously there) stay as they were.
+    const initialOutputs = comparisonOutputs.map((out) => {
+      const isSelected = selectedModels.includes(out.modelId);
+      const isRunning = isSelected && (!isAnyZoomed || zoomedModelId === out.modelId);
+
+      if (isRunning) {
+        return {
+          ...out,
+          output: '',
+          loading: true,
+          error: undefined
+        };
+      }
+      return {
+        ...out,
+        loading: false
+      };
+    });
+
+    // Add any completely new models that weren't in comparisonOutputs yet
+    const existingIds = comparisonOutputs.map(o => o.modelId);
+    const trulyNewModels = selectedModels.filter(id => !existingIds.includes(id));
+
+    trulyNewModels.forEach(modelId => {
+      const model = allModels.find((m) => m.id === modelId);
+      const overrides = modelOverrides[modelId] || {};
+      initialOutputs.push({
+        modelId,
+        modelName: model?.name || 'Unknown Model',
+        output: '',
+        loading: true,
+        cost: model?.cost || 0,
+        overrides,
+        error: undefined
+      });
+    });
+
+    // Create new conversation turn
+    const conversationId = uuidv4();
+    const newConversationTurn = {
+      id: conversationId,
+      prompt,
+      images: files.filter(f => f.type.startsWith('image/')).map(f => f.data),
+      files: files.filter(f => !f.type.startsWith('image/')).map(f => ({
+        name: f.name,
+        type: f.type,
+        data: f.data,
+        size: f.size
+      })),
+      outputs: initialOutputs,
+      timestamp: new Date().toISOString(),
+    };
+
+    // Add to conversation messages
+    setConversationMessages((prev) => [...prev, newConversationTurn]);
+    setComparisonOutputs(initialOutputs);
+
+    // Save to chat histories for current model combination
+    const modelKey = getModelKey(selectedModels);
+    setChatHistories((prev) => ({
+      ...prev,
+      [modelKey]: [...(prev[modelKey] || []), newConversationTurn],
+    }));
+
+    // Run all models in parallel (or just the zoomed one)
+    const promises = selectedModels.map(async (modelId, index) => {
+      // Skip if another model is zoomed in
+      if (isAnyZoomed && zoomedModelId !== modelId) return;
+
+      const model = allModels.find((m) => m.id === modelId);
+      const isVisionCapable = model?.imageinput || model?.imageinputopt;
+      const hasImages = files.some(f => f.type.startsWith('image/'));
+
+      if (hasImages && !isVisionCapable) {
+        setComparisonOutputs((prev) =>
+          prev.map((output) =>
+            output.modelId === modelId
+              ? { ...output, loading: false, error: 'This model does not support image input.' }
+              : output
+          )
+        );
+
+        // Update conversation message
+        setConversationMessages((prev) => {
+          const updated = [...prev];
+          const lastTurn = updated[updated.length - 1];
+          if (lastTurn) {
+            lastTurn.outputs = lastTurn.outputs.map((output) =>
+              output.modelId === modelId
+                ? { ...output, loading: false, error: 'This model does not support image input.' }
+                : output
+            );
+          }
+          return updated;
+        });
+
+        return {
+          modelId,
+          modelName: model?.name || 'Unknown Model',
+          content: 'This model does not support image input.',
+          cost: 0,
+        };
+      }
+
+      const controller = new AbortController();
+      abortControllersRef.current.set(modelId, controller);
+      let timeoutChecker: NodeJS.Timeout | null = null;
+
+      try {
+        const token = getAuthToken();
+        const headers: any = {
+          'Content-Type': 'application/json',
+        };
+
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`;
+        }
+
+        const requestPayload = {
+          obj: {
+            prompt: settings.systemPrompt
+              ? `${settings.systemPrompt}\n\n${prompt}`
+              : prompt,
+            key: 'prod',
+            source: 'text-arena',
+            image: files.filter(f => f.type.startsWith('image/')).length > 0 ? files.filter(f => f.type.startsWith('image/'))[0].data : null,
+            images: files.filter(f => f.type.startsWith('image/')).map(f => f.data),
+            files: files.filter(f => !f.type.startsWith('image/')).map(f => ({
+              name: f.name,
+              type: f.type,
+              data: f.data,
+              size: f.size
+            })),
+          },
+          url: files.length > 0 ? files[0].data : null,
+          settings: {
+            ...settings,
+            ...modelOverrides[modelId],
+            // Robust naming for backend compatibility
+            max_tokens: modelOverrides[modelId]?.maxTokens ?? settings.maxTokens,
+            maxtokens: modelOverrides[modelId]?.maxTokens ?? settings.maxTokens,
+            max_completion_tokens: modelOverrides[modelId]?.maxTokens ?? settings.maxTokens,
+            temperature: modelOverrides[modelId]?.temperature ?? settings.temperature,
+            top_p: modelOverrides[modelId]?.topP ?? settings.topP,
+            topP: modelOverrides[modelId]?.topP ?? settings.topP,
+          },
+        };
+
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModelStream/${modelId}`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(requestPayload),
+            credentials: 'include',
+            signal: controller.signal,
+          }
+        );
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || 'Generation failed');
+        }
+
+        const reader = response.body?.getReader();
+        const decoder = new TextDecoder();
+        let accumulatedContent = "";
+        let usageData: any = {};
+        let lastChunkTime = Date.now();
+        const TIMEOUT_MS = 10000; // 10 seconds timeout (reduced for faster feedback)
+
+        // Set up a timeout checker to detect stuck streams
+        timeoutChecker = setInterval(() => {
+          const timeSinceLastChunk = Date.now() - lastChunkTime;
+          if (timeSinceLastChunk > TIMEOUT_MS) {
+            if (timeoutChecker) clearInterval(timeoutChecker);
+            controller.abort();
+
+            setComparisonOutputs((prev) =>
+              prev.map((output) =>
+                output.modelId === modelId
+                  ? { ...output, loading: false, error: 'This model failed to respond. Please try a different model.' }
+                  : output
+              )
+            );
+
+            setConversationMessages((prev) => {
+              const lastTurnIndex = prev.length - 1;
+              if (lastTurnIndex < 0) return prev;
+              const lastTurn = prev[lastTurnIndex];
+              const updatedTurn = {
+                ...lastTurn,
+                outputs: lastTurn.outputs.map((output) =>
+                  output.modelId === modelId
+                    ? { ...output, loading: false, error: 'This model failed to respond. Please try a different model.' }
+                    : output
+                )
+              };
+              const newMessages = [...prev];
+              newMessages[lastTurnIndex] = updatedTurn;
+              return newMessages;
+            });
+          }
+        }, 5000); // Check every 5 seconds
+
+        if (reader) {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) {
+              if (timeoutChecker) clearInterval(timeoutChecker);
+              break;
+            }
+
+            lastChunkTime = Date.now(); // Update last chunk time
+            const chunk = decoder.decode(value, { stream: true });
+            const lines = chunk.split('\n');
+
+            for (const line of lines) {
+              if (line.startsWith('data: ')) {
+                try {
+                  const data = JSON.parse(line.slice(6));
+
+                  if (data.error) {
+                    throw new Error(data.error);
+                  }
+
+                  if (data.content) {
+                    accumulatedContent += data.content;
+
+                    // Update output progressively
+                    setComparisonOutputs((prev) =>
+                      prev.map((output) =>
+                        output.modelId === modelId
+                          ? { ...output, output: accumulatedContent }
+                          : output
+                      )
+                    );
+
+                    // Also update in conversation messages
+                    setConversationMessages((prev) => {
+                      const lastTurnIndex = prev.length - 1;
+                      if (lastTurnIndex < 0) return prev;
+                      const lastTurn = prev[lastTurnIndex];
+                      const updatedTurn = {
+                        ...lastTurn,
+                        outputs: lastTurn.outputs.map((output) =>
+                          output.modelId === modelId
+                            ? { ...output, output: accumulatedContent }
+                            : output
+                        )
+                      };
+                      const newMessages = [...prev];
+                      newMessages[lastTurnIndex] = updatedTurn;
+                      return newMessages;
+                    });
+                  }
+
+                  if (data.usage) {
+                    usageData = data.usage;
+                  }
+
+                  if (data.done) {
+                    // Final update with loading false
+                    setComparisonOutputs((prev) =>
+                      prev.map((output) =>
+                        output.modelId === modelId
+                          ? { ...output, loading: false }
+                          : output
+                      )
+                    );
+
+                    setConversationMessages((prev) => {
+                      const lastTurnIndex = prev.length - 1;
+                      if (lastTurnIndex < 0) return prev;
+                      const lastTurn = prev[lastTurnIndex];
+                      const updatedTurn = {
+                        ...lastTurn,
+                        outputs: lastTurn.outputs.map((output) =>
+                          output.modelId === modelId
+                            ? { ...output, loading: false }
+                            : output
+                        )
+                      };
+                      const newMessages = [...prev];
+                      newMessages[lastTurnIndex] = updatedTurn;
+                      return newMessages;
+                    });
+                  }
+                } catch (parseError) {
+                  console.error('Error parsing SSE data:', parseError);
+                }
+              }
+            }
+          }
+        }
+
+        // IMPORTANT: Ensure loading is set to false after stream completes
+        // This handles cases where the backend doesn't send a "done" event
+        setComparisonOutputs((prev) =>
+          prev.map((output) =>
+            output.modelId === modelId
+              ? { ...output, output: accumulatedContent, loading: false }
+              : output
+          )
+        );
+
+        setConversationMessages((prev) => {
+          const lastTurnIndex = prev.length - 1;
+          if (lastTurnIndex < 0) return prev;
+
+          // Create completely new objects to ensure React detects the change
+          const updatedMessages = prev.map((turn, idx) => {
+            if (idx !== lastTurnIndex) return turn;
+
+            return {
+              ...turn,
+              outputs: turn.outputs.map((output) => ({
+                ...output,
+                ...(output.modelId === modelId
+                  ? { output: accumulatedContent, loading: false }
+                  : {})
+              }))
+            };
+          });
+
+          return updatedMessages;
+        });
+
+        const finalOutputContent = accumulatedContent || 'No valid response from model.';
+
+        // Check if we got an empty response (model failed to generate)
+        if (!accumulatedContent || accumulatedContent.trim() === '') {
+          setComparisonOutputs((prev) =>
+            prev.map((output) =>
+              output.modelId === modelId
+                ? { ...output, loading: false, error: 'This model failed to respond. Please try a different model.' }
+                : output
+            )
+          );
+
+          setConversationMessages((prev) => {
+            const lastTurnIndex = prev.length - 1;
+            if (lastTurnIndex < 0) return prev;
+            const lastTurn = prev[lastTurnIndex];
+            const updatedTurn = {
+              ...lastTurn,
+              outputs: lastTurn.outputs.map((output) =>
+                output.modelId === modelId
+                  ? { ...output, loading: false, error: 'This model failed to respond. Please try a different model.' }
+                  : output
+              )
+            };
+            const newMessages = [...prev];
+            newMessages[lastTurnIndex] = updatedTurn;
+            return newMessages;
+          });
+
+          return null;
+        }
+
+        // Deduct credits and collect cost
+        const model = allModels.find((m) => m.id === modelId);
+        let cost = 0;
+        if (model) {
+          const purchaseResult = await handlePurchase(model, usageData || {});
+          cost = purchaseResult?.cost || 0;
+        }
+
+        // Return the output for chat history
+        return {
+          modelId,
+          modelName: model?.name || 'Unknown Model',
+          content: finalOutputContent,
+          cost,
+        };
+      } catch (error: any) {
+        console.error('Model API Error:', error.response?.data || error.message);
+
+        if (axios.isCancel(error)) {
+          setComparisonOutputs((prev) =>
+            prev.map((output) =>
+              output.modelId === modelId
+                ? { ...output, loading: false, error: 'Request canceled' }
+                : output
+            )
+          );
+        } else {
+          let errorMessage = 'Failed to generate response';
+
+          if (error.response?.status === 403) {
+            errorMessage = error.response.data?.message || 'Insufficient credits or access denied';
+          } else if (error.response?.status === 400) {
+            errorMessage = error.response.data?.message || 'Invalid request format';
+          } else if (error.response?.data?.message) {
+            errorMessage = error.response.data.message;
+          } else if (error.message) {
+            errorMessage = error.message;
+          }
+
+          setComparisonOutputs((prev) =>
+            prev.map((output) =>
+              output.modelId === modelId
+                ? {
+                  ...output,
+                  loading: false,
+                  error: errorMessage,
+                }
+                : output
+            )
+          );
+        }
+        return null; // Return null for failed promises
+      } finally {
+        if (timeoutChecker) {
+          clearInterval(timeoutChecker);
+        }
+        abortControllersRef.current.delete(modelId);
+      }
+    });
+
+    const results = await Promise.all(promises);
+
+    // Save chat history with actual outputs
+    const assistantMessages = results.filter((result) => result !== null) as { modelId: string; modelName: string; content: string; cost: number }[];
+
+    if (assistantMessages.length > 0) {
+      const totalCost = assistantMessages.reduce((sum, r) => sum + (r.cost || 0), 0);
+      if (totalCost > 0) {
+        toast.success(
+          <div className="flex items-center gap-1.5 font-medium">
+            <span>Deducted</span>
+            <span className="text-yellow-500 font-bold">{totalCost.toFixed(6)}</span>
+            <Image
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+              alt="Joules"
+              width={16}
+              height={16}
+              className="inline"
+            />
+          </div>
+        );
+      }
+      saveChatHistory(prompt, assistantMessages);
+    }
+
+    // Update coin balance after all requests
+    try {
+      const userRes = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+        { credentials: 'include' }
+      );
+      if (userRes.ok) {
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      }
+    } catch (error) {
+      console.error('Failed to update balance:', error);
+    }
+  };
+
+  const handleComparisonStop = () => {
+    abortControllersRef.current.forEach((controller) => controller.abort());
+    abortControllersRef.current.clear();
+    setComparisonOutputs((prev) =>
+      prev.map((output) =>
+        output.loading ? { ...output, loading: false, error: 'Stopped by user' } : output
+      )
+    );
+  };
+
+  const handleModelOverridesChange = (modelId: string, overrides: ModelBehaviorOverrides | null) => {
+    setModelOverrides((prev) => {
+      if (!overrides) {
+        const { [modelId]: _removed, ...rest } = prev;
+        return rest;
+      }
+      return { ...prev, [modelId]: overrides };
+    });
+
+    setComparisonOutputs((prev) =>
+      prev.map((output) =>
+        output.modelId === modelId ? { ...output, overrides: overrides || undefined } : output
+      )
+    );
+  };
+
+  const handleModelChange = async (currentModelId: string, newModelId: string) => {
+    if (currentModelId === newModelId) return;
+
+    const newModel = allModels.find((model) => model.id === newModelId);
+    if (!newModel) {
+      toast.error('Selected model is unavailable');
+      return;
+    }
+
+    const existingController = abortControllersRef.current.get(currentModelId);
+    if (existingController) {
+      existingController.abort();
+      abortControllersRef.current.delete(currentModelId);
+    }
+
+    const prompt = currentPrompt;
+    const shouldFetch = Boolean(prompt);
+
+    setSelectedModels((prev) =>
+      prev.map((id) => (id === currentModelId ? newModelId : id))
+    );
+
+    setModelOverrides((prev) => {
+      const { [currentModelId]: _removed, ...rest } = prev;
+      return rest;
+    });
+
+    setComparisonOutputs((prev) =>
+      prev.map((output) =>
+        output.modelId === currentModelId
+          ? {
+            ...output,
+            modelId: newModelId,
+            modelName: newModel.name || 'Unknown Model',
+            cost: newModel.cost || 0,
+            output: shouldFetch ? '' : output.output,
+            loading: shouldFetch,
+            error: undefined,
+            overrides: modelOverrides[newModelId] || undefined,
+          }
+          : output
+      )
+    );
+
+    if (!shouldFetch) {
+      return;
+    }
+
+    const controller = new AbortController();
+    abortControllersRef.current.set(newModelId, controller);
+
+    try {
+      const token = getAuthToken();
+      const headers: any = {
+        'Content-Type': 'application/json',
+      };
+
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      const appliedSettings = {
+        temperature: modelOverrides[newModelId]?.temperature ?? settings.temperature,
+        maxTokens: modelOverrides[newModelId]?.maxTokens ?? settings.maxTokens,
+        topP: modelOverrides[newModelId]?.topP ?? settings.topP,
+      };
+
+      const requestPayload = {
+        obj: {
+          prompt: settings.systemPrompt
+            ? `${settings.systemPrompt}\n\n${prompt}`
+            : prompt,
+          key: 'prod',
+          source: 'text-arena',
+        },
+        url: null,
+        settings: {
+          max_tokens: appliedSettings.maxTokens,
+          maxtokens: appliedSettings.maxTokens,
+          max_completion_tokens: appliedSettings.maxTokens,
+          temperature: appliedSettings.temperature,
+          top_p: appliedSettings.topP,
+          topP: appliedSettings.topP,
+        },
+      };
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModelStream/${newModelId}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestPayload),
+          credentials: 'include',
+          signal: controller.signal,
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Generation failed');
+      }
+
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let accumulatedContent = "";
+      let usageData: any = {};
+
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              try {
+                const data = JSON.parse(line.slice(6));
+
+                if (data.error) {
+                  throw new Error(data.error);
+                }
+
+                if (data.content) {
+                  accumulatedContent += data.content;
+
+                  setComparisonOutputs((prev) =>
+                    prev.map((output) =>
+                      output.modelId === newModelId
+                        ? { ...output, output: accumulatedContent }
+                        : output
+                    )
+                  );
+
+                  setConversationMessages((prev) => {
+                    const lastTurnIndex = prev.length - 1;
+                    if (lastTurnIndex < 0) return prev;
+                    const lastTurn = prev[lastTurnIndex];
+                    const updatedTurn = {
+                      ...lastTurn,
+                      outputs: lastTurn.outputs.map((output) =>
+                        output.modelId === newModelId
+                          ? { ...output, output: accumulatedContent }
+                          : output
+                      )
+                    };
+                    const newMessages = [...prev];
+                    newMessages[lastTurnIndex] = updatedTurn;
+                    return newMessages;
+                  });
+                }
+
+                if (data.usage) {
+                  usageData = data.usage;
+                }
+
+                if (data.done) {
+                  setComparisonOutputs((prev) =>
+                    prev.map((output) =>
+                      output.modelId === newModelId
+                        ? { ...output, loading: false }
+                        : output
+                    )
+                  );
+
+                  setConversationMessages((prev) => {
+                    const lastTurnIndex = prev.length - 1;
+                    if (lastTurnIndex < 0) return prev;
+                    const lastTurn = prev[lastTurnIndex];
+                    const updatedTurn = {
+                      ...lastTurn,
+                      outputs: lastTurn.outputs.map((output) =>
+                        output.modelId === newModelId
+                          ? { ...output, loading: false }
+                          : output
+                      )
+                    };
+                    const newMessages = [...prev];
+                    newMessages[lastTurnIndex] = updatedTurn;
+                    return newMessages;
+                  });
+                }
+              } catch (parseError) {
+                console.error('Error parsing SSE data:', parseError);
+              }
+            }
+          }
+        }
+      }
+
+      // Deduct credits and show toast
+      const purchaseResult = await handlePurchase(newModel, usageData || {});
+      const cost = purchaseResult?.cost || 0;
+      if (cost > 0) {
+        toast.success(
+          <div className="flex items-center gap-1.5 font-medium">
+            <span>Deducted</span>
+            <span className="text-yellow-500 font-bold">{cost.toFixed(6)}</span>
+            <Image
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+              alt="Joules"
+              width={16}
+              height={16}
+              className="inline"
+            />
+          </div>
+        );
+      }
+    } catch (error: any) {
+      if (axios.isCancel(error)) {
+        setComparisonOutputs((prev) =>
+          prev.map((output) =>
+            output.modelId === newModelId
+              ? { ...output, loading: false, error: 'Request canceled' }
+              : output
+          )
+        );
+      } else {
+        let errorMessage = 'Failed to generate response';
+
+        if (error.response?.status === 403) {
+          errorMessage =
+            error.response.data?.message || 'Insufficient credits or access denied';
+        } else if (error.response?.status === 400) {
+          errorMessage =
+            error.response.data?.message || 'Invalid request format';
+        } else if (error.response?.data?.message) {
+          errorMessage = error.response.data.message;
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+
+        setComparisonOutputs((prev) =>
+          prev.map((output) =>
+            output.modelId === newModelId
+              ? { ...output, loading: false, error: errorMessage }
+              : output
+          )
+        );
+
+        setConversationMessages((prev) => {
+          const updated = [...prev];
+          const lastTurn = updated[updated.length - 1];
+          if (lastTurn) {
+            lastTurn.outputs = lastTurn.outputs.map((output) =>
+              output.modelId === newModelId
+                ? { ...output, loading: false, error: errorMessage }
+                : output
+            );
+          }
+          return updated;
+        });
+        toast.error(errorMessage);
+      }
+    } finally {
+      abortControllersRef.current.delete(newModelId);
+    }
+  };
+
+  const handleRetry = async (modelId: string) => {
+    if (!currentPrompt) {
+      toast.error('No prompt to retry');
+      return;
+    }
+
+    // Set loading state for this model
+    setComparisonOutputs((prev) =>
+      prev.map((output) =>
+        output.modelId === modelId
+          ? { ...output, loading: true, error: undefined, output: '' }
+          : output
+      )
+    );
+
+    const model = allModels.find((m) => m.id === modelId);
+    const isVisionCapable = model?.imageinput || model?.imageinputopt;
+    const hasImages = attachedFiles.some(f => f.type.startsWith('image/'));
+
+    if (hasImages && !isVisionCapable) {
+      setComparisonOutputs((prev) =>
+        prev.map((output) =>
+          output.modelId === modelId
+            ? { ...output, loading: false, error: 'This model does not support image input.' }
+            : output
+        )
+      );
+      toast.error('This model does not support image input.');
+      return;
+    }
+
+    const controller = new AbortController();
+    abortControllersRef.current.set(modelId, controller);
+
+    try {
+      const token = getAuthToken();
+      const headers: any = {
+        'Content-Type': 'application/json',
+      };
+
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      const requestPayload = {
+        obj: {
+          prompt: settings.systemPrompt
+            ? `${settings.systemPrompt}\n\n${currentPrompt}`
+            : currentPrompt,
+          key: 'prod',
+          source: 'text-arena',
+        },
+        url: null,
+        settings: {
+          ...settings,
+          ...modelOverrides[modelId],
+          // Robust naming for backend compatibility
+          max_tokens: modelOverrides[modelId]?.maxTokens ?? settings.maxTokens,
+          maxtokens: modelOverrides[modelId]?.maxTokens ?? settings.maxTokens,
+          max_completion_tokens: modelOverrides[modelId]?.maxTokens ?? settings.maxTokens,
+          temperature: modelOverrides[modelId]?.temperature ?? settings.temperature,
+          top_p: modelOverrides[modelId]?.topP ?? settings.topP,
+          topP: modelOverrides[modelId]?.topP ?? settings.topP,
+        },
+      };
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModelStream/${modelId}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestPayload),
+          credentials: 'include',
+          signal: controller.signal,
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Generation failed');
+      }
+
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let accumulatedContent = "";
+      let usageData: any = {};
+
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              try {
+                const data = JSON.parse(line.slice(6));
+
+                if (data.error) {
+                  throw new Error(data.error);
+                }
+
+                if (data.content) {
+                  accumulatedContent += data.content;
+
+                  setComparisonOutputs((prev) =>
+                    prev.map((output) =>
+                      output.modelId === modelId
+                        ? { ...output, output: accumulatedContent }
+                        : output
+                    )
+                  );
+
+                  setConversationMessages((prev) => {
+                    const lastTurnIndex = prev.length - 1;
+                    if (lastTurnIndex < 0) return prev;
+                    const lastTurn = prev[lastTurnIndex];
+                    const updatedTurn = {
+                      ...lastTurn,
+                      outputs: lastTurn.outputs.map((output) =>
+                        output.modelId === modelId
+                          ? { ...output, output: accumulatedContent }
+                          : output
+                      )
+                    };
+                    const newMessages = [...prev];
+                    newMessages[lastTurnIndex] = updatedTurn;
+                    return newMessages;
+                  });
+                }
+
+                if (data.usage) {
+                  usageData = data.usage;
+                }
+
+                if (data.done) {
+                  setComparisonOutputs((prev) =>
+                    prev.map((output) =>
+                      output.modelId === modelId
+                        ? { ...output, loading: false }
+                        : output
+                    )
+                  );
+
+                  setConversationMessages((prev) => {
+                    const lastTurnIndex = prev.length - 1;
+                    if (lastTurnIndex < 0) return prev;
+                    const lastTurn = prev[lastTurnIndex];
+                    const updatedTurn = {
+                      ...lastTurn,
+                      outputs: lastTurn.outputs.map((output) =>
+                        output.modelId === modelId
+                          ? { ...output, loading: false }
+                          : output
+                      )
+                    };
+                    const newMessages = [...prev];
+                    newMessages[lastTurnIndex] = updatedTurn;
+                    return newMessages;
+                  });
+                }
+              } catch (parseError) {
+                console.error('Error parsing SSE data:', parseError);
+              }
+            }
+          }
+        }
+      }
+
+      const model = allModels.find((m) => m.id === modelId);
+      if (model) {
+        const purchaseResult = await handlePurchase(model, usageData || {});
+        const cost = purchaseResult?.cost || 0;
+        if (cost > 0) {
+          toast.success(
+            <div className="flex items-center gap-1.5 font-medium">
+              <span>Deducted</span>
+              <span className="text-yellow-500 font-bold">{cost.toFixed(6)}</span>
+              <Image
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                alt="Joules"
+                width={16}
+                height={16}
+                className="inline"
+              />
+            </div>
+          );
+        }
+      }
+    } catch (error: any) {
+      if (axios.isCancel(error)) {
+        setComparisonOutputs((prev) =>
+          prev.map((output) =>
+            output.modelId === modelId
+              ? { ...output, loading: false, error: 'Request canceled' }
+              : output
+          )
+        );
+      } else {
+        let errorMessage = 'Failed to generate response';
+
+        if (error.response?.status === 403) {
+          errorMessage =
+            error.response.data?.message || 'Insufficient credits or access denied';
+        } else if (error.response?.status === 400) {
+          errorMessage =
+            error.response.data?.message || 'Invalid request format';
+        } else if (error.response?.data?.message) {
+          errorMessage = error.response.data.message;
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+
+        setComparisonOutputs((prev) =>
+          prev.map((output) =>
+            output.modelId === modelId
+              ? { ...output, loading: false, error: errorMessage }
+              : output
+          )
+        );
+
+        setConversationMessages((prev) => {
+          const updated = [...prev];
+          const lastTurn = updated[updated.length - 1];
+          if (lastTurn) {
+            lastTurn.outputs = lastTurn.outputs.map((output) =>
+              output.modelId === modelId
+                ? { ...output, loading: false, error: errorMessage }
+                : output
+            );
+          }
+          return updated;
+        });
+        toast.error(errorMessage);
+      }
+    } finally {
+      abortControllersRef.current.delete(modelId);
+    }
+  };
+
+  const handlePurchase = async (model: any, usage: any = {}) => {
+    try {
+      // Free tier logic for text/vision models
+      const isTextFreeTier = false; // DISABLED - backend handles ALL free tier logic for text-arena
+      // ((user as any)?.freeTextTokensUsed || 0) < FREE_TEXT_TOKEN_LIMIT;
+
+      if (isTextFreeTier && (usage.inputTokens || usage.outputTokens)) {
+        try {
+          await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/track-text-usage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              inputTokens: usage.inputTokens || 0,
+              outputTokens: usage.outputTokens || 0,
+            }),
+          });
+          const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: "include" });
+          if (userRes.ok) {
+            const userData = await userRes.json();
+            setCoinBalance(userData.data.coinBalance);
+          }
+          // Update free inputs remaining
+          const freeInputsUsed = (user as any)?.freeTextInputsUsed || 0;
+          const remaining = Math.max(0, 2 - freeInputsUsed);
+          setFreeInputsRemaining(remaining);
+
+          // Show toast like Image Arena
+          if (remaining === 0) {
+            toast.info('Last free input used! Coins will be deducted for next generation.');
+          } else {
+            toast.success(
+              `Free input used! ${remaining} free input${remaining === 1 ? '' : 's'} remaining.`
+            );
+          }
+          return { success: true, cost: 0 };
+        } catch (err) {
+          console.error('Track text usage error:', err);
+        }
+      }
+
+      const hasUsageBasedPricing = Boolean(
+        ((model.type === 'text' || model.type === 'vision') && (model.inputTokenRate || model.outputTokenRate)) ||
+        (model.type === 'image' && model.baseImageRate) ||
+        ((model.type === 'audio' || model.type === 'video') && model.costPerSecond)
+      );
+
+      const endpoint = hasUsageBasedPricing
+        ? '/api/purchaseGenerateUsageBased'
+        : '/api/purchaseGenerateText';
+
+      const requestBody = hasUsageBasedPricing
+        ? { modelId: model.id, usage }
+        : { modelId: model.id };
+
+      const purchaseResponse = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}${endpoint}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(requestBody),
+        }
+      );
+      const purchaseData = await purchaseResponse.json();
+
+      if (purchaseData.status === "success") {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: "include" });
+        if (userRes.ok) {
+          const userData = await userRes.json();
+          setCoinBalance(userData.data.coinBalance);
+          return { success: true, cost: purchaseData.details?.costBreakdown?.totalCost || model.cost || 0 };
+        }
+      } else if (purchaseData.status === "error") {
+        if (purchaseData.message?.includes("Insufficient")) {
+          toast.error(purchaseData.message);
+        }
+      }
+      return { success: false, cost: 0 };
+    } catch (err) {
+      console.error("Purchase error", err);
+      return { success: false, cost: 0 };
+    }
+  };
+
+  // Calculate total cost
+  const getTotalCost = () => {
+    return selectedModels.reduce((sum, modelId) => {
+      const model = allModels.find((m) => m.id === modelId);
+      return sum + (model?.cost || 0);
+    }, 0);
+  };
+
+  // Save chat history
+  const saveChatHistory = async (userMessage: string, assistantMessages: { modelId: string; modelName: string; content: string }[]) => {
+    try {
+      // Check if selected models have changed since the start of this chat
+      const modelsChanged = currentChatId && (
+        selectedModels.length !== chatBaselineModels.length ||
+        !selectedModels.every(id => chatBaselineModels.includes(id))
+      );
+
+      // Generate intelligent title for new chats only
+      const isNewChat = !currentChatId || modelsChanged;
+      let chatTitle = userMessage.slice(0, 50) + (userMessage.length > 50 ? '...' : '');
+
+      if (isNewChat && conversationMessages.length === 0) {
+        // Only generate AI title for the very first message in a new chat
+        chatTitle = await generateChatTitle(userMessage);
+      }
+
+      const chatData = {
+        title: chatTitle,
+        mode,
+        chatType: 'text-generation',
+        user: user.id,
+        messages: [
+          ...conversationMessages.flatMap((msg) => [
+            {
+              role: 'user',
+              content: msg.prompt,
+              timestamp: msg.timestamp,
+              images: (msg as any).images?.map((url: string) => ({ url })),
+              files: (msg as any).files?.map((f: any) => ({ name: f.name, type: f.type, data: f.data, size: f.size }))
+            },
+            ...msg.outputs.map((out) => ({
+              role: 'assistant',
+              content: out.output,
+              modelId: out.modelId,
+              modelName: out.modelName,
+              timestamp: msg.timestamp,
+            })),
+          ]),
+          {
+            role: 'user',
+            content: userMessage,
+            timestamp: new Date().toISOString(),
+            images: attachedFiles.filter(f => f.type.startsWith('image/')).map(f => ({ url: f.data })),
+            files: attachedFiles.filter(f => !f.type.startsWith('image/')).map(f => ({ name: f.name, type: f.type, data: f.data, size: f.size }))
+          },
+          ...assistantMessages.map((msg) => ({
+            role: 'assistant',
+            content: msg.content,
+            modelId: msg.modelId,
+            modelName: msg.modelName,
+            timestamp: new Date().toISOString(),
+          })),
+        ],
+        systemPrompt: settings.systemPrompt,
+        settings: {
+          temperature: settings.temperature,
+          maxTokens: settings.maxTokens,
+          topP: settings.topP,
+        },
+        selectedModels: selectedModels.map((id) => ({ modelId: id })),
+      };
+
+      console.log('💾 Saving chat history:', { chatData, currentChatId, modelsChanged });
+
+      const headers = {
+        'Content-Type': 'application/json',
+      };
+
+      if (currentChatId && !modelsChanged) {
+        // Update existing chat
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatHistory/${currentChatId}`,
+          {
+            method: 'PATCH',
+            headers,
+            credentials: 'include',
+            body: JSON.stringify(chatData),
+          }
+        );
+
+        if (response.ok) {
+          console.log('✅ Chat history updated successfully');
+          setHistoryRefreshTrigger(prev => prev + 1); // Trigger history refresh
+        } else {
+          const error = await response.text();
+          console.error('❌ Failed to update chat history:', response.status, error);
+        }
+      } else {
+        // Create new chat (either because none exists or models changed)
+        if (modelsChanged) {
+          console.log('🔄 Models changed, starting new chat history');
+        }
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatHistory`,
+          {
+            method: 'POST',
+            headers,
+            credentials: 'include',
+            body: JSON.stringify(chatData),
+          }
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+          console.log('✅ Chat history created:', data);
+          setCurrentChatId(data.doc.id);
+          setChatBaselineModels([...selectedModels]); // Update baseline to current selection
+          setHistoryRefreshTrigger(prev => prev + 1); // Trigger history refresh
+        } else {
+          const error = await response.text();
+          console.error('❌ Failed to create chat history:', response.status, error);
+        }
+      }
+    } catch (error) {
+      console.error('❌ Failed to save chat history:', error);
+    }
+  };
+
+  // Load chat from history
+  const handleLoadChat = (chat: any) => {
+    // Mode is now derived automatically from selectedModels
+    const models = chat.selectedModels.map((m: any) => m.modelId);
+    setSelectedModels(models);
+    setChatBaselineModels(models);
+    setCurrentChatId(chat.id);
+
+    // Reconstruct conversation messages
+    const validMessages = chat.messages || [];
+    const conversationTurns: any[] = [];
+    let currentTurn: any = null;
+
+    validMessages.forEach((msg: any) => {
+      if (msg.role === 'user') {
+        if (currentTurn) {
+          conversationTurns.push(currentTurn);
+        }
+        currentTurn = {
+          id: uuidv4(),
+          prompt: msg.content,
+          images: msg.images?.map((img: any) => img.url) || [],
+          files: msg.files || [],
+          outputs: [],
+          timestamp: msg.timestamp || new Date().toISOString(),
+        };
+      } else if (msg.role === 'assistant' && currentTurn) {
+        const model = allModels.find((m) => m.id === msg.modelId);
+        currentTurn.outputs.push({
+          modelId: msg.modelId,
+          modelName: msg.modelName || model?.name || 'Unknown Model',
+          output: msg.content,
+          loading: false,
+          cost: model?.cost || 0,
+        });
+      }
+    });
+
+    if (currentTurn) {
+      conversationTurns.push(currentTurn);
+    }
+
+    if (conversationTurns.length > 0) {
+      setConversationMessages(conversationTurns);
+      // Set the last turn's outputs as the current comparison outputs
+      setComparisonOutputs(conversationTurns[conversationTurns.length - 1].outputs);
+      // Set the last user prompt as current prompt context
+      setCurrentPrompt(conversationTurns[conversationTurns.length - 1].prompt);
+      setHasStartedChat(true);
+    } else {
+      setConversationMessages([]);
+      setComparisonOutputs([]);
+    }
+  };
+
+  // Start new chat
+  const handleNewChat = () => {
+    setCurrentChatId(null);
+    setInput('');
+    setCurrentPrompt('');
+    setComparisonOutputs([]);
+    setConversationMessages([]);
+    setHasStartedChat(false);
+  };
+
+
+  const handleModelsSelectionChange = (newModels: string[]) => {
+    setSelectedModels(newModels);
+
+    // Sync comparison outputs: 
+    setComparisonOutputs((prev) => {
+      // 1. Filter to only keep outputs for currently selected models
+      const filtered = prev.filter(output => newModels.includes(output.modelId));
+
+      // 2. Add outputs for newly selected models
+      const addedIds = newModels.filter(id => !prev.some(o => o.modelId === id));
+      const newOutputs = addedIds.map(id => {
+        const model = allModels.find(m => m.id === id);
+        return {
+          modelId: id,
+          modelName: model?.name || id,
+          output: '',
+          loading: false,
+          cost: model?.cost || 0,
+          error: undefined,
+          overrides: modelOverrides[id]
+        };
+      });
+
+      return [...filtered, ...newOutputs];
+    });
+  };
+
+  // Automatically switch mode based on model selection count
+  useEffect(() => {
+    if (selectedModels.length === 1) {
+      setMode('single');
+    } else if (selectedModels.length > 1) {
+      setMode('compare');
+    }
+  }, [selectedModels.length]);
+
+  return (
+    <>
+      <Loader />
+      <Container>
+        <div className="pt-12 md:pt-20 px-0 md:px-4 relative">
+          <BackgroundBeams className="absolute inset-0 z-0 opacity-40" />
+          {/* Top Bar with Add Model & System Prompt */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-1 md:mb-4 px-0.5 md:px-2 mt-8 md:mt-0 relative z-30">
+            {/* Row 1 for Mobile: Action Buttons */}
+            <div className="flex items-center justify-between w-full md:w-auto gap-2 order-first md:order-last">
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleNewChat}
+                  className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
+                  title="New Chat"
+                >
+                  <SquarePen className="h-[22px] w-[22px] md:h-3.5 md:w-3.5 md:hidden" />
+                  <Plus className="h-3.5 w-3.5 hidden md:block" />
+                  <span className="hidden md:inline">New Chat</span>
+                </Button>
+
+                {/* History Button - Moved here for Mobile swap */}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsHistorySidebarOpen(!isHistorySidebarOpen)}
+                  className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
+                  title="History"
+                >
+                  <History className="h-[22px] w-[22px] md:h-3.5 md:w-3.5" />
+                  <span className="hidden md:inline">History</span>
+                </Button>
+              </div>
+
+              {/* System Prompt - Moved to the right for Mobile swap */}
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[14px] md:text-[11px] px-3"
+                    title="System Prompt & Model Settings"
+                  >
+                    <MessageSquare className="h-[22px] w-[22px] md:h-3.5 md:w-3.5" />
+                    System Prompt
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[calc(100vw-20px)] md:w-[420px] bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-2xl shadow-xl z-[9999]" align="end" sideOffset={8}>
+                  <div className="space-y-4">
+                    <div>
+                      <h4 className="font-bold text-base text-[hsl(var(--foreground))] mb-1">
+                        System Prompt
+                      </h4>
+                      <p className="text-xs text-[hsl(var(--muted-foreground))]">
+                        Define how the AI models should behave
+                      </p>
+                    </div>
+
+                    <div className="space-y-3">
+                      <TextareaAutosize
+                        value={settings.systemPrompt}
+                        onChange={(e) => setSettings((prev) => ({ ...prev, systemPrompt: e.target.value }))}
+                        minRows={4}
+                        maxRows={10}
+                        placeholder="e.g., You are a helpful assistant who always answers in rhymes..."
+                        className="w-full px-4 py-3 text-sm placeholder:text-muted-foreground bg-[hsl(var(--background))] border-2 border-[hsl(var(--border))] text-[hsl(var(--foreground))] rounded-xl focus:border-[hsl(var(--primary))] transition-colors scrollbar-hide"
+                      />
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
+
+            <div className="w-full md:w-auto order-last md:order-first mt-2 md:mt-0">
+              <MultiModelSelector
+                models={allModels}
+                selectedModels={selectedModels}
+                onModelsChange={handleModelsSelectionChange}
+                maxModels={4}
+                hasImageAttached={attachedFiles.some(f => f.type.startsWith('image/'))}
+              />
+            </div>
+          </div>
+
+          <main className={cn(
+            "flex flex-col relative text-[hsl(var(--foreground))]",
+            (!hasStartedChat || selectedModels.length === 0)
+              ? "min-h-[calc(100vh-10rem)] overflow-visible pb-12"
+              : "h-[calc(93vh-5rem)] max-md:h-[calc(83vh-5rem)] overflow-hidden"
+          )}>
+            {/* Unified Interface */}
+            <div className="flex flex-col h-full">
+
+              {/* Dynamic Content Area */}
+              <div className="flex-1 flex flex-col overflow-hidden">
+                {/* Global Hidden File Input */}
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  className="hidden"
+                  multiple
+                  onChange={onFileChange}
+                  accept="image/*,.pdf,.doc,.docx,.txt"
+                />
+                {!hasStartedChat || selectedModels.length === 0 ? (
+                  /* Center Input - Initial State */
+                  <div className="flex-1 flex items-start md:items-center justify-center pt-44 px-2 pb-2 md:p-8">
+                    <div className="w-full max-w-3xl md:space-y-8">
+                      <div className="text-center mb-16 md:mb-8 mt-10 md:mt-12">
+                        <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-0 md:mb-6 overflow-hidden">
+                          <Icons.logo className="h-16 w-16 fill-white" />
+                        </div>
+                      </div>
+
+
+                      {/* Center Input Form */}
+                      <div className="w-full mx-auto px-2 z-20">
+                        {/* File Attachment Previews moved inside input box */}
+
+                        {/* DESKTOP VIEW - Initial Input */}
+                        <div className="hidden md:block">
+                          <div className="bg-[hsl(var(--card))]/80 backdrop-blur-md border border-white/20 rounded-[2rem] shadow-2xl overflow-visible relative transition-all duration-300 hover:shadow-white/5 hover:border-white/40 group">
+                            <div className="px-6 py-3 relative z-10">
+                              {/* File Attachment Previews - Now Inside */}
+                              {attachedFiles.length > 0 && (
+                                <div className="flex flex-wrap gap-2 mb-3 mt-1">
+                                  {attachedFiles.map((file, idx) => (
+                                    <div key={idx} className="relative group/file">
+                                      {file.type.startsWith('image/') ? (
+                                        <div className="w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm">
+                                          <img src={file.data} alt={file.name} className="w-full h-full object-cover" />
+                                        </div>
+                                      ) : (
+                                        <div className="flex items-center gap-2 px-3 py-2 bg-[hsl(var(--secondary))]/50 rounded-xl border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm">
+                                          <FileText className="w-4 h-4 text-blue-500" />
+                                          <span className="text-xs font-medium truncate max-w-[100px]">{file.name}</span>
+                                        </div>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => removeFile(idx)}
+                                        className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover/file:opacity-100 transition-opacity shadow-md hover:bg-red-600 z-30"
+                                      >
+                                        <X className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                              <form onSubmit={handleSubmit}>
+                                <div className="relative">
+                                  <TextareaAutosize
+                                    ref={inputRef}
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    onKeyDown={handleKeyPress}
+                                    placeholder="Ask me anything..."
+                                    minRows={1}
+                                    maxRows={5}
+                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-lg resize-none py-2 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
+                                  />
+
+                                  {/* Magic Prompt Button */}
+                                  <div className="absolute top-1/2 -translate-y-1/2 right-2 z-20">
+                                    <button
+                                      type="button"
+                                      onClick={handleMagicPrompt}
+                                      disabled={isEnhancing || !input.trim()}
+                                      className={cn(
+                                        "p-3 rounded-full transition-all duration-200",
+                                        isEnhancing
+                                          ? "bg-violet-500/20 text-violet-600"
+                                          : "bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 text-[hsl(var(--muted-foreground))] hover:from-violet-500/20 hover:to-fuchsia-500/20 hover:text-violet-600"
+                                      )}
+                                      title="Enhance prompt"
+                                    >
+                                      <Sparkles className={cn("w-7 h-7", isEnhancing && "animate-spin")} />
+                                    </button>
+                                  </div>
+                                </div>
+                              </form>
+                            </div>
+
+                            {/* Bottom Toolbar */}
+                            <div className="flex items-center justify-between gap-2 py-3 px-6 bg-[hsl(var(--secondary))]/30 rounded-b-[2rem] border-t border-[hsl(var(--border))]/50">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                {/* Plus Icon - Attachment Popover */}
+                                {attachedFiles.length === 0 && (
+                                  <Popover>
+                                    <PopoverTrigger asChild>
+                                      <button className="flex items-center justify-center w-9 h-9 rounded-full bg-[hsl(var(--secondary))]/50 hover:bg-[hsl(var(--secondary))] border border-[hsl(var(--border))]/50 transition-all hover:scale-105">
+                                        <Plus className="w-5 h-5 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]" />
+                                      </button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-48 p-2 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl shadow-xl z-[9999]" align="start" sideOffset={8}>
+                                      <div className="space-y-1">
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="sm"
+                                          onClick={() => {
+                                            if (fileInputRef.current) {
+                                              fileInputRef.current.accept = "image/*";
+                                              fileInputRef.current.click();
+                                            }
+                                          }}
+                                          className="w-full justify-start gap-2 text-sm hover:bg-[hsl(var(--accent))]"
+                                        >
+                                          <span>📷</span>
+                                          <span>Add Photo</span>
+                                        </Button>
+                                      </div>
+                                    </PopoverContent>
+                                  </Popover>
+                                )}
+
+                                {/* Surprise Me Button */}
+                                <button
+                                  onClick={handleSurpriseMe}
+                                  className="flex items-center gap-2 h-9 px-4 rounded-full text-xs font-semibold bg-[hsl(var(--secondary))]/60 text-[hsl(var(--muted-foreground))] border border-[hsl(var(--border))]/50 hover:bg-[hsl(var(--secondary))] hover:text-pink-500 transition-all hover:scale-105"
+                                  title="Surprise me"
+                                >
+                                  <Shuffle className="w-4 h-4 text-pink-500" />
+                                  <span>Surprise Me</span>
+                                </button>
+
+                                {/* Web Search Toggle */}
+                                <button
+                                  onClick={() => setWebSearchEnabled(!webSearchEnabled)}
+                                  className={cn(
+                                    "flex items-center gap-2 h-9 px-4 rounded-full text-xs font-semibold transition-all hover:scale-105",
+                                    webSearchEnabled
+                                      ? "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border border-[hsl(var(--primary))]/30"
+                                      : "bg-[hsl(var(--secondary))]/60 text-[hsl(var(--muted-foreground))] border border-[hsl(var(--border))]/50 hover:bg-[hsl(var(--secondary))] hover:text-cyan-500"
+                                  )}
+                                  title="Web search"
+                                >
+                                  <Globe className={cn("w-4 h-4", webSearchEnabled ? "text-cyan-500" : "text-[hsl(var(--muted-foreground))]")} />
+                                  <span>Web Search</span>
+                                  {webSearchEnabled && <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-pulse" />}
+                                </button>
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                {/* Voice Button */}
+                                <button
+                                  onClick={toggleVoiceInput}
+                                  className={cn(
+                                    "flex items-center justify-center w-9 h-9 rounded-full transition-all duration-200 hover:scale-105",
+                                    isListening
+                                      ? "bg-red-500 text-white animate-pulse shadow-md shadow-red-500/20"
+                                      : "bg-[hsl(var(--secondary))]/50 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))]"
+                                  )}
+                                >
+                                  {isListening ? <Volume2 className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+                                </button>
+
+                                <button
+                                  onClick={(e) => handleSubmit(e as any)}
+                                  disabled={!input.trim() || selectedModels.length === 0 || (attachedFiles.some(f => f.type.startsWith('image/')) && selectedModels.some(id => {
+                                    const model = allModels.find(m => m.id === id);
+                                    return model && !(model.imageinput || model.imageinputopt);
+                                  }))}
+                                  className={cn(
+                                    "flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200 shrink-0",
+                                    !input.trim() || selectedModels.length === 0 || (attachedFiles.some(f => f.type.startsWith('image/')) && selectedModels.some(id => {
+                                      const model = allModels.find(m => m.id === id);
+                                      return model && !(model.imageinput || model.imageinputopt);
+                                    }))
+                                      ? "bg-[hsl(var(--secondary))]/50 text-[hsl(var(--muted-foreground))]/50 cursor-not-allowed"
+                                      : "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-lg shadow-[hsl(var(--primary))]/25 hover:shadow-[hsl(var(--primary))]/40 hover:scale-105 active:scale-95 max-md:bg-transparent max-md:shadow-none max-md:text-[hsl(var(--primary))]"
+                                  )}
+                                >
+                                  <SendHorizonal className="w-5 h-5" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                        </div>
+
+                        {/* MOBILE VIEW - Initial Input (Ai-fista style) */}
+                        <div className="md:hidden space-y-4">
+                          <div className="bg-[hsl(var(--background))]/80 backdrop-blur-md border border-white rounded-3xl shadow-xl overflow-hidden group">
+                            <div className="px-4 pt-3 pb-1 relative z-10">
+                              {/* File Previews Inside Mobile Initial Input */}
+                              {attachedFiles.length > 0 && (
+                                <div className="flex flex-wrap gap-2 mb-2">
+                                  {attachedFiles.map((file, idx) => (
+                                    <div key={idx} className="relative group/file">
+                                      {file.type.startsWith('image/') ? (
+                                        <div className="w-10 h-10 rounded-lg overflow-hidden border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm">
+                                          <img src={file.data} alt={file.name} className="w-full h-full object-cover" />
+                                        </div>
+                                      ) : (
+                                        <div className="flex items-center gap-1.5 px-2 py-1 bg-[hsl(var(--secondary))]/50 rounded-lg border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm text-[10px]">
+                                          <FileText className="w-3 h-3 text-blue-500" />
+                                          <span className="font-medium truncate max-w-[70px]">{file.name}</span>
+                                        </div>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => removeFile(idx)}
+                                        className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover/file:opacity-100 transition-opacity shadow-md hover:bg-red-600 z-30"
+                                      >
+                                        <X className="w-2.5 h-2.5" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                              <form onSubmit={handleSubmit}>
+                                <div className="relative">
+                                  <TextareaAutosize
+                                    ref={inputRef}
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    placeholder="Ask me anything..."
+                                    minRows={1}
+                                    maxRows={5}
+                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-base resize-none py-2 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={handleMagicPrompt}
+                                    disabled={isEnhancing || !input.trim()}
+                                    className="absolute top-1 right-0 p-1.5 rounded-full"
+                                  >
+                                    <Sparkles className={cn("w-4 h-4 text-violet-500", isEnhancing && "animate-spin")} />
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 py-0 px-4 bg-[hsl(var(--card))]/90 border-t border-white/20 relative z-20">
+                              <div className="flex items-center gap-0">
+                                {/* Upload Media Button */}
+                                {attachedFiles.length === 0 && (
+                                  <button
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 transition-all"
+                                    title="Upload Media"
+                                  >
+                                    <Plus className="w-10 h-10" />
+                                  </button>
+                                )}
+
+                                {/* Surprise Me Button */}
+                                <button
+                                  onClick={handleSurpriseMe}
+                                  className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 hover:text-pink-500 transition-all"
+                                  title="Surprise Me"
+                                >
+                                  <Shuffle className="w-10 h-10 text-pink-500" />
+                                </button>
+
+                                {/* Web Search Toggle */}
+                                <button
+                                  onClick={() => setWebSearchEnabled(!webSearchEnabled)}
+                                  className={cn(
+                                    "flex items-center justify-center w-14 h-14 -mx-1 rounded-full border-none transition-all relative",
+                                    webSearchEnabled
+                                      ? "bg-[hsl(var(--primary))]/10"
+                                      : "bg-transparent hover:bg-[hsl(var(--accent))]/20"
+                                  )}
+                                  title="Web Search"
+                                >
+                                  <Globe className={cn("w-10 h-10", webSearchEnabled ? "text-cyan-500" : "text-[hsl(var(--foreground))]")} />
+                                  {webSearchEnabled && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-cyan-500 animate-pulse border-2 border-[hsl(var(--card))]" />}
+                                </button>
+                              </div>
+
+                              <div className="flex items-center gap-0">
+                                {/* Voice Button */}
+                                <button
+                                  onClick={toggleVoiceInput}
+                                  className={cn(
+                                    "flex items-center justify-center w-14 h-14 -mx-1 rounded-full border-none transition-all",
+                                    isListening
+                                      ? "bg-red-500 text-white animate-pulse"
+                                      : "bg-transparent hover:bg-[hsl(var(--accent))]/20"
+                                  )}
+                                  title="Voice Input"
+                                >
+                                  {isListening ? <Volume2 className="w-10 h-10" /> : <Mic className="w-10 h-10" />}
+                                </button>
+
+                                {/* Send Button */}
+                                <button
+                                  onClick={(e) => handleSubmit(e as any)}
+                                  disabled={!input.trim() || selectedModels.length === 0}
+                                  className={cn(
+                                    "flex items-center justify-center w-14 h-14 rounded-full shadow-lg transition-all border-none focus:outline-none focus:ring-0",
+                                    !input.trim() || selectedModels.length === 0
+                                      ? "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] cursor-not-allowed"
+                                      : "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:scale-105 active:scale-95"
+                                  )}
+                                  title="Send"
+                                >
+                                  <SendHorizonal className="w-10 h-10" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex justify-center w-full mt-0.5">
+                          <PromptSuggestions
+                            activeTab="text"
+                            onSelect={(prompt) => {
+                              if (checkAuth()) {
+                                setInput(prompt);
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  /* Bottom Input with Outputs - Models Selected */
+                  <>
+                    {/* Outputs Area */}
+                    {/* Outputs Area - Wrapped to take available space */}
+                    <div className="flex-1 overflow-y-auto min-h-0 relative scrollbar-hide">
+                      <ComparisonOutput
+                        outputs={comparisonOutputs}
+                        userPrompt={currentPrompt}
+                        models={allModels}
+                        onModelChange={(currentId, newId) => {
+                          const newModels = selectedModels.map((id) => (id === currentId ? newId : id));
+
+                          // Save current conversation to chat histories before switching
+                          const currentKey = getModelKey(selectedModels);
+                          setChatHistories((prev) => ({
+                            ...prev,
+                            [currentKey]: conversationMessages,
+                          }));
+
+                          // Check if history exists for new model combination
+                          const newKey = getModelKey(newModels);
+                          const existingHistory = chatHistories[newKey];
+
+                          // Update selected models
+                          setSelectedModels(newModels);
+
+                          // Update comparison outputs to match new models
+                          setComparisonOutputs((prev) => {
+                            // Remove the old model's output and add the new model's output
+                            const filtered = prev.filter(output => output.modelId !== currentId);
+                            const newModel = allModels.find(m => m.id === newId);
+                            const newOutput = {
+                              modelId: newId,
+                              modelName: newModel?.name || newId,
+                              output: '',
+                              loading: false,
+                              cost: newModel?.cost || 0,
+                              error: undefined,
+                              overrides: modelOverrides[newId]
+                            };
+                            return [...filtered, newOutput];
+                          });
+
+                          if (existingHistory && existingHistory.length > 0) {
+                            // Load existing history
+                            setConversationMessages(existingHistory);
+
+                            // Update outputs to match the last turn in history
+                            const lastTurn = existingHistory[existingHistory.length - 1];
+                            setComparisonOutputs(lastTurn.outputs);
+                            setCurrentPrompt(lastTurn.prompt);
+                            setChatBaselineModels(newModels);
+                          } else {
+                            // Start fresh for this combination
+                            setCurrentChatId(null);
+                            setChatBaselineModels(newModels);
+                          }
+                        }}
+                        onModelSettingsChange={(modelId, newSettings) => {
+                          // Update modelOverrides map
+                          setModelOverrides((prev) => {
+                            if (newSettings === null) {
+                              const updated = { ...prev };
+                              delete updated[modelId];
+                              return updated;
+                            }
+                            return {
+                              ...prev,
+                              [modelId]: { ...prev[modelId], ...newSettings },
+                            };
+                          });
+
+                          // Sync with comparisonOutputs to update UI in real-time
+                          setComparisonOutputs((prev) =>
+                            prev.map((output) =>
+                              output.modelId === modelId
+                                ? { ...output, overrides: newSettings === null ? undefined : { ...output.overrides, ...newSettings } }
+                                : output
+                            )
+                          );
+                        }}
+                        onRetry={handleRetry}
+                        onEditMessage={(messageText) => {
+                          setInput(messageText);
+                          // Focus the input field
+                          setTimeout(() => {
+                            inputRef.current?.focus();
+                          }, 100);
+                        }}
+                        globalSettings={settings}
+                        messages={conversationMessages}
+                        hasImageAttached={attachedFiles.some(f => f.type.startsWith('image/'))}
+                        fullscreenModelId={zoomedModelId}
+                        onFullscreenModelChange={setZoomedModelId}
+                      />
+                    </div>
+
+                    {/* Bottom Input - After Chat Started */}
+                    <div className="py-3 bg-transparent">
+                      <div className="w-full mx-auto px-2 z-20">
+                        {/* File Attachment Previews moved inside input box */}
+
+                        {/* DESKTOP VIEW - Bottom Input */}
+                        <div className="hidden md:block">
+                          <div className="bg-[hsl(var(--background))]/80 backdrop-blur-md border border-white/20 rounded-3xl shadow-lg overflow-visible relative transition-all duration-300 group">
+                            <div className="px-4 py-1 relative z-10">
+                              {/* File Previews Inside Bottom Input */}
+                              {attachedFiles.length > 0 && (
+                                <div className="flex flex-wrap gap-2 mb-2 mt-1">
+                                  {attachedFiles.map((file, idx) => (
+                                    <div key={idx} className="relative group/file">
+                                      {file.type.startsWith('image/') ? (
+                                        <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg overflow-hidden border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm">
+                                          <img src={file.data} alt={file.name} className="w-full h-full object-cover" />
+                                        </div>
+                                      ) : (
+                                        <div className="flex items-center gap-1.5 px-2 py-1 bg-[hsl(var(--secondary))]/50 rounded-lg border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm text-[9px]">
+                                          <FileText className="w-3 h-3 text-blue-500" />
+                                          <span className="font-medium truncate max-w-[70px]">{file.name}</span>
+                                        </div>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => removeFile(idx)}
+                                        className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover/file:opacity-100 transition-opacity shadow-md hover:bg-red-600 z-30"
+                                      >
+                                        <X className="w-2.5 h-2.5" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                              <form onSubmit={handleSubmit}>
+                                <div className="relative">
+                                  <TextareaAutosize
+                                    ref={inputRef}
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    onKeyDown={handleKeyPress}
+                                    placeholder="Ask me anything..."
+                                    disabled={comparisonOutputs.some((o) => o.loading)}
+                                    minRows={1}
+                                    maxRows={5}
+                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-base resize-none py-2 pr-16 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
+                                  />
+
+                                  {/* Magic Prompt Button */}
+                                  <div className="absolute top-1/2 -translate-y-1/2 right-3 z-20">
+                                    <button
+                                      type="button"
+                                      onClick={handleMagicPrompt}
+                                      disabled={isEnhancing || !input.trim()}
+                                      className={cn(
+                                        "p-2 rounded-full transition-all duration-200 shadow-sm",
+                                        isEnhancing
+                                          ? "bg-violet-500/30 text-violet-600"
+                                          : "bg-gradient-to-r from-violet-500/20 to-fuchsia-500/20 text-violet-600 hover:from-violet-500/30 hover:to-fuchsia-500/30 hover:scale-110"
+                                      )}
+                                      title="Enhance prompt"
+                                    >
+                                      <Sparkles className={cn("w-5 h-5", isEnhancing && "animate-spin")} />
+                                    </button>
+                                  </div>
+                                </div>
+                              </form>
+                            </div>
+
+                            {/* Bottom Toolbar */}
+                            <div className="flex items-center justify-between gap-2 py-1.5 px-4 bg-[hsl(var(--secondary))]/20 rounded-b-3xl">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                {/* Plus Icon - Attachment Popover */}
+                                {attachedFiles.length === 0 && (
+                                  <Popover>
+                                    <PopoverTrigger asChild>
+                                      <button className="flex items-center justify-center w-7 h-7 rounded-full bg-[hsl(var(--secondary))]/80 hover:bg-[hsl(var(--secondary))] border border-[hsl(var(--border))]/50 transition-all hover:scale-105">
+                                        <Plus className="w-3.5 h-3.5 text-[hsl(var(--foreground))]" />
+                                      </button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-48 p-2 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl" align="start">
+                                      <div className="space-y-1">
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="sm"
+                                          onClick={() => {
+                                            if (fileInputRef.current) {
+                                              fileInputRef.current.accept = "image/*";
+                                              fileInputRef.current.click();
+                                            }
+                                          }}
+                                          className="w-full justify-start gap-2 text-sm hover:bg-[hsl(var(--accent))]"
+                                        >
+                                          <span>📷</span>
+                                          <span>Add Photo</span>
+                                        </Button>
+                                      </div>
+                                    </PopoverContent>
+                                  </Popover>
+                                )}
+
+                                {/* Surprise Me Button */}
+                                <button
+                                  onClick={handleSurpriseMe}
+                                  className="flex items-center gap-1.5 h-7 px-2.5 rounded-full text-[10px] font-semibold bg-[hsl(var(--secondary))]/60 text-[hsl(var(--muted-foreground))] border border-[hsl(var(--border))]/50 hover:bg-[hsl(var(--secondary))] hover:text-pink-500 transition-all hover:scale-105"
+                                  title="Surprise me"
+                                >
+                                  <Shuffle className="w-3 h-3 text-pink-500" />
+                                  <span>Surprise Me</span>
+                                </button>
+
+                                {/* Web Search Toggle */}
+                                <button
+                                  onClick={() => setWebSearchEnabled(!webSearchEnabled)}
+                                  className={cn(
+                                    "flex items-center gap-1.5 h-7 px-2.5 rounded-full text-[10px] font-semibold transition-all hover:scale-105",
+                                    webSearchEnabled
+                                      ? "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border border-[hsl(var(--primary))]/30"
+                                      : "bg-[hsl(var(--secondary))]/60 text-[hsl(var(--muted-foreground))] border border-[hsl(var(--border))]/50 hover:bg-[hsl(var(--secondary))] hover:text-cyan-500"
+                                  )}
+                                  title="Web search"
+                                >
+                                  <Globe className={cn("w-3 h-3", webSearchEnabled ? "text-cyan-500" : "text-[hsl(var(--muted-foreground))]")} />
+                                  <span>Web Search</span>
+                                  {webSearchEnabled && <span className="w-1 h-1 rounded-full bg-cyan-500 animate-pulse" />}
+                                </button>
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                {/* Total Cost Badge */}
+                                <div className="bg-[hsl(var(--secondary))] text-[hsl(var(--card-foreground))] px-2 py-1 rounded-md shadow-md">
+                                  <span className="flex items-center font-bold text-[11px] whitespace-nowrap">
+                                    Total Cost:
+                                    {getTotalCost() === 0 ? (
+                                      <span className="font-bold text-[hsl(var(--card-foreground))] ml-1">
+                                        Free
+                                      </span>
+                                    ) : (
+                                      <>
+                                        <span className="font-bold text-[11px] text-[hsl(var(--card-foreground))] ml-1 flex items-center">
+                                          {getTotalCost().toFixed(1)}
+                                          <Image
+                                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                            alt="Coin"
+                                            width={17}
+                                            height={20}
+                                            className="h-3.5 w-3.5 inline ml-[1px]"
+                                          />
+                                        </span>
+                                      </>
+                                    )}
+                                  </span>
+                                </div>
+
+                                {/* Voice Button */}
+                                <button
+                                  onClick={toggleVoiceInput}
+                                  className={cn(
+                                    "flex items-center justify-center w-8 h-8 rounded-full transition-all duration-200 hover:scale-105",
+                                    isListening
+                                      ? "bg-red-500 text-white animate-pulse shadow-md shadow-red-500/20"
+                                      : "bg-[hsl(var(--secondary))]/50 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))]"
+                                  )}
+                                >
+                                  {isListening ? <Volume2 className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                                </button>
+
+                                {/* Send/Stop Button */}
+                                {!comparisonOutputs.some((o) => o.loading) ? (
+                                  <button
+                                    onClick={(e) => handleSubmit(e as any)}
+                                    disabled={!input.trim() || (attachedFiles.some(f => f.type.startsWith('image/')) && selectedModels.some(id => {
+                                      const model = allModels.find(m => m.id === id);
+                                      return model && !(model.imageinput || model.imageinputopt);
+                                    }))}
+                                    className={cn(
+                                      "flex items-center justify-center w-8 h-8 rounded-full transition-all duration-200 shrink-0",
+                                      !input.trim() || (attachedFiles.some(f => f.type.startsWith('image/')) && selectedModels.some(id => {
+                                        const model = allModels.find(m => m.id === id);
+                                        return model && !(model.imageinput || model.imageinputopt);
+                                      }))
+                                        ? "bg-[hsl(var(--secondary))]/50 text-[hsl(var(--muted-foreground))]/50 cursor-not-allowed"
+                                        : "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-lg shadow-[hsl(var(--primary))]/25 hover:shadow-[hsl(var(--primary))]/40 hover:scale-105 active:scale-95"
+                                    )}
+                                  >
+                                    <SendHorizonal className="w-4 h-4" />
+                                  </button>
+                                ) : (
+                                  <button
+                                    onClick={handleComparisonStop}
+                                    className="flex items-center justify-center w-8 h-8 rounded-full bg-red-500 text-white shadow-lg shadow-red-500/25 hover:bg-red-600 hover:scale-105"
+                                  >
+                                    <Square className="w-4 h-4 fill-current" />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="md:hidden">
+                          <div className="bg-[hsl(var(--background))]/80 backdrop-blur-md border border-white rounded-3xl shadow-lg group overflow-hidden">
+                            <div className="px-3 pt-2.5 pb-0.5 relative z-10">
+                              <form onSubmit={handleSubmit}>
+                                <div className="relative">
+                                  {/* File Previews Inside Mobile Bottom Input */}
+                                  {attachedFiles.length > 0 && (
+                                    <div className="flex flex-wrap gap-2 mb-2">
+                                      {attachedFiles.map((file, idx) => (
+                                        <div key={idx} className="relative group/file">
+                                          {file.type.startsWith('image/') ? (
+                                            <div className="w-10 h-10 rounded-lg overflow-hidden border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm">
+                                              <img src={file.data} alt={file.name} className="w-full h-full object-cover" />
+                                            </div>
+                                          ) : (
+                                            <div className="flex items-center gap-1.5 px-2 py-1 bg-[hsl(var(--secondary))]/50 rounded-lg border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm text-[10px]">
+                                              <FileText className="w-3 h-3 text-blue-500" />
+                                              <span className="font-medium truncate max-w-[70px]">{file.name}</span>
+                                            </div>
+                                          )}
+                                          <button
+                                            type="button"
+                                            onClick={() => removeFile(idx)}
+                                            className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover/file:opacity-100 transition-opacity shadow-md hover:bg-red-600 z-30"
+                                          >
+                                            <X className="w-2.5 h-2.5" />
+                                          </button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+                                  <TextareaAutosize
+                                    ref={inputRef}
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    placeholder="Ask me anything..."
+                                    disabled={comparisonOutputs.some((o) => o.loading)}
+                                    minRows={1}
+                                    maxRows={5}
+                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-sm resize-none py-2 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={handleMagicPrompt}
+                                    disabled={isEnhancing || !input.trim()}
+                                    className="absolute top-1 right-0 p-1 rounded-full"
+                                  >
+                                    <Sparkles className={cn("w-3.5 h-3.5 text-violet-500", isEnhancing && "animate-spin")} />
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 py-0 px-4 bg-[hsl(var(--card))]/90 border-t border-white/20 relative z-20">
+                              <div className="flex items-center gap-0">
+                                {/* Upload Media Button */}
+                                {attachedFiles.length === 0 && (
+                                  <button
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 transition-all"
+                                    title="Upload Media"
+                                  >
+                                    <Plus className="w-10 h-10" />
+                                  </button>
+                                )}
+
+                                {/* Surprise Me Button */}
+                                <button
+                                  onClick={handleSurpriseMe}
+                                  className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 hover:text-pink-500 transition-all"
+                                  title="Surprise Me"
+                                >
+                                  <Shuffle className="w-10 h-10 text-pink-500" />
+                                </button>
+
+                                {/* Web Search Toggle */}
+                                <button
+                                  onClick={() => setWebSearchEnabled(!webSearchEnabled)}
+                                  className={cn(
+                                    "flex items-center justify-center w-14 h-14 -mx-1 rounded-full border-none transition-all relative",
+                                    webSearchEnabled
+                                      ? "bg-[hsl(var(--primary))]/10"
+                                      : "bg-transparent hover:bg-[hsl(var(--accent))]/20"
+                                  )}
+                                  title="Web Search"
+                                >
+                                  <Globe className={cn("w-10 h-10", webSearchEnabled ? "text-cyan-500" : "text-[hsl(var(--foreground))]")} />
+                                  {webSearchEnabled && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-cyan-500 animate-pulse border-2 border-[hsl(var(--card))]" />}
+                                </button>
+                              </div>
+
+                              <div className="flex items-center gap-0">
+                                {/* Voice Button */}
+                                <button
+                                  onClick={toggleVoiceInput}
+                                  className={cn(
+                                    "flex items-center justify-center w-14 h-14 -mx-1 rounded-full border-none transition-all",
+                                    isListening
+                                      ? "bg-red-500 text-white animate-pulse"
+                                      : "bg-transparent hover:bg-[hsl(var(--accent))]/20"
+                                  )}
+                                  title="Voice Input"
+                                >
+                                  {isListening ? <Volume2 className="w-10 h-10" /> : <Mic className="w-10 h-10" />}
+                                </button>
+
+                                {!comparisonOutputs.some((o) => o.loading) ? (
+                                  <button
+                                    onClick={(e) => handleSubmit(e as any)}
+                                    disabled={!input.trim() || selectedModels.length === 0}
+                                    className={cn(
+                                      "flex items-center justify-center w-14 h-14 rounded-full transition-all",
+                                      !input.trim() || selectedModels.length === 0
+                                        ? "text-[hsl(var(--muted-foreground))]/50"
+                                        : "bg-transparent text-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))]/20"
+                                    )}
+                                  >
+                                    <SendHorizonal className="w-10 h-10" />
+                                  </button>
+                                ) : (
+                                  <button
+                                    onClick={handleComparisonStop}
+                                    className="flex items-center justify-center w-14 h-14 rounded-full bg-transparent text-red-500 hover:bg-red-500/10 transition-all"
+                                  >
+                                    <Square className="w-10 h-10 fill-current" />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </main >
+        </div >
+      </Container >
+
+      <HistorySidebar
+        isOpen={isHistorySidebarOpen}
+        onClose={() => setIsHistorySidebarOpen(false)}
+        onLoadChat={handleLoadChat}
+        onNewChat={handleNewChat}
+        refreshTrigger={historyRefreshTrigger}
+      />
+
+      {/* Mobile Model Selector Drawer */}
+      <Sheet open={showMobileModelSelector} onOpenChange={setShowMobileModelSelector}>
+        <SheetContent side="bottom" className="h-[80vh] bg-[hsl(var(--card))] border-t border-white/10 rounded-t-[2.5rem] p-0 overflow-hidden flex flex-col">
+          <SheetHeader className="px-6 pt-6 pb-2 text-left">
+            <SheetTitle className="text-xl font-bold">Select Models</SheetTitle>
+            <SheetDescription>Choose models to compare (max 10)</SheetDescription>
+            <div className="relative mt-4">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="Search models..."
+                value={modelSearch}
+                onChange={(e) => setModelSearch(e.target.value)}
+                className="pl-10 h-11 bg-secondary/50 border-white/5 rounded-xl focus:ring-primary/20"
+              />
+            </div>
+          </SheetHeader>
+
+          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+            {allModels
+              .filter(m => m.name.toLowerCase().includes(modelSearch.toLowerCase()))
+              .map((model) => {
+                const isSelected = selectedModels.includes(model.id);
+                return (
+                  <button
+                    key={model.id}
+                    onClick={() => {
+                      if (isSelected) {
+                        handleModelsSelectionChange(selectedModels.filter(id => id !== model.id));
+                      } else if (selectedModels.length < 10) {
+                        handleModelsSelectionChange([...selectedModels, model.id]);
+                      }
+                    }}
+                    className={cn(
+                      "w-full flex items-center justify-between p-4 rounded-2xl transition-all border-2",
+                      isSelected
+                        ? "bg-primary/10 border-primary shadow-sm"
+                        : "bg-secondary/30 border-transparent hover:bg-secondary/50"
+                    )}
+                  >
+                    <div className="flex items-center gap-4 text-left">
+                      <div className="w-12 h-12 rounded-xl bg-background overflow-hidden flex items-center justify-center p-2 border border-white/5">
+                        <img src={model.logo} alt={model.name} className="w-full h-full object-contain" />
+                      </div>
+                      <div>
+                        <div className="font-bold text-base">{model.name}</div>
+                        <div className="text-xs text-muted-foreground line-clamp-1">{model.description || "Powerful AI model"}</div>
+                      </div>
+                    </div>
+                    {isSelected && (
+                      <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+                        <Zap className="w-3.5 h-3.5 text-primary-foreground fill-current" />
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+          </div>
+
+          <div className="p-6 bg-secondary/20 border-t border-white/5">
+            <Button
+              className="w-full h-12 rounded-2xl font-bold text-base"
+              onClick={() => setShowMobileModelSelector(false)}
+            >
+              Done ({selectedModels.length})
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+};
+
+export default Chatgpt;

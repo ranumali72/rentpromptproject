@@ -15,9 +15,11 @@ export const Providers: React.FC<{ children: React.ReactNode }> = ({ children })
   return (
     <SessionProvider>
       <AuthProvider>
-        <QueryClientProvider client={queryClient}>
-          <TokenExpirationChecker>{children}</TokenExpirationChecker>
-        </QueryClientProvider>
+        <UserProvider>
+          <QueryClientProvider client={queryClient}>
+            <TokenExpirationChecker>{children}</TokenExpirationChecker>
+          </QueryClientProvider>
+        </UserProvider>
       </AuthProvider>
     </SessionProvider>
   );
