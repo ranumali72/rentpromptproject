@@ -5,6 +5,7 @@ import axios from "axios";
 import { useCoinBalance } from "@/lib/userStore";
 import EditImage from "./editImage";
 import NameAndDetail from "./nameAndDetail";
+import ApiKeyFetch from "./ApiKeyFetch";
 interface UserProfileProps {
   user: any;
 }
@@ -114,6 +115,11 @@ const UserProfile = ({ user }: UserProfileProps) => {
               </div>
             );
           })}
+        </div>
+        
+        {/* API Key Section */}
+        <div className="px-0  mt-2 mb-4 flex justify-center w-full">
+             <ApiKeyFetch /> 
         </div>
       </div>
     </>
