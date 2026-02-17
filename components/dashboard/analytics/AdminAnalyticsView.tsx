@@ -1,14 +1,15 @@
 'use client'
 import { NotifyUserModal } from './NotifyUserModal'
+
 import { AnalyticsSystemNotice } from './AnalyticsSystemNotice'
 import { SearchAnalyticsTable } from './SearchAnalyticsTable'
 import { AdminOrdersTable } from './AdminOrdersTable'
 import { AdminPayoutsTable } from './AdminPayoutsTable'
 import { useAdminStats } from '@/app/hooks/use-analytics'
 import { motion } from 'framer-motion'
-import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight, Swords, Podcast, Wallet, Landmark, Video, GraduationCap, Box } from 'lucide-react'
+import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight, Swords, Podcast, Wallet, Landmark, Video, GraduationCap, Box, MessageSquare } from 'lucide-react'
 import Link from 'next/link'
-import { Leaderboard } from './AdminHeaderStats'
+
 import { AdminContentPerformance } from './AdminContentPerformance'
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -27,6 +28,11 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
   // State to track which inventory card is showing details (only one at a time)
   // IMPORTANT: Hooks must be at the top, before any conditional returns
   const [activeInventoryCard, setActiveInventoryCard] = useState<string | null>(null)
+  
+  // Reply Modal State
+  const [replyModalOpen, setReplyModalOpen] = useState(false)
+  const [selectedContact, setSelectedContact] = useState<any>(null)
+
   const inventorySectionRef = useRef<HTMLDivElement>(null)
 
   // Click outside handler to close popup
@@ -188,7 +194,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                     )}
                                 </td>
                                 <td className={`p-3 text-right font-bold ${color}`}>
-                                    {formatValue ? formatValue(u.value) : u.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                                    {formatValue ? formatValue(u.value, u) : u.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                                 </td>
                             </tr>
                             )
@@ -201,7 +207,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
             </div>
             {hasMore && viewId && (
                 <div className="p-2 border-t text-center bg-muted/20">
-                    <Link href={`/dashboard/analytics/admin/view/${viewId}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
+                    <Link href={`/dashboard/analytics/admin/view/${viewId}?range=${dateRange || 'all'}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
                         View Full List <ArrowRight className="w-3 h-3" />
                     </Link>
                 </div>
@@ -494,6 +500,28 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                     )}
                     viewId="top-creators"
                 />
+                <Leaderboard 
+                    title="Top Referrers (By Earnings)" 
+                    icon={Users} 
+                    data={stats?.leaderboards?.topReferrers} 
+                    color="text-emerald-500"
+                    leaderboardType="users"
+
+                    viewId="top-referrers"
+                    formatValue={(v: number, item: any) => (
+                        <div className="flex items-center justify-end gap-2">
+                            {item?.referredCount > 0 && (
+                                <span className="text-[10px] text-muted-foreground font-normal whitespace-nowrap">
+                                    ({item.referredCount} Refs)
+                                </span>
+                            )}
+                            <div className="flex items-center justify-end gap-1">
+                                +{v.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
+                            </div>
+                        </div>
+                    )}
+                />
              </div>
         </div>
 
@@ -595,7 +623,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                             </CardContent>
                             {stats?.leaderboards?.topBattles?.length > 0 && (
                                 <div className="p-2 border-t text-center bg-muted/20">
-                                    <Link href="/dashboard/analytics/admin/view/top-battles" className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
+                                    <Link href={`/dashboard/analytics/admin/view/top-battles?range=${dateRange || 'all'}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
                                         See Full List <ArrowRight className="w-3 h-3" />
                                     </Link>
                                 </div>
@@ -644,7 +672,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                             </CardContent>
                             {stats?.leaderboards?.topRemixes?.length > 0 && (
                                 <div className="p-2 border-t text-center bg-muted/20">
-                                    <Link href="/dashboard/analytics/admin/view/top-remixes" className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
+                                    <Link href={`/dashboard/analytics/admin/view/top-remixes?range=${dateRange || 'all'}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
                                         See Full List <ArrowRight className="w-3 h-3" />
                                     </Link>
                                 </div>
@@ -698,7 +726,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                             </CardContent>
                             {stats?.leaderboards?.topCommunityEarners?.length > 0 && (
                                 <div className="p-2 border-t text-center bg-muted/20">
-                                    <Link href="/dashboard/analytics/admin/view/top-community-earners" className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
+                                    <Link href={`/dashboard/analytics/admin/view/top-community-earners?range=${dateRange || 'all'}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1">
                                         See Full List <ArrowRight className="w-3 h-3" />
                                     </Link>
                                 </div>
@@ -720,9 +748,73 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
             
 
             {/* SECTION 7: Search queries */}
-            <div className="mt-8">
+            <div className="mt-8 grid md:grid-cols-2 gap-8">
                  <SearchAnalyticsTable dateRange={dateRange || '30d'} isWidget={true} />
+
+                 {/* RECENT INQUIRIES */}
+                 <Card className="border-blue-500/20 overflow-hidden flex flex-col h-full">
+                    <CardHeader className="pb-3 flex flex-row items-center justify-between">
+                        <div>
+                            <CardTitle className="flex items-center gap-2 text-base text-blue-600 dark:text-blue-400">
+                                <MessageSquare className="w-4 h-4" />
+                                Recent Inquiries
+                            </CardTitle>
+                            <CardDescription>Latest messages from Contact Us form.</CardDescription>
+                        </div>
+                        <Link href="/dashboard/analytics/admin/view/contact-queries" className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center gap-1">
+                            View All <ArrowRight className="w-3 h-3" />
+                        </Link>
+                    </CardHeader>
+                    <CardContent className="p-0 overflow-y-auto flex-1 no-scrollbar">
+                        {(!stats?.overview?.recentQueries || stats?.overview?.recentQueries?.length === 0) ? (
+                            <div className="p-8 text-center text-muted-foreground text-sm">
+                                <p>No recent inquiries found.</p>
+                            </div>
+                        ) : (
+                            <div className="divide-y">
+                                {stats?.overview?.recentQueries?.map((item: any) => (
+                                    <div key={item.id} className="p-4 hover:bg-muted/50 transition-colors">
+                                        <div className="flex justify-between items-start mb-1">
+                                            <div className="flex items-center gap-2">
+                                                <span className="font-semibold text-sm">{item.userName}</span>
+                                                <span className="text-xs text-muted-foreground ml-1">
+                                                    {new Date(item.createdAt).toLocaleDateString()}
+                                                </span>
+                                            </div>
+                                            <button 
+                                                onClick={() => {
+                                                    setSelectedContact(item)
+                                                    setReplyModalOpen(true)
+                                                }}
+                                                className="text-xs bg-primary/10 text-primary px-2 py-1 rounded hover:bg-primary/20 transition-colors"
+                                            >
+                                                Reply
+                                            </button>
+                                        </div>
+                                        <p className="text-xs text-muted-foreground line-clamp-2 mb-1" title={item.query}>
+                                            {item.query}
+                                        </p>
+                                        <div className="text-[10px] text-muted-foreground/70 truncate">
+                                            {item.email}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </CardContent>
+                 </Card>
             </div>
+            
+            <NotifyUserModal 
+                isOpen={replyModalOpen}
+                onClose={() => setReplyModalOpen(false)}
+                defaultEmail={selectedContact?.email}
+                replyContext={selectedContact ? {
+                    name: selectedContact.userName,
+                    query: selectedContact.query,
+                    date: selectedContact.createdAt
+                } : undefined}
+            />
            
     </div>
   )

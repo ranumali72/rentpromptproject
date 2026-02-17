@@ -96,12 +96,18 @@ function DashboardContent({ user }: { user: any }) {
     }
   );
 
+const ReferralBanner = dynamic(
+    () => import("@/components/ui/dashboard/ReferralBanner"),
+    { ssr: false }
+  );
+
   return (
     <div className="w-full max-w-full overflow-x-hidden">
       <TopHeader user={user} title={"Dashboard"} />
       <div>
         <div>
           <div className="h-full px-4 py-2 md:px-6">
+            <ReferralBanner />
             <EarningsCards user={user} />
           </div>
         </div>
