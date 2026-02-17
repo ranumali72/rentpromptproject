@@ -75,7 +75,42 @@ const TopHeader: React.FC<TopHeaderProps> = ({
           if (parts.length > 3) {
              const before = parts.slice(0, 3).join('/'); // /dashboard/analytics
              const after = parts.slice(3).join('/'); // my-orders
-             pathToSegment = `${before}/view/${after}`;
+             
+             // Special handling for admin view
+             if (after === 'admin' || parts.includes('admin')) {
+                // If segment is 'admin', redirect to analytics?tab=admin
+                if (segment === 'admin') {
+                    pathToSegment = `${before}?tab=admin`
+                } else if (!parts.includes('view') && segment !== 'admin') {
+                     // For children of admin, we might want to keep the view structure logic or rely on standard path
+                     // But here logic was for 'view' injection.
+                     // If we are at /dashboard/analytics/admin/referral-details (view filtered out)
+                     // parts = ['', 'dashboard', 'analytics', 'admin', 'referral-details']
+                     // index of 'admin' is 2. index of 'referral-details' is 3.
+                     // If current segment is 'referral-details', we want /dashboard/analytics/admin/view/referral-details
+                     // But wait, the original logic below injected 'view' if length > 3.
+                     // Let's refine.
+                     const adminIndex = parts.indexOf('admin');
+                     if (adminIndex !== -1 && index > adminIndex) {
+                         const adminPath = parts.slice(0, adminIndex+1).join('/');
+                         const rest = parts.slice(adminIndex+1).join('/');
+                         pathToSegment = `${adminPath}/view/${rest}`;
+                     } else {
+                         pathToSegment = `${before}/view/${after}`;
+                     }
+                }
+             } else {
+                pathToSegment = `${before}/view/${after}`;
+             }
+          }
+      }
+      
+      // Override for strictly 'admin' segment click
+      if (segment === 'admin') {
+          // Find path to analytics
+          const analyticsIndex = segments.indexOf('analytics');
+          if (analyticsIndex !== -1) {
+              pathToSegment = "/" + segments.slice(0, analyticsIndex + 1).join("/") + "?tab=admin";
           }
       }
 
@@ -108,15 +143,12 @@ const TopHeader: React.FC<TopHeaderProps> = ({
       <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
         {/* Breadcrumb navigation */}
         <div className="flex flex-wrap items-center text-sm text-muted-foreground">
-          {pathSegments.length > 0 ? (
-            pathSegments.map((segment, index) => {
-              const isLastSegment = index === pathSegments.length - 1;
-              const pathToSegment =
-                "/" + pathSegments.slice(0, index + 1).join("/");
-              const isExcludedSegment = segment === "create";
+          {breadcrumbItems.length > 0 ? (
+            breadcrumbItems.map((item, index) => {
+              const { segment, pathToSegment, isLastSegment, isExcludedSegment, key } = item;
 
               return (
-                <React.Fragment key={index}>
+                <React.Fragment key={key}>
                   {!isLastSegment && !isExcludedSegment ? (
                     <Link
                       prefetch={true}
