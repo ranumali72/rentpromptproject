@@ -9,6 +9,7 @@ import { fetchModelsByType } from "@/services/models/modelServices";
 import { useInfiniteScroll } from "@/app/hooks/useInfiniteScroll";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BackButton } from "@/components/ui/helper/backbutton";
+import MultiModelInterface from "@/components/generate/MultiModelInterface";
 
 const Imgen = () => {
   const router = useRouter();
