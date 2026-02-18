@@ -158,6 +158,15 @@ export default function CourseCurriculum({ curriculum, courseTitle }: CourseCurr
         <div className="border border-white/10 rounded-xl overflow-hidden bg-black/20 backdrop-blur-sm">
           {curriculum.map((chapter, index) => {
             const isExpanded = expandedSections.includes(index);
+
+            // Calculate chapter stats
+            const chapterSeconds = (chapter.lectures || []).reduce((acc, lecture) => acc + parseDuration(lecture.duration), 0);
+            const chHours = Math.floor(chapterSeconds / 3600);
+            const chMinutes = Math.floor((chapterSeconds % 3600) / 60);
+            const chapterDurationString = chHours > 0 
+                ? `${chHours}hr ${chMinutes}min` 
+                : `${chMinutes}min`;
+            const lectureCount = chapter.lectures?.length || 0;
             
             return (
               <div key={index} className="border-b border-white/10 last:border-0">
@@ -179,6 +188,13 @@ export default function CourseCurriculum({ curriculum, courseTitle }: CourseCurr
                     <h3 className="font-bold text-base md:text-lg text-muted-foreground">
                       {chapter.chapterTitle}
                     </h3>
+                  </div>
+                  
+                  {/* Desktop Only Stats */}
+                  <div className="hidden md:flex items-center gap-2 text-sm text-gray-500 font-medium whitespace-nowrap">
+                     <span>{lectureCount} lectures</span>
+                     <span className="w-1 h-1 rounded-full bg-gray-600"></span>
+                     <span>{chapterDurationString}</span>
                   </div>
 
                 </div>
