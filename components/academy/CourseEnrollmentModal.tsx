@@ -419,7 +419,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
           </DialogDescription>
         </DialogHeader>
 
-        <form id="enrollment-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4 overflow-y-auto flex-1 px-1">
+        <form id="enrollment-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4 overflow-y-auto flex-1 px-1 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
           <div className="space-y-2">
             <Label htmlFor="name">Full Name *</Label>
             <Input
@@ -492,7 +492,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
                     size="sm"
                     onClick={removeCoupon}
                     disabled={loading}
-                    className="h-8 w-8 p-0"
+                    className="h-8 w-8 p-0 text-green-700"
                   >
                     <X className="h-4 w-4" />
                   </Button>
