@@ -50,11 +50,12 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'my-history': 'history',
     'my-transactions': 'history', // Support legacy
     'my-purchases': 'purchases',
+    'top-referrers': 'referrers'
     // 'my-orders': 'purchases' // Support legacy
 }
 
-type TabKey = 'apps' | 'prompts' | 'assets' | 'blogs' | 'battles' | 'history' | 'purchases'
-type SortKey = 'earnings' | 'views' | 'salesCount' | 'name' | 'wins' | 'remixes' | 'battles'
+type TabKey = 'apps' | 'prompts' | 'assets' | 'blogs' | 'battles' | 'referrers' | 'history' | 'purchases'
+type SortKey = 'earnings' | 'views' | 'salesCount' | 'name' | 'wins' | 'remixes' | 'battles' | 'referredCount'
 
 const TABS = [
     { key: 'apps', label: 'Top Apps', icon: Zap, color: 'text-blue-500', bgColor: 'bg-blue-500/10' },
@@ -62,6 +63,7 @@ const TABS = [
     { key: 'assets', label: 'Top Assets', icon: Image, color: 'text-emerald-500', bgColor: 'bg-emerald-500/10' },
     { key: 'blogs', label: 'Blogs', icon: BarChart3, color: 'text-pink-500', bgColor: 'bg-pink-500/10' },
     { key: 'battles', label: 'Remix & Battles', icon: Trophy, color: 'text-yellow-500', bgColor: 'bg-yellow-500/10' },
+    { key: 'referrers', label: 'Top Referrers', icon: CheckCircle2, color: 'text-emerald-500', bgColor: 'bg-emerald-500/10' },
     { key: 'history', label: 'Joule Transactions', icon: History, color: 'text-slate-500', bgColor: 'bg-slate-500/10' },
     // { key: 'purchases', label: 'My Orders', icon: DollarSign, color: 'text-green-600', bgColor: 'bg-green-600/10' },
 ]
@@ -142,7 +144,7 @@ const PerformanceList = ({
             {/* Header / Filter Toolbar */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <h3 className="text-lg font-semibold capitalize">
-                    {type === 'app' ? 'Top Apps' : type === 'prompt' ? 'Top Prompts' : type === 'asset' ? 'Top Assets' : type === 'blog' ? 'Top Blogs' : 'Battle Performance'}
+                    {type === 'app' ? 'Top Apps' : type === 'prompt' ? 'Top Prompts' : type === 'asset' ? 'Top Assets' : type === 'blog' ? 'Top Blogs' : type === 'referrer' ? 'Top Referrers' : 'Battle Performance'}
                 </h3>
 
                 <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
@@ -189,6 +191,21 @@ const PerformanceList = ({
                                         <Button variant="ghost" onClick={() => handleSort('remixes')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
                                             Remixes 
                                             {sortConfig.key === 'remixes' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                        </Button>
+                                    </TableHead>
+                                    <TableHead className="text-right">
+                                        <Button variant="ghost" onClick={() => handleSort('earnings')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                            Earnings 
+                                            {sortConfig.key === 'earnings' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                        </Button>
+                                    </TableHead>
+                                </>
+                            ) : type === 'referrer' ? (
+                                <>
+                                    <TableHead className="text-right">
+                                        <Button variant="ghost" onClick={() => handleSort('referredCount')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
+                                            Referrals 
+                                            {sortConfig.key === 'referredCount' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
                                         </Button>
                                     </TableHead>
                                     <TableHead className="text-right">
@@ -309,6 +326,16 @@ const PerformanceList = ({
                                                     </div>
                                                 </TableCell>
                                             </>
+                                        ) : type === 'referrer' ? (
+                                            <>
+                                                <TableCell className="text-right font-mono text-sm">{item.referredCount}</TableCell>
+                                                <TableCell className="text-right font-medium text-green-600 dark:text-green-400">
+                                                    <div className="flex items-center justify-end gap-1">
+                                                        {item.earnings?.toLocaleString()} 
+                                                        <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
+                                                    </div>
+                                                </TableCell>
+                                            </>
                                         ) : (
                                             <>
                                                 {type !== 'prompt' && (
@@ -365,7 +392,7 @@ const PerformanceList = ({
 
 import { useAnalyticsList } from '@/app/hooks/use-analytics'
 
-export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: any }) => {
+export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all' }: { viewId: string; user?: any, initialRange?: string }) => {
     const router = useRouter()
     
     // Default Tab Logic
@@ -373,11 +400,12 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
     const [activeTab, setActiveTab] = useState<TabKey>(defaultTab)
 
     // Separate Data Fetching for Tabs (Optimized)
-    const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isLoading: appsLoading, isFetchingNextPage: isFetchingAppsNext } = useAnalyticsList('apps', 10, { enabled: activeTab === 'apps' })
-    const { data: promptsData, fetchNextPage: fetchPrompts, hasNextPage: hasNextPrompts, isLoading: promptsLoading, isFetchingNextPage: isFetchingPromptsNext } = useAnalyticsList('prompts', 10, { enabled: activeTab === 'prompts' })
-    const { data: assetsData, fetchNextPage: fetchAssets, hasNextPage: hasNextAssets, isLoading: assetsLoading, isFetchingNextPage: isFetchingAssetsNext } = useAnalyticsList('assets', 10, { enabled: activeTab === 'assets' })
-    const { data: blogsData, fetchNextPage: fetchBlogs, hasNextPage: hasNextBlogs, isLoading: blogsLoading, isFetchingNextPage: isFetchingBlogsNext } = useAnalyticsList('blogs', 10, { enabled: activeTab === 'blogs' })
-    const { data: battlesData, fetchNextPage: fetchBattles, hasNextPage: hasNextBattles, isLoading: battlesLoading, isFetchingNextPage: isFetchingBattlesNext } = useAnalyticsList('battles', 10, { enabled: activeTab === 'battles' })
+    const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isLoading: appsLoading, isFetchingNextPage: isFetchingAppsNext } = useAnalyticsList('apps', 10, { enabled: activeTab === 'apps', range: initialRange })
+    const { data: promptsData, fetchNextPage: fetchPrompts, hasNextPage: hasNextPrompts, isLoading: promptsLoading, isFetchingNextPage: isFetchingPromptsNext } = useAnalyticsList('prompts', 10, { enabled: activeTab === 'prompts', range: initialRange })
+    const { data: assetsData, fetchNextPage: fetchAssets, hasNextPage: hasNextAssets, isLoading: assetsLoading, isFetchingNextPage: isFetchingAssetsNext } = useAnalyticsList('assets', 10, { enabled: activeTab === 'assets', range: initialRange })
+    const { data: blogsData, fetchNextPage: fetchBlogs, hasNextPage: hasNextBlogs, isLoading: blogsLoading, isFetchingNextPage: isFetchingBlogsNext } = useAnalyticsList('blogs', 10, { enabled: activeTab === 'blogs', range: initialRange })
+    const { data: battlesData, fetchNextPage: fetchBattles, hasNextPage: hasNextBattles, isLoading: battlesLoading, isFetchingNextPage: isFetchingBattlesNext } = useAnalyticsList('battles', 10, { enabled: activeTab === 'battles', range: initialRange })
+    const { data: referrersData, fetchNextPage: fetchReferrers, hasNextPage: hasNextReferrers, isLoading: referrersLoading, isFetchingNextPage: isFetchingReferrersNext } = useAnalyticsList('referrers', 10, { enabled: activeTab === 'referrers', range: initialRange })
 
     useEffect(() => {
         if (VIEW_ID_TO_TAB[viewId]) {
@@ -436,6 +464,15 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
                     isLoading={battlesLoading}
                     isFetchingNextPage={isFetchingBattlesNext}
                 />
+            case 'referrers': 
+                return <PerformanceList 
+                    data={referrersData?.pages.flatMap(p => p.docs) || []} 
+                    type="referrer" 
+                    onLoadMore={fetchReferrers} 
+                    hasMore={hasNextReferrers} 
+                    isLoading={referrersLoading}
+                    isFetchingNextPage={isFetchingReferrersNext}
+                />
             case 'history': return <TransactionsTable />
             case 'purchases': 
                 return <OrderHistoryTable />
@@ -450,7 +487,10 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
             case 'prompts': return { data: promptsData?.pages.flatMap(p => p.docs) || [], filename: 'top-prompts' }
             case 'assets': return { data: assetsData?.pages.flatMap(p => p.docs) || [], filename: 'top-assets' }
             case 'blogs': return { data: blogsData?.pages.flatMap(p => p.docs) || [], filename: 'top-blogs' }
+            case 'assets': return { data: assetsData?.pages.flatMap(p => p.docs) || [], filename: 'top-assets' }
+            case 'blogs': return { data: blogsData?.pages.flatMap(p => p.docs) || [], filename: 'top-blogs' }
             case 'battles': return { data: battlesData?.pages.flatMap(p => p.docs) || [], filename: 'battle-remix-performance' }
+            case 'referrers': return { data: referrersData?.pages.flatMap(p => p.docs) || [], filename: 'top-referrers' }
             default: return { data: null, filename: '' }
         }
     }
@@ -474,6 +514,10 @@ export const AnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: a
              
              if (isBlog) {
                  csv += `${name},${views}\n`
+             } else if (isReferrer) {
+                 const referredCount = item.referredCount || 0
+                 const earnings = item.earnings || 0
+                 csv += `${name},${referredCount},${earnings}\n`
              } else {
                  const sales = item.salesCount || 0
                  const earnings = item.earnings || 0

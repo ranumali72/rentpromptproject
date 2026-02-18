@@ -4,136 +4,143 @@ import GitHubProvider from 'next-auth/providers/github';
 import axios from 'axios';
 
 // Authentication options
-const authOptions = {
-  providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    }),
-    GitHubProvider({
-      clientId: process.env.GITHUB_CLIENT_ID,
-      clientSecret: process.env.GITHUB_CLIENT_SECRET,
-    }),
-  ],
-  secret: process.env.NEXTAUTH_SECRET,
-  callbacks: {
-    async signIn({ user, account }: any) {
-      const payloadApiUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
+// Wrapper to access request cookies
+export default async function auth(req: any, res: any) {
+  const referralCode = req.cookies.referralCode || req.cookies?.get?.('referralCode') || '';
 
-      if (!payloadApiUrl) {
-        console.error('NEXT_PUBLIC_PAYLOAD_SERVER_URL is not defined');
-        return false;
-      }
-
-      try {
-        const oauthPassword = account?.providerAccountId || 'R8f$2nZx&9pQ@6jT!mD';
-        
-        // Check if user exists in Payload CMS
-        const response = await fetch(`${payloadApiUrl}/api/users/get-by-email?email=${encodeURIComponent(user.email)}`,{ 
-          headers: { 'Content-Type': 'application/json' }, credentials: 'include',
-        });
-
-        const data = await response.json();
-
-        const users = data.formattedUser;
-        let isNewUser = false;
-
-        if (data.success===true) {
-          const existingAuthProvider = users.authprovider || 'email';
+  return await NextAuth(req, res, {
+    providers: [
+      GoogleProvider({
+        clientId: process.env.GOOGLE_CLIENT_ID,
+        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      }),
+      GitHubProvider({
+        clientId: process.env.GITHUB_CLIENT_ID,
+        clientSecret: process.env.GITHUB_CLIENT_SECRET,
+      }),
+    ],
+    secret: process.env.NEXTAUTH_SECRET,
+    callbacks: {
+      async signIn({ user, account }: any) {
+        const payloadApiUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
+  
+        if (!payloadApiUrl) {
+          console.error('NEXT_PUBLIC_PAYLOAD_SERVER_URL is not defined');
+          return false;
+        }
+  
+        try {
+          const oauthPassword = account?.providerAccountId || 'R8f$2nZx&9pQ@6jT!mD';
           
-          // Case 1: User signed up with email/password
-          if (existingAuthProvider === 'email' || existingAuthProvider === '') {
-            return `/sign-in?error=email_account&email=${encodeURIComponent(user.email)}`;
-          }
-
-          // Case 2: User signed up with different OAuth provider
-          if (existingAuthProvider !== account.provider) {
-             return `/sign-in?error=use_${existingAuthProvider}&email=${encodeURIComponent(user.email)}`;
-          }
-
-          // Case 3: Same OAuth provider - DIRECT SIGN-IN
-          const loginData = {
-            email: user.email,
-            password: oauthPassword,
-            userId: users.id,
-            isNewUser: false,
-            onboardingCompleted: users.onboardingCompleted || false,
-          };
-          const encodedData = encodeURIComponent(JSON.stringify(loginData));
-          return `/api/auth/oauth-complete?data=${encodedData}`;
-
-        } else {
-          // Create new user in Payload CMS with providerId as password
-          const newUserResponse = await axios.post(
-            `${payloadApiUrl}/api/users?depth=0`,
-            {
+          // Check if user exists in Payload CMS
+          const response = await fetch(`${payloadApiUrl}/api/users/get-by-email?email=${encodeURIComponent(user.email)}`,{ 
+            headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+          });
+  
+          const data = await response.json();
+  
+          const users = data.formattedUser;
+          let isNewUser = false;
+  
+          if (data.success===true) {
+            const existingAuthProvider = users.authprovider || 'email';
+            
+            // Case 1: User signed up with email/password
+            if (existingAuthProvider === 'email' || existingAuthProvider === '') {
+              return `/sign-in?error=email_account&email=${encodeURIComponent(user.email)}`;
+            }
+  
+            // Case 2: User signed up with different OAuth provider
+            if (existingAuthProvider !== account.provider) {
+               return `/sign-in?error=use_${existingAuthProvider}&email=${encodeURIComponent(user.email)}`;
+            }
+  
+            // Case 3: Same OAuth provider - DIRECT SIGN-IN
+            const loginData = {
               email: user.email,
               password: oauthPassword,
-              role: 'user',
-              followers: [],
-              following: [],
-              coinBalance: 25,
-              _verified: true,
-              _verificationToken: null,
-              user_name: user.name,
-              AuthProvider: account.provider,
-              tokens: 0,
-              onboardingCompleted: false,
-            },
-            { headers: { 'Content-Type': 'application/json' } }
-          );
-
-          const newUser = newUserResponse.data;
-
-          isNewUser = true;
-          try {
-            const nameFromEmail = user.email.split('@')[0];
-            
-            const difySetupReq = await fetch(
-              `${process.env.NEXT_PUBLIC_API_PREFIX}/setup`,
+              userId: users.id,
+              isNewUser: false,
+              onboardingCompleted: users.onboardingCompleted || false,
+            };
+            const encodedData = encodeURIComponent(JSON.stringify(loginData));
+            return `/api/auth/oauth-complete?data=${encodedData}`;
+  
+          } else {
+            // Create new user in Payload CMS with providerId as password
+            // Pass referralCode from cookie in the body
+            const newUserResponse = await axios.post(
+              `${payloadApiUrl}/api/users?depth=0`,
               {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                  name: nameFromEmail,
-                  email: user.email,
-                  password: oauthPassword,
-                }),
-              }
+                email: user.email,
+                password: oauthPassword,
+                role: 'user',
+                followers: [],
+                following: [],
+                coinBalance: 25,
+                _verified: true,
+                _verificationToken: null,
+                user_name: user.name,
+                AuthProvider: account.provider,
+                tokens: 0,
+                onboardingCompleted: false,
+                // Pass the referral code we captured from cookies 
+                referralCookieValue: referralCode,
+              },
+              { headers: { 'Content-Type': 'application/json' } }
             );
-
-            if (!difySetupReq.ok) {
-              const difyData = await difySetupReq.json();
-              console.error('Dify setup failed for OAuth user:', difyData);
+  
+            const newUser = newUserResponse.data;
+  
+            isNewUser = true;
+            try {
+              const nameFromEmail = user.email.split('@')[0];
+              
+              const difySetupReq = await fetch(
+                `${process.env.NEXT_PUBLIC_API_PREFIX}/setup`,
+                {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify({
+                    name: nameFromEmail,
+                    email: user.email,
+                    password: oauthPassword,
+                  }),
+                }
+              );
+  
+              if (!difySetupReq.ok) {
+                const difyData = await difySetupReq.json();
+                console.error('Dify setup failed for OAuth user:', difyData);
+                // Continue with normal flow even if Dify setup fails
+              }
+            } catch (difyErr) {
+              console.error('Error setting up Dify for OAuth user:', difyErr);
               // Continue with normal flow even if Dify setup fails
             }
-          } catch (difyErr) {
-            console.error('Error setting up Dify for OAuth user:', difyErr);
-            // Continue with normal flow even if Dify setup fails
+  
+            // New user - DIRECT SIGN-IN
+            const loginData = {
+              email: user.email,
+              password: oauthPassword,
+              userId: newUser?.doc?.id,
+              isNewUser: true,
+              onboardingCompleted: false,
+            };
+            const encodedData = encodeURIComponent(JSON.stringify(loginData));
+            return `/api/auth/oauth-complete?data=${encodedData}`;
           }
-
-          // New user - DIRECT SIGN-IN
-          const loginData = {
-            email: user.email,
-            password: oauthPassword,
-            userId: newUser?.doc?.id,
-            isNewUser: true,
-            onboardingCompleted: false,
-          };
-          const encodedData = encodeURIComponent(JSON.stringify(loginData));
-          return `/api/auth/oauth-complete?data=${encodedData}`;
+        } catch (error) {
+          console.error('Error communicating with Payload CMS:', error);
+          return false;
         }
-      } catch (error) {
-        console.error('Error communicating with Payload CMS:', error);
-        return false;
-      }
+      },
+      async session({ session, token }: any) {
+        session.user.id = token.sub;
+        return session;
+      },
     },
-    async session({ session, token }: any) {
-      session.user.id = token.sub;
-      return session;
-    },
-  },
-};
-export default NextAuth(authOptions);
+  });
+}

@@ -82,21 +82,80 @@ export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnal
         )
     }
 
+    if (isWidget) {
+        return (
+             <Card className="h-full border-purple-500/20 overflow-hidden flex flex-col">
+                <CardHeader className="pb-3 flex flex-row items-center justify-between">
+                    <div>
+                         <CardTitle className="flex items-center gap-2 text-base text-purple-600 dark:text-purple-400">
+                             <Search className="w-4 h-4" />
+                             Top Search Queries
+                         </CardTitle>
+                         <CardDescription>Most searched terms on the platform.</CardDescription>
+                    </div>
+                    <Link href="/dashboard/analytics/admin/view/search" className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center gap-1">
+                        View All <ArrowRight className="w-3 h-3" />
+                    </Link>
+                </CardHeader>
+                <CardContent className="p-0 overflow-hidden flex-1">
+                     <Table>
+                        <TableHeader>
+                            <TableRow className="bg-muted/50 hover:bg-muted/50">
+                                <TableHead className="pl-4">Query</TableHead>
+                                <TableHead className="text-right">Vol</TableHead>
+                                <TableHead className="text-right">Sup</TableHead>
+                                <TableHead className="text-center pr-4">Status</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {loading ? (
+                                Array.from({ length: 5 }).map((_, i) => (
+                                    <TableRow key={i}>
+                                        <TableCell className="pl-4"><Skeleton className="h-4 w-24 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                        <TableCell className="text-right"><Skeleton className="h-4 w-6 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                        <TableCell className="text-right"><Skeleton className="h-4 w-6 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                        <TableCell className="text-center pr-4"><Skeleton className="h-5 w-16 mx-auto bg-slate-200 dark:bg-slate-700 rounded-full" /></TableCell>
+                                    </TableRow>
+                                ))
+                            ) : data.length === 0 ? (
+                                <TableRow>
+                                    <TableCell colSpan={4} className="h-32 text-center text-muted-foreground">
+                                        No recent searches.
+                                    </TableCell>
+                                </TableRow>
+                            ) : (
+                                data.map((item) => (
+                                    <TableRow key={item.id} className="border-b hover:bg-muted/50 transition-colors">
+                                        <TableCell className="font-medium capitalize pl-4 truncate max-w-[120px]" title={item.query}>{item.query}</TableCell>
+                                        <TableCell className="text-right font-bold">{item.count}</TableCell>
+                                        <TableCell className="text-right">{item.avgResultsFound.toLocaleString(undefined, { maximumFractionDigits: 0 })}</TableCell>
+                                        <TableCell className="text-center pr-4">
+                                            {item.avgResultsFound === 0 ? (
+                                                <Badge variant="destructive" className="bg-red-900/50 text-red-300 border-red-800 text-[10px] px-1 py-0 h-5">Missed</Badge>
+                                            ) : item.avgResultsFound < 5 ? (
+                                                 <Badge variant="outline" className="border-yellow-700 text-yellow-500 bg-yellow-900/20 text-[10px] px-1 py-0 h-5">Low</Badge>
+                                            ) : (
+                                                <Badge variant="outline" className="border-green-800 text-green-400 bg-green-900/20 text-[10px] px-1 py-0 h-5">Good</Badge>
+                                            )}
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            )}
+                        </TableBody>
+                     </Table>
+                </CardContent>
+             </Card>
+        )
+    }
+
     return (
         <div className="space-y-4">
             {/* Header */}
             <div className="flex items-center justify-between md:justify-start gap-4">
                 <h3 className="text-lg font-semibold flex items-center gap-2">
                     <Search className="w-5 h-5 text-purple-500" />
-                    {isWidget ? "Top Search Queries" : "All Search Queries"}
+                    All Search Queries
                 </h3>
-                {isWidget && (
-                    <Link href="/dashboard/analytics/admin/view/search">
-                        <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center">
-                            View Full List <ArrowRight className="w-3 h-3 ml-1" />
-                        </div>
-                    </Link>
-                )}
             </div>
 
             <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
@@ -142,7 +201,7 @@ export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnal
             </div>
 
             {/* Pagination Controls - Only show in non-widget mode */}
-            {!isWidget && totalPages > 1 && (
+            {totalPages > 1 && (
                 <div className="flex items-center justify-center gap-4 mt-4">
                      <Button 
                         variant="outline" 
