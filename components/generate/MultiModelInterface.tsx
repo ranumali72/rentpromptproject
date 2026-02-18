@@ -2879,7 +2879,7 @@ const MultiModelInterface = () => {
 
                             {/* Action Buttons */}
                             {result.url && (
-                              <div className="flex items-center px-1 flex-wrap">
+                              <div className="flex items-center flex-wrap">
                                 {/* Copy */}
                                 <button
                                   onClick={() => {
