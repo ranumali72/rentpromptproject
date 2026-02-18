@@ -262,6 +262,13 @@ const Footer = () => {
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
+                  href="/apidocs"
+                >
+                  API Docs
+                </Link>
+                <Link
+                  prefetch={true}
+                  className="text-muted-foreground hover:text-secondary-foreground "
                   href="/termsandconditions"
                 >
                   Terms

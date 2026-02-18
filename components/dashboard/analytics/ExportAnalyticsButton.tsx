@@ -17,19 +17,35 @@ export const ExportAnalyticsButton = ({ type, dateRange }: ExportAnalyticsButton
 
     const handleExport = async () => {
         setIsExporting(true)
+        let data: any[] = []
         try {
-            // Fetch all data for the selected type and range
-            // Using a high limit to get everything
-            const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/analytics/admin`, {
-                params: {
-                    type,
-                    limit: 10000, // Fetch up to 10k items
-                    range: dateRange
-                },
-                withCredentials: true
-            })
-
-            const data = response.data.docs
+            if (type === 'referral_details') {
+                // Fetch from admin-referrals endpoint
+                const response = await axios.get(
+                    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/admin-referrals`,
+                    {
+                        params: { page: 1, limit: 10000, range: dateRange },
+                        withCredentials: true,
+                    }
+                )
+                 if (!response.data.success || !response.data.data.docs.length) {
+                    toast.error('No data to export')
+                    setIsExporting(false)
+                    return
+                }
+                data = response.data.data.docs
+            } else {
+                 // Fetch from analytics/admin for other types
+                const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/analytics/admin`, {
+                    params: {
+                        type,
+                        limit: 10000, // Fetch up to 10k items
+                        range: dateRange
+                    },
+                    withCredentials: true
+                })
+                data = response.data.docs
+            }
 
             if (!data || data.length === 0) {
                 toast.error("No data found for this period.")
@@ -60,6 +76,12 @@ export const ExportAnalyticsButton = ({ type, dateRange }: ExportAnalyticsButton
                 headers.push("Likes", "Earnings")
             } else if (type === 'blogs') {
                 headers.push("Views")
+            } else if (type === 'contact_queries') {
+                headers = ["ID", "User Name", "Email", "Query", "Date"]
+            } else if (type === 'referrers') {
+                headers.push("Refs Count", "Earnings")
+             } else if (type === 'referral_details') {
+                headers = ['Referrer Name','Email','Referral Code','Period Refs','Period Earned','Referee Name','Referee Email','Joined Date','Verified','Purchased']
             } else if (type === 'payouts') {
                 headers = ["ID", "Account Holder", "Method", "Details", "Amount", "Status", "Date"]
             }
@@ -68,6 +90,40 @@ export const ExportAnalyticsButton = ({ type, dateRange }: ExportAnalyticsButton
 
             data.forEach((item: any) => {
                 const row = []
+                
+                if (type === 'referral_details') {
+                     // Special handling for nested referrals
+                     if (item.referees && item.referees.length > 0) {
+                        item.referees.forEach((referee: any) => {
+                            const detailRow = []
+                            detailRow.push(`"${(item.name || '').replace(/"/g, '""')}"`)
+                            detailRow.push(item.email || '')
+                            detailRow.push(item.referralCode || '')
+                            detailRow.push(item.referralCounts || 0)
+                            detailRow.push(item.referralTotalEarned || 0)
+                            
+                            detailRow.push(`"${(referee.name || '').replace(/"/g, '""')}"`)
+                            detailRow.push(referee.email || '')
+                            detailRow.push(new Date(referee.joinedAt).toLocaleDateString())
+                            detailRow.push(referee.isVerified ? 'Yes' : 'No')
+                            detailRow.push(referee.hasPurchased ? 'Yes' : 'No')
+                            
+                            csvContent += detailRow.join(",") + "\n"
+                        })
+                     } else {
+                        // Referrer with no activity details (or just earnings)
+                        const detailRow = []
+                        detailRow.push(`"${(item.name || '').replace(/"/g, '""')}"`)
+                        detailRow.push(item.email || '')
+                        detailRow.push(item.referralCode || '')
+                        detailRow.push(item.referralCounts || 0)
+                        detailRow.push(item.referralTotalEarned || 0)
+                        detailRow.push(',,,,') // Empty referee fields
+                        csvContent += detailRow.join(",") + "\n"
+                     }
+                     return // Skip standard row push
+                }
+                
                 row.push(item.id)
                 // Escape quotes in name
                 row.push(`"${(item.name || '').replace(/"/g, '""')}"`)
@@ -105,6 +161,17 @@ export const ExportAnalyticsButton = ({ type, dateRange }: ExportAnalyticsButton
                 } else if (type === 'blogs') {
                     // Value is views
                     row.push(item.value)
+                } else if (type === 'contact_queries') {
+                    row.length = 0 // Reset
+                    row.push(item.id)
+                    row.push(`"${(item.userName || 'Anonymous').replace(/"/g, '""')}"`)
+                    row.push(item.email || '')
+                    row.push(`"${(item.query || '').replace(/"/g, '""')}"`)
+                    row.push(new Date(item.createdAt).toLocaleDateString())
+                } else if (type === 'referrers') {
+                    // Value is earnings, but we also have referredCount
+                    row.push(item.referredCount || 0)
+                    row.push(item.earnings || item.value || 0)
                 } else if (type === 'payouts') {
                     // Reset row to match headers directly
                     // headers = ["ID", "Account Holder", "Method", "Details", "Amount", "Status", "Date"]

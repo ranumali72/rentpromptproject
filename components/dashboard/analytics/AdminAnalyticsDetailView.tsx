@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Search, Archive, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet } from 'lucide-react'
+import { ArrowLeft, Search, Archive, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet, MessageSquare, Mail } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -30,6 +30,8 @@ import { SearchAnalyticsTable } from './SearchAnalyticsTable'
 import TopHeader from "@/components/ui/topheader"
 import { ExportAnalyticsButton } from './ExportAnalyticsButton'
 import { ExportOrdersButton } from './ExportOrdersButton'
+import { NotifyUserModal } from './NotifyUserModal'
+import { AdminReferralTable } from './AdminReferralTable'
 
 // Map view IDs to internal tab keys
 const VIEW_ID_TO_TAB: Record<string, string> = {
@@ -46,18 +48,23 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'top-workshops': 'workshops',
     'top-blogs': 'blogs',
     'top-models': 'models',
+    'top-referrers': 'referrers',
+    'referral-details': 'referral_details',
     'orders': 'orders',
     'search': 'search',
     'payouts': 'payouts',
+    'contact-queries': 'contact_queries',
 }
 
-type TabKey = 'purchasers' | 'spenders' | 'creators' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts'
+type TabKey = 'purchasers' | 'spenders' | 'creators' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries'
 type SortKey = 'value' | 'name' | 'views' | 'price' | 'earnings' | 'battles'
 
 const TABS = [
     { key: 'purchasers', label: 'Top Purchasers', icon: DollarSign, color: 'text-green-600', bgColor: 'bg-green-600/10', description: 'Users who have purchased the most Joules (coins bought via payment)' },
     { key: 'spenders', label: 'Top Spenders', icon: TrendingUp, color: 'text-red-500', bgColor: 'bg-red-500/10', description: 'Users who have spent the most Joules on platform activities' },
     { key: 'creators', label: 'Top Creators', icon: Crown, color: 'text-purple-500', bgColor: 'bg-purple-500/10', description: 'Creators earning the most from sales (excluding coin purchases)' },
+    { key: 'referrers', label: 'Top Referrers', icon: Users, color: 'text-emerald-500', bgColor: 'bg-emerald-500/10', description: 'Users earning the most from platform referrals' },
+    { key: 'referral_details', label: 'Referral Details', icon: Users, color: 'text-teal-500', bgColor: 'bg-teal-500/10', description: 'All referrers, their codes, and referee names/emails' },
     { key: 'assets', label: 'Top Assets', icon: Image, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Best performing digital assets ranked by sales count, views, and earnings' },
     { key: 'apps', label: 'Top Apps', icon: Cpu, color: 'text-indigo-500', bgColor: 'bg-indigo-500/10', description: 'AI Apps ranked by number of runs (generations), views and earnings' },
     { key: 'prompts', label: 'Top Prompts', icon: Terminal, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Prompts for sale ranked by purchase count and earnings' },
@@ -71,6 +78,7 @@ const TABS = [
     { key: 'search', label: 'Top Searches', icon: Search, color: 'text-slate-500', bgColor: 'bg-slate-500/10', description: 'Most searched terms on the platform' },
     { key: 'orders', label: 'Platform Orders', icon: ShoppingCart, color: 'text-green-500', bgColor: 'bg-green-500/10', description: 'Joule purchase transactions (payment orders)' },
     { key: 'payouts', label: 'Payout Requests', icon: Wallet, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'View and manage user payout requests' },
+    { key: 'contact_queries', label: 'Contact Inquiries', icon: MessageSquare, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'User inquiries from the Contact Us form' },
 ]
 
 const AdminPerformanceList = ({ 
@@ -105,6 +113,7 @@ const AdminPerformanceList = ({
             case 'spenders':
             case 'creators':
             case 'community_earners':
+            case 'referrers':
                 return item.user_name ? `/users/${item.user_name}` : null
             case 'assets':
                 return item.slug ? `/product/${item.slug}` : null
@@ -190,7 +199,7 @@ const AdminPerformanceList = ({
     }, [data, searchTerm, sortConfig])
 
     const getValueLabel = () => {
-        if (['purchasers', 'spenders', 'creators', 'community_earners'].includes(type)) return 'Amount'
+        if (['purchasers', 'spenders', 'creators', 'community_earners', 'referrers'].includes(type)) return 'Amount'
         if (type === 'assets' || type === 'courses' || type === 'workshops' || type === 'prompts') return 'Sales' 
         if (type === 'apps') return 'Runs'
         if (type === 'models') return 'Usage'
@@ -378,8 +387,15 @@ const AdminPerformanceList = ({
                                                    type === 'spenders' ? (
                                                        <span className="text-red-500">-{formatNumber(item.value)}</span>
                                                    ) : (
-                                                       item.value < 0 ? <span className="text-red-500">{formatNumber(item.value)}</span> : 
-                                                       <span className="text-green-500">+{formatNumber(item.value)}</span>
+                                                       <div className="flex items-center justify-end gap-2">
+                                                            {type === 'referrers' && item.referredCount > 0 && (
+                                                                <span className="text-xs text-muted-foreground mr-1">
+                                                                    ({item.referredCount} Refs)
+                                                                </span>
+                                                            )}
+                                                            {item.value < 0 ? <span className="text-red-500">{formatNumber(item.value)}</span> : 
+                                                            <span className="text-green-500">+{formatNumber(item.value)}</span>}
+                                                       </div>
                                                    )
                                                 )}
                                                 {getValueLabel() === 'Runs' && (
@@ -456,7 +472,7 @@ const getBackendSortKey = (type: string, key: SortKey, direction: 'asc' | 'desc'
        else if (type === 'battles') backendKey = 'votes'
        else if (type === 'remixes') backendKey = 'likes'
        else if (['blogs', 'search'].includes(type)) backendKey = 'views'
-       else if (['purchasers', 'spenders', 'creators'].includes(type)) backendKey = 'amount'
+       else if (['purchasers', 'spenders', 'creators', 'referrers'].includes(type)) backendKey = 'amount'
        else if (type === 'community_earners') backendKey = 'amount'
     }
     
@@ -468,6 +484,8 @@ const getBackendSortKey = (type: string, key: SortKey, direction: 'asc' | 'desc'
     }
     return backendKey
 }
+
+
 
 export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: any }) => {
     const router = useRouter()
@@ -484,6 +502,10 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     // Sort State
     const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({ key: 'value', direction: 'desc' })
 
+    // Reply Modal
+    const [replyModalOpen, setReplyModalOpen] = useState(false)
+    const [selectedContact, setSelectedContact] = useState<any>(null)
+
     // Reset sort when tab changes
     useEffect(() => {
         setSortConfig({ key: 'value', direction: 'desc' })
@@ -495,6 +517,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     const { data: purchasersData, fetchNextPage: fetchPurchasers, hasNextPage: hasNextPurchasers, isLoading: purchasersLoading, isFetchingNextPage: isFetchingPurchasersNext } = useAnalyticsList('purchasers', 20, { enabled: activeTab === 'purchasers', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: spendersData, fetchNextPage: fetchSpenders, hasNextPage: hasNextSpenders, isLoading: spendersLoading, isFetchingNextPage: isFetchingSpendersNext } = useAnalyticsList('spenders', 20, { enabled: activeTab === 'spenders', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: creatorsData, fetchNextPage: fetchCreators, hasNextPage: hasNextCreators, isLoading: creatorsLoading, isFetchingNextPage: isFetchingCreatorsNext } = useAnalyticsList('creators', 20, { enabled: activeTab === 'creators', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: referrersData, fetchNextPage: fetchReferrers, hasNextPage: hasNextReferrers, isLoading: referrersLoading, isFetchingNextPage: isFetchingReferrersNext } = useAnalyticsList('referrers', 20, { enabled: activeTab === 'referrers', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: assetsData, fetchNextPage: fetchAssets, hasNextPage: hasNextAssets, isLoading: assetsLoading, isFetchingNextPage: isFetchingAssetsNext } = useAnalyticsList('assets', 20, { enabled: activeTab === 'assets', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isLoading: appsLoading, isFetchingNextPage: isFetchingAppsNext } = useAnalyticsList('apps', 20, { enabled: activeTab === 'apps', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: battlesData, fetchNextPage: fetchBattles, hasNextPage: hasNextBattles, isLoading: battlesLoading, isFetchingNextPage: isFetchingBattlesNext } = useAnalyticsList('battles', 20, { enabled: activeTab === 'battles', mode: 'admin', range: dateRange, sort: backendSort })
@@ -506,6 +529,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     const { data: coursesData, fetchNextPage: fetchCourses, hasNextPage: hasNextCourses, isLoading: coursesLoading, isFetchingNextPage: isFetchingCoursesNext } = useAnalyticsList('courses', 20, { enabled: activeTab === 'courses', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: workshopsData, fetchNextPage: fetchWorkshops, hasNextPage: hasNextWorkshops, isLoading: workshopsLoading, isFetchingNextPage: isFetchingWorkshopsNext } = useAnalyticsList('workshops', 20, { enabled: activeTab === 'workshops', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: blogsData, fetchNextPage: fetchBlogs, hasNextPage: hasNextBlogs, isLoading: blogsLoading, isFetchingNextPage: isFetchingBlogsNext } = useAnalyticsList('blogs', 20, { enabled: activeTab === 'blogs', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: contactQueriesData, fetchNextPage: fetchContactQueries, hasNextPage: hasNextContactQueries, isLoading: contactQueriesLoading, isFetchingNextPage: isFetchingContactQueriesNext } = useAnalyticsList('contact_queries', 20, { enabled: activeTab === 'contact_queries', mode: 'admin', range: dateRange })
 
 
     useEffect(() => {
@@ -541,6 +565,10 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                 return <AdminPerformanceList data={spendersData?.pages.flatMap(p => p.docs) || []} type="spenders" onLoadMore={fetchSpenders} hasMore={hasNextSpenders} isLoading={spendersLoading} isFetchingNextPage={isFetchingSpendersNext} {...commonProps} />
             case 'creators': 
                 return <AdminPerformanceList data={creatorsData?.pages.flatMap(p => p.docs) || []} type="creators" onLoadMore={fetchCreators} hasMore={hasNextCreators} isLoading={creatorsLoading} isFetchingNextPage={isFetchingCreatorsNext} {...commonProps} />
+            case 'referrers': 
+                return <AdminPerformanceList data={referrersData?.pages.flatMap(p => p.docs) || []} type="referrers" onLoadMore={fetchReferrers} hasMore={hasNextReferrers} isLoading={referrersLoading} isFetchingNextPage={isFetchingReferrersNext} {...commonProps} />
+            case 'referral_details':
+                return <AdminReferralTable dateRange={dateRange} />
             case 'assets': 
                 return <AdminPerformanceList data={assetsData?.pages.flatMap(p => p.docs) || []} type="assets" onLoadMore={fetchAssets} hasMore={hasNextAssets} isLoading={assetsLoading} isFetchingNextPage={isFetchingAssetsNext} {...commonProps} />
             case 'apps': 
@@ -567,6 +595,95 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                 return <AdminOrdersTable isWidget={false} dateRange={dateRange} />
             case 'payouts':
                 return <AdminPayoutsTable isWidget={false} dateRange={dateRange} />
+            case 'contact_queries':
+                const queries = contactQueriesData?.pages.flatMap(p => p.docs) || []
+                return (
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                             <div className="space-y-1">
+                                <h3 className="text-lg font-semibold capitalize">Contact Inquiries</h3>
+                                <p className="text-sm text-muted-foreground">User messages and feedback.</p>
+                             </div>
+                        </div>
+                        
+                        <div className="rounded-xl border bg-card shadow-sm overflow-x-auto">
+                             <Table className="table-fixed min-w-[800px]">
+                                <TableHeader>
+                                    <TableRow className="bg-muted/50">
+                                        <TableHead className="w-[120px] min-w-[120px]">Date</TableHead>
+                                        <TableHead className="w-[250px] min-w-[250px]">User / Email</TableHead>
+                                        <TableHead>Query</TableHead>
+                                        <TableHead className="text-right w-[100px]">Actions</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {contactQueriesLoading ? (
+                                        Array.from({ length: 5 }).map((_, i) => (
+                                            <TableRow key={i}>
+                                                <TableCell><Skeleton className="h-4 w-24 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-40 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-60 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                                <TableCell><Skeleton className="h-8 w-16 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                            </TableRow>
+                                        ))
+                                    ) : (!queries || queries.length === 0) ? (
+                                        <TableRow>
+                                            <TableCell colSpan={4} className="h-64 text-center text-muted-foreground">
+                                                No inquiries found for this period.
+                                            </TableCell>
+                                        </TableRow>
+                                    ) : (
+                                        queries.map((q: any) => (
+                                            <TableRow key={q.id}>
+                                                <TableCell className="align-top whitespace-nowrap text-sm text-muted-foreground">
+                                                    {new Date(q.createdAt).toLocaleDateString()}
+                                                </TableCell>
+                                                <TableCell className="align-top">
+                                                    <div className="flex flex-col">
+                                                        <span className="font-medium text-sm">{q.userName || 'Anonymous'}</span>
+                                                        <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                                            <Mail className="w-3 h-3" /> {q.email}
+                                                        </span>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="align-top">
+                                                <div className="text-sm text-muted-foreground line-clamp-1" title={q.query}>
+                                                    {q.query}
+                                                </div>
+                                                </TableCell>
+                                                <TableCell className="text-right align-top">
+                                                     <Button 
+                                                        variant="outline" 
+                                                        size="sm"
+                                                        onClick={() => {
+                                                            setSelectedContact(q)
+                                                            setReplyModalOpen(true)
+                                                        }}
+                                                     >
+                                                        Reply
+                                                     </Button>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))
+                                    )}
+                                    {(hasNextContactQueries || isFetchingContactQueriesNext) && (
+                                        <TableRow>
+                                            <TableCell colSpan={4} className="text-center py-4">
+                                                <Button 
+                                                    variant="ghost" 
+                                                    onClick={() => fetchContactQueries()} 
+                                                    disabled={isFetchingContactQueriesNext}
+                                                >
+                                                    {isFetchingContactQueriesNext ? 'Loading...' : 'Load More'}
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                </TableBody>
+                             </Table>
+                        </div>
+                    </div>
+                )
             default: return null
         }
     }
@@ -582,6 +699,18 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                         <ArrowLeft className="w-4 h-4 mr-1" /> Back to Admin Dashboard
                     </Link>
                 </div>
+
+                {/* Reply Contact Modal - Global for this view */}
+                <NotifyUserModal
+                    isOpen={replyModalOpen}
+                    onClose={() => setReplyModalOpen(false)}
+                    defaultEmail={selectedContact?.email}
+                    replyContext={selectedContact ? {
+                        name: selectedContact.userName,
+                        query: selectedContact.query,
+                        date: selectedContact.createdAt
+                    } : undefined}
+                />
 
                 {/* Main Content */}
                 <div className="space-y-6 px-3 md:px-0 overflow-x-hidden">

@@ -235,9 +235,9 @@ const Page = async ({ searchParams }: PageProps) => {
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center px-1">
             <Button asChild size="default" className="w-full sm:w-auto text-xs sm:text-sm h-9 sm:h-10">
-              <Link href="/" className="flex items-center gap-1.5 sm:gap-2">
+              <Link href="/pricing" className="flex items-center gap-1.5 sm:gap-2">
                 <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                Continue Shopping
+                Continue Purchasing
               </Link>
             </Button>
             <Button asChild variant="outline" size="default" className="w-full sm:w-auto text-xs sm:text-sm h-9 sm:h-10">
