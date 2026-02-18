@@ -230,7 +230,8 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
         }
 
         // Check if course requires payment (for existing pending orders)
-        if (data.paymentDetails?.requiresPayment && actionType !== "download") {
+        // requiresPayment is false when coupon makes finalPrice = 0
+        if (data.paymentDetails?.requiresPayment && (data.paymentDetails?.amount ?? 0) > 0 && actionType !== "download") {
           toast.success("Order already exists. Redirecting to payment...");
           
           // Use discounted price if available from response
@@ -320,8 +321,11 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
         return;
       }
 
-      if (course.isFree || (course.cost ?? 0) === 0) {
-        // Free course - PDF sent via email, redirect to success page
+      // Check if payment is required (backend marks requiresPayment: false for free/fully-discounted courses)
+      const requiresPayment = data.paymentDetails?.requiresPayment !== false;
+
+      if (course.isFree || (course.cost ?? 0) === 0 || !requiresPayment) {
+        // Free course OR fully discounted (e.g. 100% coupon) - redirect to success page
         toast.success(
           "Enrollment successful! Check your email for more details."
         );
@@ -380,8 +384,8 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-hidden">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-[425px] max-h-[90vh] flex flex-col overflow-hidden">
+        <DialogHeader className="flex-shrink-0">
           <DialogTitle>
             {course.isFree ? "Get Free Course" : `Enroll in Course`}
           </DialogTitle>
@@ -415,7 +419,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form id="enrollment-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4 overflow-y-auto flex-1 px-1">
           <div className="space-y-2">
             <Label htmlFor="name">Full Name *</Label>
             <Input
@@ -475,9 +479,11 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
                       {appliedCoupon.code}
                     </p>
                     <p className="text-xs text-green-600">
-                      {appliedCoupon.discountType === 'percentage' 
-                        ? `${appliedCoupon.discountValue}% off`
-                        : `₹${appliedCoupon.discountValue} off`}
+                      {discountedPrice !== null
+                        ? `₹${course.cost - discountedPrice} off`
+                        : appliedCoupon.discountType === 'percentage'
+                          ? `${appliedCoupon.discountValue}% off`
+                          : `₹${appliedCoupon.discountValue} off`}
                     </p>
                   </div>
                   <Button
@@ -519,36 +525,36 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
             </div>
           )}
 
-          <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              disabled={loading}
-              className="w-full sm:w-auto"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={loading}
-              className="w-full sm:w-auto"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Processing...
-                </>
-              ) : actionType === "download" ? (
-                "Download Now"
-              ) : course.isFree ? (
-                "Apply Now"
-              ) : (
-                "Proceed to Payment"
-              )}
-            </Button>
-          </DialogFooter>
         </form>
+        
+        <div className="flex-shrink-0 flex flex-row justify-between items-center pt-4 border-t gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClose}
+            disabled={loading}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form="enrollment-form"
+            disabled={loading}
+          >
+            {loading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Processing...
+              </>
+            ) : actionType === "download" ? (
+              "Download Now"
+            ) : course.isFree ? (
+              "Apply Now"
+            ) : (
+              "Proceed to Payment"
+            )}
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );
