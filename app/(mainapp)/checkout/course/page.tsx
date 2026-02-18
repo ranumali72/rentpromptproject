@@ -36,15 +36,15 @@ const CourseCheckout = () => {
   const gatewayCharge = Math.round(baseAmount * 0.02); // 2% gateway charge on DISCOUNTED price
   const finalAmount = baseAmount + gatewayCharge;
   
-  console.log('💵 Checkout Calculations:', {
-    paymentDetails,
-    baseAmount,
-    originalPrice,
-    discount,
-    appliedCoupon,
-    gatewayCharge,
-    finalAmount
-  });
+  // console.log('💵 Checkout Calculations:', {
+  //   paymentDetails,
+  //   baseAmount,
+  //   originalPrice,
+  //   discount,
+  //   appliedCoupon,
+  //   gatewayCharge,
+  //   finalAmount
+  // });
 
   // Check for duplicate purchase on page load
   useEffect(() => {
@@ -127,7 +127,7 @@ const CourseCheckout = () => {
           data.order &&
           data.paymentDetails?.requiresPayment
         ) {
-          console.log('💰 Payment Details from Backend:', data.paymentDetails);
+          
           setExistingOrderId(data.order.id);
           setPaymentDetails(data.paymentDetails); // Store payment details from backend
         }
