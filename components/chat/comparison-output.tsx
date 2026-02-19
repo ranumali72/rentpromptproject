@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 import { Button } from "@/components/ui/button";
-import { Copy, Share2, AlertCircle, RefreshCw, X, ThumbsUp, ThumbsDown, Info, Settings2, Maximize2, Minimize2, Sparkles, Loader2, Pencil, Trash2, FileText } from "lucide-react";
+import { Copy, Share2, AlertCircle, RefreshCw, X, ThumbsUp, ThumbsDown, Info, Settings2, Maximize2, Minimize2, Sparkles, Loader2, Pencil, Trash2, FileText, Search, Check, ChevronDown } from "lucide-react";
 import ModelSettingsComponent from "@/components/ModelSettings";
 import { toast } from "sonner";
 import { useUser } from "@/app/context/UserContext";
@@ -46,6 +46,7 @@ interface AvailableModel {
   imageinput?: boolean;
   imageinputopt?: boolean;
   settings?: any;
+  modelImage?: { url: string }[] | any;
 }
 
 type ModelBehaviorOverrides = Record<string, any>;
@@ -63,7 +64,120 @@ interface ComparisonOutputProps {
   hasImageAttached?: boolean;
   fullscreenModelId?: string | null;
   onFullscreenModelChange?: (id: string | null) => void;
+  forceEnableSettings?: boolean;
 }
+
+interface ModelSelectorListProps {
+  models: AvailableModel[];
+  currentModelId: string;
+  onSelect: (modelId: string) => void;
+  resolveModelImage: (id: string, name: string) => string;
+  hasImageAttached: boolean;
+}
+
+const ModelSelectorList = ({ models, currentModelId, onSelect, resolveModelImage, hasImageAttached }: ModelSelectorListProps) => {
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredModels = models.filter((model) =>
+    model.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  return (
+    <div className="flex flex-col max-h-[350px]">
+      <div className="p-3 border-b border-[hsl(var(--border))] bg-[hsl(var(--accent)/0.3)] sticky top-0 z-10">
+        <div className="relative">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[hsl(var(--muted-foreground))]" />
+          <input
+            type="text"
+            placeholder="Search models..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-8 pr-8 py-1.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary transition-all placeholder:text-muted-foreground"
+            autoFocus
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2"
+            >
+              <X className="h-3.5 w-3.5 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]" />
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="overflow-y-auto p-1.5 scrollbar-hide">
+        {filteredModels.length === 0 ? (
+          <div className="py-8 text-center text-sm text-[hsl(var(--muted-foreground))]">
+            No models found
+          </div>
+        ) : (
+          <div className="space-y-1">
+            {filteredModels.map((model) => {
+              const isSelected = model.id === currentModelId;
+              const modelSupportsImages = model.imageinput || model.imageinputopt;
+              const isDisabled = hasImageAttached && !modelSupportsImages;
+
+              return (
+                <button
+                  key={model.id}
+                  onClick={() => !isDisabled && onSelect(model.id)}
+                  disabled={isDisabled}
+                  className={`w-full text-left flex items-center justify-between p-2 rounded-lg transition-all ${isSelected
+                    ? "bg-[hsl(var(--accent))] text-[hsl(var(--foreground))]"
+                    : "hover:bg-[hsl(var(--accent)/0.5)] text-[hsl(var(--foreground))]/80 hover:text-[hsl(var(--foreground))]"
+                    } ${isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-5 h-5 rounded-full bg-white/10 border border-[hsl(var(--border))] flex items-center justify-center overflow-hidden shrink-0">
+                        <img
+                          src={resolveModelImage(model.id, model.name)}
+                          alt={model.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <span className="text-sm font-medium truncate">{model.name}</span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 mt-0.5 ml-[1.875rem]">
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                        alt="Joules"
+                        width={9}
+                        height={9}
+                        className="object-contain opacity-80"
+                      />
+                      <span className="text-[10px] font-bold text-amber-500/90">
+                        {model.cost === 0 ? (
+                          "Free"
+                        ) : model.inputTokenRate || model.outputTokenRate ? (
+                          `${model.outputTokenRate || model.inputTokenRate}/1K`
+                        ) : model.baseImageRate ? (
+                          `${model.baseImageRate}/img`
+                        ) : model.costPerSecond ? (
+                          `${model.costPerSecond}/sec`
+                        ) : (
+                          model.cost
+                        )}
+                      </span>
+                      {isDisabled && (
+                        <span className="ml-1 text-[9px] text-destructive tracking-tight">
+                          • No Vision
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {isSelected && <Check className="h-3.5 w-3.5 text-primary shrink-0 ml-2" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 
 export default function ComparisonOutput({
   outputs,
@@ -78,6 +192,7 @@ export default function ComparisonOutput({
   hasImageAttached = false,
   fullscreenModelId = null,
   onFullscreenModelChange,
+  forceEnableSettings = false,
 }: ComparisonOutputProps) {
   const { user } = useUser();
   const scrollRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -185,70 +300,42 @@ export default function ComparisonOutput({
 
   const getModelLogo = (modelName: string) => {
     const name = modelName.toLowerCase();
-
-    // DeepSeek Models
-    if (name.includes('deepseek')) {
-      return 'https://avatars.githubusercontent.com/u/148330874?s=200&v=4';
-    }
-    // OpenAI Models (GPT)
-    if (name.includes('gpt') || name.includes('openai') || name.includes('o1') || name.includes('o4')) {
-      return 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg';
-    }
-    // Anthropic Claude
-    if (name.includes('claude')) {
-      return 'https://upload.wikimedia.org/wikipedia/commons/7/77/Anthropic_Claude_logo.svg';
-    }
-    // Google Models (Gemini)
-    if (name.includes('gemini') || name.includes('bard') || name.includes('google')) {
-      return 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Google_Gemini_logo.svg';
-    }
-    // Meta/Facebook Models (Llama)
-    if (name.includes('llama') || name.includes('meta')) {
-      return '/meta-logo.jpg';
-    }
-    // Mistral AI
-    if (name.includes('mistral')) {
-      return '/mistral-logo.png';
-    }
-    // Cohere
-    if (name.includes('cohere')) {
-      return 'https://avatars.githubusercontent.com/u/55030299?s=200&v=4';
-    }
-    // Hugging Face
-    if (name.includes('hugging') || name.includes('hf')) {
-      return 'https://huggingface.co/front/assets/huggingface_logo-noborder.svg';
-    }
-    // Stability AI
-    if (name.includes('stable') || name.includes('stability')) {
-      return 'https://avatars.githubusercontent.com/u/100950301?s=200&v=4';
-    }
-    // Perplexity
-    if (name.includes('perplexity')) {
-      return 'https://upload.wikimedia.org/wikipedia/commons/1/1d/Perplexity_AI_logo.svg';
-    }
-    // Grok (xAI) - Official Logo
-    if (name.includes('grok')) {
-      return '/grok-logo.png';
-    }
-    // Replicate - Official Logo
-    if (name.includes('replicate')) {
-      return 'https://replicate.com/apple-touch-icon.png';
-    }
-    // Together AI - Official Logo
-    if (name.includes('together')) {
-      return 'https://assets-global.website-files.com/6426b1f1b0f6b8a56c9c3d3c/642b5c3a3d0b3c0c3e0b3c3d_together-logo.svg';
-    }
-    // Fireworks AI - Official Logo
-    if (name.includes('fireworks')) {
-      return 'https://fireworks.ai/favicon.svg';
-    }
-    // Anthropic (general)
-    if (name.includes('anthropic')) {
-      return 'https://www.anthropic.com/images/icons/apple-touch-icon.png';
-    }
-    // Default fallback - AI Sparkle Icon
+    if (name.includes('deepseek')) return 'https://avatars.githubusercontent.com/u/148330874?s=200&v=4';
+    if (name.includes('gpt') || name.includes('openai') || name.includes('o1') || name.includes('o4')) return 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg';
+    if (name.includes('claude')) return 'https://upload.wikimedia.org/wikipedia/commons/7/77/Anthropic_Claude_logo.svg';
+    if (name.includes('gemini') || name.includes('bard') || name.includes('google')) return 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Google_Gemini_logo.svg';
+    if (name.includes('llama') || name.includes('meta')) return '/meta-logo.jpg';
+    if (name.includes('mistral')) return '/mistral-logo.png';
+    if (name.includes('grok')) return '/grok-logo.png';
     return 'https://cdn-icons-png.flaticon.com/512/8637/8637099.png';
   };
+
+  const resolveModelImage = (modelId: string, modelName: string) => {
+    const model = models.find(m => m.id === modelId);
+
+    // 1. Try to get image from model configuration (DB)
+    if (model && model.modelImage) {
+      const imageArray = Array.isArray(model.modelImage)
+        ? model.modelImage
+        : [model.modelImage];
+
+      const validImages = imageArray
+        ?.map((img: any) =>
+          typeof img === "string"
+            ? img
+            : img?.image?.url || img?.url || img
+        )
+        .filter(Boolean) || [];
+
+      if (validImages.length > 0) {
+        return validImages[0];
+      }
+    }
+
+    // 2. Fallback to hardcoded logo logic based on name
+    return getModelLogo(modelName);
+  };
+
 
   if (outputs.length === 0) {
     return (
@@ -305,15 +392,15 @@ export default function ComparisonOutput({
                 {/* Premium Model Header with Gradient */}
                 <div className="relative p-1 bg-gradient-to-r from-[hsl(var(--accent))]/20 via-[hsl(var(--accent))]/10 to-transparent backdrop-blur-sm">
                   {/* Subtle gradient overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
 
                   <div className="relative flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-full bg-white p-1 shadow-sm flex items-center justify-center overflow-hidden border border-[hsl(var(--border))]/20">
+                      <div className="w-7 h-7 rounded-full bg-white/10 shadow-sm flex items-center justify-center overflow-hidden border border-[hsl(var(--border))]/20">
                         <img
-                          src={getModelLogo(output.modelName)}
+                          src={resolveModelImage(output.modelId, output.modelName)}
                           alt={output.modelName}
-                          className="w-full h-full object-contain"
+                          className="w-full h-full object-cover"
                           onError={(e) => {
                             // Fallback to gradient avatar if image fails
                             const target = e.target as HTMLImageElement;
@@ -328,59 +415,27 @@ export default function ComparisonOutput({
                       </div>
                       <div className="flex flex-col gap-1">
                         {models.length > 0 && onModelChange ? (
-                          <Select
-                            value={output.modelId}
-                            onValueChange={(value) => handleSelectModel(output.modelId, value)}
-                            disabled={output.loading}
-                          >
-                            <SelectTrigger className="w-auto min-w-[8rem] max-w-[12rem] h-auto border border-transparent bg-transparent px-0 py-0 text-left focus:ring-0 focus:ring-offset-0 hover:text-[hsl(var(--primary))] text-base font-bold tracking-tight text-[hsl(var(--foreground))] justify-start gap-2">
-                              <SelectValue placeholder={output.modelName} className="truncate" />
-                            </SelectTrigger>
-                            <SelectContent className="min-w-[14rem]">
-                              {models.map((model) => {
-                                const modelSupportsImages = model.imageinput || model.imageinputopt;
-                                const isDisabled = hasImageAttached && !modelSupportsImages;
-                                return (
-                                  <SelectItem key={model.id} value={model.id} disabled={isDisabled}>
-                                    <div className="flex flex-col opacity-100">
-                                      <div className="flex items-center gap-2">
-                                        <span className="text-sm font-medium text-[hsl(var(--foreground))]">
-                                          {model.name}
-                                        </span>
-                                        <div className="shrink-0 flex items-center gap-1 mt-[1px]">
-                                          <Image
-                                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                            alt="Joules"
-                                            width={10}
-                                            height={10}
-                                            className="object-contain"
-                                          />
-                                          <span className="text-[10px] font-bold text-amber-500">
-                                            {model.cost === 0 ? (
-                                              "Free"
-                                            ) : model.inputTokenRate || model.outputTokenRate ? (
-                                              `${model.outputTokenRate || model.inputTokenRate}/1K`
-                                            ) : model.baseImageRate ? (
-                                              `${model.baseImageRate}/img`
-                                            ) : model.costPerSecond ? (
-                                              `${model.costPerSecond}/sec`
-                                            ) : (
-                                              model.cost
-                                            )}
-                                          </span>
-                                        </div>
-                                      </div>
-                                      {isDisabled && (
-                                        <span className="text-[9px] text-destructive font-medium mt-0.5">
-                                          Does not support vision
-                                        </span>
-                                      )}
-                                    </div>
-                                  </SelectItem>
-                                );
-                              })}
-                            </SelectContent>
-                          </Select>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                disabled={output.loading}
+                                className="w-auto min-w-[8rem] max-w-[14rem] h-auto border border-transparent bg-transparent px-0 py-0 text-left hover:bg-transparent hover:text-[hsl(var(--primary))] text-base font-bold tracking-tight text-[hsl(var(--foreground))] justify-start gap-2 truncate group/trigger"
+                              >
+                                <span className="truncate">{output.modelName}</span>
+                                <ChevronDown className="h-4 w-4 opacity-50 group-hover/trigger:opacity-100" />
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[300px] p-0 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl shadow-xl z-50">
+                              <ModelSelectorList
+                                models={models}
+                                currentModelId={output.modelId}
+                                onSelect={(newId) => handleSelectModel(output.modelId, newId)}
+                                resolveModelImage={resolveModelImage}
+                                hasImageAttached={hasImageAttached}
+                              />
+                            </PopoverContent>
+                          </Popover>
                         ) : (
                           <h3 className="text-base font-bold text-[hsl(var(--foreground))] tracking-tight">
                             {output.modelName}
@@ -407,119 +462,138 @@ export default function ComparisonOutput({
                       )}
 
                       {/* Settings Button */}
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={!currentModelInfo || (currentModelInfo.type?.toLowerCase() !== 'text' && (!currentModelInfo.settings || currentModelInfo.settings.length === 0))}
-                            className="h-8 w-8 p-0 rounded-xl hover:bg-[hsl(var(--accent))] disabled:opacity-20 disabled:cursor-not-allowed"
-                            title={!currentModelInfo || (currentModelInfo.type?.toLowerCase() !== 'text' && (!currentModelInfo.settings || currentModelInfo.settings.length === 0)) ? "No settings available for this model" : "Adjust model settings"}
-                          >
-                            <Settings2 className="h-3.5 w-3.5" />
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-80 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl shadow-xl p-0 overflow-hidden" align="end">
-                          <div className="px-4 py-3 border-b border-[hsl(var(--border))] bg-[hsl(var(--accent)/0.3)]">
-                            <p className="text-sm font-semibold text-[hsl(var(--foreground))]">Model Overrides</p>
-                            <p className="text-[11px] text-[hsl(var(--muted-foreground))] mt-0.5">{output.modelName}</p>
-                          </div>
+                      {(() => {
+                        // Fallback model info if missing but settings forced
+                        const effectiveModelInfo = currentModelInfo || (forceEnableSettings ? {
+                          id: output.modelId,
+                          name: output.modelName,
+                          type: 'text',
+                          cost: 0
+                        } : null);
 
-                          <div className="p-4">
-                            {!currentModelInfo?.settings || currentModelInfo.settings.length === 0 ? (
-                              currentModelInfo?.type?.toLowerCase() === 'text' ? (
-                                <div className="space-y-5">
-                                  <div className="space-y-3">
-                                    <div className="flex items-center justify-between">
-                                      <Label className="text-sm font-bold text-[hsl(var(--foreground))]">Temperature</Label>
-                                      <span className="text-xs font-bold text-[hsl(var(--primary))] bg-[hsl(var(--accent))] px-2 py-1 rounded-lg">
-                                        {(currentOverrides.temperature ?? globalSettings.temperature).toFixed(2)}
-                                      </span>
-                                    </div>
-                                    <Slider
-                                      min={0}
-                                      max={2}
-                                      step={0.1}
-                                      value={[Number((currentOverrides.temperature ?? globalSettings.temperature).toFixed(2))]}
-                                      onValueChange={(value) => handleOverrideUpdate({ temperature: value[0] })}
-                                    />
-                                  </div>
+                        const type = effectiveModelInfo?.type?.toLowerCase();
+                        const isTextModel = forceEnableSettings || (type ? ['text', 'chat', 'vision', 'llm'].includes(type) : false);
+                        const hasCustomSettings = effectiveModelInfo?.settings && effectiveModelInfo.settings.length > 0;
+                        const isSettingsAvailable = isTextModel || hasCustomSettings;
 
-                                  <div className="space-y-3">
-                                    <div className="flex items-center justify-between">
-                                      <Label className="text-sm font-bold text-[hsl(var(--foreground))]">Max Tokens</Label>
-                                      <span className="text-xs font-bold text-[hsl(var(--primary))] bg-[hsl(var(--accent))] px-2 py-1 rounded-lg">
-                                        {currentOverrides.maxTokens ?? globalSettings.maxTokens}
-                                      </span>
-                                    </div>
-                                    <Slider
-                                      min={1}
-                                      max={4000}
-                                      step={1}
-                                      value={[currentOverrides.maxTokens ?? globalSettings.maxTokens]}
-                                      onValueChange={(value) => handleOverrideUpdate({ maxTokens: value[0] })}
-                                    />
-                                  </div>
+                        // Force enable if explicitly requested, otherwise check info
+                        const isSettingsDisabled = !forceEnableSettings && (!effectiveModelInfo || !isSettingsAvailable);
 
-                                  <div className="space-y-3">
-                                    <div className="flex items-center justify-between">
-                                      <Label className="text-sm font-bold text-[hsl(var(--foreground))]">Top P</Label>
-                                      <span className="text-xs font-bold text-[hsl(var(--primary))] bg-[hsl(var(--accent))] px-2 py-1 rounded-lg">
-                                        {(currentOverrides.topP ?? globalSettings.topP).toFixed(2)}
-                                      </span>
-                                    </div>
-                                    <Slider
-                                      min={0}
-                                      max={1}
-                                      step={0.05}
-                                      value={[Number((currentOverrides.topP ?? globalSettings.topP).toFixed(2))]}
-                                      onValueChange={(value) => handleOverrideUpdate({ topP: value[0] })}
-                                    />
-                                  </div>
-                                </div>
-                              ) : (
-                                <div className="py-8 text-center">
-                                  <Info className="h-8 w-8 text-[hsl(var(--muted-foreground))] mx-auto mb-2 opacity-20" />
-                                  <p className="text-sm text-[hsl(var(--muted-foreground))] font-medium">No settings available</p>
-                                  <p className="text-[10px] text-[hsl(var(--muted-foreground))/60] mt-1">This model uses global defaults</p>
-                                </div>
-                              )
-                            ) : (
-                              <ModelSettingsComponent
-                                model={currentModelInfo as any}
-                                settings={{
-                                  ...globalSettings,
-                                  ...currentOverrides,
-                                  // Map common aliases to ensure they reach the component/api correctly
-                                  max_tokens: currentOverrides.maxTokens ?? globalSettings.maxTokens,
-                                  maxtokens: currentOverrides.maxTokens ?? globalSettings.maxTokens,
-                                  top_p: currentOverrides.topP ?? globalSettings.topP,
-                                }}
-                                onSettingsChange={handleOverrideUpdate}
-                                showAdvancedSettings={true}
-                                compact={true}
-                              />
-                            )}
-
-                            {((currentModelInfo?.settings && currentModelInfo.settings.length > 0) || currentModelInfo?.type?.toLowerCase() === 'text') && (
-                              <div className="mt-5 pt-4 border-t border-[hsl(var(--border))] flex items-center justify-between">
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-8 text-xs font-semibold hover:bg-[hsl(var(--destructive)/0.1)] hover:text-[hsl(var(--destructive))]"
-                                  onClick={handleResetOverrides}
-                                >
-                                  <Trash2 className="h-3 w-3 mr-1.5" />
-                                  Reset to Default
-                                </Button>
-                                <p className="text-[10px] text-[hsl(var(--muted-foreground))] italic">
-                                  Overrides global settings
-                                </p>
+                        return (
+                          <Popover modal={true}>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                disabled={isSettingsDisabled}
+                                className="h-8 w-8 p-0 rounded-xl hover:bg-[hsl(var(--accent))] disabled:opacity-20 disabled:cursor-not-allowed"
+                                title="Adjust model settings"
+                              >
+                                <Settings2 className="h-3.5 w-3.5" />
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-80 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl shadow-xl p-0 overflow-hidden z-50" align="end" sideOffset={5}>
+                              <div className="px-4 py-3 border-b border-[hsl(var(--border))] bg-[hsl(var(--accent)/0.3)]">
+                                <p className="text-sm font-semibold text-[hsl(var(--foreground))]">Model Overrides</p>
+                                <p className="text-[11px] text-[hsl(var(--muted-foreground))] mt-0.5">{output.modelName}</p>
                               </div>
-                            )}
-                          </div>
-                        </PopoverContent>
-                      </Popover>
+
+                              <div className="p-4">
+                                {isTextModel ? (
+                                  <div className="space-y-5">
+                                    <div className="space-y-3">
+                                      <div className="flex items-center justify-between">
+                                        <Label className="text-sm font-bold text-[hsl(var(--foreground))]">Temperature</Label>
+                                        <span className="text-xs font-bold text-[hsl(var(--primary))] bg-[hsl(var(--accent))] px-2 py-1 rounded-lg">
+                                          {(currentOverrides.temperature ?? globalSettings.temperature ?? 0.7).toFixed(2)}
+                                        </span>
+                                      </div>
+                                      <Slider
+                                        min={0}
+                                        max={2}
+                                        step={0.1}
+                                        value={[Number((currentOverrides.temperature ?? globalSettings.temperature ?? 0.7).toFixed(2))]}
+                                        onValueChange={(value) => handleOverrideUpdate({ temperature: value[0] })}
+                                      />
+                                    </div>
+
+                                    <div className="space-y-3">
+                                      <div className="flex items-center justify-between">
+                                        <Label className="text-sm font-bold text-[hsl(var(--foreground))]">Max Tokens</Label>
+                                        <span className="text-xs font-bold text-[hsl(var(--primary))] bg-[hsl(var(--accent))] px-2 py-1 rounded-lg">
+                                          {currentOverrides.maxTokens ?? globalSettings.maxTokens ?? 2000}
+                                        </span>
+                                      </div>
+                                      <Slider
+                                        min={1}
+                                        max={4000}
+                                        step={1}
+                                        value={[currentOverrides.maxTokens ?? globalSettings.maxTokens ?? 2000]}
+                                        onValueChange={(value) => handleOverrideUpdate({ maxTokens: value[0] })}
+                                      />
+                                    </div>
+
+                                    <div className="space-y-3">
+                                      <div className="flex items-center justify-between">
+                                        <Label className="text-sm font-bold text-[hsl(var(--foreground))]">Top P</Label>
+                                        <span className="text-xs font-bold text-[hsl(var(--primary))] bg-[hsl(var(--accent))] px-2 py-1 rounded-lg">
+                                          {(currentOverrides.topP ?? globalSettings.topP ?? 0.9).toFixed(2)}
+                                        </span>
+                                      </div>
+                                      <Slider
+                                        min={0}
+                                        max={1}
+                                        step={0.05}
+                                        value={[Number((currentOverrides.topP ?? globalSettings.topP ?? 0.9).toFixed(2))]}
+                                        onValueChange={(value) => handleOverrideUpdate({ topP: value[0] })}
+                                      />
+                                    </div>
+                                  </div>
+                                ) : hasCustomSettings ? (
+                                  <ModelSettingsComponent
+                                    model={effectiveModelInfo as any}
+                                    settings={{
+                                      ...globalSettings,
+                                      ...currentOverrides,
+                                      max_tokens: currentOverrides.maxTokens ?? globalSettings.maxTokens,
+                                      maxtokens: currentOverrides.maxTokens ?? globalSettings.maxTokens,
+                                      top_p: currentOverrides.topP ?? globalSettings.topP,
+                                    }}
+                                    onSettingsChange={handleOverrideUpdate}
+                                    showAdvancedSettings={false}
+                                    compact={true}
+                                  // Pass a flag to render inline content instead of trigger if supported
+                                  // For now relying on default behavior but placed correctly
+                                  />
+                                ) : (
+                                  <div className="py-8 text-center">
+                                    <Info className="h-8 w-8 text-[hsl(var(--muted-foreground))] mx-auto mb-2 opacity-20" />
+                                    <p className="text-sm text-[hsl(var(--muted-foreground))] font-medium">No settings available</p>
+                                    <p className="text-[10px] text-[hsl(var(--muted-foreground))/60] mt-1">This model uses global defaults</p>
+                                  </div>
+                                )}
+
+                                {isTextModel && (
+                                  <div className="mt-5 pt-4 border-t border-[hsl(var(--border))] flex items-center justify-between">
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      className="h-8 text-xs font-semibold hover:bg-[hsl(var(--destructive)/0.1)] hover:text-[hsl(var(--destructive))]"
+                                      onClick={handleResetOverrides}
+                                    >
+                                      <Trash2 className="h-3 w-3 mr-1.5" />
+                                      Reset to Default
+                                    </Button>
+                                    <p className="text-[10px] text-[hsl(var(--muted-foreground))] italic">
+                                      Overrides global settings
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                        );
+                      })()}
                     </div>
                   </div>
                 </div>
@@ -544,6 +618,13 @@ export default function ComparisonOutput({
                   })()}
                   {messages.map((turn: any, index: number) => {
                     const turnOutput = turn.outputs?.find((o: any) => o.modelId === output.modelId);
+
+                    // If the turn has metadata saying it was a zoomed run for a specific model...
+                    const zoomedRunId = (turn as any).meta?.zoomedModelId;
+                    // ...and we are currently rendering a different model's column...
+                    if (zoomedRunId && zoomedRunId !== output.modelId) {
+                      return null;
+                    }
 
                     // Only show this turn if the model has an output for it
                     // This prevents newly added models from showing old conversation history
@@ -615,13 +696,39 @@ export default function ComparisonOutput({
                               {/* Header / Logo for specific message */}
                               <div className="flex items-center gap-2 mb-1 opacity-70">
                                 <div className="w-5 h-5 rounded-full bg-[hsl(var(--card))] border border-[hsl(var(--border))] flex items-center justify-center overflow-hidden">
-                                  <img src={getModelLogo(output.modelName)} alt={output.modelName} className="w-full h-full object-contain" />
+                                  <img src={resolveModelImage(output.modelId, output.modelName)} alt={output.modelName} className="w-full h-full object-cover" />
                                 </div>
                                 <span className="text-xs font-semibold">{output.modelName}</span>
                               </div>
 
                               <div>
-                                {turnOutput.output ? (
+                                {turnOutput.error ? (
+                                  (['Stopped by user', 'Request canceled', 'aborted', 'canceled', 'cancelled'].some(s => turnOutput.error?.toLowerCase().includes(s.toLowerCase())) ||
+                                    (turnOutput.output && turnOutput.output.length > 0) ||
+                                    (turnOutput.cost && turnOutput.cost > 0)) ? (
+                                    <div className="flex flex-col items-center justify-center p-6 text-center border border-dashed border-amber-500/30 rounded-xl bg-amber-500/5 ml-7 my-2">
+                                      <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center mb-2">
+                                        <div className="w-5 h-5 flex items-center justify-center">
+                                          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-amber-500"><circle cx="12" cy="12" r="10"></circle><line x1="10" y1="15" x2="10" y2="9"></line><line x1="14" y1="15" x2="14" y2="9"></line></svg>
+                                        </div>
+                                      </div>
+                                      <h3 className="text-sm font-bold text-amber-500 mb-1">Generation Paused</h3>
+                                      <p className="text-xs text-amber-500/80 max-w-[200px] leading-relaxed">
+                                        Generation was stopped by user.
+                                      </p>
+                                    </div>
+                                  ) : (
+                                    <div className="flex flex-col items-center justify-center p-6 text-center border border-dashed border-red-500/30 rounded-xl bg-red-500/5 ml-7 my-2">
+                                      <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center mb-2">
+                                        <AlertCircle className="w-5 h-5 text-red-500" />
+                                      </div>
+                                      <h3 className="text-sm font-bold text-red-500 mb-1">Model Unavailable</h3>
+                                      <p className="text-xs text-red-500/80 max-w-[200px] leading-relaxed">
+                                        This model is currently unavailable. No coins were deducted. Please try again later.
+                                      </p>
+                                    </div>
+                                  )
+                                ) : turnOutput.output ? (
                                   <div className={`prose prose-sm dark:prose-invert max-w-none text-[hsl(var(--foreground))] ml-7 ${turnOutput.loading ? 'after:content-[""] after:inline-block after:w-1 after:h-4 after:bg-[hsl(var(--primary))] after:ml-1 after:animate-pulse after:translate-y-0.5' : ''}`}>
                                     <ReactMarkdown
                                       components={{
@@ -639,11 +746,6 @@ export default function ComparisonOutput({
                                   <div className="flex items-center gap-2 text-[hsl(var(--primary))] ml-7">
                                     <Loader2 className="h-4 w-4 animate-spin" />
                                     <span className="text-xs font-medium animate-pulse">Generating...</span>
-                                  </div>
-                                ) : turnOutput.error ? (
-                                  <div className="text-red-500 text-sm bg-red-500/10 p-3 rounded-lg border border-red-500/20 ml-7">
-                                    <div className="flex items-center gap-2 font-bold mb-1"><AlertCircle className="h-4 w-4" /> Error</div>
-                                    {turnOutput.error}
                                   </div>
                                 ) : null}
                               </div>

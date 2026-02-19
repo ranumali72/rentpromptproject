@@ -1,12 +1,16 @@
+import { cn } from "@/lib/utils";
+
 interface ContainerProps {
   children: React.ReactNode;
+  className?: string;
 }
 
 const Container: React.FC<ContainerProps> = ({
-  children
+  children,
+  className
 }) => {
   return (
-    <div className="mx-auto w-full px-1 sm:px-6 lg:px-8 max-w-[1350px]">
+    <div className={cn("mx-auto w-full px-1 sm:px-6 lg:px-8 max-w-[1350px]", className)}>
       {children}
     </div>
   );

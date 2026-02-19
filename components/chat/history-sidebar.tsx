@@ -41,7 +41,7 @@ interface HistorySidebarProps {
   onLoadChat: (chat: ChatHistoryItem) => void;
   onNewChat?: () => void;
   onDeleteChat?: (chatId: string) => void; // Callback when chat is deleted
-  source?: "multigen-chatbot" | "image-arena"; // Optional source filter
+  source?: "multigen-chatbot" | "image-arena" | "text-arena"; // Optional source filter
   refreshTrigger?: number; // Optional trigger to refresh history
   activeChatId?: string | null; // ID of currently active chat to highlight
 }
@@ -307,8 +307,8 @@ export default function HistorySidebar({
                     key={chat.id}
                     onClick={() => handleLoadChat(chat)}
                     className={`group relative p-2 rounded-lg transition-all cursor-pointer ${isActive
-                        ? "bg-accent text-card-foreground"
-                        : "hover:bg-accent/80 text-muted-foreground"
+                      ? "bg-accent text-card-foreground"
+                      : "hover:bg-accent/80 text-muted-foreground"
                       }`}
                   >
                     <div className="flex items-center justify-between gap-2">

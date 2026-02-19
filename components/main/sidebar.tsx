@@ -117,9 +117,8 @@ export function SidebarComponent() {
     <>
       {/* ✅ Sidebar (fixed and no page scroll) */}
       <div
-        className={`fixed top-[70px] left-0 h-[calc(100vh-70px)] transition-all duration-300 z-40 ${
-          open ? "w-[170px] bg-sidebar/80 backdrop-blur-sm" : "w-0"
-        } overflow-hidden`}
+        className={`fixed top-[70px] left-0 h-[calc(100vh-70px)] transition-all duration-300 z-40 ${open ? "w-[170px] bg-sidebar/80 backdrop-blur-sm" : "w-0"
+          } overflow-hidden`}
       >
         {open && (
           <Sidebar open={open} setOpen={setOpen}>
@@ -132,14 +131,13 @@ export function SidebarComponent() {
                     className="absolute -left-1 w-0.5 bg-foreground transition-all duration-300 ease-out rounded-full z-20"
                     style={{
                       height: "40px",
-                      transform: `translateY(${
-                        hoveredIndex !== null
+                      transform: `translateY(${hoveredIndex !== null
                           ? hoveredIndex * 44
                           : links.findIndex((l) => pathname === l.href) * 44
-                      }px)`,
+                        }px)`,
                       opacity:
                         hoveredIndex !== null ||
-                        links.some((l) => pathname === l.href)
+                          links.some((l) => pathname === l.href)
                           ? 1
                           : 0,
                     }}
@@ -153,11 +151,10 @@ export function SidebarComponent() {
                     >
                       <SidebarLink
                         link={link}
-                        className={`py-2.5 text-sm relative z-10 transition-all duration-200 ${
-                          pathname === link.href
+                        className={`py-2.5 text-sm relative z-10 transition-all duration-200 ${pathname === link.href
                             ? "text-secondary-foreground font-medium bg-sidebar-primary/10 rounded-md"
                             : "text-sidebar-foreground hover:text-sidebar-primary"
-                        }`}
+                          }`}
                       />
                     </div>
                   ))}
@@ -178,7 +175,8 @@ export function SidebarComponent() {
 
       {/* ✅ Floating Toggle Button */}
       {!pathname?.startsWith("/onboarding") &&
-        !pathname?.startsWith("/generate/image-arena") && (
+        !pathname?.startsWith("/generate/image-arena") &&
+        !pathname?.startsWith("/generate/text-arena") && (
           <button
             onClick={toggleSidebar}
             data-sidebar="trigger"
@@ -244,9 +242,8 @@ export function SidebarComponent() {
 
       {/* ✅ Page Content */}
       <div
-        className={`transition-all duration-300 ${
-          open ? "ml-[180px]" : "ml-0"
-        }`}
+        className={`transition-all duration-300 ${open ? "ml-[180px]" : "ml-0"
+          }`}
         style={{ marginTop: "70px" }}
       >
         {/* your main content here */}

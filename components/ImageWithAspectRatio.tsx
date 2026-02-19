@@ -2,7 +2,8 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import "tui-image-editor/dist/tui-image-editor.css";
-import ImageEditor from "@toast-ui/react-image-editor";
+import dynamic from "next/dynamic";
+const ImageEditor = dynamic(() => import("@toast-ui/react-image-editor"), { ssr: false }) as any;
 import customTheme from "./customTheme";
 import Image from "next/image";
 import { Loader2 } from "lucide-react";

@@ -27,6 +27,7 @@ interface Model {
   type?: string;
   imageinput?: boolean;
   imageinputopt?: boolean;
+  modelImage?: { url: string }[] | any;
 }
 
 interface MultiModelSelectorProps {
@@ -78,6 +79,30 @@ export default function MultiModelSelector({
     model.description?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const resolveModelImage = (model: Model) => {
+    // 1. Try to get image from model configuration (DB)
+    if (model.modelImage) {
+      const imageArray = Array.isArray(model.modelImage)
+        ? model.modelImage
+        : [model.modelImage];
+
+      const validImages = imageArray
+        ?.map((img: any) =>
+          typeof img === "string"
+            ? img
+            : img?.image?.url || img?.url || img
+        )
+        .filter(Boolean) || [];
+
+      if (validImages.length > 0) {
+        return validImages[0];
+      }
+    }
+
+    // 2. Fallback to hardcoded logo logic based on name
+    return getModelLogo(model.name);
+  };
+
   const getModelLogo = (modelName: string) => {
     const name = modelName.toLowerCase();
     if (name.includes('deepseek')) return 'https://avatars.githubusercontent.com/u/148330874?s=200&v=4';
@@ -109,7 +134,7 @@ export default function MultiModelSelector({
             placeholder="Search models..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-[hsl(var(--background))] rounded-xl text-sm focus:outline-none transition-all border border-[hsl(var(--border))] focus:border-[hsl(var(--primary))]"
+            className="w-full pl-9 pr-4 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary transition-all placeholder:text-muted-foreground"
           />
           {searchQuery && (
             <button
@@ -145,9 +170,9 @@ export default function MultiModelSelector({
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <img
-                      src={getModelLogo(model.name)}
+                      src={resolveModelImage(model)}
                       alt={model.name}
-                      className="w-5 h-5 rounded-full object-contain bg-white/10 p-0.5"
+                      className="w-5 h-5 rounded-full object-cover bg-white/10"
                     />
                     <p className="font-bold text-xs text-[hsl(var(--foreground))]">
                       {model.name}

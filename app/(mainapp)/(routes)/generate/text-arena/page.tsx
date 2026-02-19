@@ -63,6 +63,18 @@ interface ComparisonOutputState {
   };
 }
 
+interface ConversationTurn {
+  id: string;
+  prompt: string;
+  images?: string[];
+  files?: { name: string; type: string; data: string; size: number }[];
+  outputs: ComparisonOutputState[];
+  timestamp: string;
+  meta?: {
+    zoomedModelId?: string | null;
+  };
+}
+
 const Chatgpt = () => {
   const router = useRouter();
   const setCoinBalance = useSetCoinBalance();
@@ -85,22 +97,10 @@ const Chatgpt = () => {
   const [selectedModels, setSelectedModels] = useState<string[]>([]);
   const [allModels, setAllModels] = useState<any[]>([]);
   const [comparisonOutputs, setComparisonOutputs] = useState<ComparisonOutputState[]>([]);
-  const [conversationMessages, setConversationMessages] = useState<{
-    id: string;
-    prompt: string;
-    images?: string[];
-    outputs: ComparisonOutputState[];
-    timestamp: string;
-  }[]>([]);
+  const [conversationMessages, setConversationMessages] = useState<ConversationTurn[]>([]);
 
   // Store chat histories per model combination
-  const [chatHistories, setChatHistories] = useState<Record<string, {
-    id: string;
-    prompt: string;
-    images?: string[];
-    outputs: ComparisonOutputState[];
-    timestamp: string;
-  }[]>>({});
+  const [chatHistories, setChatHistories] = useState<Record<string, ConversationTurn[]>>({});
   const [modelOverrides, setModelOverrides] = useState<Record<string, ModelBehaviorOverrides>>({});
   const [hasStartedChat, setHasStartedChat] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -108,6 +108,7 @@ const Chatgpt = () => {
   const [chatBaselineModels, setChatBaselineModels] = useState<string[]>([]);
   const [isHistorySidebarOpen, setIsHistorySidebarOpen] = useState(false);
   const [historyRefreshTrigger, setHistoryRefreshTrigger] = useState(0);
+  const [isLoadingChat, setIsLoadingChat] = useState(false);
   const [settings, setSettings] = useState<ModelSettings>({
     systemPrompt: "",
     temperature: 0.7,
@@ -120,6 +121,8 @@ const Chatgpt = () => {
   const [showMobileModelSelector, setShowMobileModelSelector] = useState(false);
   const [modelSearch, setModelSearch] = useState("");
   const abortControllersRef = useRef<Map<string, AbortController>>(new Map());
+  // Ref to track zoomed model ID for event handlers to avoid stale closures
+  const zoomedModelIdRef = useRef<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
@@ -139,6 +142,14 @@ const Chatgpt = () => {
     return [...models].sort().join('|');
   };
 
+
+  // Ref to track submission state
+  const isSubmittingRef = useRef(false);
+
+  // Sync zoomedModelId state to ref
+  useEffect(() => {
+    zoomedModelIdRef.current = zoomedModelId;
+  }, [zoomedModelId]);
 
   // Fetch all models
   useEffect(() => {
@@ -222,14 +233,33 @@ const Chatgpt = () => {
       return;
     }
 
-    const prompt = input.trim();
-    setCurrentPrompt(prompt);
-    setInput("");
-    const filesToSubmit = [...attachedFiles];
-    setAttachedFiles([]);
-    setHasStartedChat(true);
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
 
-    await handleComparisonSubmit(prompt, selectedModels, settings, filesToSubmit);
+    try {
+      const prompt = input.trim();
+      setCurrentPrompt(prompt);
+      setInput("");
+      const filesToSubmit = [...attachedFiles];
+      setAttachedFiles([]);
+      setHasStartedChat(true);
+
+      // Capture zoom state immediately to avoid any race conditions or UI resets
+      const effectiveZoomId = zoomedModelId;
+      // DEBUG: Inform user of zoom state
+      if (effectiveZoomId) {
+        toast.info(`Running only zoomed model: ${allModels.find(m => m.id === effectiveZoomId)?.name || effectiveZoomId}`);
+      } else {
+        // Optional: toast.info("Running all selected models");
+      }
+
+      await handleComparisonSubmit(prompt, selectedModels, settings, filesToSubmit, effectiveZoomId);
+    } finally {
+      // Small delay to prevent accidental double-clicks
+      setTimeout(() => {
+        isSubmittingRef.current = false;
+      }, 500);
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -448,17 +478,21 @@ const Chatgpt = () => {
     prompt: string,
     selectedModels: string[],
     settings: ModelSettings,
-    files: { name: string; type: string; data: string; size: number }[] = []
+    files: { name: string; type: string; data: string; size: number }[] = [],
+    explicitZoomId?: string | null
   ) => {
     // Determine which models should run (only the zoomed one if it exists)
-    const isAnyZoomed = !!zoomedModelId;
+    // Prioritize explicitly passed ID (captured at click), then Ref, then state.
+    const currentZoomedId = explicitZoomId ?? zoomedModelIdRef.current;
+    const isAnyZoomed = !!currentZoomedId;
 
     // Initialize outputs: 
     // Selected models get a loading state and cleared output.
     // Unselected models (that were previously there) stay as they were.
     const initialOutputs = comparisonOutputs.map((out) => {
       const isSelected = selectedModels.includes(out.modelId);
-      const isRunning = isSelected && (!isAnyZoomed || zoomedModelId === out.modelId);
+      // If zoomed, ONLY the zoomed model should run. Others are effectively paused/ignored for this turn.
+      const isRunning = isSelected && (!isAnyZoomed || currentZoomedId === out.modelId);
 
       if (isRunning) {
         return {
@@ -481,11 +515,12 @@ const Chatgpt = () => {
     trulyNewModels.forEach(modelId => {
       const model = allModels.find((m) => m.id === modelId);
       const overrides = modelOverrides[modelId] || {};
+      const shouldLoad = !isAnyZoomed || currentZoomedId === modelId;
       initialOutputs.push({
         modelId,
         modelName: model?.name || 'Unknown Model',
         output: '',
-        loading: true,
+        loading: shouldLoad,
         cost: model?.cost || 0,
         overrides,
         error: undefined
@@ -494,6 +529,26 @@ const Chatgpt = () => {
 
     // Create new conversation turn
     const conversationId = uuidv4();
+
+    // STRICT ISOLATION: Explicitly define which models are part of this turn
+    // If zoomed, ONLY the zoomed model is included.
+    const targetModelIds = isAnyZoomed && currentZoomedId ? [currentZoomedId] : selectedModels;
+
+    // Construct outputs only for the target models
+    const turnOutputs = targetModelIds.map(modelId => {
+      const model = allModels.find(m => m.id === modelId);
+      const overrides = modelOverrides[modelId] || {};
+      return {
+        modelId,
+        modelName: model?.name || 'Unknown Model',
+        output: '',
+        loading: true,
+        cost: model?.cost || 0,
+        overrides,
+        error: undefined
+      };
+    });
+
     const newConversationTurn = {
       id: conversationId,
       prompt,
@@ -504,8 +559,11 @@ const Chatgpt = () => {
         data: f.data,
         size: f.size
       })),
-      outputs: initialOutputs,
+      outputs: turnOutputs,
       timestamp: new Date().toISOString(),
+      meta: {
+        zoomedModelId: currentZoomedId
+      }
     };
 
     // Add to conversation messages
@@ -521,8 +579,9 @@ const Chatgpt = () => {
 
     // Run all models in parallel (or just the zoomed one)
     const promises = selectedModels.map(async (modelId, index) => {
-      // Skip if another model is zoomed in
-      if (isAnyZoomed && zoomedModelId !== modelId) return;
+      // Skip if another model is zoomed in.
+      // Important: this relies on the filter(!!result) later to remove these empty returns.
+      if (currentZoomedId && currentZoomedId !== modelId) return;
 
       const model = allModels.find((m) => m.id === modelId);
       const isVisionCapable = model?.imageinput || model?.imageinputopt;
@@ -562,6 +621,8 @@ const Chatgpt = () => {
       const controller = new AbortController();
       abortControllersRef.current.set(modelId, controller);
       let timeoutChecker: NodeJS.Timeout | null = null;
+      let accumulatedContent = "";
+      let usageData: any = {};
 
       try {
         const token = getAuthToken();
@@ -580,6 +641,7 @@ const Chatgpt = () => {
               : prompt,
             key: 'prod',
             source: 'text-arena',
+            webSearchEnabled: webSearchEnabled, // Pass web search state to backend (Must match handler destructuring)
             image: files.filter(f => f.type.startsWith('image/')).length > 0 ? files.filter(f => f.type.startsWith('image/'))[0].data : null,
             images: files.filter(f => f.type.startsWith('image/')).map(f => f.data),
             files: files.filter(f => !f.type.startsWith('image/')).map(f => ({
@@ -623,10 +685,9 @@ const Chatgpt = () => {
 
         const reader = response.body?.getReader();
         const decoder = new TextDecoder();
-        let accumulatedContent = "";
-        let usageData: any = {};
+        // accumulatedContent/usageData now defined in outer scope
         let lastChunkTime = Date.now();
-        const TIMEOUT_MS = 10000; // 10 seconds timeout (reduced for faster feedback)
+        const TIMEOUT_MS = 30000; // 30 seconds timeout to allow slower models to start
 
         // Set up a timeout checker to detect stuck streams
         timeoutChecker = setInterval(() => {
@@ -635,10 +696,12 @@ const Chatgpt = () => {
             if (timeoutChecker) clearInterval(timeoutChecker);
             controller.abort();
 
+            const timeoutError = 'This model is taking too long to respond. It may be overloaded or offline.';
+
             setComparisonOutputs((prev) =>
               prev.map((output) =>
                 output.modelId === modelId
-                  ? { ...output, loading: false, error: 'This model failed to respond. Please try a different model.' }
+                  ? { ...output, loading: false, error: timeoutError }
                   : output
               )
             );
@@ -651,7 +714,7 @@ const Chatgpt = () => {
                 ...lastTurn,
                 outputs: lastTurn.outputs.map((output) =>
                   output.modelId === modelId
-                    ? { ...output, loading: false, error: 'This model failed to respond. Please try a different model.' }
+                    ? { ...output, loading: false, error: timeoutError }
                     : output
                 )
               };
@@ -660,7 +723,7 @@ const Chatgpt = () => {
               return newMessages;
             });
           }
-        }, 5000); // Check every 5 seconds
+        }, 2000); // Check every 2 seconds for faster feedback
 
         if (reader) {
           while (true) {
@@ -835,14 +898,54 @@ const Chatgpt = () => {
       } catch (error: any) {
         console.error('Model API Error:', error.response?.data || error.message);
 
-        if (axios.isCancel(error)) {
+        const isAbort = axios.isCancel(error) ||
+          error.name === 'AbortError' ||
+          error.message?.includes('aborted') ||
+          error.message?.includes('cancelled') ||
+          error.code === 20 || // ABORT_ERR
+          controller.signal.aborted; // Definitive check for user stop
+
+        if (isAbort) {
+          // Calculate partial cost for generated content
+          let partialCost = 0;
+          if (accumulatedContent.length > 0) {
+            try {
+              const estimatedInputTokens = Math.ceil(currentPrompt.length / 4);
+              const estimatedOutputTokens = Math.ceil(accumulatedContent.length / 4);
+
+              if (usageData && Object.keys(usageData).length > 0) {
+                // specific usage data from stream if available
+              } else {
+                usageData = { inputTokens: estimatedInputTokens, outputTokens: estimatedOutputTokens };
+              }
+
+              const model = allModels.find(m => m.id === modelId);
+              if (model) {
+                const purchaseResult = await handlePurchase(model, usageData);
+                partialCost = purchaseResult?.cost || 0;
+              }
+            } catch (err) {
+              console.error("Failed to deduct partial cost", err);
+            }
+          }
+
           setComparisonOutputs((prev) =>
             prev.map((output) =>
               output.modelId === modelId
-                ? { ...output, loading: false, error: 'Request canceled' }
+                ? { ...output, loading: false, error: 'Request canceled', cost: partialCost }
                 : output
             )
           );
+
+          // Return partial cost so it gets summed up
+          return {
+            modelId,
+            modelName: model?.name || 'Unknown Model',
+            content: accumulatedContent,
+            cost: partialCost,
+            isError: true, // Keep isError true to show "Paused" state
+            error: 'Request canceled'
+          };
         } else {
           let errorMessage = 'Failed to generate response';
 
@@ -867,8 +970,17 @@ const Chatgpt = () => {
                 : output
             )
           );
+
+          // Return error object so it can be saved in history
+          return {
+            modelId,
+            modelName: model.name,
+            content: errorMessage, // Save error message as content
+            cost: 0,
+            isError: true
+          };
         }
-        return null; // Return null for failed promises
+        return null; // Should not happen given catch block ensures return
       } finally {
         if (timeoutChecker) {
           clearInterval(timeoutChecker);
@@ -879,27 +991,43 @@ const Chatgpt = () => {
 
     const results = await Promise.all(promises);
 
-    // Save chat history with actual outputs
-    const assistantMessages = results.filter((result) => result !== null) as { modelId: string; modelName: string; content: string; cost: number }[];
+    // Filter out potential nulls (though we try to return objects now)
+    const assistantMessages = results.filter((result) => !!result) as { modelId: string; modelName: string; content: string; cost: number; isError?: boolean }[];
 
+    // Always save if we attempted generation, even if it failed
     if (assistantMessages.length > 0) {
       const totalCost = assistantMessages.reduce((sum, r) => sum + (r.cost || 0), 0);
       if (totalCost > 0) {
-        toast.success(
-          <div className="flex items-center gap-1.5 font-medium">
-            <span>Deducted</span>
-            <span className="text-yellow-500 font-bold">{totalCost.toFixed(6)}</span>
-            <Image
-              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-              alt="Joules"
-              width={16}
-              height={16}
-              className="inline"
-            />
-          </div>
-        );
+        toast.success(`${totalCost.toFixed(2)} coins deducted`);
       }
-      saveChatHistory(prompt, assistantMessages);
+
+      // Construct the final complete history for saving
+      const finalOutputs = initialOutputs.map(out => {
+        const res = assistantMessages.find(r => r.modelId === out.modelId);
+        if (res) {
+          return {
+            ...out,
+            output: res.content,
+            loading: false,
+            cost: res.cost,
+            error: res.isError ? res.content : undefined
+          };
+        }
+        // If no result found (shouldn't happen with new logic), mark as failed
+        return { ...out, loading: false, error: 'Failed to generate' };
+      });
+
+      const finalTurn: ConversationTurn = {
+        ...newConversationTurn,
+        outputs: finalOutputs
+      };
+
+      // Combine strict previous history (from state at start of function) with the new final turn
+      const messagesToSave = [...conversationMessages, finalTurn];
+      await saveChatHistory(messagesToSave);
+
+      // Also update local state to reflect the final "saved" state (removes loading spinners)
+      setConversationMessages(messagesToSave);
     }
 
     // Update coin balance after all requests
@@ -944,6 +1072,7 @@ const Chatgpt = () => {
   };
 
   const handleModelChange = async (currentModelId: string, newModelId: string) => {
+    let timeoutChecker: NodeJS.Timeout | undefined;
     if (currentModelId === newModelId) return;
 
     const newModel = allModels.find((model) => model.id === newModelId);
@@ -1201,6 +1330,7 @@ const Chatgpt = () => {
         toast.error(errorMessage);
       }
     } finally {
+      if (timeoutChecker) clearInterval(timeoutChecker);
       abortControllersRef.current.delete(newModelId);
     }
   };
@@ -1238,6 +1368,9 @@ const Chatgpt = () => {
 
     const controller = new AbortController();
     abortControllersRef.current.set(modelId, controller);
+
+    let accumulatedContent = "";
+    let usageData: any = {};
 
     try {
       const token = getAuthToken();
@@ -1291,8 +1424,7 @@ const Chatgpt = () => {
 
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
-      let accumulatedContent = "";
-      let usageData: any = {};
+      // accumulatedContent and usageData are now defined in outer scope
 
       if (reader) {
         while (true) {
@@ -1398,6 +1530,20 @@ const Chatgpt = () => {
           );
         }
       }
+
+      // Save success state to history
+      const messagesToSave = [...conversationMessages];
+      const lastTurnIndex = messagesToSave.length - 1;
+      if (lastTurnIndex >= 0) {
+        const lastTurn = { ...messagesToSave[lastTurnIndex] };
+        lastTurn.outputs = lastTurn.outputs.map(o =>
+          o.modelId === modelId
+            ? { ...o, loading: false, output: accumulatedContent || o.output }
+            : o
+        );
+        messagesToSave[lastTurnIndex] = lastTurn;
+        await saveChatHistory(messagesToSave);
+      }
     } catch (error: any) {
       if (axios.isCancel(error)) {
         setComparisonOutputs((prev) =>
@@ -1443,6 +1589,20 @@ const Chatgpt = () => {
           return updated;
         });
         toast.error(errorMessage);
+
+        // Save error state to history
+        const messagesToSaveErrors = [...conversationMessages];
+        const lastTurnIndexErr = messagesToSaveErrors.length - 1;
+        if (lastTurnIndexErr >= 0) {
+          const lastTurn = { ...messagesToSaveErrors[lastTurnIndexErr] };
+          lastTurn.outputs = lastTurn.outputs.map(o =>
+            o.modelId === modelId
+              ? { ...o, loading: false, error: errorMessage }
+              : o
+          );
+          messagesToSaveErrors[lastTurnIndexErr] = lastTurn;
+          saveChatHistory(messagesToSaveErrors);
+        }
       }
     } finally {
       abortControllersRef.current.delete(modelId);
@@ -1520,7 +1680,9 @@ const Chatgpt = () => {
         if (userRes.ok) {
           const userData = await userRes.json();
           setCoinBalance(userData.data.coinBalance);
-          return { success: true, cost: purchaseData.details?.costBreakdown?.totalCost || model.cost || 0 };
+          const cost = purchaseData.details?.costBreakdown?.totalCost || model.cost || 0;
+          // Toast handled in handleComparisonSubmit for batch aggregation
+          return { success: true, cost };
         }
       } else if (purchaseData.status === "error") {
         if (purchaseData.message?.includes("Insufficient")) {
@@ -1534,16 +1696,10 @@ const Chatgpt = () => {
     }
   };
 
-  // Calculate total cost
-  const getTotalCost = () => {
-    return selectedModels.reduce((sum, modelId) => {
-      const model = allModels.find((m) => m.id === modelId);
-      return sum + (model?.cost || 0);
-    }, 0);
-  };
+
 
   // Save chat history
-  const saveChatHistory = async (userMessage: string, assistantMessages: { modelId: string; modelName: string; content: string }[]) => {
+  const saveChatHistory = async (updatedMessages: ConversationTurn[]) => {
     try {
       // Check if selected models have changed since the start of this chat
       const modelsChanged = currentChatId && (
@@ -1551,93 +1707,86 @@ const Chatgpt = () => {
         !selectedModels.every(id => chatBaselineModels.includes(id))
       );
 
-      // Generate intelligent title for new chats only
-      const isNewChat = !currentChatId || modelsChanged;
-      let chatTitle = userMessage.slice(0, 50) + (userMessage.length > 50 ? '...' : '');
+      const modelNames = selectedModels.map((m) => allModels.find(am => am.id === m)?.name || m).join(', ');
+      const lastTurn = updatedMessages[updatedMessages.length - 1];
 
-      if (isNewChat && conversationMessages.length === 0) {
-        // Only generate AI title for the very first message in a new chat
-        chatTitle = await generateChatTitle(userMessage);
-      }
+      // Helper to flatten a turn
+      const flattenTurn = (turn: ConversationTurn, turnIndex: number) => {
+        const msgs: any[] = [];
+        // User Message
+        msgs.push({
+          role: 'user',
+          content: turn.prompt,
+          type: 'text',
+          timestamp: new Date(turn.timestamp).getTime(),
+          attachments: [
+            ...(turn.images || []).map(url => ({ url, type: 'image', name: 'image' })),
+            ...(turn.files || []).map((f: any) => ({ url: f.data, type: f.type, name: f.name }))
+          ]
+        });
 
-      const chatData = {
-        title: chatTitle,
-        mode,
-        chatType: 'text-generation',
-        user: user.id,
-        messages: [
-          ...conversationMessages.flatMap((msg) => [
-            {
-              role: 'user',
-              content: msg.prompt,
-              timestamp: msg.timestamp,
-              images: (msg as any).images?.map((url: string) => ({ url })),
-              files: (msg as any).files?.map((f: any) => ({ name: f.name, type: f.type, data: f.data, size: f.size }))
-            },
-            ...msg.outputs.map((out) => ({
-              role: 'assistant',
-              content: out.output,
-              modelId: out.modelId,
-              modelName: out.modelName,
-              timestamp: msg.timestamp,
-            })),
-          ]),
-          {
-            role: 'user',
-            content: userMessage,
-            timestamp: new Date().toISOString(),
-            images: attachedFiles.filter(f => f.type.startsWith('image/')).map(f => ({ url: f.data })),
-            files: attachedFiles.filter(f => !f.type.startsWith('image/')).map(f => ({ name: f.name, type: f.type, data: f.data, size: f.size }))
-          },
-          ...assistantMessages.map((msg) => ({
+        // Assistant Messages
+        turn.outputs.forEach(out => {
+          msgs.push({
             role: 'assistant',
-            content: msg.content,
-            modelId: msg.modelId,
-            modelName: msg.modelName,
-            timestamp: new Date().toISOString(),
-          })),
-        ],
-        systemPrompt: settings.systemPrompt,
-        settings: {
-          temperature: settings.temperature,
-          maxTokens: settings.maxTokens,
-          topP: settings.topP,
-        },
-        selectedModels: selectedModels.map((id) => ({ modelId: id })),
+            content: out.error || out.output, // Save error message if present
+            type: 'text',
+            modelName: out.modelName,
+            isError: !!out.error,
+            timestamp: new Date(turn.timestamp).getTime() + 100 + (turnIndex * 10), // Offset to keep order
+          });
+        });
+        return msgs;
       };
 
-      console.log('💾 Saving chat history:', { chatData, currentChatId, modelsChanged });
-
-      const headers = {
-        'Content-Type': 'application/json',
-      };
+      if (updatedMessages.length === 0) return;
+      const headers = { 'Content-Type': 'application/json' };
 
       if (currentChatId && !modelsChanged) {
-        // Update existing chat
+        // Update existing chat - SEND ONLY NEW MESSAGES
+        // Backend appends messages, so we only send the last turn
+        const newFlatMessages = flattenTurn(lastTurn, updatedMessages.length - 1);
+
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatHistory/${currentChatId}`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${currentChatId}`,
           {
             method: 'PATCH',
             headers,
             credentials: 'include',
-            body: JSON.stringify(chatData),
+            body: JSON.stringify({
+              messages: newFlatMessages,
+              model: modelNames,
+              source: 'text-arena',
+            }),
           }
         );
 
         if (response.ok) {
           console.log('✅ Chat history updated successfully');
-          setHistoryRefreshTrigger(prev => prev + 1); // Trigger history refresh
+          setHistoryRefreshTrigger(prev => prev + 1);
         } else {
           const error = await response.text();
           console.error('❌ Failed to update chat history:', response.status, error);
         }
       } else {
-        // Create new chat (either because none exists or models changed)
+        // Create new chat - SEND ALL MESSAGES
+        // This is a new document, so we need the full history up to this point
+        const allFlatMessages = updatedMessages.flatMap((turn, i) => flattenTurn(turn, i));
+
         if (modelsChanged) {
-          console.log('🔄 Models changed, starting new chat history');
+          // console.log('🔄 Models changed, starting new chat history');
+          setHasStartedChat(false);
         }
+
+        const chatData = {
+          title: updatedMessages[0].prompt.slice(0, 50) || 'New Chat',
+          source: 'text-arena',
+          model: modelNames,
+          messages: allFlatMessages,
+        };
+
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/chatHistory`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/create`,
           {
             method: 'POST',
             headers,
@@ -1648,13 +1797,12 @@ const Chatgpt = () => {
 
         if (response.ok) {
           const data = await response.json();
-          console.log('✅ Chat history created:', data);
-          setCurrentChatId(data.doc.id);
-          setChatBaselineModels([...selectedModels]); // Update baseline to current selection
-          setHistoryRefreshTrigger(prev => prev + 1); // Trigger history refresh
+          const newChatId = data.id || data.doc?.id;
+          setCurrentChatId(newChatId);
+          setChatBaselineModels([...selectedModels]);
+          setHistoryRefreshTrigger(prev => prev + 1);
         } else {
           const error = await response.text();
-          console.error('❌ Failed to create chat history:', response.status, error);
         }
       }
     } catch (error) {
@@ -1663,57 +1811,126 @@ const Chatgpt = () => {
   };
 
   // Load chat from history
-  const handleLoadChat = (chat: any) => {
-    // Mode is now derived automatically from selectedModels
-    const models = chat.selectedModels.map((m: any) => m.modelId);
-    setSelectedModels(models);
-    setChatBaselineModels(models);
-    setCurrentChatId(chat.id);
+  const handleLoadChat = async (chat: any) => {
+    setIsLoadingChat(true);
+    try {
+      // Fetch full chat data from MultiGenChats endpoint
+      const response = await axios.get(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${chat.id}`,
+        { withCredentials: true }
+      );
 
-    // Reconstruct conversation messages
-    const validMessages = chat.messages || [];
-    const conversationTurns: any[] = [];
-    let currentTurn: any = null;
+      if (response.data) {
+        const chatData = response.data;
 
-    validMessages.forEach((msg: any) => {
-      if (msg.role === 'user') {
-        if (currentTurn) {
-          conversationTurns.push(currentTurn);
+        // Extract models
+        let newSelectedModels: string[] = [];
+        if (chatData.model && typeof chatData.model === 'string') {
+          // If model names are saved as string "Model A, Model B"
+          const modelNames = chatData.model.split(',').map((s: string) => s.trim());
+          newSelectedModels = modelNames.map((name: string) => {
+            const m = allModels.find(am => am.name === name);
+            return m ? m.id : name; // Fallback to name if ID not found (unlikely if synced)
+          }).filter(Boolean);
+        } else if (chatData.messages) {
+          // Fallback: extract from messages
+          const usedModels = new Set<string>();
+          chatData.messages.forEach((msg: any) => {
+            if (msg.role === 'assistant' && msg.modelName) {
+              const m = allModels.find(am => am.name === msg.modelName);
+              if (m) usedModels.add(m.id);
+            }
+          });
+          newSelectedModels = Array.from(usedModels);
         }
-        currentTurn = {
-          id: uuidv4(),
-          prompt: msg.content,
-          images: msg.images?.map((img: any) => img.url) || [],
-          files: msg.files || [],
-          outputs: [],
-          timestamp: msg.timestamp || new Date().toISOString(),
-        };
-      } else if (msg.role === 'assistant' && currentTurn) {
-        const model = allModels.find((m) => m.id === msg.modelId);
-        currentTurn.outputs.push({
-          modelId: msg.modelId,
-          modelName: msg.modelName || model?.name || 'Unknown Model',
-          output: msg.content,
-          loading: false,
-          cost: model?.cost || 0,
+
+        // If no models found (rare), keep existing or default (handled by state)
+        if (newSelectedModels.length > 0) {
+          setSelectedModels(newSelectedModels);
+          setChatBaselineModels(newSelectedModels);
+        }
+
+        setCurrentChatId(chatData.id);
+
+        // Reconstruct conversationTurns from flat messages
+        const flatMessages = chatData.messages || [];
+        const reconstructedTurns: any[] = [];
+        let currentTurn: any = null;
+
+        flatMessages.forEach((msg: any) => {
+          if (msg.role === 'user') {
+            // Push previous turn if exists
+            if (currentTurn) {
+              reconstructedTurns.push(currentTurn);
+            }
+            // Start new turn
+            currentTurn = {
+              id: uuidv4(),
+              prompt: msg.content,
+              images: msg.attachments?.filter((a: any) => a.type === 'image' || a.type.startsWith('image/')).map((a: any) => a.url) || [],
+              files: (msg as any).files?.map((f: any) => ({ name: f.name, type: f.type, data: f.data, size: f.size })) || [],
+              outputs: [],
+              timestamp: new Date(msg.timestamp).toISOString(),
+            };
+          } else if (msg.role === 'assistant') {
+            // Add output to current turn (or create loose turn if missing user prompt - edge case)
+            if (!currentTurn) {
+              // Create a dummy turn if we have assistant msg without user msg (shouldn't happen in valid chat)
+              currentTurn = {
+                id: uuidv4(),
+                prompt: '',
+                images: [],
+                files: [],
+                outputs: [],
+                timestamp: new Date(msg.timestamp).toISOString(),
+              };
+            }
+            const model = allModels.find(m => m.name === msg.modelName) || allModels.find(m => m.id === msg.modelName); // Try both
+            const isLegacyError = !msg.isError && (
+              msg.content.startsWith('401') ||
+              msg.content.startsWith('403') ||
+              msg.content.includes('Failed to generate') ||
+              msg.content.includes('Insufficient credits') ||
+              msg.content.includes('taking too long') ||
+              msg.content.includes('Request canceled')
+            );
+
+            const isError = msg.isError || isLegacyError;
+
+            currentTurn.outputs.push({
+              modelId: model?.id || msg.modelName, // Best effort ID
+              modelName: msg.modelName || model?.name || 'Unknown Model',
+              output: isError ? '' : msg.content,
+              error: isError ? msg.content : undefined,
+              loading: false,
+              cost: model?.cost || 0,
+            });
+          }
         });
+
+        // Push final turn
+        if (currentTurn) {
+          reconstructedTurns.push(currentTurn);
+        }
+
+        setConversationMessages(reconstructedTurns);
+        if (reconstructedTurns.length > 0) {
+          const lastTurn = reconstructedTurns[reconstructedTurns.length - 1];
+          setComparisonOutputs(lastTurn.outputs);
+          setCurrentPrompt(lastTurn.prompt);
+          setHasStartedChat(true);
+        } else {
+          setComparisonOutputs([]);
+          setCurrentPrompt('');
+          setHasStartedChat(false);
+        }
       }
-    });
-
-    if (currentTurn) {
-      conversationTurns.push(currentTurn);
-    }
-
-    if (conversationTurns.length > 0) {
-      setConversationMessages(conversationTurns);
-      // Set the last turn's outputs as the current comparison outputs
-      setComparisonOutputs(conversationTurns[conversationTurns.length - 1].outputs);
-      // Set the last user prompt as current prompt context
-      setCurrentPrompt(conversationTurns[conversationTurns.length - 1].prompt);
-      setHasStartedChat(true);
-    } else {
-      setConversationMessages([]);
-      setComparisonOutputs([]);
+    } catch (error) {
+      console.error("Failed to load chat", error);
+      toast.error("Failed to load chat history");
+    } finally {
+      setIsLoadingChat(false);
+      setIsHistorySidebarOpen(false);
     }
   };
 
@@ -1765,13 +1982,23 @@ const Chatgpt = () => {
   }, [selectedModels.length]);
 
   return (
-    <>
+    <div className="fixed inset-0 z-40 bg-background overflow-hidden font-sans no-scrollbar">
       <Loader />
-      <Container>
-        <div className="pt-12 md:pt-20 px-0 md:px-4 relative">
+      <Container className="h-full">
+        <div className={cn(
+          "pt-28 md:pt-20 px-0 md:px-4 relative h-full flex flex-col overflow-hidden transition-all duration-300",
+          isHistorySidebarOpen && "md:ml-[225px] md:w-[calc(100%-225px)]"
+        )}>
           <BackgroundBeams className="absolute inset-0 z-0 opacity-40" />
+          <div className="px-4 md:px-2 relative z-30 mb-2">
+            <BackButton
+              className="mb-2"
+              fallbackUrl="/generate"
+              file="image-arena"
+            />
+          </div>
           {/* Top Bar with Add Model & System Prompt */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-1 md:mb-4 px-0.5 md:px-2 mt-8 md:mt-0 relative z-30">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-1 md:mb-4 px-0.5 md:px-2 mt-2 md:mt-0 relative z-30">
             {/* Row 1 for Mobile: Action Buttons */}
             <div className="flex items-center justify-between w-full md:w-auto gap-2 order-first md:order-last">
               <div className="flex items-center gap-2">
@@ -1850,17 +2077,15 @@ const Chatgpt = () => {
             </div>
           </div>
 
-          <main className={cn(
-            "flex flex-col relative text-[hsl(var(--foreground))]",
-            (!hasStartedChat || selectedModels.length === 0)
-              ? "min-h-[calc(100vh-10rem)] overflow-visible pb-12"
-              : "h-[calc(93vh-5rem)] max-md:h-[calc(83vh-5rem)] overflow-hidden"
-          )}>
+          <main className="flex-1 flex flex-col relative overflow-hidden text-[hsl(var(--foreground))]">
             {/* Unified Interface */}
             <div className="flex flex-col h-full">
 
               {/* Dynamic Content Area */}
-              <div className="flex-1 flex flex-col overflow-hidden">
+              <div className={cn(
+                "flex-1 flex flex-col scrollbar-hide",
+                (!hasStartedChat || selectedModels.length === 0) ? "overflow-y-auto" : "overflow-hidden"
+              )}>
                 {/* Global Hidden File Input */}
                 <input
                   type="file"
@@ -1872,7 +2097,7 @@ const Chatgpt = () => {
                 />
                 {!hasStartedChat || selectedModels.length === 0 ? (
                   /* Center Input - Initial State */
-                  <div className="flex-1 flex items-start md:items-center justify-center pt-44 px-2 pb-2 md:p-8">
+                  <div className="flex-1 flex items-start md:items-center justify-center pt-[70px] px-2 pb-20 md:p-8">
                     <div className="w-full max-w-3xl md:space-y-8">
                       <div className="text-center mb-16 md:mb-8 mt-10 md:mt-12">
                         <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-0 md:mb-6 overflow-hidden">
@@ -1929,20 +2154,20 @@ const Chatgpt = () => {
                                   />
 
                                   {/* Magic Prompt Button */}
-                                  <div className="absolute top-1/2 -translate-y-1/2 right-2 z-20">
+                                  <div className="absolute top-0 right-0 z-20">
                                     <button
                                       type="button"
                                       onClick={handleMagicPrompt}
                                       disabled={isEnhancing || !input.trim()}
                                       className={cn(
-                                        "p-3 rounded-full transition-all duration-200",
+                                        "p-2 rounded-full transition-all duration-200 min-h-0",
                                         isEnhancing
                                           ? "bg-violet-500/20 text-violet-600"
                                           : "bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 text-[hsl(var(--muted-foreground))] hover:from-violet-500/20 hover:to-fuchsia-500/20 hover:text-violet-600"
                                       )}
                                       title="Enhance prompt"
                                     >
-                                      <Sparkles className={cn("w-7 h-7", isEnhancing && "animate-spin")} />
+                                      <Sparkles className={cn("w-5 h-5", isEnhancing && "animate-spin")} />
                                     </button>
                                   </div>
                                 </div>
@@ -2086,16 +2311,23 @@ const Chatgpt = () => {
                                     placeholder="Ask me anything..."
                                     minRows={1}
                                     maxRows={5}
-                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-base resize-none py-2 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
+                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-base resize-none py-2 pr-12 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
                                   />
-                                  <button
-                                    type="button"
-                                    onClick={handleMagicPrompt}
-                                    disabled={isEnhancing || !input.trim()}
-                                    className="absolute top-1 right-0 p-1.5 rounded-full"
-                                  >
-                                    <Sparkles className={cn("w-4 h-4 text-violet-500", isEnhancing && "animate-spin")} />
-                                  </button>
+                                  <div className="absolute top-0 right-0">
+                                    <button
+                                      type="button"
+                                      onClick={handleMagicPrompt}
+                                      disabled={isEnhancing || !input.trim()}
+                                      className={cn(
+                                        "p-1.5 rounded-full transition-all duration-200 min-h-0",
+                                        isEnhancing
+                                          ? "bg-violet-500/20 text-violet-600"
+                                          : "bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 text-muted-foreground hover:from-violet-500/20 hover:to-fuchsia-500/20 hover:text-violet-600"
+                                      )}
+                                    >
+                                      <Sparkles className={cn("w-4 h-4", isEnhancing && "animate-spin")} />
+                                    </button>
+                                  </div>
                                 </div>
                               </form>
                             </div>
@@ -2158,14 +2390,14 @@ const Chatgpt = () => {
                                   onClick={(e) => handleSubmit(e as any)}
                                   disabled={!input.trim() || selectedModels.length === 0}
                                   className={cn(
-                                    "flex items-center justify-center w-14 h-14 rounded-full shadow-lg transition-all border-none focus:outline-none focus:ring-0",
+                                    "flex items-center justify-center w-12 h-12 rounded-full shadow-md transition-all border-none focus:outline-none focus:ring-0",
                                     !input.trim() || selectedModels.length === 0
                                       ? "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] cursor-not-allowed"
                                       : "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:scale-105 active:scale-95"
                                   )}
                                   title="Send"
                                 >
-                                  <SendHorizonal className="w-10 h-10" />
+                                  <SendHorizonal className="w-6 h-6" />
                                 </button>
                               </div>
                             </div>
@@ -2275,6 +2507,8 @@ const Chatgpt = () => {
                           }, 100);
                         }}
                         globalSettings={settings}
+                        models={allModels}
+                        forceEnableSettings={true}
                         messages={conversationMessages}
                         hasImageAttached={attachedFiles.some(f => f.type.startsWith('image/'))}
                         fullscreenModelId={zoomedModelId}
@@ -2328,24 +2562,24 @@ const Chatgpt = () => {
                                     disabled={comparisonOutputs.some((o) => o.loading)}
                                     minRows={1}
                                     maxRows={5}
-                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-base resize-none py-2 pr-16 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
+                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-base resize-none py-2 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
                                   />
 
                                   {/* Magic Prompt Button */}
-                                  <div className="absolute top-1/2 -translate-y-1/2 right-3 z-20">
+                                  <div className="absolute top-0 right-0 z-20">
                                     <button
                                       type="button"
                                       onClick={handleMagicPrompt}
                                       disabled={isEnhancing || !input.trim()}
                                       className={cn(
-                                        "p-2 rounded-full transition-all duration-200 shadow-sm",
+                                        "p-1.5 rounded-full transition-all duration-200 shadow-sm min-h-0",
                                         isEnhancing
                                           ? "bg-violet-500/30 text-violet-600"
                                           : "bg-gradient-to-r from-violet-500/20 to-fuchsia-500/20 text-violet-600 hover:from-violet-500/30 hover:to-fuchsia-500/30 hover:scale-110"
                                       )}
                                       title="Enhance prompt"
                                     >
-                                      <Sparkles className={cn("w-5 h-5", isEnhancing && "animate-spin")} />
+                                      <Sparkles className={cn("w-4 h-4", isEnhancing && "animate-spin")} />
                                     </button>
                                   </div>
                                 </div>
@@ -2413,30 +2647,6 @@ const Chatgpt = () => {
                               </div>
 
                               <div className="flex items-center gap-2">
-                                {/* Total Cost Badge */}
-                                <div className="bg-[hsl(var(--secondary))] text-[hsl(var(--card-foreground))] px-2 py-1 rounded-md shadow-md">
-                                  <span className="flex items-center font-bold text-[11px] whitespace-nowrap">
-                                    Total Cost:
-                                    {getTotalCost() === 0 ? (
-                                      <span className="font-bold text-[hsl(var(--card-foreground))] ml-1">
-                                        Free
-                                      </span>
-                                    ) : (
-                                      <>
-                                        <span className="font-bold text-[11px] text-[hsl(var(--card-foreground))] ml-1 flex items-center">
-                                          {getTotalCost().toFixed(1)}
-                                          <Image
-                                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                            alt="Coin"
-                                            width={17}
-                                            height={20}
-                                            className="h-3.5 w-3.5 inline ml-[1px]"
-                                          />
-                                        </span>
-                                      </>
-                                    )}
-                                  </span>
-                                </div>
 
                                 {/* Voice Button */}
                                 <button
@@ -2460,23 +2670,23 @@ const Chatgpt = () => {
                                       return model && !(model.imageinput || model.imageinputopt);
                                     }))}
                                     className={cn(
-                                      "flex items-center justify-center w-8 h-8 rounded-full transition-all duration-200 shrink-0",
+                                      "flex items-center justify-center w-7 h-7 md:w-8 md:h-8 rounded-full transition-all duration-200 shrink-0",
                                       !input.trim() || (attachedFiles.some(f => f.type.startsWith('image/')) && selectedModels.some(id => {
                                         const model = allModels.find(m => m.id === id);
                                         return model && !(model.imageinput || model.imageinputopt);
                                       }))
                                         ? "bg-[hsl(var(--secondary))]/50 text-[hsl(var(--muted-foreground))]/50 cursor-not-allowed"
-                                        : "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-lg shadow-[hsl(var(--primary))]/25 hover:shadow-[hsl(var(--primary))]/40 hover:scale-105 active:scale-95"
+                                        : "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-md shadow-[hsl(var(--primary))]/20 hover:shadow-lg hover:shadow-[hsl(var(--primary))]/30 hover:scale-105 active:scale-95"
                                     )}
                                   >
-                                    <SendHorizonal className="w-4 h-4" />
+                                    <SendHorizonal className="w-3.5 h-3.5 md:w-4 md:h-4" />
                                   </button>
                                 ) : (
                                   <button
                                     onClick={handleComparisonStop}
-                                    className="flex items-center justify-center w-8 h-8 rounded-full bg-red-500 text-white shadow-lg shadow-red-500/25 hover:bg-red-600 hover:scale-105"
+                                    className="flex items-center justify-center w-7 h-7 md:w-8 md:h-8 rounded-full bg-red-500 text-white shadow-lg shadow-red-500/25 hover:bg-red-600 hover:scale-105"
                                   >
-                                    <Square className="w-4 h-4 fill-current" />
+                                    <Square className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current" />
                                   </button>
                                 )}
                               </div>
@@ -2484,7 +2694,7 @@ const Chatgpt = () => {
                           </div>
                         </div>
 
-                        <div className="md:hidden">
+                        <div className="md:hidden mb-10 mx-2">
                           <div className="bg-[hsl(var(--background))]/80 backdrop-blur-md border border-white rounded-3xl shadow-lg group overflow-hidden">
                             <div className="px-3 pt-2.5 pb-0.5 relative z-10">
                               <form onSubmit={handleSubmit}>
@@ -2529,9 +2739,9 @@ const Chatgpt = () => {
                                     type="button"
                                     onClick={handleMagicPrompt}
                                     disabled={isEnhancing || !input.trim()}
-                                    className="absolute top-1 right-0 p-1 rounded-full"
+                                    className="absolute top-0 right-0 p-1.5 rounded-full"
                                   >
-                                    <Sparkles className={cn("w-3.5 h-3.5 text-violet-500", isEnhancing && "animate-spin")} />
+                                    <Sparkles className={cn("w-4 h-4 text-violet-500", isEnhancing && "animate-spin")} />
                                   </button>
                                 </div>
                               </form>
@@ -2595,20 +2805,20 @@ const Chatgpt = () => {
                                     onClick={(e) => handleSubmit(e as any)}
                                     disabled={!input.trim() || selectedModels.length === 0}
                                     className={cn(
-                                      "flex items-center justify-center w-14 h-14 rounded-full transition-all",
+                                      "flex items-center justify-center w-12 h-12 rounded-full transition-all",
                                       !input.trim() || selectedModels.length === 0
                                         ? "text-[hsl(var(--muted-foreground))]/50"
                                         : "bg-transparent text-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))]/20"
                                     )}
                                   >
-                                    <SendHorizonal className="w-10 h-10" />
+                                    <SendHorizonal className="w-7 h-7" />
                                   </button>
                                 ) : (
                                   <button
                                     onClick={handleComparisonStop}
-                                    className="flex items-center justify-center w-14 h-14 rounded-full bg-transparent text-red-500 hover:bg-red-500/10 transition-all"
+                                    className="flex items-center justify-center w-12 h-12 rounded-full bg-transparent text-red-500 hover:bg-red-500/10 transition-all"
                                   >
-                                    <Square className="w-10 h-10 fill-current" />
+                                    <Square className="w-6 h-6 fill-current" />
                                   </button>
                                 )}
                               </div>
@@ -2631,6 +2841,7 @@ const Chatgpt = () => {
         onLoadChat={handleLoadChat}
         onNewChat={handleNewChat}
         refreshTrigger={historyRefreshTrigger}
+        source="text-arena"
       />
 
       {/* Mobile Model Selector Drawer */}
@@ -2701,7 +2912,7 @@ const Chatgpt = () => {
           </div>
         </SheetContent>
       </Sheet>
-    </>
+    </div>
   );
 };
 
