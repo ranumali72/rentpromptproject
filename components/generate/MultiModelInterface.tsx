@@ -30,7 +30,7 @@ import FullScreenImageEditor from "@/components/ImageWithAspectRatio";
 import Image from "next/image";
 import axios from "axios";
 import { toast } from "sonner";
-import { useSetCoinBalance } from "@/lib/userStore";
+import { useSetCoinBalance, useCoinBalance } from "@/lib/userStore";
 import {
   Popover,
   PopoverContent,
@@ -94,6 +94,7 @@ const MultiModelInterface = () => {
 
   const [viewState, setViewState] = useState<"hero" | "results">("hero");
   const setCoinBalance = useSetCoinBalance();
+  const coinBalance = useCoinBalance();
   const [openModelSelect, setOpenModelSelect] = useState(false);
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [checkUser, setCheckUser] = useState<any>(null);
@@ -606,6 +607,7 @@ const MultiModelInterface = () => {
     // This prevents race condition where frontend state is stale
     try {
       const balanceBefore = checkUser?.coinBalance || 0;
+      const freeGensBefore = freeGenerationsRemaining;
 
       const { data: userData } = await axios.get(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
@@ -617,15 +619,29 @@ const MultiModelInterface = () => {
 
         setCheckUser(userData.data);
 
+        // Always sync freeGenerationsRemaining from the backend
+        if (userData.data.freeGenerationsRemaining !== undefined) {
+          setFreeGenerationsRemaining(userData.data.freeGenerationsRemaining);
+        }
+
         // Update global coin balance state
         if (userData.data.coinBalance !== undefined) {
           setCoinBalance(userData.data.coinBalance);
 
           // Calculate actual deducted amount from balance difference
           const actualDeducted = balanceBefore - balanceAfter;
+          const freeGensUsed =
+            userData.data.freeGenerationsRemaining !== undefined
+              ? freeGensBefore - userData.data.freeGenerationsRemaining
+              : 0;
 
-          // Show toast with accurate deduction amount
-          if (actualDeducted > 0) {
+          // Show toast with accurate deduction/free-gen info
+          if (freeGensUsed > 0) {
+            const remaining = userData.data.freeGenerationsRemaining;
+            toast.info(
+              `Generation stopped. 1 free generation used. ${remaining} free generation${remaining === 1 ? "" : "s"} remaining.`,
+            );
+          } else if (actualDeducted > 0) {
             toast.info(
               `Generation stopped. ${actualDeducted.toFixed(2)} coins deducted for completed models.`,
             );
@@ -662,6 +678,23 @@ const MultiModelInterface = () => {
       toast.error("Please login to continue.");
       const currentPath = window.location.pathname;
       router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+      return;
+    }
+
+    // Check coin balance before starting generation
+    const totalCost = getTotalCost();
+    if (totalCost > 0 && coinBalance <= 0 && freeGenerationsRemaining <= 0) {
+      toast.error(
+        "You don't have enough coins to generate. Please recharge your balance.",
+        {
+          action: {
+            label: "Recharge",
+            onClick: () => router.push("/pricing"),
+          },
+          duration: 5000,
+        },
+      );
+      router.push("/pricing");
       return;
     }
 
@@ -929,15 +962,16 @@ const MultiModelInterface = () => {
               } else if (data.type === "complete") {
                 const summary = data.data?.summary;
                 const usedFreeGeneration = summary?.usedFreeGeneration || false;
-                const freeGensRemaining =
-                  summary?.freeGenerationsRemaining ?? 0;
+                const freeGensRemaining = summary?.freeGenerationsRemaining;
 
-                // Update free generations count
-                setFreeGenerationsRemaining(freeGensRemaining);
+                // Only update free generations count if backend explicitly provides it
+                if (freeGensRemaining !== undefined) {
+                  setFreeGenerationsRemaining(freeGensRemaining);
+                }
 
                 // Show appropriate toast message
                 if (usedFreeGeneration) {
-                  if (freeGensRemaining === 0) {
+                  if ((freeGensRemaining ?? 0) === 0) {
                     toast.success(
                       "You have used all 2 free generations. Future generations will use coins.",
                     );
