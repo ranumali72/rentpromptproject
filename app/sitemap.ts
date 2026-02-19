@@ -1,9 +1,29 @@
 import type { MetadataRoute } from "next";
+import blogData from "@/components/Blogs/Blog.json";
+
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const url = "https://rentprompts.com";
-  const lastmod = new Date("2025-12-10T06:21:38+00:00");
+  // Use current date for lastModified
+  const lastmod = new Date();
+
+  // Fetch AI apps dynamically
+  let aiApps: Array<{ slug: string }> = [];
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps?limit=1000`,
+      {
+        next: { revalidate: 3600 }, // Cache for 1 hour
+      }
+    );
+    if (response.ok) {
+      const data = await response.json();
+      aiApps = data.docs || [];
+    }
+  } catch (error) {
+    console.error("Error fetching AI apps for sitemap:", error);
+  }
 
   return [
     // Homepage (priority 1.00)
@@ -201,5 +221,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: lastmod,
       priority: 0.64,
     },
+
+    // Dynamic Blog URLs (priority 0.70)
+    ...blogData.blogs.map((blog) => ({
+      url: `${url}/blog/${blog.slug}`,
+      lastModified: lastmod,
+      priority: 0.7,
+    })),
+
+    // Dynamic AI App URLs (priority 0.75)
+    ...aiApps.map((app) => ({
+      url: `${url}/ai-apps/${app.slug}`,
+      lastModified: lastmod,
+      priority: 0.75,
+    })),
   ];
 }

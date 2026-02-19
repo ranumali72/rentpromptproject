@@ -4,10 +4,12 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Container from "@/components/ui/container";
 import Image from "next/image";
-import { Check, Info } from "lucide-react";
+import { Check, Info, ArrowRight } from "lucide-react";
 import { PricingContactModal } from "@/components/PricingContactModal";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/Icons";
+import Link from "next/link";
+import ReferralBanner from "../ui/dashboard/ReferralBanner";
 
 interface Plan {
   id: string;
@@ -269,6 +271,20 @@ const PricingPage: React.FC = () => {
           <p className="text-sm md:text-base text-muted-foreground max-w-2xl">
             Pay as you go later
           </p>
+        </div>
+
+        {/* Referral Promo Banner */}
+        <div className="w-full max-w-5xl mx-auto px-4 md:px-6 mb-10">
+          <ReferralBanner
+            ctaText={user ? "Start Referring" : "Sign In to Refer"}
+            onCtaClick={() => {
+              if (user) {
+                router.push("/dashboard/refer-and-earn");
+              } else {
+                router.push("/sign-in?from=/dashboard/refer-and-earn");
+              }
+            }}
+          />
         </div>
 
         {/* Free Tier Section - Landscape Layout */}
