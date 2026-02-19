@@ -386,7 +386,7 @@ export default function ComparisonOutput({
               <div
                 key={output.modelId}
                 className={`group relative border border-[hsl(var(--border))]/50 rounded-xl bg-gradient-to-br from-[hsl(var(--card))] to-[hsl(var(--card))]/80 backdrop-blur-xl shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden shrink-0 snap-start ${!fullscreenModelId && outputs.length > 1 ? 'w-[87vw] md:w-auto' : 'w-full'
-                  } ${outputs.length === 1 ? 'h-full min-h-[420px]' : 'h-full min-h-[380px]'
+                  } ${outputs.length === 1 ? 'h-full min-h-[300px]' : 'h-full min-h-[340px]'
                   }`}
               >
                 {/* Premium Model Header with Gradient */}
@@ -601,7 +601,7 @@ export default function ComparisonOutput({
                 {/* Content Area - Scrollable Thread */}
                 <div
                   ref={(el) => { scrollRefs.current[output.modelId] = el; }}
-                  className="flex-1 overflow-y-auto p-2 space-y-4 scrollbar-hide text-sm"
+                  className="flex-1 overflow-y-auto p-3 space-y-4 scrollbar-hide text-xs leading-relaxed"
                 >
                   {(() => {
                     const currentModel = models.find(m => m.id === output.modelId);
@@ -732,11 +732,11 @@ export default function ComparisonOutput({
                                   <div className={`prose prose-sm dark:prose-invert max-w-none text-[hsl(var(--foreground))] ml-7 ${turnOutput.loading ? 'after:content-[""] after:inline-block after:w-1 after:h-4 after:bg-[hsl(var(--primary))] after:ml-1 after:animate-pulse after:translate-y-0.5' : ''}`}>
                                     <ReactMarkdown
                                       components={{
-                                        p: ({ children }) => <p className="mb-3 last:mb-0 leading-relaxed">{children}</p>,
-                                        code: ({ children }) => <code className="bg-[hsl(var(--accent))] px-1.5 py-0.5 rounded text-xs font-mono">{children}</code>,
-                                        pre: ({ children }) => <pre className="bg-[hsl(var(--accent))]/50 p-3 rounded-lg overflow-x-auto scrollbar-hide my-3 border border-[hsl(var(--border))] w-fit max-w-full">{children}</pre>,
-                                        ul: ({ children }) => <ul className="list-disc list-inside mb-3 space-y-1">{children}</ul>,
-                                        ol: ({ children }) => <ol className="list-decimal list-inside mb-3 space-y-1">{children}</ol>,
+                                        p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed text-xs">{children}</p>,
+                                        code: ({ children }) => <code className="bg-[hsl(var(--accent))] px-1.5 py-0.5 rounded text-[10px] font-mono">{children}</code>,
+                                        pre: ({ children }) => <pre className="bg-[hsl(var(--accent))]/50 p-2 rounded-lg overflow-x-auto scrollbar-hide my-2 border border-[hsl(var(--border))] w-fit max-w-full text-[10px]">{children}</pre>,
+                                        ul: ({ children }) => <ul className="list-disc list-inside mb-2 space-y-0.5">{children}</ul>,
+                                        ol: ({ children }) => <ol className="list-decimal list-inside mb-2 space-y-0.5">{children}</ol>,
                                       }}
                                     >
                                       {turnOutput.output}

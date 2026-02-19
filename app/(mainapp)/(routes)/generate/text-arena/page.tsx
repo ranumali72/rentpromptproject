@@ -2694,7 +2694,7 @@ const Chatgpt = () => {
                           </div>
                         </div>
 
-                        <div className="md:hidden mb-10 mx-2">
+                        <div className="md:hidden mb-2 mx-2">
                           <div className="bg-[hsl(var(--background))]/80 backdrop-blur-md border border-white rounded-3xl shadow-lg group overflow-hidden">
                             <div className="px-3 pt-2.5 pb-0.5 relative z-10">
                               <form onSubmit={handleSubmit}>
