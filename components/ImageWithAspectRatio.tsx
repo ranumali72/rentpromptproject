@@ -146,16 +146,18 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
       setIsLoading(true);
 
       const loadAndInit = async () => {
+        // Wait for editor ref to be available first
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        if (isCancelled) return;
+
+        // Strategy 1: Fetch as blob (no credentials — these are public CDN URLs)
         try {
-          // Add cache buster to avoid stale CORS headers
           const fetchUrl = `${imageSrc}${imageSrc.includes("?") ? "&" : "?"}t=${Date.now()}`;
           console.log("Fetching image for editor:", fetchUrl);
 
-          // 1. Fetch the image as a blob to bypass CORS/Canvas tainting issues
-          // Include credentials for authenticated image URLs
           const response = await fetch(fetchUrl, {
             mode: "cors",
-            credentials: "include", // Send cookies with request for authenticated URLs
+            // No credentials — external CDNs (Replicate, R2) reject credentialed requests
           });
 
           if (!response.ok) {
@@ -169,15 +171,8 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
 
           if (isCancelled) return;
 
-          // 2. Create a local object URL
           objectUrl = URL.createObjectURL(blob);
           console.log("Created object URL:", objectUrl);
-
-          // 3. Wait for editor ref to be available
-          // We need a short delay to ensure the TUI editor component has fully mounted
-          // Increasing delay slightly to be safe
-          await new Promise((resolve) => setTimeout(resolve, 800));
-          if (isCancelled) return;
 
           if (editorRef.current) {
             const editorInstance = editorRef.current.getInstance();
@@ -187,21 +182,39 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
                 "Editable Image",
               );
               console.log("Image loaded into editor successfully");
-            } else {
-              throw new Error("Editor instance is not available.");
+              return; // Success — done
             }
-          } else {
-            throw new Error("Editor ref is not available.");
           }
-        } catch (error: any) {
-          if (!isCancelled) {
-            console.error("Error loading image into editor:", error);
-            toast.error(
-              `Failed to load image: ${error.message || "Unknown error"}`,
-            );
-            // Fallback: Try loading directly if blob fetch failed (might work if CORS allows img tags but not fetch?)
-            // But this usually results in a tainted canvas which breaks saving.
-            // Better to fail loudly so we can fix the root cause (server headers).
+          throw new Error("Editor ref is not available.");
+        } catch (fetchError: any) {
+          if (isCancelled) return;
+          console.warn(
+            "Blob fetch failed, trying direct URL fallback:",
+            fetchError.message,
+          );
+
+          // Strategy 2: Load the image URL directly into the editor
+          // (works if the server allows img-tag CORS; canvas may be tainted but at least shows the image)
+          try {
+            if (editorRef.current) {
+              const editorInstance = editorRef.current.getInstance();
+              if (editorInstance) {
+                await editorInstance.loadImageFromURL(
+                  imageSrc,
+                  "Editable Image",
+                );
+                console.log("Image loaded via direct URL fallback");
+                return; // Success via fallback
+              }
+            }
+            throw new Error("Editor ref is not available.");
+          } catch (fallbackError: any) {
+            if (!isCancelled) {
+              console.error("Both load strategies failed:", fallbackError);
+              toast.error(
+                `Failed to load image: ${fetchError.message || "Unknown error"}`,
+              );
+            }
           }
         } finally {
           if (!isCancelled) {
@@ -247,11 +260,11 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
             </button>
             <button
               onClick={closeModal}
-              className="ml-2 rounded-full bg-primary px-2 py-1 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80"
+              className="ml-2 rounded-full bg-red-500 hover:bg-red-600 p-2 text-white shadow-lg transition w-[44px] flex justify-center items-center"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                className="w-6 h-6"
+                className="w-5 h-5"
                 viewBox="0 0 20 20"
                 fill="currentColor"
                 aria-hidden="true"
@@ -340,14 +353,16 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
               }}
               cssMaxHeight={
                 typeof window !== "undefined"
-                  ? Math.floor(window.innerHeight * 0.75)
+                  ? isMobile
+                    ? Math.floor(window.innerHeight * 0.62) // Mobile: leave room for header (~50px) + bottom menu bar (~50px)
+                    : Math.floor(window.innerHeight * 0.75)
                   : isMobile
                     ? 400
                     : 600
               }
               cssMaxWidth={
                 typeof window !== "undefined"
-                  ? Math.floor(window.innerWidth * 0.85)
+                  ? Math.floor(window.innerWidth * 0.95)
                   : isMobile
                     ? 600
                     : 1100
@@ -399,11 +414,22 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
         .lower-canvas,
         .upper-canvas {
           max-width: 100% !important;
-          max-height: 75vh !important;
           object-fit: contain !important;
         }
         .tui-image-editor-main {
           overflow: hidden !important;
+        }
+        /* Shrink bottom menu icons on mobile so all 9 fit and stay centered */
+        @media (max-width: 768px) {
+          /* Keep TUI's native table-cell + text-align:center — just shrink item spacing */
+          .tui-image-editor-menu > .tui-image-editor-item {
+            padding: 6px 6px 2px 6px !important;
+            margin: 0 1px !important;
+          }
+          .tui-image-editor-container .svg_ic-menu {
+            width: 24px !important;
+            height: 24px !important;
+          }
         }
       `}</style>
 
