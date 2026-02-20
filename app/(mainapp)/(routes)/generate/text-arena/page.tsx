@@ -480,6 +480,13 @@ const Chatgpt = () => {
       );
 
       if (runResponse.success && runResponse.output) {
+        // Handle usage tracking
+        const usageData = runResponse.usage || {};
+        const enhancerModel = allModels.find(m => m.id === enhancerModelId);
+        if (enhancerModel) {
+          await handlePurchase(enhancerModel, usageData);
+        }
+
         let enhancedText = "";
         const raw = runResponse.output;
         if (typeof raw === 'string') {
