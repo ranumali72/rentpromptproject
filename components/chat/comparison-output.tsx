@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import { Button } from "@/components/ui/button";
 import { Copy, Share2, AlertCircle, RefreshCw, X, ThumbsUp, ThumbsDown, Info, Settings2, Maximize2, Minimize2, Sparkles, Loader2, Pencil, Trash2, FileText, Search, Check, ChevronDown } from "lucide-react";
@@ -92,7 +93,7 @@ const ModelSelectorList = ({ models, currentModelId, onSelect, resolveModelImage
             placeholder="Search models..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-8 py-1.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary transition-all placeholder:text-muted-foreground"
+            className="w-full pl-8 pr-8 py-1.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none transition-all placeholder:text-muted-foreground"
             autoFocus
           />
           {searchQuery && (
@@ -117,54 +118,63 @@ const ModelSelectorList = ({ models, currentModelId, onSelect, resolveModelImage
               const modelSupportsImages = model.imageinput || model.imageinputopt;
               const isDisabled = hasImageAttached && !modelSupportsImages;
 
+              // Resolve logo URL
+              const logoUrl = resolveModelImage(model.id, model.name);
+
               return (
                 <button
                   key={model.id}
                   onClick={() => !isDisabled && onSelect(model.id)}
                   disabled={isDisabled}
-                  className={`w-full text-left flex items-center justify-between p-2 rounded-lg transition-all ${isSelected
+                  className={`w-full text-left flex items-center justify-between px-2 py-1.5 rounded-sm transition-all text-sm ${isSelected
                     ? "bg-[hsl(var(--accent))] text-[hsl(var(--foreground))]"
                     : "hover:bg-[hsl(var(--accent)/0.5)] text-[hsl(var(--foreground))]/80 hover:text-[hsl(var(--foreground))]"
-                    } ${isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+                    } ${isDisabled ? "opacity-40 cursor-not-allowed blur-[0.5px]" : "cursor-pointer"}`}
+                  title={isDisabled ? "This model does not support image input" : ""}
                 >
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-5 h-5 rounded-full bg-white/10 border border-[hsl(var(--border))] flex items-center justify-center overflow-hidden shrink-0">
-                        <img
-                          src={resolveModelImage(model.id, model.name)}
-                          alt={model.name}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <span className="text-sm font-medium truncate">{model.name}</span>
+                  <div className="flex items-center gap-2 max-w-[calc(100%-24px)]">
+                    {/* Model Image/Logo */}
+                    <div className="w-6 h-6 rounded overflow-hidden bg-muted relative shrink-0 border border-border/10">
+                      <img
+                        src={logoUrl}
+                        alt={model.name}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.onerror = null; // Prevent infinite loop
+                          target.src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
+                        }}
+                      />
                     </div>
 
-                    <div className="flex items-center gap-1.5 mt-0.5 ml-[1.875rem]">
-                      <Image
-                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                        alt="Joules"
-                        width={9}
-                        height={9}
-                        className="object-contain opacity-80"
-                      />
-                      <span className="text-[10px] font-bold text-amber-500/90">
+                    <div className="flex flex-col truncate">
+                      <span className="font-medium truncate text-sm">{model.name}</span>
+                      <span className="text-[10px] text-muted-foreground flex items-center gap-1">
                         {model.cost === 0 ? (
                           "Free"
                         ) : model.inputTokenRate || model.outputTokenRate ? (
-                          `${model.outputTokenRate || model.inputTokenRate}/1K`
-                        ) : model.baseImageRate ? (
-                          `${model.baseImageRate}/img`
-                        ) : model.costPerSecond ? (
-                          `${model.costPerSecond}/sec`
+                          <>
+                            {model.outputTokenRate ?? model.inputTokenRate}/1K
+                            <img
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                              alt="Coin"
+                              className="w-2.5 h-2.5 inline align-middle opacity-80"
+                            />
+                          </>
                         ) : (
-                          model.cost
+                          <>
+                            {model.cost}
+                            <img
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                              alt="Coin"
+                              className="w-2.5 h-2.5 inline align-middle opacity-80"
+                            />
+                          </>
+                        )}
+                        {isDisabled && (
+                          <span className="ml-1 text-[9px] text-destructive tracking-tight">• No Vision</span>
                         )}
                       </span>
-                      {isDisabled && (
-                        <span className="ml-1 text-[9px] text-destructive tracking-tight">
-                          • No Vision
-                        </span>
-                      )}
                     </div>
                   </div>
                   {isSelected && <Check className="h-3.5 w-3.5 text-primary shrink-0 ml-2" />}
@@ -307,7 +317,7 @@ export default function ComparisonOutput({
     if (name.includes('llama') || name.includes('meta')) return '/meta-logo.jpg';
     if (name.includes('mistral')) return '/mistral-logo.png';
     if (name.includes('grok')) return '/grok-logo.png';
-    return 'https://cdn-icons-png.flaticon.com/512/8637/8637099.png';
+    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
   };
 
   const resolveModelImage = (modelId: string, modelName: string) => {
@@ -357,9 +367,11 @@ export default function ComparisonOutput({
       <div
         className={`h-full gap-2 md:gap-4 transition-all duration-300 ${fullscreenModelId
           ? 'grid grid-cols-1'
-          : outputs.length > 1
-            ? 'flex flex-row overflow-x-auto snap-x snap-mandatory scrollbar-hide md:grid px-2 md:px-0 ' + getGridCols()
-            : 'grid grid-cols-1'
+          : outputs.length === 4
+            ? 'flex flex-row overflow-x-auto snap-x snap-mandatory scrollbar-hide px-2 md:px-0'
+            : outputs.length > 1
+              ? 'flex flex-row overflow-x-auto snap-x snap-mandatory scrollbar-hide px-2 md:px-0 md:grid ' + getGridCols()
+              : 'grid grid-cols-1'
           }`}
       >
         {outputs
@@ -385,9 +397,14 @@ export default function ComparisonOutput({
             return (
               <div
                 key={output.modelId}
-                className={`group relative border border-[hsl(var(--border))]/50 rounded-xl bg-gradient-to-br from-[hsl(var(--card))] to-[hsl(var(--card))]/80 backdrop-blur-xl shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden shrink-0 snap-start ${!fullscreenModelId && outputs.length > 1 ? 'w-[87vw] md:w-auto' : 'w-full'
-                  } ${outputs.length === 1 ? 'h-full min-h-[300px]' : 'h-full min-h-[340px]'
-                  }`}
+                className={cn(
+                  "group relative border border-[hsl(var(--border))]/50 rounded-xl bg-gradient-to-br from-[hsl(var(--card))] to-[hsl(var(--card))]/80 backdrop-blur-xl shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden shrink-0 snap-start",
+                  fullscreenModelId === output.modelId
+                    ? "absolute inset-0 z-50 rounded-xl w-auto h-auto min-h-0"
+                    : `${!fullscreenModelId && outputs.length > 1 ? (outputs.length === 4 ? 'w-[87vw] md:w-[calc(50%-0.5rem)] lg:w-[calc(31.66%-0.66rem)] md:shrink-0' : 'w-[87vw] md:w-auto') : 'w-full'
+                    } ${outputs.length === 1 ? 'h-full min-h-[300px]' : 'h-full min-h-[370px]'
+                    }`
+                )}
               >
                 {/* Premium Model Header with Gradient */}
                 <div className="relative p-1 bg-gradient-to-r from-[hsl(var(--accent))]/20 via-[hsl(var(--accent))]/10 to-transparent backdrop-blur-sm">
@@ -396,71 +413,52 @@ export default function ComparisonOutput({
 
                   <div className="relative flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-full bg-white/10 shadow-sm flex items-center justify-center overflow-hidden border border-[hsl(var(--border))]/20">
+                      <div className="w-5 h-5 rounded-full bg-white/10 shadow-sm flex items-center justify-center overflow-hidden border border-[hsl(var(--border))]/20">
                         <img
                           src={resolveModelImage(output.modelId, output.modelName)}
                           alt={output.modelName}
                           className="w-full h-full object-cover"
                           onError={(e) => {
-                            // Fallback to gradient avatar if image fails
+                            // Fallback to Image Arena placeholder if image fails
                             const target = e.target as HTMLImageElement;
-                            target.style.display = 'none';
-                            const parent = target.parentElement;
-                            if (parent) {
-                              parent.className = `w-8 h-8 rounded-full bg-gradient-to-br ${getModelColor(index)} flex items-center justify-center text-white text-xs font-bold shadow-md`;
-                              parent.innerHTML = output.modelName.split(' ').map(word => word.charAt(0)).join('').slice(0, 2).toUpperCase();
-                            }
+                            target.onerror = null;
+                            target.src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
                           }}
                         />
                       </div>
                       <div className="flex flex-col gap-1">
-                        {models.length > 0 && onModelChange ? (
-                          <Popover>
-                            <PopoverTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                disabled={output.loading}
-                                className="w-auto min-w-[8rem] max-w-[14rem] h-auto border border-transparent bg-transparent px-0 py-0 text-left hover:bg-transparent hover:text-[hsl(var(--primary))] text-base font-bold tracking-tight text-[hsl(var(--foreground))] justify-start gap-2 truncate group/trigger"
-                              >
-                                <span className="truncate">{output.modelName}</span>
-                                <ChevronDown className="h-4 w-4 opacity-50 group-hover/trigger:opacity-100" />
-                              </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-[300px] p-0 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl shadow-xl z-50">
-                              <ModelSelectorList
-                                models={models}
-                                currentModelId={output.modelId}
-                                onSelect={(newId) => handleSelectModel(output.modelId, newId)}
-                                resolveModelImage={resolveModelImage}
-                                hasImageAttached={hasImageAttached}
-                              />
-                            </PopoverContent>
-                          </Popover>
-                        ) : (
-                          <h3 className="text-base font-bold text-[hsl(var(--foreground))] tracking-tight">
-                            {output.modelName}
-                          </h3>
-                        )}
+                        <div className="flex items-center gap-1">
+                          {models.length > 0 && onModelChange ? (
+                            <Popover>
+                              <PopoverTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  disabled={output.loading}
+                                  className="w-auto min-w-[6rem] max-w-[12rem] h-auto border border-transparent bg-transparent px-0 py-0 text-left hover:bg-transparent hover:text-[hsl(var(--primary))] text-sm font-semibold tracking-tight text-[hsl(var(--foreground))] justify-start gap-1.5 truncate group/trigger"
+                                >
+                                  <span className="truncate">{output.modelName}</span>
+                                  <ChevronDown className="h-3 w-3 opacity-50 group-hover/trigger:opacity-100" />
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-[300px] p-0 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl shadow-xl z-50">
+                                <ModelSelectorList
+                                  models={models}
+                                  currentModelId={output.modelId}
+                                  onSelect={(newId) => handleSelectModel(output.modelId, newId)}
+                                  resolveModelImage={resolveModelImage}
+                                  hasImageAttached={hasImageAttached}
+                                />
+                              </PopoverContent>
+                            </Popover>
+                          ) : (
+                            <h3 className="text-sm font-semibold text-[hsl(var(--foreground))] tracking-tight">
+                              {output.modelName}
+                            </h3>
+                          )}
+                        </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-0.5">
-                      {/* Expand/Collapse Button - Only show for multiple models */}
-                      {outputs.length > 1 && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 w-8 p-0 rounded-xl hover:bg-[hsl(var(--accent))]"
-                          onClick={() => toggleFullscreen(output.modelId)}
-                          title={fullscreenModelId === output.modelId ? "Exit fullscreen" : "Expand fullscreen"}
-                        >
-                          {fullscreenModelId === output.modelId ? (
-                            <Minimize2 className="h-3.5 w-3.5" />
-                          ) : (
-                            <Maximize2 className="h-3.5 w-3.5" />
-                          )}
-                        </Button>
-                      )}
-
                       {/* Settings Button */}
                       {(() => {
                         // Fallback model info if missing but settings forced
@@ -594,6 +592,22 @@ export default function ComparisonOutput({
                           </Popover>
                         );
                       })()}
+                      {/* Expand/Collapse Button - Only show for multiple models */}
+                      {outputs.length > 1 && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 p-0 rounded-xl hover:bg-[hsl(var(--accent))]"
+                          onClick={() => toggleFullscreen(output.modelId)}
+                          title={fullscreenModelId === output.modelId ? "Exit fullscreen" : "Expand fullscreen"}
+                        >
+                          {fullscreenModelId === output.modelId ? (
+                            <Minimize2 className="h-3.5 w-3.5" />
+                          ) : (
+                            <Maximize2 className="h-3.5 w-3.5" />
+                          )}
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -702,52 +716,70 @@ export default function ComparisonOutput({
                               </div>
 
                               <div>
-                                {turnOutput.error ? (
-                                  (['Stopped by user', 'Request canceled', 'aborted', 'canceled', 'cancelled'].some(s => turnOutput.error?.toLowerCase().includes(s.toLowerCase())) ||
-                                    (turnOutput.output && turnOutput.output.length > 0) ||
-                                    (turnOutput.cost && turnOutput.cost > 0)) ? (
-                                    <div className="flex flex-col items-center justify-center p-6 text-center border border-dashed border-amber-500/30 rounded-xl bg-amber-500/5 ml-7 my-2">
-                                      <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center mb-2">
-                                        <div className="w-5 h-5 flex items-center justify-center">
-                                          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-amber-500"><circle cx="12" cy="12" r="10"></circle><line x1="10" y1="15" x2="10" y2="9"></line><line x1="14" y1="15" x2="14" y2="9"></line></svg>
+                                {turnOutput.error && ['Stopped by user', 'Request canceled'].some(s => turnOutput.error?.trim().toLowerCase() === s.toLowerCase()) ? (
+                                  <div className="flex flex-col items-center justify-center p-6 text-center border border-dashed border-amber-500/30 rounded-xl bg-amber-500/5 ml-7 my-2">
+                                    <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center mb-2">
+                                      <div className="w-5 h-5 flex items-center justify-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-amber-500"><circle cx="12" cy="12" r="10"></circle><line x1="10" y1="15" x2="10" y2="9"></line><line x1="14" y1="15" x2="14" y2="9"></line></svg>
+                                      </div>
+                                    </div>
+                                    <h3 className="text-sm font-bold text-amber-500 mb-1">Generation Paused</h3>
+                                    <p className="text-xs text-amber-500/80 max-w-[200px] leading-relaxed">
+                                      Generation was stopped by user.
+                                    </p>
+                                  </div>
+                                ) : (
+                                  <>
+                                    {/* Render the output text first if it exists */}
+                                    {turnOutput.output && (
+                                      <div className={`prose prose-sm dark:prose-invert max-w-none text-[hsl(var(--foreground))] ml-7 ${turnOutput.loading ? 'after:content-[""] after:inline-block after:w-1 after:h-4 after:bg-[hsl(var(--primary))] after:ml-1 after:animate-pulse after:translate-y-0.5' : ''}`}>
+                                        <ReactMarkdown
+                                          components={{
+                                            p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed text-xs">{children}</p>,
+                                            h1: ({ children }) => <h1 className="text-sm font-bold mt-3 mb-2 text-[hsl(var(--foreground))]">{children}</h1>,
+                                            h2: ({ children }) => <h2 className="text-sm font-bold mt-3 mb-2 text-[hsl(var(--foreground))]">{children}</h2>,
+                                            h3: ({ children }) => <h3 className="text-xs font-bold mt-2 mb-1 text-[hsl(var(--foreground))] tracking-wide uppercase opacity-90">{children}</h3>,
+                                            h4: ({ children }) => <h4 className="text-xs font-bold mt-2 mb-1 text-[hsl(var(--foreground))] opacity-90">{children}</h4>,
+                                            h5: ({ children }) => <h5 className="text-xs font-bold mt-1 mb-1 text-[hsl(var(--foreground))] opacity-80">{children}</h5>,
+                                            h6: ({ children }) => <h6 className="text-xs font-bold mt-1 mb-1 text-[hsl(var(--foreground))] opacity-70">{children}</h6>,
+                                            code: ({ children }) => <code className="bg-[hsl(var(--accent))] px-1.5 py-0.5 rounded text-[10px] font-mono">{children}</code>,
+                                            pre: ({ children }) => <pre className="bg-[hsl(var(--accent))]/50 p-2 rounded-lg overflow-x-auto scrollbar-hide my-2 border border-[hsl(var(--border))] w-fit max-w-full text-[10px]">{children}</pre>,
+                                            ul: ({ children }) => <ul className="list-disc list-inside mb-2 space-y-0.5">{children}</ul>,
+                                            ol: ({ children }) => <ol className="list-decimal list-inside mb-2 space-y-0.5">{children}</ol>,
+                                          }}
+                                        >
+                                          {turnOutput.output}
+                                        </ReactMarkdown>
+                                      </div>
+                                    )}
+
+                                    {/* Render Loading state if applicable */}
+                                    {turnOutput.loading && !turnOutput.output && (
+                                      <div className="flex items-center gap-2 text-[hsl(var(--primary))] ml-7">
+                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                        <span className="text-xs font-medium animate-pulse">Generating...</span>
+                                      </div>
+                                    )}
+
+                                    {/* Render Errors if any and not paused */}
+                                    {turnOutput.error && !turnOutput.loading && (
+                                      <div className={cn(
+                                        "flex items-start gap-2 p-3 text-sm rounded-xl ml-7 mt-2 border border-dashed",
+                                        turnOutput.output ? "bg-red-500/5 text-red-500/80 border-red-500/20" : "flex-col items-center justify-center p-6 text-center bg-red-500/5 border-red-500/30 w-full ml-0"
+                                      )}>
+                                        <AlertCircle className={cn("shrink-0", turnOutput.output ? "w-4 h-4 mt-0.5" : "w-10 h-10 mb-2")} />
+                                        <div className={cn(turnOutput.output ? "" : "flex flex-col items-center")}>
+                                          {!turnOutput.output && <h3 className="text-sm font-bold text-red-500 mb-1">Model Unavailable</h3>}
+                                          <p className={cn("text-xs leading-relaxed", turnOutput.output ? "" : "max-w-[200px] text-red-500/80")}>
+                                            {typeof turnOutput.error === 'string' && turnOutput.error.includes('canceled')
+                                              ? 'Generation stopped.'
+                                              : turnOutput.error || 'This model encountered an error.'}
+                                          </p>
                                         </div>
                                       </div>
-                                      <h3 className="text-sm font-bold text-amber-500 mb-1">Generation Paused</h3>
-                                      <p className="text-xs text-amber-500/80 max-w-[200px] leading-relaxed">
-                                        Generation was stopped by user.
-                                      </p>
-                                    </div>
-                                  ) : (
-                                    <div className="flex flex-col items-center justify-center p-6 text-center border border-dashed border-red-500/30 rounded-xl bg-red-500/5 ml-7 my-2">
-                                      <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center mb-2">
-                                        <AlertCircle className="w-5 h-5 text-red-500" />
-                                      </div>
-                                      <h3 className="text-sm font-bold text-red-500 mb-1">Model Unavailable</h3>
-                                      <p className="text-xs text-red-500/80 max-w-[200px] leading-relaxed">
-                                        This model is currently unavailable. No coins were deducted. Please try again later.
-                                      </p>
-                                    </div>
-                                  )
-                                ) : turnOutput.output ? (
-                                  <div className={`prose prose-sm dark:prose-invert max-w-none text-[hsl(var(--foreground))] ml-7 ${turnOutput.loading ? 'after:content-[""] after:inline-block after:w-1 after:h-4 after:bg-[hsl(var(--primary))] after:ml-1 after:animate-pulse after:translate-y-0.5' : ''}`}>
-                                    <ReactMarkdown
-                                      components={{
-                                        p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed text-xs">{children}</p>,
-                                        code: ({ children }) => <code className="bg-[hsl(var(--accent))] px-1.5 py-0.5 rounded text-[10px] font-mono">{children}</code>,
-                                        pre: ({ children }) => <pre className="bg-[hsl(var(--accent))]/50 p-2 rounded-lg overflow-x-auto scrollbar-hide my-2 border border-[hsl(var(--border))] w-fit max-w-full text-[10px]">{children}</pre>,
-                                        ul: ({ children }) => <ul className="list-disc list-inside mb-2 space-y-0.5">{children}</ul>,
-                                        ol: ({ children }) => <ol className="list-decimal list-inside mb-2 space-y-0.5">{children}</ol>,
-                                      }}
-                                    >
-                                      {turnOutput.output}
-                                    </ReactMarkdown>
-                                  </div>
-                                ) : turnOutput.loading ? (
-                                  <div className="flex items-center gap-2 text-[hsl(var(--primary))] ml-7">
-                                    <Loader2 className="h-4 w-4 animate-spin" />
-                                    <span className="text-xs font-medium animate-pulse">Generating...</span>
-                                  </div>
-                                ) : null}
+                                    )}
+                                  </>
+                                )}
                               </div>
 
                               {/* Message Actions */}

@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { Check, X, Plus, Search, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Popover,
   PopoverContent,
@@ -45,30 +44,46 @@ export default function MultiModelSelector({
   maxModels = 4,
   hasImageAttached = false,
 }: MultiModelSelectorProps) {
-  const [switchOpen, setSwitchOpen] = useState(false);
-  const [addOpen, setAddOpen] = useState(false);
+  const [openPopoverId, setOpenPopoverId] = useState<string | null>(null); // 'add' or modelId
   const [searchQuery, setSearchQuery] = useState("");
 
-  const handleToggleModel = (modelId: string, isSwap: boolean = false) => {
-    if (selectedModels.includes(modelId)) {
-      // Remove model if not swapping
-      if (!isSwap && selectedModels.length > 1) {
-        onModelsChange(selectedModels.filter((id) => id !== modelId));
-      }
-    } else {
-      // If swapping or in single mode (implied by isSwap), replace entire selection
-      if (isSwap || maxModels === 1) {
-        onModelsChange([modelId]);
-        setSwitchOpen(false);
-        setAddOpen(false);
+  const handleToggleModel = (modelId: string) => {
+    // If adding a new model (popover ID is 'add')
+    if (openPopoverId === 'add') {
+      if (selectedModels.includes(modelId)) {
+        // Already selected, close
+        setOpenPopoverId(null);
       } else if (selectedModels.length < maxModels) {
-        // Add model if under limit
         onModelsChange([...selectedModels, modelId]);
+        setOpenPopoverId(null);
       }
+    }
+    // If swapping an existing model
+    else if (openPopoverId && openPopoverId !== 'add') {
+      const swapTargetId = openPopoverId;
+
+      // If clicking the SAME model, just close
+      if (modelId === swapTargetId) {
+        setOpenPopoverId(null);
+        return;
+      }
+
+      // If clicking a model that is ALREADY selected elsewhere in the list
+      if (selectedModels.includes(modelId)) {
+        // For now, let's just close to prevent duplicates
+        setOpenPopoverId(null);
+        return;
+      }
+
+      // Replace target with new model
+      const newSelection = selectedModels.map(id => id === swapTargetId ? modelId : id);
+      onModelsChange(newSelection);
+      setOpenPopoverId(null);
     }
   };
 
-  const handleRemoveModel = (modelId: string) => {
+  const handleRemoveModel = (modelId: string, e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent opening popover
     onModelsChange(selectedModels.filter((id) => id !== modelId));
   };
 
@@ -100,11 +115,7 @@ export default function MultiModelSelector({
     }
 
     // 2. Fallback to hardcoded logo logic based on name
-    return getModelLogo(model.name);
-  };
-
-  const getModelLogo = (modelName: string) => {
-    const name = modelName.toLowerCase();
+    const name = model.name.toLowerCase();
     if (name.includes('deepseek')) return 'https://avatars.githubusercontent.com/u/148330874?s=200&v=4';
     if (name.includes('gpt') || name.includes('openai') || name.includes('o1') || name.includes('o4')) return 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg';
     if (name.includes('claude')) return 'https://upload.wikimedia.org/wikipedia/commons/7/77/Anthropic_Claude_logo.svg';
@@ -112,108 +123,121 @@ export default function MultiModelSelector({
     if (name.includes('llama') || name.includes('meta')) return '/meta-logo.jpg';
     if (name.includes('mistral')) return '/mistral-logo.png';
     if (name.includes('grok')) return '/grok-logo.png';
-    return 'https://cdn-icons-png.flaticon.com/512/8637/8637099.png';
+
+    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
   };
 
   const renderPopoverContent = (isSwap: boolean = false) => (
     <>
-      <div className="p-4 border-b border-[hsl(var(--border))] bg-[hsl(var(--accent)/0.3)]">
-        <h4 className="font-bold text-sm text-[hsl(var(--foreground))]">
-          {isSwap ? "Switch Model" : "Select Models to Compare"}
-        </h4>
-        <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
-          {isSwap
-            ? "Select a model to use for your conversation"
-            : `Choose up to ${maxModels} models for side-by-side comparison`
-          }
-        </p>
-        <div className="relative mt-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[hsl(var(--muted-foreground))]" />
+      <div className="p-3 border-b border-[hsl(var(--border))] bg-[hsl(var(--accent)/0.3)] sticky top-0 z-10">
+        <div className="relative">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[hsl(var(--muted-foreground))]" />
           <input
             type="text"
             placeholder="Search models..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary transition-all placeholder:text-muted-foreground"
+            className="w-full pl-8 pr-8 py-1.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none transition-all placeholder:text-muted-foreground"
+            autoFocus
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2"
             >
-              <X className="h-4 w-4 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]" />
+              <X className="h-3.5 w-3.5 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]" />
             </button>
           )}
         </div>
       </div>
-      <ScrollArea className="h-[350px]">
-        <div className="p-3 space-y-2">
-          {filteredModels.map((model) => {
-            const isSelected = selectedModels.includes(model.id);
-            const modelSupportsImages = model.imageinput || model.imageinputopt;
-            const isDisabledByImage = hasImageAttached && !modelSupportsImages;
-            const isDisabledByLimit = maxModels > 1 && !isSelected && selectedModels.length >= maxModels;
-            const isDisabled = isDisabledByLimit || isDisabledByImage;
+      <div className="h-[300px] overflow-y-auto scrollbar-hide">
+        <div className="p-1.5 space-y-1">
+          {filteredModels.length === 0 ? (
+            <div className="py-8 text-center text-sm text-[hsl(var(--muted-foreground))]">
+              No models found
+            </div>
+          ) : (
+            filteredModels.map((model) => {
+              const isSelected = selectedModels.includes(model.id);
+              // If swapping, disable other selected models (except self if we want to allow re-clicking self to close?)
+              // Actually re-clicking self is handled in toggle. 
+              // We should disable other selected models to prevent duplicates.
+              const isOtherSelected = isSelected && model.id !== openPopoverId;
 
-            return (
-              <div
-                key={model.id}
-                onClick={() => !isDisabled && handleToggleModel(model.id, isSwap)}
-                className={cn(
-                  "cursor-pointer flex items-center justify-between p-3 rounded-xl transition-all duration-200",
-                  isSelected
-                    ? "bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.5)] shadow-md ring-1 ring-primary/20"
-                    : "hover:bg-[hsl(var(--accent)/0.3)]",
-                  isDisabled && "opacity-40 cursor-not-allowed"
-                )}
-              >
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <img
-                      src={resolveModelImage(model)}
-                      alt={model.name}
-                      className="w-5 h-5 rounded-full object-cover bg-white/10"
-                    />
-                    <p className="font-bold text-xs text-[hsl(var(--foreground))]">
-                      {model.name}
-                    </p>
-                    <div className="flex items-center gap-1 opacity-80">
-                      <Image
-                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                        alt="Joules"
-                        width={10}
-                        height={10}
-                        className="object-contain"
+              const modelSupportsImages = model.imageinput || model.imageinputopt;
+              const isDisabledByImage = hasImageAttached && !modelSupportsImages;
+              const isDisabled = (isSwap && isOtherSelected) || isDisabledByImage;
+
+              return (
+                <button
+                  key={model.id}
+                  onClick={() => !isDisabled && handleToggleModel(model.id)}
+                  disabled={isDisabled}
+                  className={cn(
+                    "w-full text-left flex items-center justify-between px-2 py-1.5 rounded-sm transition-all text-sm group",
+                    model.id === openPopoverId // Highlight current model if swapping
+                      ? "bg-[hsl(var(--accent))] text-[hsl(var(--foreground))]"
+                      : "hover:bg-[hsl(var(--accent)/0.5)] text-[hsl(var(--foreground))]/80 hover:text-[hsl(var(--foreground))]",
+                    isDisabled && "opacity-40 cursor-not-allowed blur-[0.5px]"
+                  )}
+                >
+                  <div className="flex items-center gap-2 max-w-[calc(100%-24px)]">
+                    {/* Model Image/Logo */}
+                    <div className="w-6 h-6 rounded overflow-hidden bg-muted relative shrink-0 border border-border/10">
+                      <img
+                        src={resolveModelImage(model)}
+                        alt={model.name}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.onerror = null;
+                          target.src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
+                        }}
                       />
-                      <span className="text-[10px] font-bold text-amber-500">
+                    </div>
+
+                    <div className="flex flex-col truncate">
+                      <span className="font-medium truncate text-sm">{model.name}</span>
+                      <span className="text-[10px] text-muted-foreground flex items-center gap-1">
                         {model.cost === 0 ? (
                           "Free"
                         ) : model.inputTokenRate || model.outputTokenRate ? (
-                          `${model.outputTokenRate || model.inputTokenRate}/1K`
-                        ) : model.baseImageRate ? (
-                          `${model.baseImageRate}/img`
-                        ) : model.costPerSecond ? (
-                          `${model.costPerSecond}/sec`
+                          <>
+                            {model.outputTokenRate ?? model.inputTokenRate}/1K
+                            <Image
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                              alt="Coin"
+                              width={9}
+                              height={9}
+                              className="object-contain opacity-80"
+                            />
+                          </>
                         ) : (
-                          model.cost
+                          <>
+                            {model.cost}
+                            <Image
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                              alt="Coin"
+                              width={9}
+                              height={9}
+                              className="object-contain opacity-80"
+                            />
+                          </>
+                        )}
+                        {isDisabledByImage && (
+                          <span className="ml-1 text-destructive font-medium">• No Vision</span>
                         )}
                       </span>
                     </div>
                   </div>
-                  {model.description && (
-                    <p className="text-[10px] text-[hsl(var(--muted-foreground))] line-clamp-1 mt-0.5">
-                      {model.description}
-                    </p>
-                  )}
-                </div>
-                {isSelected && (
-                  <Check className="h-4 w-4 text-primary" />
-                )}
-              </div>
-            );
-          })}
+                  {isSelected && model.id !== openPopoverId && !isSwap && <Check className="h-3.5 w-3.5 text-primary shrink-0 ml-2" />}
+                  {model.id === openPopoverId && <Check className="h-3.5 w-3.5 text-primary shrink-0 ml-2" />}
+                </button>
+              );
+            })
+          )}
         </div>
-      </ScrollArea>
+      </div>
     </>
   );
 
@@ -221,69 +245,79 @@ export default function MultiModelSelector({
     <div className="w-full space-y-3">
       {/* Selected Models Display */}
       <div className="flex flex-wrap gap-2">
-        {selectedModels.map((modelId) => {
+        {selectedModels.map((modelId, index) => {
           const model = getModelById(modelId);
           if (!model) return null;
 
-          const BadgeContent = (
-            <div
+          return (
+            <Popover
               key={modelId}
-              className={cn(
-                "group h-9 md:h-8 px-2 md:px-4 flex items-center gap-1.5 transition-all rounded-lg border",
-                selectedModels.length === 1 ? "cursor-pointer" : "",
-                "bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md"
-              )}
+              open={openPopoverId === modelId}
+              onOpenChange={(open) => {
+                if (open) {
+                  setOpenPopoverId(modelId);
+                  setSearchQuery("");
+                } else {
+                  setOpenPopoverId(null);
+                }
+              }}
             >
-              <span className="text-[13px] md:text-[11px] font-bold">{model.name}</span>
-              {selectedModels.length === 1 ? (
-                <ChevronDown className="h-3.5 w-3.5 opacity-70 group-hover:opacity-100" />
-              ) : (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRemoveModel(modelId);
-                  }}
-                  className="hover:bg-[hsl(var(--destructive)/0.3)] rounded-full p-0.5 transition-colors"
+              <PopoverTrigger asChild>
+                <div
+                  className={cn(
+                    "group h-8 px-2 pl-2 pr-1 flex items-center gap-1.5 transition-all rounded-lg border cursor-pointer select-none",
+                    "bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md hover:border-[hsl(var(--primary)/0.5)]"
+                  )}
                 >
-                  <X className="h-3 w-3" />
-                </button>
-              )}
-            </div>
+                  <span className="text-[11px] font-bold">{model.name}</span>
+                  <ChevronDown className="h-3 w-3 opacity-50 group-hover:opacity-100 transition-opacity ml-0.5" />
+
+                  {/* Remove Button - Hide for the first two default selected models */}
+                  {index >= 2 && selectedModels.length > 0 && (
+                    <div
+                      role="button"
+                      onClick={(e) => handleRemoveModel(modelId, e)}
+                      className="hover:bg-[hsl(var(--destructive)/0.15)] hover:text-destructive rounded-full p-0.5 transition-colors ml-0.5"
+                    >
+                      <X className="h-3 w-3" />
+                    </div>
+                  )}
+                </div>
+              </PopoverTrigger>
+              <PopoverContent
+                className="w-[300px] p-0 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-lg shadow-xl z-[9999]"
+                align="start"
+              >
+                {renderPopoverContent(true)}
+              </PopoverContent>
+            </Popover>
           );
-
-          if (selectedModels.length === 1) {
-            return (
-              <Popover key={modelId} open={switchOpen} onOpenChange={setSwitchOpen}>
-                <PopoverTrigger asChild>
-                  {BadgeContent}
-                </PopoverTrigger>
-                <PopoverContent
-                  className="w-[380px] p-0 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-2xl shadow-xl z-[9999]"
-                  align="start"
-                >
-                  {renderPopoverContent(true)}
-                </PopoverContent>
-              </Popover>
-            );
-          }
-
-          return BadgeContent;
         })}
 
         {/* Add Model Button */}
         {selectedModels.length < maxModels && (
-          <Popover open={addOpen} onOpenChange={setAddOpen}>
+          <Popover
+            open={openPopoverId === 'add'}
+            onOpenChange={(open) => {
+              if (open) {
+                setOpenPopoverId('add');
+                setSearchQuery("");
+              } else {
+                setOpenPopoverId(null);
+              }
+            }}
+          >
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
-                className="h-9 md:h-8 px-4 md:px-3 border-dashed md:border-2 border hover:bg-[hsl(var(--accent))] hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[14px] md:text-[11px]"
+                className="h-8 px-3 border-dashed border-2 hover:bg-[hsl(var(--accent))] hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px]"
               >
                 <Plus className="h-3.5 w-3.5 mr-1.5" />
                 Add Model ({selectedModels.length}/{maxModels})
               </Button>
             </PopoverTrigger>
             <PopoverContent
-              className="w-[380px] p-0 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-2xl shadow-xl z-[9999]"
+              className="w-[300px] p-0 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-lg shadow-xl z-[9999]"
               align="start"
             >
               {renderPopoverContent(false)}

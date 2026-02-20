@@ -78,7 +78,7 @@ interface ConversationTurn {
 const Chatgpt = () => {
   const router = useRouter();
   const setCoinBalance = useSetCoinBalance();
-  const { user } = useUser();
+  const { user, setUser } = useUser();
 
   // Free tier tracking - 2 inputs for text arena
   const [freeInputsRemaining, setFreeInputsRemaining] = useState<number>(2);
@@ -125,7 +125,25 @@ const Chatgpt = () => {
   const zoomedModelIdRef = useRef<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  /* Removed duplicate fileInputRef */
   const recognitionRef = useRef<any>(null);
+  const currentChatIdRef = useRef<string | null>(null);
+  const chatBaselineModelsRef = useRef<string[]>([]);
+  const conversationMessagesRef = useRef<ConversationTurn[]>([]);
+  const chatCreationPromiseRef = useRef<Promise<string> | null>(null);
+
+  // Sync refs with state
+  useEffect(() => {
+    currentChatIdRef.current = currentChatId;
+  }, [currentChatId]);
+
+  useEffect(() => {
+    chatBaselineModelsRef.current = chatBaselineModels;
+  }, [chatBaselineModels]);
+
+  useEffect(() => {
+    conversationMessagesRef.current = conversationMessages;
+  }, [conversationMessages]);
 
   // Attachment state
   const [attachedFiles, setAttachedFiles] = useState<{ name: string; type: string; data: string; size: number }[]>([]);
@@ -159,14 +177,38 @@ const Chatgpt = () => {
         if (response.data) {
           setAllModels(response.data);
 
-          // Set GPT-4o as default selected model
-          const gpt4oModel = response.data.find((model: any) =>
-            model.name.toLowerCase().includes('gpt-4o') ||
-            model.name.toLowerCase().includes('gpt4o')
-          );
+          // Set default selected models (GPT-4o and Claude 3.5 Sonnet if available)
+          if (!hasStartedChat && response.data.length > 0 && selectedModels.length === 0) {
+            const gpt4o = response.data.find((m: any) => m.name.toLowerCase().includes('gpt-4o') || m.id === 'gpt-4o');
+            const sonnet = response.data.find((m: any) => m.name.toLowerCase().includes('claude-3-5') || m.id === 'claude-3-5-sonnet-20240620');
 
-          if (gpt4oModel && selectedModels.length === 0) {
-            setSelectedModels([gpt4oModel.id]);
+            const firstModel = gpt4o ? gpt4o.id : response.data[0].id;
+            let secondModelId = sonnet ? sonnet.id : response.data.length > 1 ? response.data[1].id : null;
+
+            if (secondModelId === firstModel && response.data.length > 1) {
+              // If sonnet happened to be first (or duplicate), pick next one
+              const next = response.data.find((m: any) => m.id !== firstModel);
+              if (next) secondModelId = next.id;
+            }
+
+            const initialModels = [firstModel];
+            if (secondModelId) initialModels.push(secondModelId);
+
+            setSelectedModels(initialModels);
+
+            // Initialize outputs for these models
+            const initialOutputs = initialModels.map(id => {
+              const model = response.data.find((m: any) => m.id === id);
+              return {
+                modelId: id,
+                modelName: model?.name || id,
+                output: '',
+                loading: false,
+                cost: model?.cost || 0,
+                error: undefined
+              };
+            });
+            setComparisonOutputs(initialOutputs);
           }
         }
       } catch (error) {
@@ -226,9 +268,10 @@ const Chatgpt = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!checkAuth()) return;
-    if (!input.trim() || selectedModels.length === 0) {
-      if (selectedModels.length === 0) {
-        toast.info("Please select at least one model");
+
+    if (!input.trim() || selectedModels.length < 2) {
+      if (selectedModels.length < 2) {
+        toast.info("Please select at least 2 models.");
       }
       return;
     }
@@ -576,6 +619,9 @@ const Chatgpt = () => {
       ...prev,
       [modelKey]: [...(prev[modelKey] || []), newConversationTurn],
     }));
+
+    // Trigger initial chat creation (empty messages) immediately before models start
+    saveChatHistory(newConversationTurn);
 
     // Run all models in parallel (or just the zoomed one)
     const promises = selectedModels.map(async (modelId, index) => {
@@ -1013,7 +1059,6 @@ const Chatgpt = () => {
             error: res.isError ? res.content : undefined
           };
         }
-        // If no result found (shouldn't happen with new logic), mark as failed
         return { ...out, loading: false, error: 'Failed to generate' };
       });
 
@@ -1022,11 +1067,13 @@ const Chatgpt = () => {
         outputs: finalOutputs
       };
 
-      // Combine strict previous history (from state at start of function) with the new final turn
+      // Combine strict previous history
       const messagesToSave = [...conversationMessages, finalTurn];
-      await saveChatHistory(messagesToSave);
 
-      // Also update local state to reflect the final "saved" state (removes loading spinners)
+      // SAVE TO HISTORY - Send the final turn to be appended
+      await saveChatHistory(finalTurn);
+
+      // Update local state
       setConversationMessages(messagesToSave);
     }
 
@@ -1541,8 +1588,8 @@ const Chatgpt = () => {
             ? { ...o, loading: false, output: accumulatedContent || o.output }
             : o
         );
-        messagesToSave[lastTurnIndex] = lastTurn;
-        await saveChatHistory(messagesToSave);
+        // Pass the latest turn data to saveChatHistory so it can merge it with the Ref
+        await saveChatHistory(lastTurn);
       }
     } catch (error: any) {
       if (axios.isCancel(error)) {
@@ -1600,8 +1647,8 @@ const Chatgpt = () => {
               ? { ...o, loading: false, error: errorMessage }
               : o
           );
-          messagesToSaveErrors[lastTurnIndexErr] = lastTurn;
-          saveChatHistory(messagesToSaveErrors);
+          // Pass the latest turn data with error to saveChatHistory
+          saveChatHistory(lastTurn);
         }
       }
     } finally {
@@ -1612,37 +1659,28 @@ const Chatgpt = () => {
   const handlePurchase = async (model: any, usage: any = {}) => {
     try {
       // Free tier logic for text/vision models
-      const isTextFreeTier = false; // DISABLED - backend handles ALL free tier logic for text-arena
-      // ((user as any)?.freeTextTokensUsed || 0) < FREE_TEXT_TOKEN_LIMIT;
+      const isTextFreeTier = ((user as any)?.freeTextTokensUsed || 0) < FREE_TEXT_TOKEN_LIMIT;
 
       if (isTextFreeTier && (usage.inputTokens || usage.outputTokens)) {
         try {
-          await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/track-text-usage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({
-              inputTokens: usage.inputTokens || 0,
-              outputTokens: usage.outputTokens || 0,
-            }),
-          });
-          const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: "include" });
-          if (userRes.ok) {
-            const userData = await userRes.json();
-            setCoinBalance(userData.data.coinBalance);
-          }
-          // Update free inputs remaining
-          const freeInputsUsed = (user as any)?.freeTextInputsUsed || 0;
-          const remaining = Math.max(0, 2 - freeInputsUsed);
-          setFreeInputsRemaining(remaining);
+          await axios.post(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/track-text-usage`, {
+            inputTokens: usage.inputTokens || 0,
+            outputTokens: usage.outputTokens || 0,
+          }, { withCredentials: true });
 
-          // Show toast like Image Arena
-          if (remaining === 0) {
-            toast.info('Last free input used! Coins will be deducted for next generation.');
-          } else {
-            toast.success(
-              `Free input used! ${remaining} free input${remaining === 1 ? '' : 's'} remaining.`
-            );
+          const userRes = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { withCredentials: true });
+          if (userRes.data) {
+            setUser(userRes.data.data || userRes.data.user || userRes.data);
+            if (userRes.data.data?.coinBalance !== undefined) {
+              setCoinBalance(userRes.data.data.coinBalance);
+            }
+          }
+
+          const freeTokensUsed = (user as any)?.freeTextTokensUsed || 0;
+          const remaining = Math.max(0, FREE_TEXT_TOKEN_LIMIT - freeTokensUsed);
+
+          if (remaining <= 0) {
+            toast.info('Free token limit reached! Coins will be deducted for next generation.');
           }
           return { success: true, cost: 0 };
         } catch (err) {
@@ -1699,111 +1737,99 @@ const Chatgpt = () => {
 
 
   // Save chat history
-  const saveChatHistory = async (updatedMessages: ConversationTurn[]) => {
+  const saveChatHistory = async (latestTurnData: ConversationTurn | null = null) => {
     try {
-      // Check if selected models have changed since the start of this chat
-      const modelsChanged = currentChatId && (
-        selectedModels.length !== chatBaselineModels.length ||
-        !selectedModels.every(id => chatBaselineModels.includes(id))
-      );
-
+      let activeChatId = currentChatIdRef.current;
+      const baselineModels = chatBaselineModelsRef.current;
       const modelNames = selectedModels.map((m) => allModels.find(am => am.id === m)?.name || m).join(', ');
-      const lastTurn = updatedMessages[updatedMessages.length - 1];
 
-      // Helper to flatten a turn
-      const flattenTurn = (turn: ConversationTurn, turnIndex: number) => {
-        const msgs: any[] = [];
-        // User Message
-        msgs.push({
-          role: 'user',
-          content: turn.prompt,
-          type: 'text',
-          timestamp: new Date(turn.timestamp).getTime(),
-          attachments: [
-            ...(turn.images || []).map(url => ({ url, type: 'image', name: 'image' })),
-            ...(turn.files || []).map((f: any) => ({ url: f.data, type: f.type, name: f.name }))
-          ]
-        });
+      // MUTEX LOCK / PROMISE HANDLING FOR CREATION
+      if (!activeChatId && !chatCreationPromiseRef.current) {
+        chatCreationPromiseRef.current = (async () => {
+          // Create new chat - BEGIN WITH EMPTY MESSAGES (like Image Arena)
+          const chatData = {
+            title: latestTurnData?.prompt.slice(0, 50) || 'New Chat',
+            source: 'text-arena',
+            model: modelNames,
+            messages: [], // We create empty and append later to prevent duplicates
+          };
 
-        // Assistant Messages
-        turn.outputs.forEach(out => {
-          msgs.push({
-            role: 'assistant',
-            content: out.error || out.output, // Save error message if present
-            type: 'text',
-            modelName: out.modelName,
-            isError: !!out.error,
-            timestamp: new Date(turn.timestamp).getTime() + 100 + (turnIndex * 10), // Offset to keep order
-          });
-        });
-        return msgs;
-      };
+          const response = await axios.post(
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/create`,
+            chatData,
+            { withCredentials: true }
+          );
 
-      if (updatedMessages.length === 0) return;
-      const headers = { 'Content-Type': 'application/json' };
-
-      if (currentChatId && !modelsChanged) {
-        // Update existing chat - SEND ONLY NEW MESSAGES
-        // Backend appends messages, so we only send the last turn
-        const newFlatMessages = flattenTurn(lastTurn, updatedMessages.length - 1);
-
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${currentChatId}`,
-          {
-            method: 'PATCH',
-            headers,
-            credentials: 'include',
-            body: JSON.stringify({
-              messages: newFlatMessages,
-              model: modelNames,
-              source: 'text-arena',
-            }),
+          if (response.data.success) {
+            const newChatId = response.data.id;
+            currentChatIdRef.current = newChatId;
+            chatBaselineModelsRef.current = [...selectedModels];
+            setCurrentChatId(newChatId);
+            setChatBaselineModels([...selectedModels]);
+            setHistoryRefreshTrigger(prev => prev + 1);
+            return newChatId;
+          } else {
+            throw new Error('Failed to create chat');
           }
-        );
+        })();
+      }
 
-        if (response.ok) {
-          console.log('✅ Chat history updated successfully');
-          setHistoryRefreshTrigger(prev => prev + 1);
-        } else {
-          const error = await response.text();
-          console.error('❌ Failed to update chat history:', response.status, error);
+      // If there is a creation happening, wait for it
+      if (!activeChatId && chatCreationPromiseRef.current) {
+        try {
+          activeChatId = await chatCreationPromiseRef.current;
+        } catch (e) {
+          console.error("Chat creation failed:", e);
+          chatCreationPromiseRef.current = null;
+          return;
         }
-      } else {
-        // Create new chat - SEND ALL MESSAGES
-        // This is a new document, so we need the full history up to this point
-        const allFlatMessages = updatedMessages.flatMap((turn, i) => flattenTurn(turn, i));
+      }
 
-        if (modelsChanged) {
-          // console.log('🔄 Models changed, starting new chat history');
-          setHasStartedChat(false);
-        }
+      // If we have turn data AND an active chat ID, append the turn
+      if (activeChatId && latestTurnData) {
+        // Flatten ONLY this turn (like Image Arena)
+        const flattenTurn = (turn: ConversationTurn, turnIndex: number) => {
+          const msgs: any[] = [];
+          // User Message
+          msgs.push({
+            role: 'user',
+            content: turn.prompt,
+            type: 'text',
+            timestamp: new Date(turn.timestamp).getTime(),
+            attachments: [
+              ...(turn.images || []).map(url => ({ url, type: 'image', name: 'image' })),
+              ...(turn.files || []).map((f: any) => ({ url: f.data, type: f.type, name: f.name }))
+            ]
+          });
 
-        const chatData = {
-          title: updatedMessages[0].prompt.slice(0, 50) || 'New Chat',
-          source: 'text-arena',
-          model: modelNames,
-          messages: allFlatMessages,
+          // Assistant Messages
+          turn.outputs.forEach(out => {
+            msgs.push({
+              role: 'assistant',
+              content: out.error || out.output,
+              type: 'text',
+              modelName: out.modelName,
+              isError: !!out.error,
+              timestamp: Date.now(),
+            });
+          });
+          return msgs;
         };
 
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/create`,
+        const newFlatMessages = flattenTurn(latestTurnData, 0);
+
+        await axios.patch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${activeChatId}`,
           {
-            method: 'POST',
-            headers,
-            credentials: 'include',
-            body: JSON.stringify(chatData),
-          }
+            messages: newFlatMessages,
+            model: modelNames,
+            source: 'text-arena',
+          },
+          { withCredentials: true }
         );
 
-        if (response.ok) {
-          const data = await response.json();
-          const newChatId = data.id || data.doc?.id;
-          setCurrentChatId(newChatId);
-          setChatBaselineModels([...selectedModels]);
-          setHistoryRefreshTrigger(prev => prev + 1);
-        } else {
-          const error = await response.text();
-        }
+        // Success
+        setHistoryRefreshTrigger(prev => prev + 1);
       }
     } catch (error) {
       console.error('❌ Failed to save chat history:', error);
@@ -1941,7 +1967,13 @@ const Chatgpt = () => {
     setCurrentPrompt('');
     setComparisonOutputs([]);
     setConversationMessages([]);
+    setChatBaselineModels([]);
     setHasStartedChat(false);
+
+    // Immediately clear refs to prevent race conditions on next send
+    currentChatIdRef.current = null;
+    chatCreationPromiseRef.current = null;
+    chatBaselineModelsRef.current = [];
   };
 
 
@@ -1986,22 +2018,20 @@ const Chatgpt = () => {
       <Loader />
       <Container className="h-full">
         <div className={cn(
-          "pt-28 md:pt-20 px-0 md:px-4 relative h-full flex flex-col overflow-hidden transition-all duration-300",
+          "pt-[4.5rem] md:pt-20 px-0 md:px-4 relative h-full flex flex-col overflow-hidden transition-all duration-300",
           isHistorySidebarOpen && "md:ml-[225px] md:w-[calc(100%-225px)]"
         )}>
           <BackgroundBeams className="absolute inset-0 z-0 opacity-40" />
-          <div className="px-4 md:px-2 relative z-30 mb-2">
-            <BackButton
-              className="mb-2"
-              fallbackUrl="/generate"
-              file="image-arena"
-            />
-          </div>
           {/* Top Bar with Add Model & System Prompt */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-1 md:mb-4 px-0.5 md:px-2 mt-2 md:mt-0 relative z-30">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-1 md:mb-4 px-0.5 md:px-2 relative z-50">
             {/* Row 1 for Mobile: Action Buttons */}
             <div className="flex items-center justify-between w-full md:w-auto gap-2 order-first md:order-last">
               <div className="flex items-center gap-2">
+                <BackButton
+                  className="mb-0 md:hidden shrink-0 relative -top-0.5"
+                  fallbackUrl="/generate"
+                  file="image-arena"
+                />
                 <Button
                   variant="outline"
                   size="sm"
@@ -2066,7 +2096,14 @@ const Chatgpt = () => {
               </Popover>
             </div>
 
-            <div className="w-full md:w-auto order-last md:order-first mt-2 md:mt-0">
+            <div className="w-full md:w-auto order-last md:order-first mt-2 md:mt-0 flex items-center gap-2">
+              <div className="hidden md:block">
+                <BackButton
+                  className="mb-0 shrink-0"
+                  fallbackUrl="/generate"
+                  file="image-arena"
+                />
+              </div>
               <MultiModelSelector
                 models={allModels}
                 selectedModels={selectedModels}
@@ -2097,9 +2134,9 @@ const Chatgpt = () => {
                 />
                 {!hasStartedChat || selectedModels.length === 0 ? (
                   /* Center Input - Initial State */
-                  <div className="flex-1 flex items-start md:items-center justify-center pt-[70px] px-2 pb-20 md:p-8">
-                    <div className="w-full max-w-3xl md:space-y-8">
-                      <div className="text-center mb-16 md:mb-8 mt-10 md:mt-12">
+                  <div className="flex-1 flex items-center justify-center py-4 px-2 relative">
+                    <div className="w-full max-w-3xl space-y-4 mt-12 md:mt-24">
+                      <div className="text-center mb-8">
                         <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-0 md:mb-6 overflow-hidden">
                           <Icons.logo className="h-16 w-16 fill-white" />
                         </div>
@@ -2150,7 +2187,7 @@ const Chatgpt = () => {
                                     placeholder="Ask me anything..."
                                     minRows={1}
                                     maxRows={5}
-                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-lg resize-none py-2 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
+                                    className="w-full !bg-transparent rounded-none border-none outline-none focus:ring-0 focus:outline-none focus-visible:outline-none focus-visible:ring-0 text-base resize-none p-0 py-2 pr-12 placeholder:text-[hsl(var(--muted-foreground))]/50 !min-h-[40px] !h-0 !shadow-none overflow-y-auto scrollbar-hide"
                                   />
 
                                   {/* Magic Prompt Button */}
@@ -2185,8 +2222,8 @@ const Chatgpt = () => {
                                         <Plus className="w-5 h-5 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]" />
                                       </button>
                                     </PopoverTrigger>
-                                    <PopoverContent className="w-48 p-2 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl shadow-xl z-[9999]" align="start" sideOffset={8}>
-                                      <div className="space-y-1">
+                                    <PopoverContent className="w-32 p-1 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-lg shadow-xl z-[9999]" align="start" sideOffset={8}>
+                                      <div className="space-y-0.5">
                                         <Button
                                           type="button"
                                           variant="ghost"
@@ -2197,9 +2234,9 @@ const Chatgpt = () => {
                                               fileInputRef.current.click();
                                             }
                                           }}
-                                          className="w-full justify-start gap-2 text-sm hover:bg-[hsl(var(--accent))]"
+                                          className="w-full justify-start gap-2 text-xs font-medium h-8 hover:bg-[hsl(var(--accent))]"
                                         >
-                                          <span>📷</span>
+                                          <span className="text-base">📷</span>
                                           <span>Add Photo</span>
                                         </Button>
                                       </div>
@@ -2403,16 +2440,34 @@ const Chatgpt = () => {
                             </div>
                           </div>
                         </div>
-                        <div className="flex justify-center w-full mt-0.5">
-                          <PromptSuggestions
-                            activeTab="text"
-                            onSelect={(prompt) => {
-                              if (checkAuth()) {
-                                setInput(prompt);
-                              }
-                            }}
-                          />
+                      </div>
+
+                      {/* FREE TIER USAGE INDICATOR */}
+                      {user && (
+                        <div className="flex justify-center mt-4">
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] md:text-xs">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                              Free:{" "}
+                              {(
+                                (FREE_TEXT_TOKEN_LIMIT - ((user as any)?.freeTextTokensUsed || 0)) /
+                                1000
+                              ).toFixed(0)}
+                              K/{FREE_TEXT_TOKEN_LIMIT / 1000}K tokens left
+                            </span>
+                          </div>
                         </div>
+                      )}
+
+                      <div className="flex justify-center w-full mt-2">
+                        <PromptSuggestions
+                          activeTab="text"
+                          onSelect={(prompt) => {
+                            if (checkAuth()) {
+                              setInput(prompt);
+                            }
+                          }}
+                        />
                       </div>
                     </div>
                   </div>
@@ -2517,14 +2572,30 @@ const Chatgpt = () => {
                     </div>
 
                     {/* Bottom Input - After Chat Started */}
-                    <div className="py-3 bg-transparent">
-                      <div className="w-full mx-auto px-2 z-20">
+                    <div className="py-1 bg-transparent">
+                      <div className="max-w-4xl mx-auto px-2 z-20 relative">
+                        {/* FREE TIER USAGE INDICATOR */}
+                        {user && (
+                          <div className="flex justify-center mb-2">
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px]">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                              <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                                Free:{" "}
+                                {(
+                                  (FREE_TEXT_TOKEN_LIMIT - ((user as any)?.freeTextTokensUsed || 0)) /
+                                  1000
+                                ).toFixed(0)}
+                                K/{FREE_TEXT_TOKEN_LIMIT / 1000}K tokens left
+                              </span>
+                            </div>
+                          </div>
+                        )}
                         {/* File Attachment Previews moved inside input box */}
 
                         {/* DESKTOP VIEW - Bottom Input */}
                         <div className="hidden md:block">
-                          <div className="bg-[hsl(var(--background))]/80 backdrop-blur-md border border-white/20 rounded-3xl shadow-lg overflow-visible relative transition-all duration-300 group">
-                            <div className="px-4 py-1 relative z-10">
+                          <div className="bg-[hsl(var(--card))]/80 backdrop-blur-md border border-white/20 rounded-2xl shadow-2xl overflow-visible relative transition-all duration-300 hover:shadow-white/5 hover:border-white/40 group">
+                            <div className="px-4 pt-2 pb-1.5 relative z-10">
                               {/* File Previews Inside Bottom Input */}
                               {attachedFiles.length > 0 && (
                                 <div className="flex flex-wrap gap-2 mb-2 mt-1">
@@ -2562,7 +2633,7 @@ const Chatgpt = () => {
                                     disabled={comparisonOutputs.some((o) => o.loading)}
                                     minRows={1}
                                     maxRows={5}
-                                    className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-base resize-none py-2 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
+                                    className="w-full !bg-transparent rounded-none border-none outline-none focus:ring-0 focus:outline-none focus-visible:outline-none focus-visible:ring-0 text-sm resize-none p-0 pr-7 placeholder:text-[hsl(var(--muted-foreground))]/50 !min-h-[30px] !h-0 !shadow-none overflow-y-auto scrollbar-hide"
                                   />
 
                                   {/* Magic Prompt Button */}
@@ -2579,7 +2650,7 @@ const Chatgpt = () => {
                                       )}
                                       title="Enhance prompt"
                                     >
-                                      <Sparkles className={cn("w-4 h-4", isEnhancing && "animate-spin")} />
+                                      <Sparkles className={cn("w-3 h-3", isEnhancing && "animate-spin")} />
                                     </button>
                                   </div>
                                 </div>
@@ -2587,8 +2658,8 @@ const Chatgpt = () => {
                             </div>
 
                             {/* Bottom Toolbar */}
-                            <div className="flex items-center justify-between gap-2 py-1.5 px-4 bg-[hsl(var(--secondary))]/20 rounded-b-3xl">
-                              <div className="flex items-center gap-1.5 flex-wrap">
+                            <div className="flex items-center justify-between gap-2 px-4 py-1.5 bg-[hsl(var(--secondary))]/30 rounded-b-2xl border-t border-border/50">
+                              <div className="flex items-center gap-2 flex-wrap">
                                 {/* Plus Icon - Attachment Popover */}
                                 {attachedFiles.length === 0 && (
                                   <Popover>
@@ -2597,8 +2668,8 @@ const Chatgpt = () => {
                                         <Plus className="w-3.5 h-3.5 text-[hsl(var(--foreground))]" />
                                       </button>
                                     </PopoverTrigger>
-                                    <PopoverContent className="w-48 p-2 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl" align="start">
-                                      <div className="space-y-1">
+                                    <PopoverContent className="w-32 p-1 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-lg z-[9999]" align="start">
+                                      <div className="space-y-0.5">
                                         <Button
                                           type="button"
                                           variant="ghost"
@@ -2609,9 +2680,9 @@ const Chatgpt = () => {
                                               fileInputRef.current.click();
                                             }
                                           }}
-                                          className="w-full justify-start gap-2 text-sm hover:bg-[hsl(var(--accent))]"
+                                          className="w-full justify-start gap-2 text-xs font-medium h-8 hover:bg-[hsl(var(--accent))]"
                                         >
-                                          <span>📷</span>
+                                          <span className="text-base">📷</span>
                                           <span>Add Photo</span>
                                         </Button>
                                       </div>
@@ -2912,7 +2983,7 @@ const Chatgpt = () => {
           </div>
         </SheetContent>
       </Sheet>
-    </div>
+    </div >
   );
 };
 
