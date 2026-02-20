@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, X, Plus, Search, ChevronDown } from "lucide-react";
+import { Check, X, Plus, Search, ChevronDown, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -11,6 +11,8 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
 
 interface Model {
   id: string;
@@ -33,6 +35,8 @@ interface MultiModelSelectorProps {
   models: Model[];
   selectedModels: string[];
   onModelsChange: (models: string[]) => void;
+  modelOverrides?: Record<string, any>;
+  onOverrideChange?: (modelId: string, overrides: any) => void;
   maxModels?: number;
   hasImageAttached?: boolean;
 }
@@ -41,6 +45,8 @@ export default function MultiModelSelector({
   models,
   selectedModels,
   onModelsChange,
+  modelOverrides = {},
+  onOverrideChange,
   maxModels = 4,
   hasImageAttached = false,
 }: MultiModelSelectorProps) {
@@ -270,6 +276,79 @@ export default function MultiModelSelector({
                   )}
                 >
                   <span className="text-[11px] font-bold">{model.name}</span>
+
+                  {/* Settings Button (Per-Model) */}
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button
+                        onClick={(e) => e.stopPropagation()}
+                        className="p-1 hover:bg-[hsl(var(--primary)/0.1)] rounded-md transition-colors"
+                        title={`${model.name} Settings`}
+                      >
+                        <Settings2 className="h-3 w-3 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))]" />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-80 p-4 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl shadow-2xl z-[10000]" align="center" sideOffset={10}>
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between border-b border-[hsl(var(--border))] pb-2">
+                          <h4 className="font-bold text-sm truncate">{model.name} Settings</h4>
+                          <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">Overrides</span>
+                        </div>
+
+                        {/* Temperature */}
+                        <div className="space-y-2">
+                          <div className="flex justify-between items-center">
+                            <Label className="text-xs font-bold">Temperature</Label>
+                            <span className="text-xs font-mono text-primary">
+                              {(modelOverrides[modelId]?.temperature ?? 0.7).toFixed(2)}
+                            </span>
+                          </div>
+                          <Slider
+                            min={0}
+                            max={2}
+                            step={0.1}
+                            value={[modelOverrides[modelId]?.temperature ?? 0.7]}
+                            onValueChange={(val) => onOverrideChange?.(modelId, { ...modelOverrides[modelId], temperature: val[0] })}
+                          />
+                        </div>
+
+                        {/* Max Tokens */}
+                        <div className="space-y-2">
+                          <div className="flex justify-between items-center">
+                            <Label className="text-xs font-bold">Max Tokens</Label>
+                            <span className="text-xs font-mono text-primary">
+                              {modelOverrides[modelId]?.maxTokens ?? 2000}
+                            </span>
+                          </div>
+                          <Slider
+                            min={100}
+                            max={4000}
+                            step={100}
+                            value={[modelOverrides[modelId]?.maxTokens ?? 2000]}
+                            onValueChange={(val) => onOverrideChange?.(modelId, { ...modelOverrides[modelId], maxTokens: val[0] })}
+                          />
+                        </div>
+
+                        {/* Top P */}
+                        <div className="space-y-2">
+                          <div className="flex justify-between items-center">
+                            <Label className="text-xs font-bold">Top P</Label>
+                            <span className="text-xs font-mono text-primary">
+                              {(modelOverrides[modelId]?.topP ?? 0.9).toFixed(2)}
+                            </span>
+                          </div>
+                          <Slider
+                            min={0}
+                            max={1}
+                            step={0.05}
+                            value={[modelOverrides[modelId]?.topP ?? 0.9]}
+                            onValueChange={(val) => onOverrideChange?.(modelId, { ...modelOverrides[modelId], topP: val[0] })}
+                          />
+                        </div>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+
                   <ChevronDown className="h-3 w-3 opacity-50 group-hover:opacity-100 transition-opacity ml-0.5" />
 
                   {/* Remove Button - Hide for the first two default selected models */}

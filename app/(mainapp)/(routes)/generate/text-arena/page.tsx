@@ -1983,6 +1983,22 @@ const Chatgpt = () => {
     chatBaselineModelsRef.current = [];
   };
 
+  const handleOverrideChange = (modelId: string, overrides: ModelBehaviorOverrides) => {
+    setModelOverrides((prev) => ({
+      ...prev,
+      [modelId]: overrides,
+    }));
+
+    // Also update comparisonOutputs to reflect changes immediately in UI if needed
+    setComparisonOutputs((prev) =>
+      prev.map((output) =>
+        output.modelId === modelId
+          ? { ...output, overrides }
+          : output
+      )
+    );
+  };
+
 
   const handleModelsSelectionChange = (newModels: string[]) => {
     setSelectedModels(newModels);
@@ -2079,13 +2095,19 @@ const Chatgpt = () => {
                 </PopoverTrigger>
                 <PopoverContent className="w-[calc(100vw-20px)] md:w-[420px] bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-2xl shadow-xl z-[9999]" align="end" sideOffset={8}>
                   <div className="space-y-4">
-                    <div>
-                      <h4 className="font-bold text-base text-[hsl(var(--foreground))] mb-1">
-                        System Prompt
-                      </h4>
-                      <p className="text-xs text-[hsl(var(--muted-foreground))]">
-                        Define how the AI models should behave
-                      </p>
+                    <div className="flex items-center justify-between border-b border-[hsl(var(--border))] pb-2">
+                      <div>
+                        <h4 className="font-bold text-base text-[hsl(var(--foreground))] mb-0.5">
+                          System Prompt
+                        </h4>
+                        <p className="text-xs text-[hsl(var(--muted-foreground))]">
+                          Define how the AI models should behave
+                        </p>
+                      </div>
+                      <ModelSettingsComponent
+                        settings={settings}
+                        onSettingsChange={(newSettings) => setSettings(newSettings)}
+                      />
                     </div>
 
                     <div className="space-y-3">
@@ -2115,6 +2137,8 @@ const Chatgpt = () => {
                 models={allModels}
                 selectedModels={selectedModels}
                 onModelsChange={handleModelsSelectionChange}
+                modelOverrides={modelOverrides}
+                onOverrideChange={handleOverrideChange}
                 maxModels={4}
                 hasImageAttached={attachedFiles.some(f => f.type.startsWith('image/'))}
               />
@@ -2569,7 +2593,6 @@ const Chatgpt = () => {
                           }, 100);
                         }}
                         globalSettings={settings}
-                        models={allModels}
                         forceEnableSettings={true}
                         messages={conversationMessages}
                         hasImageAttached={attachedFiles.some(f => f.type.startsWith('image/'))}
