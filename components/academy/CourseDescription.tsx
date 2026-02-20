@@ -23,21 +23,46 @@ interface Chapter {
   lectures: Lecture[];
 }
 
-interface CourseCurriculumProps {
+interface CourseDescriptionProps {
   curriculum: Chapter[];
   courseTitle?: string;
 }
 
-export default function CourseCurriculum({ curriculum, courseTitle }: CourseCurriculumProps) {
+export interface CourseDescriptionHandle {
+  openPreview: (lecture: Lecture) => void;
+}
+
+const CourseDescription = React.forwardRef<CourseDescriptionHandle, CourseDescriptionProps>(({ curriculum, courseTitle }, ref) => {
+
   // Always expand the first section by default
   const [expandedSections, setExpandedSections] = useState<number[]>([0]);
   const [selectedLecture, setSelectedLecture] = useState<Lecture | null>(null);
+  const [externalLecture, setExternalLecture] = useState<Lecture | null>(null); // State for external video (e.g. Trailer)
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
     setIsPlaying(false);
   }, [selectedLecture]);
+
+  React.useImperativeHandle(ref, () => ({
+    openPreview: (lecture: Lecture) => {
+      setSelectedLecture(lecture);
+      
+      // Check if this lecture is already in the curriculum list
+      // We check by URL primarily as object reference might differ
+      const isInternal = allPreviewLectures.some(l => 
+        l === lecture || 
+        (l.lectureVideo && lecture.lectureVideo && 
+         typeof l.lectureVideo !== 'string' && typeof lecture.lectureVideo !== 'string' && 
+         l.lectureVideo.url === lecture.lectureVideo.url)
+      );
+
+      if (!isInternal) {
+         setExternalLecture(lecture);
+      }
+    }
+  }));
 
   if (!curriculum || curriculum.length === 0) {
     return null;
@@ -123,7 +148,7 @@ export default function CourseCurriculum({ curriculum, courseTitle }: CourseCurr
         {/* Header Section */}
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-          <div className="space-y-4">
+          <div className="space-y-6 md:space-y-4">
              <div className="flex items-center gap-3">
                 <div className="w-8 h-8 md:w-10 md:h-10 bg-white/10 rounded-lg flex items-center justify-center shrink-0">
                    <ListVideo className="w-4 h-4 md:w-5 md:h-5 text-secondary-foreground" />
@@ -254,10 +279,21 @@ export default function CourseCurriculum({ curriculum, courseTitle }: CourseCurr
 
        {/* Udemy Style Video Preview Modal */}
        <Dialog open={!!selectedLecture} onOpenChange={(open) => !open && setSelectedLecture(null)}>
-        <DialogContent className="max-w-3xl lg:max-w-4xl bg-[#1c1d1f] border-white/10 p-0 overflow-hidden flex flex-col max-h-[90vh] sm:max-h-[85vh] w-full sm:rounded-xl">
+        <DialogContent 
+          className="max-w-none w-full h-[100dvh] bg-transparent border-none shadow-none p-0 overflow-y-auto flex justify-center items-start pt-0 sm:pt-10 rounded-none sm:rounded-none data-[state=open]:slide-in-from-top-0 sm:data-[state=open]:slide-in-from-top-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']"
+          onClick={(e) => {
+             // Close modal if clicking on the backdrop (the DialogContent itself, which covers screen)
+             if (e.target === e.currentTarget) {
+                setSelectedLecture(null);
+             }
+          }}
+        >
+          <div className="fixed top-0 left-0 right-0 h-10 z-40 hidden sm:block backdrop-blur-sm" />
+          <div className="w-full sm:max-w-3xl lg:max-w-4xl bg-[#1c1d1f] border-b sm:border border-white/10 flex flex-col min-h-[100dvh] sm:min-h-0 sm:h-auto relative shadow-2xl rounded-none sm:rounded-none">
           
           {/* Header */}
-          <div className="p-4 border-b border-white/10 flex items-center justify-between bg-[#1c1d1f] sticky top-0 z-10">
+           <div className="p-4 border-b border-white/10 flex items-center justify-between bg-[#1c1d1f] 
+            top-0 sm:top-10 z-50">
              <div className="space-y-1 pr-8">
                 <div className="text-sm font-bold text-gray-400">Course Preview</div>
                 <div className="text-base sm:text-lg font-bold text-white line-clamp-1">{courseTitle || "Course Preview"}</div>
@@ -272,7 +308,7 @@ export default function CourseCurriculum({ curriculum, courseTitle }: CourseCurr
              </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto">
+           <div className="w-full">
              {/* Main Player */}
              <div className="w-full bg-black aspect-video shrink-0 relative group">
                 {getVideoUrl(selectedLecture) ? (
@@ -326,13 +362,43 @@ export default function CourseCurriculum({ curriculum, courseTitle }: CourseCurr
                 <div className="p-4 pb-2">
                    <h3 className="text-white font-bold text-md">Sample Videos</h3>
                 </div>
-                <div>
-                   {allPreviewLectures.map((lecture, i) => {
-                      const isActive = selectedLecture === lecture;
-                      return (
-                         <div 
-                           key={i}
-                           onClick={() => setSelectedLecture(lecture)}
+                 <div>
+                    {(() => {
+                      // Create a unified list of videos to display
+                      const displayLectures = [...allPreviewLectures];
+                      
+                      // If we have an external lecture (e.g. Course Trailer), ensure it's at the top of the list
+                      if (externalLecture) {
+                         // Check if it's already there (just in case)
+                         const isAlreadyInList = displayLectures.some(l => l === externalLecture || (l.lectureVideo && externalLecture.lectureVideo && typeof l.lectureVideo !== 'string' && typeof externalLecture.lectureVideo !== 'string' && l.lectureVideo.url === externalLecture.lectureVideo.url));
+                         
+                         if (!isAlreadyInList) {
+                            displayLectures.unshift(externalLecture);
+                         }
+                      } else if (selectedLecture) {
+                          // Fallback: if selectedLecture is set but not in externalLecture state (e.g. from props update?), check list
+                          const isAlreadyInList = displayLectures.some(l => l === selectedLecture || (l.lectureVideo && selectedLecture.lectureVideo && typeof l.lectureVideo !== 'string' && typeof selectedLecture.lectureVideo !== 'string' && l.lectureVideo.url === selectedLecture.lectureVideo.url));
+                         
+                         if (!isAlreadyInList) {
+                            displayLectures.unshift(selectedLecture);
+                         }
+                      }
+
+                      return displayLectures.map((lecture, i) => {
+                       // Check equality by reference OR by URL/content to ensure highlighting works for the "same" video
+                       const isActive = selectedLecture === lecture || (
+                          selectedLecture && 
+                          lecture.lectureVideo && 
+                          selectedLecture.lectureVideo && 
+                          typeof lecture.lectureVideo !== 'string' && 
+                          typeof selectedLecture.lectureVideo !== 'string' && 
+                          lecture.lectureVideo.url === selectedLecture.lectureVideo.url
+                       );
+
+                       return (
+                          <div 
+                            key={i}
+                            onClick={() => setSelectedLecture(lecture)}
                            className={cn(
                              "flex items-center gap-4 px-4 py-4 border-b border-white/10 cursor-pointer transition-colors",
                              isActive ? "bg-[#2d2f31]" : "hover:bg-[#2d2f31]/50"
@@ -368,18 +434,22 @@ export default function CourseCurriculum({ curriculum, courseTitle }: CourseCurr
                                </span>
                             </div>
                          </div>
-                      )
-                   })}
-                   {allPreviewLectures.length === 0 && (
+                       );
+                    })
+                  })()}
+                   {allPreviewLectures.length === 0 && !selectedLecture && (
                       <div className="p-8 text-center text-gray-500 text-sm">
                         No preview videos available.
                       </div>
                    )}
                 </div>
              </div>
-          </div>
+              </div>
+           </div>
         </DialogContent>
       </Dialog>
     </>
   );
-}
+});
+
+export default CourseDescription;
