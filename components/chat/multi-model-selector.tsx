@@ -268,7 +268,7 @@ export default function MultiModelSelector({
                     <PopoverTrigger asChild>
                       <button
                         onClick={(e) => e.stopPropagation()}
-                        className="p-1 hover:bg-[hsl(var(--primary)/0.1)] rounded-md transition-colors"
+                        className="p-1 md:hover:bg-[hsl(var(--primary)/0.1)] rounded-md transition-all active:scale-95"
                         title={`${model.name} Settings`}
                       >
                         <Settings2 className="h-3 w-3 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))]" />
