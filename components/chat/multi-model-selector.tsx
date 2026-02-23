@@ -389,7 +389,7 @@ export default function MultiModelSelector({
                 role="button"
                 tabIndex={0}
                 className={cn(
-                  "h-8 px-2 md:px-3 flex items-center gap-1 md:gap-1.5 transition-all rounded-lg border border-dashed select-none",
+                  "h-8 px-2 md:px-3 flex items-center justify-center md:justify-start gap-1 md:gap-1.5 transition-all rounded-lg border border-dashed select-none",
                   isZoomed
                     ? "bg-transparent text-[hsl(var(--muted-foreground))]/40 border-[hsl(var(--border))]/20 cursor-not-allowed"
                     : "bg-transparent text-[hsl(var(--muted-foreground))] border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] hover:border-[hsl(var(--primary))] cursor-pointer font-bold text-[11px]"
@@ -401,8 +401,8 @@ export default function MultiModelSelector({
                   }
                 }}
               >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Add Model ({selectedModels.length}/{maxModels})</span>
+                <Plus className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden md:inline">Add Model ({selectedModels.length}/{maxModels})</span>
               </div>
             </PopoverTrigger>
             <PopoverContent
