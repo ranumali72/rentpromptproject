@@ -39,6 +39,7 @@ interface MultiModelSelectorProps {
   onOverrideChange?: (modelId: string, overrides: any) => void;
   maxModels?: number;
   hasImageAttached?: boolean;
+  isZoomed?: boolean;
 }
 
 export default function MultiModelSelector({
@@ -49,11 +50,13 @@ export default function MultiModelSelector({
   onOverrideChange,
   maxModels = 4,
   hasImageAttached = false,
+  isZoomed = false,
 }: MultiModelSelectorProps) {
   const [openPopoverId, setOpenPopoverId] = useState<string | null>(null); // 'add' or modelId
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleToggleModel = (modelId: string) => {
+    if (isZoomed) return;
     // If adding a new model (popover ID is 'add')
     if (openPopoverId === 'add') {
       if (selectedModels.includes(modelId)) {
@@ -90,6 +93,7 @@ export default function MultiModelSelector({
 
   const handleRemoveModel = (modelId: string, e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent opening popover
+    if (isZoomed) return;
     onModelsChange(selectedModels.filter((id) => id !== modelId));
   };
 
@@ -100,36 +104,16 @@ export default function MultiModelSelector({
     model.description?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const resolveModelImage = (model: Model) => {
-    // 1. Try to get image from model configuration (DB)
-    if (model.modelImage) {
-      const imageArray = Array.isArray(model.modelImage)
-        ? model.modelImage
-        : [model.modelImage];
-
-      const validImages = imageArray
-        ?.map((img: any) =>
-          typeof img === "string"
-            ? img
-            : img?.image?.url || img?.url || img
-        )
-        .filter(Boolean) || [];
-
-      if (validImages.length > 0) {
-        return validImages[0];
-      }
+  const resolveModelImage = (modelId: string, modelName: string) => {
+    const m = getModelById(modelId);
+    if (m?.modelImage && m.modelImage.length > 0) {
+      return m.modelImage[0].url;
     }
-
-    // 2. Fallback to hardcoded logo logic based on name
-    const name = model.name.toLowerCase();
-    if (name.includes('deepseek')) return 'https://avatars.githubusercontent.com/u/148330874?s=200&v=4';
-    if (name.includes('gpt') || name.includes('openai') || name.includes('o1') || name.includes('o4')) return 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg';
-    if (name.includes('claude')) return 'https://upload.wikimedia.org/wikipedia/commons/7/77/Anthropic_Claude_logo.svg';
-    if (name.includes('gemini') || name.includes('bard') || name.includes('google')) return 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Google_Gemini_logo.svg';
-    if (name.includes('llama') || name.includes('meta')) return '/meta-logo.jpg';
-    if (name.includes('mistral')) return '/mistral-logo.png';
-    if (name.includes('grok')) return '/grok-logo.png';
-
+    // Fallback: search for public logos
+    const name = modelName.toLowerCase();
+    if (name.includes('gpt-4')) return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/gpt4.png`;
+    if (name.includes('claude')) return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/claude.png`;
+    if (name.includes('gemini')) return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/gemini.png`;
     return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
   };
 
@@ -191,7 +175,7 @@ export default function MultiModelSelector({
                     {/* Model Image/Logo */}
                     <div className="w-6 h-6 rounded overflow-hidden bg-muted relative shrink-0 border border-border/10">
                       <img
-                        src={resolveModelImage(model)}
+                        src={resolveModelImage(model.id, model.name)}
                         alt={model.name}
                         className="w-full h-full object-cover"
                         onError={(e) => {
@@ -250,7 +234,7 @@ export default function MultiModelSelector({
   return (
     <div className="w-full space-y-3">
       {/* Selected Models Display */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {selectedModels.map((modelId, index) => {
           const model = getModelById(modelId);
           if (!model) return null;
@@ -271,8 +255,10 @@ export default function MultiModelSelector({
               <PopoverTrigger asChild>
                 <div
                   className={cn(
-                    "group h-8 px-2 pl-2 pr-1 flex items-center gap-1.5 transition-all rounded-lg border cursor-pointer select-none",
-                    "bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md hover:border-[hsl(var(--primary)/0.5)]"
+                    "group h-8 px-2 pl-2 pr-1 flex items-center gap-1.5 transition-all rounded-lg border select-none",
+                    isZoomed
+                      ? "bg-muted/30 text-muted-foreground/40 border-border/20 cursor-not-allowed"
+                      : "bg-gradient-to-r from-[hsl(var(--accent))] to-[hsl(var(--accent)/0.7)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:shadow-md cursor-pointer hover:border-[hsl(var(--primary)/0.5)]"
                   )}
                 >
                   <span className="text-[11px] font-bold">{model.name}</span>
@@ -352,7 +338,7 @@ export default function MultiModelSelector({
                   <ChevronDown className="h-3 w-3 opacity-50 group-hover:opacity-100 transition-opacity ml-0.5" />
 
                   {/* Remove Button - Hide for the first two default selected models */}
-                  {index >= 2 && selectedModels.length > 0 && (
+                  {index >= 2 && selectedModels.length > 0 && !isZoomed && (
                     <div
                       role="button"
                       onClick={(e) => handleRemoveModel(modelId, e)}
@@ -387,13 +373,25 @@ export default function MultiModelSelector({
             }}
           >
             <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className="h-8 px-3 border-dashed border-2 hover:bg-[hsl(var(--accent))] hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px]"
+              <div
+                role="button"
+                tabIndex={0}
+                className={cn(
+                  "h-8 px-2 md:px-3 flex items-center gap-1 md:gap-1.5 transition-all rounded-lg border border-dashed select-none",
+                  isZoomed
+                    ? "bg-transparent text-[hsl(var(--muted-foreground))]/40 border-[hsl(var(--border))]/20 cursor-not-allowed"
+                    : "bg-transparent text-[hsl(var(--muted-foreground))] border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] hover:border-[hsl(var(--primary))] cursor-pointer font-bold text-[11px]"
+                )}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setOpenPopoverId('add');
+                  }
+                }}
               >
-                <Plus className="h-3.5 w-3.5 mr-1.5" />
-                Add Model ({selectedModels.length}/{maxModels})
-              </Button>
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add Model ({selectedModels.length}/{maxModels})</span>
+              </div>
             </PopoverTrigger>
             <PopoverContent
               className="w-[300px] p-0 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-lg shadow-xl z-[9999]"

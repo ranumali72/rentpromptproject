@@ -400,7 +400,7 @@ export default function ComparisonOutput({
                 className={cn(
                   "group relative border border-[hsl(var(--border))]/50 rounded-xl bg-gradient-to-br from-[hsl(var(--card))] to-[hsl(var(--card))]/80 backdrop-blur-xl shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden shrink-0 snap-start",
                   fullscreenModelId === output.modelId
-                    ? "absolute inset-0 z-50 rounded-xl w-auto h-auto min-h-0"
+                    ? "md:absolute fixed md:inset-0 inset-x-0 top-[116px] bottom-0 z-[50] md:rounded-xl rounded-2xl shadow-2xl"
                     : `${!fullscreenModelId && outputs.length > 1 ? (outputs.length === 4 ? 'w-[87vw] md:w-[calc(50%-0.5rem)] lg:w-[calc(31.66%-0.66rem)] md:shrink-0' : 'w-[87vw] md:w-auto') : 'w-full'
                     } ${outputs.length === 1 ? 'h-full min-h-[300px]' : 'h-full min-h-[370px]'
                     }`
@@ -433,11 +433,14 @@ export default function ComparisonOutput({
                               <PopoverTrigger asChild>
                                 <Button
                                   variant="ghost"
-                                  disabled={output.loading}
-                                  className="w-auto min-w-[6rem] max-w-[12rem] h-auto border border-transparent bg-transparent px-0 py-0 text-left hover:bg-transparent hover:text-[hsl(var(--primary))] text-sm font-semibold tracking-tight text-[hsl(var(--foreground))] justify-start gap-1.5 truncate group/trigger"
+                                  disabled={output.loading || !!fullscreenModelId}
+                                  className={cn(
+                                    "w-auto min-w-[6rem] max-w-[12rem] h-auto border border-transparent bg-transparent px-0 py-0 text-left hover:bg-transparent hover:text-[hsl(var(--primary))] text-sm font-semibold tracking-tight text-[hsl(var(--foreground))] justify-start gap-1.5 truncate group/trigger",
+                                    !!fullscreenModelId && "opacity-80 cursor-not-allowed"
+                                  )}
                                 >
                                   <span className="truncate">{output.modelName}</span>
-                                  <ChevronDown className="h-3 w-3 opacity-50 group-hover/trigger:opacity-100" />
+                                  {!fullscreenModelId && <ChevronDown className="h-3 w-3 opacity-50 group-hover/trigger:opacity-100" />}
                                 </Button>
                               </PopoverTrigger>
                               <PopoverContent className="w-[300px] p-0 bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-xl shadow-xl z-50">
