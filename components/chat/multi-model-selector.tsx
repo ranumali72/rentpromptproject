@@ -104,17 +104,29 @@ export default function MultiModelSelector({
     model.description?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const getModelLogo = (modelName: string) => {
+    const name = modelName.toLowerCase();
+    if (name.includes('deepseek')) return 'https://avatars.githubusercontent.com/u/148330874?s=200&v=4';
+    if (name.includes('gpt') || name.includes('openai') || name.includes('o1') || name.includes('o4')) return 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg';
+    if (name.includes('claude')) return 'https://upload.wikimedia.org/wikipedia/commons/7/77/Anthropic_Claude_logo.svg';
+    if (name.includes('gemini') || name.includes('bard') || name.includes('google')) return 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Google_Gemini_logo.svg';
+    if (name.includes('llama') || name.includes('meta')) return '/meta-logo.jpg';
+    if (name.includes('mistral')) return '/mistral-logo.png';
+    if (name.includes('grok')) return '/grok-logo.png';
+    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
+  };
+
   const resolveModelImage = (modelId: string, modelName: string) => {
     const m = getModelById(modelId);
-    if (m?.modelImage && m.modelImage.length > 0) {
-      return m.modelImage[0].url;
+    if (m?.modelImage) {
+      const imageArray = Array.isArray(m.modelImage) ? m.modelImage : [m.modelImage];
+      const validImages = imageArray?.map((img: any) =>
+        typeof img === "string" ? img : img?.image?.url || img?.url || img
+      ).filter(Boolean) || [];
+
+      if (validImages.length > 0) return validImages[0];
     }
-    // Fallback: search for public logos
-    const name = modelName.toLowerCase();
-    if (name.includes('gpt-4')) return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/gpt4.png`;
-    if (name.includes('claude')) return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/claude.png`;
-    if (name.includes('gemini')) return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/gemini.png`;
-    return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
+    return getModelLogo(modelName);
   };
 
   const renderPopoverContent = (isSwap: boolean = false) => (
