@@ -84,7 +84,7 @@ const Chatgpt = () => {
   const [freeInputsRemaining, setFreeInputsRemaining] = useState<number>(2);
   const checkAuth = () => {
     if (!user) {
-      toast.info("please login to continue");
+      toast.error("Please login to continue.");
       router.push(`/sign-in?from=${encodeURIComponent(window.location.pathname)}`);
       return false;
     }
