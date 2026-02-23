@@ -23,10 +23,12 @@ import {
   History,
   Square,
   Zap,
+  ChevronDown,
 } from "lucide-react";
 import { surprisePromptsData } from "./surprisePromptsData";
 import { ModelDropdown } from "./ModelDropdown";
 import FullScreenImageEditor from "@/components/ImageWithAspectRatio";
+import ImageFullScreenViewer from "@/components/ImageFullScreenViewer";
 import Image from "next/image";
 import axios from "axios";
 import { toast } from "sonner";
@@ -61,6 +63,7 @@ export interface Model {
   examples: { example: string; id: string }[];
   settings: any;
   modelImage?: { url: string }[];
+  organizationImage?: { url: string }[];
 }
 
 export interface ChatTurn {
@@ -474,10 +477,15 @@ const MultiModelInterface = () => {
       }
 
       setModels(allModels);
+      console.log("models>>>>>>>", allModels);
 
-      // Pre-select first model if none selected
+      // Pre-select first 2 models if none selected.
+      // Prefer free-eligible models (cost <= 5) so free-trial users can generate immediately.
       if (selectedModels.length === 0 && allModels.length > 0) {
-        setSelectedModels([allModels[0]]);
+        const freeModels = allModels.filter((m) => m.cost <= 5);
+        const pool = freeModels.length >= 2 ? freeModels : allModels;
+        const defaults = pool.slice(0, Math.min(2, pool.length));
+        setSelectedModels(defaults);
       }
     } catch (error) {
       console.error("Failed to fetch models", error);
@@ -513,6 +521,10 @@ const MultiModelInterface = () => {
 
     // Normal toggle behavior (add/remove)
     if (selectedModels.find((m) => m.id === model.id)) {
+      // Guard: first model is locked — it can only be swapped via the ChevronDown replace mode
+      if (selectedModels[0]?.id === model.id) {
+        return;
+      }
       setSelectedModels((prev) => prev.filter((m) => m.id !== model.id));
     } else {
       if (selectedModels.length < 4) {
@@ -681,6 +693,19 @@ const MultiModelInterface = () => {
       return;
     }
 
+    // Free trial restriction: only models with cost <= 5 are allowed
+    if (freeGenerationsRemaining > 0) {
+      const blockedModels = selectedModels.filter((m) => m.cost > 5);
+      if (blockedModels.length > 0) {
+        const names = blockedModels.map((m) => m.name).join(", ");
+        toast.error(
+          `You can't use these models on free trial: ${names}. Only models costing 5 coins or less are available during free trial.`,
+          { duration: 5000 },
+        );
+        return;
+      }
+    }
+
     // Check coin balance before starting generation
     const totalCost = getTotalCost();
     if (totalCost > 0 && coinBalance <= 0 && freeGenerationsRemaining <= 0) {
@@ -731,23 +756,23 @@ const MultiModelInterface = () => {
 
     // Create conversation on first message
     let currentConversationId = conversationId;
-    if (!conversationId) {
-      try {
-        const { data: convData } = await axios.post(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/conversations/create`,
-          { initialPrompt: currentPrompt },
-          { withCredentials: true },
-        );
+    // if (!conversationId) {
+    //   try {
+    //     const { data: convData } = await axios.post(
+    //       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/conversations/create`,
+    //       { initialPrompt: currentPrompt },
+    //       { withCredentials: true },
+    //     );
 
-        if (convData.success) {
-          currentConversationId = convData.conversation.id;
-          setConversationId(currentConversationId);
-        }
-      } catch (error) {
-        console.error("Failed to create conversation:", error);
-        // Continue anyway - conversation history is optional
-      }
-    }
+    //     if (convData.success) {
+    //       currentConversationId = convData.conversation.id;
+    //       setConversationId(currentConversationId);
+    //     }
+    //   } catch (error) {
+    //     console.error("Failed to create conversation:", error);
+    //     // Continue anyway - conversation history is optional
+    //   }
+    // }
 
     // Create chat in history BEFORE generation starts (for new chats only)
     if (!currentChatIdRef.current) {
@@ -1673,13 +1698,6 @@ const MultiModelInterface = () => {
     >
       {/* Main Content Area */}
       <div className="flex-1 overflow-hidden relative flex flex-col mt-[4.5rem]">
-        <div className="md:px-6">
-          <BackButton
-            className="mb-2 md:mt-2"
-            fallbackUrl="/generate"
-            file="image-arena"
-          />
-        </div>
         {viewState === "hero" ? (
           /* Hero View - Redesigned to match text page */
           <div className="flex-1 flex flex-col md:p-4 pt-0 relative">
@@ -1689,12 +1707,71 @@ const MultiModelInterface = () => {
               <div className="hidden md:block lg:hidden absolute inset-0 bg-background/30 backdrop-blur-sm z-40" />
             )}
             {/* Top Bar with Selected Models, New Chat, and History - Always show */}
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-2 mb-1 md:mb-4 px-0.5 mt-0 relative z-30">
+            <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mb-2 md:mb-4 mt-2 md:mt-4 relative z-30">
+              {/* Left/Top Group: Back Button + Mobile Actions */}
+              <div className="flex items-center justify-between w-full md:w-auto md:px-0 md:mx-0 shrink-0">
+                <div className="flex items-center gap-2">
+                  <BackButton
+                    className="!py-1.5 !px-3 !mb-0 !mt-0 shadow-sm"
+                    fallbackUrl="/generate"
+                    file="image-arena"
+                  />
+
+                  {/* Mobile Actions: New Chat & History */}
+                  <div className="flex items-center gap-1 md:hidden ml-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={handleNewChat}
+                      className="p-0 border-none hover:bg-[hsl(var(--accent))] transition-all rounded-lg"
+                      title="New Chat"
+                    >
+                      <SquarePen className="h-5 w-5" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={handleHistoryClick}
+                      className="p-0 border-none hover:bg-[hsl(var(--accent))] transition-all rounded-lg"
+                      title="History"
+                    >
+                      <History className="h-5 w-5" />
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Mobile: Total Cost Badge */}
+                <div className="md:hidden">
+                  <div className="bg-secondary text-card-foreground px-2 py-1 rounded-md shadow-sm border border-border/50">
+                    <span className="flex items-center font-bold text-[11px] whitespace-nowrap">
+                      Cost:
+                      {getTotalCost() === 0 ? (
+                        <span className="font-bold text-green-500 ml-1">
+                          Free
+                        </span>
+                      ) : (
+                        <span className="font-bold text-[11px] text-card-foreground ml-1 flex items-center">
+                          {getTotalCost().toFixed(1)}
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                            alt="Coin"
+                            width={14}
+                            height={14}
+                            className="inline ml-[2px]"
+                          />
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Center Group: Model Badges */}
               <div
                 ref={heroModelListRef}
-                className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0 md:pb-0 md:flex-wrap pr-12 md:pr-0 relative"
+                className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0 md:pb-0 md:flex-wrap pr-12 md:pr-0 relative flex-1"
               >
-                {selectedModels.map((model) => {
+                {selectedModels.map((model, index) => {
                   const hasSettings =
                     model.settings && Object.keys(model.settings).length > 0;
                   return (
@@ -1741,6 +1818,7 @@ const MultiModelInterface = () => {
                             base64Image={base64Image}
                             onToggleModel={toggleModel}
                             align="start"
+                            freeGenerationsRemaining={freeGenerationsRemaining}
                           />
                         </Popover>
                       ) : (
@@ -1979,12 +2057,39 @@ const MultiModelInterface = () => {
                         </PopoverContent>
                       </Popover>
 
-                      <button
-                        onClick={() => toggleModel(model)}
-                        className="flex justify-center items-center text-muted-foreground hover:text-foreground transition-colors !p-0 !min-h-0"
-                      >
-                        <X className="w-3 h-3 font-bold" />
-                      </button>
+                      {index === 0 ? (
+                        // First model is locked — ChevronDown opens swap dropdown (uncontrolled)
+                        <Popover
+                          onOpenChange={(open) => {
+                            if (open) setModelToReplace(model);
+                            else setModelToReplace(null);
+                          }}
+                        >
+                          <PopoverTrigger asChild>
+                            <button
+                              className="flex justify-center items-center text-muted-foreground hover:text-foreground transition-colors !p-0 !min-h-0"
+                              title="Change model"
+                            >
+                              <ChevronDown className="w-3 h-3 font-bold" />
+                            </button>
+                          </PopoverTrigger>
+                          <ModelDropdown
+                            models={models}
+                            selectedModels={selectedModels}
+                            base64Image={base64Image}
+                            onToggleModel={toggleModel}
+                            align="start"
+                            freeGenerationsRemaining={freeGenerationsRemaining}
+                          />
+                        </Popover>
+                      ) : (
+                        <button
+                          onClick={() => toggleModel(model)}
+                          className="flex justify-center items-center text-muted-foreground hover:text-foreground transition-colors !p-0 !min-h-0"
+                        >
+                          <X className="w-3 h-3 font-bold" />
+                        </button>
+                      )}
                     </div>
                   );
                 })}
@@ -2019,33 +2124,33 @@ const MultiModelInterface = () => {
                       base64Image={base64Image}
                       onToggleModel={toggleModel}
                       align="start"
+                      freeGenerationsRemaining={freeGenerationsRemaining}
                     />
                   </Popover>
                 )}
               </div>
 
-              <div className="flex items-center md:justify-between gap-2">
+              {/* Desktop Actions: Cost, New Chat, History */}
+              <div className="hidden md:flex items-center gap-2 shrink-0">
                 {/* Total Cost Badge */}
-                <div className="bg-secondary text-card-foreground px-2 py-1 rounded-md shadow-md">
-                  <span className="flex items-center font-bold text-[11px] whitespace-nowrap">
+                <div className="bg-secondary text-card-foreground px-3 py-1.5 rounded-lg shadow-sm border border-border/50">
+                  <span className="flex items-center font-bold text-[12px] whitespace-nowrap">
                     Total Cost:
                     {getTotalCost() === 0 ? (
-                      <span className="font-bold text-card-foreground ml-1">
+                      <span className="font-bold text-green-500 ml-1.5">
                         Free
                       </span>
                     ) : (
-                      <>
-                        <span className="font-bold text-[11px] text-card-foreground ml-1 flex items-center">
-                          {getTotalCost().toFixed(1)}
-                          <Image
-                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                            alt="Coin"
-                            width={17}
-                            height={20}
-                            className="h-3.5 w-3.5 inline ml-[1px]"
-                          />
-                        </span>
-                      </>
+                      <span className="font-bold text-[12px] text-card-foreground ml-1.5 flex items-center">
+                        {getTotalCost().toFixed(1)}
+                        <Image
+                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                          alt="Coin"
+                          width={14}
+                          height={14}
+                          className="inline ml-1"
+                        />
+                      </span>
                     )}
                   </span>
                 </div>
@@ -2055,12 +2160,11 @@ const MultiModelInterface = () => {
                   variant="outline"
                   size="sm"
                   onClick={handleNewChat}
-                  className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
+                  className="h-8 gap-1.5 border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3 shadow-sm"
                   title="New Chat"
                 >
-                  <SquarePen className="h-[18px] w-[18px] md:h-3.5 md:w-3.5 lg:hidden" />
-                  <Plus className="h-3.5 w-3.5 hidden lg:block" />
-                  <span className="hidden lg:inline">New Chat</span>
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>New Chat</span>
                 </Button>
 
                 {/* History Button */}
@@ -2068,11 +2172,11 @@ const MultiModelInterface = () => {
                   variant="outline"
                   size="sm"
                   onClick={handleHistoryClick}
-                  className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
+                  className="h-8 gap-1.5 border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3 shadow-sm"
                   title="History"
                 >
-                  <History className="h-[18px] w-[18px] md:h-3.5 md:w-3.5" />
-                  <span className="hidden lg:inline">History</span>
+                  <History className="h-3.5 w-3.5" />
+                  <span>History</span>
                 </Button>
               </div>
             </div>
@@ -2250,12 +2354,71 @@ const MultiModelInterface = () => {
             {/* Selected Models Display - Fixed Header */}
             <div className="md:px-6 pb-0 flex-shrink-0">
               {/* Selected Models Display */}
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-2 mb-4 px-0.5 mt-0 relative z-30">
+              <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mb-4 mt-2 md:mt-4 relative z-30">
+                {/* Left/Top Group: Back Button + Mobile Actions */}
+                <div className="flex items-center justify-between w-full md:w-auto px-4 md:px-0 -mx-4 md:mx-0 shrink-0">
+                  <div className="flex items-center gap-2">
+                    <BackButton
+                      className="!py-1.5 !px-3 !mb-0 !mt-0 shadow-sm"
+                      fallbackUrl="/generate"
+                      file="image-arena"
+                    />
+
+                    {/* Mobile Actions: New Chat & History */}
+                    <div className="flex items-center gap-1 md:hidden ml-2">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={handleNewChat}
+                        className="p-0 border-none hover:bg-[hsl(var(--accent))] transition-all rounded-lg"
+                        title="New Chat"
+                      >
+                        <SquarePen className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={handleHistoryClick}
+                        className="p-0 border-none hover:bg-[hsl(var(--accent))] transition-all rounded-lg"
+                        title="History"
+                      >
+                        <History className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Mobile: Total Cost Badge */}
+                  <div className="md:hidden">
+                    <div className="bg-secondary text-card-foreground px-2 py-1 rounded-md shadow-sm border border-border/50">
+                      <span className="flex items-center font-bold text-[11px] whitespace-nowrap">
+                        Cost:
+                        {getTotalCost() === 0 ? (
+                          <span className="font-bold text-green-500 ml-1">
+                            Free
+                          </span>
+                        ) : (
+                          <span className="font-bold text-[11px] text-card-foreground ml-1 flex items-center">
+                            {getTotalCost().toFixed(1)}
+                            <Image
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                              alt="Coin"
+                              width={14}
+                              height={14}
+                              className="inline ml-[2px]"
+                            />
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Center Group: Model Badges */}
                 <div
                   ref={resultsModelListRef}
-                  className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0 md:pb-0 md:flex-wrap pr-12 md:pr-0 relative"
+                  className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0 md:pb-0 md:flex-wrap pr-12 md:pr-0 relative flex-1"
                 >
-                  {selectedModels.map((model) => {
+                  {selectedModels.map((model, index) => {
                     const hasSettings =
                       model.settings && Object.keys(model.settings).length > 0;
                     return (
@@ -2303,6 +2466,9 @@ const MultiModelInterface = () => {
                               base64Image={base64Image}
                               onToggleModel={toggleModel}
                               align="start"
+                              freeGenerationsRemaining={
+                                freeGenerationsRemaining
+                              }
                             />
                           </Popover>
                         ) : (
@@ -2561,12 +2727,41 @@ const MultiModelInterface = () => {
                           </PopoverContent>
                         </Popover>
 
-                        <button
-                          onClick={() => toggleModel(model)}
-                          className="flex justify-center items-center text-muted-foreground hover:text-foreground transition-colors !p-0 !min-h-0"
-                        >
-                          <X className="w-3 h-3 font-bold" />
-                        </button>
+                        {index === 0 ? (
+                          // First model is locked — ChevronDown opens swap dropdown (uncontrolled)
+                          <Popover
+                            onOpenChange={(open) => {
+                              if (open) setModelToReplace(model);
+                              else setModelToReplace(null);
+                            }}
+                          >
+                            <PopoverTrigger asChild>
+                              <button
+                                className="flex justify-center items-center text-muted-foreground hover:text-foreground transition-colors !p-0 !min-h-0"
+                                title="Change model"
+                              >
+                                <ChevronDown className="w-3 h-3 font-bold" />
+                              </button>
+                            </PopoverTrigger>
+                            <ModelDropdown
+                              models={models}
+                              selectedModels={selectedModels}
+                              base64Image={base64Image}
+                              onToggleModel={toggleModel}
+                              align="start"
+                              freeGenerationsRemaining={
+                                freeGenerationsRemaining
+                              }
+                            />
+                          </Popover>
+                        ) : (
+                          <button
+                            onClick={() => toggleModel(model)}
+                            className="flex justify-center items-center text-muted-foreground hover:text-foreground transition-colors !p-0 !min-h-0"
+                          >
+                            <X className="w-3 h-3 font-bold" />
+                          </button>
+                        )}
                       </div>
                     );
                   })}
@@ -2601,33 +2796,33 @@ const MultiModelInterface = () => {
                         base64Image={base64Image}
                         onToggleModel={toggleModel}
                         align="start"
+                        freeGenerationsRemaining={freeGenerationsRemaining}
                       />
                     </Popover>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
+                {/* Desktop Actions: Cost, New Chat, History */}
+                <div className="hidden md:flex items-center gap-2 shrink-0">
                   {/* Total Cost Badge */}
-                  <div className="bg-secondary text-card-foreground px-2 py-1 rounded-md shadow-md">
-                    <span className="flex items-center font-bold text-[11px] whitespace-nowrap">
+                  <div className="bg-secondary text-card-foreground px-3 py-1.5 rounded-lg shadow-sm border border-border/50">
+                    <span className="flex items-center font-bold text-[12px] whitespace-nowrap">
                       Total Cost:
                       {getTotalCost() === 0 ? (
-                        <span className="font-bold text-card-foreground ml-1">
+                        <span className="font-bold text-green-500 ml-1.5">
                           Free
                         </span>
                       ) : (
-                        <>
-                          <span className="font-bold text-[11px] text-card-foreground ml-1 flex items-center">
-                            {getTotalCost().toFixed(1)}
-                            <Image
-                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                              alt="Coin"
-                              width={17}
-                              height={20}
-                              className="h-3.5 w-3.5 inline ml-[1px]"
-                            />
-                          </span>
-                        </>
+                        <span className="font-bold text-[12px] text-card-foreground ml-1.5 flex items-center">
+                          {getTotalCost().toFixed(1)}
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                            alt="Coin"
+                            width={14}
+                            height={14}
+                            className="inline ml-1"
+                          />
+                        </span>
                       )}
                     </span>
                   </div>
@@ -2637,12 +2832,11 @@ const MultiModelInterface = () => {
                     variant="outline"
                     size="sm"
                     onClick={handleNewChat}
-                    className="h-7 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
+                    className="h-8 gap-1.5 border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3 shadow-sm"
                     title="New Chat"
                   >
-                    <SquarePen className="h-[18px] w-[18px] md:h-3.5 md:w-3.5 lg:hidden" />
-                    <Plus className="h-3.5 w-3.5 hidden lg:block" />
-                    <span className="hidden lg:inline">New Chat</span>
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>New Chat</span>
                   </Button>
 
                   {/* History Button */}
@@ -2650,11 +2844,11 @@ const MultiModelInterface = () => {
                     variant="outline"
                     size="sm"
                     onClick={handleHistoryClick}
-                    className="h-7 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
+                    className="h-8 gap-1.5 border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3 shadow-sm"
                     title="History"
                   >
-                    <History className="h-[18px] w-[18px] md:h-3.5 md:w-3.5" />
-                    <span className="hidden lg:inline">History</span>
+                    <History className="h-3.5 w-3.5" />
+                    <span>History</span>
                   </Button>
                 </div>
               </div>
@@ -2742,7 +2936,7 @@ const MultiModelInterface = () => {
 
                       // Extract model name from fallback ID if model not found
                       let modelName = model?.name;
-                      let modelImageUrl = null;
+                      let organizationImageUrl = null;
 
                       if (!model) {
                         // Check if this is a fallback ID (format: "model-{modelName}")
@@ -2761,9 +2955,11 @@ const MultiModelInterface = () => {
                         }
                       } else {
                         // Get model image URL
-                        const imageArray = Array.isArray(model.modelImage)
-                          ? model.modelImage
-                          : [model.modelImage];
+                        const imageArray = Array.isArray(
+                          model.organizationImage,
+                        )
+                          ? model.organizationImage
+                          : [model.organizationImage];
                         const validImages =
                           imageArray
                             ?.map((img: any) =>
@@ -2772,7 +2968,7 @@ const MultiModelInterface = () => {
                                 : img?.image?.url || img?.url || img,
                             )
                             .filter(Boolean) || [];
-                        modelImageUrl =
+                        organizationImageUrl =
                           validImages[0] ||
                           `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
                       }
@@ -2895,9 +3091,9 @@ const MultiModelInterface = () => {
                             {/* Model Name */}
                             <div className="flex items-center gap-2 px-0 md:px-1">
                               <div className="w-5 h-5 rounded-full overflow-hidden bg-muted relative border border-border flex-shrink-0">
-                                {modelImageUrl ? (
+                                {organizationImageUrl ? (
                                   <Image
-                                    src={modelImageUrl}
+                                    src={organizationImageUrl}
                                     alt={modelName || "Model"}
                                     fill
                                     className="object-cover"
@@ -2981,7 +3177,7 @@ const MultiModelInterface = () => {
             </div>
 
             {/* Bottom Input Bar */}
-            <div className="p-4 bg-background/80 backdrop-blur-lg border-t border-border/50 flex-shrink-0">
+            <div className="px-4 pb-4 bg-background/80 backdrop-blur-lg border-t border-border/50 flex-shrink-0">
               <div className="max-w-4xl mx-auto relative">
                 {/* Free Generations Badge */}
                 {freeGenerationsRemaining > 0 && (
@@ -3018,7 +3214,7 @@ const MultiModelInterface = () => {
                     </div>
                   )} */}
                   {base64Image && (
-                    <div className="px-4 pt-3 pb-1 w-fit">
+                    <div className="pt-3 pb-1 w-fit">
                       <div className="relative w-14 h-14 rounded-md overflow-hidden group border border-border/50 shadow-sm">
                         <Image
                           src={base64Image}
@@ -3157,15 +3353,13 @@ const MultiModelInterface = () => {
           </div>
         )}
 
-        {/* Full Screen Image Editor - Direct Preview */}
+        {/* Full Screen Image Viewer - Lightweight, no editor ref race condition */}
         {previewImage && (
-          <div className="fixed inset-0 z-[110]">
-            <FullScreenImageEditor
-              imageSrc={previewImage}
-              autoOpen={true}
-              onClose={() => setPreviewImage(null)}
-            />
-          </div>
+          <ImageFullScreenViewer
+            imageSrc={previewImage}
+            autoOpen={true}
+            onClose={() => setPreviewImage(null)}
+          />
         )}
 
         {/* History Sidebar */}

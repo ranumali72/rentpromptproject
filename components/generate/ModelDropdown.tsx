@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Image from "next/image";
-import { Sparkles, Search } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PopoverContent } from "@/components/ui/popover";
 
@@ -10,7 +10,7 @@ interface Model {
   cost: number;
   imageinput?: boolean;
   imageinputopt?: boolean;
-  modelImage?: Array<{ url: string }>;
+  organizationImage?: Array<{ url: string }>;
 }
 
 interface ModelDropdownProps {
@@ -19,6 +19,7 @@ interface ModelDropdownProps {
   base64Image: string | null;
   onToggleModel: (model: Model) => void;
   align?: "start" | "end" | "center";
+  freeGenerationsRemaining?: number;
 }
 
 export const ModelDropdown: React.FC<ModelDropdownProps> = ({
@@ -27,6 +28,7 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
   base64Image,
   onToggleModel,
   align = "start",
+  freeGenerationsRemaining = 0,
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -37,10 +39,10 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
 
   // Helper function to extract image URL from different data structures
   const getModelImageUrl = (model: Model): string => {
-    const imageArray = Array.isArray(model.modelImage)
-      ? model.modelImage
-      : model.modelImage
-        ? [model.modelImage]
+    const imageArray = Array.isArray(model.organizationImage)
+      ? model.organizationImage
+      : model.organizationImage
+        ? [model.organizationImage]
         : [];
 
     const validImages = imageArray
@@ -82,7 +84,16 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
             filteredModels.map((model) => {
               const isSelected = selectedModels.find((m) => m.id === model.id);
               const supportsImage = model.imageinput || model.imageinputopt;
-              const isDisabled = base64Image && !supportsImage;
+              const isImageDisabled = base64Image && !supportsImage;
+              const isFreeTrialLocked =
+                freeGenerationsRemaining > 0 && model.cost > 5;
+              const isDisabled = isImageDisabled || isFreeTrialLocked;
+
+              const tooltipText = isFreeTrialLocked
+                ? "You can't use this model on free trial"
+                : isImageDisabled
+                  ? "This model doesn't accept image input"
+                  : "";
 
               return (
                 <div
@@ -98,9 +109,7 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
                       ? "opacity-40 cursor-not-allowed blur-[0.5px]"
                       : "cursor-pointer hover:bg-accent hover:text-accent-foreground",
                   )}
-                  title={
-                    isDisabled ? "This model doesn't accept image input" : ""
-                  }
+                  title={tooltipText}
                 >
                   <div className="flex items-center gap-2">
                     <div className="w-6 h-6 rounded overflow-hidden bg-muted relative">
@@ -131,7 +140,7 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
                       </span>
                     </div>
                   </div>
-                  {isSelected && <Sparkles className="w-4 h-4 text-primary" />}
+                  {isSelected && <Check className="w-4 h-4 text-primary" />}
                 </div>
               );
             })
