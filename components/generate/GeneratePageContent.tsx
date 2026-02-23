@@ -98,6 +98,9 @@ export default function GeneratePageContent() {
         />
       </div>
 
+      {/* Arena Cards Section */}
+      <ArenaCards />
+
       {/* Generation Types - Visible below the hero section */}
       <div className="py-16 md:px-4">
         {/* Section Header */}
@@ -167,9 +170,6 @@ export default function GeneratePageContent() {
               </p>
             </div> */}
       </div>
-
-      {/* Arena Cards Section */}
-      <ArenaCards />
     </div>
   );
 }

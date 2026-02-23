@@ -101,6 +101,7 @@ const MultiModelInterface = () => {
   const [openModelSelect, setOpenModelSelect] = useState(false);
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [checkUser, setCheckUser] = useState<any>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true); // true until fetchUser resolves
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -432,6 +433,8 @@ const MultiModelInterface = () => {
       }
     } catch (err) {
       console.error("Failed to fetch user:", err);
+    } finally {
+      setIsAuthLoading(false); // Auth check complete regardless of outcome
     }
   };
 
@@ -477,7 +480,6 @@ const MultiModelInterface = () => {
       }
 
       setModels(allModels);
-      console.log("models>>>>>>>", allModels);
 
       // Pre-select first 2 models if none selected.
       // Prefer free-eligible models (cost <= 5) so free-trial users can generate immediately.
@@ -569,6 +571,8 @@ const MultiModelInterface = () => {
 
   // History button handler with auth check
   const handleHistoryClick = () => {
+    // Wait silently while auth is still loading — don't treat loading as 'logged out'
+    if (isAuthLoading) return;
     if (!checkUser) {
       toast.error("Please login to continue.");
       const currentPath = window.location.pathname;
@@ -686,6 +690,7 @@ const MultiModelInterface = () => {
     }
 
     // Check authentication
+    if (isAuthLoading) return; // Still loading — wait, don't redirect
     if (!checkUser) {
       toast.error("Please login to continue.");
       const currentPath = window.location.pathname;
@@ -708,7 +713,11 @@ const MultiModelInterface = () => {
 
     // Check coin balance before starting generation
     const totalCost = getTotalCost();
-    if (totalCost > 0 && coinBalance <= 0 && freeGenerationsRemaining <= 0) {
+    if (
+      totalCost > 0 &&
+      freeGenerationsRemaining <= 0 &&
+      coinBalance < totalCost
+    ) {
       toast.error(
         "You don't have enough coins to generate. Please recharge your balance.",
         {
@@ -891,8 +900,35 @@ const MultiModelInterface = () => {
         },
       );
 
-      if (!response.ok)
+      if (!response.ok) {
+        // 403 = insufficient coins — parse the backend message and show a friendly toast
+        if (response.status === 403) {
+          let detail = "Insufficient coins to generate.";
+          try {
+            const errBody = await response.json();
+            if (errBody?.message) detail = errBody.message;
+            else if (errBody?.error) detail = errBody.error;
+          } catch {
+            /* ignore parse errors */
+          }
+          toast.error(detail, {
+            action: {
+              label: "Recharge",
+              onClick: () => router.push("/pricing"),
+            },
+            duration: 6000,
+          });
+          router.push("/pricing");
+          return;
+        }
+        // 401 = session expired
+        if (response.status === 401) {
+          toast.error("Session expired. Please log in again.");
+          router.push("/sign-in");
+          return;
+        }
         throw new Error(`HTTP error! status: ${response.status}`);
+      }
 
       const reader = response.body?.getReader();
       if (!reader) throw new Error("No response body");
@@ -1612,6 +1648,7 @@ const MultiModelInterface = () => {
   // Magic Prompt Handler - Enhance prompt with AI
   const handleMagicPrompt = async () => {
     // Check authentication first
+    if (isAuthLoading) return; // Still loading — wait, don't redirect
     if (!checkUser) {
       toast.error("Please login to continue.");
       const currentPath = window.location.pathname;

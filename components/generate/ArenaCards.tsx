@@ -45,7 +45,9 @@ const ArenaCards = () => {
                 <Type className="w-7 h-7 text-white" />
               </div>
               <div>
-                <h3 className="text-2xl font-bold mb-2 group-hover:text-blue-400 transition-colors">Text Arena</h3>
+                <h3 className="text-2xl font-bold mb-2 group-hover:text-blue-400 transition-colors">
+                  Text Arena
+                </h3>
                 <ul className="space-y-2 text-muted-foreground">
                   <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
@@ -53,7 +55,9 @@ const ArenaCards = () => {
                   </li>
                   <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                    <span className="text-foreground font-medium">Vote for best outputs</span>
+                    <span className="text-foreground font-medium">
+                      Vote for best outputs
+                    </span>
                   </li>
                   <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
@@ -64,9 +68,9 @@ const ArenaCards = () => {
             </div>
 
             <div className="mt-8">
-              <div className="flex items-center gap-2 text-primary text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <div className="flex items-center gap-2 text-primary text-sm font-medium">
                 <span>Enter Arena</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4" />
               </div>
             </div>
 
@@ -115,9 +119,9 @@ const ArenaCards = () => {
             </div>
 
             <div className="mt-8">
-              <div className="flex items-center gap-2 text-primary text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <div className="flex items-center gap-2 text-primary text-sm font-medium">
                 <span>Enter Arena</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4" />
               </div>
             </div>
 
