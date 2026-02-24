@@ -188,6 +188,8 @@ const MultiModelInterface = () => {
   // Free generations state
   const [freeGenerationsRemaining, setFreeGenerationsRemaining] =
     useState<number>(0);
+  // Ref is always up-to-date regardless of closure staleness
+  const freeGenerationsRemainingRef = useRef<number>(0);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -233,6 +235,11 @@ const MultiModelInterface = () => {
   const triggerImageUpload = () => {
     fileInputRef.current?.click();
   };
+
+  // Keep ref in sync with state so stop-handler always reads the latest value
+  useEffect(() => {
+    freeGenerationsRemainingRef.current = freeGenerationsRemaining;
+  }, [freeGenerationsRemaining]);
 
   useEffect(() => {
     fetchModels();
@@ -590,6 +597,12 @@ const MultiModelInterface = () => {
     }
     setIsGenerating(false);
 
+    // Snapshot values NOW (synchronously, before any async work)
+    // Use ref for freeGenerationsRemaining so we always get the latest value
+    // even if the React state hasn't re-rendered yet.
+    const balanceBefore = checkUser?.coinBalance || 0;
+    const freeGensBefore = freeGenerationsRemainingRef.current;
+
     // Update chat history to mark all loading results as cancelled
     setChatHistory((prev) => {
       const updated = prev.map((turn) => {
@@ -615,20 +628,32 @@ const MultiModelInterface = () => {
       return updated;
     });
 
-    // Wait a bit for backend cancel() handler to complete
-    // This ensures the balance is updated before we fetch it
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    // Fetch actual balance from backend to get accurate deduction
-    // This prevents race condition where frontend state is stale
-    try {
-      const balanceBefore = checkUser?.coinBalance || 0;
-      const freeGensBefore = freeGenerationsRemaining;
-
+    // Helper to fetch updated user data from backend
+    const fetchUpdatedUser = async () => {
       const { data: userData } = await axios.get(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
         { withCredentials: true },
       );
+      return userData;
+    };
+
+    // Wait for backend cancel() handler to finish its DB write.
+    // Beta has higher latency so we wait 1500ms (was 500ms).
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+
+    try {
+      let userData = await fetchUpdatedUser();
+
+      // Retry once if the balance / free-gen count hasn't changed yet —
+      // this handles cases where the backend DB write is still in-flight.
+      if (
+        userData.data &&
+        userData.data.coinBalance === balanceBefore &&
+        userData.data.freeGenerationsRemaining === freeGensBefore
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        userData = await fetchUpdatedUser();
+      }
 
       if (userData.data) {
         const balanceAfter = userData.data.coinBalance;
@@ -644,7 +669,7 @@ const MultiModelInterface = () => {
         if (userData.data.coinBalance !== undefined) {
           setCoinBalance(userData.data.coinBalance);
 
-          // Calculate actual deducted amount from balance difference
+          // Calculate actual deducted amount using the pre-stop snapshots
           const actualDeducted = balanceBefore - balanceAfter;
           const freeGensUsed =
             userData.data.freeGenerationsRemaining !== undefined
@@ -655,7 +680,9 @@ const MultiModelInterface = () => {
           if (freeGensUsed > 0) {
             const remaining = userData.data.freeGenerationsRemaining;
             toast.info(
-              `Generation stopped. 1 free generation used. ${remaining} free generation${remaining === 1 ? "" : "s"} remaining.`,
+              `Generation stopped. 1 free generation used. ${remaining} free generation${
+                remaining === 1 ? "" : "s"
+              } remaining.`,
             );
           } else if (actualDeducted > 0) {
             toast.info(
