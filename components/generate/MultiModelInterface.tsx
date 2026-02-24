@@ -191,6 +191,12 @@ const MultiModelInterface = () => {
   // Refs are always up-to-date regardless of closure staleness
   const freeGenerationsRemainingRef = useRef<number>(0);
   const coinBalanceRef = useRef<number>(0); // mirrors global coinBalance store
+  // Tracks models whose results were actually received by the frontend during SSE.
+  // Used by both normal completion and stop handler to call purchaseMultipleModels
+  // with EXACTLY the right models — not what the backend ran, but what WE got.
+  const receivedSuccessfulModelsRef = useRef<
+    { modelId: string; cost: number; commission: number }[]
+  >([]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -641,9 +647,31 @@ const MultiModelInterface = () => {
       return userData;
     };
 
-    // Wait for backend per-model deduction DB writes to complete.
-    // Deduction now happens inline as each model succeeds, so 800ms is enough.
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    // ── Frontend-driven deduction on stop ────────────────────────────────────
+    // Call purchaseMultipleModels immediately with exactly the models whose
+    // results the frontend actually received before the user clicked Stop.
+    // This is the only reliable approach on beta (backend can't detect client
+    // disconnection behind the reverse proxy, so backend won't charge correctly).
+    const receivedModels = receivedSuccessfulModelsRef.current;
+    if (receivedModels.length > 0) {
+      try {
+        await axios.post(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseMultipleModels`,
+          { successfulModels: receivedModels },
+          { withCredentials: true },
+        );
+      } catch (purchaseErr) {
+        console.error(
+          "Failed to call purchaseMultipleModels on stop:",
+          purchaseErr,
+        );
+      }
+    }
+    // ─────────────────────────────────────────────────────────────────────────
+
+    // Short wait to give the purchaseMultipleModels DB write time to settle
+    // before we fetch the updated balance for the toast comparison.
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     try {
       let userData = await fetchUpdatedUser();
@@ -904,6 +932,9 @@ const MultiModelInterface = () => {
       }
     }
 
+    // Reset received models tracker for this generation
+    receivedSuccessfulModelsRef.current = [];
+
     try {
       // Create abort controller for this generation
       abortControllerRef.current = new AbortController();
@@ -1011,6 +1042,15 @@ const MultiModelInterface = () => {
 
                 const imageUrl = result.output?.Url;
                 if (imageUrl) {
+                  // Track this as a model we actually received (for deduction)
+                  receivedSuccessfulModelsRef.current = [
+                    ...receivedSuccessfulModelsRef.current,
+                    {
+                      modelId: result.modelId,
+                      cost: result.cost || model.cost || 0,
+                      commission: result.commission || model.commission || 0,
+                    },
+                  ];
                   // Store the URL directly instead of converting to base64
                   setChatHistory((prev) =>
                     prev.map((turn) => {
@@ -1103,21 +1143,44 @@ const MultiModelInterface = () => {
                   } else {
                     console.warn("⚠️ No chat turn found to save");
                   }
-                  return currentHistory; // Don't modify state, just use callback to access latest
+                  return currentHistory;
                 });
 
-                // Update user balance after successful generation
+                // ── Frontend-driven deduction ─────────────────────────────────
+                // Call purchaseMultipleModels with EXACTLY the models we received.
+                // Backend no longer deducts — it only streams results.
+                const receivedModels = receivedSuccessfulModelsRef.current;
+                if (receivedModels.length > 0) {
+                  try {
+                    await axios.post(
+                      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseMultipleModels`,
+                      { successfulModels: receivedModels },
+                      { withCredentials: true },
+                    );
+                  } catch (purchaseErr) {
+                    console.error(
+                      "Failed to call purchaseMultipleModels:",
+                      purchaseErr,
+                    );
+                  }
+                }
+                // ─────────────────────────────────────────────────────────────
+
+                // Update user balance after deduction
                 try {
                   const { data: userData } = await axios.get(
                     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
                     { withCredentials: true },
                   );
-                  // API returns userData.data (not userData.user — that key doesn't exist)
                   if (userData.data) {
                     setCheckUser(userData.data);
-                    // Update global coin balance state
                     if (userData.data.coinBalance !== undefined) {
                       setCoinBalance(userData.data.coinBalance);
+                    }
+                    if (userData.data.freeGenerationsRemaining !== undefined) {
+                      setFreeGenerationsRemaining(
+                        userData.data.freeGenerationsRemaining,
+                      );
                     }
                   }
                 } catch (error) {
