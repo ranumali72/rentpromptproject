@@ -88,15 +88,15 @@ const ModelSelectorList = ({ models, currentModelId, onSelect, resolveModelImage
 
   return (
     <div className="flex flex-col max-h-[350px]">
-      <div className="p-3 border-b border-[hsl(var(--border))] bg-[hsl(var(--accent)/0.3)] sticky top-0 z-10">
+      <div className="p-3 border-b border-[hsl(var(--border))]/50 sticky top-0 z-10">
         <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[hsl(var(--muted-foreground))]" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[hsl(var(--muted-foreground))]/50" />
           <input
             type="text"
             placeholder="Search models..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-8 py-1.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none transition-all placeholder:text-muted-foreground"
+            className="w-full pl-8 pr-8 py-1.5 bg-transparent border-none text-sm focus:outline-none transition-all placeholder:text-muted-foreground/50"
             autoFocus
           />
           {searchQuery && (
@@ -757,10 +757,13 @@ export default function ComparisonOutput({
 
                                     {/* Render the output text first if it exists */}
                                     {turnOutput.output && (
-                                      <div className={`prose prose-sm dark:prose-invert max-w-none text-[hsl(var(--foreground))] ml-7 ${turnOutput.loading ? 'after:content-[""] after:inline-block after:w-1 after:h-4 after:bg-[hsl(var(--primary))] after:ml-1 after:animate-pulse after:translate-y-0.5' : ''}`}>
+                                      <div className={cn(
+                                        "prose prose-sm dark:prose-invert max-w-none text-[hsl(var(--foreground))] ml-7",
+                                        turnOutput.loading && "after:content-[''] after:inline-block after:w-[3px] after:h-[1.2em] after:bg-primary after:animate-[pulse_1s_ease-in-out_infinite] after:ml-1 after:align-text-bottom after:rounded-[1px]"
+                                      )}>
                                         <ReactMarkdown
                                           components={{
-                                            p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed text-xs">{children}</p>,
+                                            p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed text-xs inline">{children}</p>,
                                             h1: ({ children }) => <h1 className="text-sm font-bold mt-3 mb-2 text-[hsl(var(--foreground))]">{children}</h1>,
                                             h2: ({ children }) => <h2 className="text-sm font-bold mt-3 mb-2 text-[hsl(var(--foreground))]">{children}</h2>,
                                             h3: ({ children }) => <h3 className="text-xs font-bold mt-2 mb-1 text-[hsl(var(--foreground))] tracking-wide uppercase opacity-90">{children}</h3>,
@@ -780,9 +783,15 @@ export default function ComparisonOutput({
 
                                     {/* Render Loading state if applicable */}
                                     {turnOutput.loading && !turnOutput.output && (
-                                      <div className="flex items-center gap-2 text-[hsl(var(--primary))] ml-7">
-                                        <Loader2 className="h-4 w-4 animate-spin" />
-                                        <span className="text-xs font-medium animate-pulse">Generating...</span>
+                                      <div className="flex items-center gap-3 py-2 ml-7">
+                                        <div className="flex gap-1">
+                                          <span className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: '0ms' }}></span>
+                                          <span className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: '150ms' }}></span>
+                                          <span className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: '300ms' }}></span>
+                                        </div>
+                                        <span className="text-xs font-medium text-muted-foreground/80">
+                                          {turnOutput.sources && turnOutput.sources.length > 0 ? "Analyzing sources..." : "Generating..."}
+                                        </span>
                                       </div>
                                     )}
 

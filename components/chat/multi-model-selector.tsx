@@ -131,15 +131,15 @@ export default function MultiModelSelector({
 
   const renderPopoverContent = (isSwap: boolean = false) => (
     <>
-      <div className="p-3 border-b border-[hsl(var(--border))] bg-[hsl(var(--accent)/0.3)] sticky top-0 z-10">
+      <div className="p-3 border-b border-[hsl(var(--border))]/50 sticky top-0 z-10">
         <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[hsl(var(--muted-foreground))]" />
+          <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[hsl(var(--muted-foreground))]" />
           <input
             type="text"
             placeholder="Search models..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-8 py-1.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none transition-all placeholder:text-muted-foreground"
+            className="w-full pl-7 pr-8 py-1.5 bg-transparent border-none text-sm focus:outline-none transition-all placeholder:text-muted-foreground/50"
             autoFocus
           />
           {searchQuery && (

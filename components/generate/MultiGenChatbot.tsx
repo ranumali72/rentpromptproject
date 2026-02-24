@@ -2942,11 +2942,11 @@ export const MultiGenChatbot = ({
                             align="start"
                             sideOffset={8}
                           >
-                            <div className="p-2 border-b">
+                            <div className="p-2 border-b border-white/[0.03]">
                               <div className="relative">
-                                <Search className="absolute left-2 top-1.5 h-3.5 w-3.5 text-muted-foreground" />
+                                <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
                                 <input
-                                  className="w-full bg-secondary/50 rounded-md py-1 pl-7 pr-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground/50"
+                                  className="w-full bg-transparent border-none py-1 pl-7 pr-2 text-xs focus:outline-none placeholder:text-muted-foreground/50"
                                   placeholder="Search models..."
                                   value={modelSearch}
                                   onChange={(e) =>

@@ -2366,8 +2366,8 @@ const Chatgpt = () => {
                                           }}
                                           className="w-full justify-start gap-2 text-xs font-medium h-8 hover:bg-[hsl(var(--accent))]"
                                         >
-                                          <span className="text-base">📷</span>
-                                          <span>Add Photo</span>
+                                          <ImageIcon className="w-4 h-4 text-emerald-500" />
+                                          <span>Upload Image</span>
                                         </Button>
                                       </div>
                                     </PopoverContent>
@@ -2805,8 +2805,8 @@ const Chatgpt = () => {
                                           }}
                                           className="w-full justify-start gap-2 text-xs font-medium h-8 hover:bg-[hsl(var(--accent))]"
                                         >
-                                          <span className="text-base">📷</span>
-                                          <span>Add Photo</span>
+                                          <ImageIcon className="w-4 h-4 text-emerald-500" />
+                                          <span>Upload Image</span>
                                         </Button>
                                       </div>
                                     </PopoverContent>
