@@ -56,6 +56,7 @@ interface ComparisonOutputState {
   error?: string;
   cost: number;
   overrides?: ModelBehaviorOverrides;
+  sources?: any[];
   usage?: {
     inputTokens?: number;
     outputTokens?: number;
@@ -147,6 +148,15 @@ const Chatgpt = () => {
 
   // Attachment state
   const [attachedFiles, setAttachedFiles] = useState<{ name: string; type: string; data: string; size: number }[]>([]);
+
+  // Check if any selected model is incompatible with current attachments (e.g. images)
+  const isImageIncompatible = React.useMemo(() => {
+    const hasImages = attachedFiles.some(f => f.type.startsWith('image/'));
+    return hasImages && selectedModels.some(id => {
+      const model = allModels.find(m => m.id === id);
+      return model && !(model.imageinput || model.imageinputopt);
+    });
+  }, [attachedFiles, selectedModels, allModels]);
 
   // Helper function to get auth token from cookies
   const getAuthToken = () => {
@@ -277,6 +287,12 @@ const Chatgpt = () => {
     }
 
     if (isSubmittingRef.current) return;
+
+    if (isImageIncompatible) {
+      toast.error("This model does not support image input. Please change the model or remove the image.");
+      return;
+    }
+
     isSubmittingRef.current = true;
 
     try {
@@ -797,6 +813,36 @@ const Chatgpt = () => {
 
                   if (data.error) {
                     throw new Error(data.error);
+                  }
+
+                  if (data.type === 'sources' && data.sources) {
+                    const webSources = data.sources;
+                    // Update sources in comparison outputs
+                    setComparisonOutputs((prev) =>
+                      prev.map((output) =>
+                        output.modelId === modelId
+                          ? { ...output, sources: webSources }
+                          : output
+                      )
+                    );
+
+                    // Also update in conversation messages
+                    setConversationMessages((prev) => {
+                      const lastTurnIndex = prev.length - 1;
+                      if (lastTurnIndex < 0) return prev;
+                      const lastTurn = prev[lastTurnIndex];
+                      const updatedTurn = {
+                        ...lastTurn,
+                        outputs: lastTurn.outputs.map((output) =>
+                          output.modelId === modelId
+                            ? { ...output, sources: webSources }
+                            : output
+                        )
+                      };
+                      const newMessages = [...prev];
+                      newMessages[lastTurnIndex] = updatedTurn;
+                      return newMessages;
+                    });
                   }
 
                   if (data.content) {
@@ -2315,16 +2361,10 @@ const Chatgpt = () => {
 
                                 <button
                                   onClick={(e) => handleSubmit(e as any)}
-                                  disabled={!input.trim() || selectedModels.length === 0 || (attachedFiles.some(f => f.type.startsWith('image/')) && selectedModels.some(id => {
-                                    const model = allModels.find(m => m.id === id);
-                                    return model && !(model.imageinput || model.imageinputopt);
-                                  }))}
+                                  disabled={!input.trim() || selectedModels.length === 0}
                                   className={cn(
                                     "flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200 shrink-0",
-                                    !input.trim() || selectedModels.length === 0 || (attachedFiles.some(f => f.type.startsWith('image/')) && selectedModels.some(id => {
-                                      const model = allModels.find(m => m.id === id);
-                                      return model && !(model.imageinput || model.imageinputopt);
-                                    }))
+                                    !input.trim() || selectedModels.length === 0 || isImageIncompatible
                                       ? "bg-[hsl(var(--secondary))]/50 text-[hsl(var(--muted-foreground))]/50 cursor-not-allowed"
                                       : "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-lg shadow-[hsl(var(--primary))]/25 hover:shadow-[hsl(var(--primary))]/40 hover:scale-105 active:scale-95 max-md:bg-transparent max-md:shadow-none max-md:text-[hsl(var(--primary))]"
                                   )}
@@ -2456,7 +2496,7 @@ const Chatgpt = () => {
                                   disabled={!input.trim() || selectedModels.length === 0}
                                   className={cn(
                                     "flex items-center justify-center w-12 h-12 rounded-full shadow-md transition-all border-none focus:outline-none focus:ring-0",
-                                    !input.trim() || selectedModels.length === 0
+                                    !input.trim() || selectedModels.length === 0 || isImageIncompatible
                                       ? "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] cursor-not-allowed"
                                       : "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:scale-105 active:scale-95"
                                   )}
@@ -2763,16 +2803,10 @@ const Chatgpt = () => {
                                 {!comparisonOutputs.some((o) => o.loading) ? (
                                   <button
                                     onClick={(e) => handleSubmit(e as any)}
-                                    disabled={!input.trim() || (attachedFiles.some(f => f.type.startsWith('image/')) && selectedModels.some(id => {
-                                      const model = allModels.find(m => m.id === id);
-                                      return model && !(model.imageinput || model.imageinputopt);
-                                    }))}
+                                    disabled={!input.trim()}
                                     className={cn(
                                       "flex items-center justify-center w-7 h-7 md:w-8 md:h-8 rounded-full transition-all duration-200 shrink-0",
-                                      !input.trim() || (attachedFiles.some(f => f.type.startsWith('image/')) && selectedModels.some(id => {
-                                        const model = allModels.find(m => m.id === id);
-                                        return model && !(model.imageinput || model.imageinputopt);
-                                      }))
+                                      !input.trim() || isImageIncompatible
                                         ? "bg-[hsl(var(--secondary))]/50 text-[hsl(var(--muted-foreground))]/50 cursor-not-allowed"
                                         : "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-md shadow-[hsl(var(--primary))]/20 hover:shadow-lg hover:shadow-[hsl(var(--primary))]/30 hover:scale-105 active:scale-95"
                                     )}
@@ -2904,7 +2938,7 @@ const Chatgpt = () => {
                                     disabled={!input.trim() || selectedModels.length === 0}
                                     className={cn(
                                       "flex items-center justify-center w-12 h-12 rounded-full transition-all",
-                                      !input.trim() || selectedModels.length === 0
+                                      !input.trim() || selectedModels.length === 0 || isImageIncompatible
                                         ? "text-[hsl(var(--muted-foreground))]/50"
                                         : "bg-transparent text-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))]/20"
                                     )}
