@@ -188,8 +188,9 @@ const MultiModelInterface = () => {
   // Free generations state
   const [freeGenerationsRemaining, setFreeGenerationsRemaining] =
     useState<number>(0);
-  // Ref is always up-to-date regardless of closure staleness
+  // Refs are always up-to-date regardless of closure staleness
   const freeGenerationsRemainingRef = useRef<number>(0);
+  const coinBalanceRef = useRef<number>(0); // mirrors global coinBalance store
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -236,10 +237,14 @@ const MultiModelInterface = () => {
     fileInputRef.current?.click();
   };
 
-  // Keep ref in sync with state so stop-handler always reads the latest value
+  // Keep refs in sync with state/store so stop-handler always reads the latest value
   useEffect(() => {
     freeGenerationsRemainingRef.current = freeGenerationsRemaining;
   }, [freeGenerationsRemaining]);
+
+  useEffect(() => {
+    coinBalanceRef.current = coinBalance;
+  }, [coinBalance]);
 
   useEffect(() => {
     fetchModels();
@@ -598,9 +603,8 @@ const MultiModelInterface = () => {
     setIsGenerating(false);
 
     // Snapshot values NOW (synchronously, before any async work)
-    // Use ref for freeGenerationsRemaining so we always get the latest value
-    // even if the React state hasn't re-rendered yet.
-    const balanceBefore = checkUser?.coinBalance || 0;
+    // Use refs so we always read the latest value even if React state hasn't re-rendered.
+    const balanceBefore = coinBalanceRef.current; // from global store, updated after every gen
     const freeGensBefore = freeGenerationsRemainingRef.current;
 
     // Update chat history to mark all loading results as cancelled
@@ -2400,7 +2404,7 @@ const MultiModelInterface = () => {
                     <div className="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-green-500/10 border border-green-500/20">
                       <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                       <span className="text-[10px] font-medium text-green-600 dark:text-green-400">
-                        Free: {freeGenerationsRemaining}/2 images left
+                        Free: {freeGenerationsRemaining}/2 comparison left
                       </span>
                     </div>
                   </div>
@@ -3250,7 +3254,7 @@ const MultiModelInterface = () => {
                     <div className="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-green-500/10 border border-green-500/20">
                       <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                       <span className="text-[10px] font-medium text-green-600 dark:text-green-400">
-                        Free: {freeGenerationsRemaining}/2 images left
+                        Free: {freeGenerationsRemaining}/2 comparison left
                       </span>
                     </div>
                   </div>

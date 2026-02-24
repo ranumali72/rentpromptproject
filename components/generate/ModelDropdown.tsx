@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { Check, Search } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { PopoverContent } from "@/components/ui/popover";
 
@@ -87,21 +88,27 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
               const isImageDisabled = base64Image && !supportsImage;
               const isFreeTrialLocked =
                 freeGenerationsRemaining > 0 && model.cost > 5;
-              const isDisabled = isImageDisabled || isFreeTrialLocked;
+              // Only visually disable for image-incompatibility.
+              // Free-trial-locked models look normal but show a toast on click.
+              const isDisabled = !!isImageDisabled;
 
-              const tooltipText = isFreeTrialLocked
-                ? "You can't use this model on free trial"
-                : isImageDisabled
-                  ? "This model doesn't accept image input"
-                  : "";
+              const tooltipText = isImageDisabled
+                ? "This model doesn't accept image input"
+                : "";
 
               return (
                 <div
                   key={model.id}
                   onClick={() => {
-                    if (!isDisabled) {
-                      onToggleModel(model);
+                    if (isDisabled) return;
+                    if (isFreeTrialLocked) {
+                      toast.error(
+                        "You can't use this model on free trial. Only models costing 5 coins or less are available.",
+                        { duration: 4000 },
+                      );
+                      return;
                     }
+                    onToggleModel(model);
                   }}
                   className={cn(
                     "flex items-center justify-between rounded-sm px-2 py-1.5 text-sm transition-colors",
