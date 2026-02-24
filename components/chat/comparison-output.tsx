@@ -24,6 +24,8 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import type { ModelSettings } from "./model-settings";
+import { WebSearchSources } from "@/components/generate/WebSearchSources";
+
 
 interface ModelOutput {
   modelId: string;
@@ -33,6 +35,7 @@ interface ModelOutput {
   error?: string;
   cost: number;
   overrides?: Partial<ModelSettings>;
+  sources?: any[];
 }
 
 interface AvailableModel {
@@ -207,14 +210,25 @@ export default function ComparisonOutput({
   const { user } = useUser();
   const scrollRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
+  const userScrolledUp = useRef<Record<string, boolean>>({});
+
   // Auto-scroll each model's thread to bottom
   useEffect(() => {
-    Object.values(scrollRefs.current).forEach((ref) => {
-      if (ref) {
-        (ref as HTMLDivElement).scrollTop = (ref as HTMLDivElement).scrollHeight;
+    Object.entries(scrollRefs.current).forEach(([modelId, ref]) => {
+      if (ref && !userScrolledUp.current[modelId]) {
+        ref.scrollTop = ref.scrollHeight;
       }
     });
   }, [messages, outputs]);
+
+  const handleScroll = (modelId: string, e: React.UIEvent<HTMLDivElement>) => {
+    const target = e.currentTarget;
+    // Check if user is near bottom (within 50px)
+    const isAtBottom = target.scrollHeight - target.scrollTop <= target.clientHeight + 50;
+
+    // If user is at bottom, they are NOT "scrolled up"
+    userScrolledUp.current[modelId] = !isAtBottom;
+  };
 
   const handleCopy = (text: string, modelName: string) => {
     navigator.clipboard.writeText(text);
@@ -618,6 +632,7 @@ export default function ComparisonOutput({
                 {/* Content Area - Scrollable Thread */}
                 <div
                   ref={(el) => { scrollRefs.current[output.modelId] = el; }}
+                  onScroll={(e) => handleScroll(output.modelId, e)}
                   className="flex-1 overflow-y-auto p-3 space-y-4 scrollbar-hide text-xs leading-relaxed"
                 >
                   {(() => {
@@ -733,6 +748,13 @@ export default function ComparisonOutput({
                                   </div>
                                 ) : (
                                   <>
+                                    {/* Web Sources - show above content if available */}
+                                    {turnOutput.sources && turnOutput.sources.length > 0 && (
+                                      <div className="ml-7 mb-3">
+                                        <WebSearchSources sources={turnOutput.sources} />
+                                      </div>
+                                    )}
+
                                     {/* Render the output text first if it exists */}
                                     {turnOutput.output && (
                                       <div className={`prose prose-sm dark:prose-invert max-w-none text-[hsl(var(--foreground))] ml-7 ${turnOutput.loading ? 'after:content-[""] after:inline-block after:w-1 after:h-4 after:bg-[hsl(var(--primary))] after:ml-1 after:animate-pulse after:translate-y-0.5' : ''}`}>
@@ -774,9 +796,9 @@ export default function ComparisonOutput({
                                         <div className={cn(turnOutput.output ? "" : "flex flex-col items-center")}>
                                           {!turnOutput.output && <h3 className="text-sm font-bold text-red-500 mb-1">Model Unavailable</h3>}
                                           <p className={cn("text-xs leading-relaxed", turnOutput.output ? "" : "max-w-[200px] text-red-500/80")}>
-                                            {typeof turnOutput.error === 'string' && turnOutput.error.includes('canceled')
+                                            {typeof turnOutput.error === 'string' && (turnOutput.error.includes('canceled') || turnOutput.error.includes('Stopped'))
                                               ? 'Generation stopped.'
-                                              : turnOutput.error || 'This model encountered an error.'}
+                                              : 'Model Unavailable'}
                                           </p>
                                         </div>
                                       </div>
