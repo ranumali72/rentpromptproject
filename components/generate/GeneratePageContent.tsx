@@ -84,7 +84,11 @@ export default function GeneratePageContent() {
 
   const handleCardClick = (typeId: GenerationType) => {
     // Navigate to the specific generation page
-    router.push(`/generate/${typeId}`);
+    if (typeId === "text") {
+      router.push(`/generate/ai-chat?type=text`);
+    } else {
+      router.push(`/generate/${typeId}`);
+    }
   };
 
   return (
