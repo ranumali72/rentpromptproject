@@ -119,6 +119,7 @@ const Chatgpt = () => {
   const [isEnhancing, setIsEnhancing] = useState(false);
   const [webSearchEnabled, setWebSearchEnabled] = useState(false);
   const [zoomedModelId, setZoomedModelId] = useState<string | null>(null);
+  const [lastZoomToastModelId, setLastZoomToastModelId] = useState<string | null>(null);
   const [showMobileModelSelector, setShowMobileModelSelector] = useState(false);
   const [modelSearch, setModelSearch] = useState("");
   const abortControllersRef = useRef<Map<string, AbortController>>(new Map());
@@ -286,6 +287,11 @@ const Chatgpt = () => {
       return;
     }
 
+    // Block sending if already generating (as requested)
+    if (comparisonOutputs.some(o => o.loading)) {
+      return;
+    }
+
     if (isSubmittingRef.current) return;
 
     if (isImageIncompatible) {
@@ -306,10 +312,11 @@ const Chatgpt = () => {
       // Capture zoom state immediately to avoid any race conditions or UI resets
       const effectiveZoomId = zoomedModelId;
       // DEBUG: Inform user of zoom state
-      if (effectiveZoomId) {
-        toast.info(`Running only zoomed model: ${allModels.find(m => m.id === effectiveZoomId)?.name || effectiveZoomId}`);
-      } else {
-        // Optional: toast.info("Running all selected models");
+      if (effectiveZoomId && effectiveZoomId !== lastZoomToastModelId) {
+        toast.info(`You’re in full-screen mode. Only : ${allModels.find(m => m.id === effectiveZoomId)?.name || effectiveZoomId} will run`);
+        setLastZoomToastModelId(effectiveZoomId);
+      } else if (!effectiveZoomId) {
+        setLastZoomToastModelId(null);
       }
 
       await handleComparisonSubmit(prompt, selectedModels, settings, filesToSubmit, effectiveZoomId);
@@ -2753,7 +2760,6 @@ const Chatgpt = () => {
                                     onChange={(e) => setInput(e.target.value)}
                                     onKeyDown={handleKeyPress}
                                     placeholder="Ask me anything..."
-                                    disabled={comparisonOutputs.some((o) => o.loading)}
                                     minRows={1}
                                     maxRows={5}
                                     className="w-full !bg-transparent rounded-none border-none outline-none focus:ring-0 focus:outline-none focus-visible:outline-none focus-visible:ring-0 text-sm resize-none p-0 pr-7 placeholder:text-[hsl(var(--muted-foreground))]/50 !min-h-[30px] !h-0 !shadow-none overflow-y-auto scrollbar-hide"
@@ -2855,28 +2861,30 @@ const Chatgpt = () => {
                                   {isListening ? <Volume2 className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                                 </button>
 
-                                {/* Send/Stop Button */}
-                                {!comparisonOutputs.some((o) => o.loading) ? (
-                                  <button
-                                    onClick={(e) => handleSubmit(e as any)}
-                                    disabled={!input.trim()}
-                                    className={cn(
-                                      "flex items-center justify-center w-7 h-7 md:w-8 md:h-8 rounded-full transition-all duration-200 shrink-0",
-                                      !input.trim() || isImageIncompatible
-                                        ? "bg-[hsl(var(--secondary))]/50 text-[hsl(var(--muted-foreground))]/50 cursor-not-allowed"
-                                        : "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-md shadow-[hsl(var(--primary))]/20 hover:shadow-lg hover:shadow-[hsl(var(--primary))]/30 hover:scale-105 active:scale-95"
-                                    )}
-                                  >
-                                    <SendHorizonal className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                                  </button>
-                                ) : (
-                                  <button
-                                    onClick={handleComparisonStop}
-                                    className="flex items-center justify-center w-7 h-7 md:w-8 md:h-8 rounded-full bg-red-500 text-white shadow-lg shadow-red-500/25 hover:bg-red-600 hover:scale-105"
-                                  >
-                                    <Square className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current" />
-                                  </button>
-                                )}
+                                <div className="flex items-center gap-1 shrink-0">
+                                  {!comparisonOutputs.some((o) => o.loading) ? (
+                                    <button
+                                      onClick={(e) => handleSubmit(e as any)}
+                                      disabled={!input.trim() || selectedModels.length === 0}
+                                      className={cn(
+                                        "flex items-center justify-center w-7 h-7 md:w-8 md:h-8 rounded-full transition-all duration-200 shrink-0",
+                                        !input.trim() || selectedModels.length === 0 || isImageIncompatible
+                                          ? "bg-[hsl(var(--secondary))]/50 text-[hsl(var(--muted-foreground))]/50 cursor-not-allowed"
+                                          : "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-md shadow-[hsl(var(--primary))]/20 hover:shadow-lg hover:shadow-[hsl(var(--primary))]/30 hover:scale-105 active:scale-95"
+                                      )}
+                                    >
+                                      <SendHorizonal className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                                    </button>
+                                  ) : (
+                                    <button
+                                      onClick={handleComparisonStop}
+                                      className="flex items-center justify-center w-7 h-7 md:w-8 md:h-8 rounded-full bg-red-500 text-white shadow-lg shadow-red-500/25 hover:bg-red-600 hover:scale-105"
+                                    >
+                                      <Square className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current" />
+                                    </button>
+                                  )}
+                                </div>
+
                               </div>
                             </div>
                           </div>
@@ -2918,7 +2926,6 @@ const Chatgpt = () => {
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}
                                     placeholder="Ask me anything..."
-                                    disabled={comparisonOutputs.some((o) => o.loading)}
                                     minRows={1}
                                     maxRows={5}
                                     className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none text-sm resize-none py-2 pr-10 placeholder:text-[hsl(var(--muted-foreground))]/50 scrollbar-hide"
@@ -2988,27 +2995,30 @@ const Chatgpt = () => {
                                   {isListening ? <Volume2 className="w-10 h-10" /> : <Mic className="w-10 h-10" />}
                                 </button>
 
-                                {!comparisonOutputs.some((o) => o.loading) ? (
-                                  <button
-                                    onClick={(e) => handleSubmit(e as any)}
-                                    disabled={!input.trim() || selectedModels.length === 0}
-                                    className={cn(
-                                      "flex items-center justify-center w-12 h-12 rounded-full transition-all",
-                                      !input.trim() || selectedModels.length === 0 || isImageIncompatible
-                                        ? "text-[hsl(var(--muted-foreground))]/50"
-                                        : "bg-transparent text-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))]/20"
-                                    )}
-                                  >
-                                    <SendHorizonal className="w-7 h-7" />
-                                  </button>
-                                ) : (
-                                  <button
-                                    onClick={handleComparisonStop}
-                                    className="flex items-center justify-center w-12 h-12 rounded-full bg-transparent text-red-500 hover:bg-red-500/10 transition-all"
-                                  >
-                                    <Square className="w-6 h-6 fill-current" />
-                                  </button>
-                                )}
+                                <div className="flex items-center gap-1">
+                                  {!comparisonOutputs.some((o) => o.loading) ? (
+                                    <button
+                                      onClick={(e) => handleSubmit(e as any)}
+                                      disabled={!input.trim() || selectedModels.length === 0}
+                                      className={cn(
+                                        "flex items-center justify-center w-12 h-12 rounded-full transition-all",
+                                        !input.trim() || selectedModels.length === 0 || isImageIncompatible
+                                          ? "text-[hsl(var(--muted-foreground))]/50"
+                                          : "bg-transparent text-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))]/20"
+                                      )}
+                                    >
+                                      <SendHorizonal className="w-7 h-7" />
+                                    </button>
+                                  ) : (
+                                    <button
+                                      onClick={handleComparisonStop}
+                                      className="flex items-center justify-center w-12 h-12 rounded-full bg-transparent text-red-500 hover:bg-red-500/10 transition-all"
+                                    >
+                                      <Square className="w-6 h-6 fill-current" />
+                                    </button>
+                                  )}
+                                </div>
+
                               </div>
                             </div>
                           </div>
