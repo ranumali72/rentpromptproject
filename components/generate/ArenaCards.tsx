@@ -18,11 +18,11 @@ const ArenaCards = () => {
           </span>
         </div>
         <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-          Compete & Win Rewards
+          Compete & Compare AI Models Side-by-Side
+
         </h2>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-          Compare AI models side-by-side and vote for the best results to earn
-          Joules
+          Select up to 4 models and instantly compare how they perform on different prompts and settings
         </p>
       </div>
 
@@ -49,22 +49,22 @@ const ArenaCards = () => {
                 <ul className="space-y-2 text-muted-foreground">
                   <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                    <span>Compare AI text models</span>
+                    <span>Compare quality, accuracy, style, tone, and relevance</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                    <span className="text-foreground font-medium">Vote for best outputs</span>
+                    <span className="text-foreground font-medium">Direct side-by-side outputs for clearer evaluation</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
-                    <span className="text-cyan-400 font-bold">Earn Joules</span>
+                    <span className="text-cyan-400 font-bold">Instant clarity on model performance</span>
                   </li>
                 </ul>
               </div>
             </div>
 
             <div className="mt-8">
-              <div className="flex items-center gap-2 text-primary text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <div className="flex items-center gap-2 text-white text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <span>Enter Arena</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
