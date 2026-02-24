@@ -637,9 +637,9 @@ const MultiModelInterface = () => {
       return userData;
     };
 
-    // Wait for backend cancel() handler to finish its DB write.
-    // Beta has higher latency so we wait 1500ms (was 500ms).
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    // Wait for backend per-model deduction DB writes to complete.
+    // Deduction now happens inline as each model succeeds, so 800ms is enough.
+    await new Promise((resolve) => setTimeout(resolve, 800));
 
     try {
       let userData = await fetchUpdatedUser();
@@ -1108,11 +1108,12 @@ const MultiModelInterface = () => {
                     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
                     { withCredentials: true },
                   );
-                  if (userData.user) {
-                    setCheckUser(userData.user);
+                  // API returns userData.data (not userData.user — that key doesn't exist)
+                  if (userData.data) {
+                    setCheckUser(userData.data);
                     // Update global coin balance state
-                    if (userData.user.coinBalance !== undefined) {
-                      setCoinBalance(userData.user.coinBalance);
+                    if (userData.data.coinBalance !== undefined) {
+                      setCoinBalance(userData.data.coinBalance);
                     }
                   }
                 } catch (error) {
