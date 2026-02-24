@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { ChevronDown, PlayCircle, Video, Lock, X, ListVideo, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
@@ -26,18 +27,19 @@ interface Chapter {
 interface CourseDescriptionProps {
   curriculum: Chapter[];
   courseTitle?: string;
+  courseThumbnailImageUrl?: string; // Static poster image shown in the list thumbnail (Udemy style)
+  courseIntroVideoUrl?: string;     // Course intro/demo video URL — always shown at top of list
 }
 
 export interface CourseDescriptionHandle {
   openPreview: (lecture: Lecture) => void;
 }
 
-const CourseDescription = React.forwardRef<CourseDescriptionHandle, CourseDescriptionProps>(({ curriculum, courseTitle }, ref) => {
+const CourseDescription = React.forwardRef<CourseDescriptionHandle, CourseDescriptionProps>(({ curriculum, courseTitle, courseThumbnailImageUrl, courseIntroVideoUrl }, ref) => {
 
   // Always expand the first section by default
   const [expandedSections, setExpandedSections] = useState<number[]>([0]);
   const [selectedLecture, setSelectedLecture] = useState<Lecture | null>(null);
-  const [externalLecture, setExternalLecture] = useState<Lecture | null>(null); // State for external video (e.g. Trailer)
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -47,20 +49,10 @@ const CourseDescription = React.forwardRef<CourseDescriptionHandle, CourseDescri
 
   React.useImperativeHandle(ref, () => ({
     openPreview: (lecture: Lecture) => {
+      // Called from the card play button — select the passed lecture.
+      // The course intro entry (from courseIntroVideoUrl prop) will always be at top.
+      // URL matching will highlight it correctly in the list.
       setSelectedLecture(lecture);
-      
-      // Check if this lecture is already in the curriculum list
-      // We check by URL primarily as object reference might differ
-      const isInternal = allPreviewLectures.some(l => 
-        l === lecture || 
-        (l.lectureVideo && lecture.lectureVideo && 
-         typeof l.lectureVideo !== 'string' && typeof lecture.lectureVideo !== 'string' && 
-         l.lectureVideo.url === lecture.lectureVideo.url)
-      );
-
-      if (!isInternal) {
-         setExternalLecture(lecture);
-      }
     }
   }));
 
@@ -360,88 +352,111 @@ const CourseDescription = React.forwardRef<CourseDescriptionHandle, CourseDescri
              {/* Free Sample Playlist */}
              <div className="bg-[#1c1d1f]">
                 <div className="p-4 pb-2">
-                   <h3 className="text-white font-bold text-md">Sample Videos</h3>
+                   <h3 className="text-white font-bold text-md">Free Sample Videos:</h3>
                 </div>
                  <div>
-                    {(() => {
-                      // Create a unified list of videos to display
-                      const displayLectures = [...allPreviewLectures];
-                      
-                      // If we have an external lecture (e.g. Course Trailer), ensure it's at the top of the list
-                      if (externalLecture) {
-                         // Check if it's already there (just in case)
-                         const isAlreadyInList = displayLectures.some(l => l === externalLecture || (l.lectureVideo && externalLecture.lectureVideo && typeof l.lectureVideo !== 'string' && typeof externalLecture.lectureVideo !== 'string' && l.lectureVideo.url === externalLecture.lectureVideo.url));
-                         
-                         if (!isAlreadyInList) {
-                            displayLectures.unshift(externalLecture);
-                         }
-                      } else if (selectedLecture) {
-                          // Fallback: if selectedLecture is set but not in externalLecture state (e.g. from props update?), check list
-                          const isAlreadyInList = displayLectures.some(l => l === selectedLecture || (l.lectureVideo && selectedLecture.lectureVideo && typeof l.lectureVideo !== 'string' && typeof selectedLecture.lectureVideo !== 'string' && l.lectureVideo.url === selectedLecture.lectureVideo.url));
-                         
-                         if (!isAlreadyInList) {
-                            displayLectures.unshift(selectedLecture);
-                         }
-                      }
+                     {(() => {
+                       // Build the course intro entry from props — ALWAYS shown at top.
+                       // This works for BOTH entry points:
+                       //   1. Card play button → openPreview() sets selectedLecture w/ this URL → highlighted
+                       //   2. Curriculum "Preview" button → sets selectedLecture to that lecture → intro stays at top but not highlighted
+                       const introEntry = courseIntroVideoUrl && courseTitle
+                         ? {
+                             title: courseTitle,
+                             duration: "",
+                             isPreview: true,
+                             _introMarker: true, // marker to identify this entry
+                             lectureVideo: { url: courseIntroVideoUrl, filename: "preview", mimeType: "video/mp4" }
+                           } as Lecture & { _introMarker?: boolean }
+                         : null;
 
-                      return displayLectures.map((lecture, i) => {
-                       // Check equality by reference OR by URL/content to ensure highlighting works for the "same" video
-                       const isActive = selectedLecture === lecture || (
-                          selectedLecture && 
-                          lecture.lectureVideo && 
-                          selectedLecture.lectureVideo && 
-                          typeof lecture.lectureVideo !== 'string' && 
-                          typeof selectedLecture.lectureVideo !== 'string' && 
-                          lecture.lectureVideo.url === selectedLecture.lectureVideo.url
-                       );
+                       // Build display list: course intro always first, then curriculum preview lectures
+                       const displayLectures: (Lecture & { _introMarker?: boolean })[] = introEntry 
+                         ? [introEntry, ...allPreviewLectures]
+                         : [...allPreviewLectures];
 
-                       return (
-                          <div 
-                            key={i}
-                            onClick={() => setSelectedLecture(lecture)}
-                           className={cn(
-                             "flex items-center gap-4 px-4 py-4 border-b border-white/10 cursor-pointer transition-colors",
-                             isActive ? "bg-[#2d2f31]" : "hover:bg-[#2d2f31]/50"
-                           )}
-                         >
-                            {/* Simple Thumbnail Placeholder */}
-                            <div className="w-[120px] h-[68px] bg-zinc-800 flex items-center justify-center shrink-0 border border-white/10 relative group-hover:opacity-90">
-                               {isActive ? (
+                       return displayLectures.map((lecture, i) => {
+                        // isCourseIntro: is this the course intro entry at top?
+                        const isCourseIntroEntry = !!(lecture as any)._introMarker;
+                        
+                        // isActive:
+                        //   - For course intro entry: match by URL (since intro object is recreated each render)
+                        //   - For curriculum lectures: match by reference
+                        const selectedVideoUrl = selectedLecture?.lectureVideo && typeof selectedLecture.lectureVideo !== 'string'
+                          ? selectedLecture.lectureVideo.url : null;
+                        const isActive = isCourseIntroEntry
+                          ? !!(selectedVideoUrl && courseIntroVideoUrl && selectedVideoUrl === courseIntroVideoUrl)
+                          : selectedLecture === lecture;
+
+                        return (
+                           <div 
+                             key={i}
+                             onClick={() => setSelectedLecture(lecture)}
+                            className={cn(
+                              "flex items-center gap-3 px-4 py-3 border-b border-white/10 cursor-pointer transition-colors",
+                              isActive ? "bg-[#2d2f31]" : "hover:bg-[#2d2f31]/50"
+                            )}
+                          >
+                             {/* Thumbnail — course intro gets real image (Udemy style), others get dark bg + icon */}
+                             <div className="w-[120px] h-[68px] bg-zinc-800 flex items-center justify-center shrink-0 border border-white/10 relative overflow-hidden flex-none">
+                               {isCourseIntroEntry && courseThumbnailImageUrl ? (
+                                 /* Real course poster image like Udemy shows instructor photo */
+                                 <>
+                                   <Image
+                                     src={courseThumbnailImageUrl}
+                                     alt={lecture.title}
+                                     fill
+                                     className="object-cover"
+                                   />
+                                   {/* Play overlay on image */}
+                                   <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                                     <div className={cn(
+                                       "w-7 h-7 rounded-full flex items-center justify-center",
+                                       isActive ? "bg-white" : "bg-black/60"
+                                     )}>
+                                       <Play className={cn("w-3.5 h-3.5 ml-0.5 fill-current", isActive ? "text-black" : "text-white")} />
+                                     </div>
+                                   </div>
+                                 </>
+                               ) : isActive ? (
                                   <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center">
                                       <PlayCircle className="w-8 h-8 text-black fill-current" />
                                   </div>
                                ) : (
                                   <div className="w-8 h-8 rounded-full bg-black/50 flex items-center justify-center">
-                                      <PlayCircle className="w-8 h-8 text-white" />
+                                      <Play className="w-4 h-4 text-white fill-white" />
                                   </div>
                                )}
                             </div>
                             
-                            <div className="min-w-0 flex-1 flex items-start justify-between gap-4">
-                               <div className="space-y-1">
+                            <div className="min-w-0 flex-1 flex items-start justify-between gap-3">
+                               <div className="space-y-0.5 min-w-0">
                                   <p className={cn(
                                     "text-sm font-bold line-clamp-2 leading-tight",
                                     isActive ? "text-white" : "text-gray-200"
                                   )}>
                                     {lecture.title}
                                   </p>
-                                  {/* Optional: Add "Video" label or similar if needed */}
-                                  <span className="text-xs text-gray-400 block">Video</span>
+                                  <span className="text-xs text-gray-400 block">
+                                    {isCourseIntroEntry ? "Course intro" : "Video"}
+                                  </span>
                                </div>
                                
-                               <span className="text-sm text-gray-300 font-mono shrink-0 pt-0.5">
-                                 {lecture.duration}
-                               </span>
+                               {!isCourseIntroEntry && (
+                                 <span className="text-sm text-gray-300 font-mono shrink-0 pt-0.5">
+                                   {lecture.duration}
+                                 </span>
+                               )}
                             </div>
                          </div>
-                       );
-                    })
-                  })()}
-                   {allPreviewLectures.length === 0 && !selectedLecture && (
-                      <div className="p-8 text-center text-gray-500 text-sm">
-                        No preview videos available.
-                      </div>
-                   )}
+                        );
+                     })
+                   })()}
+                    {allPreviewLectures.length === 0 && !courseIntroVideoUrl && (
+                       <div className="p-8 text-center text-gray-500 text-sm">
+                         No preview videos available.
+                       </div>
+                    )}
                 </div>
              </div>
               </div>

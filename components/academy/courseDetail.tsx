@@ -1370,6 +1370,8 @@ export default function courseDetail({
               ref={curriculumRef}
               curriculum={course?.curriculum || []} 
               courseTitle={course?.title}
+              courseIntroVideoUrl={resolveCourseImageUrl(course)}
+              courseThumbnailImageUrl={resolveCourseThumbnailImageUrl(course)}
             />
 
             {(course.prerequisites?.length > 0 ||
