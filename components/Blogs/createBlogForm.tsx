@@ -466,8 +466,7 @@ const payloadRichTextToHTML = (richText: any): string => {
             const richTextHTML = payloadRichTextToHTML(
               blogsData?.richText || {}
             );
-            const blogStatus =
-              blogsData.status === "denied" ? "pending" : blogsData.status;
+            const blogStatus = blogsData.status;
 
             setFormData({
               title: blogsData?.title || "",
@@ -1087,7 +1086,9 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
     let needsApproval = formData.needsApproval;
     let status = formData.status;
     
-    // If editing an approved or denied blog, require re-approval
+    // If editing a denied blog, we should inform user it's sent for re-approval
+    // The status and needsApproval will be handled by the backend hooks 
+    // but we need to pass them correctly here to trigger moderation
     if (id && (formData.status === "approved" || formData.status === "denied")) {
       needsApproval = true;
       status = "pending";
@@ -1186,7 +1187,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
       images: blogImg,
       time: parseInt(data.time, 10) || 0,
       user: user.id,
-      status: formData.status,
+      status: data.status, // Use the status passed in 'data' argument
     };
 
     try {
@@ -1218,7 +1219,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
 
         // Show different message based on whether re-approval was triggered
         if (id) {
-          if (formData.status === "approved" || formData.status === "denied") {
+          if (data.status === "pending" && (formData.status === "approved" || formData.status === "denied")) {
             toast.success("Blog Updated Successfully and Sent for Approval!");
           } else {
             toast.success("Blog Updated Successfully!");
@@ -1326,7 +1327,13 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
   const confirmDelete = () => {
     localStorage.removeItem("blogFormData");
     localStorage.removeItem("blogFormStep");
-    router.push("/dashboard");
+    if (typeof window !== "undefined") {
+      if (window.history.length > 1) {
+        router.back();
+      } else {
+        router.push("/dashboard/blogs");
+      }
+    }
   };
 
   const closeModal = () => setIsModalOpen(false);
@@ -1433,8 +1440,8 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
                       handleInputChange("content", e.target.value)
                     }
                     placeholder="Enter description"
-                    className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
-                    style={{ overflow: "hidden", resize: "none" }}
+                    className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400 scrollbar-hide"
+                    style={{ overflow: "auto", resize: "none" }} 
                     rows={5}
                     cols={50}
                   />

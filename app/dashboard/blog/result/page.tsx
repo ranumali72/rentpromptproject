@@ -148,17 +148,17 @@ function BlogResultClient() {
         </div>
       ) : (
         <div className="bg-dash-foreground border border-gray-400 rounded-xl p-4 md:p-6 max-w-lg text-center shadow-md whitespace-pre-wrap">
-          <h2 className="text-2xl font-bold mb-3">📝 Draft Saved</h2>
+          <h2 className="text-2xl font-bold mb-3">🔍 Under Review</h2>
           <p className="mb-4">
-            Your blog <strong>{blog.title}</strong> has been saved as a draft. You can edit it
-            anytime and submit for approval when ready.
+            Your blog <strong>{blog.title}</strong> is currently being reviewed. 
+            This usually takes a few moments. Please check back shortly.
           </p>
           <div className="flex gap-4 justify-center">
             <button
-              onClick={() => router.push(`/dashboard/create/blog?Id=${blog.id}`)}
+              onClick={() => router.refresh()}
               className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700"
             >
-              Edit Draft
+              Check Status
             </button>
             <button
               onClick={() => router.push("/dashboard/blogs")}
