@@ -41,9 +41,29 @@ export default function BattlePage() {
     const [mostVotedPeriod, setMostVotedPeriod] = useState<'week' | 'month' | 'all'>('all');
     const [myRank, setMyRank] = useState<{ rank: number; joulesToNext: number; nextTier: string; earnings: number; slug: string } | null>(null);
     const [history, setHistory] = useState<BattleHistoryItem[]>([]);
-        const [historyLoading, setHistoryLoading] = useState(false);
+    const [historyLoading, setHistoryLoading] = useState(false);
     const [selectedEarner, setSelectedEarner] = useState<LeaderboardUser | null>(null);
     const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+
+    // Infinite scroll state for earners list
+    const [earnersPage, setEarnersPage] = useState(1);
+    const [earnersHasMore, setEarnersHasMore] = useState(true);
+    const [earnersLoadingMore, setEarnersLoadingMore] = useState(false);
+    const earnersListRef = React.useRef<HTMLDivElement>(null);
+    const earnersSentinelRef = React.useRef<HTMLDivElement>(null);
+
+    // Copy state for Battle Recap modal
+    const [copiedRecapSide, setCopiedRecapSide] = useState<'left' | 'right' | null>(null);
+
+    const handleCopyRecapPrompt = async (side: 'left' | 'right') => {
+        const prompt = side === 'left' ? selectedHistoryBattle?.left?.prompt : selectedHistoryBattle?.right?.prompt;
+        if (prompt) {
+            await navigator.clipboard.writeText(prompt);
+            setCopiedRecapSide(side);
+            toast.success('Prompt copied!');
+            setTimeout(() => setCopiedRecapSide(null), 2000);
+        }
+    };
 
     // Carousel Scroll Logic
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
@@ -100,11 +120,14 @@ export default function BattlePage() {
     useEffect(() => {
         const fetchEarners = async () => {
             setEarnersLoading(true);
+            setEarnersPage(1);
             try {
-                // Increased limit to 100 to support scrolling list
-                const earnersResponse = await fetchLeaderboardStats('earners', leaderboardPeriod, 100, 1);
+                // Fetch 13: top 3 go to podium, next 10 go to list
+                const earnersResponse = await fetchLeaderboardStats('earners', leaderboardPeriod, 13, 1);
                 if (earnersResponse.success) {
-                    setTopEarners(earnersResponse.data as LeaderboardUser[]);
+                    const data = earnersResponse.data as LeaderboardUser[];
+                    setTopEarners(data);
+                    setEarnersHasMore(data.length === 13);
                 }
             } catch (error) {
                 console.error('Error fetching earners:', error);
@@ -114,6 +137,50 @@ export default function BattlePage() {
         };
         fetchEarners();
     }, [leaderboardPeriod]);
+
+    // Load more earners (infinite scroll)
+    const loadMoreEarners = async () => {
+        if (earnersLoadingMore || !earnersHasMore) return;
+        setEarnersLoadingMore(true);
+        const nextPage = earnersPage + 1;
+        try {
+            const result = await fetchLeaderboardStats('earners', leaderboardPeriod, 10, nextPage);
+            if (result.success) {
+                const more = result.data as LeaderboardUser[];
+                if (more.length < 10) setEarnersHasMore(false);
+                if (more.length > 0) {
+                    setTopEarners(prev => {
+                        const existingIds = new Set(prev.map(e => e.id));
+                        const unique = more.filter(e => !existingIds.has(e.id));
+                        return [...prev, ...unique];
+                    });
+                    setEarnersPage(nextPage);
+                }
+            } else {
+                setEarnersHasMore(false);
+            }
+        } catch (e) {
+            console.error('Error loading more earners:', e);
+        } finally {
+            setEarnersLoadingMore(false);
+        }
+    };
+
+    // IntersectionObserver for earners infinite scroll (inside scrollable container)
+    useEffect(() => {
+        const scrollEl = earnersListRef.current;
+        if (!scrollEl) return;
+        const observer = new IntersectionObserver(
+            entries => {
+                if (entries[0].isIntersecting && earnersHasMore && !earnersLoadingMore) {
+                    loadMoreEarners();
+                }
+            },
+            { root: scrollEl, threshold: 0.1 }
+        );
+        if (earnersSentinelRef.current) observer.observe(earnersSentinelRef.current);
+        return () => observer.disconnect();
+    }, [earnersHasMore, earnersLoadingMore, earnersPage]);
 
     // Fetch Most Voted whenever period changes
     useEffect(() => {
@@ -342,7 +409,7 @@ export default function BattlePage() {
     return (
         <div className="min-h-screen bg-background pt-16 relative overflow-hidden">
 
-            <div className="relative z-10 flex flex-col items-center justify-start xl:justify-center min-h-0 xl:min-h-[calc(100vh-4rem)] w-full max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4 md:pt-20">
+            <div className="relative z-10 flex flex-col items-center justify-start xl:justify-center min-h-0 xl:min-h-[calc(100vh-4rem)] w-full max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-4 md:pt-8">
                 <div className="max-w-md md:max-w-5xl mx-auto w-full">
                     
                     {/* Battle Card Container */}
@@ -403,8 +470,21 @@ export default function BattlePage() {
 
                         {/* Arena Content */}
                         {loading || userLoading ? (
-                            <div className="flex justify-center items-center py-20">
-                                <Loader2 className="w-10 h-10 animate-spin text-primary" />
+                            <div className="relative flex flex-row gap-2 md:gap-8 lg:gap-12 items-center justify-center">
+                                {/* Left image skeleton */}
+                                <div className="flex-1 flex flex-col gap-3 md:gap-4">
+                                    <div className="w-full aspect-square rounded-2xl md:rounded-3xl bg-white/5 animate-pulse border-2 border-white/10" />
+                                    <div className="w-full h-8 md:h-14 rounded-xl md:rounded-2xl bg-white/5 animate-pulse" />
+                                </div>
+                                {/* VS badge skeleton */}
+                                <div className="absolute left-1/2 top-[40%] md:top-1/2 -translate-x-1/2 -translate-y-1/2 z-30">
+                                    <div className="w-8 h-8 md:w-14 md:h-14 rounded-full bg-red-900/40 border-2 border-red-800/30 animate-pulse" />
+                                </div>
+                                {/* Right image skeleton */}
+                                <div className="flex-1 flex flex-col gap-3 md:gap-4">
+                                    <div className="w-full aspect-square rounded-2xl md:rounded-3xl bg-white/5 animate-pulse border-2 border-white/10" />
+                                    <div className="w-full h-8 md:h-14 rounded-xl md:rounded-2xl bg-white/5 animate-pulse" />
+                                </div>
                             </div>
                         ) : !battlePair ? (
                             <div className="text-center py-20 bg-white/5 rounded-2xl border border-white/5">
@@ -659,8 +739,48 @@ export default function BattlePage() {
                             </div>
 
                             {earnersLoading ? (
-                                <div className="flex items-center justify-center py-20">
-                                    <Loader2 className="w-8 h-8 text-purple-400 animate-spin" />
+                                <div className="space-y-4">
+                                    {/* Banner Podium skeleton */}
+                                    <div className="w-full max-w-4xl mx-auto mb-2 px-2">
+                                        <div className="flex flex-row items-end justify-center w-full min-h-[200px] md:min-h-[340px] gap-2 md:gap-6">
+                                            {/* Rank 2 */}
+                                            <div className="w-[30%] max-w-[160px] h-[195px] md:h-[260px] bg-white/5 animate-pulse border-t-2 border-x border-white/10 rounded-t-sm" />
+                                            {/* Rank 1 */}
+                                            <div className="w-[36%] max-w-[200px] h-[235px] md:h-[320px] bg-primary/5 animate-pulse border-t-4 border-x border-yellow-500/20 rounded-t-sm z-10 -mx-2 shadow-[0_0_30px_rgba(234,179,8,0.05)]" />
+                                            {/* Rank 3 */}
+                                            <div className="w-[30%] max-w-[160px] h-[195px] md:h-[260px] bg-white/5 animate-pulse border-t-2 border-x border-white/10 rounded-t-sm" />
+                                        </div>
+                                    </div>
+                                    {/* List rows skeleton */}
+                                    <div className="bg-card/40 backdrop-blur-md rounded-2xl border border-white/10 divide-y divide-white/5 overflow-hidden shadow-xl mx-auto max-w-3xl">
+                                        {[...Array(5)].map((_, i) => (
+                                            <div key={i} className="flex items-center gap-4 px-4 sm:px-6 py-3 sm:py-4">
+                                                <div className="w-6 h-3.5 bg-white/10 rounded animate-pulse flex-none" />
+                                                <div className="w-10 h-10 rounded-full bg-white/10 animate-pulse flex-none" />
+                                                <div className="flex-1 space-y-2">
+                                                    <div className="w-28 h-3.5 bg-white/10 rounded animate-pulse" />
+                                                    <div className="w-44 h-2.5 bg-white/5 rounded animate-pulse hidden sm:block" />
+                                                </div>
+                                                <div className="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-lg border border-white/5">
+                                                    <div className="w-6 h-4 bg-white/10 rounded animate-pulse" />
+                                                    <div className="w-3.5 h-3.5 rounded-full bg-white/10 animate-pulse" />
+                                                </div>
+                                            </div>
+                                        ))}
+                                        {/* Purple pinned row skeleton */}
+                                        <div className="border-t border-purple-500/20 bg-purple-900/10 flex items-center gap-4 px-4 sm:px-6 py-3 sm:py-4">
+                                            <div className="w-6 h-3.5 bg-purple-500/20 rounded animate-pulse flex-none" />
+                                            <div className="w-10 h-10 rounded-full bg-purple-500/20 animate-pulse border-2 border-purple-500/30 flex-none" />
+                                            <div className="flex-1 space-y-2">
+                                                <div className="w-24 h-3.5 bg-purple-500/20 rounded animate-pulse" />
+                                                <div className="w-36 h-2.5 bg-purple-500/10 rounded animate-pulse hidden sm:block" />
+                                            </div>
+                                            <div className="flex items-center gap-2 bg-purple-900/30 px-3 py-1.5 rounded-lg border border-purple-500/20">
+                                                <div className="w-6 h-4 bg-purple-500/20 rounded animate-pulse" />
+                                                <div className="w-3.5 h-3.5 rounded-full bg-purple-500/20 animate-pulse" />
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             ) : topEarners.length === 0 ? (
                                 <div className="text-center py-20 text-muted-foreground bg-card/40 rounded-xl border border-dashed border-white/5">
@@ -710,7 +830,7 @@ export default function BattlePage() {
                                                         </Link>
                                                         
                                                         {/* Score Block */}
-                                                        <div className="flex flex-col items-center mt-auto w-full pb-2">
+                                                        <div className="flex flex-col items-center mt-2 w-full pb-2">
                                                             <div className="flex items-center gap-1">
                                                                 <span className="text-white font-black text-xs md:text-lg">{topEarners[1].earnings.toLocaleString()}</span>
                                                                 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={14} height={14} className="w-3 h-3 md:w-4 md:h-4" />
@@ -832,7 +952,7 @@ export default function BattlePage() {
                                                         </Link>
                                                         
                                                         {/* Score Block */}
-                                                        <div className="flex flex-col items-center mt-auto w-full pb-2">
+                                                        <div className="flex flex-col items-center mt-2 w-full pb-2">
                                                             <div className="flex items-center gap-1">
                                                                 <span className="text-white font-black text-xs md:text-lg">{topEarners[2].earnings.toLocaleString()}</span>
                                                                 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={14} height={14} className="w-3 h-3 md:w-4 md:h-4" />
@@ -859,11 +979,17 @@ export default function BattlePage() {
                                     {/* 2. Remaining Users List (Boxed Container) */}
                                     <div className="mx-auto max-w-4xl bg-[#0A0A0B] rounded-2xl border border-white/20 shadow-xl overflow-hidden flex flex-col relative z-0">
                                         
-                                        {/* Scrollable List */}
+                                        {/* Scrollable List with Infinite Scroll */}
                                         {topEarners.length > 3 && (
                                             <div className="divide-y divide-white/20 overflow-hidden relative z-0 bg-[#0A0A0B]">
-                                                <div className="max-h-[300px] md:max-h-[400px] overflow-y-auto custom-scrollbar">
+                                                <div
+                                                    ref={earnersListRef}
+                                                    className="max-h-[300px] md:max-h-[400px] overflow-y-auto custom-scrollbar"
+                                                >
                                                     {topEarners.slice(3).map((earner, i) => {
+                                                        // Skip current user — they appear in the pinned My Rank row
+                                                        if (user && earner.id === user.id) return null;
+
                                                         const index = i + 3;
                                                         const nextEarner = topEarners[index - 1];
                                                         const joulesToOvertake = nextEarner ? Math.max(0, nextEarner.earnings - earner.earnings + 1) : 0;
@@ -872,7 +998,7 @@ export default function BattlePage() {
                                                                 key={earner.id}
                                                                 initial={{ opacity: 0, y: 10 }}
                                                                 animate={{ opacity: 1, y: 0 }}
-                                                                transition={{ delay: (i + 3) * 0.05 }}
+                                                                transition={{ delay: Math.min(i, 10) * 0.05 }}
                                                                 className="block transition-all duration-300"
                                                             >
                                                                 <div className="flex items-center justify-between px-3 md:px-6 py-2 md:py-3 w-full h-full hover:bg-white/5 transition-colors group">
@@ -889,7 +1015,7 @@ export default function BattlePage() {
                                                                         </Avatar>
                                                                     </Link>
 
-                                                                    {/* Name & Mobile Stats */}
+                                                                    {/* Name */}
                                                                     <div className="flex-1 min-w-0 flex flex-col justify-center">
                                                                         <Link href={`/users/${earner.name}`} className="hover:underline underline-offset-2 decoration-primary/50 w-fit">
                                                                             <span className="text-[10px] md:text-sm font-bold text-white truncate block">
@@ -903,7 +1029,7 @@ export default function BattlePage() {
                                                                         +{joulesToOvertake.toLocaleString()} Joules to overtake #{index}
                                                                     </div>
                                                                     
-                                                                    {/* Simple Joules Pill */}
+                                                                    {/* Joules Pill */}
                                                                     <div className="flex items-center gap-1 bg-white/5 px-1.5 py-0.5 md:px-2 md:py-1 rounded-full border border-white/5 shrink-0">
                                                                         <span className="font-bold text-white text-[10px] md:text-sm">{earner.earnings.toLocaleString()}</span>
                                                                         <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joule" width={14} height={14} className="w-3 h-3 md:w-4 md:h-4" />
@@ -912,6 +1038,13 @@ export default function BattlePage() {
                                                             </motion.div>
                                                         );
                                                     })}
+
+                                                    {/* Infinite scroll sentinel — inside scrollable div */}
+                                                    <div ref={earnersSentinelRef} className="py-3 flex justify-center">
+                                                        {earnersLoadingMore && (
+                                                            <Loader2 className="w-5 h-5 text-primary animate-spin" />
+                                                        )}
+                                                    </div>
                                                 </div>
                                             </div>
                                         )}
@@ -1311,6 +1444,15 @@ export default function BattlePage() {
                                             </div>
                                             <p className="text-xs text-primary font-bold">{selectedHistoryBattle.left?.creator}</p>
                                          </div>
+                                         <Button
+                                             size="sm"
+                                             variant="secondary"
+                                             className="mt-3 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/10 gap-1.5 text-[10px] font-medium"
+                                             onClick={(e) => { e.stopPropagation(); handleCopyRecapPrompt('left'); }}
+                                         >
+                                             {copiedRecapSide === 'left' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                                             {copiedRecapSide === 'left' ? 'Copied!' : 'Copy Prompt'}
+                                         </Button>
                                     </div>
                                 </div>
 
@@ -1347,6 +1489,15 @@ export default function BattlePage() {
                                             </div>
                                             <p className="text-xs text-primary font-bold">{selectedHistoryBattle.right?.creator}</p>
                                          </div>
+                                         <Button
+                                             size="sm"
+                                             variant="secondary"
+                                             className="mt-3 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/10 gap-1.5 text-[10px] font-medium"
+                                             onClick={(e) => { e.stopPropagation(); handleCopyRecapPrompt('right'); }}
+                                         >
+                                             {copiedRecapSide === 'right' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                                             {copiedRecapSide === 'right' ? 'Copied!' : 'Copy Prompt'}
+                                         </Button>
                                     </div>
                                 </div>
                              </div>
