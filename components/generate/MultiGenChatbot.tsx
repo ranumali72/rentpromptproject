@@ -579,7 +579,7 @@ export const MultiGenChatbot = ({
       prompt:
         msg.role === "assistant"
           ? messages[messages.indexOf(msg) - 1]?.content?.prompt ||
-            messages[messages.indexOf(msg) - 1]?.content // Try to get prompt from previous user msg
+          messages[messages.indexOf(msg) - 1]?.content // Try to get prompt from previous user msg
           : "",
       image: msg.content,
       modelId: selectedModel?.id,
@@ -1413,6 +1413,7 @@ export const MultiGenChatbot = ({
           content: accumulatedContent,
           type: "text",
           modelName: selectedModel.name,
+          sources: webSources,
           timestamp: Date.now(),
         };
 
@@ -1458,11 +1459,11 @@ export const MultiGenChatbot = ({
               prev.map((c) =>
                 c.id === saveChatId
                   ? {
-                      ...c,
-                      messages: updatedMessages,
-                      ...(newTitle ? { title: newTitle } : {}),
-                      updatedAt: new Date().toISOString(),
-                    }
+                    ...c,
+                    messages: updatedMessages,
+                    ...(newTitle ? { title: newTitle } : {}),
+                    updatedAt: new Date().toISOString(),
+                  }
                   : c,
               ),
             );
@@ -1690,11 +1691,11 @@ export const MultiGenChatbot = ({
                 prev.map((c) =>
                   c.id === saveChatId
                     ? {
-                        ...c,
-                        messages: updatedMessages,
-                        ...(newTitle ? { title: newTitle } : {}),
-                        updatedAt: new Date().toISOString(),
-                      }
+                      ...c,
+                      messages: updatedMessages,
+                      ...(newTitle ? { title: newTitle } : {}),
+                      updatedAt: new Date().toISOString(),
+                    }
                     : c,
                 ),
               );
@@ -2153,7 +2154,7 @@ export const MultiGenChatbot = ({
                 </div>
                 <div className="p-4 overflow-y-auto max-h-[60vh] no-scrollbar">
                   {selectedModel?.settings &&
-                  Object.keys(selectedModel.settings).length > 0 ? (
+                    Object.keys(selectedModel.settings).length > 0 ? (
                     <ModelSettings
                       settings={modelSettings}
                       model={selectedModel}
@@ -2261,10 +2262,10 @@ export const MultiGenChatbot = ({
                         .toLowerCase()
                         .includes(chatSearchQuery.toLowerCase()),
                   ).length === 0 && (
-                    <p className="text-center text-muted-foreground py-8">
-                      No chats found
-                    </p>
-                  )}
+                      <p className="text-center text-muted-foreground py-8">
+                        No chats found
+                      </p>
+                    )}
                 </div>
               </div>
             </div>
@@ -2566,7 +2567,7 @@ export const MultiGenChatbot = ({
                               <button className="flex items-center justify-center w-12 h-12 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition-all shrink-0">
                                 {React.createElement(
                                   tabs.find((t) => t.id === activeTab)?.icon ||
-                                    Type,
+                                  Type,
                                   { className: "w-6 h-6" },
                                 )}
                               </button>
@@ -2636,7 +2637,7 @@ export const MultiGenChatbot = ({
                                       className={cn(
                                         "cursor-pointer flex items-center justify-between py-2",
                                         selectedModel?.id === m.id &&
-                                          "bg-primary/5",
+                                        "bg-primary/5",
                                       )}
                                     >
                                       <div className="flex items-center gap-2 min-w-0">
@@ -2671,7 +2672,7 @@ export const MultiGenChatbot = ({
                                           /img
                                         </span>
                                       ) : (m.type === "audio" ||
-                                          m.type === "video") &&
+                                        m.type === "video") &&
                                         m.costPerSecond ? (
                                         <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
                                           {parseFloat(
@@ -2882,7 +2883,7 @@ export const MultiGenChatbot = ({
                             <button className="hidden md:flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground shrink-0">
                               {React.createElement(
                                 tabs.find((t) => t.id === activeTab)?.icon ||
-                                  Type,
+                                Type,
                                 { className: "w-3 h-3" },
                               )}
                               <span>
@@ -2907,7 +2908,7 @@ export const MultiGenChatbot = ({
                                   className={cn(
                                     "cursor-pointer flex items-center gap-2",
                                     activeTab === tab.id &&
-                                      "bg-primary/10 text-primary font-medium",
+                                    "bg-primary/10 text-primary font-medium",
                                   )}
                                 >
                                   <Icon className="w-4 h-4" />
@@ -2991,7 +2992,7 @@ export const MultiGenChatbot = ({
                                       className={cn(
                                         "cursor-pointer flex items-center justify-between py-2",
                                         selectedModel?.id === m.id &&
-                                          "bg-primary/5",
+                                        "bg-primary/5",
                                       )}
                                     >
                                       <div className="flex items-center gap-2 min-w-0">
@@ -3013,8 +3014,8 @@ export const MultiGenChatbot = ({
 
                                       {/* Dynamic Pricing Display - Prioritize Usage Based */}
                                       {m.type === "text" &&
-                                      (m.inputTokenRate ||
-                                        m.outputTokenRate) ? (
+                                        (m.inputTokenRate ||
+                                          m.outputTokenRate) ? (
                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
                                           <Image
                                             src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
@@ -3055,7 +3056,7 @@ export const MultiGenChatbot = ({
                                           </span>
                                         </div>
                                       ) : (m.type === "audio" ||
-                                          m.type === "video") &&
+                                        m.type === "video") &&
                                         m.costPerSecond ? (
                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
                                           <Image

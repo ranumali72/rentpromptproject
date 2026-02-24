@@ -564,6 +564,7 @@ const Chatgpt = () => {
         return {
           ...out,
           output: '',
+          sources: [],
           loading: true,
           error: undefined
         };
@@ -586,6 +587,7 @@ const Chatgpt = () => {
         modelId,
         modelName: model?.name || 'Unknown Model',
         output: '',
+        sources: [],
         loading: shouldLoad,
         cost: model?.cost || 0,
         overrides,
@@ -608,6 +610,7 @@ const Chatgpt = () => {
         modelId,
         modelName: model?.name || 'Unknown Model',
         output: '',
+        sources: [],
         loading: true,
         cost: model?.cost || 0,
         overrides,
@@ -692,6 +695,7 @@ const Chatgpt = () => {
       let timeoutChecker: NodeJS.Timeout | null = null;
       let accumulatedContent = "";
       let usageData: any = {};
+      let currentSources: any[] = [];
 
       try {
         const token = getAuthToken();
@@ -816,12 +820,12 @@ const Chatgpt = () => {
                   }
 
                   if (data.type === 'sources' && data.sources) {
-                    const webSources = data.sources;
+                    currentSources = data.sources;
                     // Update sources in comparison outputs
                     setComparisonOutputs((prev) =>
                       prev.map((output) =>
                         output.modelId === modelId
-                          ? { ...output, sources: webSources }
+                          ? { ...output, sources: currentSources }
                           : output
                       )
                     );
@@ -835,7 +839,7 @@ const Chatgpt = () => {
                         ...lastTurn,
                         outputs: lastTurn.outputs.map((output) =>
                           output.modelId === modelId
-                            ? { ...output, sources: webSources }
+                            ? { ...output, sources: currentSources }
                             : output
                         )
                       };
@@ -920,7 +924,7 @@ const Chatgpt = () => {
         setComparisonOutputs((prev) =>
           prev.map((output) =>
             output.modelId === modelId
-              ? { ...output, output: accumulatedContent, loading: false }
+              ? { ...output, output: accumulatedContent, loading: false, sources: currentSources }
               : output
           )
         );
@@ -938,7 +942,7 @@ const Chatgpt = () => {
               outputs: turn.outputs.map((output) => ({
                 ...output,
                 ...(output.modelId === modelId
-                  ? { output: accumulatedContent, loading: false }
+                  ? { output: accumulatedContent, loading: false, sources: currentSources }
                   : {})
               }))
             };
@@ -992,6 +996,7 @@ const Chatgpt = () => {
           modelId,
           modelName: model?.name || 'Unknown Model',
           content: finalOutputContent,
+          sources: currentSources,
           cost,
         };
       } catch (error: any) {
@@ -1041,6 +1046,7 @@ const Chatgpt = () => {
             modelId,
             modelName: model?.name || 'Unknown Model',
             content: accumulatedContent,
+            sources: currentSources,
             cost: partialCost,
             isError: true, // Keep isError true to show "Paused" state
             error: 'Request canceled'
@@ -1075,6 +1081,7 @@ const Chatgpt = () => {
             modelId,
             modelName: model.name,
             content: errorMessage, // Save error message as content
+            sources: currentSources,
             cost: 0,
             isError: true
           };
@@ -1091,7 +1098,7 @@ const Chatgpt = () => {
     const results = await Promise.all(promises);
 
     // Filter out potential nulls (though we try to return objects now)
-    const assistantMessages = results.filter((result) => !!result) as { modelId: string; modelName: string; content: string; cost: number; isError?: boolean }[];
+    const assistantMessages = results.filter((result) => !!result) as { modelId: string; modelName: string; content: string; sources: any[]; cost: number; isError?: boolean }[];
 
     // Always save if we attempted generation, even if it failed
     if (assistantMessages.length > 0) {
@@ -1107,6 +1114,7 @@ const Chatgpt = () => {
           return {
             ...out,
             output: res.content,
+            sources: res.sources,
             loading: false,
             cost: res.cost,
             error: res.isError ? res.content : undefined
@@ -1208,6 +1216,7 @@ const Chatgpt = () => {
             modelName: newModel.name || 'Unknown Model',
             cost: newModel.cost || 0,
             output: shouldFetch ? '' : output.output,
+            sources: shouldFetch ? [] : (output.sources || []),
             loading: shouldFetch,
             error: undefined,
             overrides: modelOverrides[newModelId] || undefined,
@@ -1246,6 +1255,7 @@ const Chatgpt = () => {
             : prompt,
           key: 'prod',
           source: 'text-arena',
+          webSearchEnabled: webSearchEnabled,
         },
         url: null,
         settings: {
@@ -1280,6 +1290,7 @@ const Chatgpt = () => {
       const decoder = new TextDecoder();
       let accumulatedContent = "";
       let usageData: any = {};
+      let currentSources: any[] = [];
 
       if (reader) {
         while (true) {
@@ -1293,6 +1304,36 @@ const Chatgpt = () => {
             if (line.startsWith('data: ')) {
               try {
                 const data = JSON.parse(line.slice(6));
+
+                if (data.type === 'sources' && data.sources) {
+                  currentSources = data.sources;
+                  // Update sources in comparison outputs
+                  setComparisonOutputs((prev) =>
+                    prev.map((output) =>
+                      output.modelId === newModelId
+                        ? { ...output, sources: currentSources }
+                        : output
+                    )
+                  );
+
+                  // Also update in conversation messages
+                  setConversationMessages((prev) => {
+                    const lastTurnIndex = prev.length - 1;
+                    if (lastTurnIndex < 0) return prev;
+                    const lastTurn = prev[lastTurnIndex];
+                    const updatedTurn = {
+                      ...lastTurn,
+                      outputs: lastTurn.outputs.map((output) =>
+                        output.modelId === newModelId
+                          ? { ...output, sources: currentSources }
+                          : output
+                      )
+                    };
+                    const newMessages = [...prev];
+                    newMessages[lastTurnIndex] = updatedTurn;
+                    return newMessages;
+                  });
+                }
 
                 if (data.error) {
                   throw new Error(data.error);
@@ -1348,7 +1389,7 @@ const Chatgpt = () => {
                       ...lastTurn,
                       outputs: lastTurn.outputs.map((output) =>
                         output.modelId === newModelId
-                          ? { ...output, loading: false }
+                          ? { ...output, loading: false, sources: currentSources }
                           : output
                       )
                     };
@@ -1471,6 +1512,7 @@ const Chatgpt = () => {
 
     let accumulatedContent = "";
     let usageData: any = {};
+    let currentSources: any[] = [];
 
     try {
       const token = getAuthToken();
@@ -1489,6 +1531,7 @@ const Chatgpt = () => {
             : currentPrompt,
           key: 'prod',
           source: 'text-arena',
+          webSearchEnabled: webSearchEnabled,
         },
         url: null,
         settings: {
@@ -1538,6 +1581,17 @@ const Chatgpt = () => {
             if (line.startsWith('data: ')) {
               try {
                 const data = JSON.parse(line.slice(6));
+
+                if (data.type === 'sources' && data.sources) {
+                  currentSources = data.sources;
+                  setComparisonOutputs((prev) =>
+                    prev.map((output) =>
+                      output.modelId === modelId
+                        ? { ...output, sources: currentSources }
+                        : output
+                    )
+                  );
+                }
 
                 if (data.error) {
                   throw new Error(data.error);
@@ -1593,7 +1647,7 @@ const Chatgpt = () => {
                       ...lastTurn,
                       outputs: lastTurn.outputs.map((output) =>
                         output.modelId === modelId
-                          ? { ...output, loading: false }
+                          ? { ...output, loading: false, sources: currentSources }
                           : output
                       )
                     };
@@ -1863,6 +1917,7 @@ const Chatgpt = () => {
               type: 'text',
               modelName: out.modelName,
               isError: !!out.error,
+              sources: out.sources || [],
               timestamp: Date.now(),
             });
           });
@@ -1981,6 +2036,7 @@ const Chatgpt = () => {
               modelName: msg.modelName || model?.name || 'Unknown Model',
               output: isError ? '' : msg.content,
               error: isError ? msg.content : undefined,
+              sources: msg.sources || [],
               loading: false,
               cost: model?.cost || 0,
             });
