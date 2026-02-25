@@ -472,7 +472,8 @@ const Chatgpt = () => {
 
     const userBalance = (user as any)?.coinBalance || 0;
     const freeTextTokensUsed = (user as any)?.freeTextTokensUsed || 0;
-    const isWithinFreeTier = freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
+    const isVerified = (user as any)?.isVerified || false;
+    const isWithinFreeTier = isVerified && freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
 
     if (!isWithinFreeTier && userBalance < 0.1) {
       toast.error("You have insufficient balance, please recharge");
@@ -669,7 +670,8 @@ const Chatgpt = () => {
     // PRE-FLIGHT BALANCE CHECK - with free tier support
     const userBalance = (user as any)?.coinBalance || 0;
     const freeTextTokensUsed = (user as any)?.freeTextTokensUsed || 0;
-    const isWithinFreeTier = freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
+    const isVerified = (user as any)?.isVerified || false;
+    const isWithinFreeTier = isVerified && freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
 
     // Only block if NOT in free tier and balance is critically low
     if (!isWithinFreeTier && userBalance < 0.1) {
@@ -1278,7 +1280,8 @@ const Chatgpt = () => {
 
     const userBalance = (user as any)?.coinBalance || 0;
     const freeTextTokensUsed = (user as any)?.freeTextTokensUsed || 0;
-    const isWithinFreeTier = freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
+    const isVerified = (user as any)?.isVerified || false;
+    const isWithinFreeTier = isVerified && freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
 
     if (!isWithinFreeTier && userBalance < 0.1) {
       toast.error("You have insufficient balance, please recharge");
@@ -1578,7 +1581,8 @@ const Chatgpt = () => {
 
     const userBalance = (user as any)?.coinBalance || 0;
     const freeTextTokensUsed = (user as any)?.freeTextTokensUsed || 0;
-    const isWithinFreeTier = freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
+    const isVerified = (user as any)?.isVerified || false;
+    const isWithinFreeTier = isVerified && freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
 
     if (!isWithinFreeTier && userBalance < 0.1) {
       toast.error("You have insufficient balance, please recharge");
@@ -2663,7 +2667,7 @@ const Chatgpt = () => {
                       </div>
 
                       {/* FREE TIER USAGE INDICATOR */}
-                      {user && (user as any)?.freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT && (
+                      {user && (user as any)?.isVerified && (user as any)?.freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT && (
                         <div className="flex justify-center mt-4">
                           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] md:text-xs">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -2794,7 +2798,7 @@ const Chatgpt = () => {
                     <div className="py-1 bg-transparent">
                       <div className="max-w-4xl mx-auto px-2 z-[60] relative">
                         {/* FREE TIER USAGE INDICATOR */}
-                        {user && (user as any)?.freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT && (
+                        {user && (user as any)?.isVerified && (user as any)?.freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT && (
                           <div className="flex justify-center mb-2">
                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px]">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
