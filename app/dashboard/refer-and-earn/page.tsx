@@ -55,7 +55,8 @@ interface NextMilestone {
 
 interface ReferralStats {
   referralCode: string;
-  totalReferred: number;
+  totalReferred: number;    // verified only (for milestone)
+  totalReferrals: number;   // all including pending
   totalEarned: number;
   referralLink: string;
   config: ReferralConfig | null;
@@ -117,6 +118,7 @@ export default function ReferAndEarnPage() {
   const [stats, setStats] = useState<ReferralStats>({
     referralCode: "LOADING...",
     totalReferred: 0,
+    totalReferrals: 0,
     totalEarned: 0,
     referralLink: "",
     config: null,
@@ -177,6 +179,7 @@ export default function ReferAndEarnPage() {
            setStats({
               referralCode: code,
               totalReferred: data.referralCounts || 0,
+              totalReferrals: data.totalReferrals ?? data.referralCounts ?? 0,
               totalEarned: data.referralTotalEarned || 0,
               referralLink: code !== "Generate" ? `${window.location.origin}/sign-up?ref=${code}` : "",
               config: data.currentConfig || null,
@@ -472,12 +475,19 @@ export default function ReferAndEarnPage() {
                      showCoin
                      className="text-emerald-400 bg-emerald-950/10 border-emerald-500/20"
                   />
+                  <StatsCard 
+                   title="Total Referred" 
+                   value={stats.totalReferrals} 
+                   icon={Users} 
+                   className="text-muted-foreground bg-muted/10 border-border/30"
+                />
                 <StatsCard 
-                   title="Friends Referred" 
+                   title="Verified Referred" 
                    value={stats.totalReferred} 
                    icon={Users} 
                    className="text-blue-400 bg-blue-950/10 border-blue-500/20"
                 />
+                
              </div>
           </div>
 
