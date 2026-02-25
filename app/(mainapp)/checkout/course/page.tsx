@@ -12,6 +12,7 @@ const CourseCheckout = () => {
   const router = useRouter();
   const [isChecking, setIsChecking] = useState(true);
   const [existingOrderId, setExistingOrderId] = useState<string | null>(null); // Store order ID
+  const [paymentDetails, setPaymentDetails] = useState<any>(null); // Store payment details from backend
   const hasChecked = useRef(false); // Prevent duplicate API calls
 
   const packageId = searchParams.get("packageId");
@@ -20,10 +21,30 @@ const CourseCheckout = () => {
   const userName = searchParams.get("userName");
   const userEmail = searchParams.get("userEmail");
   const userPhone = searchParams.get("userPhone");
+  
+  // Coupon params (fallback if backend doesn't return payment details)
+  const couponCode = searchParams.get("couponCode");
+  const originalAmount = searchParams.get("originalAmount");
+  const discountAmount = searchParams.get("discountAmount");
 
-  const baseAmount = parseInt(packageAmount || "0");
-  const gatewayCharge = Math.round(baseAmount * 0.02); // 2% gateway charge
+  // Use payment details from backend if available, otherwise use URL params
+  // baseAmount should be the FINAL price after discount (what user will pay)
+  const baseAmount = paymentDetails?.amount || parseInt(packageAmount || "0");
+  const originalPrice = paymentDetails?.originalAmount || (originalAmount ? parseInt(originalAmount) : null);
+  const discount = paymentDetails?.discountAmount || (discountAmount ? parseInt(discountAmount) : 0);
+  const appliedCoupon = paymentDetails?.couponApplied || (couponCode ? { code: couponCode } : null);
+  const gatewayCharge = Math.round(baseAmount * 0.02); // 2% gateway charge on DISCOUNTED price
   const finalAmount = baseAmount + gatewayCharge;
+  
+  // console.log('💵 Checkout Calculations:', {
+  //   paymentDetails,
+  //   baseAmount,
+  //   originalPrice,
+  //   discount,
+  //   appliedCoupon,
+  //   gatewayCharge,
+  //   finalAmount
+  // });
 
   // Check for duplicate purchase on page load
   useEffect(() => {
@@ -50,6 +71,7 @@ const CourseCheckout = () => {
               name: userName,
               email: userEmail,
               phone: userPhone,
+              couponCode: couponCode || undefined, // Pass coupon code if available
             }),
           }
         );
@@ -99,13 +121,15 @@ const CourseCheckout = () => {
           return;
         }
 
-        // Paid course - store order ID for payment handlers
+        // Paid course - store order ID and payment details for payment handlers
         if (
           data.success &&
           data.order &&
           data.paymentDetails?.requiresPayment
         ) {
+          
           setExistingOrderId(data.order.id);
+          setPaymentDetails(data.paymentDetails); // Store payment details from backend
         }
 
         // Not a duplicate and requires payment, show checkout page
@@ -121,7 +145,9 @@ const CourseCheckout = () => {
   }, [packageId, userEmail, userName, userPhone, packageName, router]);
 
   const formatIndianNumber = (number: number | string) => {
-    const numStr = number.toString();
+    // Round to 2 decimal places first to avoid floating point precision issues
+    const rounded = typeof number === 'number' ? parseFloat(number.toFixed(2)) : parseFloat(parseFloat(number).toFixed(2));
+    const numStr = rounded.toString();
     const parts = numStr.split(".");
     let wholePart = parts[0];
     const decimalPart = parts[1] || "";
@@ -332,12 +358,37 @@ const CourseCheckout = () => {
                   <span>Course Name:</span>
                   <span className="font-semibold">{packageName}</span>
                 </div>
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Course Price:</span>
-                  <span className="font-semibold">
-                    ₹{formatIndianNumber(baseAmount)}
-                  </span>
-                </div>
+                
+                {/* Show original price if coupon applied */}
+                {appliedCoupon && originalPrice ? (
+                  <>
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Original Price:</span>
+                      <span className="font-semibold line-through">
+                        ₹{formatIndianNumber(originalPrice)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-green-600">
+                      <span>Discount ({appliedCoupon.code}):</span>
+                      <span className="font-semibold">
+                        -₹{formatIndianNumber(discount)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Discounted Price:</span>
+                      <span className="font-semibold text-green-600">
+                        ₹{formatIndianNumber(baseAmount)}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Course Price:</span>
+                    <span className="font-semibold">
+                      ₹{formatIndianNumber(baseAmount)}
+                    </span>
+                  </div>
+                )}
 
                 {baseAmount > 0 && (
                   <div className="flex justify-between text-muted-foreground">
