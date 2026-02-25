@@ -307,7 +307,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
             const urlMode = searchParams.get('mode');
             // Handle Deep Linking for Modes (Battle/Remix) - GLOBAL ACCESS (Auth not required to view)
             if (urlMode === 'battle') {
-                window.location.href = '/community/battle';
+                window.location.href = '/generate/ai-chat/prompt-battle';
             }
             if (urlMode === 'remix') {
                 setShowRemixGallery(true);
@@ -1819,7 +1819,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                     onUpdateChat={(chatId, newTitle) => {
                         setChats(prev => prev.map(c => c.id === chatId ? { ...c, title: newTitle } : c));
                     }}
-                    onShowBattleArena={() => window.location.href = '/community/battle'}
+                    onShowBattleArena={() => window.location.href = '/generate/ai-chat/prompt-battle'}
                     onShowRemixGallery={() => setShowRemixGallery(true)}
                 />
             )}
@@ -2322,7 +2322,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
                                                             <span>Community Remix</span>
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem
-                                                            onSelect={() => window.location.href = '/community/battle'}
+                                                            onSelect={() => window.location.href = '/generate/ai-chat/prompt-battle'}
                                                             className="cursor-pointer gap-2 md:hidden"
                                                         >
                                                             <Swords className="w-4 h-4" />

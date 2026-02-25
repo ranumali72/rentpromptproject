@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Trophy, Crown, Swords, Loader2, Sparkles, Info, Copy, Check, User, Cpu, Zap, Users, Star, ChevronLeft, ChevronRight, TrendingUp, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,13 +12,20 @@ import confetti from 'canvas-confetti';
 import { fetchBattlePairs, voteBattle, fetchLeaderboardStats, getMyRank, fetchBattleHistory, LeaderboardUser, LeaderboardGeneration, BattleHistoryItem } from '@/services/community/communityServices';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import TopGenerationsCarousel from '@/components/shared/TopGenerationsCarousel';
 
 interface BattlePair {
     left: any;
     right: any;
 }
 
-export default function BattlePage() {
+interface BattlePageContentProps {
+    topGenerationsLabel?: string;
+    withTopPadding?: boolean;
+}
+
+export default function BattlePage({ topGenerationsLabel = 'Top Generations', withTopPadding = false }: BattlePageContentProps = {}) {
+    const router = useRouter();
     // User state - fetch same way as MultiGenChatbot
     const [user, setUser] = useState<any>(null);
     const [userLoading, setUserLoading] = useState(true);
@@ -292,7 +300,7 @@ export default function BattlePage() {
         // Guest Guard - EXACT same as modal
         if (!user) {
             toast.error("Please login to vote in battle");
-            window.location.href = `/sign-in?from=${encodeURIComponent('/community/battle')}`;
+            window.location.href = `/sign-in?from=${encodeURIComponent('/generate/ai-chat/prompt-battle')}`;
             return;
         }
 
@@ -407,7 +415,7 @@ export default function BattlePage() {
     };
 
     return (
-        <div className="min-h-screen bg-background pt-16 relative overflow-hidden">
+        <div className={cn("min-h-screen bg-background relative overflow-hidden", withTopPadding && "pt-16")}>
 
             <div className="relative z-10 flex flex-col items-center justify-start xl:justify-center min-h-0 xl:min-h-[calc(100vh-4rem)] w-full max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-4 md:pt-8">
                 <div className="max-w-md md:max-w-5xl mx-auto w-full">
@@ -424,7 +432,7 @@ export default function BattlePage() {
                             >
                                 <h1 className="font-black uppercase tracking-wider text-white flex flex-row flex-wrap items-center justify-center gap-x-2 gap-y-0 md:gap-4 text-center leading-none">
                                     <span className="text-xl md:text-5xl text-yellow-500">⚔️</span>
-                                    <span className="text-xl sm:text-2xl md:text-5xl">PROMPT</span>
+                                    <span className="text-xl sm:text-2xl md:text-5xl text-secondary-foreground">PROMPT</span>
                                     <span className="text-xl sm:text-2xl md:text-5xl text-secondary-foreground">BATTLE ARENA</span>
                                     <span className="text-xl md:text-5xl text-yellow-500">⚔️</span>
                                 </h1>
@@ -698,8 +706,8 @@ export default function BattlePage() {
 
                     {/* Header */}
                     <div className="text-center space-y-2">
-                        <h2 className="text-2xl md:text-5xl font-black tracking-tight">
-                            Battle <span className="text-secondary-foreground">Hub</span>
+                        <h2 className="text-2xl md:text-5xl font-black tracking-tight text-secondary-foreground">
+                            Battle Hub
                         </h2>
                         <p className="text-muted-foreground max-w-2xl mx-auto">
                             The coliseum of creativity. Vote for your favorites and see who's dominating the arena.
@@ -728,7 +736,7 @@ export default function BattlePage() {
                                             className={cn(
                                                 "px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none",
                                                 leaderboardPeriod === period
-                                                    ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
+                                                    ? "bg-secondary-foreground/10 border-secondary-foreground text-secondary-foreground shadow-[0_0_10px_rgba(167,139,250,0.2)]"
                                                     : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
                                             )}
                                         >
@@ -790,7 +798,7 @@ export default function BattlePage() {
                                 <div className="space-y-2">
                                     {/* 1. Top 3 'Banner Podium' (Independent Section) */}
                                     <div className="w-full max-w-4xl mx-auto mb-2 relative z-10 px-2">
-                                         <div className="flex flex-row items-end justify-center w-full min-h-[200px] md:min-h-[340px] shrink-0 gap-2 md:gap-6">
+                                         <div className="flex flex-row items-end justify-center w-full min-h-[200px] md:min-h-[340px] shrink-0 gap-0">
                                             
                                             {/* Rank 2 (Left) */}
                                             {topEarners[1] && (
@@ -801,9 +809,7 @@ export default function BattlePage() {
                                                     className="relative w-[30%] max-w-[160px] h-[195px] md:h-[260px] flex flex-col hover:scale-105 transition-transform duration-300 group"
                                                 >
                                                     {/* Banner Shape Container */}
-                                                    <div className="absolute inset-0 bg-[#0f0f10] border-t-2 border-x border-slate-600 shadow-xl" 
-                                                         style={{ clipPath: 'polygon(0% 0%, 100% 0%, 100% 88%, 50% 100%, 0% 88%)' }}>
-                                                        {/* Gradient Removed */}
+                                                    <div className="absolute inset-0 bg-[#0f0f10] border border-white/10 shadow-xl">
                                                     </div>
 
                                                     <div className="relative z-10 flex flex-col items-center h-full pt-3 md:pt-6 pb-5 md:pb-8 px-1 text-center justify-start">
@@ -861,9 +867,7 @@ export default function BattlePage() {
                                                     className="relative w-[36%] max-w-[200px] h-[235px] md:h-[320px] flex flex-col z-20 -mx-2 hover:scale-105 transition-transform duration-300 group"
                                                 >
                                                     {/* Banner Shape */}
-                                                    <div className="absolute inset-0 bg-[#0f0f10] border-t-4 border-x border-yellow-500 shadow-[0_0_40px_rgba(234,179,8,0.1)]"
-                                                         style={{ clipPath: 'polygon(0% 0%, 100% 0%, 100% 88%, 50% 100%, 0% 88%)' }}>
-                                                        {/* Gradient Removed */}
+                                                    <div className="absolute inset-0 bg-[#0f0f10] border border-yellow-500/40 shadow-[0_0_30px_rgba(234,179,8,0.1)]">
                                                     </div>
 
                                                     <div className="relative z-10 flex flex-col items-center h-full pt-4 md:pt-10 pb-5 md:pb-12 px-1 text-center justify-start">
@@ -922,10 +926,8 @@ export default function BattlePage() {
                                                     transition={{ delay: 0.3 }}
                                                     className="relative w-[30%] max-w-[160px] h-[195px] md:h-[260px] flex flex-col hover:scale-105 transition-transform duration-300 group"
                                                 >
-                                                    {/* Banner Shape */}
-                                                    <div className="absolute inset-0 bg-[#0f0f10] border-t-2 border-x border-orange-700 shadow-xl" 
-                                                         style={{ clipPath: 'polygon(0% 0%, 100% 0%, 100% 88%, 50% 100%, 0% 88%)' }}>
-                                                        {/* Gradient Removed */}
+                                                    {/* Card Shape */}
+                                                    <div className="absolute inset-0 bg-[#0f0f10] border border-white/10 shadow-xl">
                                                     </div>
 
                                                     <div className="relative z-10 flex flex-col items-center h-full pt-3 md:pt-6 pb-5 md:pb-8 px-1 text-center justify-start">
@@ -981,7 +983,7 @@ export default function BattlePage() {
                                         
                                         {/* Scrollable List with Infinite Scroll */}
                                         {topEarners.length > 3 && (
-                                            <div className="divide-y divide-white/20 overflow-hidden relative z-0 bg-[#0A0A0B]">
+                                            <div className="divide-y divide-white/5 overflow-hidden relative z-0 bg-[#0A0A0B]">
                                                 <div
                                                     ref={earnersListRef}
                                                     className="max-h-[300px] md:max-h-[400px] overflow-y-auto custom-scrollbar"
@@ -1105,149 +1107,15 @@ export default function BattlePage() {
                             )}
                         </div>
 
-                        {/* Most Voted Prompts (Swapped Down) */}
-                        <div className="pt-8 border-t border-white/5 space-y-6">
-                            <div className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 gap-3 md:gap-0 mb-6">
-                                <h3 className="text-xl md:text-3xl font-black text-secondary-foreground">
-                                    Top Generations
-                                </h3>
-                                <div className="flex items-center gap-2">
-                                    {(['week', 'month', 'all'] as const).map((period) => (
-                                        <button
-                                            key={period}
-                                            onClick={() => setMostVotedPeriod(period)}
-                                            className={cn(
-                                                "px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none",
-                                                mostVotedPeriod === period
-                                                    ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
-                                                    : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
-                                            )}
-                                        >
-                                            {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {votedLoading ? (
-                                <div className="flex items-center justify-center py-20">
-                                    <Loader2 className="w-8 h-8 text-purple-400 animate-spin" />
-                                </div>
-                            ) : (
-                                <div className="relative w-full group/carousel">
-                                    {/* Navigation Buttons */}
-                                    {showLeftScroll && (
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                e.preventDefault();
-                                                scrollCarousel('left');
-                                            }}
-                                            className="absolute left-0 top-1/2 -translate-y-1/2 z-40 p-2 rounded-full bg-black/60 border border-white/10 text-white shadow-xl hover:bg-black/80 hover:scale-110 transition-all"
-                                        >
-                                            <ChevronLeft className="w-6 h-6" />
-                                        </button>
-                                    )}
-                                    {showRightScroll && (
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                e.preventDefault();
-                                                scrollCarousel('right');
-                                            }}
-                                            className="absolute right-0 top-1/2 -translate-y-1/2 z-40 p-2 rounded-full bg-black/60 border border-white/10 text-white shadow-xl hover:bg-black/80 hover:scale-110 transition-all"
-                                        >
-                                            <ChevronRight className="w-6 h-6" />
-                                        </button>
-                                    )}
-
-                                    {/* Horizontal Scroll Container */}
-                                    <div
-                                        ref={scrollContainerRef}
-                                        onScroll={checkScrollButtons}
-                                        className="flex overflow-x-auto gap-4 md:gap-8 pb-6 md:pb-12 snap-x mandatory no-scrollbar cursor-grab active:cursor-grabbing scroll-smooth"
-                                    >
-                                        <div className="shrink-0 md:w-0 snap-start" />
-                                        {mostVoted.length === 0 ? (
-                                             <div className="w-full h-40 flex items-center justify-center text-muted-foreground border border-dashed rounded-xl shrink-0">
-                                                No voted prompts available
-                                             </div>
-                                        ) : (
-                                            mostVoted.map((gen, index) => (
-                                                <motion.div
-                                                    key={gen.id}
-                                                    initial={{ opacity: 0, scale: 0.9 }}
-                                                    whileInView={{ opacity: 1, scale: 1 }}
-                                                    viewport={{ once: true }}
-                                                    transition={{ delay: index * 0.05 }}
-                                                    className="group relative flex-none w-[160px] md:w-[240px] aspect-[2/3] snap-start pt-4"
-                                                >
-                                                    {/* Big Rank Number */}
-                                                    <div className="absolute -left-2 md:-left-6 bottom-0 z-20 text-[6rem] md:text-[9rem] leading-none font-black text-transparent select-none transition-opacity duration-300 group-hover:opacity-0"
-                                                         style={{
-                                                             WebkitTextStroke: '2px rgba(255,255,255,0.3)',
-                                                         }}>
-                                                        {index + 1}
-                                                    </div>
-                                                    <div className="absolute -left-2 md:-left-6 bottom-0 z-40 text-[6rem] md:text-[9rem] leading-none font-black text-black/50 select-none transition-opacity duration-300 group-hover:opacity-0">
-                                                        {index + 1}
-                                                    </div>
-
-                                                    {/* Card Container */}
-                                                    <div className="relative w-full h-full rounded-2xl overflow-hidden bg-card border border-white/10 shadow-2xl transition-transform duration-300 group-hover:scale-105 group-hover:z-30 group-hover:shadow-[0_0_30px_rgba(168,85,247,0.3)]">
-
-                                                        {/* Image */}
-                                                        {gen.imageUrl ? (
-                                                            <Image
-                                                                src={gen.imageUrl}
-                                                                alt="Generation"
-                                                                fill
-                                                                className="object-cover transition-transform duration-700 group-hover:scale-110"
-                                                            />
-                                                        ) : (
-                                                            <div className="w-full h-full flex items-center justify-center bg-secondary text-muted-foreground">
-                                                                <Sparkles className="w-8 h-8 opacity-20" />
-                                                            </div>
-                                                        )}
-
-                                                        {/* Gradient Overlay */}
-                                                        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-60 group-hover:opacity-90 transition-opacity" />
-
-                                                        {/* Hover Content */}
-                                                        <div className="absolute inset-0 flex flex-col justify-end p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/40 backdrop-blur-[2px]">
-                                                            <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 space-y-2">
-                                                                <p className="text-white font-bold line-clamp-2 text-sm leading-tight text-shadow-sm">"{gen.prompt}"</p>
-
-                                                                <div className="flex items-center justify-between text-xs pt-2 border-t border-white/10">
-                                                                    <div className="flex items-center gap-2 text-white/80 hover:text-primary transition-colors cursor-pointer">
-                                                                        <Avatar className="w-5 h-5 border border-white/20">
-                                                                            <AvatarImage src={typeof gen.user?.profileImage === 'string' ? gen.user.profileImage : gen.user?.profileImage?.url} />
-                                                                            <AvatarFallback className="text-[8px] bg-black">
-                                                                                {gen.creatorName?.charAt(0) || 'U'}
-                                                                            </AvatarFallback>
-                                                                        </Avatar>
-                                                                        <span className="truncate max-w-[80px]">{gen.creatorName || gen.user?.user_name || "Anon"}</span>
-                                                                    </div>
-                                                                    <div className="flex items-center gap-1 text-yellow-500 font-bold">
-                                                                        <Star className="w-3 h-3 fill-current" /> {gen.votes}
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-
-                                                        {/* Mobile Always-Visible Stats */}
-                                                        <div className="absolute bottom-2 right-2 flex md:hidden items-center gap-1 px-2 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-bold">
-                                                            <Star className="w-3 h-3 text-yellow-500 fill-current" />
-                                                            <span>{gen.votes}</span>
-                                                        </div>
-                                                    </div>
-                                                </motion.div>
-                                            ))
-                                        )}
-                                        <div className="flex-none md:w-0" />
-                                    </div>
-                                </div>
-                            )}
+                        {/* Most Voted Prompts - shared component */}
+                        <div className="pt-8 border-t border-white/5">
+                            <TopGenerationsCarousel
+                                title={topGenerationsLabel}
+                                generations={mostVoted}
+                                loading={votedLoading}
+                                period={mostVotedPeriod}
+                                onPeriodChange={setMostVotedPeriod}
+                            />
                         </div>
 
                         {/* BOTTOM: Battle History Section */}

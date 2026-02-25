@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { fetchTopRatedGenerations, fetchTopEarners, fetchLeaderboardStats, CommunityGeneration, LeaderboardUser } from "@/services/community/communityServices";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser } from "@/provider/User"; // Import User hook
+import TopGenerationsCarousel from "@/components/shared/TopGenerationsCarousel";
 
 interface TopEarner {
   id: string;
@@ -457,7 +458,7 @@ export default function CommunityEngagement() {
                                 className={cn(
                                     "px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none",
                                     timeFilter === period 
-                                        ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
+                                        ? "bg-secondary-foreground/10 border-secondary-foreground text-secondary-foreground shadow-[0_0_10px_rgba(167,139,250,0.2)]" 
                                         : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
                                 )}
                             >
@@ -592,7 +593,7 @@ export default function CommunityEngagement() {
                                     <span className="flex items-center gap-1"><LayoutGrid className="w-3 h-3 text-blue-400" /> Get Remixed by Others</span>
                                     <span className="flex items-center gap-1"><Sparkles className="w-3 h-3 text-yellow-400" /> Publish High-Performing Prompts</span>
                                 </div>
-                                <Button className="bg-primary text-white border-0 shadow-lg shadow-orange-900/20 font-bold" onClick={() => window.location.href='/community/battle'}>
+                                <Button className="bg-primary text-white border-0 shadow-lg shadow-orange-900/20 font-bold" onClick={() => window.location.href='/generate/ai-chat/prompt-battle'}>
                                     <Flame className="w-4 h-4 mr-2 fill-white" /> Start a Prompt Battle
                                 </Button>
                             </div>
@@ -605,176 +606,15 @@ export default function CommunityEngagement() {
                 </div>
             </div>
 
-            {/* 2. Hall of Fame (Netflix-style Carousel) */}
-            {/* 2. Hall of Fame (Netflix-style Carousel) */}
-            <div className="space-y-4">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 gap-3 md:gap-0">
-                    {/* Header Row: Title (Left) + View All (Right on Mobile) */}
-                    <div className="flex items-center justify-between w-full md:w-auto">
-                        <h3 className="text-xl md:text-3xl text-secondary-foreground font-black flex items-center gap-2">
-                            {/* <Trophy className="w-5 h-5 md:w-8 md:h-8 text-secondary-foreground fill-yellow-50/20" />  */}
-                            Hall of Fame
-                        </h3>
-                         <Link href="/generate/ai-chat?mode=remix" className="text-xs text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 md:hidden">
-                             View all <ArrowRight className="w-3 h-3" />
-                         </Link>
-                    </div>
-                    
-                    {/* Filters Row (Below on Mobile, Right on Desktop) */}
-                    <div className="flex items-center gap-4">
-                         {/* Desktop View All */}
-                         <div className="flex gap-2">
-                             {(['week', 'month', 'all'] as const).map((period) => (
-                                 <button
-                                     key={period}
-                                     onClick={(e) => {
-                                         e.stopPropagation();
-                                         e.preventDefault();
-                                         setHallOfFameFilter(period);
-                                     }}
-                                     className={cn(
-                                         "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
-                                         hallOfFameFilter === period 
-                                             ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
-                                             : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
-                                     )}
-                                 >
-                                     {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
-                                 </button>
-                             ))}
-                         </div>
-                         <Link href="/generate/ai-chat?mode=remix" className="text-xs text-muted-foreground hover:text-primary transition-colors hidden md:flex items-center gap-1">
-                             View all <ArrowRight className="w-3 h-3" />
-                         </Link>
-                    </div>
-                </div>
-
-                <div className="relative w-full group/carousel">
-                    {/* Navigation Buttons */}
-                    {showLeftScroll && !loadingGenerations && (
-                        <button 
-                            onClick={(e) => { 
-                                e.stopPropagation(); 
-                                e.preventDefault(); 
-                                scrollCarousel('left'); 
-                            }}
-                            className="absolute left-0 top-1/2 -translate-y-1/2 z-40 p-2 rounded-full bg-black/60 border border-white/10 text-white shadow-xl hover:bg-black/80 hover:scale-110 transition-all"
-                        >
-                            <ChevronLeft className="w-6 h-6" />
-                        </button>
-                    )}
-                    {showRightScroll && !loadingGenerations && (
-                        <button 
-                            onClick={(e) => { 
-                                e.stopPropagation(); 
-                                e.preventDefault(); 
-                                scrollCarousel('right'); 
-                            }}
-                            className="absolute right-0 top-1/2 -translate-y-1/2 z-40 p-2 rounded-full bg-black/60 border border-white/10 text-white shadow-xl hover:bg-black/80 hover:scale-110 transition-all"
-                        >
-                            <ChevronRight className="w-6 h-6" />
-                        </button>
-                    )}
-
-                    {/* Horizontal Scroll Container */}
-                    <div 
-                        ref={scrollContainerRef}
-                        onScroll={checkScrollButtons}
-                        className="flex overflow-x-auto gap-4 md:gap-8 pb-6 md:pb-12 snap-x mandatory no-scrollbar cursor-grab active:cursor-grabbing scroll-smooth"
-                    >
-                        <div className="shrink-0 md:w-0 snap-start" /> {/* Spacer for Rank 1 visibility */}
-                        {loadingGenerations ? (
-                           [...Array(6)].map((_, i) => (
-                               <div key={i} className="flex-none w-[140px] md:w-[200px] aspect-[2/3] rounded-xl bg-secondary/30 animate-pulse snap-center" />
-                           ))
-                        ) : topGenerations.length > 0 ? (
-                            topGenerations.slice(0, 10).map((gen, index) => (
-                                <motion.div 
-                                    key={gen.id}
-                                    initial={{ opacity: 0, scale: 0.9 }}
-                                    whileInView={{ opacity: 1, scale: 1 }}
-                                    viewport={{ once: true }}
-                                    transition={{ delay: index * 0.05 }}
-                                    className="group relative flex-none w-[160px] md:w-[240px] aspect-[2/3] snap-start pt-4"
-                                >
-                                    {/* Big Rank Number (Left Side Overlay) */}
-                                    <div className="absolute -left-2 md:-left-6 bottom-0 z-20 text-[6rem] md:text-[9rem] leading-none font-black text-transparent select-none transition-opacity duration-300 group-hover:opacity-0"
-                                         style={{ 
-                                             WebkitTextStroke: '2px rgba(255,255,255,0.3)', 
-                                         }}>
-                                        {index + 1}
-                                    </div>
-                                    {/* Inner white fill for contrast if needed, or keeping it outlined as per Netflix style often implies outline or big numbering */}
-                                    <div className="absolute -left-2 md:-left-6 bottom-0 z-40 text-[6rem] md:text-[9rem] leading-none font-black text-black/50 select-none transition-opacity duration-300 group-hover:opacity-0">
-                                        {index + 1}
-                                    </div>
-
-                                    {/* Card Container */}
-                                    <div className="relative w-full h-full rounded-2xl overflow-hidden bg-card border border-white/10 shadow-2xl transition-transform duration-300 group-hover:scale-105 group-hover:z-30 group-hover:shadow-[0_0_30px_rgba(var(--primary),0.3)]">
-                                        
-                                        {/* Image */}
-                                        {gen.imageUrl ? (
-                                            <Image 
-                                                src={gen.imageUrl} 
-                                                alt="Generation" 
-                                                fill 
-                                                className="object-cover transition-transform duration-700 group-hover:scale-110" 
-                                            />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center bg-secondary text-muted-foreground">
-                                                <Sparkles className="w-8 h-8 opacity-20" />
-                                            </div>
-                                        )}
-                                        
-                                        {/* Gradient Overlay */}
-                                        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-60 group-hover:opacity-90 transition-opacity" />
-
-                                        {/* Hover Content */}
-                                        <div className="absolute inset-0 flex flex-col justify-end p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/40 backdrop-blur-[2px]">
-                                            <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 space-y-2">
-                                                <p className="text-white font-bold line-clamp-2 text-sm leading-tight text-shadow-sm">"{gen.prompt}"</p>
-
-                                                <div className="flex items-center justify-between text-xs pt-2 border-t border-white/10">
-                                                    <Link 
-                                                        href={`/users/${gen.user?.username || gen.user?.user_name || 'anonymous'}`}
-                                                        onClick={(e) => e.stopPropagation()}
-                                                        className="flex items-center gap-2 text-white/80 hover:text-primary transition-colors cursor-pointer"
-                                                    >
-                                                        <Avatar className="w-5 h-5 border border-white/20">
-                                                            <AvatarImage src={typeof gen.user?.profileImage === 'string' ? gen.user.profileImage : gen.user?.profileImage?.url} />
-                                                            <AvatarFallback className="text-[8px] bg-black">
-                                                                {gen.user?.user_name?.charAt(0)}
-                                                            </AvatarFallback>
-                                                        </Avatar>
-                                                        <span className="truncate max-w-[80px]">{gen.user?.user_name || "Anon"}</span>
-                                                    </Link>
-                                                    <div className="flex items-center gap-1 text-yellow-500 font-bold">
-                                                        <Star className="w-3 h-3 fill-current" /> {gen.votes}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-
-                                        {/* Mobile Always-Visible Stats */}
-                                        <div className="absolute bottom-2 right-2 flex md:hidden items-center gap-1 px-2 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-bold">
-                                            <Star className="w-3 h-3 text-yellow-500 fill-current" />
-                                            <span>{gen.votes}</span>
-                                        </div>
-                                    </div>
-                                </motion.div>
-                            ))
-                        ) : (
-                             <div className="w-full h-40 flex items-center justify-center text-muted-foreground border border-dashed rounded-xl">
-                                No trending generations yet.
-                             </div>
-                        )}
-                        
-                        {/* Spacer for right padding scroll */}
-                        <div className="flex-none md:w-0" />
-                    </div>
-                </div>
-            </div>
+            {/* 2. Hall of Fame - shared carousel component */}
+            <TopGenerationsCarousel
+                title="Hall of Fame"
+                generations={topGenerations}
+                loading={loadingGenerations}
+                period={hallOfFameFilter}
+                onPeriodChange={setHallOfFameFilter}
+                viewAllHref="/generate/ai-chat?mode=remix"
+            />
 
         </div>
       </div>
