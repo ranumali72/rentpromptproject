@@ -90,7 +90,6 @@ const MultiModelInterface = () => {
     >
   >({});
   const [chatHistory, setChatHistory] = useState<ChatTurn[]>([]);
-  const [conversationId, setConversationId] = useState<string | null>(null);
   const [currentChatId, setCurrentChatId] = useState<string | null>(null); // Track current conversation for appending messages
   const currentChatIdRef = useRef<string | null>(null); // Ref for synchronous access
   const isSavingRef = useRef<boolean>(false); // Prevent concurrent saves
@@ -214,11 +213,9 @@ const MultiModelInterface = () => {
           const modelNames = incompatibleModels.map((m) => m.name).join(", ");
           const count = incompatibleModels.length;
           toast.warning(
-            `${count} model${
-              count > 1 ? "s" : ""
-            } don't accept images: ${modelNames}. Please add ${count} more model${
-              count > 1 ? "s" : ""
-            }.`,
+            count > 1
+              ? `The models ${modelNames} don't support image input, so they have been automatically removed.`
+              : `The model ${modelNames} doesn't support image input, so it has been automatically removed.`,
             { duration: 5000 },
           );
 
@@ -822,26 +819,6 @@ const MultiModelInterface = () => {
     setBase64Image(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
 
-    // Create conversation on first message
-    let currentConversationId = conversationId;
-    // if (!conversationId) {
-    //   try {
-    //     const { data: convData } = await axios.post(
-    //       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/conversations/create`,
-    //       { initialPrompt: currentPrompt },
-    //       { withCredentials: true },
-    //     );
-
-    //     if (convData.success) {
-    //       currentConversationId = convData.conversation.id;
-    //       setConversationId(currentConversationId);
-    //     }
-    //   } catch (error) {
-    //     console.error("Failed to create conversation:", error);
-    //     // Continue anyway - conversation history is optional
-    //   }
-    // }
-
     // Create chat in history BEFORE generation starts (for new chats only)
     if (!currentChatIdRef.current) {
       try {
@@ -953,7 +930,6 @@ const MultiModelInterface = () => {
           credentials: "include",
           signal: abortControllerRef.current.signal,
           body: JSON.stringify({
-            conversationId: currentConversationId,
             modelIds,
             obj: formObject,
             url: currentBase64,
@@ -1479,7 +1455,6 @@ const MultiModelInterface = () => {
   // New Chat Handler
   const handleNewChat = () => {
     setChatHistory([]);
-    setConversationId(null);
     setCurrentChatId(null); // Reset chat ID for new conversation
     currentChatIdRef.current = null; // Also reset ref
 
@@ -1495,7 +1470,6 @@ const MultiModelInterface = () => {
     if (deletedChatId === currentChatId) {
       // Reset chat state but keep sidebar open
       setChatHistory([]);
-      setConversationId(null);
       setCurrentChatId(null);
       currentChatIdRef.current = null;
 
@@ -2472,6 +2446,29 @@ const MultiModelInterface = () => {
                     </div>
                   </div>
                 )}
+
+                {/* Verification Banner — below input, only for unverified users */}
+                {!isAuthLoading &&
+                  checkUser &&
+                  checkUser.isVerified === false && (
+                    <div className="flex justify-center">
+                      <div className="w-max flex items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-[11px] font-medium">
+                        <Sparkles className="w-3 h-3 shrink-0" />
+                        <span>
+                          Verify your email to unlock{" "}
+                          <span className="font-semibold">
+                            free comparisons
+                          </span>
+                        </span>
+                        <a
+                          href="/verify-email"
+                          className="underline underline-offset-2 font-semibold hover:text-amber-500 whitespace-nowrap"
+                        >
+                          Verify now →
+                        </a>
+                      </div>
+                    </div>
+                  )}
               </div>
             </div>
           </div>
@@ -3311,6 +3308,28 @@ const MultiModelInterface = () => {
             {/* Bottom Input Bar */}
             <div className="px-4 pb-4 bg-background/80 backdrop-blur-lg border-t border-border/50 flex-shrink-0">
               <div className="max-w-4xl mx-auto relative">
+                {/* Verification Banner — results view, above input, only for unverified users */}
+                {!isAuthLoading &&
+                  checkUser &&
+                  checkUser.isVerified === false && (
+                    <div className="flex justify-center mb-2">
+                      <div className="w-max flex items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-[11px] font-medium">
+                        <Sparkles className="w-3 h-3 shrink-0" />
+                        <span>
+                          Verify your email to unlock{" "}
+                          <span className="font-semibold">
+                            free comparisons
+                          </span>
+                        </span>
+                        <a
+                          href="/verify-email"
+                          className="underline underline-offset-2 font-semibold hover:text-amber-500 whitespace-nowrap"
+                        >
+                          Verify now →
+                        </a>
+                      </div>
+                    </div>
+                  )}
                 {/* Free Generations Badge */}
                 {freeGenerationsRemaining > 0 && (
                   <div className="flex justify-center mb-2">
@@ -3323,28 +3342,6 @@ const MultiModelInterface = () => {
                   </div>
                 )}
                 <div className="relative bg-card/50 transition-all shadow-lg overflow-hidden">
-                  {/* File Preview */}
-                  {/* {base64Image && (
-                    <div className="flex flex-wrap gap-2 mb-3">
-                      <div className="relative group/file">
-                        <div className="w-12 h-12 md:w-14 md:h-14 rounded-lg overflow-hidden border border-[hsl(var(--border))] group-hover/file:border-[hsl(var(--primary))] transition-all shadow-sm">
-                          <Image
-                            src={base64Image}
-                            alt="Upload"
-                            fill
-                            className="object-cover rounded-lg"
-                            style={{ borderRadius: "0.5rem" }}
-                          />
-                        </div>
-                        <button
-                          onClick={removeImage}
-                          className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover/file:opacity-100 transition-opacity shadow-md hover:bg-red-600"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  )} */}
                   {base64Image && (
                     <div className="pt-3 pb-1 w-fit">
                       <div className="relative w-14 h-14 rounded-md overflow-hidden group border border-border/50 shadow-sm">
