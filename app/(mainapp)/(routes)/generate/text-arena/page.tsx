@@ -470,6 +470,16 @@ const Chatgpt = () => {
       return;
     }
 
+    const userBalance = (user as any)?.coinBalance || 0;
+    const freeTextTokensUsed = (user as any)?.freeTextTokensUsed || 0;
+    const isWithinFreeTier = freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
+
+    if (!isWithinFreeTier && userBalance < 0.1) {
+      toast.error("You have insufficient balance, please recharge");
+      setTimeout(() => router.push("/pricing"), 1500);
+      return;
+    }
+
     setIsEnhancing(true);
     try {
       // Use the first selected model or a default text model
@@ -656,6 +666,18 @@ const Chatgpt = () => {
     // Trigger initial chat creation (empty messages) immediately before models start
     saveChatHistory(newConversationTurn);
 
+    // PRE-FLIGHT BALANCE CHECK - with free tier support
+    const userBalance = (user as any)?.coinBalance || 0;
+    const freeTextTokensUsed = (user as any)?.freeTextTokensUsed || 0;
+    const isWithinFreeTier = freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
+
+    // Only block if NOT in free tier and balance is critically low
+    if (!isWithinFreeTier && userBalance < 0.1) {
+      toast.error("You have insufficient balance, please recharge");
+      setTimeout(() => router.push("/pricing"), 1500);
+      return;
+    }
+
     // Run all models in parallel (or just the zoomed one)
     const promises = selectedModels.map(async (modelId, index) => {
       // Skip if another model is zoomed in.
@@ -705,6 +727,8 @@ const Chatgpt = () => {
       let currentSources: any[] = [];
 
       try {
+        const model = allModels.find((m) => m.id === modelId);
+
         const token = getAuthToken();
         const headers: any = {
           'Content-Type': 'application/json',
@@ -712,6 +736,24 @@ const Chatgpt = () => {
 
         if (token) {
           headers['Authorization'] = `Bearer ${token}`;
+        }
+
+        // TOKEN CAPPING based on balance if not in free tier
+        const requestedMaxTokens = modelOverrides[modelId]?.maxTokens ?? settings.maxTokens;
+        let modelMaxTokens = requestedMaxTokens;
+
+        if (!isWithinFreeTier && model) {
+          const outputRate = model.outputTokenRate || 0;
+          if (outputRate > 0) {
+            const inputRate = model.inputTokenRate || 0;
+            const inputCost = (inputRate * (prompt.length / 4));
+            const remainingBalance = Math.max(0, userBalance - inputCost);
+            const maxAllowedTokens = Math.floor(remainingBalance / outputRate);
+
+            if (maxAllowedTokens < modelMaxTokens) {
+              modelMaxTokens = Math.max(10, maxAllowedTokens); // minimum 10 tokens
+            }
+          }
         }
 
         const requestPayload = {
@@ -736,9 +778,9 @@ const Chatgpt = () => {
             ...settings,
             ...modelOverrides[modelId],
             // Robust naming for backend compatibility
-            max_tokens: modelOverrides[modelId]?.maxTokens ?? settings.maxTokens,
-            maxtokens: modelOverrides[modelId]?.maxTokens ?? settings.maxTokens,
-            max_completion_tokens: modelOverrides[modelId]?.maxTokens ?? settings.maxTokens,
+            max_tokens: modelMaxTokens,
+            maxtokens: modelMaxTokens,
+            max_completion_tokens: modelMaxTokens,
             temperature: modelOverrides[modelId]?.temperature ?? settings.temperature,
             top_p: modelOverrides[modelId]?.topP ?? settings.topP,
             topP: modelOverrides[modelId]?.topP ?? settings.topP,
@@ -991,7 +1033,6 @@ const Chatgpt = () => {
         }
 
         // Deduct credits and collect cost
-        const model = allModels.find((m) => m.id === modelId);
         let cost = 0;
         if (model) {
           const purchaseResult = await handlePurchase(model, usageData || {});
@@ -1030,7 +1071,6 @@ const Chatgpt = () => {
                 usageData = { inputTokens: estimatedInputTokens, outputTokens: estimatedOutputTokens };
               }
 
-              const model = allModels.find(m => m.id === modelId);
               if (model) {
                 const purchaseResult = await handlePurchase(model, usageData);
                 partialCost = purchaseResult?.cost || 0;
@@ -1236,6 +1276,16 @@ const Chatgpt = () => {
       return;
     }
 
+    const userBalance = (user as any)?.coinBalance || 0;
+    const freeTextTokensUsed = (user as any)?.freeTextTokensUsed || 0;
+    const isWithinFreeTier = freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
+
+    if (!isWithinFreeTier && userBalance < 0.1) {
+      toast.error("You have insufficient balance, please recharge");
+      setTimeout(() => router.push("/pricing"), 1500);
+      return;
+    }
+
     const controller = new AbortController();
     abortControllersRef.current.set(newModelId, controller);
 
@@ -1249,11 +1299,23 @@ const Chatgpt = () => {
         headers['Authorization'] = `Bearer ${token}`;
       }
 
-      const appliedSettings = {
-        temperature: modelOverrides[newModelId]?.temperature ?? settings.temperature,
-        maxTokens: modelOverrides[newModelId]?.maxTokens ?? settings.maxTokens,
-        topP: modelOverrides[newModelId]?.topP ?? settings.topP,
-      };
+      // TOKEN CAPPING based on balance if not in free tier
+      const requestedMaxTokens = modelOverrides[newModelId]?.maxTokens ?? settings.maxTokens;
+      let modelMaxTokens = requestedMaxTokens;
+
+      if (!isWithinFreeTier && newModel) {
+        const outputRate = newModel.outputTokenRate || 0;
+        if (outputRate > 0) {
+          const inputRate = newModel.inputTokenRate || 0;
+          const inputCost = (inputRate * (prompt.length / 4));
+          const remainingBalance = Math.max(0, userBalance - inputCost);
+          const maxAllowedTokens = Math.floor(remainingBalance / outputRate);
+
+          if (maxAllowedTokens < modelMaxTokens) {
+            modelMaxTokens = Math.max(10, maxAllowedTokens); // minimum 10 tokens
+          }
+        }
+      }
 
       const requestPayload = {
         obj: {
@@ -1266,12 +1328,12 @@ const Chatgpt = () => {
         },
         url: null,
         settings: {
-          max_tokens: appliedSettings.maxTokens,
-          maxtokens: appliedSettings.maxTokens,
-          max_completion_tokens: appliedSettings.maxTokens,
-          temperature: appliedSettings.temperature,
-          top_p: appliedSettings.topP,
-          topP: appliedSettings.topP,
+          max_tokens: modelMaxTokens,
+          maxtokens: modelMaxTokens,
+          max_completion_tokens: modelMaxTokens,
+          temperature: modelOverrides[newModelId]?.temperature ?? settings.temperature,
+          top_p: modelOverrides[newModelId]?.topP ?? settings.topP,
+          topP: modelOverrides[newModelId]?.topP ?? settings.topP,
         },
       };
 
@@ -1514,6 +1576,16 @@ const Chatgpt = () => {
       return;
     }
 
+    const userBalance = (user as any)?.coinBalance || 0;
+    const freeTextTokensUsed = (user as any)?.freeTextTokensUsed || 0;
+    const isWithinFreeTier = freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
+
+    if (!isWithinFreeTier && userBalance < 0.1) {
+      toast.error("You have insufficient balance, please recharge");
+      setTimeout(() => router.push("/pricing"), 1500);
+      return;
+    }
+
     const controller = new AbortController();
     abortControllersRef.current.set(modelId, controller);
 
@@ -1531,6 +1603,24 @@ const Chatgpt = () => {
         headers['Authorization'] = `Bearer ${token}`;
       }
 
+      // TOKEN CAPPING based on balance if not in free tier
+      const requestedMaxTokens = modelOverrides[modelId]?.maxTokens ?? settings.maxTokens;
+      let modelMaxTokens = requestedMaxTokens;
+
+      if (!isWithinFreeTier && model) {
+        const outputRate = model.outputTokenRate || 0;
+        if (outputRate > 0) {
+          const inputRate = model.inputTokenRate || 0;
+          const inputCost = (inputRate * (currentPrompt.length / 4));
+          const remainingBalance = Math.max(0, userBalance - inputCost);
+          const maxAllowedTokens = Math.floor(remainingBalance / outputRate);
+
+          if (maxAllowedTokens < modelMaxTokens) {
+            modelMaxTokens = Math.max(10, maxAllowedTokens); // minimum 10 tokens
+          }
+        }
+      }
+
       const requestPayload = {
         obj: {
           prompt: settings.systemPrompt
@@ -1545,9 +1635,9 @@ const Chatgpt = () => {
           ...settings,
           ...modelOverrides[modelId],
           // Robust naming for backend compatibility
-          max_tokens: modelOverrides[modelId]?.maxTokens ?? settings.maxTokens,
-          maxtokens: modelOverrides[modelId]?.maxTokens ?? settings.maxTokens,
-          max_completion_tokens: modelOverrides[modelId]?.maxTokens ?? settings.maxTokens,
+          max_tokens: modelMaxTokens,
+          maxtokens: modelMaxTokens,
+          max_completion_tokens: modelMaxTokens,
           temperature: modelOverrides[modelId]?.temperature ?? settings.temperature,
           top_p: modelOverrides[modelId]?.topP ?? settings.topP,
           topP: modelOverrides[modelId]?.topP ?? settings.topP,
@@ -1671,7 +1761,6 @@ const Chatgpt = () => {
         }
       }
 
-      const model = allModels.find((m) => m.id === modelId);
       if (model) {
         const purchaseResult = await handlePurchase(model, usageData || {});
         const cost = purchaseResult?.cost || 0;
@@ -1813,8 +1902,8 @@ const Chatgpt = () => {
         : '/api/purchaseGenerateText';
 
       const requestBody = hasUsageBasedPricing
-        ? { modelId: model.id, usage }
-        : { modelId: model.id };
+        ? { modelId: model.id, usage, source: 'text-arena' }
+        : { modelId: model.id, source: 'text-arena' };
 
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}${endpoint}`,
@@ -2574,7 +2663,7 @@ const Chatgpt = () => {
                       </div>
 
                       {/* FREE TIER USAGE INDICATOR */}
-                      {user && (
+                      {user && (user as any)?.freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT && (
                         <div className="flex justify-center mt-4">
                           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] md:text-xs">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -2705,7 +2794,7 @@ const Chatgpt = () => {
                     <div className="py-1 bg-transparent">
                       <div className="max-w-4xl mx-auto px-2 z-[60] relative">
                         {/* FREE TIER USAGE INDICATOR */}
-                        {user && (
+                        {user && (user as any)?.freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT && (
                           <div className="flex justify-center mb-2">
                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px]">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>

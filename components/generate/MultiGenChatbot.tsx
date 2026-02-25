@@ -3226,7 +3226,7 @@ export const MultiGenChatbot = ({
                 {/* FREE TIER USAGE INDICATOR */}
                 {checkUser && (
                   <div className="flex justify-center mt-2">
-                    {activeTab === "text" && (
+                    {activeTab === "text" && (checkUser?.freeTextTokensUsed || 0) < 250000 && (
                       <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span className="text-emerald-600 dark:text-emerald-400 font-medium">
@@ -3346,7 +3346,7 @@ export const MultiGenChatbot = ({
                 {/* FREE TIER INDICATOR - Show ABOVE when there are messages */}
                 {checkUser && messages.length > 0 && (
                   <div className="flex justify-center mb-0 px-4 max-w-3xl mx-auto">
-                    {activeTab === "text" && (
+                    {activeTab === "text" && (checkUser?.freeTextTokensUsed || 0) < 250000 && (
                       <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span className="text-emerald-600 dark:text-emerald-400 font-medium">
