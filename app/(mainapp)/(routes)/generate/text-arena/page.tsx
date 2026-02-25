@@ -2,6 +2,7 @@
 
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import Loader from "@/components/Loader";
 import { toast } from "sonner";
@@ -2683,6 +2684,26 @@ const Chatgpt = () => {
                         </div>
                       )}
 
+                      {/* VERIFICATION PROMPT FOR UNVERIFIED USERS */}
+                      {user && !(user as any)?.isVerified && (
+                        <div className="flex justify-center mt-4">
+                          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-500">
+                            <div className="flex items-center gap-2">
+                              <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
+                              <p className="text-amber-700 dark:text-amber-400 text-xs font-">
+                                Please verify your email to unlock free tier limit.
+                              </p>
+                            </div>
+                            <Link
+                              href="/verify-email"
+                              className="text-amber-600 dark:text-amber-500 text-xs font-semibold hover:underline transition-all active:scale-95 ml-1"
+                            >
+                              Verify Now
+                            </Link>
+                          </div>
+                        </div>
+                      )}
+
                       <div className="flex justify-center w-full mt-2">
                         <PromptSuggestions
                           activeTab="text"
@@ -2810,6 +2831,26 @@ const Chatgpt = () => {
                                 ).toFixed(0)}
                                 K/{FREE_TEXT_TOKEN_LIMIT / 1000}K tokens left
                               </span>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* VERIFICATION PROMPT FOR UNVERIFIED USERS */}
+                        {user && !(user as any)?.isVerified && (
+                          <div className="flex justify-center mb-3">
+                            <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/20 shadow-sm">
+                              <div className="flex items-center gap-2">
+                                <Sparkles className="w-3 h-3 text-amber-500 animate-pulse" />
+                                <p className="text-amber-700 dark:text-amber-400 text-[10px] font-semibold">
+                                  Please verify your email to use free tier limit
+                                </p>
+                              </div>
+                              <Link
+                                href="/verify-email"
+                                className="text-amber-600 dark:text-amber-500 text-[10px] font-bold hover:underline transition-all active:scale-95 ml-1"
+                              >
+                                Verify Now
+                              </Link>
                             </div>
                           </div>
                         )}
