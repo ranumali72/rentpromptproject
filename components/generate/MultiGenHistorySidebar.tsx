@@ -23,6 +23,7 @@ interface MultiGenHistorySidebarProps {
     onSearchClick: () => void;
     onShowBattleArena?: () => void;
     onShowRemixGallery?: () => void;
+    onBack?: () => void;
 }
 
 export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
@@ -38,7 +39,8 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
     onUpdateChat,
     onSearchClick,
     onShowBattleArena,
-    onShowRemixGallery
+    onShowRemixGallery,
+    onBack
 }) => {
     const [searchQuery, setSearchQuery] = useState("");
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -144,8 +146,8 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                         : 'w-0 md:w-14 overflow-hidden md:overflow-visible md:items-center'
                 )}
             >
-                {/* Header with Toggle, New Chat, and Search Icons */}
-                <div className={`p-4 flex items-center justify-between ${!isOpen ? 'flex-col gap-4' : ''}`}>
+                {/* Header with Toggle, New Chat, Search Icons, and Back Button */}
+                <div className={`py-4 px-2 flex items-center justify-between ${!isOpen ? 'flex-col gap-4' : ''}`}>
                     <Button
                         variant="ghost"
                         size="icon"
@@ -176,11 +178,23 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                             >
                                 <Search size={18} />
                             </Button>
+                            {onBack && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={onBack}
+                                    className="h-8 px-3 text-xs font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-full flex items-center gap-1 transition-all duration-200"
+                                    title="Back"
+                                >
+                                    <ChevronLeft size={14} />
+                                    Back
+                                </Button>
+                            )}
                         </div>
                     )}
 
                     {!isOpen && (
-                        <div className="flex flex-col items-center gap-4">
+                        <div className="flex flex-col items-center gap-3">
                             <Button
                                 variant="ghost"
                                 size="icon"
@@ -199,9 +213,67 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                             >
                                 <Search size={18} />
                             </Button>
+                            {/* Community icons for collapsed sidebar */}
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={onShowBattleArena}
+                                className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-transparent"
+                                title="Prompt Battles"
+                            >
+                                <Swords size={18} className="text-yellow-500" />
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={onShowRemixGallery}
+                                className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-transparent"
+                                title="Remix Gallery"
+                            >
+                                <LayoutGrid size={18} className="text-purple-500" />
+                            </Button>
+                            {onBack && (
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={onBack}
+                                    className="h-8 w-8 text-white bg-violet-600 hover:bg-violet-700 rounded-full"
+                                    title="Back"
+                                >
+                                    <ChevronLeft size={16} />
+                                </Button>
+                            )}
                         </div>
                     )}
                 </div>
+
+                {/* Community Links - Visible when expanded (below header, above My Stuff) */}
+                {isOpen && (
+                    <div className="flex flex-col gap-1 md:gap-3 px-2 pb-2">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={onShowBattleArena}
+                            className="flex-1 h-9 text-sm text-muted-foreground hover:text-foreground justify-start gap-2 px-3 rounded-lg hover:bg-accent/50"
+                            title="Prompt Battles"
+                        >
+                            <Swords size={16} className="text-yellow-500" />
+                            <span>Prompt Battles</span>
+                            <span className="ml-auto text-[10px] font-semibold border border-gray-0.5 text-white px-1 py-0 rounded">New</span>
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={onShowRemixGallery}
+                            className="flex-1 h-9 text-sm text-muted-foreground hover:text-foreground justify-start gap-2 px-3 rounded-lg hover:bg-accent/50"
+                            title="Remix Gallery"
+                        >
+                            <LayoutGrid size={16} className="text-purple-500" />
+                            <span>Remix Gallery</span>
+                            <span className="ml-auto text-[10px] font-semibold border border-gray-0.5 text-white bg-transparent px-1 py-0 rounded">New</span>
+                        </Button>
+                    </div>
+                )}
 
                 {/* My Stuff Section - Only visible when sidebar is open */}
                 {isOpen && (
