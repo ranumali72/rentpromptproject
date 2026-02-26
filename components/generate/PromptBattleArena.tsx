@@ -26,9 +26,6 @@ export const PromptBattleArena = ({ isOpen, onClose, user }: PromptBattleArenaPr
   const [loading, setLoading] = useState(false);
   const [submittingVote, setSubmittingVote] = useState(false);
   const [copiedSide, setCopiedSide] = useState<"left" | "right" | null>(null);
-  // Track image loading states
-  const [leftImageLoaded, setLeftImageLoaded] = useState(false);
-  const [rightImageLoaded, setRightImageLoaded] = useState(false);
   // Keep track of visited battles in this session to prevent immediate repeats
   const [sessionVotedIds, setSessionVotedIds] = useState<Set<string>>(new Set());
   
@@ -56,9 +53,6 @@ export const PromptBattleArena = ({ isOpen, onClose, user }: PromptBattleArenaPr
   const loadBattle = async () => {
     setLoading(true);
     setHasVoted(null);
-    // Reset image loading states when loading new battle
-    setLeftImageLoaded(false);
-    setRightImageLoaded(false);
     try {
       // Retry logic if we get a duplicate
       let attempts = 0;
@@ -355,15 +349,6 @@ export const PromptBattleArena = ({ isOpen, onClose, user }: PromptBattleArenaPr
                         : "border-transparent hover:border-primary/50"
                     )}
                   >
-                      {/* Loading Skeleton */}
-                      {!leftImageLoaded && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-800 to-gray-900 animate-pulse">
-                          <div className="text-center">
-                            <Loader2 className="w-8 h-8 sm:w-10 sm:h-10 animate-spin text-primary mx-auto mb-2" />
-                            <span className="text-xs text-muted-foreground">Loading...</span>
-                          </div>
-                        </div>
-                      )}
                       <Image 
                         src={getImage(battlePair.left)} 
                         alt="Left" 
@@ -371,10 +356,8 @@ export const PromptBattleArena = ({ isOpen, onClose, user }: PromptBattleArenaPr
                         height={600}
                         className={cn(
                           "object-contain max-h-[35vh] sm:max-h-[45vh] md:max-h-[50vh] w-auto transition-all duration-500",
-                          hasVoted ? "blur-md scale-105" : "",
-                          !leftImageLoaded && "opacity-0"
+                          hasVoted ? "blur-md scale-105" : ""
                         )}
-                        onLoad={() => setLeftImageLoaded(true)}
                       />
                       {/* Post-Vote Overlay with Prompt */}
                       {hasVoted && (
@@ -487,15 +470,6 @@ export const PromptBattleArena = ({ isOpen, onClose, user }: PromptBattleArenaPr
                          : "border-transparent hover:border-primary/50"
                      )}
                    >
-                      {/* Loading Skeleton */}
-                      {!rightImageLoaded && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-800 to-gray-900 animate-pulse">
-                          <div className="text-center">
-                            <Loader2 className="w-8 h-8 sm:w-10 sm:h-10 animate-spin text-primary mx-auto mb-2" />
-                            <span className="text-xs text-muted-foreground">Loading...</span>
-                          </div>
-                        </div>
-                      )}
                       <Image 
                         src={getImage(battlePair.right)} 
                         alt="Right" 
@@ -503,10 +477,8 @@ export const PromptBattleArena = ({ isOpen, onClose, user }: PromptBattleArenaPr
                         height={600}
                         className={cn(
                           "object-contain max-h-[35vh] sm:max-h-[45vh] md:max-h-[50vh] w-auto transition-all duration-500",
-                          hasVoted ? "blur-md scale-105" : "",
-                          !rightImageLoaded && "opacity-0"
+                          hasVoted ? "blur-md scale-105" : ""
                         )}
-                        onLoad={() => setRightImageLoaded(true)}
                       />
                       {/* Post-Vote Overlay with Prompt */}
                       {hasVoted && (
