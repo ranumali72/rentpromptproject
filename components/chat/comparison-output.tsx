@@ -36,6 +36,7 @@ interface ModelOutput {
   cost: number;
   overrides?: Partial<ModelSettings>;
   sources?: any[];
+  feedback?: 'like' | 'dislike' | null;
 }
 
 interface AvailableModel {
@@ -69,6 +70,7 @@ interface ComparisonOutputProps {
   fullscreenModelId?: string | null;
   onFullscreenModelChange?: (id: string | null) => void;
   forceEnableSettings?: boolean;
+  onFeedback?: (turnIndex: number, modelId: string, feedback: 'like' | 'dislike' | null) => void;
 }
 
 interface ModelSelectorListProps {
@@ -206,6 +208,7 @@ export default function ComparisonOutput({
   fullscreenModelId = null,
   onFullscreenModelChange,
   forceEnableSettings = false,
+  onFeedback,
 }: ComparisonOutputProps) {
   const { user } = useUser();
   const scrollRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -281,6 +284,12 @@ export default function ComparisonOutput({
   const handleEditMessage = (messageText: string) => {
     if (onEditMessage) {
       onEditMessage(messageText);
+    }
+  };
+
+  const handleFeedback = (turnIndex: number, modelId: string, feedback: 'like' | 'dislike' | null) => {
+    if (onFeedback) {
+      onFeedback(turnIndex, modelId, feedback);
     }
   };
 
@@ -818,7 +827,32 @@ export default function ComparisonOutput({
 
                               {/* Message Actions */}
                               {!turnOutput.loading && !turnOutput.error && (
-                                <div className="mt-1 flex gap-1 opacity-0 group-hover/msg:opacity-100 transition-opacity ml-7">
+                                <div className="mt-1 flex gap-1 ml-7">
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className={cn(
+                                      "h-7 w-7 rounded-lg",
+                                      turnOutput.feedback === 'like' && "text-blue-600"
+                                    )}
+                                    onClick={() => handleFeedback(index, output.modelId, turnOutput.feedback === 'like' ? null : 'like')}
+                                    title="Like"
+                                  >
+                                    <ThumbsUp className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className={cn(
+                                      "h-7 w-7 rounded-lg",
+                                      turnOutput.feedback === 'dislike' && "text-red-400"
+                                    )}
+                                    onClick={() => handleFeedback(index, output.modelId, turnOutput.feedback === 'dislike' ? null : 'dislike')}
+                                    title="Dislike"
+                                  >
+                                    <ThumbsDown className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <div className="w-[1px] h-4 bg-border/50 self-center mx-1" />
                                   <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => handleCopy(turnOutput.output, output.modelName)} title="Copy">
                                     <Copy className="h-3.5 w-3.5" />
                                   </Button>

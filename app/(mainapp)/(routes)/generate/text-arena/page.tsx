@@ -63,6 +63,7 @@ interface ComparisonOutputState {
     outputTokens?: number;
     totalTokens?: number;
   };
+  feedback?: 'like' | 'dislike' | null;
 }
 
 interface ConversationTurn {
@@ -2045,6 +2046,97 @@ const Chatgpt = () => {
     }
   };
 
+  const handleMessageFeedback = async (turnIndex: number, modelId: string, feedback: 'like' | 'dislike' | null) => {
+    if (!user) return;
+
+    // 1. Optimistic update locally - find the turn in history
+    setConversationMessages(prev => {
+      const next = [...prev];
+      const turn = next[turnIndex];
+      if (turn) {
+        const outputIndex = turn.outputs.findIndex(o => o.modelId === modelId);
+        if (outputIndex !== -1) {
+          turn.outputs[outputIndex] = {
+            ...turn.outputs[outputIndex],
+            feedback
+          };
+        }
+      }
+      return next;
+    });
+
+    // 2. Map turn index + modelId to flat message index in MultiGenChats
+    // We use a robust retry mechanism here because the user might provide optimistic feedback 
+    // before the backend has finished deducting coins and fully saving the latest turn to the DB.
+    const trySendFeedback = async (retryCount = 0) => {
+      try {
+        const activeChatId = currentChatIdRef.current;
+        if (!activeChatId) {
+          if (retryCount < 5) {
+            setTimeout(() => trySendFeedback(retryCount + 1), 2000);
+            return;
+          }
+          toast.error("Failed to save feedback: chat not yet saved");
+          return;
+        }
+
+        const latestMessages = conversationMessagesRef.current;
+        let flatIndex = 0;
+        for (let i = 0; i < turnIndex; i++) {
+          flatIndex += 1; // User message
+          flatIndex += latestMessages[i].outputs.length; // Assistant messages
+        }
+
+        const turn = latestMessages[turnIndex];
+        if (!turn) {
+          if (retryCount < 5) {
+            setTimeout(() => trySendFeedback(retryCount + 1), 2000);
+            return;
+          }
+          console.error("Turn not found at index", turnIndex);
+          toast.error("Failed to save feedback");
+          return;
+        }
+
+        const assistantInnerIndex = turn.outputs.findIndex(o => o.modelId === modelId);
+        if (assistantInnerIndex !== -1) {
+          const finalFlatIndex = flatIndex + 1 + assistantInnerIndex;
+
+          await axios.post(
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/feedback`,
+            {
+              chatId: activeChatId,
+              messageIndex: finalFlatIndex,
+              feedback
+            },
+            { withCredentials: true }
+          );
+
+          if (retryCount === 0) {
+            toast.success("Your feedback received");
+          }
+        } else {
+          if (retryCount < 5) {
+            setTimeout(() => trySendFeedback(retryCount + 1), 2000);
+            return;
+          }
+          console.error("Model output not found for modelId", modelId, "in turn", turnIndex);
+          toast.error("Failed to save feedback");
+        }
+      } catch (error: any) {
+        if (retryCount < 5) {
+          // If server returns error, it might be because the chat messages aren't saved yet
+          setTimeout(() => trySendFeedback(retryCount + 1), 2000);
+        } else {
+          console.error("Failed to submit feedback:", error);
+          toast.error("Failed to save feedback");
+        }
+      }
+    };
+
+    trySendFeedback(0);
+  };
+
   // Load chat from history
   const handleLoadChat = async (chat: any) => {
     setIsLoadingChat(true);
@@ -2140,6 +2232,7 @@ const Chatgpt = () => {
               sources: msg.sources || [],
               loading: false,
               cost: model?.cost || 0,
+              feedback: msg.feedback || null,
             });
           }
         });
@@ -2755,7 +2848,8 @@ const Chatgpt = () => {
                               loading: false,
                               cost: newModel?.cost || 0,
                               error: undefined,
-                              overrides: modelOverrides[newId]
+                              overrides: modelOverrides[newId],
+                              feedback: null,
                             };
                             return [...filtered, newOutput];
                           });
@@ -2807,11 +2901,12 @@ const Chatgpt = () => {
                           }, 100);
                         }}
                         globalSettings={settings}
-                        forceEnableSettings={true}
+                        forceEnableSettings={false}
                         messages={conversationMessages}
                         hasImageAttached={attachedFiles.some(f => f.type.startsWith('image/'))}
                         fullscreenModelId={zoomedModelId}
                         onFullscreenModelChange={setZoomedModelId}
+                        onFeedback={handleMessageFeedback}
                       />
                     </div>
 
