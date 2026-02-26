@@ -1038,46 +1038,49 @@ export const MultiGenChatbot = ({
 
     let estimatedCost = 0;
     let useFreeTier = false;
+    const isVerified = checkUser?.isVerified || false;
+
+    const selModel = selectedModel as any;
 
     if (activeTab === "text") {
-      // TEXT: Check if within free tier (10M tokens)
-      if (freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT) {
+      // TEXT: Check if within free tier (250K tokens) and verified
+      if (isVerified && freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT) {
         // User still has free tokens - no charge
         useFreeTier = true;
         estimatedCost = 0;
       } else {
         // Free tier exhausted - check balance
-        const inputTokenRate = selectedModel.inputTokenRate || 0;
+        const inputTokenRate = selModel.inputTokenRate || 0;
         estimatedCost = inputTokenRate * 0.35; // ~350 tokens estimate
         if (estimatedCost < 0.5) estimatedCost = 0.5;
       }
     } else if (activeTab === "image") {
-      // IMAGE: First 2 are free, then pay per image
-      if (freeImageGenerationsUsed < FREE_IMAGE_LIMIT) {
+      // IMAGE: First 2 are free for verified users, then pay per image
+      if (isVerified && freeImageGenerationsUsed < FREE_IMAGE_LIMIT) {
         // User still has free images - no charge
         useFreeTier = true;
         estimatedCost = 0;
       } else {
         // Free tier exhausted - check balance
-        estimatedCost = selectedModel.baseImageRate || selectedModel.cost || 5;
+        estimatedCost = selModel.baseImageRate || selModel.cost || 5;
       }
     } else if (activeTab === "video") {
       // VIDEO: Check for 8 seconds cost
-      const costPerSecond = selectedModel.costPerSecond || 1;
+      const costPerSecond = selModel.costPerSecond || 1;
       estimatedCost = costPerSecond * 8; // 8 seconds minimum check
     } else if (activeTab === "audio") {
       // AUDIO: Check for 10 seconds cost
-      const costPerSecond = selectedModel.costPerSecond || 1;
+      const costPerSecond = selModel.costPerSecond || 1;
       estimatedCost = costPerSecond * 10; // 10 seconds minimum check
     }
 
     // Check if model is truly free (no cost and no rates)
     const isTrulyFree =
-      selectedModel.cost === 0 &&
-      !selectedModel.inputTokenRate &&
-      !selectedModel.outputTokenRate &&
-      !selectedModel.baseImageRate &&
-      !selectedModel.costPerSecond;
+      selModel.cost === 0 &&
+      !selModel.inputTokenRate &&
+      !selModel.outputTokenRate &&
+      !selModel.baseImageRate &&
+      !selModel.costPerSecond;
 
     if (isTrulyFree) {
       estimatedCost = 0;
@@ -1805,11 +1808,18 @@ export const MultiGenChatbot = ({
       const freeImageGenerationsUsed = checkUser?.freeImageGenerationsUsed || 0;
       const FREE_TEXT_TOKEN_LIMIT = 10000000;
       const FREE_IMAGE_LIMIT = 2;
+      const isVerified = checkUser?.isVerified || false;
 
+      // Support for multiple text free tier modes (10M tokens or 250K arena tokens)
       const isTextFreeTier =
-        model.type === "text" && freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
+        isVerified &&
+        model.type === "text" &&
+        freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
+
       const isImageFreeTier =
-        model.type === "image" && freeImageGenerationsUsed < FREE_IMAGE_LIMIT;
+        isVerified &&
+        model.type === "image" &&
+        freeImageGenerationsUsed < FREE_IMAGE_LIMIT;
 
       // Track and return for free tier generations
       if (isTextFreeTier && (usage.inputTokens || usage.outputTokens)) {
@@ -2508,22 +2518,19 @@ export const MultiGenChatbot = ({
                                 <span>Upload Image</span>
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                onSelect={handleSurpriseMe}
-                                className="gap-3 py-2.5"
-                              >
+                              <DropdownMenuItem onSelect={handleSurpriseMe} className="gap-3 py-2.5">
                                 <Shuffle className="w-4 h-4 text-pink-500" />
                                 <span>Surprise Me</span>
                               </DropdownMenuItem>
-                              {/* <DropdownMenuItem onSelect={() => setShowRemixGallery(true)} className="gap-3 py-2.5">
-                                                                <Sparkles className="w-4 h-4 text-purple-500" />
-                                                                <span>Community Remix</span>
-                                                            </DropdownMenuItem>
-                                                            <DropdownMenuItem onSelect={() => setShowBattleArena(true)} className="gap-3 py-2.5">
-                                                                <Swords className="w-4 h-4 text-amber-500" />
-                                                                <span>Prompt Battle</span>
-                                                            </DropdownMenuItem>
-                                                            <DropdownMenuSeparator /> */}
+                              <DropdownMenuItem onSelect={() => setShowRemixGallery(true)} className="gap-3 py-2.5">
+                                <Sparkles className="w-4 h-4 text-purple-500" />
+                                <span>Community Remix</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onSelect={() => setShowBattleArena(true)} className="gap-3 py-2.5">
+                                <Swords className="w-4 h-4 text-amber-500" />
+                                <span>Prompt Battle</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
                               {activeTab === "text" && (
                                 <>
                                   <DropdownMenuSeparator />
@@ -3226,7 +3233,7 @@ export const MultiGenChatbot = ({
                 {/* FREE TIER USAGE INDICATOR */}
                 {checkUser && (
                   <div className="flex justify-center mt-2">
-                    {activeTab === "text" && (
+                    {activeTab === "text" && (checkUser?.freeTextTokensUsed || 0) < 250000 && (
                       <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span className="text-emerald-600 dark:text-emerald-400 font-medium">
@@ -3346,7 +3353,7 @@ export const MultiGenChatbot = ({
                 {/* FREE TIER INDICATOR - Show ABOVE when there are messages */}
                 {checkUser && messages.length > 0 && (
                   <div className="flex justify-center mb-0 px-4 max-w-3xl mx-auto">
-                    {activeTab === "text" && (
+                    {activeTab === "text" && (checkUser?.freeTextTokensUsed || 0) < 250000 && (
                       <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span className="text-emerald-600 dark:text-emerald-400 font-medium">

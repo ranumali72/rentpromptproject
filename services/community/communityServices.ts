@@ -7,7 +7,6 @@ const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
 export interface CommunityGeneration {
   id: string;
   prompt: string;
-  isPromptTruncated?: boolean;
   imageUrl: string;
   modelName: string;
   creatorName: string; // Kept for backward compat, but prefer user.user_name
@@ -181,22 +180,42 @@ export const publishGeneration = async (data: {
         }, { withCredentials: true });
 
         const mediaId = uploadRes.data.mediaId;
+        
+        // 3. Check for duplicate - prevent same user publishing same image multiple times
+        const duplicateCheck = await axios.get(`${API_URL}/api/community-generations`, {
+            params: {
+                where: {
+                    and: [
+                        { user: { equals: userId } },
+                        { 'images.image': { equals: mediaId } }
+                    ]
+                },
+                limit: 1
+            },
+            withCredentials: true
+        });
 
-        // 3. Use the new custom /publish endpoint that returns only essential data
-        const response = await axios.post(`${API_URL}/api/community-generations/publish`, {
+        if (duplicateCheck.data?.docs?.length > 0) {
+            throw new Error("You have already published this image to the community");
+        }
+
+        // 4. Create Community Generation with media ID
+        const response = await axios.post(`${API_URL}/api/community-generations`, {
            prompt: data.prompt,
            model: data.modelId,
            images: [{ image: mediaId }],
+           user: userId,
+           status: 'fresh'
         }, { withCredentials: true });
 
         return response.data;
     } catch (error: any) {
         console.error("Error publishing:", error);
-        // Extract error message from response
-        const errorMessage = error.response?.data?.error 
-            || error.message 
-            || "Failed to publish";
-        throw new Error(errorMessage);
+        // Re-throw with better error message
+        if (error.message?.includes("already published")) {
+            throw error;
+        }
+        throw new Error(error.response?.data?.message || error.message || "Failed to publish");
     }
 }
 
@@ -218,18 +237,6 @@ export const getMyRemixes = async (page = 1, limit = 12) => {
     }
 };
 
-// Fetch user's daily publish limit status
-export const getPublishLimit = async () => {
-    try {
-        const response = await axios.get(`${API_URL}/api/community-generations/publish-limit`, {
-            withCredentials: true
-        });
-        return response.data;
-    } catch (error: any) {
-        console.error("Error fetching publish limit:", error);
-        return { remaining: 5, dailyLimit: 5, publishedToday: 0, canPublish: true };
-    }
-};
 
 
 

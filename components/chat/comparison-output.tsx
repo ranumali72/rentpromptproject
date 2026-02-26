@@ -36,6 +36,7 @@ interface ModelOutput {
   cost: number;
   overrides?: Partial<ModelSettings>;
   sources?: any[];
+  feedback?: 'like' | 'dislike' | null;
 }
 
 interface AvailableModel {
@@ -69,6 +70,7 @@ interface ComparisonOutputProps {
   fullscreenModelId?: string | null;
   onFullscreenModelChange?: (id: string | null) => void;
   forceEnableSettings?: boolean;
+  onFeedback?: (turnIndex: number, modelId: string, feedback: 'like' | 'dislike' | null) => void;
 }
 
 interface ModelSelectorListProps {
@@ -206,6 +208,7 @@ export default function ComparisonOutput({
   fullscreenModelId = null,
   onFullscreenModelChange,
   forceEnableSettings = false,
+  onFeedback,
 }: ComparisonOutputProps) {
   const { user } = useUser();
   const scrollRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -281,6 +284,12 @@ export default function ComparisonOutput({
   const handleEditMessage = (messageText: string) => {
     if (onEditMessage) {
       onEditMessage(messageText);
+    }
+  };
+
+  const handleFeedback = (turnIndex: number, modelId: string, feedback: 'like' | 'dislike' | null) => {
+    if (onFeedback) {
+      onFeedback(turnIndex, modelId, feedback);
     }
   };
 
@@ -710,13 +719,21 @@ export default function ComparisonOutput({
                               </div>
                             </div>
                             {/* User Message Actions - Back below the bubble with minimal gap */}
-                            <div className="mt-0.5 flex gap-1 opacity-0 group-hover/prompt:opacity-100 transition-opacity mr-7">
-                              <Button variant="ghost" size="icon" className="h-6 w-6 rounded-lg hover:bg-[hsl(var(--accent))]" onClick={() => handleCopy(turn.prompt, "Your message")} title="Copy">
-                                <Copy className="h-3 w-3" />
-                              </Button>
-                              <Button variant="ghost" size="icon" className="h-6 w-6 rounded-lg hover:bg-[hsl(var(--accent))]" onClick={() => handleEditMessage(turn.prompt)} title="Edit">
-                                <Pencil className="h-3 w-3" />
-                              </Button>
+                            <div className="mt-2 flex gap-3 opacity-100 md:opacity-0 group-hover/prompt:opacity-100 transition-opacity mr-7">
+                              <button
+                                className="p-1 md:p-1.5 md:hover:bg-[hsl(var(--accent))] md:rounded-lg transition-colors text-muted-foreground/80 hover:text-foreground"
+                                onClick={() => handleCopy(turn.prompt, "Your message")}
+                                title="Copy"
+                              >
+                                <Copy className="h-3 w-3 md:h-3 md:w-3" />
+                              </button>
+                              <button
+                                className="p-1 md:p-1.5 md:hover:bg-[hsl(var(--accent))] md:rounded-lg transition-colors text-muted-foreground/80 hover:text-foreground"
+                                onClick={() => handleEditMessage(turn.prompt)}
+                                title="Edit"
+                              >
+                                <Pencil className="h-3 w-3 md:h-3 md:w-3" />
+                              </button>
                             </div>
                           </div>
                         </div>
@@ -818,12 +835,51 @@ export default function ComparisonOutput({
 
                               {/* Message Actions */}
                               {!turnOutput.loading && !turnOutput.error && (
-                                <div className="mt-1 flex gap-1 opacity-0 group-hover/msg:opacity-100 transition-opacity ml-7">
-                                  <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => handleCopy(turnOutput.output, output.modelName)} title="Copy">
-                                    <Copy className="h-3.5 w-3.5" />
+                                <div className="mt-0 md:mt-2 flex gap-3 ml-7 flex-wrap items-center">
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className={cn(
+                                      "p-1 md:h-7 md:w-7 md:p-0 rounded-lg md:hover:bg-transparent",
+                                      turnOutput.feedback === 'like' && "text-blue-600",
+                                      turnOutput.feedback !== 'like' && "text-muted-foreground/80 md:text-foreground"
+                                    )}
+                                    onClick={() => handleFeedback(index, output.modelId, turnOutput.feedback === 'like' ? null : 'like')}
+                                    title="Like"
+                                  >
+                                    <ThumbsUp className="h-3 w-3 md:h-3.5 md:w-3.5" />
                                   </Button>
-                                  <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => handleRetry(output.modelId)} title="Try Again">
-                                    <RefreshCw className="h-3.5 w-3.5" />
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className={cn(
+                                      "p-1 md:h-7 md:w-7 md:p-0 rounded-lg md:hover:bg-transparent",
+                                      turnOutput.feedback === 'dislike' && "text-red-500",
+                                      turnOutput.feedback !== 'dislike' && "text-muted-foreground/80 md:text-foreground"
+                                    )}
+                                    onClick={() => handleFeedback(index, output.modelId, turnOutput.feedback === 'dislike' ? null : 'dislike')}
+                                    title="Dislike"
+                                  >
+                                    <ThumbsDown className="h-3 w-3 md:h-3.5 md:w-3.5" />
+                                  </Button>
+                                  <div className="w-[1px] h-6 md:h-4 bg-border/50 self-center mx-1 md:mx-1.5" />
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="p-1 md:h-7 md:w-7 md:p-0 rounded-lg text-muted-foreground/80 md:text-foreground hover:text-foreground md:hover:bg-transparent"
+                                    onClick={() => handleCopy(turnOutput.output, output.modelName)}
+                                    title="Copy"
+                                  >
+                                    <Copy className="h-3 w-3 md:h-3.5 md:w-3.5" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="p-1 md:h-7 md:w-7 md:p-0 rounded-lg text-muted-foreground/80 md:text-foreground hover:text-foreground md:hover:bg-transparent"
+                                    onClick={() => handleRetry(output.modelId)}
+                                    title="Try Again"
+                                  >
+                                    <RefreshCw className="h-3 w-3 md:h-3.5 md:w-3.5" />
                                   </Button>
                                 </div>
                               )}
