@@ -24,6 +24,8 @@ import {
   Square,
   Zap,
   ChevronDown,
+  ThumbsUp,
+  ThumbsDown,
 } from "lucide-react";
 import { surprisePromptsData } from "./surprisePromptsData";
 import { ModelDropdown } from "./ModelDropdown";
@@ -72,7 +74,7 @@ export interface ChatTurn {
   base64Image?: string | null;
   results: Record<
     string,
-    { url?: string; loading: boolean; error?: string; prompt?: string }
+    { url?: string; loading: boolean; error?: string; prompt?: string; feedback?: "like" | "dislike" }
   >;
   timestamp: number;
 }
@@ -93,6 +95,7 @@ const MultiModelInterface = () => {
   const [currentChatId, setCurrentChatId] = useState<string | null>(null); // Track current conversation for appending messages
   const currentChatIdRef = useRef<string | null>(null); // Ref for synchronous access
   const isSavingRef = useRef<boolean>(false); // Prevent concurrent saves
+  const chatHistoryRef = useRef<ChatTurn[]>([]);
 
   const [viewState, setViewState] = useState<"hero" | "results">("hero");
   const setCoinBalance = useSetCoinBalance();
@@ -153,7 +156,7 @@ const MultiModelInterface = () => {
       isAtStart ||
       (elementLeft >= currentScroll + safetyMargin &&
         elementLeft + elementWidth <=
-          currentScroll + containerWidth - safetyMargin);
+        currentScroll + containerWidth - safetyMargin);
 
     // If it is fully visible, allows the click immediately
     if (isFullyVisible) return false;
@@ -248,6 +251,10 @@ const MultiModelInterface = () => {
   useEffect(() => {
     coinBalanceRef.current = coinBalance;
   }, [coinBalance]);
+
+  useEffect(() => {
+    chatHistoryRef.current = chatHistory;
+  }, [chatHistory]);
 
   useEffect(() => {
     fetchModels();
@@ -347,11 +354,13 @@ const MultiModelInterface = () => {
                 currentTurn.results[modelId] = {
                   url: msg.content,
                   loading: false,
+                  feedback: msg.feedback,
                 };
               } else {
                 currentTurn.results[modelId] = {
                   loading: false,
                   error: msg.content,
+                  feedback: msg.feedback,
                 };
               }
             }
@@ -709,8 +718,7 @@ const MultiModelInterface = () => {
           if (freeGensUsed > 0) {
             const remaining = userData.data.freeGenerationsRemaining;
             toast.info(
-              `Generation stopped. 1 free generation used. ${remaining} free generation${
-                remaining === 1 ? "" : "s"
+              `Generation stopped. 1 free generation used. ${remaining} free generation${remaining === 1 ? "" : "s"
               } remaining.`,
             );
           } else if (actualDeducted > 0) {
@@ -1085,8 +1093,7 @@ const MultiModelInterface = () => {
                     );
                   } else {
                     toast.success(
-                      `Free generation used! ${freeGensRemaining} free generation${
-                        freeGensRemaining === 1 ? "" : "s"
+                      `Free generation used! ${freeGensRemaining} free generation${freeGensRemaining === 1 ? "" : "s"
                       } remaining.`,
                     );
                   }
@@ -1377,6 +1384,117 @@ const MultiModelInterface = () => {
     }
   };
 
+  const handleMessageFeedback = async (
+    turnId: string,
+    modelId: string,
+    feedback: "like" | "dislike" | null,
+  ) => {
+    if (!checkUser) return;
+
+    // 1. Optimistic update locally
+    setChatHistory((prev) =>
+      prev.map((turn) => {
+        if (turn.id === turnId) {
+          return {
+            ...turn,
+            results: {
+              ...turn.results,
+              [modelId]: {
+                ...turn.results[modelId],
+                feedback,
+              },
+            },
+          };
+        }
+        return turn;
+      }),
+    );
+
+    // 2. Map turn ID + modelId to flat message index in MultiGenChats
+    const trySendFeedback = async (retryCount = 0) => {
+      try {
+        const activeChatId = currentChatIdRef.current;
+        if (!activeChatId) {
+          if (retryCount < 5) {
+            setTimeout(() => trySendFeedback(retryCount + 1), 2000);
+            return;
+          }
+          toast.error("Failed to save feedback: chat not yet saved");
+          return;
+        }
+
+        const latestHistory = chatHistoryRef.current;
+        let flatIndex = 0;
+        let foundTurn = false;
+        let turnIndex = -1;
+
+        for (let i = 0; i < latestHistory.length; i++) {
+          const turn = latestHistory[i];
+          if (turn.id === turnId) {
+            foundTurn = true;
+            turnIndex = i;
+            break;
+          }
+          flatIndex += 1; // User message
+          flatIndex += Object.keys(turn.results).length; // Assistant messages
+        }
+
+        if (!foundTurn) {
+          if (retryCount < 5) {
+            setTimeout(() => trySendFeedback(retryCount + 1), 2000);
+            return;
+          }
+          console.error("Turn not found with id", turnId);
+          toast.error("Failed to save feedback");
+          return;
+        }
+
+        const turn = latestHistory[turnIndex];
+        const modelKeys = Object.keys(turn.results);
+        const assistantInnerIndex = modelKeys.indexOf(modelId);
+
+        if (assistantInnerIndex !== -1) {
+          const finalFlatIndex = flatIndex + 1 + assistantInnerIndex;
+
+          await axios.post(
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/feedback`,
+            {
+              chatId: activeChatId,
+              messageIndex: finalFlatIndex,
+              feedback,
+            },
+            { withCredentials: true },
+          );
+
+          if (retryCount === 0) {
+            toast.success("Your feedback received");
+          }
+        } else {
+          if (retryCount < 5) {
+            setTimeout(() => trySendFeedback(retryCount + 1), 2000);
+            return;
+          }
+          console.error(
+            "Model output not found for modelId",
+            modelId,
+            "in turn",
+            turnId,
+          );
+          toast.error("Failed to save feedback");
+        }
+      } catch (error: any) {
+        if (retryCount < 5) {
+          setTimeout(() => trySendFeedback(retryCount + 1), 2000);
+        } else {
+          console.error("Failed to submit feedback:", error);
+          toast.error("Failed to save feedback");
+        }
+      }
+    };
+
+    trySendFeedback(0);
+  };
+
   const handleDownloadImage = async (imageUrl: string, modelName: string) => {
     if (imageUrl) {
       try {
@@ -1422,7 +1540,7 @@ const MultiModelInterface = () => {
             });
             return;
           }
-        } catch (shareError) {}
+        } catch (shareError) { }
       }
 
       // Check for Clipboard API (modern browsers)
@@ -1437,7 +1555,7 @@ const MultiModelInterface = () => {
             "Image copied to clipboard! You can paste it in chats or emails.",
           );
           return;
-        } catch (clipboardError) {}
+        } catch (clipboardError) { }
       }
 
       setTimeout(() => URL.revokeObjectURL(url), 100);
@@ -1574,12 +1692,14 @@ const MultiModelInterface = () => {
                   url: msg.content,
                   loading: false,
                   prompt: currentTurn.prompt,
+                  feedback: msg.feedback,
                 };
               } else {
                 currentTurn.results![modelId] = {
                   loading: false,
                   error: msg.content,
                   prompt: currentTurn.prompt,
+                  feedback: msg.feedback,
                 };
               }
             } else {
@@ -1594,12 +1714,14 @@ const MultiModelInterface = () => {
                   url: msg.content,
                   loading: false,
                   prompt: currentTurn.prompt,
+                  feedback: msg.feedback,
                 };
               } else {
                 currentTurn.results![fallbackId] = {
                   loading: false,
                   error: msg.content,
                   prompt: currentTurn.prompt,
+                  feedback: msg.feedback,
                 };
               }
             }
@@ -1955,11 +2077,10 @@ const MultiModelInterface = () => {
                       >
                         <PopoverTrigger asChild>
                           <button
-                            className={`flex justify-center items-center transition-colors !p-0 !min-h-0 ${
-                              hasSettings
-                                ? "text-muted-foreground hover:text-foreground cursor-pointer"
-                                : "text-muted-foreground/30 cursor-not-allowed"
-                            }`}
+                            className={`flex justify-center items-center transition-colors !p-0 !min-h-0 ${hasSettings
+                              ? "text-muted-foreground hover:text-foreground cursor-pointer"
+                              : "text-muted-foreground/30 cursor-not-allowed"
+                              }`}
                             title={
                               hasSettings
                                 ? "Model Settings"
@@ -1996,140 +2117,140 @@ const MultiModelInterface = () => {
                             <div className="space-y-3">
                               {Array.isArray(model.settings)
                                 ? model.settings.map(
-                                    (setting: any, index: number) => (
-                                      <div key={index} className="space-y-1">
-                                        <label className="text-xs font-medium capitalize flex items-center justify-between">
-                                          <span>
-                                            {setting.name ||
-                                              setting.label ||
-                                              `Setting ${index + 1}`}
-                                          </span>
-                                          {(setting.type === "integer" ||
-                                            setting.type === "float") &&
-                                            (setting.minValue !== undefined ||
-                                              setting.maxValue !==
-                                                undefined) && (
-                                              <span className="text-[10px] text-muted-foreground font-normal">
-                                                Range:{" "}
-                                                {setting.minValue !== undefined
-                                                  ? setting.minValue
-                                                  : "−∞"}{" "}
-                                                -{" "}
-                                                {setting.maxValue !== undefined
-                                                  ? setting.maxValue
-                                                  : "∞"}
-                                              </span>
-                                            )}
-                                        </label>
-                                        {setting.type === "select" &&
+                                  (setting: any, index: number) => (
+                                    <div key={index} className="space-y-1">
+                                      <label className="text-xs font-medium capitalize flex items-center justify-between">
+                                        <span>
+                                          {setting.name ||
+                                            setting.label ||
+                                            `Setting ${index + 1}`}
+                                        </span>
+                                        {(setting.type === "integer" ||
+                                          setting.type === "float") &&
+                                          (setting.minValue !== undefined ||
+                                            setting.maxValue !==
+                                            undefined) && (
+                                            <span className="text-[10px] text-muted-foreground font-normal">
+                                              Range:{" "}
+                                              {setting.minValue !== undefined
+                                                ? setting.minValue
+                                                : "−∞"}{" "}
+                                              -{" "}
+                                              {setting.maxValue !== undefined
+                                                ? setting.maxValue
+                                                : "∞"}
+                                            </span>
+                                          )}
+                                      </label>
+                                      {setting.type === "select" &&
                                         setting.options ? (
-                                          <select
-                                            value={
-                                              modelSettings[model.id]?.[
-                                                setting.name
-                                              ] || ""
-                                            }
-                                            onChange={(e) => {
-                                              setModelSettings((prev) => ({
-                                                ...prev,
-                                                [model.id]: {
-                                                  ...prev[model.id],
-                                                  [setting.name]:
-                                                    e.target.value,
-                                                },
-                                              }));
-                                            }}
-                                            className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
-                                          >
-                                            <option value="">
-                                              Select {setting.name}
-                                            </option>
-                                            {setting.options.map((opt: any) => (
-                                              <option key={opt} value={opt}>
-                                                {opt}
-                                              </option>
-                                            ))}
-                                          </select>
-                                        ) : (
-                                          <input
-                                            type={
-                                              setting.type === "integer" ||
-                                              setting.type === "float"
-                                                ? "number"
-                                                : "text"
-                                            }
-                                            value={
-                                              modelSettings[model.id]?.[
-                                                setting.name
-                                              ] !== undefined
-                                                ? modelSettings[model.id][
-                                                    setting.name
-                                                  ]
-                                                : (setting.defaultValue ?? "")
-                                            }
-                                            onChange={(e) => {
-                                              setModelSettings((prev) => ({
-                                                ...prev,
-                                                [model.id]: {
-                                                  ...prev[model.id],
-                                                  [setting.name]:
-                                                    e.target.value,
-                                                },
-                                              }));
-                                            }}
-                                            placeholder={
-                                              setting.placeholder ||
-                                              (setting.defaultValue !==
-                                              undefined
-                                                ? `${setting.defaultValue}`
-                                                : `Enter ${setting.name}`)
-                                            }
-                                            min={setting.minValue}
-                                            max={setting.maxValue}
-                                            step={
-                                              setting.type === "float"
-                                                ? "0.1"
-                                                : "1"
-                                            }
-                                            className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
-                                          />
-                                        )}
-                                        {setting.description && (
-                                          <p className="text-[10px] text-muted-foreground">
-                                            {setting.description}
-                                          </p>
-                                        )}
-                                      </div>
-                                    ),
-                                  )
-                                : Object.entries(model.settings).map(
-                                    ([key, setting]: [string, any]) => (
-                                      <div key={key} className="space-y-1">
-                                        <label className="text-xs font-medium capitalize">
-                                          {key
-                                            .replace(/([A-Z])/g, " $1")
-                                            .trim()}
-                                        </label>
-                                        <input
-                                          type="text"
+                                        <select
                                           value={
-                                            modelSettings[model.id]?.[key] || ""
+                                            modelSettings[model.id]?.[
+                                            setting.name
+                                            ] || ""
                                           }
                                           onChange={(e) => {
                                             setModelSettings((prev) => ({
                                               ...prev,
                                               [model.id]: {
                                                 ...prev[model.id],
-                                                [key]: e.target.value,
+                                                [setting.name]:
+                                                  e.target.value,
                                               },
                                             }));
                                           }}
-                                          placeholder={`Enter ${key}`}
+                                          className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
+                                        >
+                                          <option value="">
+                                            Select {setting.name}
+                                          </option>
+                                          {setting.options.map((opt: any) => (
+                                            <option key={opt} value={opt}>
+                                              {opt}
+                                            </option>
+                                          ))}
+                                        </select>
+                                      ) : (
+                                        <input
+                                          type={
+                                            setting.type === "integer" ||
+                                              setting.type === "float"
+                                              ? "number"
+                                              : "text"
+                                          }
+                                          value={
+                                            modelSettings[model.id]?.[
+                                              setting.name
+                                            ] !== undefined
+                                              ? modelSettings[model.id][
+                                              setting.name
+                                              ]
+                                              : (setting.defaultValue ?? "")
+                                          }
+                                          onChange={(e) => {
+                                            setModelSettings((prev) => ({
+                                              ...prev,
+                                              [model.id]: {
+                                                ...prev[model.id],
+                                                [setting.name]:
+                                                  e.target.value,
+                                              },
+                                            }));
+                                          }}
+                                          placeholder={
+                                            setting.placeholder ||
+                                            (setting.defaultValue !==
+                                              undefined
+                                              ? `${setting.defaultValue}`
+                                              : `Enter ${setting.name}`)
+                                          }
+                                          min={setting.minValue}
+                                          max={setting.maxValue}
+                                          step={
+                                            setting.type === "float"
+                                              ? "0.1"
+                                              : "1"
+                                          }
                                           className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
                                         />
-                                      </div>
-                                    ),
-                                  )}
+                                      )}
+                                      {setting.description && (
+                                        <p className="text-[10px] text-muted-foreground">
+                                          {setting.description}
+                                        </p>
+                                      )}
+                                    </div>
+                                  ),
+                                )
+                                : Object.entries(model.settings).map(
+                                  ([key, setting]: [string, any]) => (
+                                    <div key={key} className="space-y-1">
+                                      <label className="text-xs font-medium capitalize">
+                                        {key
+                                          .replace(/([A-Z])/g, " $1")
+                                          .trim()}
+                                      </label>
+                                      <input
+                                        type="text"
+                                        value={
+                                          modelSettings[model.id]?.[key] || ""
+                                        }
+                                        onChange={(e) => {
+                                          setModelSettings((prev) => ({
+                                            ...prev,
+                                            [model.id]: {
+                                              ...prev[model.id],
+                                              [key]: e.target.value,
+                                            },
+                                          }));
+                                        }}
+                                        placeholder={`Enter ${key}`}
+                                        className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
+                                      />
+                                    </div>
+                                  ),
+                                )}
                             </div>
 
                             <div className="flex gap-2 pt-2">
@@ -2628,11 +2749,10 @@ const MultiModelInterface = () => {
                         >
                           <PopoverTrigger asChild>
                             <button
-                              className={`flex justify-center items-center transition-colors !p-0 !min-h-0 ${
-                                hasSettings
-                                  ? "text-muted-foreground hover:text-foreground cursor-pointer"
-                                  : "text-muted-foreground/30 cursor-not-allowed"
-                              }`}
+                              className={`flex justify-center items-center transition-colors !p-0 !min-h-0 ${hasSettings
+                                ? "text-muted-foreground hover:text-foreground cursor-pointer"
+                                : "text-muted-foreground/30 cursor-not-allowed"
+                                }`}
                               title={
                                 hasSettings
                                   ? "Model Settings"
@@ -2669,160 +2789,160 @@ const MultiModelInterface = () => {
                               <div className="space-y-3">
                                 {Array.isArray(model.settings)
                                   ? model.settings.map(
-                                      (setting: any, index: number) => (
-                                        <div key={index} className="space-y-1">
-                                          <label className="text-xs font-medium capitalize flex items-center justify-between">
-                                            <span>
-                                              {setting.name ||
-                                                setting.label ||
-                                                `Setting ${index + 1}`}
-                                            </span>
-                                            {(setting.type === "integer" ||
-                                              setting.type === "float") &&
-                                              (setting.minValue !== undefined ||
-                                                setting.maxValue !==
-                                                  undefined) && (
-                                                <span className="text-[10px] text-muted-foreground font-normal">
-                                                  Range:{" "}
-                                                  {setting.minValue !==
-                                                  undefined
-                                                    ? setting.minValue
-                                                    : "−∞"}{" "}
-                                                  -{" "}
-                                                  {setting.maxValue !==
-                                                  undefined
-                                                    ? setting.maxValue
-                                                    : "∞"}
-                                                </span>
-                                              )}
-                                          </label>
-                                          {setting.type === "select" &&
-                                          setting.options ? (
-                                            <select
-                                              value={
-                                                modelSettings[model.id]?.[
-                                                  setting.name
-                                                ] || ""
-                                              }
-                                              onChange={(e) => {
-                                                setModelSettings((prev) => ({
-                                                  ...prev,
-                                                  [model.id]: {
-                                                    ...prev[model.id],
-                                                    [setting.name]:
-                                                      e.target.value,
-                                                  },
-                                                }));
-                                              }}
-                                              className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
-                                            >
-                                              <option value="">
-                                                Select {setting.name}
-                                              </option>
-                                              {setting.options.map(
-                                                (opt: any) => (
-                                                  <option key={opt} value={opt}>
-                                                    {opt}
-                                                  </option>
-                                                ),
-                                              )}
-                                            </select>
-                                          ) : (
-                                            <input
-                                              type={
-                                                setting.type === "integer" ||
-                                                setting.type === "float"
-                                                  ? "number"
-                                                  : "text"
-                                              }
-                                              value={
-                                                modelSettings[model.id]?.[
-                                                  setting.name
-                                                ] || ""
-                                              }
-                                              onChange={(e) => {
-                                                setModelSettings((prev) => ({
-                                                  ...prev,
-                                                  [model.id]: {
-                                                    ...prev[model.id],
-                                                    [setting.name]:
-                                                      e.target.value,
-                                                  },
-                                                }));
-                                              }}
-                                              placeholder={
-                                                setting.placeholder ||
-                                                (setting.defaultValue !==
-                                                undefined
-                                                  ? `${setting.defaultValue}`
-                                                  : `Enter ${setting.name}`)
-                                              }
-                                              min={setting.minValue}
-                                              max={setting.maxValue}
-                                              step={
-                                                setting.type === "float"
-                                                  ? "0.1"
-                                                  : "1"
-                                              }
-                                              className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
-                                            />
-                                          )}
-                                          {setting.description && (
-                                            <p className="text-[10px] text-muted-foreground">
-                                              {setting.description}
-                                            </p>
-                                          )}
+                                    (setting: any, index: number) => (
+                                      <div key={index} className="space-y-1">
+                                        <label className="text-xs font-medium capitalize flex items-center justify-between">
+                                          <span>
+                                            {setting.name ||
+                                              setting.label ||
+                                              `Setting ${index + 1}`}
+                                          </span>
                                           {(setting.type === "integer" ||
                                             setting.type === "float") &&
                                             (setting.minValue !== undefined ||
                                               setting.maxValue !==
-                                                undefined) && (
-                                              <p className="text-[10px] text-muted-foreground">
+                                              undefined) && (
+                                              <span className="text-[10px] text-muted-foreground font-normal">
                                                 Range:{" "}
-                                                {setting.minValue !== undefined
+                                                {setting.minValue !==
+                                                  undefined
                                                   ? setting.minValue
                                                   : "−∞"}{" "}
-                                                to{" "}
-                                                {setting.maxValue !== undefined
+                                                -{" "}
+                                                {setting.maxValue !==
+                                                  undefined
                                                   ? setting.maxValue
                                                   : "∞"}
-                                                {setting.defaultValue !==
-                                                  undefined &&
-                                                  ` (Default: ${setting.defaultValue})`}
-                                              </p>
+                                              </span>
                                             )}
-                                        </div>
-                                      ),
-                                    )
-                                  : Object.entries(model.settings).map(
-                                      ([key, setting]: [string, any]) => (
-                                        <div key={key} className="space-y-1">
-                                          <label className="text-xs font-medium capitalize">
-                                            {key
-                                              .replace(/([A-Z])/g, " $1")
-                                              .trim()}
-                                          </label>
-                                          <input
-                                            type="text"
+                                        </label>
+                                        {setting.type === "select" &&
+                                          setting.options ? (
+                                          <select
                                             value={
-                                              modelSettings[model.id]?.[key] ||
-                                              ""
+                                              modelSettings[model.id]?.[
+                                              setting.name
+                                              ] || ""
                                             }
                                             onChange={(e) => {
                                               setModelSettings((prev) => ({
                                                 ...prev,
                                                 [model.id]: {
                                                   ...prev[model.id],
-                                                  [key]: e.target.value,
+                                                  [setting.name]:
+                                                    e.target.value,
                                                 },
                                               }));
                                             }}
-                                            placeholder={`Enter ${key}`}
+                                            className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
+                                          >
+                                            <option value="">
+                                              Select {setting.name}
+                                            </option>
+                                            {setting.options.map(
+                                              (opt: any) => (
+                                                <option key={opt} value={opt}>
+                                                  {opt}
+                                                </option>
+                                              ),
+                                            )}
+                                          </select>
+                                        ) : (
+                                          <input
+                                            type={
+                                              setting.type === "integer" ||
+                                                setting.type === "float"
+                                                ? "number"
+                                                : "text"
+                                            }
+                                            value={
+                                              modelSettings[model.id]?.[
+                                              setting.name
+                                              ] || ""
+                                            }
+                                            onChange={(e) => {
+                                              setModelSettings((prev) => ({
+                                                ...prev,
+                                                [model.id]: {
+                                                  ...prev[model.id],
+                                                  [setting.name]:
+                                                    e.target.value,
+                                                },
+                                              }));
+                                            }}
+                                            placeholder={
+                                              setting.placeholder ||
+                                              (setting.defaultValue !==
+                                                undefined
+                                                ? `${setting.defaultValue}`
+                                                : `Enter ${setting.name}`)
+                                            }
+                                            min={setting.minValue}
+                                            max={setting.maxValue}
+                                            step={
+                                              setting.type === "float"
+                                                ? "0.1"
+                                                : "1"
+                                            }
                                             className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
                                           />
-                                        </div>
-                                      ),
-                                    )}
+                                        )}
+                                        {setting.description && (
+                                          <p className="text-[10px] text-muted-foreground">
+                                            {setting.description}
+                                          </p>
+                                        )}
+                                        {(setting.type === "integer" ||
+                                          setting.type === "float") &&
+                                          (setting.minValue !== undefined ||
+                                            setting.maxValue !==
+                                            undefined) && (
+                                            <p className="text-[10px] text-muted-foreground">
+                                              Range:{" "}
+                                              {setting.minValue !== undefined
+                                                ? setting.minValue
+                                                : "−∞"}{" "}
+                                              to{" "}
+                                              {setting.maxValue !== undefined
+                                                ? setting.maxValue
+                                                : "∞"}
+                                              {setting.defaultValue !==
+                                                undefined &&
+                                                ` (Default: ${setting.defaultValue})`}
+                                            </p>
+                                          )}
+                                      </div>
+                                    ),
+                                  )
+                                  : Object.entries(model.settings).map(
+                                    ([key, setting]: [string, any]) => (
+                                      <div key={key} className="space-y-1">
+                                        <label className="text-xs font-medium capitalize">
+                                          {key
+                                            .replace(/([A-Z])/g, " $1")
+                                            .trim()}
+                                        </label>
+                                        <input
+                                          type="text"
+                                          value={
+                                            modelSettings[model.id]?.[key] ||
+                                            ""
+                                          }
+                                          onChange={(e) => {
+                                            setModelSettings((prev) => ({
+                                              ...prev,
+                                              [model.id]: {
+                                                ...prev[model.id],
+                                                [key]: e.target.value,
+                                              },
+                                            }));
+                                          }}
+                                          placeholder={`Enter ${key}`}
+                                          className="w-full px-2 py-1.5 text-xs border rounded-md bg-background"
+                                        />
+                                      </div>
+                                    ),
+                                  )}
                               </div>
 
                               <div className="flex gap-2 pt-2">
@@ -3136,7 +3256,7 @@ const MultiModelInterface = () => {
                             ) : result.error ? (
                               <div className="flex flex-col items-center justify-center h-full gap-3 text-muted-foreground p-6 text-center">
                                 {result.error ===
-                                "Generation cancelled by user" ? (
+                                  "Generation cancelled by user" ? (
                                   <>
                                     <div className="w-12 h-12 rounded-full bg-muted/20 flex items-center justify-center">
                                       <Square className="w-6 h-6 text-muted-foreground" />
@@ -3239,6 +3359,32 @@ const MultiModelInterface = () => {
                             {/* Action Buttons */}
                             {result.url && (
                               <div className="flex items-center flex-wrap">
+                                {/* Like */}
+                                <button
+                                  onClick={() => handleMessageFeedback(turn.id, modelId, result.feedback === 'like' ? null : 'like')}
+                                  className={cn(
+                                    "p-1.5 rounded-md transition-colors",
+                                    result.feedback === 'like' ? "text-blue-600 hover:text-blue-700" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                                  )}
+                                  title={result.feedback === 'like' ? "Remove like" : "Good response"}
+                                >
+                                  <ThumbsUp className="w-4 h-4" />
+                                </button>
+
+                                {/* Dislike */}
+                                <button
+                                  onClick={() => handleMessageFeedback(turn.id, modelId, result.feedback === 'dislike' ? null : 'dislike')}
+                                  className={cn(
+                                    "p-1.5 rounded-md transition-colors",
+                                    result.feedback === 'dislike' ? "text-red-500 hover:text-red-600" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                                  )}
+                                  title={result.feedback === 'dislike' ? "Remove dislike" : "Bad response"}
+                                >
+                                  <ThumbsDown className="w-4 h-4" />
+                                </button>
+
+                                <div className="w-px h-4 bg-border/50 mx-1 hidden md:block" />
+
                                 {/* Copy */}
                                 <button
                                   onClick={() => {
