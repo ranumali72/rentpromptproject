@@ -13,6 +13,7 @@ import { notFound } from "next/navigation";
 import { BackButton } from "@/components/ui/helper/backbutton";
 import BlogPostSchema from "@/components/seo/BlogPostSchema";
 import { BlogViewTracker } from "@/components/BlogViewTracker";
+import DescriptionToggle from "@/components/DescriptionToggle";
 
 interface PageProps {
   params: {
@@ -150,11 +151,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const authorLink = authorSlug ? `/users/${authorSlug}` : "/blog";
   const canPrefetchAuthor = Boolean(authorSlug);
   const summarySource = blogData?.content?.trim() ?? "";
-  const blogSummary = summarySource
-    ? summarySource.length > 220
-      ? `${summarySource.slice(0, 220)}…`
-      : summarySource
-    : "Stay tuned for fresh insights and strategies from the RentPrompts team.";
+  const blogSummary = summarySource || "Stay tuned for fresh insights and strategies from the RentPrompts team.";
   const publishedDate = blogData?.createdAt
     ? new Date(blogData.createdAt).toLocaleDateString("en-US", {
         year: "numeric",
@@ -214,9 +211,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                   <h5 className="text-secondary-foreground capitalize  block sm:hidden text-lg font-semibold">
                     {blogData?.title}
                   </h5>
-                  <p className="text-base leading-relaxed text-muted-foreground">
-                    {blogSummary}
-                  </p>
+                  <DescriptionToggle description={blogSummary} />
                 </div>
 
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
