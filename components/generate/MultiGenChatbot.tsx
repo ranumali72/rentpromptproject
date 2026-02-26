@@ -2518,22 +2518,19 @@ export const MultiGenChatbot = ({
                                 <span>Upload Image</span>
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                onSelect={handleSurpriseMe}
-                                className="gap-3 py-2.5"
-                              >
+                              <DropdownMenuItem onSelect={handleSurpriseMe} className="gap-3 py-2.5">
                                 <Shuffle className="w-4 h-4 text-pink-500" />
                                 <span>Surprise Me</span>
                               </DropdownMenuItem>
-                              {/* <DropdownMenuItem onSelect={() => setShowRemixGallery(true)} className="gap-3 py-2.5">
-                                                                <Sparkles className="w-4 h-4 text-purple-500" />
-                                                                <span>Community Remix</span>
-                                                            </DropdownMenuItem>
-                                                            <DropdownMenuItem onSelect={() => setShowBattleArena(true)} className="gap-3 py-2.5">
-                                                                <Swords className="w-4 h-4 text-amber-500" />
-                                                                <span>Prompt Battle</span>
-                                                            </DropdownMenuItem>
-                                                            <DropdownMenuSeparator /> */}
+                              <DropdownMenuItem onSelect={() => setShowRemixGallery(true)} className="gap-3 py-2.5">
+                                <Sparkles className="w-4 h-4 text-purple-500" />
+                                <span>Community Remix</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onSelect={() => setShowBattleArena(true)} className="gap-3 py-2.5">
+                                <Swords className="w-4 h-4 text-amber-500" />
+                                <span>Prompt Battle</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
                               {activeTab === "text" && (
                                 <>
                                   <DropdownMenuSeparator />
