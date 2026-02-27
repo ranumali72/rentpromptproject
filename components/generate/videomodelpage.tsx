@@ -162,6 +162,40 @@ const VideoModelDetails = () => {
     fetchUser();
   }, []);
 
+  const pollForVideo = async (predictionId: string): Promise<string | null> => {
+    const MAX_POLLS = 120; // 120 × 5s = 10 minutes max
+    let attempts = 0;
+
+    while (attempts < MAX_POLLS) {
+      await new Promise((r) => setTimeout(r, 5000)); // wait 5 seconds
+      attempts++;
+
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/checkPrediction/${predictionId}`,
+          { credentials: "include" },
+        );
+        const data = await res.json();
+
+        if (data.status === "succeeded" && data.url) {
+          return data.url;
+        }
+
+        if (data.status === "failed" || data.status === "canceled") {
+          toast.error(data.error || "Video generation failed.");
+          return null;
+        }
+
+        // still 'starting' or 'processing' — keep polling
+      } catch {
+        // transient network error — keep polling
+      }
+    }
+
+    toast.error("Video generation timed out. Please try again.");
+    return null;
+  };
+
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setOutput("");
@@ -179,7 +213,7 @@ const VideoModelDetails = () => {
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
 
-      // Run the model - now returns SSE format for media
+      // Run the model
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${model?.id}`,
         {
@@ -202,46 +236,66 @@ const VideoModelDetails = () => {
         return;
       }
 
-      // Handle SSE response format
-      const reader = response.body?.getReader();
-      const decoder = new TextDecoder();
       let videoUrl = "";
       let usageData: any = {};
 
-      if (reader) {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
+      // ── ASYNC PATH: Replicate video models return predictionId immediately ──
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        const json = await response.json();
 
-          const chunk = decoder.decode(value);
-          const lines = chunk.split("\n");
+        if (json.async && json.predictionId) {
+          // Poll until the video is ready
+          const polledUrl = await pollForVideo(json.predictionId);
+          if (!polledUrl) {
+            setSpinLoading(false);
+            return;
+          }
+          videoUrl = polledUrl;
+          setOutput(videoUrl);
+        } else if (!json.success) {
+          toast.error(json.message || "Generation failed");
+          setSpinLoading(false);
+          return;
+        }
+      } else {
+        // ── SSE PATH: image/audio models using text/event-stream ──
+        const reader = response.body?.getReader();
+        const decoder = new TextDecoder();
 
-          for (const line of lines) {
-            if (line.startsWith("data: ")) {
-              try {
-                const data = JSON.parse(line.slice(6));
+        if (reader) {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
 
-                if (data.type === "preview") {
-                  // Show preview immediately
-                  videoUrl = data.url;
-                  usageData = data.usage || {};
-                  setOutput(videoUrl);
+            const chunk = decoder.decode(value);
+            const lines = chunk.split("\n");
+
+            for (const line of lines) {
+              if (line.startsWith("data: ")) {
+                try {
+                  const data = JSON.parse(line.slice(6));
+
+                  if (data.type === "preview") {
+                    videoUrl = data.url;
+                    usageData = data.usage || {};
+                    setOutput(videoUrl);
+                  }
+
+                  if (data.type === "permanent" && data.done) {
+                    videoUrl = data.url;
+                    usageData = data.usage || usageData;
+                    setOutput(videoUrl);
+                  }
+
+                  if (data.type === "error") {
+                    toast.error(data.error || "Generation failed");
+                    setSpinLoading(false);
+                    return;
+                  }
+                } catch (e) {
+                  // Ignore parse errors for incomplete chunks
                 }
-
-                if (data.type === "permanent" && data.done) {
-                  // Use permanent URL for final display
-                  videoUrl = data.url;
-                  usageData = data.usage || usageData;
-                  setOutput(videoUrl);
-                }
-
-                if (data.type === "error") {
-                  toast.error(data.error || "Generation failed");
-                  setSpinLoading(false);
-                  return;
-                }
-              } catch (e) {
-                // Ignore parse errors for incomplete chunks
               }
             }
           }
