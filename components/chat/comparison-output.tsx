@@ -835,7 +835,7 @@ export default function ComparisonOutput({
 
                               {/* Message Actions */}
                               {!turnOutput.loading && !turnOutput.error && (
-                                <div className="mt-0 md:mt-2 flex gap-3 ml-7 flex-wrap items-center">
+                                <div className="mt-0 md:mt-2 flex gap-1 md:gap-0 ml-7 flex-wrap items-center">
                                   <Button
                                     variant="ghost"
                                     size="icon"
@@ -862,7 +862,7 @@ export default function ComparisonOutput({
                                   >
                                     <ThumbsDown className="h-3 w-3 md:h-3.5 md:w-3.5" />
                                   </Button>
-                                  <div className="w-[1px] h-6 md:h-4 bg-border/50 self-center mx-1 md:mx-1.5" />
+                                  <div className="w-[1px] h-6 md:h-4 bg-border/50 self-center mx-1" />
                                   <Button
                                     variant="ghost"
                                     size="icon"
