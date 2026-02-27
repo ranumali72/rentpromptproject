@@ -65,7 +65,7 @@ function UserProgressWidget({ topEarners }: { topEarners: TopEarner[] }) {
                     <div className="text-yellow-500 font-bold">Win {Math.ceil(joulesToNext / 50)} Battles</div>
                     <div className="text-muted-foreground text-[10px]">to level up</div>
                 </div>
-                <Link href="/generate/ai-chat?mode=battle" className="w-full md:w-auto">
+                <Link href="/generate/ai-chat/prompt-battle" className="w-full md:w-auto">
                     <Button size="sm" variant="secondary" className="h-8 w-full md:w-auto rounded-full bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20">
                         Compete
                     </Button>
@@ -334,7 +334,7 @@ export default function CommunityEngagement() {
                 </div>
 
                  <div className="mt-8">
-                     <Link href="/generate/ai-chat?mode=battle">
+                     <Link href="/generate/ai-chat/prompt-battle">
                         <Button variant="outline" size="lg" className="w-full sm:w-auto transition-all duration-200 ease-in-out transform hover:-translate-y-1">
                             Enter Arena <Swords className="w-4 h-4 ml-2" />
                             <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
@@ -585,17 +585,62 @@ export default function CommunityEngagement() {
                             {/* Your Rank Widget */}
                             {/* <YourRankWidget /> */}
 
-                            {/* "How to Win" Footer CTA */}
-                            <div className="bg-gradient-to-r from-transparent via-yellow-900/10 to-transparent p-6 text-center space-y-4 rounded-xl border border-white/5">
-                                <h4 className="text-lg font-bold text-white">Want to climb the leaderboard?</h4>
-                                <div className="flex flex-wrap justify-center gap-4 text-xs text-muted-foreground">
-                                    <span className="flex items-center gap-1"><Swords className="w-3 h-3 text-red-400" /> Win Prompt Battles</span>
-                                    <span className="flex items-center gap-1"><LayoutGrid className="w-3 h-3 text-blue-400" /> Get Remixed by Others</span>
-                                    <span className="flex items-center gap-1"><Sparkles className="w-3 h-3 text-yellow-400" /> Publish High-Performing Prompts</span>
+                            {/* "How to Win" Footer CTA - Precisely matched with stitch preview and animation */}
+                            
+                            <div className="relative mt-20 pb-10 group">
+                                <div className="relative bg-[#0d121f] border border-white/10 p-12 md:p-16 text-center space-y-10 rounded-[3rem] shadow-2xl transition-all duration-500 hover:scale-[1.02] hover:shadow-[0_0_50px_rgba(124,58,237,0.15)] hover:-translate-y-2 max-w-5xl mx-auto overflow-hidden">
+                                    {/* Animated Solid Blobs Inside Card (No Blur) */}
+                                    <motion.div 
+                                        animate={{ y: [0, -15, 0], x: [0, 10, 0] }}
+                                        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                                        className="absolute -top-10 -left-10 w-40 h-40 bg-indigo-500/10 rounded-full animate-float pointer-events-none" 
+                                    />
+                                    <motion.div 
+                                        animate={{ y: [0, 20, 0], x: [0, -15, 0] }}
+                                        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+                                        className="absolute -bottom-20 -right-20 w-60 h-60 bg-purple-500/10 rounded-full animate-float-delayed pointer-events-none" 
+                                    />
+                                    
+                                    <h4 className="text-3xl md:text-5xl font-bold text-white tracking-tight relative z-10">
+                                        Want to climb the leaderboard?
+                                    </h4>
+                                    
+                                    <div className="flex flex-col md:flex-row md:flex-nowrap md:justify-center items-start md:items-center gap-6 md:gap-4 lg:gap-14 relative z-10 mx-auto w-fit md:w-full">
+                                        <div className="flex items-center gap-4 md:gap-2 lg:gap-3">
+                                            <div className="w-10 h-10 shrink-0 rounded-xl bg-red-500/10 flex items-center justify-center border border-red-500/10">
+                                                <Swords className="w-5 h-5 text-red-500" />
+                                            </div>
+                                            <span className="text-base md:text-[13px] lg:text-sm font-semibold text-slate-300 text-left md:whitespace-nowrap">Win Prompt Battles</span>
+                                        </div>
+                                        
+                                        <div className="flex items-center gap-4 md:gap-2 lg:gap-3">
+                                            <div className="w-10 h-10 shrink-0 rounded-xl bg-blue-500/10 flex items-center justify-center border border-blue-500/10">
+                                                <LayoutGrid className="w-5 h-5 text-blue-500" />
+                                            </div>
+                                            <span className="text-base md:text-[13px] lg:text-sm font-semibold text-slate-300 text-left md:whitespace-nowrap">Get Remixed by Others</span>
+                                        </div>
+                                        
+                                        <div className="flex items-center gap-4 md:gap-2 lg:gap-3">
+                                            <div className="w-10 h-10 shrink-0 rounded-xl bg-yellow-500/10 flex items-center justify-center border border-yellow-500/10">
+                                                <Sparkles className="w-5 h-5 text-yellow-500" />
+                                            </div>
+                                            <span className="text-base md:text-[13px] lg:text-sm font-semibold text-slate-300 text-left md:whitespace-nowrap">Publish High-Performing Prompts</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="pt-2 relative z-10">
+                                        <Link href="/generate/ai-chat/prompt-battle">
+                                            <Button 
+                                                className="h-12 px-10 bg-primary hover:opacity-90 text-white border-0 rounded-xl shadow-[0_0_25px_rgba(124,58,237,0.4)] transition-all duration-300 group/btn"
+                                            >
+                                                <Flame className="w-5 h-5 mr-3 fill-white" />
+                                                <span className="text-lg font-semibold">Start a Prompt Battle</span>
+                                                <ArrowRight className="w-5 h-5 ml-3 group-hover/btn:translate-x-1 transition-transform" />
+                                            </Button>
+                                        </Link>
+                                    </div>
                                 </div>
-                                <Button className="bg-primary text-white border-0 shadow-lg shadow-orange-900/20 font-bold" onClick={() => window.location.href='/generate/ai-chat/prompt-battle'}>
-                                    <Flame className="w-4 h-4 mr-2 fill-white" /> Start a Prompt Battle
-                                </Button>
+
                             </div>
                         </div>
                      ) : (

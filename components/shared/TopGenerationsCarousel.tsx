@@ -157,16 +157,14 @@ export default function TopGenerationsCarousel({
                                 transition={{ delay: index * 0.05 }}
                                 className="group relative flex-none w-[160px] md:w-[240px] aspect-[2/3] snap-start pt-4"
                             >
-                                {/* Big Rank Number - purple */}
+                                {/* Big Rank Number - Purple Netflix style */}
                                 <div
-                                    className="absolute -left-2 md:-left-6 bottom-0 z-20 text-[6rem] md:text-[9rem] leading-none font-black text-transparent select-none transition-opacity duration-300 group-hover:opacity-0"
-                                    style={{ WebkitTextStroke: "2px rgba(167,139,250,0.6)" }}
-                                >
-                                    {index + 1}
-                                </div>
-                                <div
-                                    className="absolute -left-2 md:-left-6 bottom-0 z-40 text-[6rem] md:text-[9rem] leading-none font-black select-none transition-opacity duration-300 group-hover:opacity-0"
-                                    style={{ color: "rgba(139,92,246,0.10)" }}
+                                    className="absolute -left-2 md:-left-6 bottom-0 z-20 text-[6rem] md:text-[9rem] leading-none font-black select-none transition-opacity duration-300 group-hover:opacity-0"
+                                    style={{ 
+                                        color: "rgba(0,0,0,0.85)",
+                                        WebkitTextStroke: "4px rgba(255,255,255,0.95)",
+                                        paintOrder: "stroke fill"
+                                    }}
                                 >
                                     {index + 1}
                                 </div>

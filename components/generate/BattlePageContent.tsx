@@ -486,7 +486,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                 </div>
                                 {/* VS badge skeleton */}
                                 <div className="absolute left-1/2 top-[40%] md:top-1/2 -translate-x-1/2 -translate-y-1/2 z-30">
-                                    <div className="w-8 h-8 md:w-14 md:h-14 rounded-full bg-red-900/40 border-2 border-red-800/30 animate-pulse" />
+                                    <div className="w-8 h-8 md:w-14 md:h-14 rounded-full bg-primary/40 border-2 border-primary/30 animate-pulse" />
                                 </div>
                                 {/* Right image skeleton */}
                                 <div className="flex-1 flex flex-col gap-3 md:gap-4">
@@ -538,7 +538,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                                 className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center p-2 z-10"
                                             >
                                                 <div className="text-2xl md:text-5xl font-black text-white mb-1">{getVoteCount(battlePair.left, "left")}</div>
-                                                <div className="text-[8px] md:text-xs text-primary font-bold uppercase tracking-widest mb-4">VOTES</div>
+                                                <div className="text-[8px] md:text-xs text-white/70 font-bold uppercase tracking-widest mb-4">VOTES</div>
                                                 
                                                 <div className="flex flex-wrap justify-center items-center gap-2 mb-4">
                                                     <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full border border-white/5 backdrop-blur-md">
@@ -574,7 +574,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                             "w-full py-1.5 md:py-6 text-[10px] md:text-lg font-black tracking-normal md:tracking-wider rounded-xl md:rounded-2xl transition-all duration-300",
                                             hasVoted === "left"
                                                 ? "bg-green-600"
-                                                : "bg-[#1a1625] hover:bg-primary border border-white/5"
+                                                : "bg-white/5 border border-white/10 text-white/70 hover:bg-primary hover:text-white hover:border-primary"
                                         )}
                                     >
                                         {hasVoted === "left" ? "✓" : (
@@ -590,7 +590,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                 <div className="absolute left-1/2 top-[40%] md:top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none">
                                     {!showNextButton ? (
                                         <div className={cn(
-                                            "w-8 h-8 md:w-14 md:h-14 rounded-full bg-red-600 border-2 border-[#0F0A1F] text-white font-black italic text-xs md:text-xl shadow-xl flex items-center justify-center transition-all duration-300 transform rotate-12",
+                                            "w-8 h-8 md:w-14 md:h-14 rounded-full bg-primary border-2 border-[#0F0A1F] text-white font-black italic text-xs md:text-xl shadow-xl flex items-center justify-center transition-all duration-300 transform rotate-12",
                                             hasVoted ? "scale-0 opacity-0" : "scale-100 opacity-100"
                                         )}>
                                             VS
@@ -600,7 +600,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                             <Button
                                                 onClick={async () => { await loadBattle(); }}
                                                 disabled={loading}
-                                                className="rounded-full h-10 md:h-14 px-4 md:px-8 bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg border-2 border-[#0F0A1F] animate-in zoom-in duration-300"
+                                                className="rounded-full h-10 md:h-14 px-4 md:px-8 bg-primary hover:bg-primary/90 text-white shadow-lg border-2 border-[#0F0A1F] animate-in zoom-in duration-300"
                                             >
                                                 <span className="text-xs md:text-lg font-bold flex items-center gap-2">
                                                     Next <Sparkles className="w-3 h-3 md:w-4 md:h-4" />
@@ -647,7 +647,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                                 className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center p-2 z-10"
                                             >
                                                 <div className="text-2xl md:text-5xl font-black text-white mb-1">{getVoteCount(battlePair.right, "right")}</div>
-                                                <div className="text-[8px] md:text-xs text-primary font-bold uppercase tracking-widest mb-4">VOTES</div>
+                                                <div className="text-[8px] md:text-xs text-white/70 font-bold uppercase tracking-widest mb-4">VOTES</div>
                                                 
                                                 <div className="flex flex-wrap justify-center items-center gap-2 mb-4">
                                                     <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full border border-white/5 backdrop-blur-md">
@@ -683,7 +683,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                             "w-full py-1.5 md:py-6 text-[10px] md:text-lg font-black tracking-normal md:tracking-wider rounded-xl md:rounded-2xl transition-all duration-300",
                                             hasVoted === "right"
                                                 ? "bg-green-600"
-                                                : "bg-[#1a1625] hover:bg-primary border border-white/5"
+                                                : "bg-white/5 border border-white/10 text-white/70 hover:bg-primary hover:text-white hover:border-primary"
                                         )}
                                     >
                                         {hasVoted === "right" ? "✓" : (
@@ -798,7 +798,11 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                 <div className="space-y-2">
                                     {/* 1. Top 3 'Banner Podium' (Independent Section) */}
                                     <div className="w-full max-w-4xl mx-auto mb-2 relative z-10 px-2">
-                                         <div className="flex flex-row items-end justify-center w-full min-h-[200px] md:min-h-[340px] shrink-0 gap-0">
+                                         <div className="flex flex-row items-end justify-center w-full min-h-[200px] md:min-h-[340px] shrink-0 gap-0 relative">
+                                             {/* Ambient glow behind podium */}
+                                             <div className="absolute inset-0 pointer-events-none">
+                                                 <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-yellow-500/10 rounded-full blur-3xl" />
+                                             </div>
                                             
                                             {/* Rank 2 (Left) */}
                                             {topEarners[1] && (
@@ -808,8 +812,10 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                                     transition={{ delay: 0.2 }}
                                                     className="relative w-[30%] max-w-[160px] h-[195px] md:h-[260px] flex flex-col hover:scale-105 transition-transform duration-300 group"
                                                 >
-                                                    {/* Banner Shape Container */}
-                                                    <div className="absolute inset-0 bg-[#0f0f10] border border-white/10 shadow-xl">
+                                                    {/* Banner Shape Container - Silver */}
+                                                    <div className="absolute inset-0 bg-[#0f0f10]/95 border border-slate-600/60 shadow-xl rounded-xl overflow-hidden">
+                                                        {/* Top accent bar */}
+                                                        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-slate-500/0 via-slate-400/60 to-slate-500/0" />
                                                     </div>
 
                                                     <div className="relative z-10 flex flex-col items-center h-full pt-3 md:pt-6 pb-5 md:pb-8 px-1 text-center justify-start">
@@ -866,9 +872,14 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                                     transition={{ delay: 0.1 }}
                                                     className="relative w-[36%] max-w-[200px] h-[235px] md:h-[320px] flex flex-col z-20 -mx-2 hover:scale-105 transition-transform duration-300 group"
                                                 >
-                                                    {/* Banner Shape */}
-                                                    <div className="absolute inset-0 bg-[#0f0f10] border border-yellow-500/40 shadow-[0_0_30px_rgba(234,179,8,0.1)]">
+                                                    {/* Banner Shape - Gold (Rank 1) */}
+                                                    <div className="absolute inset-0 bg-[#0f0f10]/95 border-2 border-yellow-500/70 shadow-[0_0_40px_rgba(234,179,8,0.2)] rounded-xl overflow-hidden">
+                                                        {/* Top accent bar */}
+                                                        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-yellow-500/0 via-yellow-400/80 to-yellow-500/0" />
+                                                        {/* Corner glow */}
+                                                        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-24 bg-yellow-500/10 rounded-full blur-2xl" />
                                                     </div>
+
 
                                                     <div className="relative z-10 flex flex-col items-center h-full pt-4 md:pt-10 pb-5 md:pb-12 px-1 text-center justify-start">
                                                         {/* Crown & Avatar with Badge */}
@@ -926,8 +937,10 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                                     transition={{ delay: 0.3 }}
                                                     className="relative w-[30%] max-w-[160px] h-[195px] md:h-[260px] flex flex-col hover:scale-105 transition-transform duration-300 group"
                                                 >
-                                                    {/* Card Shape */}
-                                                    <div className="absolute inset-0 bg-[#0f0f10] border border-white/10 shadow-xl">
+                                                    {/* Card Shape - Bronze (Rank 3) */}
+                                                    <div className="absolute inset-0 bg-[#0f0f10]/95 border border-orange-600/60 shadow-xl rounded-xl overflow-hidden">
+                                                        {/* Top accent bar */}
+                                                        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-orange-600/0 via-orange-500/60 to-orange-600/0" />
                                                     </div>
 
                                                     <div className="relative z-10 flex flex-col items-center h-full pt-3 md:pt-6 pb-5 md:pb-8 px-1 text-center justify-start">
