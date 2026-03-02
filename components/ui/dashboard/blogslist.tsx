@@ -377,7 +377,22 @@ const BlogList: React.FC<BlogListProps> = ({
           isOpen={Boolean(adminReview)}
           onClose={closeModal}
         >
-          {adminReview?.review}
+          {adminReview?.review && (() => {
+            const parts = adminReview.review.split(/\nSuggestion:/i);
+            const reason = parts[0];
+            const suggestion = parts[1];
+            return (
+              <>
+                <span>{reason}</span>
+                {suggestion && (
+                  <>
+                    <br />
+                    <strong><span>Suggestion:</span> {suggestion.trim()}</strong>
+                  </>
+                )}
+              </>
+            );
+          })()}
         </SpaceModal>
       )}
     </div>

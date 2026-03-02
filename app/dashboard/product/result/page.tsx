@@ -112,11 +112,11 @@ function ProductResultClient() {
       ) : product.approvedForSale === "denied" ? (
         <div className="md:border rounded-xl md:p-6 max-w-lg text-center md:shadow-md whitespace-pre-wrap">
           <h2 className="text-xl md:text-2xl font-bold mb-3 text-red-700">❌ Product Denied</h2>
-          <p className="mb-4 text-red-400/60">
+          <p className="mb-4 text-red-700">
             Unfortunately, your product <strong>{product.name}</strong> was denied.
           </p>
           {product.adminReview ? (
-            <div className="bg-dash-foreground border rounded-lg p-4 text-left whitespace-pre-wrap">
+            <div className="bg-dash-foreground rounded-lg p-4 text-left whitespace-pre-wrap">
               <p>
                 <strong className="text-red-500 font-bold">Reason:</strong>{" "}
                 {product.adminReview.split("\n")[0] || "No reason provided"}
