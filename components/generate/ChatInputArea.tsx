@@ -158,9 +158,9 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         </div>
                         <div className="p-3 border-b border-border/50">
                             <div className="relative">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/50" />
+                                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                                 <input
-                                    className="w-full bg-transparent border-none py-2.5 pl-10 pr-3 text-sm focus:outline-none placeholder:text-muted-foreground/50"
+                                    className="w-full bg-secondary/50 rounded-xl py-2.5 pl-10 pr-3 text-sm"
                                     placeholder="Search models..."
                                     value={modelSearch}
                                     onChange={(e) => setModelSearch(e.target.value)}
@@ -188,9 +188,9 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                         <div className="flex items-center gap-2 min-w-0">
                                             {/* Organization Logo */}
                                             {m.organizationImage && (
-                                                <img
-                                                    src={m.organizationImage}
-                                                    alt={m.provider}
+                                                <img 
+                                                    src={m.organizationImage} 
+                                                    alt={m.provider} 
                                                     className="w-6 h-6 rounded object-cover flex-shrink-0"
                                                 />
                                             )}
@@ -352,16 +352,6 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                             </div>
                                             <span className="font-medium text-base">Surprise Me</span>
                                         </DropdownMenuItem>
-                                         <DropdownMenuSeparator />
-                                    <DropdownMenuLabel className="text-sm text-muted-foreground">Community</DropdownMenuLabel>
-                                    <DropdownMenuItem onClick={() => setShowBattleArena(true)} className="cursor-pointer gap-2">
-                                        <Swords className="w-5 h-5 text-yellow-500" />
-                                        <span   className="font-medium text-base">Prompt Battles</span>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => setShowRemixGallery(true)} className="cursor-pointer gap-2">
-                                        <LayoutGrid className="w-5 h-5 text-purple-500" />
-                                        <span className="font-medium text-base">Remix Gallery</span>
-                                    </DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
 
@@ -478,16 +468,6 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                             {webSearchEnabled && <span className="ml-auto text-xs text-cyan-500">ON</span>}
                                         </DropdownMenuItem>
                                     )}
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuLabel className="text-xs text-muted-foreground">Community</DropdownMenuLabel>
-                                    <DropdownMenuItem onClick={() => setShowBattleArena(true)} className="cursor-pointer gap-2">
-                                        <Swords className="w-4 h-4 text-yellow-500" />
-                                        <span>Prompt Battles</span>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => setShowRemixGallery(true)} className="cursor-pointer gap-2">
-                                        <LayoutGrid className="w-4 h-4 text-purple-500" />
-                                        <span>Remix Gallery</span>
-                                    </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
 
@@ -577,10 +557,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                     </button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent className="w-64 p-0" align="start" sideOffset={8}>
-                                    <div className="p-2 border-b border-border/50">
+                                    <div className="p-2 border-b">
                                         <div className="relative">
-                                            <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
-                                            <input className="w-full bg-transparent border-none py-1 pl-7 pr-2 text-xs focus:outline-none placeholder:text-muted-foreground/50" placeholder="Search models..." value={modelSearch} onChange={(e) => setModelSearch(e.target.value)} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} autoFocus={false} />
+                                            <Search className="absolute left-2 top-1.5 h-3.5 w-3.5 text-muted-foreground" />
+                                            <input className="w-full bg-secondary/50 rounded-md py-1 pl-7 pr-2 text-xs" placeholder="Search models..." value={modelSearch} onChange={(e) => setModelSearch(e.target.value)} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} autoFocus={false} />
                                         </div>
                                     </div>
                                     <div className="max-h-[280px] overflow-y-auto no-scrollbar p-1">
@@ -596,9 +576,9 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                                                     <div className="flex items-center gap-2 min-w-0">
                                                         {/* Organization Logo */}
                                                         {m.organizationImage && (
-                                                            <img
-                                                                src={m.organizationImage}
-                                                                alt={m.provider}
+                                                            <img 
+                                                                src={m.organizationImage} 
+                                                                alt={m.provider} 
                                                                 className="w-5 h-5 rounded object-cover flex-shrink-0"
                                                             />
                                                         )}
