@@ -212,11 +212,10 @@ const ProductDetailsClient = ({
                             key={i}
                             // type="button"
                             onClick={() => setSelectedImageIndex(i)}
-                            className={`w-16 h-16 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
-                              selectedImageIndex === i
-                                ? "ring-2 ring-primary/20"
-                                : ""
-                            }`}
+                            className={`w-16 h-16 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${selectedImageIndex === i
+                              ? "ring-2 ring-primary/20"
+                              : ""
+                              }`}
                           >
                             <Image
                               src={url}
@@ -286,7 +285,7 @@ const ProductDetailsClient = ({
                           />
                         )}
                         {!isOwner && (
-                          <div className="block max-w-xs">
+                          <div className="block max-w-xs ml-2">
                             <BuyNowProductWrapper
                               product={product}
                               user={user}
@@ -312,6 +311,22 @@ const ProductDetailsClient = ({
                         {/* <ProductWishlistButton productId={product.id} userId={user?.id ?? null} /> */}
                       </div>
                     </div>
+
+                    {/* Signup credits text - below price and button */}
+                    {!user && !isOwner && (
+                      <div className="flex items-center gap-1 -mt-1">
+                        <span className="text-sm text-green-500 font-semibold">Free</span>
+                        <span className="text-base text-white font-bold animate-pulse">25</span>
+                        <Image
+                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                          alt="Joules"
+                          width={18}
+                          height={18}
+                          className="animate-bounce"
+                        />
+                        <span className="text-sm text-green-500 font-semibold">with Signup</span>
+                      </div>
+                    )}
 
                     {/* <div className="hidden sm:flex flex items-center justify-between">
                     
@@ -406,7 +421,7 @@ const ProductDetailsClient = ({
                         <ProductTotalRating
                           productId={product?.id}
                           user={user}
-                          onRatingFetched={() => {}}
+                          onRatingFetched={() => { }}
                         />
                         <div className="text-sm text-muted-foreground">
                           Rate this product
