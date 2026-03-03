@@ -1167,7 +1167,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                             initial={{ opacity: 0, scale: 0.95 }}
                                             animate={{ opacity: 1, scale: 1 }}
                                             onClick={() => setSelectedHistoryBattle(item)}
-                                            className="group relative p-3 rounded-xl bg-white/5 border border-white/10 hover:border-purple-500/30 hover:scale-[1.02] hover:bg-white/10 transition-all duration-300 overflow-hidden cursor-pointer shadow-lg hover:shadow-purple-500/10"
+                                            className="group relative p-3 rounded-xl bg-[#0A0A0B] border border-white/10 hover:border-purple-500/30 hover:scale-[1.02] hover:bg-white/10 transition-all duration-300 overflow-hidden cursor-pointer shadow-lg hover:shadow-purple-500/10"
                                         >
                                             <div className="flex items-center gap-3">
                                                 <div className="flex-1 flex gap-1 items-center">
@@ -1279,7 +1279,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
 
             {/* Battle History Recap Modal */}
             <Dialog open={!!selectedHistoryBattle} onOpenChange={(open) => !open && setSelectedHistoryBattle(null)}>
-                <DialogContent className="sm:max-w-4xl bg-[#0F0A1F] border border-white/10 text-white p-0 overflow-hidden shadow-2xl">
+                <DialogContent className="sm:max-w-4xl bg-background border border-white/10 text-white p-0 overflow-hidden shadow-2xl">
                     {selectedHistoryBattle && (
                         <div className="p-6 relative">
                             {/* Close Button */}
@@ -1339,7 +1339,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
 
                                 {/* VS Badge - Absolute Center */}
                                  <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
-                                      <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-red-600 border-4 border-[#0F0A1F] flex items-center justify-center shadow-xl rotate-12">
+                                      <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-red-600 border-4 border-background flex items-center justify-center shadow-xl rotate-12">
                                         <span className="text-white font-black italic text-lg md:text-2xl">VS</span>
                                       </div>
                                  </div>

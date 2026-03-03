@@ -1988,7 +1988,7 @@ export const MultiGenChatbot = ({ isChatActive = false, onChatStart, onBack, onT
 
                         {/* Empty State / Hero Section - Balanced viewport spacing with clear header headroom */}
                         {!handleFullLayout && (
-                            <div className="min-h-screen flex flex-col items-center justify-start text-center p-6 pt-32 md:pt-40 relative overflow-hidden">
+                            <div className="max-h-screen flex flex-col items-center justify-start text-center p-6 pt-32 md:pt-40 relative overflow-hidden">
                                 {/* Visual Accent - Subtle Background Glows */}
                                 <div className="absolute top-1/4 left-1/4 w-[32rem] h-[32rem] bg-indigo-500/10 rounded-full blur-[140px] -z-10 animate-pulse" />
                                 <div className="absolute bottom-1/4 right-1/4 w-[32rem] h-[32rem] bg-violet-500/10 rounded-full blur-[140px] -z-10 animate-pulse delay-1000" />

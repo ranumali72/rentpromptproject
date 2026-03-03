@@ -170,7 +170,7 @@ export default function TopGenerationsCarousel({
                                 </div>
 
                                 {/* Card */}
-                                <div className="relative w-full h-full rounded-2xl overflow-hidden bg-card border border-white/10 shadow-2xl transition-transform duration-300 group-hover:scale-105 group-hover:z-30 group-hover:shadow-[0_0_30px_rgba(168,85,247,0.3)]">
+                                <div className="relative w-full h-full rounded-2xl overflow-hidden bg-card border border-white/10 shadow-2xl transition-transform duration-300 group-hover:scale-105 group-hover:z-30">
                                     {gen.imageUrl ? (
                                         <Image
                                             src={gen.imageUrl}
