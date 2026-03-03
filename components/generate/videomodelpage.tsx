@@ -207,6 +207,20 @@ const VideoModelDetails = () => {
       return;
     }
 
+    if (model?.imageinput && !base64Image) {
+      toast.error(
+        "This model requires an image. Please upload an image to continue.",
+      );
+      return;
+    }
+
+    if (model?.videoinput && !base64Video) {
+      toast.error(
+        "This model requires a video. Please upload a video to continue.",
+      );
+      return;
+    }
+
     try {
       setSpinLoading(true);
 

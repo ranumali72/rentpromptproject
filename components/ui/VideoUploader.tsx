@@ -103,6 +103,7 @@ function VideoUploader({ model, setBase64Video, base64Video }) {
         className="card-title text-card-foreground font-bold mb-2 block"
       >
         Upload Video
+        {model.videoinput && <span className="text-red-500">*</span>}
       </label>
       <div
         className={`card-border-enhanced bg-card flex items-center justify-center w-full h-48 border border-dashed rounded-xl transition-shadow duration-300 ${
