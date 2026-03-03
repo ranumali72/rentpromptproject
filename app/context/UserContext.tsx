@@ -17,9 +17,32 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`);
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+          {
+            credentials: 'include',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        
+        if (!response.ok) {
+          console.error('Failed to fetch user:', response.status);
+          return;
+        }
+        
         const data = await response.json();
-        setUser(data.user);
+        console.log('User data fetched:', data);
+        
+        // Handle different response structures
+        if (data.data) {
+          setUser(data.data);
+        } else if (data.user) {
+          setUser(data.user);
+        } else {
+          setUser(data);
+        }
       } catch (error) {
         console.error("Failed to fetch user:", error);
       }

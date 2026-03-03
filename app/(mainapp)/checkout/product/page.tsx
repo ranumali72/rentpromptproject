@@ -1,0 +1,240 @@
+"use client";
+import React, { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+
+const ProductCheckout = () => {
+    const searchParams = useSearchParams();
+    const router = useRouter();
+
+    const productId = searchParams.get("productId");
+    const productName = searchParams.get("productName");
+    const productPrice = searchParams.get("productPrice");
+    const productImage = searchParams.get("productImage");
+    const productSlug = searchParams.get("productSlug");
+    const userName = searchParams.get("userName");
+    const userEmail = searchParams.get("userEmail");
+    const userPhone = searchParams.get("userPhone");
+
+    const finalAmount = parseInt(productPrice || "0");
+
+    const formatIndianNumber = (number: number | string) => {
+        const numStr = number.toString();
+        const parts = numStr.split('.');
+        let wholePart = parts[0];
+        const decimalPart = parts[1] || '';
+
+        let lastThree = wholePart.slice(-3);
+        let otherDigits = wholePart.slice(0, -3);
+        if (otherDigits !== '') {
+            lastThree = ',' + lastThree;
+        }
+        const formatted = otherDigits.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + lastThree;
+
+        return decimalPart ? `${formatted}.${decimalPart}` : formatted;
+    };
+
+    const loadRazorpayScript = () => {
+        return new Promise((resolve) => {
+            const script = document.createElement("script");
+            script.src = "https://checkout.razorpay.com/v1/checkout.js";
+            script.onload = () => resolve(true);
+            script.onerror = () => resolve(false);
+            document.body.appendChild(script);
+        });
+    };
+
+    const displayRazorpay = async () => {
+        try {
+            await loadRazorpayScript();
+
+            // Create product order first
+            const orderRes = await fetch(
+                `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-product-order/${productId}`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        name: userName,
+                        email: userEmail,
+                        phone: userPhone,
+                    }),
+                }
+            );
+
+            const orderData = await orderRes.json();
+
+            if (!orderData.success) {
+                toast.error(orderData.error || "Failed to create order");
+                return;
+            }
+
+            // If free product, redirect to success page
+            if (!orderData.paymentDetails?.requiresPayment) {
+                toast.success("Product purchased successfully!");
+                const titleParam = encodeURIComponent(productName || 'Product');
+                const nextUrl = `/thank-you/product-success?orderId=${orderData.order?.id}&productId=${productId}&title=${titleParam}${userEmail ? `&email=${encodeURIComponent(userEmail)}` : ''}`;
+                return router.push(nextUrl);
+            }
+
+            // Initialize Razorpay payment for paid product
+            const orderId = orderData.order.id;
+            const initRes = await fetch(
+                `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/init-product-razorpay/${orderId}`,
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                }
+            );
+
+            const initData = await initRes.json();
+
+            if (!initRes.ok || !initData.success) {
+                toast.error("Failed to initialize payment");
+                return;
+            }
+
+            const { razorpayOrderId, amount, currency, keyId } = initData;
+
+            const options = {
+                key: keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+                amount: String(amount),
+                currency: currency || "INR",
+                name: "RentPrompts",
+                description: productName || "Product Purchase",
+                order_id: razorpayOrderId,
+                prefill: {
+                    name: userName,
+                    email: userEmail,
+                    contact: userPhone,
+                },
+                handler: async function (response: any) {
+                    try {
+                        const data = {
+                            orderId,
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_signature: response.razorpay_signature,
+                        };
+                        toast.loading("Verifying Your Payment...");
+                        const verifyRes = await fetch(
+                            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/verify-product-razorpay`,
+                            {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify(data),
+                            }
+                        );
+
+                        const verifyData = await verifyRes.json();
+                        toast.dismiss();
+
+                        if (verifyRes.ok && verifyData.success) {
+                            toast.success("Purchase successful!");
+                            const qp = new URLSearchParams({ orderId: String(orderId) });
+                            if (productId) qp.set('productId', String(productId));
+                            if (userEmail) qp.set('email', String(userEmail));
+                            if (productName) qp.set('title', productName);
+                            router.push(`/thank-you/product-success?${qp.toString()}`);
+                        } else {
+                            toast.error("Payment verification failed");
+                        }
+                    } catch (error) {
+                        toast.dismiss();
+                        toast.error("Payment verification failed");
+                    }
+                },
+                theme: {
+                    color: "#3399cc",
+                },
+            };
+
+            const paymentObject = new (window as any).Razorpay(options);
+            paymentObject.open();
+        } catch (error) {
+            console.error("Razorpay error:", error);
+            toast.error("Failed to initialize payment");
+        }
+    };
+
+    return (
+        <div className="min-h-screen flex items-center justify-center p-4">
+            <div className="bg-card border border-border shadow-lg rounded-lg max-w-md w-full p-6 space-y-6">
+                <h1 className="text-2xl font-bold text-secondary-foreground text-center">
+                    Product Checkout
+                </h1>
+
+                {/* Product Preview */}
+                {productImage && (
+                    <div className="flex justify-center">
+                        <div className="w-32 h-32 rounded-lg overflow-hidden border border-border">
+                            <Image
+                                src={productImage}
+                                alt={productName || "Product"}
+                                width={128}
+                                height={128}
+                                className="w-full h-full object-cover"
+                            />
+                        </div>
+                    </div>
+                )}
+
+                <div className="space-y-4 text-lg">
+                    <div className="flex justify-between text-secondary-foreground font-bold">
+                        <span>Order Summary:</span>
+                    </div>
+                    <div className="flex justify-between text-muted-foreground">
+                        <span>Product Name:</span>
+                        <span className="font-semibold">{productName}</span>
+                    </div>
+                    <div className="flex justify-between text-muted-foreground">
+                        <span>Amount:</span>
+                        <span className="font-semibold">₹{formatIndianNumber(productPrice || "0")}</span>
+                    </div>
+
+                    <div className="border-t border-border pt-4 flex justify-between text-secondary-foreground">
+                        <span className="font-bold text-lg">Total Amount:</span>
+                        <span className="font-bold text-lg">
+                            ₹{formatIndianNumber(finalAmount)}
+                        </span>
+                    </div>
+                </div>
+
+                <div className="space-y-4">
+                    <button
+                        className="w-full bg-blue-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-blue-700 transition"
+                        onClick={displayRazorpay}
+                    >
+                        <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/razorpay logo.png`}
+                            alt="Razorpay"
+                            width={24}
+                            height={24}
+                            className="w-6 h-6"
+                        />
+                        <span>Pay with Razorpay</span>
+                    </button>
+                </div>
+
+                {/* Signup incentive message */}
+                <div className="text-center">
+                    <p className="text-sm text-muted-foreground">
+                        Already have an account?{" "}
+                        <a href="/sign-in" className="text-primary hover:underline">
+                            Login
+                        </a>{" "}
+                        to use your credits instead.
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-2">
+                        <span className="text-green-500 font-medium">Tip:</span> Sign up to get 25 free credits!
+                    </p>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default ProductCheckout;

@@ -1,0 +1,261 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
+// List of common disposable/temporary email domains to block
+const DISPOSABLE_EMAIL_DOMAINS = [
+    'tempmail.com', 'temp-mail.org', 'guerrillamail.com', 'guerrillamail.org',
+    'mailinator.com', 'maildrop.cc', 'throwaway.email', 'throwawaymail.com',
+    '10minutemail.com', '10minmail.com', 'fakeinbox.com', 'trashmail.com',
+    'yopmail.com', 'getnada.com', 'mohmal.com', 'discard.email', 'mailnesia.com',
+    'tempail.com', 'tempr.email', 'dispostable.com', 'mintemail.com',
+    'sharklasers.com', 'spam4.me', 'grr.la', 'guerrillamailblock.com',
+    'pokemail.net', 'spamgourmet.com', 'mytrashmail.com', 'mailcatch.com',
+    'fake-email.pp.ua', 'temp-mail.io', 'emailondeck.com', 'getairmail.com',
+    'mailsac.com', 'moakt.com', 'tempmailo.com', 'burner.kiwi', 'mailnull.com',
+    'spambox.us', 'tempsky.com', 'trashmailbox.net', 'jetable.org', 'incognitomail.com',
+    'cameltok.com', 'tmail.ws', 'tmpmail.org', 'tmpmail.net', 'disposablemail.com',
+    'mailnator.com', 'tempinbox.com', 'fakemail.net', 'fakemailgenerator.com',
+    'guerrillamail.info', 'guerrillamail.biz', 'guerrillamail.de', 'spam.la',
+    'boun.cr', 'mt2015.com', 'nwldx.com', 'mailforspam.com', 'spamfree24.org',
+    'dropmail.me', 'harakirimail.com', 'mailexpire.com', 'anonbox.net',
+];
+
+// Custom email validation that checks for disposable domains
+const isValidEmail = (email: string): boolean => {
+    const domain = email.split('@')[1]?.toLowerCase();
+    if (!domain) return false;
+    return !DISPOSABLE_EMAIL_DOMAINS.some(blockedDomain =>
+        domain === blockedDomain || domain.endsWith('.' + blockedDomain)
+    );
+};
+
+// Zod validator for rapp enrollment
+const RappEnrollValidator = z.object({
+    name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
+    email: z.string()
+        .email({ message: 'Invalid email address' })
+        .refine(isValidEmail, { message: 'Please use a valid personal or work email. Temporary emails are not allowed.' }),
+    phone: z.string().regex(/^\d{10}$/, { message: 'Phone number must be exactly 10 digits' }),
+});
+
+type TRappEnrollValidator = z.infer<typeof RappEnrollValidator>;
+
+interface RappEnrollmentModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    rapp: {
+        id: string;
+        name: string;
+        promptcost: number;
+        slug?: string;
+        image?: string;
+    };
+    onSuccess?: (orderId: string) => void;
+}
+
+const RappEnrollmentModal: React.FC<RappEnrollmentModalProps> = ({
+    isOpen,
+    onClose,
+    rapp,
+    onSuccess,
+}) => {
+    const [loading, setLoading] = useState(false);
+    const router = useRouter();
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        reset,
+    } = useForm<TRappEnrollValidator>({
+        resolver: zodResolver(RappEnrollValidator),
+    });
+
+    useEffect(() => {
+        if (isOpen) {
+            reset();
+        }
+    }, [isOpen, reset]);
+
+    const onSubmit = async (formData: TRappEnrollValidator) => {
+        setLoading(true);
+
+        const cleanPhone = formData.phone.replace(/\D/g, "");
+        const isFree = (rapp.promptcost ?? 0) === 0;
+
+        if (!isFree) {
+            // Redirect to checkout page for paid prompts
+            const params = new URLSearchParams({
+                rappId: rapp.id,
+                rappName: rapp.name ?? "AI App Prompt",
+                rappPrice: String(rapp.promptcost ?? 0),
+                rappImage: rapp.image || "",
+                rappSlug: rapp.slug || "",
+                userName: formData.name,
+                userEmail: formData.email,
+                userPhone: cleanPhone,
+            });
+
+            onClose();
+            router.push(`/checkout/rapp?${params.toString()}`);
+            setLoading(false);
+            return;
+        }
+
+        try {
+            // Create rapp order for free prompt
+            const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-rapp-order/${rapp.id}`, {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    name: formData.name,
+                    email: formData.email,
+                    phone: cleanPhone,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!data.success) {
+                const errorMsg = typeof data.error === 'string'
+                    ? data.error
+                    : data.message || "Failed to create order";
+                toast.error(errorMsg);
+                throw new Error(errorMsg);
+            }
+
+            // Free prompt - redirect to success page
+            toast.success('Purchase successful! You will receive the prompt via email.');
+            const titleParam = encodeURIComponent(rapp.name || 'AI App Prompt');
+            const nextUrl = `/thank-you/rapp-success?orderId=${data.order?.id}&rappId=${rapp.id}&title=${titleParam}${formData.email ? `&email=${encodeURIComponent(formData.email)}` : ''}`;
+
+            // Close modal before redirect
+            onClose();
+
+            // Small delay to show toast before redirect
+            setTimeout(() => {
+                window.location.href = nextUrl;
+            }, 500);
+            return;
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : "Failed to process purchase";
+            toast.error(errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={onClose}>
+            <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>
+                        {rapp.promptcost === 0 ? "Get Free Prompt" : `Purchase Prompt`}
+                    </DialogTitle>
+                    <DialogDescription>
+                        <div className="space-y-2 mt-2">
+                            <p className="font-semibold">{rapp.name}</p>
+                            {rapp.promptcost > 0 && (
+                                <p className="text-lg font-bold text-primary">₹{rapp.promptcost}</p>
+                            )}
+                            <p className="text-sm">
+                                {rapp.promptcost === 0
+                                    ? "Enter your details to receive the prompt via email."
+                                    : "Enter your details to proceed with payment."}
+                            </p>
+                        </div>
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="name">Full Name *</Label>
+                        <Input
+                            id="name"
+                            type="text"
+                            placeholder="Enter your full name"
+                            {...register("name")}
+                            disabled={loading}
+                        />
+                        {errors.name && (
+                            <p className="text-sm text-red-500">{errors.name.message}</p>
+                        )}
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="email">Email Address *</Label>
+                        <Input
+                            id="email"
+                            type="email"
+                            placeholder="Enter your email"
+                            {...register("email")}
+                            disabled={loading}
+                        />
+                        {errors.email && (
+                            <p className="text-sm text-red-500">{errors.email.message}</p>
+                        )}
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="phone">Phone Number *</Label>
+                        <Input
+                            id="phone"
+                            type="tel"
+                            placeholder="Enter 10-digit phone number"
+                            {...register("phone")}
+                            disabled={loading}
+                            maxLength={10}
+                        />
+                        {errors.phone && (
+                            <p className="text-sm text-red-500">{errors.phone.message}</p>
+                        )}
+                    </div>
+
+                    <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={onClose}
+                            disabled={loading}
+                            className="w-full sm:w-auto"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full sm:w-auto"
+                        >
+                            {loading ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Processing...
+                                </>
+                            ) : rapp.promptcost === 0 ? (
+                                "Get Prompt"
+                            ) : (
+                                "Proceed to Payment"
+                            )}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+};
+
+export default RappEnrollmentModal;
