@@ -28,6 +28,7 @@ interface Model {
   commission: number;
   enablePrompt: boolean;
   imageinput: boolean;
+  imageinputopt: boolean;
   videoinput: boolean;
   provider: string;
   examples: { example: string; id: string }[];
@@ -554,7 +555,7 @@ const VideoModelDetails = () => {
                 </div>
               )}
 
-              {model.imageinput && (
+              {(model.imageinput || model.imageinputopt) && (
                 <ImageUploader
                   model={model}
                   setBase64Image={setBase64Image}
