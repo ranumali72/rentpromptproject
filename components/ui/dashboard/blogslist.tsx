@@ -387,7 +387,7 @@ const BlogList: React.FC<BlogListProps> = ({
                 {suggestion && (
                   <>
                     <br />
-                    <strong><span>Suggestion:</span> {suggestion.trim()}</strong>
+                    <strong className="font-extrabold">Suggestion:</strong> <span>{suggestion.trim()}</span>
                   </>
                 )}
               </>
