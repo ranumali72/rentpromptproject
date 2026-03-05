@@ -102,10 +102,10 @@ export default function GeneratePageContent() {
         </div>
 
         {/* ═══ MOBILE / TABLET — 2×2 equal grid ═══ */}
-        <div className="md:hidden grid grid-cols-1 gap-3 max-w-xl mx-auto px-3">
+        <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto px-3">
           {generationTypes.map((type, i) => {
             const Icon = type.icon;
-            const ctas = ['Open Text Studio', 'Start Image Gen', 'Enter Audio Lab', 'Start Video Gen'];
+            const ctas = ['Start Text Gen', 'Start Image Gen', 'Start Audio Gen', 'Start Video Gen'];
             return (
               <motion.div
                 key={type.id}
@@ -133,7 +133,7 @@ export default function GeneratePageContent() {
         </div>
 
         {/* ═══ DESKTOP — Stitch 2-column layout ═══ */}
-        <div className="hidden md:grid max-w-5xl mx-auto grid-cols-[1.15fr_1fr] gap-3">
+        <div className="hidden lg:grid max-w-5xl mx-auto grid-cols-[1.15fr_1fr] gap-3">
 
           {/* Left Column */}
           <div className="flex flex-col gap-3">
@@ -157,7 +157,7 @@ export default function GeneratePageContent() {
                 <h3 className="text-lg font-bold text-foreground mb-1.5">{generationTypes[0].title}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed mb-4">{generationTypes[0].description}</p>
                 <div className="flex items-center gap-1.5 text-primary text-sm font-medium">
-                  <span>Open Text Studio</span>
+                  <span>Start Text Gen</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
               </div>
@@ -167,7 +167,7 @@ export default function GeneratePageContent() {
             <div className="grid grid-cols-2 gap-3">
               {[generationTypes[2], generationTypes[3]].map((type, i) => {
                 const Icon = type.icon;
-                const cta = type.id === 'audio' ? 'Enter Audio Lab' : 'Start Video Gen';
+                const cta = type.id === 'audio' ? 'Start Audio Gen' : 'Start Video Gen';
                 return (
                   <motion.div
                     key={type.id}
