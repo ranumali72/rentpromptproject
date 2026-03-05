@@ -383,11 +383,12 @@ const BlogList: React.FC<BlogListProps> = ({
             const suggestion = parts[1];
             return (
               <>
-                <span>{reason}</span>
+                <span className="font-light text-sm">{reason}</span>
                 {suggestion && (
                   <>
-                    <br />
-                    <strong className="font-extrabold">Suggestion:</strong> <span>{suggestion.trim()}</span>
+                    <br /><br />
+                    <strong className="font-extrabold text-base uppercase tracking-wide">Suggestion:</strong>{" "}
+                    <span className="font-light text-sm">{suggestion.trim()}</span>
                   </>
                 )}
               </>
