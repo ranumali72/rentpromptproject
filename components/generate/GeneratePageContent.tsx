@@ -24,8 +24,10 @@ const generationTypes = [
     description:
       "Create articles, stories, code, and more with powerful AI language models",
     icon: Type,
-    gradient: "from-blue-500 to-cyan-500",
-    bgGlow: "bg-blue-500/10",
+    iconBg: "bg-[#0ea5e9]",
+    iconColor: "text-white",
+    cta: "Open Text Studio",
+    ctaColor: "text-primary",
   },
   {
     id: "image" as GenerationType,
@@ -33,8 +35,10 @@ const generationTypes = [
     description:
       "Transform your ideas into stunning visuals with state-of-the-art AI models",
     icon: ImageIcon,
-    iconBg: "bg-[#1a1028]",
-    iconColor: "text-[#e879f9]",
+    iconBg: "bg-[#d946ef]",
+    iconColor: "text-white",
+    cta: "Start Image Gen",
+    ctaColor: "text-primary",
   },
   {
     id: "audio" as GenerationType,
@@ -42,8 +46,10 @@ const generationTypes = [
     description:
       "Create music, sound effects, and voice content with AI audio models",
     icon: Music,
-    gradient: "from-emerald-500 to-teal-500",
-    bgGlow: "bg-emerald-500/10",
+    iconBg: "bg-[#22c55e]",
+    iconColor: "text-white",
+    cta: "Enter Audio Lab",
+    ctaColor: "text-primary",
   },
   {
     id: "video" as GenerationType,
@@ -51,8 +57,10 @@ const generationTypes = [
     description:
       "Generate stunning video content from simple text descriptions",
     icon: Video,
-    gradient: "from-orange-500 to-red-500",
-    bgGlow: "bg-orange-500/10",
+    iconBg: "bg-[#f97316]",
+    iconColor: "text-white",
+    cta: "Start Video Gen",
+    ctaColor: "text-primary",
   },
 ];
 
@@ -86,7 +94,7 @@ export default function GeneratePageContent() {
   const handleCardClick = (typeId: GenerationType) => {
     // Navigate to the specific generation page
     if (typeId === "text") {
-      router.push(`/generate/ai-chat?type=text`);
+      router.push(`/generate/ai-chat`);
     } else {
       router.push(`/generate/${typeId}`);
     }
@@ -129,7 +137,6 @@ export default function GeneratePageContent() {
         <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto px-3">
           {generationTypes.map((type, i) => {
             const Icon = type.icon;
-            const ctas = ['Start Text Gen', 'Start Image Gen', 'Start Audio Gen', 'Start Video Gen'];
             return (
               <motion.div
                 key={type.id}
@@ -139,21 +146,18 @@ export default function GeneratePageContent() {
                 className="group cursor-pointer"
                 onClick={() => handleCardClick(type.id)}
               >
-                <div
-                  className={`absolute inset-0 ${type.bgGlow} rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
-                />
-                <div className="relative bg-card/80 backdrop-blur-sm border border-border/50 rounded-2xl p-6 h-full hover:border-primary/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 cursor-pointer">
+                <div className="relative bg-[#0b031a] border border-white/5 rounded-2xl p-6 h-full hover:border-white/10 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 cursor-pointer overflow-hidden">
                   {/* Icon */}
                   <div
-                    className={`w-14 h-14 rounded-xl bg-gradient-to-br ${type.gradient} flex items-center justify-center mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}
+                    className={`w-12 h-12 rounded-full ${type.iconBg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}
                   >
-                    <Icon className="w-7 h-7 text-white" />
+                    <Icon className={`w-6 h-6 ${type.iconColor}`} />
                   </div>
-                  <h3 className="text-base font-bold text-foreground mb-1.5">{type.title}</h3>
+                  <h3 className="text-base font-bold text-white mb-1.5">{type.title}</h3>
                   <p className="text-muted-foreground text-sm leading-relaxed mb-4 flex-1">{type.description}</p>
-                  <div className="flex items-center gap-1.5 text-primary text-sm font-medium mt-auto">
-                    <span>{ctas[i]}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                  <div className={`flex items-center gap-1.5 ${type.ctaColor} text-sm font-medium mt-auto`}>
+                    <span>{type.cta}</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
               </motion.div>
@@ -174,19 +178,19 @@ export default function GeneratePageContent() {
               className="group relative cursor-pointer"
               onClick={() => handleCardClick('text')}
             >
-              <div className="relative bg-card/80 backdrop-blur-sm border border-border/50 rounded-2xl p-6 hover:border-primary/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 overflow-hidden">
-                <div className="absolute right-6 top-1/2 -translate-y-1/2 flex gap-2.5 pointer-events-none opacity-20">
+              <div className="relative bg-card/80 backdrop-blur-sm border border-border/50 rounded-2xl p-6 h-full hover:border-primary/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 cursor-pointer">
+                <div className="absolute right-6 top-1/2 -translate-y-1/2 flex gap-2.5 pointer-events-none opacity-5">
                   {[...Array(3)].map((_, i) => (
-                    <div key={i} className="h-24 w-4 rounded bg-muted-foreground/40 -rotate-[20deg]" />
+                    <div key={i} className="h-24 w-4 rounded bg-white -rotate-[20deg]" />
                   ))}
                 </div>
-                <div className={`w-12 h-12 rounded-xl ${generationTypes[0].iconBg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
-                  <PenLine className={`w-6 h-6 ${generationTypes[0].iconColor}`} />
+                <div className={`w-12 h-12 rounded-full ${generationTypes[0].iconBg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
+                  <Type className={`w-6 h-6 ${generationTypes[0].iconColor}`} />
                 </div>
-                <h3 className="text-lg font-bold text-foreground mb-1.5">{generationTypes[0].title}</h3>
+                <h3 className="text-lg font-bold text-white mb-1.5">{generationTypes[0].title}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed mb-4">{generationTypes[0].description}</p>
-                <div className="flex items-center gap-1.5 text-primary text-sm font-medium">
-                  <span>Start Text Gen</span>
+                <div className={`flex items-center gap-1.5 ${generationTypes[0].ctaColor} text-sm font-medium`}>
+                  <span>{generationTypes[0].cta}</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
               </div>
@@ -206,14 +210,14 @@ export default function GeneratePageContent() {
                     className="group relative cursor-pointer"
                     onClick={() => handleCardClick(type.id)}
                   >
-                    <div className="bg-card/80 backdrop-blur-sm border border-border/50 rounded-2xl p-5 h-full hover:border-primary/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-                      <div className={`w-10 h-10 rounded-xl ${type.iconBg} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300`}>
+                    <div className="relative bg-card/80 backdrop-blur-sm border border-border/50 rounded-2xl p-6 h-full hover:border-primary/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 cursor-pointer">
+                      <div className={`w-10 h-10 rounded-full ${type.iconBg} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300`}>
                         <Icon className={`w-5 h-5 ${type.iconColor}`} />
                       </div>
-                      <h3 className="text-sm font-bold text-foreground mb-1">{type.title}</h3>
+                      <h3 className="text-sm font-bold text-white mb-1">{type.title}</h3>
                       <p className="text-muted-foreground text-xs leading-relaxed mb-3">{type.description}</p>
-                      <div className="flex items-center gap-1 text-primary text-xs font-medium">
-                        <span>{cta}</span>
+                      <div className={`flex items-center gap-1 ${type.ctaColor} text-xs font-medium`}>
+                        <span>{type.cta}</span>
                         <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                       </div>
                     </div>
@@ -231,11 +235,11 @@ export default function GeneratePageContent() {
             className="group relative cursor-pointer"
             onClick={() => handleCardClick('image')}
           >
-            <div className="bg-card/80 backdrop-blur-sm border border-border/50 rounded-2xl p-6 h-full flex flex-col hover:border-primary/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-              <div className={`w-12 h-12 rounded-xl ${generationTypes[1].iconBg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
+            <div className="relative bg-card/80 backdrop-blur-sm border border-border/50 rounded-2xl p-6 h-full hover:border-primary/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 cursor-pointer">
+              <div className={`w-12 h-12 rounded-full ${generationTypes[1].iconBg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
                 <ImageIcon className={`w-6 h-6 ${generationTypes[1].iconColor}`} />
               </div>
-              <h3 className="text-lg font-bold text-foreground mb-1.5">{generationTypes[1].title}</h3>
+              <h3 className="text-lg font-bold text-white mb-1.5">{generationTypes[1].title}</h3>
               <p className="text-muted-foreground text-sm leading-relaxed mb-4">{generationTypes[1].description}</p>
 
               {/* Preview — golden flame */}
@@ -252,8 +256,8 @@ export default function GeneratePageContent() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 text-primary text-sm font-medium mt-auto">
-                <span>Start Image Gen</span>
+              <div className={`flex items-center gap-1.5 ${generationTypes[1].ctaColor} text-sm font-medium mt-auto`}>
+                <span>{generationTypes[1].cta}</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
               </div>
             </div>
