@@ -71,9 +71,18 @@
     animation: fadeIn 0.4s ease-out;
   }
 
+  /* Shimmer animation for skeleton loader */
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
   /* Mobile Responsive Utilities */
   @media screen and (max-width: 768px) {
-
     /* Prevent zoom on input focus on iOS */
     input,
     select,
@@ -140,11 +149,11 @@
     }
 
     /* Ensure proper spacing */
-    .space-x-4>*+* {
+    .space-x-4 > * + * {
       margin-left: 0.5rem !important;
     }
 
-    .space-y-4>*+* {
+    .space-y-4 > * + * {
       margin-top: 0.5rem !important;
     }
 
@@ -260,7 +269,6 @@
   }
 }
 
-
 @layer base {
   :root {
     /* Light Mode - Commented Out */
@@ -299,37 +307,37 @@
     --sidebar-ring: 297 47% 34%; */
 
     /* Dark Mode as Default - Using #070010 */
-    --background: 266.2500 100% 3.1373%;
+    --background: 266.25 100% 3.1373%;
     --foreground: 245.4545 40.7407% 94.7059%;
-    --card: 266.2500 100% 3.1373%;
-    --card-foreground: 255.6164 58.4000% 75.4902%;
-    --popover: 266.2500 100% 3.1373%;
+    --card: 266.25 100% 3.1373%;
+    --card-foreground: 255.6164 58.4% 75.4902%;
+    --popover: 266.25 100% 3.1373%;
     --popover-foreground: 251.3514 69.8113% 79.2157%;
-    --primary: 253.0556 100.0000% 57.6471%;
+    --primary: 253.0556 100% 57.6471%;
     --primary-foreground: 0 0% 99.6078%;
     --secondary: 264 49.0196% 10%;
-    --secondary-foreground: 255.6164 58.4000% 75.4902%;
-    --muted: 266.2500 100% 3.1373%;
+    --secondary-foreground: 255.6164 58.4% 75.4902%;
+    --muted: 266.25 100% 3.1373%;
     --muted-foreground: 257.1429 12.5749% 67.2549%;
-    --accent: 260.6250 59.2593% 10.5882%;
-    --accent-foreground: 255.6164 58.4000% 75.4902%;
+    --accent: 260.625 59.2593% 10.5882%;
+    --accent-foreground: 255.6164 58.4% 75.4902%;
     --destructive: 355.6098 82.5503% 70.7843%;
     --destructive-foreground: 248.5714 22.5806% 12.1569%;
-    --border: 247.2000 22.1239% 22.1569%;
-    --input: 245.0000 23.5294% 20%;
+    --border: 247.2 22.1239% 22.1569%;
+    --input: 245 23.5294% 20%;
     --ring: 251.3514 69.8113% 79.2157%;
-    --chart-1: 255.6164 58.4000% 75.4902%;
-    --chart-2: 342.6923 83.8710% 87.8431%;
-    --chart-3: 154.1667 37.5000% 62.3529%;
+    --chart-1: 255.6164 58.4% 75.4902%;
+    --chart-2: 342.6923 83.871% 87.8431%;
+    --chart-3: 154.1667 37.5% 62.3529%;
     --chart-4: 31.7647 92.7273% 78.4314%;
     --chart-5: 211.7647 65.3846% 79.6078%;
-    --sidebar: 266.2500 100% 3.1373%;
+    --sidebar: 266.25 100% 3.1373%;
     --sidebar-foreground: 245.4545 40.7407% 94.7059%;
     --sidebar-primary: 258.2143 39.4366% 72.1569%;
     --sidebar-primary-foreground: 248.5714 22.5806% 12.1569%;
     --sidebar-accent: 264 49.0196% 10%;
     --sidebar-accent-foreground: 258.2143 39.4366% 72.1569%;
-    --sidebar-border: 245.0000 23.5294% 20%;
+    --sidebar-border: 245 23.5294% 20%;
     --sidebar-ring: 258.2143 39.4366% 72.1569%;
     --font-sans: Outfit, sans-serif;
     --font-serif: Outfit, sans-serif;
@@ -337,15 +345,18 @@
     --radius: 1.5rem;
     --shadow-2xs: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.05);
     --shadow-xs: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.05);
-    --shadow-sm: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 1px 2px 2px hsl(264 49.0196% 10% / 0.10);
-    --shadow: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 1px 2px 2px hsl(264 49.0196% 10% / 0.10);
-    --shadow-md: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 2px 4px 2px hsl(264 49.0196% 10% / 0.10);
-    --shadow-lg: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 4px 6px 2px hsl(264 49.0196% 10% / 0.10);
-    --shadow-xl: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.10), 1px 8px 10px 2px hsl(264 49.0196% 10% / 0.10);
+    --shadow-sm: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.1),
+      1px 1px 2px 2px hsl(264 49.0196% 10% / 0.1);
+    --shadow: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.1),
+      1px 1px 2px 2px hsl(264 49.0196% 10% / 0.1);
+    --shadow-md: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.1),
+      1px 2px 4px 2px hsl(264 49.0196% 10% / 0.1);
+    --shadow-lg: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.1),
+      1px 4px 6px 2px hsl(264 49.0196% 10% / 0.1);
+    --shadow-xl: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.1),
+      1px 8px 10px 2px hsl(264 49.0196% 10% / 0.1);
     --shadow-2xl: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.25);
   }
-
-
 
   @keyframes spin {
     0% {
@@ -473,13 +484,17 @@ body {
   }
 
   .heading-with-border::after {
-    content: '';
+    content: "";
     position: absolute;
     bottom: 0;
     left: 0;
     width: 3rem;
     height: 2px;
-    background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.5));
+    background: linear-gradient(
+      90deg,
+      hsl(var(--primary)),
+      hsl(var(--primary) / 0.5)
+    );
     border-radius: 1px;
   }
 
@@ -592,7 +607,6 @@ body,
 }
 
 @layer utilities {
-
   /* Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -627,12 +641,6 @@ body,
     width: fit-content;
     min-width: fit-content;
   }
-
-
-
-
-
-
 }
 
 /* width */
@@ -648,7 +656,7 @@ body,
 
 /* Handle */
 ::-webkit-scrollbar-thumb {
-  background: #4F46E5;
+  background: #4f46e5;
   border-radius: 24px;
 }
 
@@ -657,7 +665,6 @@ body,
   max-height: 200px;
   /* Minimum height of the thumb handle */
 }
-
 
 /* Sidebar-specific scrollbar colors (restore old white look) */
 .sidebar-scroll-container,
@@ -699,7 +706,6 @@ body,
   }
 }
 
-
 .animate-slide-glow {
   animation: slide-glow 2s linear infinite;
 }
@@ -732,7 +738,7 @@ body,
 }
 
 /* Webkit (Chrome, Safari) */
-input[type='range']::-webkit-slider-thumb {
+input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   height: 20px;
   /* Taller height */
@@ -749,7 +755,7 @@ input[type='range']::-webkit-slider-thumb {
 }
 
 /* Firefox */
-input[type='range']::-moz-range-thumb {
+input[type="range"]::-moz-range-thumb {
   height: 28px;
   width: 12px;
   background-color: #ffffff;
@@ -759,13 +765,12 @@ input[type='range']::-moz-range-thumb {
   transition: transform 0.2s ease;
 }
 
-input[type='range']:hover::-moz-range-thumb {
+input[type="range"]:hover::-moz-range-thumb {
   transform: scale(1.1);
   /* Subtle hover effect */
 }
 
 @keyframes rapidBounce {
-
   0%,
   100% {
     transform: translateY(0);
@@ -789,7 +794,6 @@ input[type='range']:hover::-moz-range-thumb {
 }
 
 @keyframes blink {
-
   0%,
   100% {
     opacity: 1;
@@ -870,11 +874,9 @@ input[type='range']:hover::-moz-range-thumb {
 .fade-in-right {
   animation: fade-in-right 1s ease-out 1;
   /* Run the animation once */
-
 }
 
 @layer demo {
-
   /* Global Custom Properties */
   :root {
     --speed: 3.5s;
@@ -926,14 +928,17 @@ input[type='range']:hover::-moz-range-thumb {
       hue var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite ease-in-out reverse,
       travel var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite linear,
       scale calc(var(--speed) * 0.5) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite alternate; */
-    animation:
-      hue var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite ease-in-out reverse,
-      transform-travel-scale var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite linear;
+    animation: hue var(--speed)
+        calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite
+        ease-in-out reverse,
+      transform-travel-scale var(--speed)
+        calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite
+        linear;
   }
 
   /* Define Animatable Property */
   @property --hue {
-    syntax: '<number>';
+    syntax: "<number>";
     initial-value: 0;
     inherits: true;
   }
@@ -994,7 +999,6 @@ input[type='range']:hover::-moz-range-thumb {
   }
 }
 
-
 #xscroll::-webkit-scrollbar {
   display: none;
 }
@@ -1002,7 +1006,6 @@ input[type='range']:hover::-moz-range-thumb {
 #dashboardScroll::-webkit-scrollbar {
   display: none;
 }
-
 
 /* NProgress styles (YouTube-style red bar) */
 #nprogress {
@@ -1025,8 +1028,6 @@ input[type='range']:hover::-moz-range-thumb {
   box-shadow: 0 0 10px #3b82f6, 0 0 5px #0452c7;
   /* Blue glow */
 }
-
-
 
 @keyframes rotateSparkle {
   0% {

@@ -42,7 +42,7 @@ import { Play } from "lucide-react";
 import { X } from "lucide-react";
 import Link from "next/link";
 import CourseQueryModal from "./CourseQueryModal";
-// import { Icon } from "@radix-ui/react-select";
+import CourseDescription, { CourseDescriptionHandle } from "./CourseDescription";
 
 interface CourseDetailProps {
   params: {
@@ -106,6 +106,14 @@ export interface Course {
   batchDetails?: string;
   rating?: number;
   reviewsCount?: number;
+  curriculum?: {
+    chapterTitle: string;
+    lectures: {
+      title: string;
+      duration?: string;
+      isPreview?: boolean;
+    }[];
+  }[];
 }
 
 const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
@@ -297,6 +305,24 @@ export default function courseDetail({
   const topVideoRef = useRef<HTMLVideoElement | null>(null);
   const stickyVideoRef = useRef<HTMLVideoElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const curriculumRef = useRef<CourseDescriptionHandle>(null);
+
+  const handleMainPreview = () => {
+    if (!course) return;
+    const videoUrl = resolveCourseImageUrl(course);
+    if (curriculumRef.current && videoUrl) {
+      curriculumRef.current.openPreview({
+        title: course.title,
+        duration: "",
+        isPreview: true,
+        lectureVideo: {
+          url: videoUrl,
+          filename: "preview",
+          mimeType: "video/mp4"
+        }
+      });
+    }
+  };
 
   useEffect(() => {
     if (!initialCourse) {
@@ -726,7 +752,7 @@ export default function courseDetail({
                       {/* Play Button - Only show if video exists */}
                       {(course as any)?.thumbnail && (
                         <button
-                          onClick={() => setIsPreviewOpen(true)}
+                          onClick={handleMainPreview}
                           className="absolute inset-0 flex items-center justify-center pointer-events-auto"
                         >
                           <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center">
@@ -790,7 +816,7 @@ export default function courseDetail({
 
                         {(course as any)?.thumbnail && (
                           <button
-                            onClick={() => setIsPreviewOpen(true)}
+                            onClick={handleMainPreview}
                             className="absolute inset-0 flex items-center justify-center pointer-events-auto"
                           >
                             <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center">
@@ -1190,6 +1216,8 @@ export default function courseDetail({
               </section>
             )}
 
+
+
             {/* Program Overview */}
             <section className="text-left space-y-4 md:space-y-6 pt-10 lg:pt-14 lg:pb-3 ">
               <div className="space-y-3 md:space-y-4">
@@ -1214,11 +1242,11 @@ export default function courseDetail({
                     >
                       {/* <use xlink:href="#icon-play"></use> */}
                       {/* <Play className="w-2 h-3 text-black" /> */}
-                      <PlayCircleIcon className="w-3 h-3 text-black m-1 " />
+                      {/* <PlayCircleIcon className="w-3 h-3 text-black m-1 " /> */}
 
-                      <span className="text-white text-sm underline underline-offset-4 ">
+                      {/* <span className="text-white text-sm underline underline-offset-4 ">
                         Demo Video
-                      </span>
+                      </span> */}
                     </Button>
                   )}
 
@@ -1336,6 +1364,15 @@ export default function courseDetail({
                 </div>
               </div>
             </section>
+
+            {/* Course Curriculum - Moved below Program Overview */}
+            <CourseDescription 
+              ref={curriculumRef}
+              curriculum={course?.curriculum || []} 
+              courseTitle={course?.title}
+              courseIntroVideoUrl={resolveCourseImageUrl(course)}
+              courseThumbnailImageUrl={resolveCourseThumbnailImageUrl(course)}
+            />
 
             {(course.prerequisites?.length > 0 ||
               (course.instructor?.name &&
@@ -1466,75 +1503,10 @@ export default function courseDetail({
           </div>
         </div>
 
-        <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-          <DialogContent className="w-[95vw] md:max-w-4xl h-auto p-0 border-0 md:border md:border-white/10 bg-black md:bg-[#0F0F11] rounded-xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col">
-            {/* Close Button */}
-            <button
-              onClick={() => setIsPreviewOpen(false)}
-              className="absolute right-3 top-3 z-[70] text-white/50 hover:text-white transition-all p-2 bg-black/40 hover:bg-black/60 rounded-full backdrop-blur-md border border-white/5"
-              aria-label="Close"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {/* Header: Desktop Only */}
-            <div className="hidden md:block w-full p-6 pb-2">
-              <h3 className="text-xl font-bold text-white">Course Preview</h3>
-              <p className="text-sm text-gray-400 mt-1">{course.title}</p>
-            </div>
-
-            {/* Video Container - No gaps on mobile */}
-            <div className="w-full flex-1 flex items-center justify-center px-0 md:px-8 py-0 md:pb-4 bg-black">
-              <div className="relative group cursor-pointer w-full aspect-video md:rounded-xl overflow-hidden bg-black border-0 md:border md:border-white/5">
-                <video
-                  ref={previewVideoRef}
-                  src={resolveCourseImageUrl(course)}
-                  poster={resolveCourseThumbnailImageUrl(course)}
-                  className="w-full h-full object-cover"
-                  muted
-                  controls
-                  loop
-                  playsInline
-                  preload="auto"
-                  onPlay={() => setPreviewPlaying(true)}
-                  onPause={() => setPreviewPlaying(false)}
-                />
-                {/* Invisible layer to catch clicks on iPad/Mobile while playing */}
-                {previewPlaying && (
-                  <div
-                    className="absolute inset-x-0 top-0 h-[80%] z-10 cursor-pointer"
-                    onClick={startPreviewWithSound}
-                  />
-                )}
-                {!previewPlaying && (
-                  <div
-                    className="absolute inset-0 flex items-center justify-center transition-all duration-300 bg-black/20"
-                    onClick={startPreviewWithSound}
-                  >
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/90 rounded-full flex items-center justify-center shadow-2xl transform group-hover:scale-110 transition-transform duration-300">
-                      <Play className="w-8 h-8 sm:w-10 sm:h-10 text-black fill-black ml-1" />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Footer: Desktop Only */}
-            {/* <div className="hidden md:flex w-full p-6 pt-0 justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setIsPreviewOpen(false)}
-              className="h-10 px-6 bg-black/40 border-white/10 text-white hover:bg-white/5 rounded-lg"
-            >
-              Cancel
-            </Button>
-          </div> */}
-          </DialogContent>
-        </Dialog>
-
+        {/* Dialog removed - using unified CourseDescription modal */}
 
         {/* Workshop Schedule */}
+
         {course.isWorkshop && !!course.workshopSchedules?.length && (
           <div className="space-y-6 w-full max-w-2xl mx-auto">
             <h3 className="text-2xl font-bold text-secondary-foreground">

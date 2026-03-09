@@ -69,12 +69,12 @@ export const PromptSuggestions: React.FC<PromptSuggestionsProps> = ({ activeTab,
             variants={container}
             initial="hidden"
             animate="show"
-            className="w-full max-w-3xl mt-12"
+            className="w-full max-w-3xl mt-4"
         >
             {/* Minimal section header */}
             <motion.h3
                 variants={item}
-                className="text-xs font-medium text-white/30 mb-5 text-center uppercase tracking-[0.2em]"
+                className="text-xs font-medium text-white/30 mb-2 text-center uppercase tracking-[0.2em]"
             >
                 Quick Explorations
             </motion.h3>

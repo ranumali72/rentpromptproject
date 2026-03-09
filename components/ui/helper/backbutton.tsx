@@ -8,12 +8,14 @@ interface BackButtonProps {
   label?: string;
   className?: string;
   fallbackUrl?: string; // optional fallback (default: home)
+  file?: string;
 }
 
 export const BackButton: React.FC<BackButtonProps> = ({
   label,
   className = "",
   fallbackUrl = "/", // 👈 fallback if no history
+  file,
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -36,11 +38,13 @@ export const BackButton: React.FC<BackButtonProps> = ({
     <div
       onClick={handleClick}
       className={`flex items-center w-fit gap-2 text-card-foreground rounded-lg shadow-md 
-                 hover:bg-secondary transition-all duration-200 card-border-enhanced card-title px-4 py-2 ${className}`}
+                 hover:bg-secondary transition-all duration-200 card-title card-border-enhanced ${file === "image-arena" ? "py-1 px-3" : "py-2 px-4"} ${className}`}
       style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
       aria-label="Back"
     >
-      <ArrowLeft className="w-5 h-5 sm:w-4 sm:h-4" />
+      <ArrowLeft
+        className={`${file === "image-arena" ? "w-4 h-4" : "w-5 h-5 sm:w-4 sm:h-4"}`}
+      />
       {label && <span className="font-medium text-sm">{label}</span>}
     </div>
   );
