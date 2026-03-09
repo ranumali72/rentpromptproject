@@ -152,7 +152,14 @@ const TopHeader: React.FC<TopHeaderProps> = ({
                   {!isLastSegment && !isExcludedSegment ? (
                     <Link
                       prefetch={true}
-                      href={pathToSegment}
+                      href={(() => {
+                        const segments = pathSegments.slice(0, index + 1);
+                        if (segments[segments.length - 1] === "blog")
+                          segments[segments.length - 1] = "blogs";
+                        if (segments[segments.length - 1] === "product")
+                          segments[segments.length - 1] = "products";
+                        return "/" + segments.join("/");
+                      })()}
                       className="text-sm font-normal text-navy-700 hover:underline text-muted-foreground hover:text-secondary-foreground"
                     >
                       {formatSegmentName(segment)}

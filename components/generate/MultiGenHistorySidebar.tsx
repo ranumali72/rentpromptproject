@@ -23,6 +23,7 @@ interface MultiGenHistorySidebarProps {
     onSearchClick: () => void;
     onShowBattleArena?: () => void;
     onShowRemixGallery?: () => void;
+    onBack?: () => void;
 }
 
 export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
@@ -38,7 +39,8 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
     onUpdateChat,
     onSearchClick,
     onShowBattleArena,
-    onShowRemixGallery
+    onShowRemixGallery,
+    onBack
 }) => {
     const [searchQuery, setSearchQuery] = useState("");
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -143,7 +145,7 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                         : 'w-0 md:w-14 overflow-hidden md:overflow-visible md:items-center'
                 )}
             >
-                {/* Header with Toggle, New Chat, and Search Icons */}
+                {/* Header with Toggle, New Chat, Search Icons, and Back Button */}
                 <div className={`py-4 px-2 flex items-center justify-between ${!isOpen ? 'flex-col gap-4' : ''}`}>
                     <Button
                         variant="ghost"
@@ -175,6 +177,18 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                             >
                                 <Search size={18} />
                             </Button>
+                            {onBack && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={onBack}
+                                    className="h-8 px-3 text-xs font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-full flex items-center gap-1 transition-all duration-200"
+                                    title="Back"
+                                >
+                                    <ChevronLeft size={14} />
+                                    Back
+                                </Button>
+                            )}
                         </div>
                     )}
 
@@ -198,8 +212,7 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                             >
                                 <Search size={18} />
                             </Button>
-                            {/* Community icons for collapsed sidebar - visible on tablet/desktop only */}
-                            {/* <div className="hidden md:flex flex-col items-center gap-2"> */}
+                            {/* Community icons for collapsed sidebar */}
                             <Button
                                 variant="ghost"
                                 size="icon"
@@ -218,12 +231,22 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                             >
                                 <LayoutGrid size={18} className="text-purple-500" />
                             </Button>
-                            {/* </div> */}
+                            {onBack && (
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={onBack}
+                                    className="h-8 w-8 text-white bg-violet-600 hover:bg-violet-700 rounded-full"
+                                    title="Back"
+                                >
+                                    <ChevronLeft size={16} />
+                                </Button>
+                            )}
                         </div>
                     )}
                 </div>
 
-                {/* Community Links - Visible on all devices when expanded (below header, above My Stuff) */}
+                {/* Community Links - Visible when expanded (below header, above My Stuff) */}
                 {isOpen && (
                     <div className="flex flex-col gap-1 md:gap-3 px-2 pb-2">
                         <Button
@@ -235,7 +258,7 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                         >
                             <Swords size={16} className="text-yellow-500" />
                             <span>Prompt Battles</span>
-                            <span className="ml-auto text-[10px] font-semibold  border border-gray-0.5 text-white px-1 py-0 rounded">New</span>
+                            <span className="ml-auto text-[10px] font-semibold border border-gray-0.5 text-white px-1 py-0 rounded">New</span>
                         </Button>
                         <Button
                             variant="ghost"

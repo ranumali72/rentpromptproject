@@ -78,7 +78,7 @@ const ProductCard = memo(
     onDeleteSuccess,
   }: {
     product: Product;
-    onBellClick: (e: React.MouseEvent, review: string) => void;
+    onBellClick: (e: React.MouseEvent, review: string, status?: string) => void;
     onArrowClick: (e: React.MouseEvent) => void;
     onProductClick: (slug: string) => void;
     onDeleteSuccess?: (id: string) => void;
@@ -128,10 +128,10 @@ const ProductCard = memo(
     const handleBellClickLocal = useCallback(
       (e: React.MouseEvent) => {
         if (product.adminReview) {
-          onBellClick(e, product.adminReview);
+          onBellClick(e, product.adminReview, product.approvedForSale);
         }
       },
-      [product.adminReview, onBellClick]
+      [product.adminReview, product.approvedForSale, onBellClick]
     );
 
     const OpenThreeDots = (e) => {
@@ -174,7 +174,7 @@ const ProductCard = memo(
                       <Pencil className="text-muted-foreground h-4 w-4 mr-2" />
                       Edit
                     </Link>
-
+{product.approvedForSale !== "approved" && (
                     <div className="flex items-center space-x-2 hover:bg-accent/30 rounded-b-lg">
                       {/* <Trash className="text-gray-400 h-4" />  */}
                       <ActionBtn
@@ -186,6 +186,7 @@ const ProductCard = memo(
                         onDeleteSuccess={() => onDeleteSuccess(product.id)}
                       />
                     </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -256,7 +257,7 @@ const ProductsList = ({
   userId,
   limit = 10,
 }: ProductsListProps) => {
-  const [adminReview, setAdminReview] = useState<string | null>(null);
+  const [adminReview, setAdminReview] = useState<{review: string, status?: string} | null>(null);
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [total, setTotal] = useState(totalDocs);
   const [disableFetch, setDisableFetch] = useState(false);
@@ -297,9 +298,9 @@ const ProductsList = ({
     [userId, disableFetch]
   );
 
-  const handleBellClick = useCallback((e: React.MouseEvent, review: string) => {
+  const handleBellClick = useCallback((e: React.MouseEvent, review: string, status?: string) => {
     e.stopPropagation();
-    setAdminReview(review);
+    setAdminReview({ review, status });
   }, []);
 
   const closeModal = useCallback(() => {
@@ -349,7 +350,7 @@ const ProductsList = ({
 
   return (
     <div className="relative overflow-x-hidden px-5 sm:px-6">
-      {initialProducts.length === 0 ? (
+      {products.length === 0 ? (
         emptyState
       ) : (
         <InfiniteScrollList
@@ -363,11 +364,31 @@ const ProductsList = ({
 
       <SpaceModal
         title="Admin Review"
-        description="This product is not approved by admin..."
+        description={
+          adminReview?.status === "approved"
+            ? "Your product has been approved by admin."
+            : "This product is not approved by admin..."
+        }
         isOpen={!!adminReview}
         onClose={closeModal}
       >
-        {adminReview}
+        {adminReview?.review && (() => {
+          const parts = adminReview.review.split(/\nSuggestion:/i);
+          const reason = parts[0];
+          const suggestion = parts[1];
+          return (
+            <>
+              <span className="font-light text-sm">{reason}</span>
+              {suggestion && (
+                <>
+                  <br /><br />
+                  <strong className="font-extrabold text-base uppercase tracking-wide">Suggestion:</strong>{" "}
+                  <span className="font-light text-sm">{suggestion.trim()}</span>
+                </>
+              )}
+            </>
+          );
+        })()}
       </SpaceModal>
     </div>
   );

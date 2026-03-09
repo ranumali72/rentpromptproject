@@ -63,7 +63,16 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       let response;
       let isUpdate = !!id;
       if (isUpdate) {
-        dataToSend.needsApproval = formData.needsApproval;
+        // Require re-approval if the product was previously approved or denied
+        // Pending products can be updated without re-approval
+        if (formData.approvedForSale === "approved" || formData.approvedForSale === "denied") {
+          dataToSend.needsApproval = true;
+          dataToSend.approvedForSale = "pending";
+        } else {
+          // Keep existing status for pending products
+          dataToSend.needsApproval = formData.needsApproval;
+          dataToSend.approvedForSale = formData.approvedForSale;
+        }
       }
       if (isUpdate) {
         response = await fetch(
@@ -93,14 +102,21 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       if (!response.ok) throw new Error("Failed to save data");
 
-      await response.json();
+      const result = await response.json();
+      const productSlug = result?.doc?.slug;
 
       if (isUpdate) {
-        toast.success("Product Updated Successfully!");
+        // Show different message based on whether re-approval was triggered
+        if (formData.approvedForSale === "approved" || formData.approvedForSale === "denied") {
+          toast.success("Product Updated Successfully and Sent for Approval!");
+        } else {
+          toast.success("Product Updated Successfully!");
+        }
+        window.location.replace(`/dashboard/product/result?slug=${productSlug}`);
       } else {
         toast.success("Product Created Successfully!");
+        window.location.replace("/dashboard/products");
       }
-      window.location.replace("/dashboard/products");
       localStorage.removeItem("productFormData");
       localStorage.removeItem("productFormStep");
     } catch (error) {
@@ -172,14 +188,15 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       if (!response.ok) throw new Error("Failed to submit data");
 
-      await response.json();
+      const result = await response.json();
+      const productSlug = result?.doc?.slug;
 
       if (isUpdate) {
         toast.success("Product Updated Successfully and Sent for Approval!");
       } else {
         toast.success("Product Created Successfully and Sent for Approval");
       }
-      window.location.replace("/dashboard/products");
+      window.location.replace(`/dashboard/product/result?slug=${productSlug}`);
       localStorage.removeItem("productFormData");
       localStorage.removeItem("productFormStep");
     } catch (error) {
@@ -432,13 +449,13 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
               : "Save"}
           </Button>
           {!formData.needsApproval && (
-            <Button
+            <button
               onClick={SubmitData}
               disabled={isSubmitting || loading}
-              className="px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm"
+              className="py-2 px-3 rounded-md text-white text-sm font-medium focus:outline-none bg-green-600 hover:bg-green-700 border border-green-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? "Publishing..." : "Publish"}
-            </Button>
+            </button>
           )}
         </div>
       </div>

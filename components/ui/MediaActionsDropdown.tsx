@@ -1,6 +1,6 @@
 "use client"
 
-import { Download, Share2, MoreVertical } from "lucide-react"
+import { Download, Share2, MoreVertical, ImagePlus } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./dropdown-menu"
 import { useState } from "react"
 import { SaveMediaButton } from "../SaveMediaButton";
@@ -14,6 +14,7 @@ export function MediaActionsDropdown({
   user,
   onDownload,
   onShare,
+  onUseAsInput,
 }: {
   output: string
   mediaType: "image" | "video"| "audio";
@@ -23,6 +24,7 @@ export function MediaActionsDropdown({
   user?: any
  onDownload?: () => void
   onShare: () => void
+  onUseAsInput?: () => void
 })
 {
   const [open, setOpen] = useState(false);
@@ -59,6 +61,12 @@ export function MediaActionsDropdown({
           asDropdownItem
           onSuccessfulSave={handleSuccessfulSave}
         />
+        {mediaType === "image" && onUseAsInput && (
+          <DropdownMenuItem onClick={onUseAsInput} className="cursor-pointer">
+            <ImagePlus className="mr-2 h-4 w-4" />
+            <span>Image as an input</span>
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )
