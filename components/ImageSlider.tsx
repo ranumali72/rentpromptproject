@@ -61,7 +61,9 @@ const ImageSlider = ({
   const inactiveStyles = "hidden text-gray-400";
 
   return (
-    <div className={`group relative bg-zinc-100 h-full w-full overflow-hidden ${rounded ? 'rounded-t-lg' : ''}`}>
+    <div
+      className={`group relative bg-zinc-100 h-full w-full overflow-hidden ${rounded ? "rounded-t-lg" : ""}`}
+    >
       <p className="absolute top-0 left-0 w-auto px-2 z-20 text-xl bg-gray-100 text-gray-500">
         {label}
       </p>
@@ -122,15 +124,19 @@ const ImageSlider = ({
             {urls.map((url, i) => (
               <SwiperSlide key={i} className="-z-10 relative h-full w-full">
                 <Image
-  fill
-  src={url}
-  alt="Product image"
-  className="object-cover"
-  loading="eager"
-  draggable={false}
-  unoptimized
-/>
-               
+                  fill
+                  src={
+                    typeof url === "string" &&
+                    (url.startsWith("http") || url.startsWith("/"))
+                      ? url
+                      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
+                  }
+                  alt="Product image"
+                  className="object-cover"
+                  loading="eager"
+                  draggable={false}
+                  unoptimized
+                />
               </SwiperSlide>
             ))}
           </>

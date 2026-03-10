@@ -1,12 +1,19 @@
-
-
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import remarkGfm from "remark-gfm";
-import { Copy, Download, Pencil, Zap, Save, Share2, Sparkles, FileText } from "lucide-react";
+import {
+  Copy,
+  Download,
+  Pencil,
+  Zap,
+  Save,
+  Share2,
+  Sparkles,
+  FileText,
+} from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { User } from "@/server/payload-types";
@@ -19,10 +26,15 @@ import dynamic from "next/dynamic";
 const ReactMarkdown = dynamic(() => import("react-markdown"), {
   ssr: false,
 });
-const ImageWithAspectRatio = dynamic(() => import("@/components/ImageWithAspectRatio"), {
-  ssr: false,
-});
+const ImageWithAspectRatio = dynamic(
+  () => import("@/components/ImageWithAspectRatio"),
+  {
+    ssr: false,
+  },
+);
 import Image from "next/image";
+import VideoUploader from "@/components/ui/VideoUploader";
+
 interface RentFormProps {
   rapp: any;
   user: User;
@@ -39,6 +51,11 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [videoOutput, setVideoOutput] = useState("");
   const [audioFile, setAudioFile] = useState<string | null>(null);
   const [base64Image, setBase64Image] = useState<string | null>(null);
+  const [base64Video, setBase64Video] = useState<string | null>(null);
+  const [isVideoUploading, setIsVideoUploading] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const [videoError, setVideoError] = useState<string | null>(null);
+
   const [selectedOptions, setSelectedOptions] = useState<
     Record<string, string | string[]>
   >({});
@@ -77,6 +94,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
     setImageFile(file);
+    setImageError(null); // clear error when user picks a file
 
     if (file) {
       convertFileToBase64(file)
@@ -93,19 +111,136 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }
   };
 
+  const uploadVideoToR2 = async (file: File) => {
+    try {
+      setIsVideoUploading(true);
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("type", "video");
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/upload`,
+        {
+          method: "POST",
+          body: formData,
+          credentials: "include",
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Upload failed");
+      }
+
+      const data = await response.json();
+
+      if (data.success && data.url) {
+        setBase64Video(data.url);
+        toast.success("Video uploaded successfully.");
+      } else {
+        throw new Error("Upload failed");
+      }
+    } catch (error: any) {
+      console.error("Video upload error:", error);
+      toast.error(`Video upload failed: ${error.message}`);
+      setBase64Video(null);
+    } finally {
+      setIsVideoUploading(false);
+    }
+  };
+
+  const handleVideoFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0] || null;
+    if (file) {
+      const maxSize = 50 * 1024 * 1024; // 50MB
+      if (file.size > maxSize) {
+        toast.error("Video file size must be less than 50MB.");
+        e.target.value = "";
+        return;
+      }
+      await uploadVideoToR2(file);
+    } else {
+      setBase64Video(null);
+    }
+  };
+
+  const pollForVideo = async (predictionId: string): Promise<string | null> => {
+    const MAX_POLLS = 240; // 240 × 5s = 20 minutes max for large videos
+    let attempts = 0;
+    let consecutiveErrors = 0;
+
+    while (attempts < MAX_POLLS) {
+      await new Promise((r) => setTimeout(r, 5000)); // wait 5 seconds
+      attempts++;
+
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/checkPrediction/${predictionId}`,
+          { credentials: "include" },
+        );
+        const data = await res.json();
+        consecutiveErrors = 0; // reset on successful response
+
+        if (data.status === "succeeded" && data.url) {
+          return data.url;
+        }
+
+        if (data.status === "failed" || data.status === "canceled") {
+          toast.error(data.error || "Video generation failed.");
+          return null;
+        }
+
+        // Backend returned success:false — prediction key expired or not found (e.g. due to server restart)
+        if (!data.success && data.error) {
+          toast.error(`Video generation failed: ${data.error}`);
+          return null;
+        }
+
+        // still 'starting' or 'processing' — keep polling
+      } catch {
+        // transient network error — keep polling, but stop after 3 consecutive
+        consecutiveErrors++;
+        if (consecutiveErrors >= 3) {
+          toast.error("Network error while waiting for video. Please try again.");
+          return null;
+        }
+      }
+    }
+
+    toast.error("Video generation timed out. Please try again.");
+    return null;
+  };
+
   const handleOnSubmit = async (e: any) => {
-  e.preventDefault();
-  setOutput('')
-  if (!user) {
-    toast.error("Please login to use this app");
-    return;
-  }
-  if (user?.coinBalance <= rapp?.totalCost) {
-    toast.error("Insufficient Credits to Run this app");
-    return;
-  }
-  try {
-    setSpinLoading(true);
+    e.preventDefault();
+    setOutput("");
+    if (!user) {
+      toast.error("Please login to use this app");
+      return;
+    }
+    // Validate required media before submitting
+    let hasError = false;
+    if ((rapp.imageinput || rapp.imageinputopt) && !base64Image) {
+      setImageError("Image is required.");
+      hasError = true;
+    } else {
+      setImageError(null);
+    }
+    if (rapp.videoinput && !base64Video) {
+      setVideoError("Video is required.");
+      hasError = true;
+    } else {
+      setVideoError(null);
+    }
+    if (hasError) return;
+    if (user?.coinBalance <= rapp?.totalCost) {
+      toast.error("Insufficient Credits to Run this app");
+      return;
+    }
+    try {
+      setSpinLoading(true);
 
       const formData = new FormData(e.target);
       // Add selected options to FormData
@@ -118,9 +253,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         }
       });
 
-      const formObject: Record<string, any> = Object.fromEntries(
-        formData.entries()
-      );
+      const formObject: Record<string, any> = {};
+      for (const [key, value] of Array.from(formData.entries())) {
+        if (!(value instanceof File)) {
+          formObject[key] = value;
+        }
+      }
 
       let imagePayload = base64Image;
       if (imageFile && !imagePayload) {
@@ -135,7 +273,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         }
       }
 
-      const isImageRequired = Boolean(rapp.imageinput && !(rapp.imageinputopt ?? false));
+      const isImageRequired = Boolean(
+        rapp.imageinput && !(rapp.imageinputopt ?? false),
+      );
       if (isImageRequired && !imagePayload) {
         toast.error("Image is required for this app. Please upload an image.");
         setSpinLoading(false);
@@ -146,26 +286,44 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         credentials: "include",
         obj: formObject,
         ...(imagePayload ? { url: imagePayload } : {}),
+        ...(base64Video ? { video: base64Video } : {}),
       };
 
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/run/${rapp.id}`,
         payload,
-        { withCredentials: true }
-    
+        { withCredentials: true },
       );
-      
+
       if (runResponse.success === false) {
         toast.error(runResponse.message);
+        setSpinLoading(false);
         return;
       }
 
-      //audio generation model    
+      // ── ASYNC PATH: Replicate video models return predictionId immediately ──
+      if (runResponse.async && runResponse.predictionId) {
+        const polledUrl = await pollForVideo(runResponse.predictionId);
+        if (!polledUrl) {
+          setSpinLoading(false);
+          return;
+        }
+
+        toast.dismiss();
+        toast.success("App Run Successful and Credits have been deducted.");
+        setVideoOutput(polledUrl);
+        setOutput(polledUrl);
+        setSpinLoading(false);
+        return;
+      }
+
+      //audio generation model
       const { output } = runResponse;
-      
 
       if (output.error) {
-        toast.error("Currently Model are not available, Please try after some time.");
+        toast.error(
+          "Currently Model are not available, Please try after some time.",
+        );
         const emailResponse = await fetch("/api/model-error-email-sent", {
           method: "POST",
           headers: {
@@ -188,7 +346,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             RappsId: rapp.id,
             modelId: rapp.modelId,
           }),
-        }
+        },
       );
 
       const result = await response.json();
@@ -196,41 +354,40 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       if (response.ok) {
         toast.success("App Run Successful and Credits have been deducted.");
-      } 
-      else {
+      } else {
         toast.error(result.message);
       }
 
       if (rapp.modelType === "text" || rapp.modelType === "vision") {
-        if (rapp?.modelName.toLowerCase() === 'deepseek-r1') {
+        if (rapp?.modelName.toLowerCase() === "deepseek-r1") {
           let output = runResponse.output?.result || runResponse.output[0];
-          output = output.replace(/<\/?think>/g, '');
+          output = output.replace(/<\/?think>/g, "");
           output = output.trim();
           setOutput(output);
-        }
-        else if (rapp?.modelName.toLowerCase() === 'meta/llama-4-maverick-instruct') {
+        } else if (
+          rapp?.modelName.toLowerCase() === "meta/llama-4-maverick-instruct"
+        ) {
           const textOutput = runResponse.output
-            ? runResponse.output.filter(Boolean).join(' ')
-            : 'No response from model';
+            ? runResponse.output.filter(Boolean).join(" ")
+            : "No response from model";
           setOutput(textOutput);
-        }
-        else {
-          setOutput(runResponse.output?.result || runResponse.output[0])
+        } else {
+          const out = runResponse.output;
+          setOutput(out?.result || (typeof out === "string" ? out : out?.[0]));
         }
         setData(runResponse.output);
       } else if (rapp.modelType === "audio") {
-        const newAudioFile = output.audioUrl ;
+        const newAudioFile = output.audioUrl;
         setAudioFile(null);
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
-        setOutput(runResponse.output)
+        setOutput(runResponse.output);
       } else if (rapp.modelType === "video") {
         setVideoOutput(runResponse?.output?.Url);
-        setOutput(runResponse.output)
-      }
-      else {
+        setOutput(runResponse.output);
+      } else {
         // const imageUrl = runResponse.output?.Url ;
-        const imageUrl = runResponse.output?.Url ;
+        const imageUrl = runResponse.output?.Url;
         const responseimage = await fetch(imageUrl);
         const contentType = responseimage.headers.get("content-type");
 
@@ -245,10 +402,13 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         setData(runResponse.output.imageUrl);
       }
 
-       try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
-          credentials: "include",
-        });
+      try {
+        const userRes = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+          {
+            credentials: "include",
+          },
+        );
 
         if (!userRes.ok) {
           throw new Error("Failed to fetch updated user data");
@@ -260,7 +420,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         console.error("❌ Error fetching coin balance:", fetchError);
         toast.error("Failed to update balance. Please try again.");
       }
-
     } catch (error) {
       toast.dismiss();
       console.log("Error caught in catch block:", error); // Check if it enters here
@@ -293,7 +452,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           toast.error("Failed to copy output");
           console.error("Could not copy text: ", err);
           setSpinLoading(false);
-        }
+        },
       );
     }
   };
@@ -301,9 +460,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [text, setText] = useState("");
   const [showOptions, setShowOptions] = useState(false);
 
-
-
-  const handleDownloadPdf = async() => {
+  const handleDownloadPdf = async () => {
     const html2pdf = (await import("html2pdf.js")).default;
     const showdown = (await import("showdown")).default;
     if (!output) return;
@@ -381,74 +538,74 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       const root = container.firstElementChild as HTMLElement | null;
       if (root) {
         // Wrap headings with their next content block to avoid lonely headings at page bottom
-        const headingSelectors = 'h1, h2, h3, h4';
+        const headingSelectors = "h1, h2, h3, h4";
         Array.from(root.querySelectorAll(headingSelectors)).forEach((h) => {
           const heading = h as HTMLElement;
           const next = heading.nextElementSibling as HTMLElement | null;
           if (!next) return;
           // Only wrap if next is a block content element
-          if (!['P','UL','OL','DIV'].includes(next.tagName)) return;
-          const wrapper = document.createElement('div');
-          wrapper.className = 'section-keep';
+          if (!["P", "UL", "OL", "DIV"].includes(next.tagName)) return;
+          const wrapper = document.createElement("div");
+          wrapper.className = "section-keep";
           heading.parentElement?.insertBefore(wrapper, heading);
           wrapper.appendChild(heading);
           wrapper.appendChild(next);
         });
         // Ordered lists -> prefix numbers
-        root.querySelectorAll('ol').forEach((ol) => {
-          (ol as HTMLElement).style.listStyleType = 'none';
-          (ol as HTMLElement).style.paddingLeft = '0';
+        root.querySelectorAll("ol").forEach((ol) => {
+          (ol as HTMLElement).style.listStyleType = "none";
+          (ol as HTMLElement).style.paddingLeft = "0";
           let index = 1;
-          ol.querySelectorAll(':scope > li').forEach((li) => {
+          ol.querySelectorAll(":scope > li").forEach((li) => {
             const liEl = li as HTMLElement;
             const currentChildren = Array.from(liEl.childNodes);
             // Clear and rebuild with marker + content wrapper to preserve alignment
-            liEl.innerHTML = '';
-            const marker = document.createElement('span');
-            marker.className = '__marker';
+            liEl.innerHTML = "";
+            const marker = document.createElement("span");
+            marker.className = "__marker";
             marker.textContent = `${index}.`;
-            marker.style.fontWeight = '700';
-            marker.style.marginRight = '8px';
-            const contentWrap = document.createElement('span');
-            contentWrap.className = '__content';
+            marker.style.fontWeight = "700";
+            marker.style.marginRight = "8px";
+            const contentWrap = document.createElement("span");
+            contentWrap.className = "__content";
             currentChildren.forEach((n) => contentWrap.appendChild(n));
             // Drop empty content list items
-            if ((contentWrap.textContent || '').trim().length === 0) return;
+            if ((contentWrap.textContent || "").trim().length === 0) return;
             liEl.appendChild(marker);
             liEl.appendChild(contentWrap);
-            liEl.style.marginLeft = '22px';
+            liEl.style.marginLeft = "22px";
             index++;
           });
         });
         // Unordered lists -> prefix bullet
-        root.querySelectorAll('ul').forEach((ul) => {
-          (ul as HTMLElement).style.listStyleType = 'none';
-          (ul as HTMLElement).style.paddingLeft = '0';
-          ul.querySelectorAll(':scope > li').forEach((li) => {
+        root.querySelectorAll("ul").forEach((ul) => {
+          (ul as HTMLElement).style.listStyleType = "none";
+          (ul as HTMLElement).style.paddingLeft = "0";
+          ul.querySelectorAll(":scope > li").forEach((li) => {
             const liEl = li as HTMLElement;
             const currentChildren = Array.from(liEl.childNodes);
-            liEl.innerHTML = '';
-            const marker = document.createElement('span');
-            marker.className = '__marker';
-            marker.textContent = '•';
-            marker.style.fontWeight = '700';
-            marker.style.marginRight = '8px';
-            const contentWrap = document.createElement('span');
-            contentWrap.className = '__content';
+            liEl.innerHTML = "";
+            const marker = document.createElement("span");
+            marker.className = "__marker";
+            marker.textContent = "•";
+            marker.style.fontWeight = "700";
+            marker.style.marginRight = "8px";
+            const contentWrap = document.createElement("span");
+            contentWrap.className = "__content";
             currentChildren.forEach((n) => contentWrap.appendChild(n));
-            if ((contentWrap.textContent || '').trim().length === 0) return;
+            if ((contentWrap.textContent || "").trim().length === 0) return;
             liEl.appendChild(marker);
             liEl.appendChild(contentWrap);
-            liEl.style.marginLeft = '22px';
+            liEl.style.marginLeft = "22px";
           });
         });
         // Indent nested lists slightly more
-        root.querySelectorAll('li > ol, li > ul').forEach((nested) => {
-          (nested as HTMLElement).style.marginLeft = '18px';
+        root.querySelectorAll("li > ol, li > ul").forEach((nested) => {
+          (nested as HTMLElement).style.marginLeft = "18px";
         });
       }
     } catch (e) {
-      console.warn('List marker transform failed:', e);
+      console.warn("List marker transform failed:", e);
     }
 
     setTimeout(() => {
@@ -463,14 +620,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       html2pdf()
         .set({
           margin: [12, 10, 12, 10],
-          filename: 'output.pdf',
-          image: { type: 'jpeg', quality: 1 },
+          filename: "output.pdf",
+          image: { type: "jpeg", quality: 1 },
           html2canvas: {
             scale: 2,
             useCORS: true,
-            backgroundColor: "#ffffff"
+            backgroundColor: "#ffffff",
           },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
         })
         .from(contentToPrint)
         .save()
@@ -481,9 +638,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }, 300);
   };
 
-
-
-  const handleDownloadWord = async() => {
+  const handleDownloadWord = async () => {
     const showdown = (await import("showdown")).default;
 
     const converter = new showdown.Converter({
@@ -538,32 +693,35 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           img { max-width:100%; height:auto; }
         </style>
       </head>
-      <body>`
-;
+      <body>`;
     const footer = `</body></html>`;
 
     const sourceHTML = header + html + footer;
 
     // Prepend UTF-8 BOM so Word reliably detects encoding
     const BOM = "\uFEFF";
-    const blob = new Blob([BOM + sourceHTML], { type: 'application/vnd.ms-word;charset=utf-8' });
+    const blob = new Blob([BOM + sourceHTML], {
+      type: "application/vnd.ms-word;charset=utf-8",
+    });
 
     // Try ObjectURL first
     try {
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
-      a.download = 'output.doc';
+      a.download = "output.doc";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch {
       // Fallback to data URL
-      const dataUrl = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(BOM + sourceHTML);
-      const a = document.createElement('a');
+      const dataUrl =
+        "data:application/vnd.ms-word;charset=utf-8," +
+        encodeURIComponent(BOM + sourceHTML);
+      const a = document.createElement("a");
       a.href = dataUrl;
-      a.download = 'output.doc';
+      a.download = "output.doc";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -574,7 +732,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const handleSelectOption = (
     allowMultiple: boolean,
     variableName: string,
-    option: string
+    option: string,
   ) => {
     setSelectedOptions((prev) => {
       const currentSelection = prev[variableName] || [];
@@ -659,7 +817,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }
   };
 
-
   const handleShareVideo = async () => {
     try {
       const response = await fetch(videoOutput); // videoOutput = base64 or blob URL
@@ -687,9 +844,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       // Create a download link
       const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
-      a.download = 'downloaded-video.mp4'; // You can customize the filename here
+      a.download = "downloaded-video.mp4"; // You can customize the filename here
 
       // Append to the body, click and then remove
       document.body.appendChild(a);
@@ -698,7 +855,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       // Revoke the object URL to free up memory
       window.URL.revokeObjectURL(url);
-
     } catch (error) {
       console.error("Error downloading video:", error);
       toast.error("Failed to download video");
@@ -716,34 +872,32 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       let blob; // To hold the blob for cleanup if needed
 
       // Handle blob URLs (from MediaRecorder etc.)
-      if (audioFile.startsWith('blob:')) {
+      if (audioFile.startsWith("blob:")) {
         const response = await fetch(audioFile);
         blob = await response.blob();
         downloadUrl = window.URL.createObjectURL(blob);
       }
       // Handle external URLs - we need to fetch them first to force download
-      else if (audioFile.startsWith('http')) {
+      else if (audioFile.startsWith("http")) {
         const response = await fetch(audioFile);
         blob = await response.blob();
         downloadUrl = window.URL.createObjectURL(blob);
       }
 
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = downloadUrl;
-      link.download = `audio-output-${Date.now()}.${blob?.type.includes('mp3') ? 'mp3' : 'wav'}`;
-      link.style.display = 'none';
+      link.download = `audio-output-${Date.now()}.${blob?.type.includes("mp3") ? "mp3" : "wav"}`;
+      link.style.display = "none";
       document.body.appendChild(link);
       link.click();
 
       // Cleanup
       setTimeout(() => {
         document.body.removeChild(link);
-        if (downloadUrl.startsWith('blob:')) {
+        if (downloadUrl.startsWith("blob:")) {
           window.URL.revokeObjectURL(downloadUrl);
         }
       }, 100);
-
-
     } catch (error) {
       toast.error("Failed to download audio");
       console.error("Download error:", error);
@@ -758,11 +912,13 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           const blob = await response.blob();
 
           // Create a File object from the blob
-          const file = new File([blob], 'audio-output.wav', { type: 'audio/wav' });
+          const file = new File([blob], "audio-output.wav", {
+            type: "audio/wav",
+          });
 
           // Share the file
           await navigator.share({
-            title: 'Audio Output',
+            title: "Audio Output",
             text: `Check out this audio generated by ${rapp?.name}`,
             files: [file],
           });
@@ -772,7 +928,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           toast.success("Audio link copied to clipboard");
         }
       } catch (error) {
-        if (error.name !== 'AbortError') {
+        if (error.name !== "AbortError") {
           console.error("Share error:", error);
           toast.error("Failed to share audio");
         }
@@ -781,7 +937,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       toast.error("No audio file available to share");
     }
   };
-
 
   const handleImageClick = () => {
     setIsModalOpen(true);
@@ -798,7 +953,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
   // Add a style tag to ensure consistent cursor behavior
   React.useEffect(() => {
-    const style = document.createElement('style');
+    const style = document.createElement("style");
     style.textContent = `
       .input-cursor-fix * {
         cursor: text !important;
@@ -809,13 +964,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       }
     `;
     document.head.appendChild(style);
-    
+
     // Cleanup function that doesn't return the removed node
     return () => {
       document.head.removeChild(style);
     };
   }, []);
-
 
   return (
     <div className="space-y-6 p-4 sm:p-6 min-h-[530px] ">
@@ -832,7 +986,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         >
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-xl font-semibold text-foreground">Input Variables</h2>
+              <h2 className="text-xl font-semibold text-foreground">
+                Input Variables
+              </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Configure the fields below and run the app to generate results.
               </p>
@@ -872,7 +1028,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               rows={1}
                             />
                             {variable.description && (
-                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {variable.description}
+                              </p>
                             )}
                           </>
                         )}
@@ -889,7 +1047,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               required={true}
                             />
                             {variable.description && (
-                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {variable.description}
+                              </p>
                             )}
                           </>
                         )}
@@ -897,8 +1057,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           <div className="space-y-2">
                             <div className="flex flex-wrap gap-2">
                               {variable.options?.map((option, optionIndex) => {
-                                const isSelected = Array.isArray(selectedOptions[variable.name])
-                                  ? selectedOptions[variable.name].includes(option)
+                                const isSelected = Array.isArray(
+                                  selectedOptions[variable.name],
+                                )
+                                  ? selectedOptions[variable.name].includes(
+                                      option,
+                                    )
                                   : selectedOptions[variable.name] === option;
                                 return (
                                   <button
@@ -908,14 +1072,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                       handleSelectOption(
                                         variable.allowMultiple,
                                         variable.name,
-                                        option
+                                        option,
                                       )
                                     }
                                     className={cn(
                                       "rounded-lg border px-3 py-2 text-sm transition",
                                       isSelected
                                         ? "border-primary bg-primary/20 text-primary"
-                                        : "border-border/60 bg-background/40 text-muted-foreground hover:border-primary/60"
+                                        : "border-border/60 bg-background/40 text-muted-foreground hover:border-primary/60",
                                     )}
                                   >
                                     {option}
@@ -924,7 +1088,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               })}
                             </div>
                             {variable.description && (
-                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {variable.description}
+                              </p>
                             )}
                           </div>
                         )}
@@ -953,7 +1119,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               rows={1}
                             />
                             {variable.description && (
-                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {variable.description}
+                              </p>
                             )}
                           </>
                         )}
@@ -970,7 +1138,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               required={true}
                             />
                             {variable.description && (
-                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {variable.description}
+                              </p>
                             )}
                           </>
                         )}
@@ -978,8 +1148,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           <div className="space-y-2">
                             <div className="flex flex-wrap gap-2">
                               {variable.options?.map((option, optionIndex) => {
-                                const isSelected = Array.isArray(selectedOptions[variable.name])
-                                  ? selectedOptions[variable.name].includes(option)
+                                const isSelected = Array.isArray(
+                                  selectedOptions[variable.name],
+                                )
+                                  ? selectedOptions[variable.name].includes(
+                                      option,
+                                    )
                                   : selectedOptions[variable.name] === option;
                                 return (
                                   <button
@@ -989,14 +1163,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                       handleSelectOption(
                                         variable.allowMultiple,
                                         variable.name,
-                                        option
+                                        option,
                                       )
                                     }
                                     className={cn(
                                       "rounded-lg border px-3 py-2 text-sm transition",
                                       isSelected
                                         ? "border-primary bg-primary/20 text-primary"
-                                        : "border-border/60 bg-background/40 text-muted-foreground hover:border-primary/60"
+                                        : "border-border/60 bg-background/40 text-muted-foreground hover:border-primary/60",
                                     )}
                                   >
                                     {option}
@@ -1005,7 +1179,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               })}
                             </div>
                             {variable.description && (
-                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {variable.description}
+                              </p>
                             )}
                           </div>
                         )}
@@ -1034,7 +1210,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               rows={1}
                             />
                             {variable.description && (
-                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {variable.description}
+                              </p>
                             )}
                           </>
                         )}
@@ -1051,7 +1229,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               required={true}
                             />
                             {variable.description && (
-                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {variable.description}
+                              </p>
                             )}
                           </>
                         )}
@@ -1059,8 +1239,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           <div className="space-y-2">
                             <div className="flex flex-wrap gap-2">
                               {variable.options?.map((option, optionIndex) => {
-                                const isSelected = Array.isArray(selectedOptions[variable.name])
-                                  ? selectedOptions[variable.name].includes(option)
+                                const isSelected = Array.isArray(
+                                  selectedOptions[variable.name],
+                                )
+                                  ? selectedOptions[variable.name].includes(
+                                      option,
+                                    )
                                   : selectedOptions[variable.name] === option;
                                 return (
                                   <button
@@ -1070,14 +1254,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                       handleSelectOption(
                                         variable.allowMultiple,
                                         variable.name,
-                                        option
+                                        option,
                                       )
                                     }
                                     className={cn(
                                       "rounded-lg border px-3 py-2 text-sm transition",
                                       isSelected
                                         ? "border-primary bg-primary/20 text-primary"
-                                        : "border-border/60 bg-background/40 text-muted-foreground hover:border-primary/60"
+                                        : "border-border/60 bg-background/40 text-muted-foreground hover:border-primary/60",
                                     )}
                                   >
                                     {option}
@@ -1086,7 +1270,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               })}
                             </div>
                             {variable.description && (
-                              <p className="text-xs text-muted-foreground">{variable.description}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {variable.description}
+                              </p>
                             )}
                           </div>
                         )}
@@ -1096,31 +1282,62 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 )}
               </>
             ) : (
-              <p className="text-sm text-muted-foreground">Loading input fields…</p>
+              <p className="text-sm text-muted-foreground">
+                Loading input fields…
+              </p>
             )}
           </div>
 
-          {(rapp.imageinput || rapp.imageinputopt) ? (
+          {rapp.imageinput || rapp.imageinputopt ? (
             <div className="space-y-2">
-              <Label className="block text-sm font-semibold text-foreground">Image</Label>
+              <Label className="block text-sm font-semibold text-foreground">
+                Image
+              </Label>
               <Input
                 type="file"
-                required={Boolean(rapp.imageinput && !(rapp.imageinputopt ?? false))}
                 name={"image"}
                 accept="image/*"
                 onChange={handleImageFileChange}
-                className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground"
+                className={cn(
+                  "w-full rounded-lg border p-3 text-sm text-foreground bg-background/40",
+                  imageError ? "border-red-500" : "border-border/60",
+                )}
                 placeholder="Add image"
               />
+              {imageError && (
+                <p className="text-xs text-red-500 mt-1">{imageError}</p>
+              )}
+            </div>
+          ) : null}
+
+          {rapp.videoinput ? (
+            <div className="space-y-1">
+              <VideoUploader
+                model={rapp}
+                base64Video={base64Video}
+                setBase64Video={(val) => { setBase64Video(val); setVideoError(null); }}
+                variant="RentForm"
+              />
+              {videoError && (
+                <p className="text-xs text-red-500 mt-1">{videoError}</p>
+              )}
             </div>
           ) : null}
 
           <div className="pt-2">
             <button
               type="submit"
-              className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border bg-primary text-primary-foreground px-6 py-3 text-base font-semibold shadow-lg transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 min-w-[120px]"
+              disabled={spinLoading || isVideoUploading}
+              className={cn(
+                "group inline-flex w-full items-center justify-center gap-2 rounded-xl border bg-primary text-primary-foreground px-6 py-3 text-base font-semibold shadow-lg transition min-w-[120px]",
+                spinLoading || isVideoUploading
+                  ? "opacity-50 cursor-not-allowed"
+                  : "hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+              )}
             >
-              {spinLoading ? (
+              {isVideoUploading ? (
+                <span>Uploading video…</span>
+              ) : spinLoading ? (
                 <span>Generating…</span>
               ) : (
                 <>
@@ -1128,7 +1345,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     <span>Generate</span>
                     <Zap className="h-5 w-5" />
                   </span>
-                  
                 </>
               )}
             </button>
@@ -1138,8 +1354,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         <div className="flex h-full flex-col rounded-2xl border-2 border-border bg-card/40 p-4 sm:p-6 shadow-sm md:border md:border-border/60">
           <div className="flex items-start justify-between">
             <div>
-              <h3 className="text-xl font-semibold text-foreground">Output Preview</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Generated results will appear here after you run the app.</p>
+              <h3 className="text-xl font-semibold text-foreground">
+                Output Preview
+              </h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Generated results will appear here after you run the app.
+              </p>
             </div>
           </div>
 
@@ -1149,7 +1369,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 {rapp.modelType === "text" || rapp.modelType === "vision" ? (
                   <div className="relative rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
                     <div className="mb-4 flex items-center justify-between">
-                      <h4 className="text-base font-semibold text-foreground">Output</h4>
+                      <h4 className="text-base font-semibold text-foreground">
+                        Output
+                      </h4>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -1190,7 +1412,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                         )}
                       </div>
                     </div>
-                    <div id="content-to-print" className="max-h-[420px] overflow-auto pr-2 leading-relaxed">
+                    <div
+                      id="content-to-print"
+                      className="max-h-[420px] overflow-auto pr-2 leading-relaxed"
+                    >
                       <ReactMarkdown
                         className="prose prose-invert max-w-none"
                         remarkPlugins={[remarkGfm]}
@@ -1228,19 +1453,28 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           a: ({ node, ...props }) => (
                             <a className="text-primary underline" {...props} />
                           ),
-                          ul: ({ node, ...props }) => <ul className="list-disc pl-5" {...props} />, 
-                          ol: ({ node, ...props }) => <ol className="list-decimal pl-5" {...props} />, 
+                          ul: ({ node, ...props }) => (
+                            <ul className="list-disc pl-5" {...props} />
+                          ),
+                          ol: ({ node, ...props }) => (
+                            <ol className="list-decimal pl-5" {...props} />
+                          ),
                           li: ({ node, children, ...props }) => {
-                            if (typeof children === "string" && children.startsWith("•")) {
+                            if (
+                              typeof children === "string" &&
+                              children.startsWith("•")
+                            ) {
                               return (
                                 <li className="flex items-start">
                                   <span className="mr-2">•</span>
-                                  <span>{children.replace("•", "").trim()}</span>
+                                  <span>
+                                    {children.replace("•", "").trim()}
+                                  </span>
                                 </li>
                               );
                             }
                             return <li {...props}>{children}</li>;
-                          }
+                          },
                         }}
                       >
                         {output || ""}
@@ -1252,7 +1486,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 {rapp.modelType === "image" ? (
                   <div className="rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
                     <div className="mb-4 flex items-center justify-between">
-                      <h4 className="text-base font-semibold text-foreground">Image Output</h4>
+                      <h4 className="text-base font-semibold text-foreground">
+                        Image Output
+                      </h4>
                       <MediaActionsDropdown
                         output={output}
                         mediaType="image"
@@ -1269,7 +1505,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 {rapp.modelType === "video" ? (
                   <div className="rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
                     <div className="mb-4 flex items-center justify-between">
-                      <h4 className="text-base font-semibold text-foreground">Video Output</h4>
+                      <h4 className="text-base font-semibold text-foreground">
+                        Video Output
+                      </h4>
                       <MediaActionsDropdown
                         output={videoOutput}
                         mediaType="video"
@@ -1289,7 +1527,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 {rapp.modelType === "audio" ? (
                   <div className="rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
                     <div className="mb-4 flex items-center justify-between">
-                      <h4 className="text-base font-semibold text-foreground">Audio Output</h4>
+                      <h4 className="text-base font-semibold text-foreground">
+                        Audio Output
+                      </h4>
                       <MediaActionsDropdown
                         output={audioFile}
                         mediaType="audio"
@@ -1299,7 +1539,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                         onShare={handleShareAudio}
                       />
                     </div>
-                    <audio key={audioKey} controls className="w-full" onPlay={(e) => e.stopPropagation()}>
+                    <audio
+                      key={audioKey}
+                      controls
+                      className="w-full"
+                      onPlay={(e) => e.stopPropagation()}
+                    >
                       <source src={audioFile ?? undefined} type="audio/mpeg" />
                       Your browser does not support the audio tag.
                     </audio>
@@ -1308,15 +1553,19 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
               </div>
             ) : (
               <div className="flex h-full min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-border/60 bg-background/40 px-6 py-12 text-center">
-                <Sparkles 
-                  className={`h-10 w-10 text-primary ${spinLoading ? 'animate-spin' : ''}`}
-                  style={spinLoading ? { animationDuration: '1.5s' } : {}}
+                <Sparkles
+                  className={`h-10 w-10 text-primary ${spinLoading ? "animate-spin" : ""}`}
+                  style={spinLoading ? { animationDuration: "1.5s" } : {}}
                 />
                 <p className="mt-3 text-base font-semibold text-foreground">
-                  {spinLoading ? 'Generating output...' : 'Output will be displayed here'}
+                  {spinLoading
+                    ? "Generating output..."
+                    : "Output will be displayed here"}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {spinLoading ? 'Please wait while we process your request...' : 'Fill in the inputs on the left and hit Generate to preview the results.'}
+                  {spinLoading
+                    ? "Please wait while we process your request..."
+                    : "Fill in the inputs on the left and hit Generate to preview the results."}
                 </p>
               </div>
             )}
@@ -1325,12 +1574,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       </div>
       <RentModal isOpen={isModalOpen} onClose={closeModal}>
         <Image
-  src={output}
-  alt="Output in modal"
-  className="h-auto w-full object-contain"
-  width={800}
-  height={600}
-/>
+          src={output}
+          alt="Output in modal"
+          className="h-auto w-full object-contain"
+          width={800}
+          height={600}
+        />
       </RentModal>
     </div>
   );

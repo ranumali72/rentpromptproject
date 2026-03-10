@@ -1,6 +1,20 @@
 import { useState } from "react";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 
-function VideoUploader({ model, setBase64Video, base64Video }) {
+interface VideoUploaderProps {
+  model: any;
+  setBase64Video: (video: string) => void;
+  base64Video: string;
+  variant?: string;
+}
+
+function VideoUploader({
+  model,
+  setBase64Video,
+  base64Video,
+  variant,
+}: VideoUploaderProps) {
   const [uploadedFileName, setUploadedFileName] = useState("");
   const [loading, setLoading] = useState(false);
   const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -95,6 +109,29 @@ function VideoUploader({ model, setBase64Video, base64Video }) {
 
     await uploadVideoToR2(file);
   };
+
+  if (variant === "RentForm") {
+    return (
+      <div className="space-y-2">
+        <Label className="block text-sm font-semibold text-foreground">
+          Video {model.videoinput && <span className="text-red-500">*</span>}
+        </Label>
+        <Input
+          type="file"
+          name={"video"}
+          accept="video/*"
+          onChange={handleVideoChange}
+          className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground"
+          placeholder="Add video"
+        />
+        {loading ? (
+          <p className="text-xs text-muted-foreground">Uploading...</p>
+        ) : uploadedFileName ? (
+          <p className="text-xs text-green-500">Uploaded: {uploadedFileName}</p>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="mb-8">

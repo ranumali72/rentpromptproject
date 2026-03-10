@@ -30,6 +30,7 @@ interface Model {
   imageinput: boolean;
   imageinputopt: boolean;
   videoinput: boolean;
+  videoinputopt?: boolean;
   provider: string;
   examples: { example: string; id: string }[];
   replicatetextsettings: string[];
@@ -208,14 +209,24 @@ const VideoModelDetails = () => {
       return;
     }
 
-    if (model?.imageinput && !base64Image) {
+    const needsImage = model?.imageinput && !model?.imageinputopt && !base64Image;
+    const needsVideo = model?.videoinput && !model?.videoinputopt && !base64Video;
+
+    if (needsImage && needsVideo) {
+      toast.error(
+        "Image and video both are required. Please upload both to continue.",
+      );
+      return;
+    }
+
+    if (needsImage) {
       toast.error(
         "This model requires an image. Please upload an image to continue.",
       );
       return;
     }
 
-    if (model?.videoinput && !base64Video) {
+    if (needsVideo) {
       toast.error(
         "This model requires a video. Please upload a video to continue.",
       );

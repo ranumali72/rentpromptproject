@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -383,7 +383,10 @@ export const MultiGenChatbot = ({
       if (urlModelId && urlModelId !== selectedModel?.id) {
         const model = models.find((m) => m.id === urlModelId);
         if (model) {
+          // Set basic model first for immediate UI feedback
           setSelectedModel(model);
+          // Then fetch full details so imageinput/videoinput flags are populated
+          fetchFullModelDetails(model.slug);
           return; // Wait for model state to settle in next render
         }
       }
@@ -1071,26 +1074,29 @@ export const MultiGenChatbot = ({
       return;
     }
 
-    // Check if model REQUIRES an image but none is provided
-    // imageinput = true means image is required; imageinputopt = true means image is optional
-    if (
+    // Check if model requires image and/or video but they are not provided
+    const needsImage =
       selectedModel.imageinput &&
       !selectedModel.imageinputopt &&
-      allImages.length === 0
-    ) {
+      allImages.length === 0;
+    const needsVideo =
+      selectedModel.videoinput &&
+      !selectedModel.videoinputopt &&
+      !attachedVideo;
+
+    if (needsImage && needsVideo) {
+      toast.error(
+        "Image and video both are required. Please upload both to continue.",
+      );
+      return;
+    }
+    if (needsImage) {
       toast.error(
         "This model requires an image. Please upload an image to continue.",
       );
       return;
     }
-
-    // Check if model REQUIRES a video but none is provided
-    // videoinput = true means video is required; videoinputopt = true means video is optional
-    if (
-      selectedModel.videoinput &&
-      !selectedModel.videoinputopt &&
-      !attachedVideo
-    ) {
+    if (needsVideo) {
       toast.error(
         "This model requires a video. Please upload a video to continue.",
       );
@@ -2209,6 +2215,38 @@ export const MultiGenChatbot = ({
         toast.error("Please login to continue");
         router.push(`/sign-in?from=${encodeURIComponent("/generate/ai-chat")}`);
         return;
+      }
+
+      // Validate required image/video BEFORE redirecting
+      if (selectedModel) {
+        const allImages = attachedImages;
+        const needsImage =
+          selectedModel.imageinput &&
+          !selectedModel.imageinputopt &&
+          allImages.length === 0;
+        const needsVideo =
+          selectedModel.videoinput &&
+          !selectedModel.videoinputopt &&
+          !attachedVideo;
+
+        if (needsImage && needsVideo) {
+          toast.error(
+            "Image and video both are required. Please upload both to continue.",
+          );
+          return;
+        }
+        if (needsImage) {
+          toast.error(
+            "This model requires an image. Please upload an image to continue.",
+          );
+          return;
+        }
+        if (needsVideo) {
+          toast.error(
+            "This model requires a video. Please upload a video to continue.",
+          );
+          return;
+        }
       }
 
       // Direct redirection to dedicated AI-chat page with context
