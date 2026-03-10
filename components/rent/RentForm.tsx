@@ -203,7 +203,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         // transient network error — keep polling, but stop after 3 consecutive
         consecutiveErrors++;
         if (consecutiveErrors >= 3) {
-          toast.error("Network error while waiting for video. Please try again.");
+          toast.error(
+            "Network error while waiting for video. Please try again.",
+          );
           return null;
         }
       }
@@ -1289,10 +1291,16 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             )}
           </div>
 
-          {rapp.imageinput || rapp.model?.imageinput || rapp.imageinputopt || rapp.model?.imageinputopt ? (
+          {rapp.imageinput ||
+          rapp.model?.imageinput ||
+          rapp.imageinputopt ||
+          rapp.model?.imageinputopt ? (
             <div className="space-y-2">
               <Label className="block text-sm font-semibold text-foreground">
-                Image
+                Image{" "}
+                {(rapp.imageinput || rapp.model?.imageinput) && (
+                  <span className="text-red-500">*</span>
+                )}
               </Label>
               <Input
                 type="file"
@@ -1316,7 +1324,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
               <VideoUploader
                 model={rapp}
                 base64Video={base64Video}
-                setBase64Video={(val) => { setBase64Video(val); setVideoError(null); }}
+                setBase64Video={(val) => {
+                  setBase64Video(val);
+                  setVideoError(null);
+                }}
                 variant="RentForm"
               />
               {videoError && (
