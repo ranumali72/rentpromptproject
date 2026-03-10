@@ -70,12 +70,8 @@ const BlogDetailButtons = ({ user, userId, blogId,status}:BlogDetailButtonsProps
               </Button>
             </Link>
           )}
-          {/* Show delete button to:
-              - Admins (anytime)
-              - Blog owner (only if status is not 'approved')
-          */}
-         {(user.role === 'admin' && user.id === userId) || 
- (user.role === 'user' && user.id === userId && status !== 'approved') && (
+          {/* Show delete button to blog owner only if status is not 'approved' */}
+          {user.id === userId && status !== 'approved' && (
             <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
               <DialogTrigger asChild>
                 <Button
