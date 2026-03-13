@@ -1,10 +1,45 @@
 "use client";
-import { globalSearch, SearchResult } from "@/app/utils/search"; // SearchResult interface import karein
+import { globalSearch, SearchResult } from "@/app/utils/search";
+import {
+  detectIntent,
+  suggestCorrection,
+  SEARCH_GUIDE_SECTIONS,
+  AGENTIC_TRIGGERS,
+} from "@/app/utils/searchIntent";
 import Image from "next/image";
+import Link from "next/link";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "sonner";
+import { Copy, Check, ChevronRight, Mic, Volume2 } from "lucide-react";
+import { useChat } from "@ai-sdk/react";
+import { z } from "zod";
+import { useUser } from "@/provider/User";
 
-// Simple debounce function
+// ─── OVERVIEW CARD COMPONENT (DYNAMIC) ─────────────────────────────────────────
+function ConceptOverviewCard({ item }: { item: SearchResult }) {
+  if (!item || item._collection !== 'search-concepts') return null;
+  const icon = item.icon || '✨';
+
+  return (
+    <div className="m-2 p-5 bg-white/5 rounded-[20px] border border-white/5 relative overflow-hidden backdrop-blur-md">
+      <div className="absolute -top-3 -right-4 text-[90px] opacity-5 pointer-events-none">{icon}</div>
+      <div className="flex items-center gap-2 mb-2">
+        <span className="text-xl">{icon}</span>
+        <div className="text-gray-300 font-bold text-sm tracking-widest uppercase">OVERVIEW</div>
+      </div>
+      <h3 className="text-white text-lg font-bold mb-1.5">{item.title}</h3>
+      <p className={`text-gray-400 text-sm leading-relaxed ${item.actionLink ? 'mb-3' : 'mb-0'}`}>{item.description}</p>
+
+      {item.actionLink && item.actionLink.href && (
+        <Link href={item.actionLink.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center bg-white text-black py-2 px-4 rounded-full text-xs font-semibold hover:bg-gray-200 transition-colors">
+          {item.actionLink.label} &rarr;
+        </Link>
+      )}
+    </div>
+  );
+}
+
+// ─── DEBOUNCE ─────────────────────────────────────────────────────────────────
 function debounce<T extends (...args: any[]) => any>(fn: T, delay: number) {
   let timeout: NodeJS.Timeout;
   return (...args: Parameters<T>) => {
@@ -13,144 +48,822 @@ function debounce<T extends (...args: any[]) => any>(fn: T, delay: number) {
   };
 }
 
+// ─── BADGE COLOR MAP ──────────────────────────────────────────────────────────
+const BADGE_COLORS: Record<string, { bg: string; text: string }> = {
+  Blog: { bg: 'rgba(244,63,94,0.15)', text: '#f43f5e' },
+  'AI-App': { bg: 'rgba(16,185,129,0.15)', text: '#10b981' },
+  Product: { bg: 'rgba(99,102,241,0.15)', text: '#818cf8' },
+  Model: { bg: 'rgba(14,165,233,0.15)', text: '#38bdf8' },
+  User: { bg: 'rgba(245,158,11,0.15)', text: '#fbbf24' },
+  Page: { bg: 'rgba(20,184,166,0.15)', text: '#2dd4bf' },
+  Bounty: { bg: 'rgba(139,92,246,0.15)', text: '#a78bfa' },
+  Course: { bg: 'rgba(236,72,153,0.15)', text: '#f472b6' },
+};
+
+function getBadgeStyle(uiDisplayType?: string): { bg: string; text: string } {
+  const fallback = { bg: 'rgba(99,102,241,0.15)', text: '#818cf8' };
+  if (!uiDisplayType) return fallback;
+  const key = Object.keys(BADGE_COLORS).find(k =>
+    uiDisplayType.toLowerCase().includes(k.toLowerCase())
+  );
+  return key ? BADGE_COLORS[key] : fallback;
+}
+
+// ─── SVG ICONS ────────────────────────────────────────────────────────────────
+function JouleLogo() {
+  return (
+    <Image
+      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+      alt="Joules"
+      width={12}
+      height={12}
+      style={{ marginRight: '4px', objectFit: 'contain' }}
+    />
+  );
+}
+
+// ─── METADATA SUBTITLE (Joules · sales / Joules/run · uses) ─────────────────────
+function getMetaSubtitle(item: SearchResult): React.ReactNode | null {
+  // Products
+  if (item._collection === 'products') {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', color: '#fbbf24', fontWeight: 600 }}>
+          {item.price === 0 ? 'Free' : <><JouleLogo />{item.price}</>}
+        </div>
+        {(typeof item.salesCount === 'number' && item.salesCount > 0) && (
+          <>
+            <span style={{ color: '#475569' }}>·</span>
+            <span>{item.salesCount} sales</span>
+          </>
+        )}
+      </div>
+    );
+  }
+  // Rapps
+  if (item._collection === 'rapps') {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        {(typeof item.coinsPerRun === 'number') && (
+          <div style={{ display: 'flex', alignItems: 'center', color: '#fbbf24', fontWeight: 600 }}>
+            <JouleLogo />{item.coinsPerRun} <span style={{ color: '#64748b', fontSize: '10px', marginLeft: '2px' }}>/run</span>
+          </div>
+        )}
+        {(typeof item.usesCount === 'number' && item.usesCount > 0) && (
+          <>
+            {(typeof item.coinsPerRun === 'number') && <span style={{ color: '#475569' }}>·</span>}
+            <span>{item.usesCount >= 1000 ? `${(item.usesCount / 1000).toFixed(1)}k uses` : `${item.usesCount} uses`}</span>
+          </>
+        )}
+      </div>
+    );
+  }
+  return null;
+}
+
+// ─── POPULAR SEARCH CHIPS ────────────────────────────────────────────────────
+const POPULAR_CHIPS = ['blog', 'automation', 'rapps', 'bounty', 'courses', 'prompts'];
+
+// ─── TRENDING HOOK ────────────────────────────────────────────────────────────
+// Fetches top items across different collections to show a diverse "Popular" mix
+async function fetchTrending(): Promise<SearchResult[]> {
+  try {
+    // Fetch top 1 item from each main category to create a curated mix
+    const queries = ['ai apps', 'blogs', 'courses', 'products'];
+    const promises = queries.map(q => fetch(`/api/search?q=${encodeURIComponent(q)}&limit=1`).then(r => r.json()));
+
+    const resultsData = await Promise.all(promises);
+
+    // Extract the first result from each query's response
+    const mixedResults: SearchResult[] = [];
+    resultsData.forEach(data => {
+      if (data && data.results && data.results.length > 0) {
+        mixedResults.push(data.results[0]);
+      }
+    });
+
+    return mixedResults;
+  } catch {
+    return [];
+  }
+}
+
+
+
+// ─── HOW-TO CARD (DYNAMIC) ───────────────────────────────────────────────────
+function HowToCard({ item }: { item: SearchResult }) {
+  if (!item || item._collection !== 'how-to-guides') return null;
+  const steps = item.steps || [];
+
+  return (
+    <div className="m-2 p-[18px] bg-white/5 rounded-[20px] border border-white/5 backdrop-blur-md">
+      <div className="flex items-center gap-2 mb-2">
+        <span className="text-base">💡</span>
+        <div className="text-gray-300 font-bold text-xs uppercase tracking-widest">How-To Guide</div>
+      </div>
+      <div className="text-white font-bold text-[15px] mb-3">{item.title}</div>
+      <div className="flex flex-col gap-2 mb-4">
+        {steps.map((stepObj, i) => (
+          <div key={i} className="flex gap-3 items-start">
+            <div className="w-5 h-5 rounded bg-white/10 border border-white/10 flex items-center justify-center text-[11px] text-gray-300 font-bold flex-shrink-0 mt-0.5">{i + 1}</div>
+            <div className="text-gray-400 text-[13px] leading-relaxed">{stepObj.stepText}</div>
+          </div>
+        ))}
+      </div>
+
+      {item.actionLinks && item.actionLinks.length > 0 && (
+        <div className="flex gap-2 flex-wrap">
+          {item.actionLinks.map((link, idx) => (
+            <Link key={idx} href={link.href} target="_blank" rel="noopener noreferrer"
+              className="px-4 py-1.5 bg-white text-black rounded-full text-xs font-semibold hover:bg-gray-200 transition-colors">
+              {link.label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── AGENTIC ANSWER CARD ─────────────────────────────────────────────────────
+function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFound, navMap = [] }: { query: string; results: SearchResult[]; onChipClick: (q: string) => void; onLoadingChange?: (loading: boolean) => void; onResultsFound?: (found: boolean) => void; navMap?: any[] }) {
+  const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+  const user = useUser();
+
+  const { messages, isLoading, append, setMessages } = useChat({
+    api: '/api/search/agent',
+    body: { results, deviceType: 'desktop', isLoggedIn: !!user },
+  });
+
+  // Track previous query so we only re-run when query truly changes
+  const prevQueryRef = React.useRef('');
+
+  const getDeviceType = (): 'mobile' | 'tablet' | 'desktop' => {
+    if (typeof window === 'undefined') return 'desktop';
+    const ua = navigator.userAgent.toLowerCase();
+    const isMobileUA = /android|iphone|ipod|windows phone|blackberry|mobile/i.test(ua);
+    const w = window.innerWidth;
+    if (isMobileUA || w < 768) return 'mobile';
+    if (/ipad|tablet/i.test(ua) || (w >= 768 && w < 1024)) return 'tablet';
+    return 'desktop';
+  };
+
+  useEffect(() => {
+    if (onLoadingChange) onLoadingChange(isLoading);
+  }, [isLoading, onLoadingChange]);
+
+  useEffect(() => {
+    if (!query || query === prevQueryRef.current) return;
+    prevQueryRef.current = query;
+
+    // Clear old messages and send a new one
+    setMessages([]);
+    append(
+      { role: 'user', content: query },
+      { body: { query, results, deviceType: getDeviceType(), isLoggedIn: !!user } }
+    );
+  }, [query]);
+
+  // Parse structured JSON from the last assistant message
+  const lastAssistantMessage = [...messages].reverse().find(m => m.role === 'assistant');
+  let parsed: { answer?: string; queryType?: string; actionButton?: { label: string; href: string }; topItems?: { id: string; title: string; reason: string; url?: string; image?: string; uiDisplayType?: string; price?: number; coinsPerRun?: number }[]; suggestedSearches?: string[]; } = {};
+
+  // Extract tool results from the message history to enrich topItems
+  const toolResults = messages.flatMap(m =>
+    m.toolInvocations?.flatMap(inv =>
+      inv.state === 'result' && inv.result?.items ? inv.result.items : []
+    ) || []
+  );
+
+  if (lastAssistantMessage?.content) {
+    const content = lastAssistantMessage.content;
+    try {
+      // Extract the JSON block — handle cases where the model wraps it in markdown fences
+      const jsonMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/) || content.match(/(\{[\s\S]*\})/);
+      const raw = jsonMatch ? jsonMatch[1] : content;
+      parsed = JSON.parse(raw.trim());
+
+      // Enrich topItems with full ResultItem data from toolResults or fast-search results
+      if (parsed.topItems) {
+        parsed.topItems = parsed.topItems.map(item => {
+          const matchedResult = toolResults.find((r: any) => r.id === item.id) || results.find(r => r.id === item.id);
+          return {
+            ...matchedResult, // Spread full data (image, tags, price)
+            ...item,          // Spread original item to keep AI reason
+            description: item.reason || matchedResult?.description, // Replace description with AI's reason context
+            url: matchedResult?.url || item.url || '#',
+          };
+        });
+      }
+
+      // If we have a structured answer that isn't just "general", or if we found items,
+      // tell the parent we found valid content so it can hide "No Results" card.
+      if (onResultsFound) {
+        const hasValidAnswer = parsed.answer && parsed.queryType !== 'general';
+        const hasItems = parsed.topItems && parsed.topItems.length > 0;
+        if (hasValidAnswer || hasItems) {
+          onResultsFound(true);
+        }
+      }
+    } catch {
+      // Not yet a complete JSON — model is still streaming; show raw text
+    }
+  }
+
+  let answer = parsed.answer || '';
+  if (!answer && lastAssistantMessage) {
+    const text = lastAssistantMessage.content;
+    const partialMatch = text.match(/"answer"\s*:\s*"((?:[^"\\]|\\.)*)/);
+    if (partialMatch) {
+      answer = partialMatch[1].replace(/\\n/g, '\n').replace(/\\"/g, '"');
+    } else if (!text.includes('{') && !text.includes('```')) {
+      // If it doesn't look like JSON at all, fall back to raw text
+      answer = text;
+    }
+  }
+
+  const actionButton = parsed.actionButton;
+  const items = parsed.topItems || [];
+  const suggestions = parsed.suggestedSearches || [];
+
+  return (
+    <div className="bg-black/40 rounded-[20px] p-5 mb-2 border border-white/5">
+      <div className="flex items-center gap-2 mb-3">
+        <div className="bg-gradient-to-r from-blue-500 to-violet-500 bg-clip-text text-transparent font-bold text-sm tracking-wide flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-blue-500"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" /></svg>
+          RENTPROMPTS AI
+        </div>
+        {isLoading && (
+          <span className="ml-2 text-blue-400 text-xs animate-pulse opacity-70">Thinking...</span>
+        )}
+      </div>
+
+      <div className="text-[15px] text-gray-300 leading-relaxed font-normal min-h-[44px] mb-4">
+        {answer
+          ? answer
+            .replace(/(\d+\.\s)/g, '\n$1').split('\n')
+            .map(line => line.trim())
+            .filter(line => line !== '')
+            .map((line: string, lineIdx: number) => {
+              const parts = line.split(/(\*\*.*?\*\*|\[BTN:.*?\])/g);
+              return (
+                <div key={lineIdx} className={lineIdx > 0 ? "mt-2" : ""}>
+                  {parts.map((part, i) => {
+                    if (part.startsWith('**') && part.endsWith('**')) {
+                      return <strong key={i} className="text-white font-semibold">{part.slice(2, -2)}</strong>;
+                    }
+                    if (part.startsWith('[BTN:') && part.endsWith(']')) {
+                      const label = part.slice(5, -1);
+                      const match = navMap.find((n: any) => n.label.toLowerCase() === label.toLowerCase());
+                      const href = match?.href;
+
+                      return (
+                        <Link
+                          key={i}
+                          href={href || '#'}
+                          target={href ? "_blank" : undefined}
+                          rel={href ? "noopener noreferrer" : undefined}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 mx-1 relative -top-0.5 rounded-lg text-[13px] font-bold transition-all duration-300 border ${
+                            href 
+                              ? "bg-blue-500/20 text-blue-400 border-blue-500/30 hover:bg-blue-500/30 hover:scale-105 active:scale-95 animate-token-pulse shadow-[0_0_15px_rgba(59,130,246,0.2)]" 
+                              : "bg-white/10 text-gray-300 border-white/10 cursor-default opacity-80"
+                          }`}
+                        >
+                          {label}
+                          {href && <ChevronRight size={12} className="opacity-70" />}
+                        </Link>
+                      );
+                    }
+                    return <span key={i}>{part}</span>;
+                  })}
+                </div>
+              );
+            })
+          : <span className="text-gray-500">Processing platform knowledge...</span>}
+        {isLoading && <span className="inline-block w-1.5 h-3.5 bg-blue-500 ml-1 animate-pulse"></span>}
+      </div>
+
+      {/* Direct Action Button — shown after steps complete */}
+      {!isLoading && actionButton?.href && actionButton?.label && (
+        <div className="mt-4">
+          <Link
+            href={actionButton.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center !bg-white !text-black py-2.5 px-5 rounded-full text-sm font-semibold w-full hover:!bg-gray-200 transition-colors"
+          >
+            {actionButton.label}
+          </Link>
+        </div>
+      )}
+
+      {items.length > 0 && (
+        <div className="flex flex-col mt-4 pt-4 border-t border-white/5 space-y-1">
+          {items.map((item, idx) => (
+            <div key={idx} className="animate-[fadeIn_0.5s_ease-out_backwards]" style={{ animationDelay: `${idx * 0.1}s` }}>
+              <ResultItem item={item as unknown as SearchResult} onClickItem={() => { }} />
+            </div>
+          ))}
+        </div>
+      )}
+
+    </div>
+  );
+}
+
+// ─── TYPO CORRECTION CARD ────────────────────────────────────────────────────
+function TypoCard({ original, correction, onAccept }: { original: string; correction: string; onAccept: (c: string) => void }) {
+  return (
+    <div className="mx-2 mt-2 px-4 py-3 bg-white/5 border border-white/5 rounded-[16px] backdrop-blur-md">
+      <div className="text-[12px] text-gray-400 mb-2">
+        No exact match for <strong className="text-white">"{original}"</strong>. Showing results for:
+      </div>
+      <div className="flex gap-2 flex-wrap">
+        <button onClick={() => onAccept(correction)}
+          className="bg-blue-500 text-white text-[12px] font-bold px-4 py-1.5 rounded-full hover:bg-blue-400 transition-colors">
+          ✓ {correction}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── NO RESULTS CARD ─────────────────────────────────────────────────────────
+function NoResultsCard({ query, trending, onChipClick }: { query: string; trending: SearchResult[]; onChipClick: (q: string) => void }) {
+  return (
+    <div className="p-4">
+      <div className="text-center mb-4">
+        <div className="text-2xl mb-2 opacity-50">🔍</div>
+        <div className="text-[15px] font-semibold text-white mb-1">No results for "{query}"</div>
+        <div className="text-[13px] text-gray-400">Try one of these popular searches:</div>
+      </div>
+      {trending.length > 0 && (
+        <div className="mt-4">
+          <SectionLabel label="Popular Items" />
+          {trending.map(item => (
+            <ResultItem key={item.id} item={item} onClickItem={() => { }} />
+          ))}
+        </div>
+      )}
+      <div className="flex gap-2 flex-wrap justify-center mt-6 mb-2">
+        {POPULAR_CHIPS.map(chip => (
+          <button key={chip} onClick={() => onChipClick(chip)}
+            className="px-4 py-1.5 bg-white/5 border border-white/5 rounded-full text-gray-300 text-xs font-medium cursor-pointer hover:bg-white/10 hover:text-white transition-colors">
+            {chip}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── SEARCH GUIDE (for "help") ────────────────────────────────────────────────
+function SearchGuideCard() {
+  return (
+    <div className="m-2 p-[18px] bg-white/5 rounded-[20px] border border-white/5 backdrop-blur-md">
+      <div className="flex items-center gap-2 mb-4">
+        <span className="text-base text-gray-400">💡</span>
+        <div className="text-gray-300 font-bold text-[13px] tracking-wide">Search Tips</div>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {SEARCH_GUIDE_SECTIONS.map((sec, i) => (
+          <Link key={sec.href} href={sec.href}
+            className="flex items-start gap-3 p-3 bg-black/20 hover:bg-black/40 border border-white/5 rounded-xl text-decoration-none transition-colors">
+            <span className="text-[16px] flex-shrink-0 opacity-80">{sec.emoji}</span>
+            <div>
+              <div className="text-[11px] font-bold text-gray-300 mb-1 tracking-wider uppercase">{sec.label}</div>
+              <div className="text-[12px] text-gray-500 leading-relaxed">
+                Search: <span className="text-gray-300 font-medium">{sec.keywords}</span>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── SECTION LABEL ────────────────────────────────────────────────────────────
+function SectionLabel({ label }: { label: string }) {
+  return (
+    <div className="px-4 py-3 text-[13px] font-semibold text-gray-500">
+      {label}
+    </div>
+  );
+}
+
+// ─── RESULT ITEM ─────────────────────────────────────────────────────────────
+function ResultItem({ item, onClickItem }: { item: SearchResult; onClickItem: (item: SearchResult) => void }) {
+  const badgeStyle = getBadgeStyle(item.uiDisplayType);
+  const meta = getMetaSubtitle(item);
+  const subtitle = meta || (item.description ? item.description.slice(0, 80) : null);
+
+  return (
+    <a
+      href={item.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex px-4 py-3 rounded-[16px] hover:bg-white/5 cursor-pointer items-center transition-colors mb-1"
+      onClick={() => onClickItem(item)}
+    >
+      {item.image ? (
+        <Image src={item.image} alt={item.title || ''} width={40} height={40}
+          className="w-10 h-10 rounded-xl object-cover mr-4 opacity-80 flex-shrink-0"
+          onError={e => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
+          loading="lazy"
+        />
+      ) : (
+        <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-lg mr-4 opacity-80 flex-shrink-0">
+          {item._collection === 'blogs' ? '📝' : item._collection === 'rapps' ? '🤖' : item._collection === 'products' ? '📄' : item._collection === 'users' ? '👤' : '⚡'}
+        </div>
+      )}
+      <div className="flex-1 min-w-0 pr-4">
+        <span className="text-white font-medium text-[15px] block truncate">{item.title}</span>
+        {subtitle && (
+          <span className="text-gray-500 text-[13px] block truncate">{subtitle}</span>
+        )}
+      </div>
+      <div className="flex items-center gap-3 flex-shrink-0">
+        {item.uiDisplayType && (
+          <span style={{ padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 700, background: badgeStyle.bg, color: badgeStyle.text, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            {item.uiDisplayType}
+          </span>
+        )}
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-600">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </div>
+    </a>
+  );
+}
+
+// ─── USER PROFILE CARD ───────────────────────────────────────────────────────
+function UserProfileCard({ item }: { item: SearchResult }) {
+  return (
+    <Link href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 mx-2 mb-1 px-4 py-3 bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 rounded-[16px] transition-colors decoration-transparent text-white group">
+      {item.image ? (
+        <Image src={item.image} alt={item.title} width={40} height={40} className="rounded-full flex-shrink-0" />
+      ) : (
+        <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-lg flex-shrink-0 text-blue-400 font-bold border border-blue-500/20">
+          {item.title.slice(0, 1).toUpperCase()}
+        </div>
+      )}
+      <div className="flex-1 min-w-0 pr-4">
+        <div className="font-medium text-[15px] block truncate group-hover:text-blue-400 transition-colors">@{item.title}</div>
+        {item.description && <div className="text-gray-500 text-[13px] block truncate mt-0.5">{item.description}</div>}
+      </div>
+      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase tracking-wider flex-shrink-0">User</span>
+    </Link>
+  );
+}
+
+// ─── PLACEHOLDER TEXTS ────────────────────────────────────────────────────────
+const PLACEHOLDER_TEXTS = [
+  'Search ai-apps, blogs, products...',
+  'Find how-to guides...',
+  'Discover creators...',
+  'Ask me anything about RentPrompts...',
+];
+
+// ─── MAIN AUTOCOMPLETE COMPONENT ─────────────────────────────────────────────
 const Autocomplete = () => {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [trending, setTrending] = useState<SearchResult[]>([]);
+  const [placeholder, setPlaceholder] = useState(PLACEHOLDER_TEXTS[0]);
+  const [focusedIndex, setFocusedIndex] = useState(-1);
+  const [navMap, setNavMap] = useState<any[]>([]);
+  const [isAgentLoading, setIsAgentLoading] = useState(false);
+  const [agentFoundResults, setAgentFoundResults] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef<any>(null);
+
+  // Pagination State
+  const [page, setPage] = useState(1);
+  const [hasNextPage, setHasNextPage] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const observerTarget = useRef<HTMLDivElement>(null);
+
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const loggedQueryRef = useRef<string | null>(null);
-  // --- ANALYTICS HELPERS ---
+
+  const loadNavMap = useCallback(async () => {
+    try {
+      const r = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/globals/agent-knowledge?t=${Date.now()}`, {
+        cache: 'no-store'
+      });
+      if (!r.ok) throw new Error(`Fetch failed: ${r.status}`);
+      const data = await r.json();
+      if (data && data.pageDirectory) {
+        const mapped = data.pageDirectory.map((p: any) => ({
+          keywords: (p.keywords || '').split(',')
+            .map((k: string) => k.trim().toLowerCase())
+            .filter((k: string) => k.length > 0),
+          href: p.path,
+          label: p.label || 'Link',
+          emoji: p.emoji || '🔗',
+          description: p.description
+        }));
+        setNavMap(mapped);
+        return mapped;
+      }
+    } catch (err) {
+      console.error('Failed to fetch dynamic navigation:', err);
+    }
+    return [];
+  }, []);
+
+  // Load trending items and dynamic navigation once on mount
+  useEffect(() => {
+    fetchTrending().then(setTrending);
+    loadNavMap();
+  }, [loadNavMap]);
+
+  // --- ANALYTICS HELPERS (unchanged from original) ---
   const isGibberish = (text: string) => {
     const lower = text.toLowerCase();
-    // 1. Repeating characters like "aaaa" or "ffff" (more than 3)
-    if (/(.)\1{3,}/.test(lower)) return true;
-    
-    // 2. Alphabetical runs like "abcdef" or "zyxwv" (length > 4)
-    // Simple heuristic: check if substring exists in alphabet string
+    if (/(.)\\1{3,}/.test(lower)) return true;
     const alphabet = "abcdefghijklmnopqrstuvwxyz";
     if (lower.length > 4 && (alphabet.includes(lower) || alphabet.split('').reverse().join('').includes(lower))) return true;
-
-    // 3. No vowels in long strings (e.g. "sdfghjk") - allow simple acronyms < 5 chars
     if (lower.length > 4 && !/[aeiouy]/.test(lower)) return true;
-
-    // 4. Common keyboard mash patterns (simple partial list)
     const mashing = ['qwerty', 'asdfg', 'zxcvb'];
     if (mashing.some(m => lower.includes(m))) return true;
-
     return false;
   };
 
   const debouncedZeroResults = useCallback(
     debounce(async (q: string) => {
-        // Strict Zero Result Logic (User Requested: > 5 chars + No Gibberish)
-        // We log "Unmet Demand" only if we are VERY sure it's a real word.
-        if (q.trim().length > 5 && !isGibberish(q)) {
-             if (loggedQueryRef.current !== q) {
-                console.log("Analytics: Zero Results (High Confidence) Logged for:", q);
-                globalSearch(q, true).catch(e => console.error("Analytics log failed", e));
-                loggedQueryRef.current = q;
-            }
+      if (q.trim().length > 5 && !isGibberish(q)) {
+        if (loggedQueryRef.current !== q) {
+          console.log("Analytics: Zero Results Logged for:", q);
+          globalSearch(q, true).catch(e => console.error("Analytics log failed", e));
+          loggedQueryRef.current = q;
         }
-    }, 2000),
-    []
+      }
+    }, 2000), []
   );
 
-  // UI Search Debounce (Fast) - 300ms
   const debouncedUI = useCallback(
     debounce(async (q: string) => {
-      // Logic for fetching results
-       if (!q.trim() || q.trim().length < 2) {
+      if (!q.trim() || q.trim().length < 2) {
         setResults([]);
+        setHasNextPage(false);
+        setPage(1);
         setIsLoading(false);
         setIsDropdownOpen(false);
         return;
       }
       setIsLoading(true);
       setIsDropdownOpen(true);
-      try {
-        const data = await globalSearch(q, false); // Explicitly DON'T log via API param initially
-        setResults(data);
+      setPage(1); // Reset page on new query
 
-        // --- INTERACTION ANALYTICS: ZERO RESULTS ---
-        // Trigger the slow debounce. If user backspaces quickly, this timer gets cancelled/overwritten by next call.
-        if (data.length === 0) {
-            debouncedZeroResults(q);
+      try {
+        // 1. Check for Navigation Items (dynamic navMap) first
+        // If navMap is empty, try to load it now (e.g. if the initial fetch failed)
+        let currentNavMap = navMap;
+        if (currentNavMap.length === 0) {
+          currentNavMap = await loadNavMap();
         }
 
+        // Normalize whitespace in query
+        const vLower = q.toLowerCase().replace(/\s+/g, ' ').trim();
+        const navResults: SearchResult[] = [];
+        
+        for (const section of currentNavMap) {
+          // Check if any keyword matches as a whole word in the query
+          const keywordMatch = section.keywords.some((k: string) => {
+            const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`\\b${escaped}\\b`, 'i');
+            return regex.test(vLower);
+          });
+
+          // Also check if the label itself is mentioned in the query
+          const labelEscaped = section.label.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const labelRegex = new RegExp(`\\b${labelEscaped}\\b`, 'i');
+          const labelMatch = labelRegex.test(vLower);
+
+          if (keywordMatch || labelMatch) {
+            navResults.push({
+              id: `nav-${section.href}`,
+              title: section.label,
+              slug: section.href,
+              type: 'navigation',
+              url: section.href,
+              description: section.description || `Quick link to ${section.label} page.`,
+              uiDisplayType: 'Navigation',
+              icon: section.emoji,
+              _score: 2000,
+            });
+          }
+        }
+
+        // Show navigation results immediately while global search loads
+        if (navResults.length > 0) {
+          setResults(navResults);
+        }
+
+        const { results: newResults, hasNextPage: next } = await globalSearch(q, false, 1, 15);
+        
+        // Combine and filter duplicates
+        const combinedResults = [...navResults, ...newResults];
+        const uniqueResults = combinedResults.filter((v, i, a) => a.findIndex(t => t.url === v.url) === i);
+
+        setResults(uniqueResults);
+        setHasNextPage(next);
+        if (uniqueResults.length === 0) debouncedZeroResults(q);
       } catch (err: any) {
         toast.error(err.message || "Search failed");
         setResults([]);
+        setHasNextPage(false);
       } finally {
         setIsLoading(false);
       }
-    }, 300),
-    []
+    }, 300), [debouncedZeroResults]
   );
 
+  const loadMore = async () => {
+    if (isLoadingMore || !hasNextPage || !query.trim()) return;
+    setIsLoadingMore(true);
+    const nextPage = page + 1;
+
+    try {
+      const { results: moreResults, hasNextPage: next } = await globalSearch(query, false, nextPage, 15);
+      setResults(prev => {
+        // Filter out any duplicates just in case
+        const existingIds = new Set(prev.map(r => r.id));
+        const uniqueNew = moreResults.filter(r => !existingIds.has(r.id));
+        return [...prev, ...uniqueNew];
+      });
+      setHasNextPage(next);
+      setPage(nextPage);
+    } catch (err) {
+      console.error("Failed to load more results", err);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
+
   useEffect(() => {
-    // Determine if we should trigger search
-    if (query.trim().length > 0 || (query.trim().length === 0 && results.length > 0) ) {
-        debouncedUI(query);
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries[0].isIntersecting && hasNextPage && !isLoading && !isLoadingMore) {
+          loadMore();
+        }
+      },
+      { root: dropdownRef.current, rootMargin: '100px' }
+    );
+
+    if (observerTarget.current) {
+      observer.observe(observerTarget.current);
+    }
+
+    return () => observer.disconnect();
+  }, [hasNextPage, isLoading, isLoadingMore, query, page]);
+
+  useEffect(() => {
+    if (query.trim().length > 0 || (query.trim().length === 0 && results.length > 0)) {
+      debouncedUI(query);
     } else {
-        setResults([]);
-        setIsLoading(false);
-        setIsDropdownOpen(false);
-        loggedQueryRef.current = null; // Reset on clear
+      setResults([]);
+      setIsLoading(false);
+      setIsDropdownOpen(false);
+      loggedQueryRef.current = null;
     }
   }, [query, debouncedUI]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
-    
-    // Manual Submit is distinct intent. 
-    // We log it unless it's obvious gibberish (e.g. keyboard mash)
     if (!isGibberish(query)) {
-        if (loggedQueryRef.current !== query) {
-             console.log("Analytics: Manual Submit Logged for:", query);
-             globalSearch(query, true).catch(e => console.error("Manual log failed", e));
-             loggedQueryRef.current = query;
-        }
+      if (loggedQueryRef.current !== query) {
+        globalSearch(query, true).catch(e => console.error("Manual log failed", e));
+        loggedQueryRef.current = query;
+      }
     }
-    
     if (results.length > 0 && results[0]?.url) {
-       window.location.href = results[0].url;
+      window.location.href = results[0].url;
     } else if (!isLoading) {
       toast.error(`No results found for "${query}"`);
     }
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newQuery = e.target.value;
-    setQuery(newQuery);
-     // Reset logged state if user changes query significantly? 
-     // Actually, let the debounce handle it. 
-     // If user types "AI" (Logs) -> "AI G" (New Query) -> "AI Gen" (New Query)
-     // Yes, every distinct string that settles is a new query.
-  };
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value);
 
-  // Naya function query clear karne ke liye
   const handleClearQuery = () => {
     setQuery("");
     setResults([]);
     setIsDropdownOpen(false);
-    inputRef.current?.focus(); // Optional: input field par wapas focus karein
+    inputRef.current?.focus();
     loggedQueryRef.current = null;
   };
 
-  // Auto-focus the input when the component mounts
+  const handleVoiceInput = () => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      toast.error("Voice input is not supported in this browser.");
+      return;
+    }
+
+    if (isListening) {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+        recognitionRef.current = null;
+      }
+      setIsListening(false);
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognitionRef.current = recognition;
+
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = "en-US";
+
+    recognition.onstart = () => {
+      setIsListening(true);
+      toast.info("Listening... Speak now!");
+    };
+
+    recognition.onresult = (event: any) => {
+      let finalTranscript = "";
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript;
+        }
+      }
+      if (finalTranscript) {
+        setQuery(prev => {
+          const next = prev + (prev.trim().length > 0 ? " " : "") + finalTranscript;
+          return next;
+        });
+      }
+    };
+
+    recognition.onerror = (event: any) => {
+      console.error("Speech recognition error:", event.error);
+      setIsListening(false);
+      if (event.error !== 'no-speech') {
+        toast.error("Voice input failed. Please try again.");
+      }
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    recognition.start();
+  };
+
+  const handleChipClick = (chip: string) => {
+    setQuery(chip);
+  };
+
+  const handleItemClick = (item: SearchResult) => {
+    globalSearch(item.title, true).catch(e => console.error("Click log failed", e));
+    loggedQueryRef.current = query;
+    setIsDropdownOpen(false);
+  };
+
+  useEffect(() => { inputRef.current?.focus(); }, []);
+
+  // ─── ANIMATED PLACEHOLDER CYCLING ─────────────────────────────────────────
   useEffect(() => {
-    inputRef.current?.focus();
+    let i = 0;
+    const interval = setInterval(() => {
+      i = (i + 1) % PLACEHOLDER_TEXTS.length;
+      setPlaceholder(PLACEHOLDER_TEXTS[i]);
+    }, 2500);
+    return () => clearInterval(interval);
   }, []);
+
+  // Reset focused index when results change
+  useEffect(() => { setFocusedIndex(-1); }, [results]);
+
+  // ─── KEYBOARD NAVIGATION ────────────────────────────────────────────────────
+  const navigableResults = results.filter(r => r._collection !== 'search-concepts' && r._collection !== 'how-to-guides');
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!isDropdownOpen) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setFocusedIndex(prev => Math.min(prev + 1, navigableResults.length - 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setFocusedIndex(prev => Math.max(prev - 1, -1));
+    } else if (e.key === 'Enter' && focusedIndex >= 0) {
+      e.preventDefault();
+      const target = navigableResults[focusedIndex];
+      if (target?.url) window.location.href = target.url;
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        inputRef.current && !inputRef.current.contains(event.target as Node) &&
-        dropdownRef.current && !dropdownRef.current.contains(event.target as Node)
-      ) {
+      if (inputRef.current && !inputRef.current.contains(event.target as Node) &&
+        dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
       }
     };
@@ -159,129 +872,268 @@ const Autocomplete = () => {
   }, []);
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsDropdownOpen(false);
-    };
+    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setIsDropdownOpen(false); };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  useEffect(() => {
+    setAgentFoundResults(false);
+  }, [query]);
 
-  return (
-    <form onSubmit={handleSubmit} className="relative w-full flex">
-      {/* Input field aur clear button ke liye wrapper */}
-      <div className="relative flex-grow">
-        <input
-          ref={inputRef}
-          type="text"
-          placeholder="Search ai-apps, blogs, products..."
-          value={query}
-          onChange={handleInputChange}
-          onFocus={() => {
-              // Dropdown tabhi kholen jab query valid ho aur results hon ya loading ho
-              if(query.trim().length >= 2) {
-                setIsDropdownOpen(true);
-                // Agar results pehle se nahi hain aur query valid hai, toh search trigger karein
-                if (results.length === 0 && !isLoading) {
-                    debouncedUI(query);
-                }
-              }
-          }}
-          // Clear button ke liye padding right add karein agar query hai
-          className={`text-white bg-transparent w-full focus:outline-none border-2 border-indigo-600 px-4 py-2 rounded-l ${query.trim() && !isLoading ? 'pr-10' : 'pr-4'}`}
-          aria-autocomplete="list"
-          aria-expanded={isDropdownOpen}
-          aria-controls="search-results-dropdown"
-        />
-        {/* Clear (X) button - sirf tab dikhega jab query ho aur loading na ho rahi ho */}
-        {query.trim() && !isLoading && (
-          <button
-            type="button" // Form submit hone se rokne ke liye
-            onClick={handleClearQuery}
-            className="absolute inset-y-0 right-0 flex items-center pr-3 text-indigo-400 hover:text-indigo-300 focus:outline-none z-10"
-            aria-label="Clear search query"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth="3" // Thoda mota X
-              stroke="currentColor"
-              className="w-5 h-5"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        )}
-      </div>
+  // ─── INTENT LOGIC ──────────────────────────────────────────────────────────
+  const trimmedQuery = query.trim().toLowerCase();
+  const intent = trimmedQuery.length >= 2 ? detectIntent(trimmedQuery) : 'specific';
 
-      {/* Search Button - Ab yahan loader nahi hai */}
-      <button
-        type="submit"
-        className="bg-indigo-600 text-white px-4 py-2 rounded-r hover:bg-indigo-700 transition-colors flex items-center justify-center"
-        style={{ minWidth: '80px' }}
-        disabled={isLoading} // Submit button abhi bhi loading ke time disable rahega
-      >
-        Search
-      </button>
+  // Typo correction (query >= 3 chars)
+  // Show typo chip even if there are *some* weak results, prioritizing exact path finding
+  const typoSuggestion = trimmedQuery.length >= 3
+    ? suggestCorrection(trimmedQuery) : null;
 
-      {/* Dropdown Results (Pehle jaisa hi, type badge updated) */}
-      {isDropdownOpen && query.trim().length >=2 && (
-        <div
-          id="search-results-dropdown"
-          ref={dropdownRef}
-          className="absolute top-full left-0 right-0 bg-gray-900 dark:bg-gray-900 border border-indigo-600 dark:border-gray-700 rounded-lg shadow-xl z-50 mt-1"
-        >
-          <div className="max-h-[calc(70vh-60px)] overflow-y-auto no-scrollbar">
-            {isLoading ? (
-              <div className="p-4 text-center text-gray-400 dark:text-gray-300 text-lg">Searching...</div>
-            ) : results.length > 0 ? (
-              results.map((item) => (
-                <a
-                  key={`${item.type}-${item.id}-${item.slug}`}
-                  href={item.url}
-                  className="group block p-3 hover:bg-slate-800 dark:hover:bg-gray-800 cursor-pointer border-b-[0.5px] border-indigo-700 dark:border-gray-800 last:border-b-0 first:rounded-t-lg last:rounded-b-lg transition-colors duration-150"
-                  onClick={() => {
-                        // --- INTERACTION ANALYTICS: CLICK ---
-                        // User requested: Log the CLICKED ITEM TITLE, not the detailed query.
-                        // Navigation Intent > Search Query.
-                        console.log("Analytics: Click Action Logged for Item:", item.title);
-                        globalSearch(item.title, true).catch(e => console.error("Click log failed", e));
-                        
-                        // Mark the original input query as "Resolved" so we don't log "Zero Results" or "Dwell" later.
-                        loggedQueryRef.current = query;
-                        
-                        setIsDropdownOpen(false);
-                  }}
-                >
-                  <div className="flex items-center gap-3">
-                    {item.image ? ( <Image src={item.image} alt={item.title || 'Result image'} width={48} height={48} className="w-12 h-12 object-cover rounded-md border border-gray-700 flex-shrink-0" onError={(e) => (e.currentTarget.style.display = 'none')} loading="lazy" /> ) : ( <div className="w-12 h-12 bg-gray-700 dark:bg-gray-600 rounded-md flex items-center justify-center text-gray-400 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></div> )}
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-base font-semibold text-white dark:text-gray-100 truncate group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">
-                        {item.title}
-                      </h3>
-                      {item.description && ( <p className="text-xs text-gray-400 dark:text-gray-400 mt-1 line-clamp-2">{item.description}</p> )}
-                    </div>
-                    <div className="flex items-center gap-2 ml-auto flex-shrink-0">
-                      {item.uiDisplayType && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300 capitalize">
-                          {item.uiDisplayType}
-                        </span>
-                      )}
-                      <svg className="w-4 h-4 text-gray-500 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
-                    </div>
-                  </div>
-                </a>
-              ))
-            ) : query.trim() && !isLoading ? (
-              <div className="p-4 text-center text-gray-500 dark:text-gray-300 text-lg">
-                No results found for &quot;{query}&quot;
-              </div>
-            ) : null }
+  // Also try to detect if corrected word is a category (for "blogg" → show blog section card)
+  const correctedIntent = typoSuggestion ? detectIntent(typoSuggestion) : null;
+
+  const userResults = results.filter(r => r._collection === 'users' || r.type === 'users');
+  const nonUserResults = results.filter(r => r._collection !== 'users' && r.type !== 'users');
+
+  // ─── DROPDOWN RENDERER ─────────────────────────────────────────────────────
+  const renderDropdown = () => {
+    if (isLoading) {
+      return (
+        <div style={{ padding: '20px', textAlign: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center', color: '#64748b' }}>
+            <div style={{ width: 14, height: 14, border: '2px solid rgba(99,102,241,0.3)', borderTopColor: '#6366f1', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+            <span style={{ fontSize: '13px' }}>Searching…</span>
           </div>
         </div>
-      )}
-    </form>
+      );
+    }
+
+    // "help" → Search guide immediately
+    if (intent === 'help') return <SearchGuideCard />;
+
+    // Agentic intent → results (if any) + agent answer card
+    if (intent === 'agentic') {
+      const navItems = results.filter(r => r.type === 'navigation');
+      const regularResults = results.filter(r => r._collection !== 'search-concepts' && r._collection !== 'how-to-guides' && r.type !== 'navigation' && r._collection !== 'users' && r.type !== 'users');
+
+      return (
+        <>
+          {navItems.length > 0 && (
+            <div className="mb-4">
+              <SectionLabel label="Navigation" />
+              {navItems.map(item => (
+                <Link key={item.id} href={item.url} target="_blank" rel="noopener noreferrer" 
+                  className="flex items-center gap-3 mx-2 mb-1 px-4 py-3 bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 rounded-[16px] transition-colors decoration-transparent text-white group">
+                  <div className="w-10 h-10 flex items-center justify-center bg-white/10 rounded-full text-xl">
+                    {item.icon}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-[15px] font-medium truncate group-hover:text-blue-400 transition-colors">{item.title}</h3>
+                    <p className="text-xs text-gray-400 truncate">{item.description}</p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-gray-500 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              ))}
+            </div>
+          )}
+
+          <div className={results.length > 0 ? "mb-4" : ""}>
+            <AgentCard query={query} results={results} onChipClick={handleChipClick} onLoadingChange={setIsAgentLoading} onResultsFound={setAgentFoundResults} navMap={navMap} />
+          </div>
+
+          {regularResults.length > 0 && (
+            <>
+              <SectionLabel label="Relevant Results" />
+              {regularResults.slice(0, 4).map(item => (
+                <ResultItem key={`${item.type}-${item.id}`} item={item} onClickItem={handleItemClick} />
+              ))}
+            </>
+          )}
+          {results.length === 0 && !isLoading && !isAgentLoading && !agentFoundResults && (
+            <NoResultsCard query={query} trending={trending} onChipClick={handleChipClick} />
+          )}
+        </>
+      );
+    }
+
+    // User intent → user profile card at top
+    if (intent === 'user' && userResults.length > 0) {
+      return (
+        <>
+          <SectionLabel label="👤 User" />
+          {userResults.slice(0, 2).map(item => (
+            <UserProfileCard key={item.id} item={item} />
+          ))}
+          {nonUserResults.length > 0 && (
+            <>
+              <SectionLabel label="📦 Their Products" />
+              {nonUserResults.slice(0, 3).map(item => (
+                <ResultItem key={`${item.type}-${item.id}`} item={item} onClickItem={handleItemClick} />
+              ))}
+            </>
+          )}
+        </>
+      );
+    }
+
+    // Has results AND/OR typo suggestion
+    if (results.length > 0 || typoSuggestion) {
+      // Find dynamic intent cards from Payload backend
+      const navItems = results.filter(r => r.type === 'navigation');
+      const concepts = results.filter(r => r._collection === 'search-concepts');
+      const guides = results.filter(r => r._collection === 'how-to-guides');
+      const regularResults = nonUserResults.filter(r => r._collection !== 'search-concepts' && r._collection !== 'how-to-guides' && r.type !== 'navigation');
+
+      const isPlatformFeature = navItems.length > 0 || concepts.length > 0 || guides.length > 0;
+
+      return (
+        <>
+          {typoSuggestion && (
+            <TypoCard original={trimmedQuery} correction={typoSuggestion} onAccept={handleChipClick} />
+          )}
+
+          {navItems.length > 0 && (
+            <div className="mb-4">
+              <SectionLabel label="Navigation" />
+              {navItems.map(item => (
+                <Link key={item.id} href={item.url} target="_blank" rel="noopener noreferrer" 
+                  className="flex items-center gap-3 mx-2 mb-1 px-4 py-3 bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 rounded-[16px] transition-colors decoration-transparent text-white group">
+                  <div className="w-10 h-10 flex items-center justify-center bg-white/10 rounded-full text-xl">
+                    {item.icon}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-[15px] font-medium truncate group-hover:text-blue-400 transition-colors">{item.title}</h3>
+                    <p className="text-xs text-gray-400 truncate">{item.description}</p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-gray-500 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              ))}
+            </div>
+          )}
+
+              <div className="mb-4">
+                <AgentCard query={query} results={results} onChipClick={handleChipClick} onLoadingChange={setIsAgentLoading} onResultsFound={setAgentFoundResults} navMap={navMap} />
+              </div>
+
+          {regularResults.length > 0 && (
+            <>
+              <SectionLabel label="Results" />
+              {regularResults.map(item => (
+                <ResultItem key={`${item.type}-${item.id}`} item={item} onClickItem={handleItemClick} />
+              ))}
+            </>
+          )}
+
+          {userResults.length > 0 && (
+            <>
+              <SectionLabel label="👤 User" />
+              {userResults.map(item => <UserProfileCard key={item.id} item={item} />)}
+            </>
+          )}
+
+          {/* Loader at the bottom */}
+          {hasNextPage && (
+            <div ref={observerTarget} style={{ padding: '12px', textAlign: 'center', color: '#64748b', fontSize: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+              <div style={{ width: 12, height: 12, border: '2px solid rgba(99,102,241,0.3)', borderTopColor: '#6366f1', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+              Loading more...
+            </div>
+          )}
+        </>
+      );
+    }
+
+    // No results at all (for non-agentic intent)
+    if (trimmedQuery && !isLoading) {
+      return (
+        <>
+          <AgentCard query={query} results={results} onChipClick={handleChipClick} onLoadingChange={setIsAgentLoading} onResultsFound={setAgentFoundResults} navMap={navMap} />
+          {!isAgentLoading && !agentFoundResults && (
+            <NoResultsCard query={query} trending={trending} onChipClick={handleChipClick} />
+          )}
+        </>
+      );
+    }
+
+    return null;
+  };
+
+  return (
+    <>
+      <style>{`
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes tokenPulse {
+          0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+          70% { box-shadow: 0 0 0 6px rgba(59, 130, 246, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+        .animate-token-pulse {
+          animation: tokenPulse 2s infinite;
+        }
+      `}</style>
+      <form onSubmit={handleSubmit} className="relative w-full max-w-3xl h-14 z-50">
+        <div
+          className={`absolute top-0 left-0 right-0 bg-[#1c1c1e] text-white overflow-hidden border transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${isDropdownOpen && query.trim().length >= 2
+            ? 'rounded-[32px] pt-2 pb-4 border-white/10 shadow-[0_0_50px_rgba(255,255,255,0.05)]'
+            : 'rounded-full pt-0 pb-0 border-white/10 shadow-[0_0_50px_rgba(255,255,255,0.05)] hover:bg-[#202022]'
+            }`}
+        >
+          <div className={`relative flex items-center px-6 h-14 border-b transition-colors duration-400 ${isDropdownOpen && query.trim().length >= 2 ? 'border-white/5 mb-2' : 'border-transparent'}`}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-3 text-gray-400"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+            <input
+              ref={inputRef}
+              type="text"
+              placeholder={placeholder}
+              value={query}
+              onChange={handleInputChange}
+              onFocus={() => {
+                if (query.trim().length >= 2) {
+                  setIsDropdownOpen(true);
+                  if (results.length === 0 && !isLoading) debouncedUI(query);
+                }
+              }}
+              onKeyDown={handleKeyDown}
+              className={`text-white bg-transparent w-full focus:outline-none text-[17px] font-medium placeholder-gray-500 transition-colors ${query.trim() && !isLoading ? 'pr-24' : 'pr-12'}`}
+              aria-autocomplete="list"
+              aria-expanded={isDropdownOpen}
+              aria-controls="search-results-dropdown"
+            />
+            {query.trim() && !isLoading && (
+              <button type="button" onClick={handleClearQuery}
+                className="absolute inset-y-0 right-14 flex items-center focus:outline-none transition-colors"
+                aria-label="Clear search query">
+                <div className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center text-gray-400 hover:text-white transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                </div>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleVoiceInput}
+              className={`absolute inset-y-0 right-4 flex items-center focus:outline-none transition-all ${isListening ? 'text-blue-500 scale-110' : 'text-gray-400 hover:text-white'}`}
+              aria-label="Voice search"
+            >
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${isListening ? 'bg-blue-500/20 animate-pulse' : 'bg-white/10'}`}>
+                {isListening ? <Volume2 size={18} /> : <Mic size={18} />}
+              </div>
+            </button>
+          </div>
+
+          {isDropdownOpen && query.trim().length >= 2 && (
+            <div
+              id="search-results-dropdown"
+              ref={dropdownRef}
+              className="px-3 md:px-4 max-h-[75vh] min-h-[100px] overflow-y-auto no-scrollbar relative"
+            >
+              {renderDropdown()}
+            </div>
+          )}
+        </div>
+      </form>
+    </>
   );
 };
 
