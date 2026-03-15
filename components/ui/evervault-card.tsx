@@ -60,7 +60,7 @@ export const EvervaultCard = ({
           </div>
 
           <p className="hidden md:block text-xl font-normal text-justify">
-          Share your expertise, and propel the field forward! Turn your generative AI idea into a reality with Rentprompts Bounty feature. Post a bounty and receive proposals from our community of expert developers. Contribute your skills and expertise to the development of generative AI, and earn rewards for your efforts.
+          Share your expertise, and propel the field forward! Turn your generative AI idea into a reality with RentPrompts Bounty feature. Post a bounty and receive proposals from our community of expert developers. Contribute your skills and expertise to the development of generative AI, and earn rewards for your efforts.
           </p>
         </div>
       </div>
