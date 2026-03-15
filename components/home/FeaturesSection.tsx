@@ -43,7 +43,7 @@ const items = [
   },
   {
     bigNumber:"1170+",
-    title: "Creators Powers the Community",
+    title: "Creators Power the Community",
     description:
       "The impact of Growth with Togetherness.",
     header: <Skeleton />,

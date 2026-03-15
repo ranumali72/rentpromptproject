@@ -24,7 +24,7 @@ export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
     </p> */}
     <div className="mt-6 mb-6">
       <p className="text-lg px-4 font-semibold max-w-lg mx-auto leading-[1.7] text-center">
-       Rentprompts is the <em>easiest</em> way to make money online. Your next go-to marketplace where anyone can run and sell globally.
+       RentPrompts is the <em>easiest</em> way to make money online. Your next go-to marketplace where anyone can run and sell globally.
       </p>
     </div>
    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
