@@ -14,6 +14,7 @@ import {
   PanelLeftOpen,
   PanelLeft,
   PanelRight,
+  Gamepad2,
 } from "lucide-react";
 
 import { Sidebar, SidebarBody, SidebarLink } from "../ui/siderbar";
@@ -49,11 +50,11 @@ export function SidebarComponent() {
         href: "/community",
         icon: <Users className="h-4 w-4" />,
       },
-      // {
-      //   label: "Bounty",
-      //   href: "https://rentprompts.ai/bounties",
-      //   icon: <Trophy className="h-4 w-4" />,
-      // },
+      {
+        label: "AI Game",
+        href: "/game",
+        icon: <Gamepad2 className="h-4 w-4" />,
+      },
       {
         label: "Marketplace",
         href: "/marketplace",
