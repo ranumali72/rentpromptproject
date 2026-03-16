@@ -61,6 +61,16 @@ export default function DifficultySelector() {
   const handleSelect = async (difficulty: Difficulty) => {
     setLoading(difficulty)
     try {
+      const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'}/api/users/meapi`, { credentials: 'include' });
+      const userData = await userRes.json();
+      
+      if (!userRes.ok || (!userData.data && !userData.user)) {
+        toast.error("Please login to start the game")
+        router.push(`/sign-in?from=/game`)
+        setLoading(null)
+        return
+      }
+
       const data = await startGameRound(difficulty)
       sessionStorage.setItem('gameRound', JSON.stringify({
         roundId: data.roundId,
@@ -71,6 +81,9 @@ export default function DifficultySelector() {
       router.push(`/game/play`)
     } catch (err: any) {
       toast.error(err.message || "Failed to start game")
+      if (err.message?.toLowerCase().includes("unauthorized") || err.message?.toLowerCase().includes("login")) {
+        router.push(`/sign-in?from=/game`)
+      }
       setLoading(null)
     }
   }
