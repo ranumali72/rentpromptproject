@@ -110,14 +110,14 @@ export async function generateMetadata(): Promise<Metadata> {
       ],
       description:
         meta?.metaDescription ||
-        "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+        "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewarded on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
       openGraph: {
         title:
           meta?.metaTitle ||
           "Join the Rentprompts Community - Top Gen AI Engineers Profiles, Bounties, Blogs, Academy, Events, and Discussions | Rentprompts",
         description:
           meta?.metaDescription ||
-          "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+          "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewarded on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
         url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
           meta?.canonicalURL || "community"
         } `,
@@ -137,7 +137,7 @@ export async function generateMetadata(): Promise<Metadata> {
           "Join the Rentprompts Community - Gen AI Engineers Profiles, Bounties, Blogs, Academy, Events, and Discussions | Rentprompts",
         description:
           meta?.metaDescription ||
-          "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+          "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewarded on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
         images: [
           {
             url:
@@ -212,7 +212,7 @@ const Page = async () => {
 
           <div className="relative z-10 flex flex-col items-center gap-4">
             <h2 className="text-[clamp(1.75rem,5vw,2.75rem)] font-bold text-secondary-foreground">
-              Join Rentprompts Engineer&apos;s Community
+              Join Rentprompts Creator&apos;s Community
             </h2>
 
             <p className="text-sm sm:text-base leading-relaxed max-w-3xl text-[hsl(var(--muted-foreground))]">

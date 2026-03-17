@@ -12,7 +12,7 @@ const Why = () => {
             <div className="flex flex-col">
             <h2 className="text-6xl font-semibold">All your AI needs</h2>
             <h2 className="text-6xl font-semibold">In One Platform</h2>
-          <p className="text-muted-foreground max-w-80">Whether you have a groundbreaking idea or a challenging project in mind, Rentprompts is here to make it a reality.</p>
+          <p className="text-muted-foreground max-w-80">Whether you have a groundbreaking idea or a challenging project in mind, RentPrompts is here to make it a reality.</p>
           </div>
         <CardSwap
           cardDistance={200}
