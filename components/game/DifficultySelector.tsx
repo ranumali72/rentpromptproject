@@ -17,11 +17,11 @@ const difficultyConfig = {
     example: '"A red apple on a white table"',
     timeLimit: "60 seconds",
     maxCoins: 5,
-    color: "from-emerald-500/20 to-teal-500/20",
-    borderColor: "border-emerald-500/40 hover:border-emerald-400",
-    glowColor: "shadow-emerald-500/20",
+    color: "from-emerald-500/10 via-emerald-500/5 to-transparent",
+    borderColor: "border-emerald-500/20 hover:border-emerald-500/50",
+    glowColor: "hover:shadow-[0_0_50px_-12px_rgba(16,185,129,0.25)]",
     iconColor: "text-emerald-400",
-    badgeColor: "bg-emerald-500/20 text-emerald-300",
+    badgeColor: "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20",
     gradient: "from-emerald-500 to-teal-500",
   },
   medium: {
@@ -31,11 +31,11 @@ const difficultyConfig = {
     example: '"A cozy café at night with warm lighting"',
     timeLimit: "3 minutes",
     maxCoins: 12,
-    color: "from-violet-500/20 to-purple-500/20",
-    borderColor: "border-violet-500/40 hover:border-violet-400",
-    glowColor: "shadow-violet-500/20",
+    color: "from-violet-500/10 via-violet-500/5 to-transparent",
+    borderColor: "border-violet-500/20 hover:border-violet-500/50",
+    glowColor: "hover:shadow-[0_0_50px_-12px_rgba(139,92,246,0.25)]",
     iconColor: "text-violet-400",
-    badgeColor: "bg-violet-500/20 text-violet-300",
+    badgeColor: "bg-violet-500/10 text-violet-300 border border-violet-500/20",
     gradient: "from-violet-500 to-purple-500",
   },
   hard: {
@@ -45,11 +45,11 @@ const difficultyConfig = {
     example: '"Impressionist painting of misty mountains at dawn"',
     timeLimit: "5 minutes",
     maxCoins: 25,
-    color: "from-orange-500/20 to-red-500/20",
-    borderColor: "border-orange-500/40 hover:border-orange-400",
-    glowColor: "shadow-orange-500/20",
+    color: "from-orange-500/10 via-orange-500/5 to-transparent",
+    borderColor: "border-orange-500/20 hover:border-orange-500/50",
+    glowColor: "hover:shadow-[0_0_50px_-12px_rgba(249,115,22,0.25)]",
     iconColor: "text-orange-400",
-    badgeColor: "bg-orange-500/20 text-orange-300",
+    badgeColor: "bg-orange-500/10 text-orange-300 border border-orange-500/20",
     gradient: "from-orange-500 to-red-500",
   },
 }
@@ -102,7 +102,7 @@ export default function DifficultySelector() {
         </div>
         <h1 className="text-4xl md:text-6xl font-black text-white mb-4 tracking-tight">
           Say{" "}
-          <span className="bg-gradient-to-r from-violet-400 to-purple-300 bg-clip-text text-transparent">
+          <span className="text-secondary-foreground">
             What You See
           </span>
         </h1>
@@ -121,20 +121,20 @@ export default function DifficultySelector() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
-              whileHover={{ scale: 1.03, y: -4 }}
-              whileTap={{ scale: 0.97 }}
+              whileHover={{ scale: 1.02, y: -4 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => handleSelect(key)}
               disabled={loading !== null}
               className={`
-                relative overflow-hidden text-left rounded-2xl border-2 p-6
-                bg-gradient-to-br ${cfg.color}
-                ${cfg.borderColor} transition-all duration-300
-                shadow-xl ${cfg.glowColor}
+                relative overflow-hidden text-left rounded-2xl border-[1.5px] p-6
+                bg-[#0a0414]/80 backdrop-blur-xl group
+                ${cfg.borderColor} transition-all duration-500
+                shadow-2xl ${cfg.glowColor}
                 disabled:opacity-60 disabled:cursor-not-allowed
               `}
             >
-              {/* Background shimmer */}
-              <div className={`absolute inset-0 bg-gradient-to-br ${cfg.color} opacity-50`} />
+              {/* Background shimmer overlay */}
+              <div className={`absolute inset-0 bg-gradient-to-br ${cfg.color} opacity-40 group-hover:opacity-70 transition-opacity duration-500`} />
               
               <div className="relative z-10">
                 {/* Icon + Label */}
@@ -160,7 +160,8 @@ export default function DifficultySelector() {
                 <div className={`
                   w-full flex items-center justify-center gap-2 
                   bg-gradient-to-r ${cfg.gradient}
-                  text-white font-bold py-3 rounded-xl transition-all
+                  text-white font-bold py-3 rounded-xl transition-all duration-300
+                  group-hover:shadow-[0_0_20px_-3px] group-hover:scale-[1.01]
                 `}>
                   {loading === key ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -184,19 +185,7 @@ export default function DifficultySelector() {
         transition={{ delay: 0.4 }}
         className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4"
       >
-        {[
-          { icon: <Brain className="w-5 h-5 text-violet-400" />, title: "AI-Generated Target", desc: "A unique image is created just for you each round" },
-          { icon: <Zap className="w-5 h-5 text-yellow-400" />, title: "DALL-E 3 Generation", desc: "Your prompt generates a real AI image for comparison" },
-          { icon: <Trophy className="w-5 h-5 text-amber-400" />, title: "CLIP Similarity Score", desc: "Advanced AI compares both images to calculate your score" },
-        ].map((item, i) => (
-          <div key={i} className="flex items-start gap-3 bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-xl p-4">
-            <div className="mt-0.5">{item.icon}</div>
-            <div>
-              <p className="text-sm font-semibold text-white">{item.title}</p>
-              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">{item.desc}</p>
-            </div>
-          </div>
-        ))}
+      
       </motion.div>
     </div>
   )

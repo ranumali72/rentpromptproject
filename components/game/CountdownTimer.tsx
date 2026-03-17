@@ -11,20 +11,30 @@ interface CountdownTimerProps {
 export default function CountdownTimer({ totalSeconds, onExpire }: CountdownTimerProps) {
   const [secondsLeft, setSecondsLeft] = useState(totalSeconds)
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
+  const onExpireRef = useRef(onExpire)
+  const hasExpiredRef = useRef(false)
+
+  // Update ref to always use the latest callback closure (with updated userPrompt)
+  onExpireRef.current = onExpire
 
   useEffect(() => {
+    if (secondsLeft <= 0) return
+
     intervalRef.current = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           clearInterval(intervalRef.current!)
-          onExpire?.()
+          if (!hasExpiredRef.current) {
+            hasExpiredRef.current = true
+            onExpireRef.current?.()
+          }
           return 0
         }
         return prev - 1
       })
     }, 1000)
     return () => clearInterval(intervalRef.current!)
-  }, [onExpire])
+  }, []) // Empty dependency array means interval is setup only once on mount
 
   const pct = (secondsLeft / totalSeconds) * 100
   const mins = Math.floor(secondsLeft / 60)

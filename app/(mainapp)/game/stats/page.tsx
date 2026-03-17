@@ -169,9 +169,15 @@ export default function GameStatsPage() {
                   className="flex items-center gap-4 bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-2xl p-4"
                 >
                   {/* Thumbnail */}
-                  <div className="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 bg-[hsl(var(--border))]">
+                  <div className="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 bg-violet-500/10 flex items-center justify-center relative border border-white/5">
+                    <Trophy className="absolute w-5 h-5 text-violet-400 opacity-40" />
                     {round.targetImageUrl && (
-                      <img src={round.targetImageUrl} alt="" className="w-full h-full object-cover" />
+                      <img 
+                        src={round.targetImageUrl} 
+                        alt="" 
+                        className="w-full h-full object-cover relative z-10 transition-opacity" 
+                        onError={(e) => { e.currentTarget.style.opacity = "0"; }} 
+                      />
                     )}
                   </div>
                   {/* Info */}

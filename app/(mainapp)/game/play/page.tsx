@@ -6,12 +6,74 @@ import { motion, AnimatePresence } from "framer-motion"
 import { generateGameImage, compareGameRound } from "@/services/game/gameService"
 import CountdownTimer from "@/components/game/CountdownTimer"
 import { toast } from "sonner"
-import { Sparkles, Send, ChevronRight, Eye, Info } from "lucide-react"
+import { Sparkles, Send, ChevronRight, Eye, Info, Zap } from "lucide-react"
 
 const DIFFICULTY_LABELS: Record<string, string> = {
   easy: "Easy 🟢",
   medium: "Medium 🟡",
   hard: "Hard 🔴",
+}
+
+const DIFFICULTY_THEMES: Record<string, {
+  spinner: string;
+  icon: string;
+  hintBg: string;
+  hintBorder: string;
+  hintText: string;
+  textareaHover: string;
+  textareaFocus: string;
+  btnGrad: string;
+  btnHoverGrad: string;
+  btnShadow: string;
+  placeholderBorder: string;
+  ringColor: string;
+  badge: string;
+}> = {
+  easy: {
+    spinner: "border-emerald-500",
+    icon: "text-emerald-400",
+    hintBg: "bg-emerald-500/10",
+    hintBorder: "border-emerald-500/30",
+    hintText: "text-emerald-300",
+    textareaHover: "hover:border-emerald-500/50",
+    textareaFocus: "focus:border-emerald-500",
+    btnGrad: "from-emerald-600 to-teal-600",
+    btnHoverGrad: "hover:from-emerald-500 hover:to-teal-500",
+    btnShadow: "shadow-emerald-500/20",
+    placeholderBorder: "border-emerald-500/20",
+    ringColor: "violet-500",
+    badge: "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20",
+  },
+  medium: {
+    spinner: "border-violet-500",
+    icon: "text-violet-400",
+    hintBg: "bg-violet-500/10",
+    hintBorder: "border-violet-500/30",
+    hintText: "text-violet-300",
+    textareaHover: "hover:border-violet-500/50",
+    textareaFocus: "focus:border-violet-500",
+    btnGrad: "from-violet-600 to-purple-600",
+    btnHoverGrad: "hover:from-violet-500 hover:to-purple-500",
+    btnShadow: "shadow-violet-500/20",
+    placeholderBorder: "border-violet-500/20",
+    ringColor: "violet-500",
+    badge: "bg-violet-500/10 text-violet-300 border border-violet-500/20",
+  },
+  hard: {
+    spinner: "border-orange-500",
+    icon: "text-orange-400",
+    hintBg: "bg-orange-500/10",
+    hintBorder: "border-orange-500/30",
+    hintText: "text-orange-300",
+    textareaHover: "hover:border-orange-500/50",
+    textareaFocus: "focus:border-orange-500",
+    btnGrad: "from-orange-500 to-red-500",
+    btnHoverGrad: "hover:from-orange-400 hover:to-red-400",
+    btnShadow: "shadow-orange-500/20",
+    placeholderBorder: "border-orange-500/20",
+    ringColor: "orange-500",
+    badge: "bg-orange-500/10 text-orange-300 border border-orange-500/20",
+  },
 }
 
 interface RoundData {
@@ -75,7 +137,8 @@ export default function GamePlayPage() {
     try {
       const result = await compareGameRound(roundData.roundId)
       sessionStorage.removeItem("gameRound")
-      sessionStorage.setItem("gameResult", JSON.stringify(result))
+      // Save userPrompt too so Result page can display it
+      sessionStorage.setItem("gameResult", JSON.stringify({ ...result, userPrompt }))
       router.push(`/game/result`)
     } catch (err: any) {
       toast.error(err.message || "Comparison failed")
@@ -92,27 +155,32 @@ export default function GamePlayPage() {
     )
   }
 
+  const theme = DIFFICULTY_THEMES[roundData.difficulty] || DIFFICULTY_THEMES.medium
+
   return (
     <div className="min-h-screen bg-[#070010] text-white pt-24">
       {/* Top bar */}
       <div className="sticky top-[70px] z-30 border-b border-[hsl(var(--border))] bg-[#070010]/90 backdrop-blur px-4 py-3">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <span className="text-sm font-semibold text-[hsl(var(--muted-foreground))]">Difficulty:</span>
-            <span className="text-sm font-black text-white">{DIFFICULTY_LABELS[roundData.difficulty]}</span>
+            <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${theme.badge} transition-all duration-300`}>
+              {DIFFICULTY_LABELS[roundData.difficulty] || roundData.difficulty}
+            </span>
           </div>
           <CountdownTimer totalSeconds={roundData.timeLimit} onExpire={handleExpire} />
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
+        {/* TOP: Images Row side-by-side */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 
           {/* LEFT: Target Image */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <Eye className="w-5 h-5 text-violet-400" />
+                <Eye className={`w-5 h-5 ${theme.icon}`} />
                 Target Image
               </h2>
               <button
@@ -130,7 +198,7 @@ export default function GamePlayPage() {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="bg-violet-500/10 border border-violet-500/30 rounded-xl px-4 py-2 text-sm text-violet-300"
+                  className={`${theme.hintBg} border ${theme.hintBorder} rounded-xl px-4 py-2 text-sm ${theme.hintText}`}
                 >
                   💡 Look at the style, composition, lighting, colors, and subject matter carefully.
                 </motion.div>
@@ -148,7 +216,6 @@ export default function GamePlayPage() {
                 alt="Target image to recreate"
                 className="w-full h-full object-cover"
                 onError={(e) => {
-                  // If URL expired, show placeholder
                   const t = e.currentTarget
                   t.style.display = 'none'
                   t.parentElement!.innerHTML += '<div class="w-full h-full flex flex-col items-center justify-center gap-2 text-red-400"><span class="text-3xl">⚠️</span><span class="text-sm">Image expired. Please start a new round.</span></div>'
@@ -160,61 +227,47 @@ export default function GamePlayPage() {
             </motion.div>
           </div>
 
-          {/* RIGHT: Prompt + User Image */}
+          {/* RIGHT: User Creation Space */}
           <div className="space-y-4">
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-yellow-400" />
-              Your Prompt
+              <Sparkles className={`w-5 h-5 ${theme.icon}`} />
+              Your Creation
             </h2>
-
-            <div className="relative">
-              <textarea
-                value={userPrompt}
-                onChange={(e) => setUserPrompt(e.target.value)}
-                disabled={phase !== "writing"}
-                placeholder="Describe the image in detail... colors, style, mood, composition!"
-                maxLength={500}
-                rows={5}
-                className="w-full bg-[hsl(var(--card))] border-2 border-[hsl(var(--border))] hover:border-violet-500/50 focus:border-violet-500 rounded-2xl px-5 py-4 text-sm text-white placeholder:text-[hsl(var(--muted-foreground))] resize-none outline-none transition-all duration-200 disabled:opacity-60"
-              />
-              <span className="absolute bottom-3 right-4 text-xs text-[hsl(var(--muted-foreground))]">
-                {userPrompt.length}/500
-              </span>
-            </div>
-
-            {/* Generate button */}
-            {phase === "writing" && (
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={handleGenerate}
-                disabled={!userPrompt.trim()}
-                className="w-full bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-violet-500/20"
-              >
-                <Sparkles className="w-5 h-5" />
-                Generate My Image
-              </motion.button>
-            )}
-
-            {/* Loading state */}
-            {phase === "generating" && (
-              <div className="w-full bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-2xl p-6 flex flex-col items-center gap-4">
-                <div className="w-12 h-12 border-4 border-violet-500 border-t-transparent rounded-full animate-spin" />
-                <div className="text-center">
-                  <p className="font-semibold text-white">Generating your image...</p>
-                  <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">DALL-E 3 is bringing your prompt to life ✨</p>
+            
+            <div className={`relative aspect-square rounded-2xl overflow-hidden border-2 bg-[hsl(var(--card))] transition-all duration-300 ${userImageUrl ? 'border-green-500/40 shadow-lg' : `border-dashed ${theme.placeholderBorder}`}`}>
+              
+              {/* 1. Placeholder State */}
+              {phase === "writing" && !userImageUrl && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-[hsl(var(--muted-foreground))]">
+                  <div className={`p-4 rounded-full bg-[hsl(var(--card))] border-2 border-dashed ${theme.placeholderBorder}`}>
+                    <Sparkles className={`w-10 h-10 ${theme.icon} opacity-50`} />
+                  </div>
+                  <div className="text-center px-4">
+                    <p className="font-semibold text-sm text-white/80">Your Image Will Appear Here</p>
+                    <p className="text-xs mt-1">Write your prompt below and hit Generate!</p>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* User generated image */}
-            {userImageUrl && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="space-y-4"
-              >
-                <div className="relative aspect-square rounded-2xl overflow-hidden border-2 border-green-500/40 shadow-lg bg-[hsl(var(--card))]">
+              {/* 2. Loading State */}
+              {phase === "generating" && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[hsl(var(--card))/80 backdrop-blur-sm">
+                  <Sparkles 
+                    className={`h-10 w-10 ${theme.icon} animate-spin`}
+                    style={{ animationDuration: '1.5s' }}
+                  />
+                  <div className="text-center px-4">
+                    <p className="font-semibold text-white">Generating output...</p>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Please wait while we process your request...</p>
+                  </div>
+                  {/* Shimmer overlay effect */}
+                  <div className="absolute inset-0 shimmer bg-gradient-to-r from-transparent via-white/5 to-transparent -skew-x-12 animate-shimmer" />
+                </div>
+              )}
+
+              {/* 3. Image State */}
+              {userImageUrl && (
+                <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={userImageUrl}
@@ -224,8 +277,16 @@ export default function GamePlayPage() {
                   <div className="absolute top-3 left-3 bg-green-500/80 backdrop-blur rounded-full px-3 py-1 text-xs font-bold text-white">
                     ✅ Your Image
                   </div>
-                </div>
+                </>
+              )}
+            </div>
 
+            {/* Submit Button inside the Creation Space box for better layout control */}
+            {userImageUrl && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+              >
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
@@ -249,6 +310,47 @@ export default function GamePlayPage() {
               </motion.div>
             )}
           </div>
+        </div>
+
+        {/* BOTTOM: Prompt Section centered */}
+        <div className="max-w-3xl mx-auto space-y-4">
+          <h2 className="text-lg font-bold text-white flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-yellow-400" />
+            Your Prompt
+          </h2>
+
+          <div className="relative">
+            <textarea
+              value={userPrompt}
+              onChange={(e) => setUserPrompt(e.target.value)}
+              onPaste={(e) => e.preventDefault()}
+              onDrop={(e) => e.preventDefault()}
+              disabled={phase !== "writing"}
+              placeholder="Describe the image in detail... colors, style, mood, composition!"
+              maxLength={500}
+              rows={4}
+              className={`w-full bg-[hsl(var(--card))] border-2 border-[hsl(var(--border))] ${theme.textareaHover} ${theme.textareaFocus} rounded-2xl px-5 py-4 text-sm text-white placeholder:text-[hsl(var(--muted-foreground))] resize-none outline-none transition-all duration-200 disabled:opacity-60`}
+            />
+            <span className="absolute bottom-3 right-4 text-xs text-[hsl(var(--muted-foreground))]">
+              {userPrompt.length}/500
+            </span>
+          </div>
+
+          {/* Generate button */}
+          {phase === "writing" && (
+            <motion.button
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              onClick={handleGenerate}
+              disabled={!userPrompt.trim()}
+              className="w-full py-4 mt-2 rounded-full text-lg font-bold text-white bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all ease-in-out shadow-lg shadow-violet-500/20"
+            >
+              <div className="flex items-center justify-center text-center space-x-2">
+                <span>Generate My Image</span>
+                <Zap className="fill-white stroke-2 w-5 h-5" />
+              </div>
+            </motion.button>
+          )}
         </div>
       </div>
     </div>

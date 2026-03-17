@@ -6,7 +6,8 @@ import { motion, AnimatePresence } from "framer-motion"
 import ScoreReveal from "@/components/game/ScoreReveal"
 import CoinRain from "@/components/game/CoinRain"
 import RankBadge from "@/components/game/RankBadge"
-import { Trophy, RefreshCw, BarChart2, ChevronRight } from "lucide-react"
+import { Trophy, RefreshCw, BarChart2, ChevronRight, Coins } from "lucide-react"
+import { toast } from "sonner"
 
 interface GameResult {
   similarityScore: number
@@ -18,6 +19,7 @@ interface GameResult {
   targetPrompt: string
   targetImageUrl: string
   userImageUrl: string
+  userPrompt?: string 
   newStreak: number
   newRank: string
   newTotalCoins: number
@@ -42,6 +44,13 @@ export default function GameResultPage() {
   const handleScoreComplete = () => {
     setTimeout(() => setShowCoins(true), 300)
     setTimeout(() => setShowImages(true), 800)
+    if (result) {
+      if (result.bonusCoins > 0) {
+        toast.success(`You won ${result.baseCoins} + ${result.bonusCoins} = ${result.coinsEarned} Joules! 🪙`)
+      } else {
+        toast.success(`You won ${result.coinsEarned} Joules! 🪙`)
+      }
+    }
   }
 
   if (!result) {
@@ -56,7 +65,7 @@ export default function GameResultPage() {
     <div className="min-h-screen bg-[#070010] text-white px-4 pt-24 pb-10">
       <CoinRain active={showCoins} coins={result.coinsEarned} />
 
-      <div className="max-w-4xl mx-auto space-y-8">
+      <div className="max-w-6xl mx-auto space-y-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -67,141 +76,169 @@ export default function GameResultPage() {
           <p className="text-[hsl(var(--muted-foreground))]">Here's how you did</p>
         </motion.div>
 
-        {/* Score + Grade */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2 }}
-          className="flex justify-center"
-        >
-          <ScoreReveal
-            score={result.similarityScore}
-            grade={result.grade}
-            onComplete={handleScoreComplete}
-          />
-        </motion.div>
-
-        {/* Coins earned */}
-        <AnimatePresence>
-          {showCoins && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-gradient-to-r from-yellow-500/10 to-amber-500/10 border border-yellow-500/30 rounded-2xl p-6 text-center"
-            >
-              <div className="text-5xl font-black text-yellow-300 mb-1">
-                +{result.coinsEarned} 🪙
-              </div>
-              <div className="text-sm text-[hsl(var(--muted-foreground))]">
-                {result.baseCoins} base + {result.bonusCoins} bonus coins
-              </div>
-              {result.bonusReasons.length > 0 && (
-                <div className="mt-3 flex flex-wrap justify-center gap-2">
-                  {result.bonusReasons.map((reason, i) => (
-                    <span key={i} className="bg-yellow-500/20 text-yellow-300 text-xs font-semibold px-3 py-1 rounded-full">
-                      {reason}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {/* Streak + Rank */}
-              <div className="mt-4 flex items-center justify-center gap-6">
-                {result.newStreak > 0 && (
-                  <div className="text-center">
-                    <div className="text-2xl font-black text-orange-400">{result.newStreak}🔥</div>
-                    <div className="text-xs text-[hsl(var(--muted-foreground))]">Current Streak</div>
-                  </div>
-                )}
-                <div className="text-center">
-                  <RankBadge rank={result.newRank as any} size="sm" animate />
-                  <div className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Your Rank</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-black text-violet-300">{result.newTotalCoins}</div>
-                  <div className="text-xs text-[hsl(var(--muted-foreground))]">Total Coins</div>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Image Comparison */}
-        <AnimatePresence>
-          {showImages && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="space-y-4"
-            >
-              <h2 className="text-lg font-bold text-white text-center">Image Comparison</h2>
-
-              {/* Slider comparison */}
-              <div className="relative aspect-square max-w-lg mx-auto rounded-2xl overflow-hidden border border-[hsl(var(--border))]">
-                {/* Target */}
-                <img src={result.targetImageUrl} alt="Target" className="absolute inset-0 w-full h-full object-cover" />
-                {/* User image with clip */}
-                <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - slider}% 0 0)` }}>
-                  <img src={result.userImageUrl} alt="Yours" className="absolute inset-0 w-full h-full object-cover" />
-                </div>
-                {/* Divider line */}
-                <div className="absolute top-0 bottom-0" style={{ left: `${slider}%`, transform: "translateX(-50%)" }}>
-                  <div className="w-0.5 h-full bg-white shadow-lg" />
-                  <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-xl">
-                    <svg className="w-4 h-4 text-gray-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M8 9l-3 3 3 3M16 9l3 3-3 3" />
-                    </svg>
-                  </div>
-                </div>
-                {/* Labels */}
-                <div className="absolute top-3 left-3 bg-black/60 rounded-full px-2 py-0.5 text-xs font-bold">🎯 Target</div>
-                <div className="absolute top-3 right-3 bg-black/60 rounded-full px-2 py-0.5 text-xs font-bold">✅ Yours</div>
-              </div>
-
-              {/* Slider control */}
-              <div className="max-w-lg mx-auto px-4">
-                <input
-                  type="range" min={0} max={100} value={slider}
-                  onChange={(e) => setSlider(Number(e.target.value))}
-                  className="w-full accent-violet-500"
+        {/* 2-Column Dashboard Grid on Desktop */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          
+          {/* LEFT COLUMN: Score and Reward Stats Unified Card */}
+          <div className="space-y-6">
+            <div className="bg-[#0a0414]/60 backdrop-blur-xl border border-[hsl(var(--border))] rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl transition-all duration-300">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2 }}
+                className="flex-shrink-0"
+              >
+                <ScoreReveal
+                  score={result.similarityScore}
+                  grade={result.grade}
+                  onComplete={handleScoreComplete}
                 />
-                <div className="flex justify-between text-xs text-[hsl(var(--muted-foreground))]">
-                  <span>🎯 Target</span>
-                  <span>Drag to compare</span>
-                  <span>✅ Yours</span>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              </motion.div>
 
-        {/* Target Prompt Reveal */}
-        <AnimatePresence>
-          {showImages && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="bg-[hsl(var(--card))] border border-violet-500/30 rounded-2xl p-6"
-            >
-              <h3 className="text-sm font-bold text-violet-300 mb-2 uppercase tracking-wider">
-                🔑 Target Prompt Revealed
-              </h3>
-              <p className="text-white font-medium leading-relaxed">
-                "{result.targetPrompt}"
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              <AnimatePresence>
+                {showCoins && (
+                  <motion.div
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    className="flex-grow space-y-4 text-center md:text-left"
+                  >
+                    <div>
+                      <div className="text-4xl font-black text-yellow-300 flex items-center justify-center md:justify-start gap-2">
+                        +{result.coinsEarned} <Coins className="w-9 h-9 text-yellow-500 inline-block" />
+                      </div>
+                      <div className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
+                        {result.baseCoins} base + {result.bonusCoins} bonus coins
+                      </div>
+                    </div>
 
-        {/* Action Buttons */}
+                    {result.bonusReasons.length > 0 && (
+                      <div className="flex flex-wrap justify-center md:justify-start gap-1.5">
+                        {result.bonusReasons.map((reason, i) => (
+                          <span key={i} className="bg-yellow-500/10 text-yellow-300 text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-yellow-500/20">
+                            {reason}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Streak + Rank */}
+                    <div className="flex items-center justify-center md:justify-start gap-5 pt-2 border-t border-[hsl(var(--border))]/40">
+                      {result.newStreak > 0 && (
+                        <div className="text-center md:text-left">
+                          <div className="text-xl font-black text-orange-400">{result.newStreak}🔥</div>
+                          <div className="text-[10px] text-[hsl(var(--muted-foreground))]">Streak</div>
+                        </div>
+                      )}
+                      <div className="text-center md:text-left flex flex-col items-center md:items-start">
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <RankBadge rank={result.newRank as any} size="sm" animate showLabel={false} />
+                          <span className="text-xs text-[hsl(var(--muted-foreground))]">Your Rank</span>
+                        </div>
+                      </div>
+                      <div className="text-center md:text-left">
+                        <div className="text-xl font-black text-violet-300">{result.newTotalCoins}</div>
+                        <div className="text-[10px] text-[hsl(var(--muted-foreground))] mt-1">Total Coins</div>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Target & User Prompt Comparison Display */}
+            <AnimatePresence>
+              {showImages && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5 }}
+                  className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                >
+                  {/* Your Prompt */}
+                  <div className="bg-[#0a0414]/50 border border-[hsl(var(--border))] rounded-2xl p-5 space-y-2">
+                    <h3 className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
+                      💬 Your Prompt
+                    </h3>
+                    <p className="text-white text-sm font-medium leading-relaxed">
+                      "{result.userPrompt || "No prompt available"}"
+                    </p>
+                  </div>
+
+                  {/* Target Prompt */}
+                  <div className="bg-violet-500/5 border border-violet-500/20 rounded-2xl p-5 space-y-2">
+                    <h3 className="text-xs font-bold text-violet-300 uppercase tracking-wider">
+                      🔑 Target Prompt Revealed
+                    </h3>
+                    <p className="text-white text-sm font-medium leading-relaxed">
+                      "{result.targetPrompt}"
+                    </p>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* RIGHT COLUMN: Images and Prompts */}
+          <div className="space-y-6">
+            <AnimatePresence>
+              {showImages && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="space-y-4"
+                >
+                  
+
+                  {/* Slider comparison */}
+                  <div className="relative aspect-square max-w-lg mx-auto rounded-3xl overflow-hidden border border-[hsl(var(--border))] shadow-2xl">
+                    {/* Target */}
+                    <img src={result.targetImageUrl} alt="Target" className="absolute inset-0 w-full h-full object-cover" />
+                    {/* User image with clip */}
+                    <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - slider}% 0 0)` }}>
+                      <img src={result.userImageUrl} alt="Yours" className="absolute inset-0 w-full h-full object-cover" />
+                    </div>
+                    {/* Divider line */}
+                    <div className="absolute top-0 bottom-0" style={{ left: `${slider}%`, transform: "translateX(-50%)" }}>
+                      <div className="w-0.5 h-full bg-white shadow-lg" />
+                      <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-xl">
+                        <svg className="w-4 h-4 text-gray-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M8 9l-3 3 3 3M16 9l3 3-3 3" />
+                        </svg>
+                      </div>
+                    </div>
+                    {/* Labels */}
+                    <div className="absolute top-3 left-3 bg-black/60 backdrop-blur rounded-full px-2 py-0.5 text-xs font-bold">🎯 Target</div>
+                    <div className="absolute top-3 right-3 bg-black/60 backdrop-blur rounded-full px-2 py-0.5 text-xs font-bold">✅ Yours</div>
+                  </div>
+
+                  {/* Slider control */}
+                  <div className="max-w-lg mx-auto px-4">
+                    <input
+                      type="range" min={0} max={100} value={slider}
+                      onChange={(e) => setSlider(Number(e.target.value))}
+                      className="w-full accent-violet-500 h-1.5 bg-violet-500/20 rounded-lg appearance-none cursor-pointer"
+                    />
+                    <div className="flex justify-between text-xs text-[hsl(var(--muted-foreground))]">
+                      <span>🎯 Target</span>
+                      <span>Drag to compare</span>
+                      <span>✅ Yours</span>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+          </div>
+        </div>
+
+        {/* Action Buttons (Bottom row, full width) */}
         <AnimatePresence>
           {showImages && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="flex flex-col sm:flex-row gap-4"
+              className="flex flex-col sm:flex-row gap-4 max-w-2xl mx-auto pt-4"
             >
               <button
                 onClick={() => {
