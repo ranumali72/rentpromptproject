@@ -226,7 +226,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
 
   // Parse structured JSON from the last assistant message
   const lastAssistantMessage = [...messages].reverse().find(m => m.role === 'assistant');
-  let parsed: { answer?: string; queryType?: string; actionButton?: { label: string; href: string }; topItems?: { id: string; title: string; reason: string; url?: string; image?: string; uiDisplayType?: string; price?: number; coinsPerRun?: number }[]; suggestedSearches?: string[]; } = {};
+  let parsed: { answer?: string; queryType?: string; actionButton?: { label: string; href: string }; topItems?: { id: string; title: string; reason: string; url?: string; image?: string; uiDisplayType?: string; price?: number; coinsPerRun?: number }[]; suggestedSearches?: string[]; promptSuggestion?: string | null; } = {};
 
   // Extract tool results from the message history to enrich topItems
   const toolResults = messages.flatMap(m =>
@@ -343,6 +343,38 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
         {isLoading && <span className="inline-block w-1.5 h-3.5 bg-blue-500 ml-1 animate-pulse"></span>}
       </div>
 
+      {/* Suggested Prompt Card */}
+      {!isLoading && parsed.promptSuggestion && (
+        <div className="mt-4 p-4 bg-white/5 border border-white/10 rounded-xl group relative">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest text-[#666]">Suggested Prompt</span>
+            <button
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (typeof window !== 'undefined') {
+                    navigator.clipboard.writeText(parsed.promptSuggestion || "");
+                    toast.success("Prompt copied to clipboard!");
+                }
+              }}
+              className="p-1 px-2 flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white rounded-md text-[10px] font-bold transition-all relative z-10"
+            >
+              <Copy size={12} />
+              Copy
+            </button>
+          </div>
+          <div className="text-[13px] text-blue-100/90 italic font-medium leading-relaxed bg-black/20 p-3 rounded-lg border border-blue-500/10">
+            "{parsed.promptSuggestion}"
+          </div>
+          <div className="mt-3 py-2 px-3 bg-blue-500/10 rounded-lg border border-blue-500/20 flex flex-col gap-1">
+            <span className="text-[9px] font-bold text-blue-400 uppercase tracking-tighter">Where to use?</span>
+            <p className="text-[11px] text-gray-300 leading-snug">
+              Go to <Link href="/generate/ai-chat" className="text-white font-bold underline decoration-blue-500/50 hover:decoration-blue-500 transition-all">AI Chat</Link> section and paste this prompt to generate your content instantly.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Direct Action Button — shown after steps complete */}
       {!isLoading && actionButton?.href && actionButton?.label && (
         <div className="mt-4">
@@ -391,12 +423,7 @@ function TypoCard({ original, correction, onAccept }: { original: string; correc
 // ─── NO RESULTS CARD ─────────────────────────────────────────────────────────
 function NoResultsCard({ query, trending, onChipClick }: { query: string; trending: SearchResult[]; onChipClick: (q: string) => void }) {
   return (
-    <div className="p-4">
-      <div className="text-center mb-4">
-        <div className="text-2xl mb-2 opacity-50">🔍</div>
-        <div className="text-[15px] font-semibold text-white mb-1">No results for "{query}"</div>
-        <div className="text-[13px] text-gray-400">Try one of these popular searches:</div>
-      </div>
+    <div className="p-0">
       {trending.length > 0 && (
         <div className="mt-4">
           <SectionLabel label="Popular Items" />
@@ -549,6 +576,7 @@ const Autocomplete = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const loggedQueryRef = useRef<string | null>(null);
+  const lastSearchedQueryRef = useRef<string | null>(null);
 
   const loadNavMap = useCallback(async () => {
     try {
@@ -608,14 +636,23 @@ const Autocomplete = () => {
 
   const debouncedUI = useCallback(
     debounce(async (q: string) => {
-      if (!q.trim() || q.trim().length < 2) {
+      const normalizedQ = q.trim();
+      if (!normalizedQ || normalizedQ.length < 2) {
         setResults([]);
         setHasNextPage(false);
         setPage(1);
         setIsLoading(false);
         setIsDropdownOpen(false);
+        lastSearchedQueryRef.current = null;
         return;
       }
+
+      // Skip if query hasn't changed and we already have results
+      if (normalizedQ === lastSearchedQueryRef.current && results.length > 0) {
+        setIsLoading(false);
+        return;
+      }
+
       setIsLoading(true);
       setIsDropdownOpen(true);
       setPage(1); // Reset page on new query
@@ -651,7 +688,7 @@ const Autocomplete = () => {
               title: section.label,
               slug: section.href,
               type: 'navigation',
-              url: section.href,
+              url: section.href === '/bounty' ? 'https://rentprompts.ai/bounties' : section.href,
               description: section.description || `Quick link to ${section.label} page.`,
               uiDisplayType: 'Navigation',
               icon: section.emoji,
@@ -667,6 +704,9 @@ const Autocomplete = () => {
 
         const { results: newResults, hasNextPage: next } = await globalSearch(q, false, 1, 15);
         
+        // Mark as searched
+        lastSearchedQueryRef.current = q.trim();
+
         // Combine and filter duplicates
         const combinedResults = [...navResults, ...newResults];
         const uniqueResults = combinedResults.filter((v, i, a) => a.findIndex(t => t.url === v.url) === i);
@@ -758,6 +798,7 @@ const Autocomplete = () => {
     setIsDropdownOpen(false);
     inputRef.current?.focus();
     loggedQueryRef.current = null;
+    lastSearchedQueryRef.current = null;
   };
 
   const handleVoiceInput = () => {
