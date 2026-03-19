@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import { startGameRound } from "@/services/game/gameService"
@@ -14,7 +15,7 @@ const difficultyConfig = {
     label: "Easy",
     icon: <Zap className="w-8 h-8" />,
     description: "Simple scenes, 1–2 subjects, basic colors",
-    example: '"A red apple on a white table"',
+    example: '"A single red apple resting on a white marble tabletop"',
     timeLimit: "60 seconds",
     maxCoins: 5,
     color: "from-emerald-500/10 via-emerald-500/5 to-transparent",
@@ -28,7 +29,7 @@ const difficultyConfig = {
     label: "Medium",
     icon: <Brain className="w-8 h-8" />,
     description: "Scene + mood + basic style hint",
-    example: '"A cozy café at night with warm lighting"',
+    example: '"A cozy brick cafe illuminated at night with warm golden lighting"',
     timeLimit: "3 minutes",
     maxCoins: 12,
     color: "from-violet-500/10 via-violet-500/5 to-transparent",
@@ -42,7 +43,7 @@ const difficultyConfig = {
     label: "Hard",
     icon: <Flame className="w-8 h-8" />,
     description: "Artistic style, detailed composition, lighting",
-    example: '"Impressionist painting of misty mountains at dawn"',
+    example: '"An impressionist oil painting of a misty vineyard at dawn, in the style of Monet"',
     timeLimit: "5 minutes",
     maxCoins: 25,
     color: "from-orange-500/10 via-orange-500/5 to-transparent",
@@ -141,8 +142,8 @@ export default function DifficultySelector() {
                 <div className={`${cfg.iconColor} mb-4`}>{cfg.icon}</div>
                 <div className="flex items-start justify-between mb-3">
                   <h3 className="text-2xl font-black text-white">{cfg.label}</h3>
-                  <span className={`text-xs font-semibold px-2 py-1 rounded-full ${cfg.badgeColor}`}>
-                    Up to 🪙 {cfg.maxCoins}
+                  <span className={`text-xs font-semibold px-2 py-1 rounded-full ${cfg.badgeColor} flex items-center`}>
+                    Up to {cfg.maxCoins}<Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joule" width={14} height={14} className="inline-block mx-1" />
                   </span>
                 </div>
                 <p className="text-sm text-[hsl(var(--muted-foreground))] mb-4">{cfg.description}</p>

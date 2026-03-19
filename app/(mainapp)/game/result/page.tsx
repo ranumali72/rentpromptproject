@@ -45,11 +45,7 @@ export default function GameResultPage() {
     setTimeout(() => setShowCoins(true), 300)
     setTimeout(() => setShowImages(true), 800)
     if (result) {
-      if (result.bonusCoins > 0) {
-        toast.success(`You won ${result.baseCoins} + ${result.bonusCoins} = ${result.coinsEarned} Joules! 🪙`)
-      } else {
-        toast.success(`You won ${result.coinsEarned} Joules! 🪙`)
-      }
+      toast.success(`You won ${result.coinsEarned} Joules!`)
     }
   }
 
