@@ -281,36 +281,39 @@ export default function GamePlayPage() {
               )}
             </div>
 
-            {/* Submit Button inside the Creation Space box for better layout control */}
-            {userImageUrl && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-              >
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={handleCompare}
-                  disabled={phase === "comparing"}
-                  className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 disabled:opacity-60 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-green-500/20"
-                >
-                  {phase === "comparing" ? (
-                    <>
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Comparing with AI...
-                    </>
-                  ) : (
-                    <>
-                      <Send className="w-5 h-5" />
-                      Submit & See Score
-                      <ChevronRight className="w-4 h-4" />
-                    </>
-                  )}
-                </motion.button>
-              </motion.div>
-            )}
           </div>
         </div>
+
+        {userImageUrl && (
+          <div className="flex justify-center pt-2">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="w-full max-w-sm"
+            >
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={handleCompare}
+                disabled={phase === "comparing"}
+                className="w-full bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 disabled:opacity-60 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-violet-500/20"
+              >
+                {phase === "comparing" ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    Comparing with AI...
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-5 h-5" />
+                    Submit & See Score
+                    <ChevronRight className="w-4 h-4" />
+                  </>
+                )}
+              </motion.button>
+            </motion.div>
+          </div>
+        )}
 
         {/* BOTTOM: Prompt Section centered */}
         <div className="max-w-3xl mx-auto space-y-4">
@@ -337,20 +340,27 @@ export default function GamePlayPage() {
           </div>
 
           {/* Generate button */}
-          {phase === "writing" && (
-            <motion.button
-              whileHover={{ scale: 1.01 }}
-              whileTap={{ scale: 0.99 }}
-              onClick={handleGenerate}
-              disabled={!userPrompt.trim()}
-              className="w-full py-4 mt-2 rounded-full text-lg font-bold text-white bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all ease-in-out shadow-lg shadow-violet-500/20"
-            >
-              <div className="flex items-center justify-center text-center space-x-2">
-                <span>Generate My Image</span>
-                <Zap className="fill-white stroke-2 w-5 h-5" />
-              </div>
-            </motion.button>
-          )}
+          <motion.button
+            whileHover={{ scale: phase === "writing" ? 1.01 : 1 }}
+            whileTap={{ scale: phase === "writing" ? 0.99 : 1 }}
+            onClick={handleGenerate}
+            disabled={phase !== "writing" || !userPrompt.trim()}
+            className="w-full py-4 mt-2 rounded-full text-lg font-bold text-white bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all ease-in-out shadow-lg shadow-violet-500/20"
+          >
+            <div className="flex items-center justify-center text-center space-x-2">
+              {phase === "generating" ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Generating...</span>
+                </>
+              ) : (
+                <>
+                  <span>Generate My Image</span>
+                  <Zap className="fill-white stroke-2 w-5 h-5" />
+                </>
+              )}
+            </div>
+          </motion.button>
         </div>
       </div>
     </div>

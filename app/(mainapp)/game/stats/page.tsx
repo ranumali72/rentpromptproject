@@ -6,6 +6,7 @@ import { fetchMyGameStats } from "@/services/game/gameService"
 import RankBadge from "@/components/game/RankBadge"
 import { BarChart2, Flame, Trophy, Target, Clock, Zap } from "lucide-react"
 import Link from "next/link"
+import { BackButton } from "@/components/ui/helper/backbutton"
 
 interface GameStats {
   totalCoins: number
@@ -47,6 +48,73 @@ const DIFFICULTY_COLOR: Record<string, string> = {
   hard: "text-orange-400",
 }
 
+function StatsSkeleton() {
+  return (
+    <div className="min-h-screen bg-[#070010] text-white px-4 pt-24 pb-10">
+      <div className="max-w-4xl mx-auto space-y-8 animate-pulse">
+        {/* Header Skeleton */}
+        <div className="flex flex-col items-center space-y-3">
+          <div className="h-8 w-48 bg-white/5 rounded-xl" />
+          <div className="h-12 w-32 bg-white/5 rounded-full" />
+        </div>
+
+        {/* Key Stats Grid Skeleton (4 cards) */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-2xl p-4 flex flex-col items-center">
+              <div className="h-6 w-6 bg-white/10 rounded-full mb-2" />
+              <div className="h-6 w-20 bg-white/10 rounded-lg mb-1" />
+              <div className="h-3 w-14 bg-white/5 rounded-md" />
+            </div>
+          ))}
+        </div>
+
+        {/* Best Scores Skeleton */}
+        <div className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-2xl p-6">
+          <div className="h-5 w-32 bg-white/10 rounded-lg mb-4" />
+          <div className="space-y-4">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="space-y-2">
+                <div className="flex justify-between">
+                  <div className="h-4 w-12 bg-white/10 rounded-md" />
+                  <div className="h-4 w-28 bg-white/5 rounded-md" />
+                </div>
+                <div className="w-full h-3 bg-white/5 rounded-full overflow-hidden">
+                  <div className="h-full w-2/3 bg-white/10 rounded-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Recent Rounds Skeleton */}
+        <div className="space-y-3">
+          <div className="h-5 w-32 bg-white/10 rounded-lg mb-2" />
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="flex items-center gap-4 bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-2xl p-4">
+              {/* Thumbnail */}
+              <div className="w-14 h-14 rounded-xl bg-white/5 flex-shrink-0" />
+              {/* Info */}
+              <div className="flex-1 space-y-2">
+                <div className="flex items-center gap-2">
+                  <div className="h-4 w-12 bg-white/10 rounded-md" />
+                  <div className="h-5 w-5 bg-white/5 rounded-md" />
+                </div>
+                <div className="h-3 w-40 bg-white/5 rounded-md" />
+              </div>
+              {/* Score + Coins */}
+              <div className="space-y-1 flex flex-col items-end">
+                <div className="h-5 w-10 bg-white/10 rounded-md" />
+                <div className="h-3 w-12 bg-white/5 rounded-md" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function GameStatsPage() {
   const [stats, setStats] = useState<GameStats | null>(null)
   const [recentRounds, setRecentRounds] = useState<RecentRound[]>([])
@@ -63,11 +131,7 @@ export default function GameStatsPage() {
   }, [])
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#070010] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-violet-500 border-t-transparent rounded-full animate-spin" />
-      </div>
-    )
+    return <StatsSkeleton />
   }
 
   if (!stats) {
@@ -86,6 +150,7 @@ export default function GameStatsPage() {
   return (
     <div className="min-h-screen bg-[#070010] text-white px-4 pt-24 pb-10">
       <div className="max-w-4xl mx-auto space-y-8">
+        <BackButton label="Back to Game" fallbackUrl="/game" />
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
           <h1 className="text-3xl font-black mb-2">📊 My Game Stats</h1>
@@ -95,10 +160,10 @@ export default function GameStatsPage() {
         {/* Key stats grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { icon: <Trophy className="w-5 h-5 text-yellow-400" />, label: "Total Coins", value: `${stats.totalCoins} 🪙` },
+            { icon: <Trophy className="w-5 h-5 text-yellow-400" />, label: "Total Coins", value: <span className="flex items-center justify-center gap-1">{stats.totalCoins} <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joule" className="w-4 h-4" /></span> },
             { icon: <BarChart2 className="w-5 h-5 text-violet-400" />, label: "Games Played", value: stats.totalGamesPlayed },
             { icon: <Flame className="w-5 h-5 text-orange-400" />, label: "Streak", value: `${stats.currentStreak}🔥` },
-            { icon: <Zap className="w-5 h-5 text-emerald-400" />, label: "Weekly Coins", value: `${stats.weeklyCoins} 🪙` },
+            { icon: <Zap className="w-5 h-5 text-emerald-400" />, label: "Weekly Coins", value: <span className="flex items-center justify-center gap-1">{stats.weeklyCoins} <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joule" className="w-4 h-4" /></span> },
           ].map((stat, i) => (
             <motion.div
               key={i}
@@ -195,7 +260,10 @@ export default function GameStatsPage() {
                   {/* Score + Coins */}
                   <div className="text-right flex-shrink-0">
                     <div className="font-black text-white text-lg">{round.similarityScore}%</div>
-                    <div className="text-xs text-yellow-400">+{round.coinsEarned} 🪙</div>
+                    <div className="text-xs text-yellow-400 flex items-center gap-1 justify-end mt-0.5">
+                      <span>+{round.coinsEarned}</span>
+                      <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joule" className="w-3.5 h-3.5" />
+                    </div>
                   </div>
                 </motion.div>
               ))}

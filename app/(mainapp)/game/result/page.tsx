@@ -104,10 +104,10 @@ export default function GameResultPage() {
                   >
                     <div>
                       <div className="text-4xl font-black text-yellow-300 flex items-center justify-center md:justify-start gap-2">
-                        +{result.coinsEarned} <Coins className="w-9 h-9 text-yellow-500 inline-block" />
+                        +{result.coinsEarned} <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" className="w-9 h-9 inline-block select-none" />
                       </div>
                       <div className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
-                        {result.baseCoins} base + {result.bonusCoins} bonus coins
+                        {result.baseCoins} base + {result.bonusCoins} bonus joules
                       </div>
                     </div>
 
@@ -136,8 +136,11 @@ export default function GameResultPage() {
                         </div>
                       </div>
                       <div className="text-center md:text-left">
-                        <div className="text-xl font-black text-violet-300">{result.newTotalCoins}</div>
-                        <div className="text-[10px] text-[hsl(var(--muted-foreground))] mt-1">Total Coins</div>
+                        <div className="text-xl font-black text-violet-300 flex items-center justify-center md:justify-start gap-1">
+                          {result.newTotalCoins}
+                          <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" className="w-5 h-5 inline-block" />
+                        </div>
+                        <div className="text-[10px] text-[hsl(var(--muted-foreground))] mt-1">Total Joules</div>
                       </div>
                     </div>
                   </motion.div>

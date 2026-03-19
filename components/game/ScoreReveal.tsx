@@ -21,6 +21,8 @@ const GRADE_CONFIG: Record<string, { label: string; color: string; bg: string; e
 
 export default function ScoreReveal({ score, grade, onComplete }: ScoreRevealProps) {
   const [displayed, setDisplayed] = useState(0)
+  const onCompleteRef = useRef(onComplete)
+  onCompleteRef.current = onComplete
   const hasCompleted = useRef(false)
   const cfg = GRADE_CONFIG[grade] || GRADE_CONFIG.no_match
 
@@ -36,13 +38,13 @@ export default function ScoreReveal({ score, grade, onComplete }: ScoreRevealPro
         clearInterval(interval)
         if (!hasCompleted.current) {
           hasCompleted.current = true
-          setTimeout(() => onComplete?.(), 400)
+          setTimeout(() => onCompleteRef.current?.(), 400)
         }
       }
       setDisplayed(Math.round(current))
     }, duration / steps)
     return () => clearInterval(interval)
-  }, [score, onComplete])
+  }, [score])
 
   const getScoreColor = () => {
     if (score >= 80) return "#fbbf24"

@@ -5,6 +5,7 @@ import { motion } from "framer-motion"
 import { fetchGameLeaderboard } from "@/services/game/gameService"
 import RankBadge from "@/components/game/RankBadge"
 import { Trophy, Users, RefreshCw, Coins } from "lucide-react"
+import { BackButton } from "@/components/ui/helper/backbutton"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -20,6 +21,57 @@ interface LeaderboardEntry {
   rankTitle: string
   currentStreak: number
   gamesPlayed: number
+}
+
+function LeaderboardSkeleton() {
+  return (
+    <div className="space-y-6 animate-pulse">
+      {/* TOP 3 PODIUMS SKELETON */}
+      <div className="flex justify-center items-end relative z-10 w-full max-w-2xl mx-auto -space-x-4 pt-10 pb-4">
+        {/* 2nd Place */}
+        <div className="relative flex flex-col items-center justify-end w-[28%] z-10">
+          <div className="w-12 h-12 sm:w-20 sm:h-20 bg-white/5 rounded-full mb-3" />
+          <div className="w-full h-36 sm:h-44 bg-white/5 rounded-t-xl flex flex-col items-center pt-6 space-y-2">
+            <div className="h-4 w-16 bg-white/10 rounded-md" />
+            <div className="h-5 w-12 bg-white/10 rounded-md" />
+          </div>
+        </div>
+        
+        {/* 1st Place */}
+        <div className="relative flex flex-col items-center justify-end w-[35%] z-30 -mx-2">
+          <div className="w-16 h-16 sm:w-24 sm:h-24 bg-white/10 rounded-full mb-3" />
+          <div className="w-full h-44 sm:h-56 bg-white/10 rounded-t-xl flex flex-col items-center pt-8 space-y-2">
+            <div className="h-4 w-20 bg-white/10 rounded-md" />
+            <div className="h-5 w-16 bg-white/10 rounded-md" />
+          </div>
+        </div>
+
+        {/* 3rd Place */}
+        <div className="relative flex flex-col items-center justify-end w-[28%] z-10">
+          <div className="w-12 h-12 sm:w-20 sm:h-20 bg-white/5 rounded-full mb-3" />
+          <div className="w-full h-28 sm:h-36 bg-white/5 rounded-t-xl flex flex-col items-center pt-6 space-y-2">
+            <div className="h-4 w-16 bg-white/10 rounded-md" />
+            <div className="h-4 w-12 bg-white/10 rounded-md" />
+          </div>
+        </div>
+      </div>
+
+      {/* LIST SKELETON */}
+      <div className="bg-[#0a0414]/40 backdrop-blur-md rounded-2xl border border-white/10 divide-y divide-white/5 overflow-hidden shadow-2xl mx-auto max-w-3xl">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className="flex items-center gap-4 px-4 sm:px-6 py-3 sm:py-4">
+            <div className="h-4 w-6 bg-white/5 rounded-md" />
+            <div className="w-10 h-10 bg-white/10 rounded-full flex-shrink-0" />
+            <div className="flex-1 space-y-1">
+              <div className="h-4 w-24 bg-white/10 rounded-md" />
+              <div className="h-3 w-16 bg-white/5 rounded-md" />
+            </div>
+            <div className="h-8 w-20 bg-white/5 rounded-lg" />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 export default function LeaderboardPage() {
@@ -48,6 +100,7 @@ export default function LeaderboardPage() {
   return (
     <div className="min-h-screen bg-[#070010] text-white px-4 pt-24 pb-10">
       <div className="max-w-3xl mx-auto space-y-8">
+        <BackButton label="Back to Game" fallbackUrl="/game" />
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -80,11 +133,7 @@ export default function LeaderboardPage() {
         <div className="space-y-2">
         {/* List / Podiums */}
         <div className="space-y-4">
-          {loading && (
-            <div className="flex justify-center py-12">
-              <div className="w-10 h-10 border-4 border-violet-500 border-t-transparent rounded-full animate-spin" />
-            </div>
-          )}
+          {loading && <LeaderboardSkeleton />}
 
           {error && (
             <div className="text-center py-8 text-red-400">{error}</div>
