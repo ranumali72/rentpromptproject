@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import ScoreReveal from "@/components/game/ScoreReveal"
 import CoinRain from "@/components/game/CoinRain"
 import RankBadge from "@/components/game/RankBadge"
+import PromptAnalyzerCard, { PromptAnalysis } from "@/components/game/PromptAnalyzerCard"
 import { Trophy, RefreshCw, BarChart2, ChevronRight, Coins } from "lucide-react"
 import { toast } from "sonner"
 
@@ -23,6 +24,7 @@ interface GameResult {
   newStreak: number
   newRank: string
   newTotalCoins: number
+  promptAnalysis?: PromptAnalysis
 }
 
 export default function GameResultPage() {
@@ -144,37 +146,15 @@ export default function GameResultPage() {
               </AnimatePresence>
             </div>
 
-            {/* Target & User Prompt Comparison Display */}
-            <AnimatePresence>
-              {showImages && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 }}
-                  className="grid grid-cols-1 md:grid-cols-2 gap-4"
-                >
-                  {/* Your Prompt */}
-                  <div className="bg-[#0a0414]/50 border border-[hsl(var(--border))] rounded-2xl p-5 space-y-2">
-                    <h3 className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                      💬 Your Prompt
-                    </h3>
-                    <p className="text-white text-sm font-medium leading-relaxed">
-                      "{result.userPrompt || "No prompt available"}"
-                    </p>
-                  </div>
+            {/* Prompt Analyzer Feedback */}
+            {result.promptAnalysis && (
+              <PromptAnalyzerCard 
+                analysis={result.promptAnalysis} 
+                userPrompt={result.userPrompt} 
+              />
+            )}
 
-                  {/* Target Prompt */}
-                  <div className="bg-violet-500/5 border border-violet-500/20 rounded-2xl p-5 space-y-2">
-                    <h3 className="text-xs font-bold text-violet-300 uppercase tracking-wider">
-                      🔑 Target Prompt Revealed
-                    </h3>
-                    <p className="text-white text-sm font-medium leading-relaxed">
-                      "{result.targetPrompt}"
-                    </p>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+
           </div>
 
           {/* RIGHT COLUMN: Images and Prompts */}
@@ -223,6 +203,34 @@ export default function GameResultPage() {
                       <span>✅ Yours</span>
                     </div>
                   </div>
+
+                  {/* Target & User Prompt Comparison Display */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5 }}
+                    className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4"
+                  >
+                    {/* Your Prompt */}
+                    <div className="bg-[#0a0414]/50 border border-[hsl(var(--border))] rounded-2xl p-5 space-y-2">
+                      <h3 className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
+                        💬 Your Prompt
+                      </h3>
+                      <p className="text-white text-sm font-medium leading-relaxed">
+                        "{result.userPrompt || "No prompt available"}"
+                      </p>
+                    </div>
+
+                    {/* Target Prompt */}
+                    <div className="bg-violet-500/5 border border-violet-500/20 rounded-2xl p-5 space-y-2">
+                      <h3 className="text-xs font-bold text-violet-300 uppercase tracking-wider">
+                        🔑 Target Prompt Revealed
+                      </h3>
+                      <p className="text-white text-sm font-medium leading-relaxed">
+                        "{result.targetPrompt}"
+                      </p>
+                    </div>
+                  </motion.div>
                 </motion.div>
               )}
             </AnimatePresence>
