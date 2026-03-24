@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
 import { fetchGameLeaderboard } from "@/services/game/gameService"
 import RankBadge from "@/components/game/RankBadge"
-import { Trophy, Users, RefreshCw, Coins } from "lucide-react"
+import { Trophy, Users, RefreshCw, Coins, Globe, Calendar, Gamepad2, Flame } from "lucide-react"
 import { BackButton } from "@/components/ui/helper/backbutton"
 import Image from "next/image"
 import Link from "next/link"
@@ -105,9 +105,11 @@ export default function LeaderboardPage() {
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center"
+          className="text-center flex flex-col items-center"
         >
-          <div className="text-5xl mb-3">🏆</div>
+          <div className="bg-violet-500/10 border border-violet-500/20 rounded-full p-4 mb-3">
+            <Trophy className="w-10 h-10 text-yellow-400" />
+          </div>
           <h1 className="text-3xl font-black mb-2">Leaderboard</h1>
           <p className="text-[hsl(var(--muted-foreground))]">Top prompt engineers ranked by coins earned</p>
         </motion.div>
@@ -118,13 +120,14 @@ export default function LeaderboardPage() {
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all ${
+              className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 ${
                 tab === t
                   ? "bg-violet-600 text-white shadow"
                   : "text-[hsl(var(--muted-foreground))] hover:text-white"
               }`}
             >
-              {t === "global" ? "🌍 Global" : "📅 Weekly"}
+              {t === "global" ? <Globe className="w-4 h-4" /> : <Calendar className="w-4 h-4" />}
+              {t === "global" ? "Global" : "Weekly"}
             </button>
           ))}
         </div>
@@ -140,8 +143,10 @@ export default function LeaderboardPage() {
           )}
 
           {!loading && !error && data.length === 0 && (
-            <div className="text-center py-12 text-[hsl(var(--muted-foreground))]">
-              <div className="text-4xl mb-3">🎮</div>
+            <div className="text-center py-12 text-[hsl(var(--muted-foreground))] flex flex-col items-center gap-3">
+              <div className="bg-violet-500/10 border border-violet-500/20 rounded-full p-4 mb-2">
+                <Gamepad2 className="w-8 h-8 text-violet-400" />
+              </div>
               <p>No players yet! Be the first to play.</p>
               <Link href="/game" className="mt-4 inline-block text-violet-400 hover:text-violet-300 font-bold">
                 Start Playing →
@@ -225,7 +230,7 @@ export default function LeaderboardPage() {
                             </div>
                             <div className="flex items-center gap-2 mt-0.5">
                                 <RankBadge rank={entry.rankTitle as any} size="sm" showLabel={false} />
-                                {entry.currentStreak > 0 && <span className="text-[10px] text-orange-400 flex items-center gap-0.5">{entry.currentStreak}🔥</span>}
+                                {entry.currentStreak > 0 && <span className="text-[10px] text-orange-400 flex items-center gap-0.5">{entry.currentStreak}<Flame className="w-3 h-3" /></span>}
                             </div>
                         </div>
 

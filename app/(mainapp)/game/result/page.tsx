@@ -7,8 +7,17 @@ import ScoreReveal from "@/components/game/ScoreReveal"
 import CoinRain from "@/components/game/CoinRain"
 import RankBadge from "@/components/game/RankBadge"
 import PromptAnalyzerCard, { PromptAnalysis } from "@/components/game/PromptAnalyzerCard"
-import { Trophy, RefreshCw, BarChart2, ChevronRight, Coins } from "lucide-react"
+import { Trophy, RefreshCw, BarChart2, ChevronRight, Coins, Target, CheckCircle2, Flame, MessageSquare, Key, Gamepad2, Sparkles, Calendar } from "lucide-react"
 import { toast } from "sonner"
+
+const getBonusReasonIcon = (reason: string) => {
+  const r = reason.toLowerCase()
+  if (r.includes("streak")) return <Flame className="w-3.5 h-3.5 text-orange-400" />
+  if (r.includes("perfect")) return <Target className="w-3.5 h-3.5 text-red-400" />
+  if (r.includes("first game") && r.includes("daily")) return <Calendar className="w-3.5 h-3.5 text-blue-400" />
+  if (r.includes("first") && r.includes("game")) return <Sparkles className="w-3.5 h-3.5 text-yellow-400" />
+  return <Coins className="w-3.5 h-3.5 text-yellow-400" />
+}
 
 interface GameResult {
   similarityScore: number
@@ -68,9 +77,12 @@ export default function GameResultPage() {
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center"
+          className="text-center flex flex-col items-center"
         >
-          <h1 className="text-3xl font-black text-white mb-2">🎮 Round Complete!</h1>
+          <div className="bg-violet-500/10 border border-violet-500/20 rounded-full p-3 mb-3">
+            <Gamepad2 className="w-8 h-8 text-violet-400" />
+          </div>
+          <h1 className="text-3xl font-black text-white mb-2">Round Complete!</h1>
           <p className="text-[hsl(var(--muted-foreground))]">Here's how you did</p>
         </motion.div>
 
@@ -112,7 +124,8 @@ export default function GameResultPage() {
                     {result.bonusReasons.length > 0 && (
                       <div className="flex flex-wrap justify-center md:justify-start gap-1.5">
                         {result.bonusReasons.map((reason, i) => (
-                          <span key={i} className="bg-yellow-500/10 text-yellow-300 text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-yellow-500/20">
+                          <span key={i} className="bg-yellow-500/10 text-yellow-300 text-[10px] font-semibold px-2.5 py-1 rounded-full border border-yellow-500/20 flex items-center gap-1">
+                            {getBonusReasonIcon(reason)}
                             {reason}
                           </span>
                         ))}
@@ -123,7 +136,10 @@ export default function GameResultPage() {
                     <div className="flex items-center justify-center md:justify-start gap-5 pt-2 border-t border-[hsl(var(--border))]/40">
                       {result.newStreak > 0 && (
                         <div className="text-center md:text-left">
-                          <div className="text-xl font-black text-orange-400">{result.newStreak}🔥</div>
+                          <div className="text-xl font-black text-orange-400 flex items-center gap-1">
+                            {result.newStreak}
+                            <Flame className="w-5 h-5" />
+                          </div>
                           <div className="text-[10px] text-[hsl(var(--muted-foreground))]">Streak</div>
                         </div>
                       )}
@@ -186,8 +202,14 @@ export default function GameResultPage() {
                       </div>
                     </div>
                     {/* Labels */}
-                    <div className="absolute top-3 left-3 bg-black/60 backdrop-blur rounded-full px-2 py-0.5 text-xs font-bold">🎯 Target</div>
-                    <div className="absolute top-3 right-3 bg-black/60 backdrop-blur rounded-full px-2 py-0.5 text-xs font-bold">✅ Yours</div>
+                    <div className="absolute top-3 left-3 bg-black/60 backdrop-blur rounded-full px-2.5 py-1 text-xs font-bold flex items-center gap-1">
+                      <Target className="w-3.5 h-3.5 text-red-400" />
+                      Target
+                    </div>
+                    <div className="absolute top-3 right-3 bg-black/60 backdrop-blur rounded-full px-2.5 py-1 text-xs font-bold flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-green-400" />
+                      Yours
+                    </div>
                   </div>
 
                   {/* Slider control */}
@@ -198,9 +220,9 @@ export default function GameResultPage() {
                       className="w-full accent-violet-500 h-1.5 bg-violet-500/20 rounded-lg appearance-none cursor-pointer"
                     />
                     <div className="flex justify-between text-xs text-[hsl(var(--muted-foreground))]">
-                      <span>🎯 Target</span>
+                      <span className="flex items-center gap-1"><Target className="w-3.5 h-3.5" /> Target</span>
                       <span>Drag to compare</span>
-                      <span>✅ Yours</span>
+                      <span className="flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> Yours</span>
                     </div>
                   </div>
 
@@ -213,8 +235,8 @@ export default function GameResultPage() {
                   >
                     {/* Your Prompt */}
                     <div className="bg-[#0a0414]/50 border border-[hsl(var(--border))] rounded-2xl p-5 space-y-2">
-                      <h3 className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        💬 Your Prompt
+                      <h3 className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider flex items-center gap-1">
+                        <MessageSquare className="w-3.5 h-3.5" /> Your Prompt
                       </h3>
                       <p className="text-white text-sm font-medium leading-relaxed">
                         "{result.userPrompt || "No prompt available"}"
@@ -223,8 +245,8 @@ export default function GameResultPage() {
 
                     {/* Target Prompt */}
                     <div className="bg-violet-500/5 border border-violet-500/20 rounded-2xl p-5 space-y-2">
-                      <h3 className="text-xs font-bold text-violet-300 uppercase tracking-wider">
-                        🔑 Target Prompt Revealed
+                      <h3 className="text-xs font-bold text-violet-300 uppercase tracking-wider flex items-center gap-1">
+                        <Key className="w-3.5 h-3.5" /> Target Prompt Revealed
                       </h3>
                       <p className="text-white text-sm font-medium leading-relaxed">
                         "{result.targetPrompt}"

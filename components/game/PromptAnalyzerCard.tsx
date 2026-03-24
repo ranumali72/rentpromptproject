@@ -1,6 +1,6 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { Brain, CheckCircle2, XCircle, Sparkles } from 'lucide-react'
+import { Brain, CheckCircle2, XCircle, Sparkles, AlertTriangle, Lightbulb } from 'lucide-react'
 
 export interface PromptAnalysis {
   type: 'Zero-Shot' | 'Detailed' | 'Descriptive'
@@ -45,19 +45,19 @@ export default function PromptAnalyzerCard({ analysis, userPrompt }: PromptAnaly
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3 }}
-      className="bg-[#0a0414]/60 backdrop-blur-xl border border-violet-500/20 rounded-3xl p-5 md:p-6 shadow-2xl space-y-4"
+      className="bg-[#0a0414]/60 backdrop-blur-xl border border-violet-500/20 rounded-3xl p-5 md:p-6 shadow-2xl space-y-5"
     >
       {/* Header */}
       <div className="flex items-center justify-between border-b border-violet-500/10 pb-3">
         <div className="flex items-center gap-2">
           <Brain className="w-5 h-5 text-violet-400 animate-pulse" />
-          <h2 className="text-base font-bold text-white tracking-wide">
-            🧠 Prompt Analyzer
+          <h2 className="text-sm font-bold text-white uppercase tracking-wider">
+            Prompt Analyzer
           </h2>
         </div>
         <div className="flex items-center gap-2">
           <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${getTypeTagColor(type)}`}>
-            {type} Prompt
+            {type}
           </span>
           <div className="text-sm font-black flex items-center gap-1">
             <span className={getScoreColor(qualityScore)}>{qualityScore}</span>
@@ -73,11 +73,11 @@ export default function PromptAnalyzerCard({ analysis, userPrompt }: PromptAnaly
             key={key}
             className={`flex items-center justify-center gap-1.5 p-2 rounded-xl border text-xs font-medium transition-all duration-300 ${
               value 
-                ? 'bg-green-500/5 border-green-500/20 text-green-300' 
-                : 'bg-red-500/5 border-red-500/10 text-red-500/70'
+                ? 'bg-green-500/5 border-green-500/20 text-green-300 shadow-[0_0_10px_-3px_rgba(34,197,94,0.1)]' 
+                : 'bg-red-500/5 border-red-500/10 text-red-400/80'
             }`}
           >
-            {value ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+            {value ? <CheckCircle2 className="w-3.5 h-3.5 text-green-400" /> : <XCircle className="w-3.5 h-3.5 text-red-500" />}
             <span className="capitalize">{key === 'environment' ? 'Mood' : key}</span>
           </div>
         ))}
@@ -85,13 +85,13 @@ export default function PromptAnalyzerCard({ analysis, userPrompt }: PromptAnaly
 
       {/* Comparison or Missing details if any */}
       {missingAttributes.length > 0 && (
-        <div className="bg-red-500/5 border border-red-500/10 rounded-xl p-3 space-y-1.5">
+        <div className="bg-red-500/5 border border-red-500/10 rounded-xl p-3.5 space-y-2">
           <h3 className="text-[10px] font-bold text-red-400 uppercase tracking-widest flex items-center gap-1">
-             ⚠️ Missing Elements
+             <AlertTriangle className="w-3.5 h-3.5" /> Missing Elements
           </h3>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {missingAttributes.map((attr, idx) => (
-              <span key={idx} className="bg-red-500/10 text-red-400 text-[10px] font-bold px-2 py-0.5 rounded-md">
+              <span key={idx} className="bg-red-500/10 border border-red-500/10 text-red-400 text-[10px] font-bold px-2 py-0.5 rounded-md">
                 {attr}
               </span>
             ))}
@@ -100,30 +100,31 @@ export default function PromptAnalyzerCard({ analysis, userPrompt }: PromptAnaly
       )}
 
       {/* AI Suggestion Box/Tip */}
-      <div className="bg-violet-500/5 border border-violet-500/10 rounded-xl p-3.5 space-y-1">
+      <div className="bg-violet-500/5 border border-violet-500/10 rounded-xl p-4 space-y-1.5">
         <h3 className="text-[10px] font-bold text-violet-300 uppercase tracking-widest flex items-center gap-1">
-          <Sparkles className="w-3 h-3" /> AI Learning Tip
+          <Sparkles className="w-3.5 h-3.5 text-violet-400" /> AI Learning Tip
         </h3>
-        <p className="text-gray-300 text-xs leading-relaxed italic">
+        <p className="text-gray-200 text-xs leading-relaxed italic">
           "{suggestion}"
         </p>
       </div>
 
-
-
       {/* Alternative Examples list */}
       {examples && examples.length > 0 && (
-        <div className="bg-blue-500/5 border border-blue-500/10 rounded-xl p-3.5 space-y-1.5">
+        <div className="bg-blue-500/5 border border-blue-500/10 rounded-xl p-4 space-y-2">
           <h3 className="text-[10px] font-bold text-blue-300 uppercase tracking-widest flex items-center gap-1">
-             💡 Try Alternative Variations
+             <Lightbulb className="w-3.5 h-3.5 text-blue-400" /> Try Alternative Variations
           </h3>
-          <ul className="list-disc list-inside space-y-1 text-gray-300 text-xs">
+          <div className="space-y-2">
             {examples.map((ex, idx) => (
-              <li key={idx} className="leading-relaxed">
-                "{ex}"
-              </li>
+              <div key={idx} className="flex items-start gap-2 bg-black/20 p-2 rounded-lg border border-blue-500/5">
+                <div className="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1.5 flex-shrink-0" />
+                <p className="text-gray-300 text-xs leading-relaxed">
+                  "{ex}"
+                </p>
+              </div>
             ))}
-          </ul>
+          </div>
         </div>
       )}
     </motion.div>

@@ -3,20 +3,22 @@
 import { useEffect, useRef, useState } from "react"
 import { motion } from "framer-motion"
 
+import { Trophy, Flame, CheckCircle2, ThumbsUp, Smile, Dumbbell, XCircle } from "lucide-react"
+
 interface ScoreRevealProps {
   score: number
   grade: string
   onComplete?: () => void
 }
 
-const GRADE_CONFIG: Record<string, { label: string; color: string; bg: string; emoji: string }> = {
-  perfect: { label: "Perfect / Legendary", color: "text-yellow-300", bg: "from-yellow-500/20 to-amber-500/20", emoji: "🏆" },
-  expert: { label: "Expert", color: "text-orange-300", bg: "from-orange-500/20 to-red-500/20", emoji: "🔥" },
-  excellent: { label: "Excellent", color: "text-green-300", bg: "from-green-500/20 to-emerald-500/20", emoji: "✅" },
-  good: { label: "Good", color: "text-blue-300", bg: "from-blue-500/20 to-cyan-500/20", emoji: "👍" },
-  try_harder: { label: "Try Harder!", color: "text-slate-300", bg: "from-slate-500/20 to-gray-500/20", emoji: "🙂" },
-  keep_trying: { label: "Keep Trying", color: "text-purple-300", bg: "from-purple-500/20 to-violet-500/20", emoji: "💪" },
-  no_match: { label: "No Match", color: "text-red-300", bg: "from-red-500/20 to-pink-500/20", emoji: "❌" },
+const GRADE_CONFIG: Record<string, { label: string; color: string; bg: string; icon: React.ReactNode }> = {
+  perfect: { label: "Perfect / Legendary", color: "text-yellow-300", bg: "from-yellow-500/20 to-amber-500/20", icon: <Trophy className="w-5 h-5 text-yellow-400" /> },
+  expert: { label: "Expert", color: "text-orange-300", bg: "from-orange-500/20 to-red-500/20", icon: <Flame className="w-5 h-5 text-orange-400" /> },
+  excellent: { label: "Excellent", color: "text-green-300", bg: "from-green-500/20 to-emerald-500/20", icon: <CheckCircle2 className="w-5 h-5 text-green-400" /> },
+  good: { label: "Good", color: "text-blue-300", bg: "from-blue-500/20 to-cyan-500/20", icon: <ThumbsUp className="w-5 h-5 text-blue-400" /> },
+  try_harder: { label: "Try Harder!", color: "text-slate-300", bg: "from-slate-500/20 to-gray-500/20", icon: <Smile className="w-5 h-5 text-gray-400" /> },
+  keep_trying: { label: "Keep Trying", color: "text-purple-300", bg: "from-purple-500/20 to-violet-500/20", icon: <Dumbbell className="w-5 h-5 text-purple-400" /> },
+  no_match: { label: "No Match", color: "text-red-300", bg: "from-red-500/20 to-pink-500/20", icon: <XCircle className="w-5 h-5 text-red-400" /> },
 }
 
 export default function ScoreReveal({ score, grade, onComplete }: ScoreRevealProps) {
@@ -91,9 +93,9 @@ export default function ScoreReveal({ score, grade, onComplete }: ScoreRevealPro
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 1.5, type: "spring" }}
-        className={`bg-gradient-to-r ${cfg.bg} border border-white/10 rounded-2xl px-6 py-3 text-center`}
+        className={`bg-gradient-to-r ${cfg.bg} border border-white/10 rounded-2xl px-6 py-3 text-center flex flex-col items-center`}
       >
-        <div className="text-3xl mb-1">{cfg.emoji}</div>
+        <div className="mb-1">{cfg.icon}</div>
         <div className={`text-lg font-black ${cfg.color}`}>{cfg.label}</div>
       </motion.div>
     </div>

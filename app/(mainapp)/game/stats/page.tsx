@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
 import { fetchMyGameStats } from "@/services/game/gameService"
 import RankBadge from "@/components/game/RankBadge"
-import { BarChart2, Flame, Trophy, Target, Clock, Zap } from "lucide-react"
+import { BarChart2, Flame, Trophy, Target, Clock, Zap, CheckCircle2, ThumbsUp, Smile, Dumbbell, XCircle, Gamepad2 } from "lucide-react"
 import Link from "next/link"
 import { BackButton } from "@/components/ui/helper/backbutton"
 
@@ -137,7 +137,9 @@ export default function GameStatsPage() {
   if (!stats) {
     return (
       <div className="min-h-screen bg-[#070010] flex flex-col items-center justify-center text-white gap-4">
-        <div className="text-5xl">🎮</div>
+        <div className="bg-violet-500/10 border border-violet-500/20 rounded-full p-4">
+          <Gamepad2 className="w-10 h-10 text-violet-400" />
+        </div>
         <h2 className="text-2xl font-black">No Games Yet!</h2>
         <p className="text-[hsl(var(--muted-foreground))]">Play your first game to see your stats here.</p>
         <Link href="/game" className="bg-gradient-to-r from-violet-600 to-purple-600 text-white font-bold px-8 py-3 rounded-2xl">
@@ -152,8 +154,11 @@ export default function GameStatsPage() {
       <div className="max-w-4xl mx-auto space-y-8">
         <BackButton label="Back to Game" fallbackUrl="/game" />
         {/* Header */}
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
-          <h1 className="text-3xl font-black mb-2">📊 My Game Stats</h1>
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="text-center flex flex-col items-center">
+          <div className="bg-violet-500/10 border border-violet-500/20 rounded-full p-3 mb-3">
+            <BarChart2 className="w-8 h-8 text-violet-400" />
+          </div>
+          <h1 className="text-3xl font-black mb-2">My Game Stats</h1>
           <RankBadge rank={stats.rank as any} size="lg" showLabel showCoins animate />
         </motion.div>
 
@@ -162,7 +167,7 @@ export default function GameStatsPage() {
           {[
             { icon: <Trophy className="w-5 h-5 text-yellow-400" />, label: "Total Coins", value: <span className="flex items-center justify-center gap-1">{stats.totalCoins} <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joule" className="w-4 h-4" /></span> },
             { icon: <BarChart2 className="w-5 h-5 text-violet-400" />, label: "Games Played", value: stats.totalGamesPlayed },
-            { icon: <Flame className="w-5 h-5 text-orange-400" />, label: "Streak", value: `${stats.currentStreak}🔥` },
+            { icon: <Flame className="w-5 h-5 text-orange-400" />, label: "Streak", value: <span className="flex items-center justify-center gap-1">{stats.currentStreak} <Flame className="w-4 h-4" /></span> },
             { icon: <Zap className="w-5 h-5 text-emerald-400" />, label: "Weekly Coins", value: <span className="flex items-center justify-center gap-1">{stats.weeklyCoins} <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joule" className="w-4 h-4" /></span> },
           ].map((stat, i) => (
             <motion.div
@@ -213,7 +218,7 @@ export default function GameStatsPage() {
           {/* Streak details */}
           <div className="mt-4 pt-4 border-t border-[hsl(var(--border))] flex items-center justify-between text-sm">
             <span className="text-[hsl(var(--muted-foreground))]">Longest streak:</span>
-            <span className="font-black text-orange-400">{stats.longestStreak} 🔥</span>
+            <span className="font-black text-orange-400 flex items-center gap-1">{stats.longestStreak} <Flame className="w-4 h-4" /></span>
           </div>
         </div>
 
@@ -251,7 +256,7 @@ export default function GameStatsPage() {
                       <span className={`text-xs font-bold uppercase ${DIFFICULTY_COLOR[round.difficulty]}`}>
                         {round.difficulty}
                       </span>
-                      <span className="text-lg">{GRADE_EMOJI[round.grade] || "🎮"}</span>
+                      {GRADE_ICON[round.grade] || <Gamepad2 className="w-4 h-4 text-violet-400" />}
                     </div>
                     <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5 truncate">
                       "{round.userPrompt}"
@@ -277,7 +282,7 @@ export default function GameStatsPage() {
             href="/game"
             className="inline-flex items-center gap-2 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white font-bold px-8 py-4 rounded-2xl transition-all shadow-lg"
           >
-            🎮 Play Another Round
+            <Gamepad2 className="w-5 h-5" /> Play Another Round
           </Link>
         </div>
       </div>

@@ -6,12 +6,12 @@ import { motion, AnimatePresence } from "framer-motion"
 import { generateGameImage, compareGameRound } from "@/services/game/gameService"
 import CountdownTimer from "@/components/game/CountdownTimer"
 import { toast } from "sonner"
-import { Sparkles, Send, ChevronRight, Eye, Info, Zap } from "lucide-react"
+import { Sparkles, Send, ChevronRight, Eye, Info, Zap, Lightbulb, AlertTriangle } from "lucide-react"
 
 const DIFFICULTY_LABELS: Record<string, string> = {
-  easy: "Easy 🟢",
-  medium: "Medium 🟡",
-  hard: "Hard 🔴",
+  easy: "Easy",
+  medium: "Medium",
+  hard: "Hard",
 }
 
 const DIFFICULTY_THEMES: Record<string, {
@@ -198,9 +198,10 @@ export default function GamePlayPage() {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
-                  className={`${theme.hintBg} border ${theme.hintBorder} rounded-xl px-4 py-2 text-sm ${theme.hintText}`}
+                  className={`${theme.hintBg} border ${theme.hintBorder} rounded-xl px-4 py-2 text-sm ${theme.hintText} flex items-center gap-2`}
                 >
-                  💡 Look at the style, composition, lighting, colors, and subject matter carefully.
+                  <Lightbulb className="w-4 h-4 flex-shrink-0" />
+                  <span>Look at the style, composition, lighting, colors, and subject matter carefully.</span>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -218,7 +219,7 @@ export default function GamePlayPage() {
                 onError={(e) => {
                   const t = e.currentTarget
                   t.style.display = 'none'
-                  t.parentElement!.innerHTML += '<div class="w-full h-full flex flex-col items-center justify-center gap-2 text-red-400"><span class="text-3xl">⚠️</span><span class="text-sm">Image expired. Please start a new round.</span></div>'
+                  t.parentElement!.innerHTML += '<div class="w-full h-full flex flex-col items-center justify-center gap-2 text-red-400"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-alert-triangle w-8 h-8"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span class="text-sm">Image expired. Please start a new round.</span></div>'
                 }}
               />
               <div className="absolute top-3 left-3 bg-black/60 backdrop-blur rounded-full px-3 py-1 text-xs font-bold text-white">
