@@ -45,7 +45,7 @@ export function HowSection() {
     <div className="relative z-20 pt-32 pb-16 lg:py-40 px-2 max-w-7xl mx-auto">
       <div className="px-4">
         <h2 className="text-5xl lg:text-6xl lg:leading-tight max-w-5xl mx-auto text-start tracking-tight font-medium text-black dark:text-white">
-  <span className="text-secondary-foreground">Ways to Earn</span> with Rentprompts
+  <span className="text-secondary-foreground">Ways to Earn</span> with RentPrompts
 </h2>
       </div>
  
@@ -115,7 +115,7 @@ const defaultCards = [
   {
     icon: <BrainCircuit className="size-4 text-blue-300" />,
     title: "Models",
-    description: "Pre-trained Al models.",
+    description: "Pre-trained AI models.",
     date: "Today",
     iconClassName: "text-blue-500",
     titleClassName: "text-blue-500",
@@ -135,7 +135,7 @@ const defaultCards = [
   {
     icon: <Sparkles className="size-4 text-blue-300" />,
     title: "Prompts",
-    description: "Al-ready prompts for text, image, video",
+    description: "AI-ready prompts for text, image, video",
     date: "Today",
     iconClassName: "text-blue-500",
     titleClassName: "text-blue-500",
@@ -193,7 +193,7 @@ export const SkeletonTwo = () => {
     "Vector Illustration",
     "Automation",
     "Prompt Optimization",
-    "Human Inloop"
+    "Human In-loop"
   ];
  
   const imageVariants = {

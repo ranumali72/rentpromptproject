@@ -658,7 +658,7 @@ const demoIcons: FloatingIconsHeroProps['icons'] = [
 export default function FloatingIconsSection() {
   return (
     <FloatingIconsHero
-      title="A Suit of Gen AI"
+      title="A Suite of Gen AI"
       subtitle="Explore a universe of possibilities with our platform, connecting you to the latest tools and models that shape the future."
       ctaText="Join the Revolution"
       ctaHref="/generate"

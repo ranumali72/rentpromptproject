@@ -221,7 +221,7 @@ type FormData = {
         const res = await req.json();
         if (res.message === "Updated successfully.") {
           await markOnboardingComplete();
-          toast.success("Account setup successfully, Welcome to Rentprompts.");
+          toast.success("Account setup successfully, Welcome to RentPrompts.");
           setIsModalOpen(false);
           router.push("/");
         }

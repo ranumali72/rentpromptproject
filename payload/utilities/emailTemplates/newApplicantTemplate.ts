@@ -23,7 +23,7 @@ export const newApplicantTemplate = ({
 
       <!-- Header -->
       <div style="background: linear-gradient(90deg, #1F2937, #111827); padding: 24px; text-align: center;">
-        <img src="${logoUrl}" alt="Rentprompts Logo" style="height: 50px;" />
+        <img src="${logoUrl}" alt="RentPrompts Logo" style="height: 50px;" />
       </div>
 
       <!-- Body -->
@@ -73,7 +73,7 @@ export const newApplicantTemplate = ({
       <!-- Footer -->
       <div style="background: #F9FAFB; padding: 20px; text-align: center;">
         <p style="font-size: 13px; color: #9CA3AF; margin: 0;">
-          © ${new Date().getFullYear()} <a href="https://rentprompts.com" style="color: #6B7280; text-decoration: none;">Rentprompts.com</a>. All rights reserved.
+          © ${new Date().getFullYear()} <a href="https://rentprompts.com" style="color: #6B7280; text-decoration: none;">rentprompts.com</a>. All rights reserved.
         </p>
         <p style="font-size: 12px; color: #D1D5DB; margin-top: 6px;">
           This is an automated notification — please don’t reply to this email.

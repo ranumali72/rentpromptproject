@@ -55,7 +55,7 @@ export const applicantStatusUpdateTemplate = ({
           </div>
   
           <div style="text-align: center; padding: 15px; background-color: #eeeeee; font-size: 13px; color: #666;">
-            &copy; ${new Date().getFullYear()} <a href="https://rentprompts.com/" style="color: #666;">Rentprompts.com</a>. All rights reserved.
+            &copy; ${new Date().getFullYear()} <a href="https://rentprompts.com/" style="color: #666;">rentprompts.com</a>. All rights reserved.
           </div>
         </div>
       </div>

@@ -27,7 +27,7 @@ export const getProductStatusEmailHTML = ({
         
         <!-- Header -->
         <div style="text-align: center; background: linear-gradient(90deg, #1F2937, #111827); padding: 24px;">
-          <img src="${logoUrl}" alt="Rentprompts Logo" style="height: 60px;" />
+          <img src="${logoUrl}" alt="RentPrompts Logo" style="height: 60px;" />
         </div>
 
         <!-- Greeting -->
@@ -97,7 +97,7 @@ export const getProductStatusEmailHTML = ({
         <!-- Footer -->
         <div style="background-color: #F3F4F6; text-align: center; padding: 20px;">
           <p style="font-size: 13px; color: #6B7280;">
-            © ${new Date().getFullYear()} Rentprompts. All rights reserved.<br/>
+            © ${new Date().getFullYear()} RentPrompts. All rights reserved.<br/>
             <span style="font-size: 12px; color: #9CA3AF;">
               This is an automated email. Please do not reply directly.
             </span>

@@ -257,15 +257,15 @@ export default function CommunityEngagement() {
             >
                 <Zap className="w-3 h-3" /> Community Features
             </motion.div> */}
-            <motion.h2 
+            <motion.h1 
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.1 }}
-                className="text-3xl md:text-5xl font-black tracking-tight"
+                className="text-4xl md:text-6xl font-black tracking-tight"
             >
                 Compete, Remix & <span className="text-secondary-foreground">Win Rewards</span>
-            </motion.h2>
+            </motion.h1>
             
             {/* Season Badge */}
             <motion.div

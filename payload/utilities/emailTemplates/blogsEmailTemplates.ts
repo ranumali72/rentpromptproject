@@ -57,7 +57,7 @@ export const blogsEmailTemplate = ({
       
       <!-- Header -->
       <div style="background: linear-gradient(90deg, #1F2937, #111827); padding: 24px; text-align: center;">
-        <img src="${logoUrl}" alt="Rentprompts Logo" style="height: 50px;" />
+        <img src="${logoUrl}" alt="RentPrompts Logo" style="height: 50px;" />
       </div>
 
       <!-- Content -->
@@ -97,7 +97,7 @@ export const blogsEmailTemplate = ({
       <!-- Footer -->
       <div style="background: #F9FAFB; padding: 20px; text-align: center;">
         <p style="font-size: 13px; color: #9CA3AF; margin: 0;">
-          © ${new Date().getFullYear()} Rentprompts. All rights reserved.
+          © ${new Date().getFullYear()} RentPrompts. All rights reserved.
         </p>
         <p style="font-size: 12px; color: #D1D5DB; margin: 4px 0 0;">
           This is an automated message. Please do not reply directly.
