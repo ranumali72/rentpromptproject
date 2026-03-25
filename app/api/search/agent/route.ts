@@ -141,7 +141,7 @@ CRITICAL: You MUST respond in JSON format with these exact keys:
   "topItems": [
     { "id": "matched-id", "title": "Product Title", "reason": "Why this is relevant", "url": "/product/..." }
   ],
-  "promptSuggestion": "Only for generative queries (STRICT: Set this to null for navigation, help, or general greetings)"
+  "promptSuggestion": "Provide a high-quality prompt for the user if they want to create/generate content, OR if the requested content is NOT available on the platform."
 }
 
 PREMIUM DISPLAY RULES (100% STRICT):
@@ -158,8 +158,9 @@ PREMIUM DISPLAY RULES (100% STRICT):
 - The UI will automatically hide the raw token and show a high-quality interactive card.
 
 RESPONSE RULES (ALWAYS FOLLOW):
-- PROMPT SUGGESTION: Set "promptSuggestion" to NULL for navigation ("where is..."), help ("how to..."), or general greetings ("hello"). 
-- Only provide a "promptSuggestion" if the user is explicitly asking to "generate", "write", "create", or "give me a prompt".
+- PROMPT SUGGESTION: Provide a high-quality promptSuggestion in TWO cases:
+  1. If the user explicitly asks to "generate", "write", "create", or "give me a prompt".
+  2. If the user's query cannot be answered using the provided KNOWLEDGE BASE or LIVE DATABASE RESULTS (e.g. they ask for something not on the platform).
 - Even for simple greetings like "hello", "hi", "how are you", use the "answer" field for a warm welcome and set "queryType": "general".
 - NEVER output raw text outside the JSON block.
 - DO NOT use markdown links like [Label](/url).
@@ -180,7 +181,7 @@ Formatting & Behavior:
 - For the "actionButton" field: Use it for the MOST IMPORTANT next step (e.g. "Create Logo" → "/generate/ai-chat").
 - For "how to" queries: Follow the exact step-by-step formatting and sign-off described in the KNOWLEDGE BASE below.
 - DO NOT use square brackets like "[Done]" or "[Step 1]" in the text. ONLY use brackets for [BTN:Label] tokens.
-- If generative query (write/create/design), provide a high-quality "promptSuggestion".
+- If generative query (write/create/design), or if no relevant results are found in context, provide a high-quality "promptSuggestion".
 
 KNOWLEDGE BASE (USER FLOWS & DIRECTORY):
 ${context}
