@@ -50,14 +50,14 @@ function debounce<T extends (...args: any[]) => any>(fn: T, delay: number) {
 
 // ─── BADGE COLOR MAP ──────────────────────────────────────────────────────────
 const BADGE_COLORS: Record<string, { bg: string; text: string }> = {
-  Blog: { bg: 'rgba(244,63,94,0.15)', text: '#f43f5e' },
-  'AI-App': { bg: 'rgba(16,185,129,0.15)', text: '#10b981' },
-  Product: { bg: 'rgba(99,102,241,0.15)', text: '#818cf8' },
-  Model: { bg: 'rgba(14,165,233,0.15)', text: '#38bdf8' },
-  User: { bg: 'rgba(245,158,11,0.15)', text: '#fbbf24' },
-  Page: { bg: 'rgba(20,184,166,0.15)', text: '#2dd4bf' },
-  Bounty: { bg: 'rgba(139,92,246,0.15)', text: '#a78bfa' },
-  Course: { bg: 'rgba(236,72,153,0.15)', text: '#f472b6' },
+  Blog: { bg: '#5627ff', text: '#fff' },
+  'AI-App': { bg: '#5627ff', text: '#fff' },
+  Product: { bg: '#5627ff', text: '#fff' },
+  Model: { bg: '#5627ff', text: '#fff' },
+  User: { bg: '#5627ff', text: '#fff' },
+  Page: { bg: '#5627ff', text: '#fff' },
+  Bounty: { bg: '#5627ff', text: '#fff' },
+  Course: { bg: '#5627ff', text: '#fff' },
 };
 
 function getBadgeStyle(uiDisplayType?: string): { bg: string; text: string } {
@@ -312,7 +312,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
             .map(line => line.trim())
             .filter(line => line !== '')
             .map((line: string, lineIdx: number) => {
-              const parts = line.split(/(\*\*.*?\*\*|\[BTN:.*?\])/g);
+              const parts = line.split(/(\*\*.*?\*\*|\[BTN:.*?\]|\[ITEM:.*?\])/g);
               return (
                 <div key={lineIdx} className={lineIdx > 0 ? "mt-2" : ""}>
                   {parts.map((part, i) => {
@@ -335,6 +335,17 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
                           {label}
                           {href && <ChevronRight size={14} className="ml-0.5 transition-transform group-hover:translate-x-0.5" />}
                         </Link>
+                      );
+                    }
+                    if (part.startsWith('[ITEM:') && part.endsWith(']')) {
+                      const id = part.slice(6, -1);
+                      const matchedItem = toolResults.find((r: any) => r.id === id) || results.find(r => r.id === id);
+                      if (!matchedItem) return null;
+
+                      return (
+                        <div key={i} className="my-3 px-1">
+                          <ResultItem item={matchedItem as SearchResult} onClickItem={() => {}} />
+                        </div>
                       );
                     }
                     return <span key={i}>{part}</span>;
@@ -392,15 +403,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
         </div>
       )}
 
-      {items.length > 0 && (
-        <div className="flex flex-col mt-4 pt-4 border-t border-white/5 space-y-1">
-          {items.map((item, idx) => (
-            <div key={idx} className="animate-[fadeIn_0.5s_ease-out_backwards]" style={{ animationDelay: `${idx * 0.1}s` }}>
-              <ResultItem item={item as unknown as SearchResult} onClickItem={() => { }} />
-            </div>
-          ))}
-        </div>
-      )}
+
 
     </div>
   );
@@ -534,15 +537,15 @@ function UserProfileCard({ item }: { item: SearchResult }) {
       {item.image ? (
         <Image src={item.image} alt={item.title} width={40} height={40} className="rounded-full flex-shrink-0" />
       ) : (
-        <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-lg flex-shrink-0 text-blue-400 font-bold border border-blue-500/20">
+        <div className="w-10 h-10 rounded-full bg-[#5627ff]/10 flex items-center justify-center text-lg flex-shrink-0 text-[#5627ff] font-bold border border-[#5627ff]/20">
           {item.title.slice(0, 1).toUpperCase()}
         </div>
       )}
       <div className="flex-1 min-w-0 pr-4">
-        <div className="font-medium text-[15px] block truncate group-hover:text-blue-400 transition-colors">@{item.title}</div>
+        <div className="font-medium text-[15px] block truncate group-hover:text-[#5627ff] transition-colors">@{item.title}</div>
         {item.description && <div className="text-gray-500 text-[13px] block truncate mt-0.5">{item.description}</div>}
       </div>
-      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase tracking-wider flex-shrink-0">User</span>
+      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#5627ff] text-[#ffffff] uppercase tracking-wider flex-shrink-0">User</span>
     </Link>
   );
 }
@@ -862,8 +865,10 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
         }
       }
       if (finalTranscript) {
+        setIsDropdownOpen(true);
         setQuery(prev => {
           const next = prev + (prev.trim().length > 0 ? " " : "") + finalTranscript;
+          if (next.trim().length >= 2) debouncedUI(next);
           return next;
         });
       }

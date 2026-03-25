@@ -13,34 +13,46 @@ import { Button } from "../ui/button";
 import { NotificationProvider } from "@/app/context/NotificationContext";
 import NotificationBell from "../notification/NotificationBell";
 
+const PHRASES = [
+  "Where is my profile...",
+  "How to sell prompts...",
+  "Find AI-apps...",
+  "Discover users...",
+  "Search blogs...",
+  "Ask me anything...",
+];
+
 const TypingPlaceholder = () => {
   const [text, setText] = useState("");
   const [index, setIndex] = useState(0);
+  const [phraseIndex, setPhraseIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
-  const fullText = "Ask me anything...";
-  const typingSpeed = isDeleting ? 100 : 100;
+  const currentPhrase = PHRASES[phraseIndex];
+  const typingSpeed = isDeleting ? 50 : 100;
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      if (!isDeleting && index < fullText.length) {
-        setText(fullText.slice(0, index + 1));
+      if (!isDeleting && index < currentPhrase.length) {
+        setText(currentPhrase.slice(0, index + 1));
         setIndex(index + 1);
       } else if (isDeleting && index > 0) {
-        setText(fullText.slice(0, index - 1));
+        setText(currentPhrase.slice(0, index - 1));
         setIndex(index - 1);
-      } else if (index === fullText.length) {
-        setIsDeleting(true);
+      } else if (index === currentPhrase.length) {
+        // Pause before deleting
+        setTimeout(() => setIsDeleting(true), 2000);
       } else if (index === 0 && isDeleting) {
         setIsDeleting(false);
+        setPhraseIndex((prev) => (prev + 1) % PHRASES.length);
       }
     }, typingSpeed);
     return () => clearTimeout(timeout);
-  }, [index, isDeleting, typingSpeed]);
+  }, [index, isDeleting, typingSpeed, currentPhrase]);
 
   return (
-    <span className="text-white text-sm max-sm:text-xs font-semibold ml-2 overflow-hidden whitespace-nowrap">
+    <span className="text-[#a1a1aa] text-sm max-sm:text-xs font-semibold ml-2 overflow-hidden whitespace-nowrap">
       {text}
-      <span className="animate-pulse ml-0.5 text-white">|</span>
+      <span className="animate-pulse ml-0.5 text-[#a1a1aa]">|</span>
     </span>
   );
 };
@@ -87,11 +99,14 @@ const Navbar = ({ user }) => {
   useEffect(() => {
     if (menuOpen || searchOpen) {
       document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "auto";
+      document.documentElement.style.overflow = "auto";
     }
     return () => {
       document.body.style.overflow = "auto";
+      document.documentElement.style.overflow = "auto";
     };
   }, [menuOpen, searchOpen]);
 
@@ -138,7 +153,7 @@ const Navbar = ({ user }) => {
                       onClick={() => { setSearchOpen(true); setMenuOpen(false); }} 
                       className="flex items-center h-8 border border-input bg-background rounded-md px-3 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all max-w-[150px] overflow-hidden"
                     >
-                      <Search className="h-4 w-4 text-white shrink-0" />
+                      <Search className="h-4 w-4 text-[#a1a1aa] shrink-0" />
                       <TypingPlaceholder />
                     </div>
                   ) : null
@@ -178,7 +193,7 @@ const Navbar = ({ user }) => {
                       onClick={() => { setSearchOpen(true); setMenuOpen(false); }} 
                       className="hidden lg:flex items-center border border-input bg-background rounded-md h-11 px-4 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all mr-6 min-w-[280px]"
                     >
-                      <Search className="h-5 w-5 text-white shrink-0" />
+                      <Search className="h-5 w-5 text-[#a1a1aa] shrink-0" />
                       <TypingPlaceholder />
                     </div>
                   ) : null
@@ -339,7 +354,7 @@ const Navbar = ({ user }) => {
                 onClick={(e) => e.stopPropagation()}
                 className="absolute left-[var(--sidebar-width,0px)] w-[calc(100%-var(--sidebar-width,0px))] flex justify-center pointer-events-none"
               >
-                <div className="px-4 w-full flex justify-center md:w-1/2 max-md:max-w-96 pointer-events-auto mt-6">
+                <div className="px-4 w-full flex justify-center md:w-1/2 max-md:max-w-96 pointer-events-auto mt-6 ml-[9px]">
                   <SearchWrapper onClose={() => setSearchOpen(false)} />
                 </div>
               </div>

@@ -1,4 +1,4 @@
-import { streamText, toDataStreamResponse } from "ai";
+import { streamText } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { retrieveRelevantChunks } from "@/lib/rag/vector-index";
 
@@ -21,8 +21,8 @@ async function fetchAgentKnowledge() {
 
 function getPreFilterResponse(query: string) {
   const q = query.toLowerCase().trim();
-  const GREETINGS = ["hi", "hello", "hey", "hola", "namaste", "gm", "gn", "good morning", "good evening"];
-  const THANKS = ["thanks", "thank you", "dhanyawad", "shukriya", "obrigado", "nice", "cool", "wow"];
+  const GREETINGS = ["hi", "hello", "hey", "hola", "namaste", "gm", "gn", "good morning", "good evening", "hi agent", "hello agent", "anyone there", "test"];
+  const THANKS = ["thanks", "thank you", "dhanyawad", "shukriya", "obrigado", "nice", "cool", "wow", "great"];
 
   if (GREETINGS.some(g => q === g || q.startsWith(g + " "))) {
     return {
@@ -59,24 +59,6 @@ export async function POST(req: Request) {
 
     if (!userQuery) {
       return new Response("Query is required", { status: 400 });
-    }
-
-    // ── STEP 1: Zero-cost pre-filter ──────────
-    const preFilterResponse = getPreFilterResponse(userQuery);
-    if (preFilterResponse) {
-      const encoder = new TextEncoder();
-      const stream = new ReadableStream({
-        start(controller) {
-          controller.enqueue(encoder.encode(`0:${JSON.stringify(preFilterResponse)}\n`));
-          controller.close();
-        },
-      });
-      return new Response(stream, {
-        headers: {
-          "Content-Type": "text/event-stream",
-          "X-Vercel-AI-Data-Stream": "v1",
-        },
-      });
     }
 
     // ── STEP 2: Fetch dynamic knowledge and build real-time chunks ──────────
@@ -156,15 +138,38 @@ CRITICAL: You MUST respond in JSON format with these exact keys:
   "answer": "Your detailed answer",
   "actionButton": { "label": "Button Label", "href": "/exact-url-from-knowledge-base" },
   "suggestedSearches": ["q1", "q2"],
-  "queryType": "how-to" | "general" | "generative" | "irrelevant",
-  "promptSuggestion": "Only for generative queries"
+  "topItems": [
+    { "id": "matched-id", "title": "Product Title", "reason": "Why this is relevant", "url": "/product/..." }
+  ],
+  "promptSuggestion": "Only for generative queries (STRICT: Set this to null for navigation, help, or general greetings)"
 }
 
+PREMIUM DISPLAY RULES (100% STRICT):
+- YOU MUST ALWAYS RESPOND WITH THE JSON OBJECT ABOVE. 
+- NEVER use markdown links like [Label](/url) for ANY platform items (Blogs, Bounties, Products, Apps, Creators/Users, Courses).
+- ALWAYS use the token [ITEM:id] where "id" is the unique identifier from the search results.
+- INLINE RENDERING (MANDATORY): If search results are provided in the context below, YOU MUST select at least 3-4 top results and include them in your "answer" field using the [ITEM:id] token.
+- NEVER just give a general summary if specific results are available. PROACTIVELY suggest and link to them.
+- Example format: 
+  1. Title of Item: Brief summary here.
+  [ITEM:matched_id_1]
+  2. Another Item: Brief summary here.
+  [ITEM:matched_id_2]
+- The UI will automatically hide the raw token and show a high-quality interactive card.
+
+RESPONSE RULES (ALWAYS FOLLOW):
+- PROMPT SUGGESTION: Set "promptSuggestion" to NULL for navigation ("where is..."), help ("how to..."), or general greetings ("hello"). 
+- Only provide a "promptSuggestion" if the user is explicitly asking to "generate", "write", "create", or "give me a prompt".
+- Even for simple greetings like "hello", "hi", "how are you", use the "answer" field for a warm welcome and set "queryType": "general".
+- NEVER output raw text outside the JSON block.
+- DO NOT use markdown links like [Label](/url).
+- Use [ITEM:id] for inline interactive cards for Blogs, Bounties, Products, Apps, and Users.
+
 CONTENT SAFETY RULES (STRICT):
-- If the query is about NS FW / Adult content, Gambling, Illegal activities, or Hate speech:
-  1. DO NOT generate promptSuggestion.
-  2. Answer: "I'm sorry, but I cannot assist with that request as it violates our content safety or community policies."
-  3. Set queryType to "irrelevant", actionButton: null.
+- GREETINGS: If the user simply says "hello", "hi", "how are you", or similar, respond with a warm welcome to RentPrompts and ask how you can specifically help them find AI tools or content.
+- ONLY block content if it is related to: NS FW / Adult content, Gambling, Illegal activities, or Hate speech.
+- PLATFORM ECONOMICS: Queries about Earning money, Payouts, Withdrawals, Subscriptions, Credits, or Commissions are strictly ALLOWED.
+- CRITICAL: Never say "I cannot provide specific payout instructions". Instead, search the Knowledge Base below for "Merchant Payout" or "Seller Dashboard" and provide those exact steps.
 - For ALL other queries (including general or vague ones): ALWAYS try to provide a helpful answer, search the platform, or guide the user to relevant sections (Marketplace, Generate, Blogs, etc.).
 
 Formatting & Behavior:

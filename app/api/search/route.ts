@@ -86,6 +86,10 @@ const COLLECTION_KEYWORDS: Record<string, string> = {
   models: 'models',
   user: 'users',
   users: 'users',
+  creator: 'users',
+  creators: 'users',
+  expert: 'users',
+  experts: 'users',
   course: 'courses',
   courses: 'courses',
   academy: 'courses',
@@ -221,6 +225,10 @@ export async function GET(req: Request) {
       'assets': 'asset',
       'models': 'model',
       'users': 'user',
+      'creator': 'user',
+      'creators': 'user',
+      'experts': 'user',
+      'expert': 'user',
       'bounties': 'bounty',
       'courses': 'course',
       'academy': 'course',
@@ -468,11 +476,72 @@ export async function GET(req: Request) {
     // ─── FILTER WRONG-COLLECTION RESULTS ────────────────────────────────────
     // When query is an exact collection keyword (e.g. "blogs", "rapps"), remove
     // items from the wrong collection (they have score=0 from scoreResult).
-    const q = query.toLowerCase().trim();
-    const targetCollection = COLLECTION_KEYWORDS[q];
+    const qLowerTrimmed = query.toLowerCase().trim();
+    let expectedCollectionForFilter: string | null = null;
+    const sortedKeywordsForFilter = Object.keys(COLLECTION_KEYWORDS).sort((a, b) => b.length - a.length);
+    for (const key of sortedKeywordsForFilter) {
+      const regex = new RegExp(`\\b${key}\\b`, 'i');
+      if (regex.test(qLowerTrimmed)) {
+        expectedCollectionForFilter = COLLECTION_KEYWORDS[key];
+        break;
+      }
+    }
+
     let finalResults = filteredByPrice;
-    if (targetCollection) {
+    if (expectedCollectionForFilter) {
+      // If a category was specifically requested, only show items with a positive score
+      // for that category (scoreResult would have tanked irrelevant items to 0)
       finalResults = filteredByPrice.filter((r: any) => (r._score || 0) > 0);
+
+      // --- FALLBACK SEARCH IF EMPTY ---
+      // If we detected a category intent (e.g. "top courses") and got NO results that match the exact query
+      // but are in that category, do a broader search using ONLY the category keyword itself.
+      if (finalResults.length === 0) {
+        const fallbackResponse = await fetch(
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/globalSearch?query=${encodeURIComponent(expectedCollectionForFilter)}&limit=5&depth=1`,
+            {
+              method: 'GET',
+              headers: {
+                'Content-Type': 'application/json',
+                'Cookie': cookieHeader,
+              },
+            }
+          );
+        if (fallbackResponse.ok) {
+            const { results: fallbackResults } = await fallbackResponse.json();
+            // Filter only the relevant collection from fallback results
+            const relevantFallback = fallbackResults.filter((r: any) => r._collection === expectedCollectionForFilter);
+            // Re-transform and manually boost scores for these items so they are shown
+            if (relevantFallback.length > 0) {
+               // Use the same transformation logic — ideally this should be a shared function
+               // but we'll manually push them for now to fix the UX quickly
+               const transformedFallback = relevantFallback.map((doc: any) => {
+                   const config = COLLECTION_CONFIG[expectedCollectionForFilter!];
+                   if (!config) return null;
+                   
+                   // Simplified title/url extraction for fallback fix
+                   const titleField = config.titleField.split('.').reduce((obj, key) => obj?.[key], doc) || 'Untitled';
+                   const slug = doc.slug || doc.id;
+                   const url = doc._collection === 'bounties' ? `https://rentprompts.ai/bounties/${slug}` : `/${config.type}/${slug}`;
+
+                   return {
+                     id: doc.id,
+                     title: titleField,
+                     url: url,
+                     image: Array.isArray(doc[config.imageField || '']) ? doc[config.imageField || ''][0]?.image?.url : doc[config.imageField || '']?.url,
+                     uiDisplayType: config.uiTypeLabel,
+                     _score: 1000, // Force to the top
+                     _collection: doc._collection,
+                     price: doc.price,
+                     coinsPerRun: doc.totalCost || doc.coinsPerRun || doc.cost,
+                     salesCount: doc.salesCount || doc.sales || (Array.isArray(doc.purchases) ? doc.purchases.length : 0),
+                     usesCount: doc.usesCount || doc.uses || doc.runCount || (Array.isArray(doc.purchases) ? doc.purchases.length : 0),
+                   };
+               }).filter(Boolean);
+               finalResults = transformedFallback as any[];
+            }
+        }
+      }
     }
 
     return NextResponse.json({ results: finalResults, page, totalPages: totalPages || 1, hasNextPage: hasNextPage || false });
