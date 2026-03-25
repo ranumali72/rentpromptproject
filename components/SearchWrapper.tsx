@@ -282,12 +282,19 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
     }
   }
 
-  const actionButton = parsed.actionButton;
+  let actionButton = parsed.actionButton;
+  if (!actionButton && lastAssistantMessage) {
+    const text = lastAssistantMessage.content;
+    const btnMatch = text.match(/"actionButton"\s*:\s*{\s*"label"\s*:\s*"((?:[^"\\]|\\.)*)",\s*"href"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+    if (btnMatch) {
+      actionButton = { label: btnMatch[1], href: btnMatch[2] };
+    }
+  }
   const items = parsed.topItems || [];
   const suggestions = parsed.suggestedSearches || [];
 
   return (
-    <div className="bg-black/40 rounded-[20px] p-5 mb-2 border border-white/5">
+    <div className="bg-white/[0.03] backdrop-blur-md rounded-[20px] p-5 mb-2 border border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
       <div className="flex items-center gap-2 mb-3">
         <div className="bg-gradient-to-r from-blue-500 to-violet-500 bg-clip-text text-transparent font-bold text-sm tracking-wide flex items-center gap-1.5">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-blue-500"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" /></svg>
@@ -323,14 +330,10 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
                           href={href || '#'}
                           target={href ? "_blank" : undefined}
                           rel={href ? "noopener noreferrer" : undefined}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 mx-1 relative -top-0.5 rounded-lg text-[13px] font-bold transition-all duration-300 border ${
-                            href 
-                              ? "bg-blue-500/20 text-blue-400 border-blue-500/30 hover:bg-blue-500/30 hover:scale-105 active:scale-95 animate-token-pulse shadow-[0_0_15px_rgba(59,130,246,0.2)]" 
-                              : "bg-white/10 text-gray-300 border-white/10 cursor-default opacity-80"
-                          }`}
+                          className="inline-flex items-center text-[#818cf8] font-bold hover:text-indigo-300 transition-all border-b border-indigo-500/20 hover:border-indigo-500 mx-1 group"
                         >
                           {label}
-                          {href && <ChevronRight size={12} className="opacity-70" />}
+                          {href && <ChevronRight size={14} className="ml-0.5 transition-transform group-hover:translate-x-0.5" />}
                         </Link>
                       );
                     }
@@ -432,10 +435,10 @@ function NoResultsCard({ query, trending, onChipClick }: { query: string; trendi
           ))}
         </div>
       )}
-      <div className="flex gap-2 flex-wrap justify-center mt-6 mb-2">
+      <div className="flex gap-2 flex-wrap justify-center mt-6 mb-2 sugg-grid">
         {POPULAR_CHIPS.map(chip => (
           <button key={chip} onClick={() => onChipClick(chip)}
-            className="px-4 py-1.5 bg-white/5 border border-white/5 rounded-full text-gray-300 text-xs font-medium cursor-pointer hover:bg-white/10 hover:text-white transition-colors">
+            className="px-4 py-1.5 bg-white/5 border border-white/5 rounded-full text-gray-300 text-xs font-medium cursor-pointer hover:bg-white/10 hover:text-white transition-colors sugg-pill">
             {chip}
           </button>
         ))}
@@ -490,7 +493,7 @@ function ResultItem({ item, onClickItem }: { item: SearchResult; onClickItem: (i
       href={item.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex px-4 py-3 rounded-[16px] hover:bg-white/5 cursor-pointer items-center transition-colors mb-1"
+      className="flex px-4 py-3 rounded-[16px] hover:bg-white/5 cursor-pointer items-center transition-colors mb-1 result-row"
       onClick={() => onClickItem(item)}
     >
       {item.image ? (
@@ -505,18 +508,18 @@ function ResultItem({ item, onClickItem }: { item: SearchResult; onClickItem: (i
         </div>
       )}
       <div className="flex-1 min-w-0 pr-4">
-        <span className="text-white font-medium text-[15px] block truncate">{item.title}</span>
+        <span className="text-white font-medium text-[15px] block truncate result-title">{item.title}</span>
         {subtitle && (
-          <span className="text-gray-500 text-[13px] block truncate">{subtitle}</span>
+          <span className="text-gray-500 text-[13px] block truncate result-sub">{subtitle}</span>
         )}
       </div>
       <div className="flex items-center gap-3 flex-shrink-0">
         {item.uiDisplayType && (
-          <span style={{ padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 700, background: badgeStyle.bg, color: badgeStyle.text, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          <span className="result-badge" style={{ padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 700, background: badgeStyle.bg, color: badgeStyle.text, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             {item.uiDisplayType}
           </span>
         )}
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-600">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-600 result-arrow">
           <path d="m9 18 6-6-6-6" />
         </svg>
       </div>
@@ -553,7 +556,7 @@ const PLACEHOLDER_TEXTS = [
 ];
 
 // ─── MAIN AUTOCOMPLETE COMPONENT ─────────────────────────────────────────────
-const Autocomplete = () => {
+const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -561,6 +564,7 @@ const Autocomplete = () => {
   const [trending, setTrending] = useState<SearchResult[]>([]);
   const [placeholder, setPlaceholder] = useState(PLACEHOLDER_TEXTS[0]);
   const [focusedIndex, setFocusedIndex] = useState(-1);
+  const [ghostSuggestion, setGhostSuggestion] = useState("");
   const [navMap, setNavMap] = useState<any[]>([]);
   const [isAgentLoading, setIsAgentLoading] = useState(false);
   const [agentFoundResults, setAgentFoundResults] = useState(false);
@@ -790,7 +794,28 @@ const Autocomplete = () => {
     }
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value);
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    setQuery(val);
+
+    if (val.trim().length >= 2) {
+      // Find a suggestion from navMap or current results
+      const match = navMap.find(n => n.label.toLowerCase().startsWith(val.toLowerCase()));
+      if (match) {
+        // Only suggest if the match is longer than the query
+        setGhostSuggestion(val + match.label.slice(val.length));
+      } else {
+        const resultMatch = results.find(r => r.title.toLowerCase().startsWith(val.toLowerCase()));
+        if (resultMatch) {
+          setGhostSuggestion(val + resultMatch.title.slice(val.length));
+        } else {
+          setGhostSuggestion("");
+        }
+      }
+    } else {
+      setGhostSuggestion("");
+    }
+  };
 
   const handleClearQuery = () => {
     setQuery("");
@@ -887,6 +912,14 @@ const Autocomplete = () => {
   // ─── KEYBOARD NAVIGATION ────────────────────────────────────────────────────
   const navigableResults = results.filter(r => r._collection !== 'search-concepts' && r._collection !== 'how-to-guides');
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // 1. Handle Tab or ArrowRight for ghostSuggestion
+    if ((e.key === 'Tab' || e.key === 'ArrowRight') && ghostSuggestion) {
+      e.preventDefault();
+      setQuery(ghostSuggestion);
+      setGhostSuggestion("");
+      return;
+    }
+
     if (!isDropdownOpen) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -921,6 +954,35 @@ const Autocomplete = () => {
   useEffect(() => {
     setAgentFoundResults(false);
   }, [query]);
+
+  // ─── MOBILE RESPONSIVE HOOKS ────────────────────────────────────────────────
+  useEffect(() => {
+    if (isDropdownOpen) {
+      const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
+      if (isMobile) {
+        setTimeout(() => {
+          inputRef.current?.focus();
+        }, 100);
+      }
+    }
+  }, [isDropdownOpen]);
+
+  useEffect(() => {
+    if (isDropdownOpen && typeof window !== 'undefined' && window.innerWidth <= 768) {
+      document.body.style.overflow = 'hidden';
+      document.body.style.position = 'fixed';
+      document.body.style.width = '100%';
+    } else {
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
+    };
+  }, [isDropdownOpen]);
 
   // ─── INTENT LOGIC ──────────────────────────────────────────────────────────
   const trimmedQuery = query.trim().toLowerCase();
@@ -1114,37 +1176,121 @@ const Autocomplete = () => {
         .animate-token-pulse {
           animation: tokenPulse 2s infinite;
         }
+
+        /* MOBILE CSS */
+        @media (max-width: 768px) {
+          .search-popup {
+            position: fixed !important;
+            top: 75px !important;
+            left: 12px !important;
+            right: 12px !important;
+            width: auto !important;
+            max-width: none !important;
+            border-radius: 28px !important;
+            border: 1px solid #3f3f46 !important;
+            margin: 0 !important;
+            z-index: 1000 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+            background: #0d0d0f !important;
+            box-shadow: 0 12px 60px rgba(0,0,0,0.8) !important;
+          }
+          .search-popup input,
+          .search-typed {
+            font-size: 16px !important;
+          }
+          .search-input-row {
+            padding: 10px 16px !important;
+            min-height: 52px !important;
+          }
+          .sugg-grid {
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            scrollbar-width: none !important;
+            padding-bottom: 4px !important;
+            justify-content: flex-start !important;
+          }
+          .sugg-grid::-webkit-scrollbar { display: none !important; }
+          .sugg-pill {
+            flex-shrink: 0 !important;
+            white-space: nowrap !important;
+            min-height: 34px !important;
+          }
+          .search-results {
+            max-height: 70vh !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            padding: 0 4px !important;
+          }
+          .result-row {
+            padding: 10px 16px !important;
+            min-height: 52px !important;
+          }
+          .search-footer { display: none !important; }
+          .search-close-mobile { display: flex !important; }
+          .search-icon-btn {
+            width: 20px !important;
+            height: 20px !important;
+            min-width: 0 !important;
+            min-height: 0 !important;
+            margin-right: 8px !important;
+          }
+          .result-arrow { display: none !important; }
+          .search-backdrop {
+            position: fixed !important;
+            inset: 0 !important;
+            background: rgba(0, 0, 0, 0.75) !important;
+            z-index: 999 !important;
+            backdrop-filter: blur(10px) !important;
+            -webkit-backdrop-filter: blur(10px) !important;
+          }
+          @media (max-width: 380px) {
+            .result-badge { display: none !important; }
+          }
+        }
+        .search-close-mobile { display: none; }
       `}</style>
-      <form onSubmit={handleSubmit} className="relative w-full max-w-3xl h-14 z-50">
+      {isDropdownOpen && <div className="search-backdrop lg:hidden" onClick={() => setIsDropdownOpen(false)} />}
+      <form onSubmit={handleSubmit} className="relative w-full max-w-[763px] h-14 z-50">
         <div
-          className={`absolute top-0 left-0 right-0 bg-[#1c1c1e] text-white overflow-hidden border transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${isDropdownOpen && query.trim().length >= 2
+          className={`absolute top-0 left-0 right-0 bg-black text-white overflow-hidden border transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] search-popup ${isDropdownOpen && query.trim().length >= 2
             ? 'rounded-[32px] pt-2 pb-4 border-white/10 shadow-[0_0_50px_rgba(255,255,255,0.05)]'
             : 'rounded-full pt-0 pb-0 border-white/10 shadow-[0_0_50px_rgba(255,255,255,0.05)] hover:bg-[#202022]'
             }`}
         >
-          <div className={`relative flex items-center px-6 h-14 border-b transition-colors duration-400 ${isDropdownOpen && query.trim().length >= 2 ? 'border-white/5 mb-2' : 'border-transparent'}`}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-3 text-gray-400"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-            <input
-              ref={inputRef}
-              type="text"
-              placeholder={placeholder}
-              value={query}
-              onChange={handleInputChange}
-              onFocus={() => {
-                if (query.trim().length >= 2) {
-                  setIsDropdownOpen(true);
-                  if (results.length === 0 && !isLoading) debouncedUI(query);
-                }
-              }}
-              onKeyDown={handleKeyDown}
-              className={`text-white bg-transparent w-full focus:outline-none text-[17px] font-medium placeholder-gray-500 transition-colors ${query.trim() && !isLoading ? 'pr-24' : 'pr-12'}`}
-              aria-autocomplete="list"
-              aria-expanded={isDropdownOpen}
-              aria-controls="search-results-dropdown"
-            />
+          <div className={`relative flex items-center px-6 h-14 border-b transition-colors duration-400 search-input-row ${isDropdownOpen && query.trim().length >= 2 ? 'border-white/5 mb-2' : 'border-transparent'}`}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-3 text-gray-400 search-icon-btn"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+            <div className="relative flex-1">
+              {/* Ghost Suggestion Layer */}
+              {ghostSuggestion && (
+                <div className="absolute inset-0 pointer-events-none text-[17px] font-medium text-white/20 flex items-center search-typed">
+                  {ghostSuggestion}
+                </div>
+              )}
+              <input
+                ref={inputRef}
+                type="text"
+                placeholder={placeholder}
+                value={query}
+                onChange={handleInputChange}
+                onFocus={() => {
+                  if (query.trim().length >= 2) {
+                    setIsDropdownOpen(true);
+                    if (results.length === 0 && !isLoading) debouncedUI(query);
+                  }
+                }}
+                onKeyDown={handleKeyDown}
+                className={`text-white bg-transparent w-full focus:outline-none text-[17px] font-medium placeholder-gray-500 transition-colors relative z-10 search-input ${query.trim() && !isLoading ? 'pr-24' : 'pr-12'}`}
+                aria-autocomplete="list"
+                aria-expanded={isDropdownOpen}
+                aria-controls="search-results-dropdown"
+              />
+            </div>
             {query.trim() && !isLoading && (
               <button type="button" onClick={handleClearQuery}
-                className="absolute inset-y-0 right-14 flex items-center focus:outline-none transition-colors"
+                className="absolute inset-y-0 right-14 flex items-center focus:outline-none transition-colors z-20"
                 aria-label="Clear search query">
                 <div className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center text-gray-400 hover:text-white transition-colors">
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
@@ -1154,7 +1300,7 @@ const Autocomplete = () => {
             <button
               type="button"
               onClick={handleVoiceInput}
-              className={`absolute inset-y-0 right-4 flex items-center focus:outline-none transition-all ${isListening ? 'text-blue-500 scale-110' : 'text-gray-400 hover:text-white'}`}
+              className={`absolute inset-y-0 right-4 flex items-center focus:outline-none transition-all z-20 ${isListening ? 'text-blue-500 scale-110' : 'text-gray-400 hover:text-white'}`}
               aria-label="Voice search"
             >
               <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${isListening ? 'bg-blue-500/20 animate-pulse' : 'bg-white/10'}`}>
@@ -1167,9 +1313,17 @@ const Autocomplete = () => {
             <div
               id="search-results-dropdown"
               ref={dropdownRef}
-              className="px-3 md:px-4 max-h-[75vh] min-h-[100px] overflow-y-auto no-scrollbar relative"
+              className="px-3 md:px-4 max-h-[75vh] min-h-[100px] overflow-y-auto no-scrollbar relative search-results"
             >
               {renderDropdown()}
+              <div className="search-close-mobile">
+                <button type="button" className="search-close-btn" onClick={() => {
+                  setIsDropdownOpen(false);
+                  onClose?.();
+                }}>
+                  Close
+                </button>
+              </div>
             </div>
           )}
         </div>

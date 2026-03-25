@@ -1,9 +1,8 @@
 // lib/rag/vector-index.ts
 // Pure JavaScript TF-IDF cosine similarity search.
-// No external model, no ESM issues, no API cost.
-// Uses Array.from() for full ES5/ES6 TypeScript target compatibility.
+// Refactored to support dynamic chunks from CMS.
 
-import { KB_CHUNKS } from "./kb-chunks";
+import { KB_CHUNKS as STATIC_CHUNKS } from "./kb-chunks";
 
 // ── STOP WORDS ─────────────────────────────────────────────────────────────
 const STOP_WORDS: Record<string, number> = {
@@ -30,21 +29,11 @@ function tokenize(text: string): string[] {
 // ── TF-IDF TYPES ───────────────────────────────────────────────────────────
 type TermMap = { [term: string]: number };
 
-interface VectorCache {
-  vectors: TermMap[];
-  df: TermMap;
-}
-
-let cache: VectorCache | null = null;
-
 // ── BUILD VECTORS ──────────────────────────────────────────────────────────
-function buildVectors(): VectorCache {
-  if (cache) return cache;
-
-  const tokenizedDocs = KB_CHUNKS.map(function(c) { return tokenize(c.content); });
+function buildVectors(chunks: any[]): { vectors: TermMap[], df: TermMap } {
+  const tokenizedDocs = chunks.map(function(c) { return tokenize(c.content); });
   const N = tokenizedDocs.length;
 
-  // Document frequency
   const df: TermMap = {};
   tokenizedDocs.forEach(function(doc) {
     const seen: Record<string, boolean> = {};
@@ -56,7 +45,6 @@ function buildVectors(): VectorCache {
     });
   });
 
-  // TF-IDF vectors
   const vectors: TermMap[] = tokenizedDocs.map(function(doc) {
     const tf: TermMap = {};
     doc.forEach(function(term) { tf[term] = (tf[term] || 0) + 1; });
@@ -64,13 +52,12 @@ function buildVectors(): VectorCache {
     const tfidf: TermMap = {};
     Object.keys(tf).forEach(function(term) {
       const idf = Math.log(N / (df[term] || 1) + 1);
-      tfidf[term] = (tf[term] / doc.length) * idf;
+      tfidf[term] = (tf[term] / Math.max(doc.length, 1)) * idf;
     });
     return tfidf;
   });
 
-  cache = { vectors, df };
-  return cache;
+  return { vectors, df };
 }
 
 // ── COSINE SIMILARITY ──────────────────────────────────────────────────────
@@ -88,9 +75,8 @@ function cosineSimilarity(a: TermMap, b: TermMap): number {
 }
 
 // ── QUERY EMBEDDING ────────────────────────────────────────────────────────
-function embedQuery(query: string): TermMap {
-  const { df } = buildVectors();
-  const N = KB_CHUNKS.length;
+function embedQuery(query: string, chunks: any[], df: TermMap): TermMap {
+  const N = chunks.length;
   const tokens = tokenize(query);
   const tf: TermMap = {};
   tokens.forEach(function(t) { tf[t] = (tf[t] || 0) + 1; });
@@ -106,12 +92,16 @@ function embedQuery(query: string): TermMap {
 // ── PUBLIC API ─────────────────────────────────────────────────────────────
 export function retrieveRelevantChunks(
   query: string,
-  topK: number = 4
-): typeof KB_CHUNKS {
-  const { vectors } = buildVectors();
-  const queryVec = embedQuery(query);
+  topK: number = 4,
+  dynamicChunks?: any[]
+): any[] {
+  // Use provided dynamic chunks or fall back to static ones
+  const chunks = dynamicChunks && dynamicChunks.length > 0 ? dynamicChunks : STATIC_CHUNKS;
+  
+  const { vectors, df } = buildVectors(chunks);
+  const queryVec = embedQuery(query, chunks, df);
 
-  const scored = KB_CHUNKS.map(function(chunk, i) {
+  const scored = chunks.map(function(chunk, i) {
     return { chunk, score: cosineSimilarity(queryVec, vectors[i]) };
   });
 

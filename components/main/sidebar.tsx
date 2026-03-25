@@ -103,6 +103,10 @@ export function SidebarComponent() {
   };
 
   useEffect(() => {
+    document.documentElement.style.setProperty("--sidebar-width", open ? "170px" : "0px");
+  }, [open]);
+
+  useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "b") {
         e.preventDefault();

@@ -13,6 +13,38 @@ import { Button } from "../ui/button";
 import { NotificationProvider } from "@/app/context/NotificationContext";
 import NotificationBell from "../notification/NotificationBell";
 
+const TypingPlaceholder = () => {
+  const [text, setText] = useState("");
+  const [index, setIndex] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const fullText = "Ask me anything...";
+  const typingSpeed = isDeleting ? 100 : 100;
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (!isDeleting && index < fullText.length) {
+        setText(fullText.slice(0, index + 1));
+        setIndex(index + 1);
+      } else if (isDeleting && index > 0) {
+        setText(fullText.slice(0, index - 1));
+        setIndex(index - 1);
+      } else if (index === fullText.length) {
+        setIsDeleting(true);
+      } else if (index === 0 && isDeleting) {
+        setIsDeleting(false);
+      }
+    }, typingSpeed);
+    return () => clearTimeout(timeout);
+  }, [index, isDeleting, typingSpeed]);
+
+  return (
+    <span className="text-white text-sm max-sm:text-xs font-semibold ml-2 overflow-hidden whitespace-nowrap">
+      {text}
+      <span className="animate-pulse ml-0.5 text-white">|</span>
+    </span>
+  );
+};
+
 const Navbar = ({ user }) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -30,6 +62,26 @@ const Navbar = ({ user }) => {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, [menuOpen]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // 1. Check for Cmd+K (Mac) or Ctrl+K (Other)
+      const isK = e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey);
+      // 2. Check for "/" if not typing in an input
+      const isSlash = e.key === '/' && 
+        document.activeElement?.tagName !== 'INPUT' && 
+        document.activeElement?.tagName !== 'TEXTAREA';
+
+      if (isK || isSlash) {
+        e.preventDefault();
+        setSearchOpen(true);
+        setMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [setSearchOpen, setMenuOpen]);
 
   // Prevent background scroll on overlays
   useEffect(() => {
@@ -50,9 +102,9 @@ const Navbar = ({ user }) => {
 
   // Animation variants
   const overlayVariants = {
-    initial: { height: 0 },
-    animate: { height: "100vh" },
-    exit: { height: 0 },
+    initial: { opacity: 0, y: -20 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -20 },
   };
 
   return (
@@ -82,10 +134,14 @@ const Navbar = ({ user }) => {
               <div className="flex items-center gap-2 lg:hidden">
                 {!isAiChat && (
                   !searchOpen ? (
-                    <Search className="text-2xl cursor-pointer searchanything" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
-                  ) : (
-                    <X className="text-3xl cursor-pointer" onClick={() => setSearchOpen(false)} />
-                  )
+                    <div 
+                      onClick={() => { setSearchOpen(true); setMenuOpen(false); }} 
+                      className="flex items-center h-8 border border-input bg-background rounded-md px-3 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all max-w-[150px] overflow-hidden"
+                    >
+                      <Search className="h-4 w-4 text-white shrink-0" />
+                      <TypingPlaceholder />
+                    </div>
+                  ) : null
                 )}
 
                 {user?.id ? (
@@ -118,10 +174,14 @@ const Navbar = ({ user }) => {
               <div className="hidden lg:flex items-center">
                 {!isAiChat && (
                   !searchOpen ? (
-                    <Search className="text-2xl cursor-pointer searchanything mr-4" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
-                  ) : (
-                    <X className="text-3xl cursor-pointer mr-4" onClick={() => setSearchOpen(false)} />
-                  )
+                    <div 
+                      onClick={() => { setSearchOpen(true); setMenuOpen(false); }} 
+                      className="hidden lg:flex items-center border border-input bg-background rounded-md h-11 px-4 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all mr-6 min-w-[280px]"
+                    >
+                      <Search className="h-5 w-5 text-white shrink-0" />
+                      <TypingPlaceholder />
+                    </div>
+                  ) : null
                 )}
 
                 {user?.id ? (
@@ -271,11 +331,17 @@ const Navbar = ({ user }) => {
               initial="initial"
               animate="animate"
               exit="exit"
-              transition={{ duration: 0.1 }}
-              className={`fixed top-[60px] left-0 w-full bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50`}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              onClick={() => setSearchOpen(false)}
+              className="fixed inset-0 top-[56px] h-screen z-40 pointer-events-auto transition-all duration-300"
             >
-              <div className="px-4 w-full justify-self-center mt-6 md:w-1/2 max-md:max-w-96">
-                <SearchWrapper />
+              <div 
+                onClick={(e) => e.stopPropagation()}
+                className="absolute left-[var(--sidebar-width,0px)] w-[calc(100%-var(--sidebar-width,0px))] flex justify-center pointer-events-none"
+              >
+                <div className="px-4 w-full flex justify-center md:w-1/2 max-md:max-w-96 pointer-events-auto mt-6">
+                  <SearchWrapper onClose={() => setSearchOpen(false)} />
+                </div>
               </div>
             </motion.div>
           )}
