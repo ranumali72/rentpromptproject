@@ -81,7 +81,8 @@ function HeroBoxes() {
   return (
     <div className="px-4 py-6 md:py-10 mx-auto relative">
       {/* --- Featured Models --- */}
-        <div className="mb-2 flex flex-col max-w-lg">
+      <div className="mb-2 flex items-end justify-between gap-4 flex-wrap">
+        <div className="flex flex-col max-w-lg">
           <h2 className="text-2xl md:text-4xl font-semibold text-secondary-foreground">
             Featured Models
           </h2>
@@ -90,6 +91,17 @@ function HeroBoxes() {
             and versatility across various creative and professional tasks.
           </p>
         </div>
+
+        {/* View All Models — pill button (purple border style) */}
+        <a
+          href="/generate/all-models"
+          className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none bg-secondary-foreground/10 border-secondary-foreground text-secondary-foreground shadow-[0_0_10px_rgba(167,139,250,0.2)]"
+           
+        >
+          View All Models
+          <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
 
       <div className="border-t-2 border-indigo-600 mt-4 relative">
         <div
@@ -123,11 +135,7 @@ function HeroBoxes() {
                 images={m.modelImage}
                 modelType={m.type}
                 modelName={m.organization}
-                href={
-                  m.type === "text"
-                    ? `/generate/${m.type}?id=${m.id}`
-                    : `/generate/${m.type}/${m?.slug}`
-                }
+                href={`/generate/${m.type}/${m?.slug}`}
                 footerClass="pb-0"
                 productCard={true}
               />
@@ -180,11 +188,7 @@ function HeroBoxes() {
                     images={m.modelImage}
                     modelType={m.type}
                     modelName={m.organization}
-                    href={
-                      m.type === "text"
-                        ? `/generate/${m.type}?id=${m.id}`
-                        : `/generate/${m.type}/${m?.slug}`
-                    }
+                    href={`/generate/${m.type}/${m?.slug}`}
                     footerClass="pb-1"
                     productCard={true}
                   />
