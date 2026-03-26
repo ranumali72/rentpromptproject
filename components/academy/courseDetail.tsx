@@ -986,63 +986,64 @@ export default function courseDetail({
                               }
                             `}</style>
 
-                            <div className="relative w-full md:max-w-md">
+                            <div className="relative md:max-w-md">
                               {/* Animated border glow */}
                               <div
                                 className="absolute -inset-[1px] rounded-2xl"
                                 style={{
-                                  background: "linear-gradient(135deg, #1d4ee05e, #c2b8d921, #1f23a7e8)",
-                                  animation: "border-glow 3s ease-in-out infinite",
-                                  borderRadius: "16px",
+                                  background:"transparent"
+                                  // background: "linear-gradient(135deg, #1d4ee05e, #c2b8d921, #1f23a7e8)",
+                                  // animation: "border-glow 3s ease-in-out infinite",
+                                  // borderRadius: "16px",
                                 }}
                               />
 
                               <div
-                                className="relative rounded-2xl overflow-hidden"
+                                className="relative rounded-2xl overflow-hidden "
                                 style={{
                                   // background: "rgba(10, 10, 20, 0.75)",
-                                  border: "1px solid rgba(99,102,241,0.3)",
+                                  // border: "1px solid rgba(99,102,241,0.3)",
                                   // backdropFilter: "blur(20px)",
                                 }}
                               >
                                 {/* Floating glow orb — decorative background */}
-                                <div
+                                {/* <div
                                   className="absolute top-2 right-4 w-24 h-24 rounded-full pointer-events-none"
                                   style={{
                                     background: "radial-gradient(circle, rgba(99,102,241,0.3), transparent 70%)",
                                     animation: "float-orb 4s ease-in-out infinite",
                                   }}
-                                />
-                                <div
+                                /> */}
+                                {/* <div
                                   className="absolute bottom-2 left-8 w-16 h-16 rounded-full pointer-events-none"
                                   style={{
                                     background: "radial-gradient(circle, rgba(139,92,246,0.2), transparent 70%)",
                                     animation: "float-orb 5s ease-in-out infinite 1s",
                                   }}
-                                />
+                                /> */}
 
                                 {/* Top shimmer bar with sweep animation */}
                                 <div className="relative h-[2px] w-full overflow-hidden">
-                                  <div
+                                  {/* <div
                                     className="h-full w-full"
                                     style={{
                                       background: "linear-gradient(90deg, transparent, #818cf8, #818cf8, transparent)",
                                     }}
-                                  />
+                                  /> */}
                                   {/* Sweep shine effect */}
-                                  <div
+                                  {/* <div
                                     className="absolute inset-0 w-1/3"
                                     style={{
                                       background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)",
                                       animation: "shimmer-sweep 2.5s ease-in-out infinite",
                                     }}
-                                  />
+                                  /> */}
                                 </div>
 
                                 <div className="relative px-6 py-5 md:px-7 md:py-6">
                                   {/* Live badge row */}
-                                  <div className="flex items-center justify-between mb-4">
-                                    <div
+                                  <div className="flex items-center justify-between ">
+                                    {/* <div
                                       className="flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest"
                                       style={{
                                         background: "rgba(99,102,241,0.20)",
@@ -1061,7 +1062,7 @@ export default function courseDetail({
                                         />
                                       </span>
                                       Live Course Schedule
-                                    </div>
+                                    </div> */}
                                     {(course as any)?.batchDetails && (
                                       <span
                                         className="text-[10px] font-bold px-3 py-1 rounded-full"
@@ -1077,21 +1078,22 @@ export default function courseDetail({
                                   </div>
 
                                   {/* Hero "Coming Soon" section */}
-                                  <div className="flex items-start gap-3 mb-3">
+                                  <div className="flex items-start gap-3 mb-0">
                                     {/* Left accent bar */}
                                     <div
-                                      className="w-1 md:w-1.5 rounded-full flex-shrink-0 mt-1"
+                                      className="w-1 md:w-1 rounded-full flex-shrink-0 mt-1"
                                       style={{
                                         height: "52px",
                                         background: "linear-gradient(180deg, #818cf8, #6366f1, #4f46e5)",
                                       }}
                                     />
                                     <div>
-                                      <p className="text-[9px] md:text-[10px] font-bold uppercase tracking-[0.25em] text-indigo-400 mb-1">
+                                      {/* <p className="text-[9px] md:text-[10px] font-bold uppercase tracking-[0.25em] text-secondary-foreground mb-1">
                                         🌟 Launching Soon
-                                      </p>
+                                      </p> */}
                                       <h3
-                                        className="text-3xl md:text-5xl font-black tracking-tight leading-none text-white"
+                                        className="text-2xl md:text-1xl font-black tracking-tight leading-none text-white mt-4
+                                        "
                                         style={{
                                           animation: "glow-pulse 3s ease-in-out infinite",
                                         }}
@@ -1102,13 +1104,13 @@ export default function courseDetail({
                                   </div>
 
                                   {/* Gradient underline */}
-                                  <div
+                                  {/* <div
                                     className="h-[1.5px] rounded-full mb-3 ml-4"
                                     style={{
                                       width: "70%",
                                       background: "linear-gradient(90deg, #6366f1, #8b5cf6, transparent)",
                                     }}
-                                  />
+                                  /> */}
 
                                   {/* Tagline */}
                                   <p className="text-[11px] md:text-xs font-medium text-white/40 tracking-wide ml-4">
