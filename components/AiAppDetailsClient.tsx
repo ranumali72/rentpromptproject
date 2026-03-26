@@ -474,6 +474,10 @@ const AiAppDetailsClient = ({
                     <ImageSlider
                       urls={validUrls}
                       selectedIndex={selectedImageIndex}
+                      onImageClick={(index) => {
+                        setSelectedImageIndex(index);
+                        setIsFullImageOpen(true);
+                      }}
                     />
                   </div>
                 </div>
