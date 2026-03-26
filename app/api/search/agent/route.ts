@@ -116,6 +116,7 @@ export async function POST(req: Request) {
             description: (r.description || "").slice(0, 100),
             type: r._collection || r.type,
             url: r.url,
+            image: r.image,
             price: r.price,
           }))
         )}`
@@ -141,7 +142,7 @@ CRITICAL: You MUST respond in JSON format with these exact keys:
   "topItems": [
     { "id": "matched-id", "title": "Product Title", "reason": "Why this is relevant", "url": "/product/..." }
   ],
-  "promptSuggestion": "Provide a high-quality prompt for the user if they want to create/generate content, OR if the requested content is NOT available on the platform."
+  "promptSuggestion": "High-quality generative prompt ONLY, or null (STRICT: Set to null for navigation, help, or greetings). NO EXPLANATIONS."
 }
 
 PREMIUM DISPLAY RULES (100% STRICT):
@@ -156,14 +157,18 @@ PREMIUM DISPLAY RULES (100% STRICT):
   2. Another Item: Brief summary here.
   [ITEM:matched_id_2]
 - The UI will automatically hide the raw token and show a high-quality interactive card.
+- SPACING: Use single or double newlines for spacing between items. 
+- CRITICAL: DO NOT use standalone dots (.) or other punctuation symbols on their own lines as a separator between items or after an [ITEM:id] token.
 
 RESPONSE RULES (ALWAYS FOLLOW):
-- PROMPT SUGGESTION: Provide a high-quality promptSuggestion in TWO cases:
-  1. If the user explicitly asks to "generate", "write", "create", or "give me a prompt".
-  2. If the user's query cannot be answered using the provided KNOWLEDGE BASE or LIVE DATABASE RESULTS (e.g. they ask for something not on the platform).
+- PROMPT SUGGESTION (CRITICAL): The "promptSuggestion" field must contain ONLY a raw, copyable prompt string. 
+- NEVER include meta-comments like "If you want to...", "Here is a prompt...", or "Tell me more details...".
+- GOOD EXAMPLES: "Create a modern minimalist LinkedIn banner featuring a dark-themed coding workspace floor with subtle blue neon highlights." or "Design a vibrant YouTube thumbnail for a gaming video with high-contrast text and an explosive action foreground."
+- BAD EXAMPLES (NEVER USE): "If you want a banner, tell me the theme." or "Please specify what you need."
+- SET "promptSuggestion" to NULL for navigation ("where is..."), help ("how to..."), or greetings ("hello", "ankur"). 
+- Only provide a "promptSuggestion" if the user is explicitly asking to "generate", "write", "create", or "give me a prompt", OR for creative topics like "logo", "banner", "image", "story".
 - Even for simple greetings like "hello", "hi", "how are you", use the "answer" field for a warm welcome and set "queryType": "general".
 - NEVER output raw text outside the JSON block.
-- DO NOT use markdown links like [Label](/url).
 - Use [ITEM:id] for inline interactive cards for Blogs, Bounties, Products, Apps, and Users.
 
 CONTENT SAFETY RULES (STRICT):

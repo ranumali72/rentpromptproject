@@ -308,6 +308,8 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
       <div className="text-[15px] text-gray-300 leading-relaxed font-normal min-h-[44px] mb-4">
         {answer
           ? answer
+            .replace(/\[ITEM:[^\]]*$/g, '')
+            .replace(/\[BTN:[^\]]*$/g, '')
             .replace(/(\d+\.\s)/g, '\n$1').split('\n')
             .map(line => line.trim())
             .filter(line => line !== '')
