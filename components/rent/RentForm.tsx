@@ -224,7 +224,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }
     // Validate required media before submitting
     let hasError = false;
-    const isOptionalImage = rapp.imageinputopt || rapp.model?.imageinputopt;
+    const isOptionalImage = rapp.imageinputopt;
     if (rapp.imageinput && !isOptionalImage && !base64Image) {
       setImageError("Image is required.");
       hasError = true;
@@ -1295,14 +1295,11 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             )}
           </div>
 
-          {rapp.imageinput ||
-          rapp.model?.imageinput ||
-          rapp.imageinputopt ||
-          rapp.model?.imageinputopt ? (
+          {rapp.imageinput || rapp.imageinputopt ? (
             <div className="space-y-2">
               <Label className="block text-sm font-semibold text-foreground">
                 Image{" "}
-                {(rapp.imageinput || rapp.model?.imageinput) && (
+                {rapp.imageinput && (
                   <span className="text-red-500">*</span>
                 )}
               </Label>
