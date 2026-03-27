@@ -103,6 +103,33 @@ export default function GamePlayPage() {
     setRoundData(JSON.parse(raw))
   }, [router])
 
+  // Anti-screenshot: disable right-click, keyboard shortcuts, user-select
+  useEffect(() => {
+    const blockContextMenu = (e: MouseEvent) => e.preventDefault()
+    const blockKeys = (e: KeyboardEvent) => {
+      // Block PrintScreen, Ctrl+S, Ctrl+Shift+I, F12, Ctrl+P
+      if (
+        e.key === 'PrintScreen' ||
+        (e.ctrlKey && e.key === 's') ||
+        (e.ctrlKey && e.shiftKey && e.key === 'i') ||
+        (e.ctrlKey && e.shiftKey && e.key === 'I') ||
+        e.key === 'F12' ||
+        (e.ctrlKey && e.key === 'p')
+      ) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
+    }
+    document.addEventListener('contextmenu', blockContextMenu)
+    document.addEventListener('keydown', blockKeys)
+    document.body.style.userSelect = 'none'
+    return () => {
+      document.removeEventListener('contextmenu', blockContextMenu)
+      document.removeEventListener('keydown', blockKeys)
+      document.body.style.userSelect = ''
+    }
+  }, [])
+
   const handleExpire = useCallback(() => {
     if (phase === "writing" && userPrompt.trim()) {
       toast.error("⏰ Time's up! Submitting your prompt...")
@@ -215,7 +242,11 @@ export default function GamePlayPage() {
               <img
                 src={roundData.targetImageUrl}
                 alt="Target image to recreate"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover select-none"
+                draggable={false}
+                onContextMenu={(e) => e.preventDefault()}
+                onDragStart={(e) => e.preventDefault()}
+                style={{ pointerEvents: 'none', WebkitUserDrag: 'none' } as any}
                 onError={(e) => {
                   const t = e.currentTarget
                   t.style.display = 'none'
@@ -273,7 +304,11 @@ export default function GamePlayPage() {
                   <img
                     src={userImageUrl}
                     alt="Your generated image"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover select-none"
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
+                    onDragStart={(e) => e.preventDefault()}
+                    style={{ pointerEvents: 'none', WebkitUserDrag: 'none' } as any}
                   />
                   <div className="absolute top-3 left-3 bg-green-500/80 backdrop-blur rounded-full px-3 py-1 text-xs font-bold text-white">
                     ✅ Your Image

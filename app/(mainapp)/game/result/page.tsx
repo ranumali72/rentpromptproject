@@ -91,7 +91,11 @@ export default function GameResultPage() {
           
           {/* LEFT COLUMN: Score and Reward Stats Unified Card */}
           <div className="space-y-6">
-            <div className="bg-[#0a0414]/60 backdrop-blur-xl border border-[hsl(var(--border))] rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl transition-all duration-300">
+            <div className="bg-gradient-to-br from-[#0d041e]/80 to-[#1b0a33]/60 backdrop-blur-xl border border-violet-500/20 rounded-3xl p-5 md:p-6 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-2xl transition-all duration-300 relative overflow-hidden group">
+              {/* Background ambient glows */}
+              <div className="absolute -top-10 -right-10 w-40 h-40 bg-violet-500/10 rounded-full blur-3xl -z-10 group-hover:bg-violet-500/20 transition-all duration-500" />
+              <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-fuchsia-500/10 rounded-full blur-3xl -z-10 group-hover:bg-fuchsia-500/20 transition-all duration-500" />
+
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -110,13 +114,18 @@ export default function GameResultPage() {
                   <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className="flex-grow space-y-4 text-center md:text-left"
+                    className="flex-grow space-y-5 text-center md:text-left w-full"
                   >
                     <div>
-                      <div className="text-4xl font-black text-yellow-300 flex items-center justify-center md:justify-start gap-2">
-                        +{result.coinsEarned} <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" className="w-9 h-9 inline-block select-none" />
+                      <div className="text-4xl font-black text-yellow-300 flex items-center justify-center md:justify-start gap-2 tracking-tight">
+                        +{result.coinsEarned} 
+                        <img 
+                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} 
+                          alt="Coin" 
+                          className="w-10 h-10 select-none filter drop-shadow-[0_0_8px_rgba(234,179,8,0.3)] animate-bounce" 
+                        />
                       </div>
-                      <div className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
+                      <div className="text-xs text-[hsl(var(--muted-foreground))] mt-1 font-medium">
                         {result.baseCoins} base + {result.bonusCoins} bonus joules
                       </div>
                     </div>
@@ -124,7 +133,7 @@ export default function GameResultPage() {
                     {result.bonusReasons.length > 0 && (
                       <div className="flex flex-wrap justify-center md:justify-start gap-1.5">
                         {result.bonusReasons.map((reason, i) => (
-                          <span key={i} className="bg-yellow-500/10 text-yellow-300 text-[10px] font-semibold px-2.5 py-1 rounded-full border border-yellow-500/20 flex items-center gap-1">
+                          <span key={i} className="bg-yellow-500/5 text-yellow-300 text-[10px] font-bold px-2.5 py-1 rounded-full border border-yellow-500/10 flex items-center gap-1 shadow-sm">
                             {getBonusReasonIcon(reason)}
                             {reason}
                           </span>
@@ -132,29 +141,31 @@ export default function GameResultPage() {
                       </div>
                     )}
 
-                    {/* Streak + Rank */}
-                    <div className="flex items-center justify-center md:justify-start gap-5 pt-2 border-t border-[hsl(var(--border))]/40">
+                    {/* Streak + Rank Segmented Stat Bar */}
+                    <div className="flex divide-x divide-violet-500/20 bg-violet-500/5 backdrop-blur-md border border-violet-500/20 rounded-2xl overflow-hidden shadow-[inset_0_0_12px_rgba(139,92,246,0.05)] w-full">
                       {result.newStreak > 0 && (
-                        <div className="text-center md:text-left">
-                          <div className="text-xl font-black text-orange-400 flex items-center gap-1">
+                        <div className="flex-1 p-1 md:p-2 text-center flex flex-col items-center justify-center gap-1 transition-all duration-300 hover:bg-violet-500/5">
+                          <div className="text-lg font-black text-orange-400 flex items-center gap-1 whitespace-nowrap filter drop-shadow-[0_0_8px_rgba(251,146,60,0.2)]">
                             {result.newStreak}
                             <Flame className="w-5 h-5" />
                           </div>
-                          <div className="text-[10px] text-[hsl(var(--muted-foreground))]">Streak</div>
+                          <div className="text-[9px] font-black text-violet-300/80 uppercase tracking-wider">Streak</div>
                         </div>
                       )}
-                      <div className="text-center md:text-left flex flex-col items-center md:items-start">
-                        <div className="flex items-center gap-2 mt-0.5">
+                      
+                      <div className="flex-1 p-1 md:p-2 text-center flex flex-col items-center justify-center gap-1 transition-all duration-300 hover:bg-violet-500/5">
+                        <div className="flex items-center justify-center h-7 filter drop-shadow-[0_0_8px_rgba(139,92,246,0.3)]">
                           <RankBadge rank={result.newRank as any} size="sm" animate showLabel={false} />
-                          <span className="text-xs text-[hsl(var(--muted-foreground))]">Your Rank</span>
                         </div>
+                        <div className="text-[9px] font-black text-violet-300/80 uppercase tracking-wider">Rank</div>
                       </div>
-                      <div className="text-center md:text-left">
-                        <div className="text-xl font-black text-violet-300 flex items-center justify-center md:justify-start gap-1">
+
+                      <div className="flex-1 p-1 md:p-2 text-center flex flex-col items-center justify-center gap-1 transition-all duration-300 hover:bg-violet-500/5">
+                        <div className="text-lg font-black text-violet-200 flex items-center justify-center gap-1 whitespace-nowrap filter drop-shadow-[0_0_8px_rgba(196,181,253,0.2)]">
                           {result.newTotalCoins}
-                          <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" className="w-5 h-5 inline-block" />
+                          <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" className="w-4 h-4 inline-block select-none" />
                         </div>
-                        <div className="text-[10px] text-[hsl(var(--muted-foreground))] mt-1">Total Joules</div>
+                        <div className="text-[9px] font-black text-violet-300/80 uppercase tracking-wider">Total</div>
                       </div>
                     </div>
                   </motion.div>

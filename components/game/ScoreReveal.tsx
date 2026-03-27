@@ -60,7 +60,7 @@ export default function ScoreReveal({ score, grade, onComplete }: ScoreRevealPro
   const offset = circumference - (displayed / 100) * circumference
 
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-8">
       {/* Circular score */}
       <div className="relative">
         <svg width="180" height="180" viewBox="0 0 180 180">
@@ -88,16 +88,6 @@ export default function ScoreReveal({ score, grade, onComplete }: ScoreRevealPro
         </div>
       </div>
 
-      {/* Grade badge */}
-      <motion.div
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 1.5, type: "spring" }}
-        className={`bg-gradient-to-r ${cfg.bg} border border-white/10 rounded-2xl px-6 py-3 text-center flex flex-col items-center`}
-      >
-        <div className="mb-1">{cfg.icon}</div>
-        <div className={`text-lg font-black ${cfg.color}`}>{cfg.label}</div>
-      </motion.div>
     </div>
   )
 }

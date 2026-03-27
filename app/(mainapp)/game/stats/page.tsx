@@ -37,9 +37,14 @@ interface RecentRound {
   createdAt: string
 }
 
-const GRADE_EMOJI: Record<string, string> = {
-  perfect: "🏆", expert: "🔥", excellent: "✅", good: "👍",
-  try_harder: "🙂", keep_trying: "💪", no_match: "❌",
+const GRADE_ICON: Record<string, React.ReactNode> = {
+  perfect: <Trophy className="w-4 h-4 text-yellow-400" />,
+  expert: <Flame className="w-4 h-4 text-orange-400" />,
+  excellent: <CheckCircle2 className="w-4 h-4 text-green-400" />,
+  good: <ThumbsUp className="w-4 h-4 text-blue-400" />,
+  try_harder: <Smile className="w-4 h-4 text-slate-400" />,
+  keep_trying: <Dumbbell className="w-4 h-4 text-purple-400" />,
+  no_match: <XCircle className="w-4 h-4 text-red-400" />,
 }
 
 const DIFFICULTY_COLOR: Record<string, string> = {
