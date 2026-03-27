@@ -989,7 +989,7 @@ export default function courseDetail({
                             <div className="relative md:max-w-md">
                               {/* Animated border glow */}
                               <div
-                                className="absolute -inset-[1px] rounded-2xl"
+                                className="absolute -inset-[1px] rounded-2xl border border-white/20"
                                 style={{
                                   background:"transparent"
                                   // background: "linear-gradient(135deg, #1d4ee05e, #c2b8d921, #1f23a7e8)",
@@ -999,7 +999,7 @@ export default function courseDetail({
                               />
 
                               <div
-                                className="relative rounded-2xl overflow-hidden "
+                                className="relative rounded-[0.6rem] overflow-hidden border border-white/20 transform -translate-1/2 backdrop-blur-md"
                                 style={{
                                   // background: "rgba(10, 10, 20, 0.75)",
                                   // border: "1px solid rgba(99,102,241,0.3)",
@@ -1031,18 +1031,18 @@ export default function courseDetail({
                                     }}
                                   /> */}
                                   {/* Sweep shine effect */}
-                                  {/* <div
+                                  <div
                                     className="absolute inset-0 w-1/3"
                                     style={{
                                       background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)",
                                       animation: "shimmer-sweep 2.5s ease-in-out infinite",
                                     }}
-                                  /> */}
+                                  />
                                 </div>
 
-                                <div className="relative px-6 py-5 md:px-7 md:py-6">
+                                <div className="relative px-6 pt-4 pb-5 md:px-7 md:pt-4 md:pb-6">
                                   {/* Live badge row */}
-                                  <div className="flex items-center justify-between ">
+                                  <div className=" ">
                                     {/* <div
                                       className="flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest"
                                       style={{
@@ -1078,44 +1078,38 @@ export default function courseDetail({
                                   </div>
 
                                   {/* Hero "Coming Soon" section */}
-                                  <div className="flex items-start gap-3 mb-0">
-                                    {/* Left accent bar */}
+                                  <div className="flex items-stretch gap-3 mb-0">
+                                    {/* Left accent bar — stretches to match all content */}
                                     <div
-                                      className="w-1 md:w-1 rounded-full flex-shrink-0 mt-1"
+                                      className="w-1 md:w-1 rounded-full flex-shrink-0 self-stretch"
                                       style={{
-                                        height: "52px",
+                                        height: "72px",
                                         background: "linear-gradient(180deg, #818cf8, #6366f1, #4f46e5)",
                                       }}
                                     />
-                                    <div>
-                                      {/* <p className="text-[9px] md:text-[10px] font-bold uppercase tracking-[0.25em] text-secondary-foreground mb-1">
-                                        🌟 Launching Soon
-                                      </p> */}
+                                    <div className="flex flex-col gap-2  mt-2 lg:mt-1">
                                       <h3
-                                        className="text-2xl md:text-1xl font-black tracking-tight leading-none text-white mt-4
-                                        "
+                                        className="text-2xl md:text-2xl font-black tracking-tight leading-none text-white mt-0"
                                         style={{
                                           animation: "glow-pulse 3s ease-in-out infinite",
                                         }}
                                       >
                                         Coming Soon
                                       </h3>
+                                      {/* Gradient underline */}
+                                      <div
+                                        className="h-[1.5px] rounded-full"
+                                        style={{
+                                         width: "70%",
+                                          background: "linear-gradient(90deg, #6366f1, #8b5cf6, transparent)",
+                                        }}
+                                      />
+                                      {/* Tagline */}
+                                      <p className="text-[11px] md:text-xs font-medium text-muted-foreground tracking-wide">
+                                        Dates will be announced shortly — stay tuned!
+                                      </p>
                                     </div>
                                   </div>
-
-                                  {/* Gradient underline */}
-                                  {/* <div
-                                    className="h-[1.5px] rounded-full mb-3 ml-4"
-                                    style={{
-                                      width: "70%",
-                                      background: "linear-gradient(90deg, #6366f1, #8b5cf6, transparent)",
-                                    }}
-                                  /> */}
-
-                                  {/* Tagline */}
-                                  <p className="text-[11px] md:text-xs font-medium text-white/40 tracking-wide ml-4">
-                                    Dates will be announced shortly — stay tuned!
-                                  </p>
                                 </div>
                               </div>
                             </div>
