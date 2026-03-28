@@ -293,7 +293,7 @@ export default function GameResultPage() {
               <button
                 onClick={() => {
                   sessionStorage.removeItem("gameResult")
-                  router.push("/game/leaderboard")
+                  router.push("/community#leaderboard")
                 }}
                 className="flex-1 flex items-center justify-center gap-2 bg-[hsl(var(--card))] border border-[hsl(var(--border))] hover:border-violet-500/50 text-white font-bold py-4 rounded-2xl transition-all"
               >

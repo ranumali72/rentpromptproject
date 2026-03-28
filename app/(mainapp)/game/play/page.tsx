@@ -141,23 +141,6 @@ export default function GamePlayPage() {
     }
   }, [phase, userPrompt])
 
-  const handleGenerate = async () => {
-    if (!userPrompt.trim()) {
-      toast.error("Please write a prompt first!")
-      return
-    }
-    if (!roundData?.roundId) return
-    setPhase("generating")
-    try {
-      const data = await generateGameImage(roundData.roundId, userPrompt)
-      setUserImageUrl(data.userImageUrl)
-      setPhase("ready") // ✅ image ready — wait for user to click Submit
-    } catch (err: any) {
-      toast.error(err.message || "Image generation failed")
-      setPhase("writing")
-    }
-  }
-
   const handleCompare = async () => {
     if (!roundData?.roundId) return
     setPhase("comparing")
@@ -169,7 +152,26 @@ export default function GamePlayPage() {
       router.push(`/game/result`)
     } catch (err: any) {
       toast.error(err.message || "Comparison failed")
-      setPhase("comparing")
+      setPhase("ready")
+    }
+  }
+
+  const handleGenerate = async () => {
+    if (!userPrompt.trim()) {
+      toast.error("Please write a prompt first!")
+      return
+    }
+    if (!roundData?.roundId) return
+    setPhase("generating")
+    try {
+      const data = await generateGameImage(roundData.roundId, userPrompt)
+      setUserImageUrl(data.userImageUrl)
+      
+      // Auto-trigger comparison
+      handleCompare()
+    } catch (err: any) {
+      toast.error(err.message || "Image generation failed")
+      setPhase("writing")
     }
   }
 
@@ -337,7 +339,7 @@ export default function GamePlayPage() {
                 {phase === "comparing" ? (
                   <>
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Comparing with AI...
+                    Comparing
                   </>
                 ) : (
                   <>
@@ -358,7 +360,7 @@ export default function GamePlayPage() {
             Your Prompt
           </h2>
 
-          <div className="relative">
+          <div className="relative group">
             <textarea
               value={userPrompt}
               onChange={(e) => setUserPrompt(e.target.value)}
@@ -366,37 +368,37 @@ export default function GamePlayPage() {
               onDrop={(e) => e.preventDefault()}
               disabled={phase !== "writing"}
               placeholder="Describe the image in detail... colors, style, mood, composition!"
-              maxLength={500}
               rows={4}
-              className={`w-full bg-[hsl(var(--card))] border-2 border-[hsl(var(--border))] ${theme.textareaHover} ${theme.textareaFocus} rounded-2xl px-5 py-4 text-sm text-white placeholder:text-[hsl(var(--muted-foreground))] resize-none outline-none transition-all duration-200 disabled:opacity-60`}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  if (phase === "writing" && userPrompt.trim()) {
+                    handleGenerate();
+                  }
+                }
+              }}
+              className={`w-full bg-[hsl(var(--card))] border-2 border-[hsl(var(--border))] ${theme.textareaHover} ${theme.textareaFocus} rounded-2xl pl-5 pr-16 py-4 text-sm text-white placeholder:text-[hsl(var(--muted-foreground))] resize-none outline-none transition-all duration-200 disabled:opacity-60 shadow-inner ${phase !== 'writing' ? 'overflow-hidden' : ''}`}
             />
-            <span className="absolute bottom-3 right-4 text-xs text-[hsl(var(--muted-foreground))]">
-              {userPrompt.length}/500
-            </span>
-          </div>
-
-          {/* Generate button */}
-          <motion.button
-            whileHover={{ scale: phase === "writing" ? 1.01 : 1 }}
-            whileTap={{ scale: phase === "writing" ? 0.99 : 1 }}
-            onClick={handleGenerate}
-            disabled={phase !== "writing" || !userPrompt.trim()}
-            className="w-full py-4 mt-2 rounded-full text-lg font-bold text-white bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all ease-in-out shadow-lg shadow-violet-500/20"
-          >
-            <div className="flex items-center justify-center text-center space-x-2">
-              {phase === "generating" ? (
-                <>
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Generating...</span>
-                </>
-              ) : (
-                <>
-                  <span>Generate My Image</span>
-                  <Zap className="fill-white stroke-2 w-5 h-5" />
-                </>
-              )}
+            
+            {/* Inline Send Button */}
+            <div className="absolute bottom-3 right-3 flex items-center">
+              <button
+                onClick={handleGenerate}
+                disabled={phase !== "writing" || !userPrompt.trim()}
+                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200
+                  ${phase !== "writing" || !userPrompt.trim()
+                    ? "bg-white/5 text-white/25 cursor-not-allowed border border-white/5"
+                    : "bg-gradient-to-br from-violet-600 to-purple-700 hover:from-violet-500 hover:to-purple-600 text-white shadow-lg shadow-violet-500/30 hover:shadow-violet-500/50 hover:scale-105 active:scale-95 border border-violet-400/20"}
+                `}
+              >
+                {phase === "generating" ? (
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                ) : (
+                  <Send className="w-4 h-4" />
+                )}
+              </button>
             </div>
-          </motion.button>
+          </div>
         </div>
       </div>
     </div>

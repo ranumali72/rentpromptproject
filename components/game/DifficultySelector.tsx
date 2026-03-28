@@ -18,7 +18,8 @@ const difficultyConfig = {
     example: '"A single red apple resting on a white marble tabletop"',
     timeLimit: "60 seconds",
     maxCoins: 5,
-    color: "from-emerald-500/10 via-emerald-500/5 to-transparent",
+    orbColor1: "bg-emerald-500/10 group-hover:bg-emerald-500/20",
+    orbColor2: "bg-teal-500/10 group-hover:bg-teal-500/20",
     borderColor: "border-emerald-500/20 hover:border-emerald-500/50",
     glowColor: "hover:shadow-[0_0_50px_-12px_rgba(16,185,129,0.25)]",
     iconColor: "text-emerald-400",
@@ -31,8 +32,9 @@ const difficultyConfig = {
     description: "Scene + mood + basic style hint",
     example: '"A cozy brick cafe illuminated at night with warm golden lighting"',
     timeLimit: "3 minutes",
-    maxCoins: 12,
-    color: "from-violet-500/10 via-violet-500/5 to-transparent",
+    maxCoins: 10,
+    orbColor1: "bg-violet-500/10 group-hover:bg-violet-500/20",
+    orbColor2: "bg-fuchsia-500/10 group-hover:bg-fuchsia-500/20",
     borderColor: "border-violet-500/20 hover:border-violet-500/50",
     glowColor: "hover:shadow-[0_0_50px_-12px_rgba(139,92,246,0.25)]",
     iconColor: "text-violet-400",
@@ -45,8 +47,9 @@ const difficultyConfig = {
     description: "Artistic style, detailed composition, lighting",
     example: '"An impressionist oil painting of a misty vineyard at dawn, in the style of Monet"',
     timeLimit: "5 minutes",
-    maxCoins: 25,
-    color: "from-orange-500/10 via-orange-500/5 to-transparent",
+    maxCoins: 15,
+    orbColor1: "bg-orange-500/10 group-hover:bg-orange-500/20",
+    orbColor2: "bg-red-500/10 group-hover:bg-red-500/20",
     borderColor: "border-orange-500/20 hover:border-orange-500/50",
     glowColor: "hover:shadow-[0_0_50px_-12px_rgba(249,115,22,0.25)]",
     iconColor: "text-orange-400",
@@ -127,15 +130,17 @@ export default function DifficultySelector() {
               onClick={() => handleSelect(key)}
               disabled={loading !== null}
               className={`
-                relative overflow-hidden text-left rounded-2xl border-[1.5px] p-6
-                bg-[#0a0414]/80 backdrop-blur-xl group
+                relative overflow-hidden text-left rounded-3xl border border-white/5
+                bg-gradient-to-br from-[#0d041e]/80 to-[#1b0a33]/60 backdrop-blur-xl group
                 ${cfg.borderColor} transition-all duration-500
                 shadow-2xl ${cfg.glowColor}
                 disabled:opacity-60 disabled:cursor-not-allowed
+                p-6
               `}
             >
-              {/* Background shimmer overlay */}
-              <div className={`absolute inset-0 bg-gradient-to-br ${cfg.color} opacity-40 group-hover:opacity-70 transition-opacity duration-500`} />
+              {/* Background ambient glows */}
+              <div className={`absolute -top-10 -right-10 w-40 h-40 ${cfg.orbColor1} rounded-full blur-3xl -z-10 transition-all duration-500`} />
+              <div className={`absolute -bottom-10 -left-10 w-40 h-40 ${cfg.orbColor2} rounded-full blur-3xl -z-10 transition-all duration-500`} />
               
               <div className="relative z-10">
                 {/* Icon + Label */}
@@ -160,9 +165,9 @@ export default function DifficultySelector() {
                 {/* CTA */}
                 <div className={`
                   w-full flex items-center justify-center gap-2 
-                  bg-gradient-to-r ${cfg.gradient}
-                  text-white font-bold py-3 rounded-xl transition-all duration-300
-                  group-hover:shadow-[0_0_20px_-3px] group-hover:scale-[1.01]
+                  bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500
+                  text-white font-bold py-3.5 rounded-full transition-all duration-300
+                  shadow-lg shadow-violet-500/20 group-hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] group-hover:scale-[1.02]
                 `}>
                   {loading === key ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />

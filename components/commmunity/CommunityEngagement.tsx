@@ -82,6 +82,7 @@ export default function CommunityEngagement() {
   const [loadingEarners, setLoadingEarners] = useState(true);
   
   const [timeFilter, setTimeFilter] = useState<'week' | 'month' | 'all'>('week');
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'game' | 'battle'>('all');
   const [hallOfFameFilter, setHallOfFameFilter] = useState<'week' | 'month' | 'all'>('week');
   
   const [hasMore, setHasMore] = useState(true);
@@ -156,7 +157,7 @@ export default function CommunityEngagement() {
         setLoadingEarners(true);
         setPage(1); // Reset page on filter change
         try {
-            const earnersData = await fetchLeaderboardStats('earners', timeFilter, 13, 1);
+            const earnersData = await fetchLeaderboardStats('earners', timeFilter, 13, 1, sourceFilter);
             
             if (earnersData && earnersData.success) {
                 const earners = (earnersData.data as any[]).map(u => ({
@@ -180,7 +181,7 @@ export default function CommunityEngagement() {
         }
     };
     loadEarners();
-  }, [timeFilter]);
+  }, [timeFilter, sourceFilter]);
 
   // Infinite Scroll Logic
   const loadMoreEarners = async () => {
@@ -188,7 +189,7 @@ export default function CommunityEngagement() {
     setLoadingMore(true);
     
     const nextPage = page + 1;
-    const result = await fetchLeaderboardStats('earners', timeFilter, 10, nextPage);
+    const result = await fetchLeaderboardStats('earners', timeFilter, 10, nextPage, sourceFilter);
     
     if (result && result.success) {
       const moreEarners = result.data as any[];
@@ -432,7 +433,7 @@ export default function CommunityEngagement() {
         <UserProgressWidget topEarners={topEarners} />
 
         {/* Leaderboards */}
-        <div className="space-y-20 pt-8">
+        <div id="leaderboard" className="space-y-20 pt-8 mt-[-30px] scroll-mt-24">
             
             {/* 1. Top Earners (Legendary 3D Podium) */}
             <div className=" mx-auto space-y-12">
@@ -449,23 +450,46 @@ export default function CommunityEngagement() {
                     </div>
 
                     {/* Filters Row */}
-                    <div className="flex items-center gap-2">
-                        {(['week', 'month', 'all'] as const).map((period) => (
-                            <button
-                                key={period}
-                                onClick={() => setTimeFilter(period)}
-                                className={cn(
-                                    "px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none",
-                                    timeFilter === period 
-                                        ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
-                                        : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
-                                )}
-                            >
-                                <span >
-                                    {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
-                                </span>
-                            </button>
-                        ))}
+                    <div className="flex flex-col md:flex-row items-end md:items-center gap-3 md:gap-4 mt-4 md:mt-0">
+                      {/* Source Filters */}
+                      <div className="flex items-center gap-2 bg-white/5 p-1 rounded-full border border-white/5">
+                          {(['all', 'game', 'battle'] as const).map((source) => (
+                              <button
+                                  key={source}
+                                  onClick={() => setSourceFilter(source)}
+                                  className={cn(
+                                      "px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none",
+                                      sourceFilter === source 
+                                          ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
+                                          : "bg-transparent border-transparent text-muted-foreground hover:text-white"
+                                  )}
+                              >
+                                  <span >
+                                      {source === 'all' ? 'All Sources' : source === 'game' ? 'Game' : 'Prompt Battle'}
+                                  </span>
+                              </button>
+                          ))}
+                      </div>
+
+                      {/* Period Filters */}
+                      <div className="flex items-center gap-2 bg-white/5 p-1 rounded-full border border-white/5">
+                          {(['week', 'month', 'all'] as const).map((period) => (
+                              <button
+                                  key={period}
+                                  onClick={() => setTimeFilter(period)}
+                                  className={cn(
+                                      "px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none",
+                                      timeFilter === period 
+                                          ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
+                                          : "bg-transparent border-transparent text-muted-foreground hover:text-white"
+                                  )}
+                              >
+                                  <span >
+                                      {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
+                                  </span>
+                              </button>
+                          ))}
+                      </div>
                     </div>
                 </div>
 
