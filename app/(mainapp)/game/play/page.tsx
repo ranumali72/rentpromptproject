@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { generateGameImage, compareGameRound } from "@/services/game/gameService"
 import CountdownTimer from "@/components/game/CountdownTimer"
 import { toast } from "sonner"
-import { Sparkles, Send, ChevronRight, Eye, Info, Zap, Lightbulb, AlertTriangle } from "lucide-react"
+import { Sparkles, Send, ChevronRight, Eye, Info, Lightbulb } from "lucide-react"
 
 const DIFFICULTY_LABELS: Record<string, string> = {
   easy: "Easy",
@@ -92,7 +92,6 @@ export default function GamePlayPage() {
   const [phase, setPhase] = useState<"writing" | "generating" | "ready" | "comparing">("writing")
   const [showHint, setShowHint] = useState(false)
 
-  // ✅ Read round data from sessionStorage (DALL-E URLs are too long for query params)
   useEffect(() => {
     const raw = sessionStorage.getItem("gameRound")
     if (!raw) {
@@ -103,11 +102,9 @@ export default function GamePlayPage() {
     setRoundData(JSON.parse(raw))
   }, [router])
 
-  // Anti-screenshot: disable right-click, keyboard shortcuts, user-select
   useEffect(() => {
     const blockContextMenu = (e: MouseEvent) => e.preventDefault()
     const blockKeys = (e: KeyboardEvent) => {
-      // Block PrintScreen, Ctrl+S, Ctrl+Shift+I, F12, Ctrl+P
       if (
         e.key === 'PrintScreen' ||
         (e.ctrlKey && e.key === 's') ||
@@ -147,7 +144,6 @@ export default function GamePlayPage() {
     try {
       const result = await compareGameRound(roundData.roundId)
       sessionStorage.removeItem("gameRound")
-      // Save userPrompt too so Result page can display it
       sessionStorage.setItem("gameResult", JSON.stringify({ ...result, userPrompt }))
       router.push(`/game/result`)
     } catch (err: any) {
@@ -166,8 +162,6 @@ export default function GamePlayPage() {
     try {
       const data = await generateGameImage(roundData.roundId, userPrompt)
       setUserImageUrl(data.userImageUrl)
-      
-      // Auto-trigger comparison
       handleCompare()
     } catch (err: any) {
       toast.error(err.message || "Image generation failed")
@@ -175,7 +169,6 @@ export default function GamePlayPage() {
     }
   }
 
-  // Loading state while reading sessionStorage
   if (!roundData) {
     return (
       <div className="min-h-screen bg-[#070010] flex items-center justify-center">
@@ -187,29 +180,28 @@ export default function GamePlayPage() {
   const theme = DIFFICULTY_THEMES[roundData.difficulty] || DIFFICULTY_THEMES.medium
 
   return (
-    <div className="min-h-screen bg-[#070010] text-white pt-24">
-      {/* Top bar */}
-      <div className="sticky top-[70px] z-30 border-b border-[hsl(var(--border))] bg-[#070010]/90 backdrop-blur px-4 py-3">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
+    <div className="h-screen bg-[#070010] text-white overflow-hidden flex flex-col" style={{ paddingTop: '70px' }}>
+      <div className="flex-1 min-h-0 max-w-6xl w-full mx-auto px-4 py-3 flex flex-col gap-3">
+
+        {/* ── Row 1: Difficulty + Timer inline ── */}
+        <div className="flex-shrink-0 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold text-[hsl(var(--muted-foreground))]">Difficulty:</span>
-            <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${theme.badge} transition-all duration-300`}>
+            <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${theme.badge}`}>
               {DIFFICULTY_LABELS[roundData.difficulty] || roundData.difficulty}
             </span>
           </div>
           <CountdownTimer totalSeconds={roundData.timeLimit} onExpire={handleExpire} />
         </div>
-      </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-        {/* TOP: Images Row side-by-side */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {/* ── Row 2: Two images side by side, fixed height ── */}
+        <div className="flex-shrink-0 grid grid-cols-2 gap-4">
 
           {/* LEFT: Target Image */}
-          <div className="space-y-4">
+          <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <Eye className={`w-5 h-5 ${theme.icon}`} />
+              <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
+                <Eye className={`w-4 h-4 ${theme.icon}`} />
                 Target Image
               </h2>
               <button
@@ -227,10 +219,10 @@ export default function GamePlayPage() {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
-                  className={`${theme.hintBg} border ${theme.hintBorder} rounded-xl px-4 py-2 text-sm ${theme.hintText} flex items-center gap-2`}
+                  className={`${theme.hintBg} border ${theme.hintBorder} rounded-xl px-3 py-1.5 text-xs ${theme.hintText} flex items-center gap-2`}
                 >
-                  <Lightbulb className="w-4 h-4 flex-shrink-0" />
-                  <span>Look at the style, composition, lighting, colors, and subject matter carefully.</span>
+                  <Lightbulb className="w-3 h-3 flex-shrink-0" />
+                  <span>Study the style, composition, lighting, colors, and subject carefully.</span>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -238,7 +230,7 @@ export default function GamePlayPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="relative aspect-square rounded-2xl overflow-hidden border-2 border-[hsl(var(--border))] shadow-2xl bg-[hsl(var(--card))]"
+              className="relative h-[48vh] rounded-2xl overflow-hidden border-2 border-[hsl(var(--border))] shadow-2xl bg-[hsl(var(--card))]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -252,7 +244,7 @@ export default function GamePlayPage() {
                 onError={(e) => {
                   const t = e.currentTarget
                   t.style.display = 'none'
-                  t.parentElement!.innerHTML += '<div class="w-full h-full flex flex-col items-center justify-center gap-2 text-red-400"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-alert-triangle w-8 h-8"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span class="text-sm">Image expired. Please start a new round.</span></div>'
+                  t.parentElement!.innerHTML += '<div class="w-full h-full flex flex-col items-center justify-center gap-2 text-red-400"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span class="text-sm">Image expired. Please start a new round.</span></div>'
                 }}
               />
               <div className="absolute top-3 left-3 bg-black/60 backdrop-blur rounded-full px-3 py-1 text-xs font-bold text-white">
@@ -261,20 +253,21 @@ export default function GamePlayPage() {
             </motion.div>
           </div>
 
-          {/* RIGHT: User Creation Space */}
-          <div className="space-y-4">
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Sparkles className={`w-5 h-5 ${theme.icon}`} />
+          {/* RIGHT: Your Creation */}
+          <div className="flex flex-col gap-2">
+            <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
+              <Sparkles className={`w-4 h-4 ${theme.icon}`} />
               Your Creation
             </h2>
-            
-            <div className={`relative aspect-square rounded-2xl overflow-hidden border-2 bg-[hsl(var(--card))] transition-all duration-300 ${userImageUrl ? 'border-green-500/40 shadow-lg' : `border-dashed ${theme.placeholderBorder}`}`}>
-              
-              {/* 1. Placeholder State */}
+
+            <div className={`relative h-[48vh] rounded-2xl overflow-hidden border-2 bg-[hsl(var(--card))] transition-all duration-300 ${
+              userImageUrl ? 'border-green-500/40 shadow-lg' : `border-dashed ${theme.placeholderBorder}`
+            }`}>
+              {/* Placeholder */}
               {phase === "writing" && !userImageUrl && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-[hsl(var(--muted-foreground))]">
-                  <div className={`p-4 rounded-full bg-[hsl(var(--card))] border-2 border-dashed ${theme.placeholderBorder}`}>
-                    <Sparkles className={`w-10 h-10 ${theme.icon} opacity-50`} />
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-[hsl(var(--muted-foreground))]">
+                  <div className={`p-3 rounded-full bg-[hsl(var(--card))] border-2 border-dashed ${theme.placeholderBorder}`}>
+                    <Sparkles className={`w-8 h-8 ${theme.icon} opacity-50`} />
                   </div>
                   <div className="text-center px-4">
                     <p className="font-semibold text-sm text-white/80">Your Image Will Appear Here</p>
@@ -283,23 +276,22 @@ export default function GamePlayPage() {
                 </div>
               )}
 
-              {/* 2. Loading State */}
+              {/* Generating */}
               {phase === "generating" && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[hsl(var(--card))/80 backdrop-blur-sm">
-                  <Sparkles 
-                    className={`h-10 w-10 ${theme.icon} animate-spin`}
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+                  <Sparkles
+                    className={`h-8 w-8 ${theme.icon} animate-spin`}
                     style={{ animationDuration: '1.5s' }}
                   />
                   <div className="text-center px-4">
-                    <p className="font-semibold text-white">Generating output...</p>
-                    <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Please wait while we process your request...</p>
+                    <p className="font-semibold text-white text-sm">Generating output...</p>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Please wait…</p>
                   </div>
-                  {/* Shimmer overlay effect */}
-                  <div className="absolute inset-0 shimmer bg-gradient-to-r from-transparent via-white/5 to-transparent -skew-x-12 animate-shimmer" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -skew-x-12 animate-shimmer" />
                 </div>
               )}
 
-              {/* 3. Image State */}
+              {/* User image */}
               {userImageUrl && (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -318,48 +310,11 @@ export default function GamePlayPage() {
                 </>
               )}
             </div>
-
           </div>
         </div>
 
-        {userImageUrl && (
-          <div className="flex justify-center pt-2">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="w-full max-w-sm"
-            >
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={handleCompare}
-                disabled={phase === "comparing"}
-                className="w-full bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 disabled:opacity-60 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-violet-500/20"
-              >
-                {phase === "comparing" ? (
-                  <>
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Comparing
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-5 h-5" />
-                    Submit & See Score
-                    <ChevronRight className="w-4 h-4" />
-                  </>
-                )}
-              </motion.button>
-            </motion.div>
-          </div>
-        )}
-
-        {/* BOTTOM: Prompt Section centered */}
-        <div className="max-w-3xl mx-auto space-y-4">
-          <h2 className="text-lg font-bold text-white flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-yellow-400" />
-            Your Prompt
-          </h2>
-
+        {/* ── Row 3: Centered textarea — always visible ── */}
+        <div className="flex-1 min-h-0 flex flex-col justify-center gap-2 max-w-2xl w-full mx-auto">
           <div className="relative group">
             <textarea
               value={userPrompt}
@@ -368,28 +323,23 @@ export default function GamePlayPage() {
               onDrop={(e) => e.preventDefault()}
               disabled={phase !== "writing"}
               placeholder="Describe the image in detail... colors, style, mood, composition!"
-              rows={4}
+              rows={5}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  if (phase === "writing" && userPrompt.trim()) {
-                    handleGenerate();
-                  }
+                  e.preventDefault()
+                  if (phase === "writing" && userPrompt.trim()) handleGenerate()
                 }
               }}
-              className={`w-full bg-[hsl(var(--card))] border-2 border-[hsl(var(--border))] ${theme.textareaHover} ${theme.textareaFocus} rounded-2xl pl-5 pr-16 py-4 text-sm text-white placeholder:text-[hsl(var(--muted-foreground))] resize-none outline-none transition-all duration-200 disabled:opacity-60 shadow-inner ${phase !== 'writing' ? 'overflow-hidden' : ''}`}
+              className={`w-full bg-[hsl(var(--card))] border-2 border-[hsl(var(--border))] ${theme.textareaHover} ${theme.textareaFocus} rounded-2xl pl-4 pr-14 py-3 text-sm text-white placeholder:text-[hsl(var(--muted-foreground))] resize-none outline-none transition-all duration-200 disabled:opacity-60 shadow-inner`}
             />
-            
-            {/* Inline Send Button */}
-            <div className="absolute bottom-3 right-3 flex items-center">
+            <div className="absolute bottom-3 right-3">
               <button
                 onClick={handleGenerate}
                 disabled={phase !== "writing" || !userPrompt.trim()}
                 className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200
                   ${phase !== "writing" || !userPrompt.trim()
                     ? "bg-white/5 text-white/25 cursor-not-allowed border border-white/5"
-                    : "bg-gradient-to-br from-violet-600 to-purple-700 hover:from-violet-500 hover:to-purple-600 text-white shadow-lg shadow-violet-500/30 hover:shadow-violet-500/50 hover:scale-105 active:scale-95 border border-violet-400/20"}
-                `}
+                    : "bg-gradient-to-br from-violet-600 to-purple-700 hover:from-violet-500 hover:to-purple-600 text-white shadow-lg shadow-violet-500/30 hover:shadow-violet-500/50 hover:scale-105 active:scale-95 border border-violet-400/20"}`}
               >
                 {phase === "generating" ? (
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -399,7 +349,34 @@ export default function GamePlayPage() {
               </button>
             </div>
           </div>
+
+          {/* Submit & See Score */}
+          {userImageUrl && (
+            <motion.button
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={handleCompare}
+              disabled={phase === "comparing"}
+              className="w-full bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 disabled:opacity-60 text-white font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-violet-500/20"
+            >
+              {phase === "comparing" ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Comparing
+                </>
+              ) : (
+                <>
+                  <Send className="w-4 h-4" />
+                  Submit & See Score
+                  <ChevronRight className="w-4 h-4" />
+                </>
+              )}
+            </motion.button>
+          )}
         </div>
+
       </div>
     </div>
   )
