@@ -163,6 +163,13 @@ const ImageModelDetails = () => {
       return;
     }
 
+    // Validate required image input before submitting
+    const isImageRequired = model?.imageinput && !model?.imageinputopt;
+    if (isImageRequired && !base64Image) {
+      toast.error("Please upload an image to use this model.");
+      return;
+    }
+
     try {
       setSpinLoading(true);
 

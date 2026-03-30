@@ -1053,6 +1053,10 @@ export const MultiGenChatbot = ({
     // Reset cancellation flag at start of new generation
     isCancelledRef.current = false;
 
+    // Snapshot messages BEFORE any setMessages calls so DB saves don't double-count
+    // the new user message (which gets added optimistically to React state below).
+    const messagesBeforeGeneration = messages;
+
     // Process Pinned Contexts
     const pinnedText = pinnedContexts
       .filter((c) => c.type === "text" || c.type === "code")
@@ -1548,7 +1552,7 @@ export const MultiGenChatbot = ({
             }
 
             const updatedMessages = sanitizeMessagesForDB([
-              ...messages,
+              ...messagesBeforeGeneration,
               userMessageForDB,
               finalAssistantMessage,
             ]);
@@ -1859,7 +1863,7 @@ export const MultiGenChatbot = ({
 
               // Get latest messages from state
               const updatedMessages = sanitizeMessagesForDB([
-                ...messages,
+                ...messagesBeforeGeneration,
                 userMessageForDB,
                 messageToSave,
               ]);
