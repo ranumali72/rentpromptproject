@@ -613,6 +613,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
   const router = useRouter();
 
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(true);
@@ -646,6 +647,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
   const lastSearchedQueryRef = useRef<string | null>(null);
   const searchAbortRef = useRef<AbortController | null>(null);
   const searchTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const agentTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const randomizedPhrases = React.useMemo(() => {
     return [...PHRASES].sort(() => Math.random() - 0.5).slice(0, 7);
@@ -831,7 +833,8 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
     }
     searchTimerRef.current = setTimeout(() => {
       performSearch(q);
-    }, 300);
+      setDebouncedQuery(q);
+    }, 500); // Increased to 500ms for better cost efficiency
   }, [performSearch]);
 
   const loadMore = async () => {
@@ -890,16 +893,25 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
     return () => {
       // Cleanup: cancel pending debounce on unmount or query change
       if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+      if (agentTimerRef.current) clearTimeout(agentTimerRef.current);
     };
   }, [query, debouncedUI]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!query.trim()) return;
-    if (!isGibberish(query)) {
-      if (loggedQueryRef.current !== query) {
-        globalSearch(query, true).catch(e => console.error("Manual log failed", e));
-        loggedQueryRef.current = query;
+    const trimmed = query.trim();
+    if (!trimmed) return;
+
+    // Trigger BOTH immediate search and AI Agent on Enter pressing
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    if (agentTimerRef.current) clearTimeout(agentTimerRef.current);
+    performSearch(trimmed);
+    setDebouncedQuery(trimmed);
+
+    if (!isGibberish(trimmed)) {
+      if (loggedQueryRef.current !== trimmed) {
+        globalSearch(trimmed, true).catch(e => console.error("Manual log failed", e));
+        loggedQueryRef.current = trimmed;
       }
     }
     if (results.length > 0 && results[0]?.url) {
@@ -934,9 +946,12 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
 
   const handleClearQuery = () => {
     setQuery("");
+    setDebouncedQuery("");
     setResults([]);
     setIsDropdownOpen(false);
     inputRef.current?.focus();
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    if (agentTimerRef.current) clearTimeout(agentTimerRef.current);
     loggedQueryRef.current = null;
     lastSearchedQueryRef.current = null;
   };
@@ -1159,7 +1174,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
           )}
 
           <div className={results.length > 0 ? "mb-4" : ""}>
-            <AgentCard query={query} results={results} onChipClick={handleChipClick} onLoadingChange={setIsAgentLoading} onResultsFound={setAgentFoundResults} navMap={navMap} />
+            <AgentCard query={debouncedQuery} results={results} onChipClick={handleChipClick} onLoadingChange={setIsAgentLoading} onResultsFound={setAgentFoundResults} navMap={navMap} />
           </div>
 
           {regularResults.length > 0 && (
@@ -1233,7 +1248,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
           )}
 
               <div className="mb-4">
-                <AgentCard query={query} results={results} onChipClick={handleChipClick} onLoadingChange={setIsAgentLoading} onResultsFound={setAgentFoundResults} navMap={navMap} />
+                <AgentCard query={debouncedQuery} results={results} onChipClick={handleChipClick} onLoadingChange={setIsAgentLoading} onResultsFound={setAgentFoundResults} navMap={navMap} />
               </div>
 
           {regularResults.length > 0 && (
@@ -1267,9 +1282,9 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
     if (trimmedQuery && !isLoading) {
       return (
         <>
-          <AgentCard query={query} results={results} onChipClick={handleChipClick} onLoadingChange={setIsAgentLoading} onResultsFound={setAgentFoundResults} navMap={navMap} />
+          <AgentCard query={debouncedQuery} results={results} onChipClick={handleChipClick} onLoadingChange={setIsAgentLoading} onResultsFound={setAgentFoundResults} navMap={navMap} />
           {!isAgentLoading && !agentFoundResults && (
-            <NoResultsCard query={query} trending={trending} onChipClick={handleChipClick} />
+            <NoResultsCard query={debouncedQuery} trending={trending} onChipClick={handleChipClick} />
           )}
         </>
       );
