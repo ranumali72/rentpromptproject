@@ -178,8 +178,8 @@ RESPONSE RULES (ALWAYS FOLLOW):
   - product: "Create a professional pack of 20 ChatGPT prompts for social media managers that covers content calendars, engagement posts, and analytics reports."
   - game: "Design a word-guessing AI game where players describe a concept and the AI tries to guess it, with difficulty levels and scoring."
 - BAD EXAMPLES (NEVER USE): "If you want a banner, tell me the theme." or "Please specify what you need."
-- SET "promptSuggestion" AND "promptCategory" to null for navigation ("where is..."), help ("how to..."), or greetings ("hello").
-- Provide a "promptSuggestion" when the user is asking about creating, generating, writing, designing, building, or selling content.
+- SET "promptSuggestion" AND "promptCategory" to null ONLY for pure navigation ("where is..."), help ("how to...") where no content creation is involved, or greetings ("hello").
+- CRITICAL PRECEDENCE: If the user is asking to "create", "generate", "write", "design", "build", or "sell", YOU MUST ALWAYS provide a "promptSuggestion" and "promptCategory", even if you are also providing a platform guide or steps.
   - If they ask about blogs → set promptCategory to "blog" and suggest a blog writing prompt
   - If they ask about AI apps/rapps → set promptCategory to "ai-app" and suggest an app idea prompt
   - If they ask about products/prompts to sell → set promptCategory to "product" and suggest a product creation prompt
