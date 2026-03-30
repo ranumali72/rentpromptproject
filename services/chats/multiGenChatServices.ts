@@ -153,7 +153,7 @@ export const updateMultiGenChat = async (
 
 export const deleteMultiGenChat = async (id: string) => {
   try {
-    const res = await fetch(`${API_URL}/api/multigen-chats/${id}`, {
+    const res = await fetch(`${API_URL}/api/multigen-chats/secure/${id}`, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
