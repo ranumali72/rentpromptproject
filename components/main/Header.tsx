@@ -14,7 +14,7 @@ import { NotificationProvider } from "@/app/context/NotificationContext";
 import NotificationBell from "../notification/NotificationBell";
 
 const PHRASES = [
-  "How to earn coins?",
+  "How to earn joules?",
   "Find the best AI models...",
   "Show me my profile...",
   "How to sell prompts?",
@@ -26,7 +26,7 @@ const PHRASES = [
   "Ask me anything about RentPrompts!",
   "Tell me about Bounties...",
   "How to create a blog?",
-  "Where are my coins?",
+  "Where are my joules?",
 ];
 
 const TypingPlaceholder = () => {
@@ -34,6 +34,7 @@ const TypingPlaceholder = () => {
   const [index, setIndex] = useState(0);
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
+  const spanRef = React.useRef<HTMLSpanElement>(null);
   const currentPhrase = PHRASES[phraseIndex];
   const typingSpeed = isDeleting ? 50 : 100;
 
@@ -56,11 +57,37 @@ const TypingPlaceholder = () => {
     return () => clearTimeout(timeout);
   }, [index, isDeleting, typingSpeed, currentPhrase]);
 
+  useEffect(() => {
+    if (spanRef.current && spanRef.current.parentElement) {
+      const parent = spanRef.current.parentElement;
+      parent.scrollLeft = parent.scrollWidth;
+    }
+  }, [text]);
+
   return (
-    <span className="text-[#a1a1aa] text-sm max-sm:text-xs font-semibold ml-2 overflow-hidden whitespace-nowrap">
+    <span ref={spanRef} className="text-[#a1a1aa] text-sm max-sm:text-xs font-semibold whitespace-nowrap">
       {text}
       <span className="animate-pulse ml-0.5 text-[#a1a1aa]">|</span>
     </span>
+  );
+};
+
+const ShortcutHint = () => {
+  const [os, setOs] = useState<{ symbol: string; text: string }>({ symbol: "Ctrl", text: "K" });
+
+  useEffect(() => {
+    const isMac = typeof window !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent);
+    if (isMac) {
+      setOs({ symbol: "⌘", text: "K" });
+    }
+  }, []);
+
+  return (
+    <div className="hidden sm:flex items-center gap-1 bg-[#1a1a1c] border border-white/5 rounded px-1.5 py-0.5 h-6 shrink-0 ml-1">
+      <span className="text-[10px] text-[#71717a] font-medium tracking-tight">
+        {os.symbol} {os.text}
+      </span>
+    </div>
   );
 };
 
@@ -130,7 +157,7 @@ const Navbar = ({ user }) => {
   };
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50 bg-transparent opacity backdrop-blur-md">
+    <header className={`fixed top-0 left-0 w-full transition-all duration-300 ${searchOpen ? "z-[100]" : "z-50 bg-transparent backdrop-blur-md"}`}>
       <div
         className="py-2 px-4 sm:px-4 md:px-4
     relative transition-all duration-300
@@ -158,10 +185,12 @@ const Navbar = ({ user }) => {
                   !searchOpen ? (
                     <div 
                       onClick={() => { setSearchOpen(true); setMenuOpen(false); }} 
-                      className="flex items-center h-8 border border-input bg-background rounded-md px-3 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all max-w-[150px] overflow-hidden"
+                      className="flex items-center h-8 border border-input bg-background rounded-md px-3 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all w-32 min-w-32 sm:w-44 sm:min-w-44 overflow-hidden"
                     >
                       <Search className="h-4 w-4 text-[#a1a1aa] shrink-0" />
-                      <TypingPlaceholder />
+                      <div className="flex-1 overflow-x-auto no-scrollbar whitespace-nowrap ml-2">
+                        <TypingPlaceholder />
+                      </div>
                     </div>
                   ) : null
                 )}
@@ -198,10 +227,13 @@ const Navbar = ({ user }) => {
                   !searchOpen ? (
                     <div 
                       onClick={() => { setSearchOpen(true); setMenuOpen(false); }} 
-                      className="hidden lg:flex items-center border border-input bg-background rounded-md h-11 px-4 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all mr-6 min-w-[280px]"
+                      className="hidden lg:flex items-center border border-input bg-background rounded-md h-11 px-4 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all mr-6 w-56 min-w-56 overflow-hidden"
                     >
                       <Search className="h-5 w-5 text-[#a1a1aa] shrink-0" />
-                      <TypingPlaceholder />
+                      <div className="flex-1 overflow-x-auto no-scrollbar whitespace-nowrap ml-1">
+                        <TypingPlaceholder />
+                      </div>
+                      <ShortcutHint />
                     </div>
                   ) : null
                 )}
@@ -345,30 +377,36 @@ const Navbar = ({ user }) => {
           )}
         </AnimatePresence>
 
-        {/* Search Overlay */}
-        <AnimatePresence>
-          {searchOpen && (
-            <motion.div
-              variants={overlayVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              onClick={() => setSearchOpen(false)}
-              className="fixed inset-0 top-[56px] h-screen z-40 pointer-events-auto transition-all duration-300"
-            >
-              <div 
-                onClick={(e) => e.stopPropagation()}
-                className="absolute left-[var(--sidebar-width,0px)] w-[calc(100%-var(--sidebar-width,0px))] flex justify-center pointer-events-none"
-              >
-                <div className="px-4 w-full flex justify-center md:w-1/2 max-md:max-w-96 pointer-events-auto mt-6 ml-[9px]">
-                  <SearchWrapper onClose={() => setSearchOpen(false)} />
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
+      {/* Search Overlay - Moved outside inner div to be top-flush on mobile */}
+      <AnimatePresence>
+        {searchOpen && (
+          <motion.div
+            variants={overlayVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="fixed inset-0 h-screen z-[110] pointer-events-auto"
+          >
+            {/* Backdrop Layer */}
+            <div 
+              className="absolute inset-0 bg-black/80"
+              style={{ backdropFilter: 'blur(40px)', WebkitBackdropFilter: 'blur(40px)' }}
+              onClick={() => setSearchOpen(false)}
+            />
+
+            {/* Content Layer */}
+            <div 
+              className="relative w-full flex justify-center pointer-events-none lg:mt-6 mt-0"
+            >
+              <div className="w-full flex justify-center md:w-1/2 lg:max-w-[763px] max-md:max-w-none pointer-events-auto">
+                <SearchWrapper onClose={() => setSearchOpen(false)} />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
 
   );

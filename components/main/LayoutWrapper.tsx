@@ -28,7 +28,7 @@ export default function LayoutWrapper({
     <div className="flex flex-col min-h-screen bg-background">
       {/* Header */}
       {!isAcademy && !isDashboard && (
-        <div className="sticky top-0 z-50">
+        <div className="sticky top-0 z-[100]">
           <HeaderItems user={user} />
         </div>
       )}

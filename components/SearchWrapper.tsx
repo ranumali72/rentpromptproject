@@ -11,10 +11,31 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "sonner";
-import { Copy, Check, ChevronRight, Mic, Volume2 } from "lucide-react";
+import { Copy, Check, ChevronRight, Mic, Volume2, Search } from "lucide-react";
 import { useChat } from "@ai-sdk/react";
 import { z } from "zod";
 import { useUser } from "@/provider/User";
+const PHRASES = [
+  "How to earn joules?",
+  "Find the best AI models...",
+  "Show me my profile...",
+  "How to sell prompts?",
+  "Where can I see my purchases?",
+  "Find trending AI-apps...",
+  "How to recharge my wallet?",
+  "Identify trending blogs...",
+  "Tell me about Bounties...",
+  "How to create a blog?",
+  "Where are my joules?",
+  "Compare LLM models in Text Arena",
+  "Generate text in AI Chat",
+  "Create a professional blog",
+  "Generate images in Image Arena",
+  "Explore marketplace for prompts",
+  "How to mint and sell prompts?",
+  "What are the top AI apps?",
+  "How to use multi-gen chatbot?",
+];
 
 // ─── OVERVIEW CARD COMPONENT (DYNAMIC) ─────────────────────────────────────────
 function ConceptOverviewCard({ item }: { item: SearchResult }) {
@@ -80,6 +101,19 @@ function JouleLogo() {
       height={12}
       style={{ marginRight: '4px', objectFit: 'contain' }}
     />
+  );
+}
+
+function SuggestedPhraseCard({ phrase, onClick }: { phrase: string; onClick: (p: string) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onClick(phrase)}
+      className="flex items-center gap-3 mx-2 mb-1 px-4 py-3 bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 rounded-[16px] transition-colors text-left text-white group w-[calc(100%-16px)]"
+    >
+      <Search className="w-4 h-4 text-gray-400 group-hover:text-blue-400 transition-colors" />
+      <span className="text-[14px] text-gray-300 group-hover:text-white transition-colors">{phrase}</span>
+    </button>
   );
 }
 
@@ -295,7 +329,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
   const suggestions = parsed.suggestedSearches || [];
 
   return (
-    <div className="bg-white/[0.03] backdrop-blur-md rounded-[20px] p-5 mb-2 border border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
+    <div className="bg-white/[0.03] backdrop-blur-md rounded-[20px] p-5 mb-2 border border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all duration-300 ease-out overflow-hidden">
       <div className="flex items-center gap-2 mb-3">
         <div className="bg-gradient-to-r from-blue-500 to-violet-500 bg-clip-text text-transparent font-bold text-sm tracking-wide flex items-center gap-1.5">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-blue-500"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" /></svg>
@@ -306,7 +340,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
         )}
       </div>
 
-      <div className="text-[15px] text-gray-300 leading-relaxed font-normal min-h-[44px] mb-4">
+      <div className="text-[15px] text-gray-300 leading-relaxed font-normal min-h-[44px] mb-4" style={{ willChange: isLoading ? 'contents' : 'auto' }}>
         {answer
           ? answer
             .replace(/\[ITEM:[^\]]*$/g, '')
@@ -357,7 +391,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
               );
             })
           : <span className="text-gray-500">Processing platform knowledge...</span>}
-        {isLoading && <span className="inline-block w-1.5 h-3.5 bg-blue-500 ml-1 animate-pulse"></span>}
+        {isLoading && <span className="inline-block w-[2px] h-4 bg-blue-400 ml-0.5 rounded-full" style={{ animation: 'cursorBlink 1s ease-in-out infinite' }}></span>}
       </div>
 
       {/* Suggested Prompt Card */}
@@ -381,7 +415,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
             </button>
           </div>
           <div className="text-[13px] text-blue-100/90 italic font-medium leading-relaxed bg-black/20 p-3 rounded-lg border border-blue-500/10">
-            "{parsed.promptSuggestion}"
+            &quot;{parsed.promptSuggestion}&quot;
           </div>
           <div className="mt-3 py-2 px-3 bg-blue-500/10 rounded-lg border border-blue-500/20 flex flex-col gap-1">
             <span className="text-[9px] font-bold text-blue-400 uppercase tracking-tighter">Where to use?</span>
@@ -471,19 +505,20 @@ function SearchGuideCard() {
         <span className="text-base text-gray-400">💡</span>
         <div className="text-gray-300 font-bold text-[13px] tracking-wide">Search Tips</div>
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         {SEARCH_GUIDE_SECTIONS.map((sec, i) => (
           <Link key={sec.href} href={sec.href}
             onClick={(e) => handleLinkClick(e, sec)}
             target="_blank" rel="noopener noreferrer"
-            className="flex items-start gap-3 p-3 bg-black/20 hover:bg-black/40 border border-white/5 rounded-xl text-decoration-none transition-colors">
-            <span className="text-[16px] flex-shrink-0 opacity-80">{sec.emoji}</span>
-            <div>
-              <div className="text-[11px] font-bold text-gray-300 mb-1 tracking-wider uppercase">{sec.label}</div>
-              <div className="text-[12px] text-gray-500 leading-relaxed">
-                Search: <span className="text-gray-300 font-medium">{sec.keywords}</span>
+            className="flex items-center md:items-start gap-3 p-3 bg-white/[0.03] md:bg-black/20 hover:bg-white/[0.08] md:hover:bg-black/40 border border-white/5 rounded-xl text-decoration-none transition-all group">
+            <span className="text-[18px] md:text-[16px] flex-shrink-0 opacity-90 md:opacity-80 group-hover:scale-110 md:group-hover:scale-100 transition-transform">{sec.emoji}</span>
+            <div className="flex-1 min-w-0">
+              <div className="text-[11px] font-bold text-gray-300 mb-0.5 md:mb-1 tracking-wider uppercase">{sec.label}</div>
+              <div className="text-[11px] md:text-[12px] text-gray-500 leading-snug md:leading-relaxed truncate md:whitespace-normal">
+                Search: <span className="text-gray-400 md:text-gray-300 font-medium">{sec.keywords}</span>
               </div>
             </div>
+            <ChevronRight className="w-3 h-3 text-gray-700 md:hidden group-hover:text-gray-500 transition-colors" />
           </Link>
         ))}
       </div>
@@ -573,17 +608,27 @@ const PLACEHOLDER_TEXTS = [
   'Ask me anything about RentPrompts...',
 ];
 
-// ─── MAIN AUTOCOMPLETE COMPONENT ─────────────────────────────────────────────
 const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
+  const user = useUser();
+  const router = useRouter();
+
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(true);
   const [trending, setTrending] = useState<SearchResult[]>([]);
   const [placeholder, setPlaceholder] = useState(PLACEHOLDER_TEXTS[0]);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [ghostSuggestion, setGhostSuggestion] = useState("");
-  const [navMap, setNavMap] = useState<any[]>([]);
+  const [navMap, setNavMap] = useState<any[]>(() => SEARCH_GUIDE_SECTIONS.map(s => ({
+    keywords: s.keywords.replace(/"/g, '').split(',').map(k => k.trim().toLowerCase()),
+    href: s.href,
+    url: s.href,
+    label: s.label,
+    emoji: s.emoji,
+    description: `Quick link to ${s.label}`,
+    requiresLogin: s.requiresLogin
+  })));
   const [isAgentLoading, setIsAgentLoading] = useState(false);
   const [agentFoundResults, setAgentFoundResults] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -599,6 +644,17 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const loggedQueryRef = useRef<string | null>(null);
   const lastSearchedQueryRef = useRef<string | null>(null);
+  const searchAbortRef = useRef<AbortController | null>(null);
+  const searchTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const randomizedPhrases = React.useMemo(() => {
+    return [...PHRASES].sort(() => Math.random() - 0.5).slice(0, 7);
+  }, []);
+
+  const randomizedQuickLinks = React.useMemo(() => {
+    if (!navMap || navMap.length === 0) return [];
+    return [...navMap].sort(() => Math.random() - 0.5).slice(0, 8);
+  }, [navMap]);
 
   const loadNavMap = useCallback(async () => {
     try {
@@ -613,18 +669,28 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
             .map((k: string) => k.trim().toLowerCase())
             .filter((k: string) => k.length > 0),
           href: p.path,
+          url: p.path === '/bounty' ? 'https://rentprompts.ai/bounties' : p.path,
           label: p.label || 'Link',
           emoji: p.emoji || '🔗',
-          description: p.description
+          description: p.description,
+          requiresLogin: !!p.requiresLogin
         }));
         setNavMap(mapped);
         return mapped;
       }
     } catch (err) {
-      console.error('Failed to fetch dynamic navigation:', err);
+      console.error('Failed to fetch dynamic navigation, using fallback.', err);
     }
     return [];
   }, []);
+
+  const handleNavClick = (e: React.MouseEvent, item: any) => {
+    const href = item.url || item.href || item.slug;
+    if (item.requiresLogin && !user) {
+      e.preventDefault();
+      router.push(`/sign-in?from=${encodeURIComponent(href)}`);
+    }
+  };
 
   // Load trending items and dynamic navigation once on mount
   useEffect(() => {
@@ -656,95 +722,117 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
     }, 2000), []
   );
 
-  const debouncedUI = useCallback(
-    debounce(async (q: string) => {
-      const normalizedQ = q.trim();
-      if (!normalizedQ || normalizedQ.length < 2) {
-        setResults([]);
-        setHasNextPage(false);
-        setPage(1);
-        setIsLoading(false);
-        setIsDropdownOpen(false);
-        lastSearchedQueryRef.current = null;
-        return;
+  // --- REF-BASED DEBOUNCED SEARCH (prevents double API calls) ---
+  // The actual search logic is defined inline and called via a stable ref,
+  // so React never sees a new function reference and never re-fires the effect.
+  const performSearch = useCallback(async (q: string) => {
+    const normalizedQ = q.trim();
+    if (!normalizedQ || normalizedQ.length < 2) {
+      setResults([]);
+      setHasNextPage(false);
+      setPage(1);
+      setIsLoading(false);
+      setIsDropdownOpen(false);
+      lastSearchedQueryRef.current = null;
+      return;
+    }
+
+    // Skip if query hasn't changed and we already have results
+    if (normalizedQ === lastSearchedQueryRef.current) {
+      setIsLoading(false);
+      return;
+    }
+
+    // Cancel any in-flight search request
+    if (searchAbortRef.current) {
+      searchAbortRef.current.abort();
+    }
+    searchAbortRef.current = new AbortController();
+
+    setIsLoading(true);
+    setIsDropdownOpen(true);
+    setPage(1); // Reset page on new query
+
+    try {
+      // 1. Check for Navigation Items (dynamic navMap) first
+      // If navMap is empty, try to load it now (e.g. if the initial fetch failed)
+      let currentNavMap = navMap;
+      if (currentNavMap.length === 0) {
+        currentNavMap = await loadNavMap();
       }
 
-      // Skip if query hasn't changed and we already have results
-      if (normalizedQ === lastSearchedQueryRef.current && results.length > 0) {
-        setIsLoading(false);
-        return;
-      }
+      // Normalize whitespace in query
+      const vLower = q.toLowerCase().replace(/\s+/g, ' ').trim();
+      const navResults: SearchResult[] = [];
+      
+      for (const section of currentNavMap) {
+        // Check if any keyword matches as a whole word in the query
+        const keywordMatch = section.keywords.some((k: string) => {
+          const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const regex = new RegExp(`${escaped}`, 'i');
+          return regex.test(vLower);
+        });
 
-      setIsLoading(true);
-      setIsDropdownOpen(true);
-      setPage(1); // Reset page on new query
+        const labelEscaped = section.label.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const labelRegex = new RegExp(`${labelEscaped}`, 'i');
+        const labelMatch = labelRegex.test(vLower);
 
-      try {
-        // 1. Check for Navigation Items (dynamic navMap) first
-        // If navMap is empty, try to load it now (e.g. if the initial fetch failed)
-        let currentNavMap = navMap;
-        if (currentNavMap.length === 0) {
-          currentNavMap = await loadNavMap();
-        }
-
-        // Normalize whitespace in query
-        const vLower = q.toLowerCase().replace(/\s+/g, ' ').trim();
-        const navResults: SearchResult[] = [];
-        
-        for (const section of currentNavMap) {
-          // Check if any keyword matches as a whole word in the query
-          const keywordMatch = section.keywords.some((k: string) => {
-            const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const regex = new RegExp(`\\b${escaped}\\b`, 'i');
-            return regex.test(vLower);
+        if (keywordMatch || labelMatch) {
+          navResults.push({
+            id: `nav-${section.href}`,
+            title: section.label,
+            slug: section.href,
+            type: 'navigation',
+            url: section.href === '/bounty' ? 'https://rentprompts.ai/bounties' : section.href,
+            description: section.description || `Quick link to ${section.label} page.`,
+            uiDisplayType: 'Navigation',
+            icon: section.emoji,
+            requiresLogin: section.requiresLogin,
+            _score: 2000,
           });
-
-          // Also check if the label itself is mentioned in the query
-          const labelEscaped = section.label.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const labelRegex = new RegExp(`\\b${labelEscaped}\\b`, 'i');
-          const labelMatch = labelRegex.test(vLower);
-
-          if (keywordMatch || labelMatch) {
-            navResults.push({
-              id: `nav-${section.href}`,
-              title: section.label,
-              slug: section.href,
-              type: 'navigation',
-              url: section.href === '/bounty' ? 'https://rentprompts.ai/bounties' : section.href,
-              description: section.description || `Quick link to ${section.label} page.`,
-              uiDisplayType: 'Navigation',
-              icon: section.emoji,
-              _score: 2000,
-            });
-          }
         }
-
-        // Show navigation results immediately while global search loads
-        if (navResults.length > 0) {
-          setResults(navResults);
-        }
-
-        const { results: newResults, hasNextPage: next } = await globalSearch(q, false, 1, 15);
-        
-        // Mark as searched
-        lastSearchedQueryRef.current = q.trim();
-
-        // Combine and filter duplicates
-        const combinedResults = [...navResults, ...newResults];
-        const uniqueResults = combinedResults.filter((v, i, a) => a.findIndex(t => t.url === v.url) === i);
-
-        setResults(uniqueResults);
-        setHasNextPage(next);
-        if (uniqueResults.length === 0) debouncedZeroResults(q);
-      } catch (err: any) {
-        toast.error(err.message || "Search failed");
-        setResults([]);
-        setHasNextPage(false);
-      } finally {
-        setIsLoading(false);
       }
-    }, 300), [debouncedZeroResults]
-  );
+
+      // Show navigation results immediately while global search loads
+      if (navResults.length > 0) {
+        setResults(navResults);
+      }
+
+      const { results: newResults, hasNextPage: next } = await globalSearch(q, false, 1, 15);
+      
+      // Check if this search was aborted (a newer search started)
+      if (searchAbortRef.current?.signal.aborted) return;
+
+      // Mark as searched
+      lastSearchedQueryRef.current = q.trim();
+
+      // Combine and filter duplicates
+      const combinedResults = [...navResults, ...newResults];
+      const uniqueResults = combinedResults.filter((v, i, a) => a.findIndex(t => t.url === v.url) === i);
+
+      setResults(uniqueResults);
+      setHasNextPage(next);
+      if (uniqueResults.length === 0) debouncedZeroResults(q);
+    } catch (err: any) {
+      // Ignore abort errors
+      if (err?.name === 'AbortError') return;
+      toast.error(err.message || "Search failed");
+      setResults([]);
+      setHasNextPage(false);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [navMap, loadNavMap, debouncedZeroResults]);
+
+  // Stable debounced wrapper using refs — never changes identity
+  const debouncedUI = useCallback((q: string) => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+    }
+    searchTimerRef.current = setTimeout(() => {
+      performSearch(q);
+    }, 300);
+  }, [performSearch]);
 
   const loadMore = async () => {
     if (isLoadingMore || !hasNextPage || !query.trim()) return;
@@ -785,15 +873,24 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
     return () => observer.disconnect();
   }, [hasNextPage, isLoading, isLoadingMore, query, page]);
 
+  // Trigger search when query changes — cleanup cancels pending debounce timer
   useEffect(() => {
-    if (query.trim().length > 0 || (query.trim().length === 0 && results.length > 0)) {
+    if (query.trim().length > 0) {
       debouncedUI(query);
-    } else {
+    } else if (query.trim().length === 0) {
+      // Clear everything when query is empty
+      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+      if (searchAbortRef.current) searchAbortRef.current.abort();
       setResults([]);
       setIsLoading(false);
       setIsDropdownOpen(false);
       loggedQueryRef.current = null;
+      lastSearchedQueryRef.current = null;
     }
+    return () => {
+      // Cleanup: cancel pending debounce on unmount or query change
+      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    };
   }, [query, debouncedUI]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -1046,7 +1143,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
             <div className="mb-4">
               <SectionLabel label="Navigation" />
               {navItems.map(item => (
-                <Link key={item.id} href={item.url} target="_blank" rel="noopener noreferrer" 
+                <Link key={item.id} href={item.url} onClick={(e) => handleNavClick(e, item)} target="_blank" rel="noopener noreferrer" 
                   className="flex items-center gap-3 mx-2 mb-1 px-4 py-3 bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 rounded-[16px] transition-colors decoration-transparent text-white group">
                   <div className="w-10 h-10 flex items-center justify-center bg-white/10 rounded-full text-xl">
                     {item.icon}
@@ -1120,7 +1217,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
             <div className="mb-4">
               <SectionLabel label="Navigation" />
               {navItems.map(item => (
-                <Link key={item.id} href={item.url} target="_blank" rel="noopener noreferrer" 
+                <Link key={item.id} href={item.url} onClick={(e) => handleNavClick(e, item)} target="_blank" rel="noopener noreferrer" 
                   className="flex items-center gap-3 mx-2 mb-1 px-4 py-3 bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 rounded-[16px] transition-colors decoration-transparent text-white group">
                   <div className="w-10 h-10 flex items-center justify-center bg-white/10 rounded-full text-xl">
                     {item.icon}
@@ -1178,6 +1275,40 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
       );
     }
 
+    // Initial state (empty or short query)
+    if (trimmedQuery.length < 2) {
+      return (
+        <div className="min-h-[410px]">
+          {randomizedQuickLinks.length > 0 && (
+            <div className="mb-4">
+              <SectionLabel label="Quick Links" />
+              <div className="grid grid-cols-2 gap-2 px-2">
+                {randomizedQuickLinks.map(item => (
+                  <Link key={item.href} href={item.url || item.href} 
+                    onClick={(e) => handleNavClick(e, item)}
+                    target="_blank" rel="noopener noreferrer" 
+                    className="flex items-center gap-3 p-3 bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 rounded-xl transition-all group overflow-hidden">
+                    <div className="w-8 h-8 flex items-center justify-center bg-white/5 rounded-lg text-lg flex-shrink-0">
+                      {item.emoji}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-[13px] font-medium truncate group-hover:text-blue-400 transition-colors">{item.label}</h3>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+          <SectionLabel label="Recommended for you" />
+          <div className="mt-1">
+            {randomizedPhrases.map((phrase, i) => (
+              <SuggestedPhraseCard key={i} phrase={phrase} onClick={handleChipClick} />
+            ))}
+          </div>
+        </div>
+      );
+    }
+
     return null;
   };
 
@@ -1195,6 +1326,10 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
         }
         .animate-token-pulse {
           animation: tokenPulse 2s infinite;
+        }
+        @keyframes cursorBlink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0; }
         }
 
         /* MOBILE CSS */
@@ -1249,38 +1384,23 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
             min-height: 52px !important;
           }
           .search-footer { display: none !important; }
-          .search-close-mobile { display: flex !important; }
-          .search-icon-btn {
-            width: 20px !important;
-            height: 20px !important;
-            min-width: 0 !important;
-            min-height: 0 !important;
-            margin-right: 8px !important;
-          }
-          .result-arrow { display: none !important; }
-          .search-backdrop {
+        @media (max-width: 1024px) {
+          .search-close-mobile {
+            display: flex !important;
             position: fixed !important;
-            inset: 0 !important;
-            background: rgba(0, 0, 0, 0.75) !important;
-            z-index: 999 !important;
-            backdrop-filter: blur(10px) !important;
-            -webkit-backdrop-filter: blur(10px) !important;
-          }
-          @media (max-width: 380px) {
-            .result-badge { display: none !important; }
+            bottom: 24px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            z-index: 1000 !important;
           }
         }
         .search-close-mobile { display: none; }
       `}</style>
-      {isDropdownOpen && <div className="search-backdrop lg:hidden" onClick={() => setIsDropdownOpen(false)} />}
       <form onSubmit={handleSubmit} className="relative w-full max-w-[763px] h-14 z-50">
         <div
-          className={`absolute top-0 left-0 right-0 bg-black text-white overflow-hidden border transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] search-popup ${isDropdownOpen && query.trim().length >= 2
-            ? 'rounded-[32px] pt-2 pb-4 border-white/10 shadow-[0_0_50px_rgba(255,255,255,0.05)]'
-            : 'rounded-full pt-0 pb-0 border-white/10 shadow-[0_0_50px_rgba(255,255,255,0.05)] hover:bg-[#202022]'
-            }`}
+          className="absolute top-0 left-0 right-0 bg-black text-white overflow-hidden lg:border transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] search-popup lg:rounded-[32px] rounded-b-[24px] lg:pt-2 pt-0 lg:pb-4 pb-4 lg:min-h-[460px] min-h-[450px] lg:border-white/10 border-transparent shadow-[0_0_50px_rgba(255,255,255,0.05)]"
         >
-          <div className={`relative flex items-center px-6 h-14 border-b transition-colors duration-400 search-input-row ${isDropdownOpen && query.trim().length >= 2 ? 'border-white/5 mb-2' : 'border-transparent'}`}>
+          <div className="relative flex items-center px-6 h-14 border-b border-white/5 mb-2 transition-colors duration-400 search-input-row">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-3 text-gray-400 search-icon-btn"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
             <div className="relative flex-1">
               {/* Ghost Suggestion Layer */}
@@ -1296,10 +1416,8 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
                 value={query}
                 onChange={handleInputChange}
                 onFocus={() => {
-                  if (query.trim().length >= 2) {
-                    setIsDropdownOpen(true);
-                    if (results.length === 0 && !isLoading) debouncedUI(query);
-                  }
+                  setIsDropdownOpen(true);
+                  if (results.length === 0 && !isLoading && query.trim().length >= 2) debouncedUI(query);
                 }}
                 onKeyDown={handleKeyDown}
                 className={`text-white bg-transparent w-full focus:outline-none text-[17px] font-medium placeholder-gray-500 transition-colors relative z-10 search-input ${query.trim() && !isLoading ? 'pr-24' : 'pr-12'}`}
@@ -1329,23 +1447,21 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
             </button>
           </div>
 
-          {isDropdownOpen && query.trim().length >= 2 && (
-            <div
-              id="search-results-dropdown"
-              ref={dropdownRef}
-              className="px-3 md:px-4 max-h-[75vh] min-h-[100px] overflow-y-auto no-scrollbar relative search-results"
-            >
-              {renderDropdown()}
-              <div className="search-close-mobile">
-                <button type="button" className="search-close-btn" onClick={() => {
-                  setIsDropdownOpen(false);
-                  onClose?.();
-                }}>
-                  Close
-                </button>
-              </div>
+          <div
+            id="search-results-dropdown"
+            ref={dropdownRef}
+            className="px-3 md:px-4 max-h-[75vh] min-h-[100px] overflow-y-auto no-scrollbar relative search-results"
+          >
+            {renderDropdown()}
+            <div className="search-close-mobile lg:hidden">
+              <button type="button" className="search-close-btn" onClick={() => {
+                setIsDropdownOpen(false);
+                onClose?.();
+              }}>
+                Close
+              </button>
             </div>
-          )}
+          </div>
         </div>
       </form>
     </>

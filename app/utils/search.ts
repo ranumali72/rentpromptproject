@@ -19,6 +19,7 @@ export interface SearchResult {
   usesCount?: number;
   // Dynamic UI properties for concepts and guides
   icon?: string;
+  requiresLogin?: boolean;
   actionLink?: { label: string; href: string; };
   actionLinks?: { label: string; href: string; }[];
   steps?: { stepText: string; }[];

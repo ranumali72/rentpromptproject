@@ -430,11 +430,34 @@ export async function GET(req: Request) {
         actionLink,
         actionLinks,
         steps,
+        createdAt: doc.createdAt,
       };
     }).filter(Boolean); // Remove any null results
 
-    // ─── SORT BY RELEVANCE SCORE (descending) ────────────────────────────────
-    transformedResults.sort((a: any, b: any) => (b._score || 0) - (a._score || 0));
+    // ─── SMART SORTING (Intent Aware) ────────────────────────────────────────
+    // If the user's query has "latest" or "top" intent, we re-order results
+    // so the Agent (which only sees the first few) can pick the right ones.
+    const isLatestIntent = /\b(latest|newest|recent|recently|nayi|naye|nayaan|nayas)\b/i.test(qLower);
+    const isTopIntent = /\b(top|best|popular|trending|hits|sabse achha|sabse badhiya)\b/i.test(qLower);
+
+    if (isLatestIntent) {
+      // Sort by date (descending)
+      transformedResults.sort((a: any, b: any) => {
+        const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return timeB - timeA;
+      });
+    } else if (isTopIntent) {
+      // Sort by popularity (sales + uses descending)
+      transformedResults.sort((a: any, b: any) => {
+        const popA = (a.salesCount || 0) + (a.usesCount || 0);
+        const popB = (b.salesCount || 0) + (b.usesCount || 0);
+        return popB - popA;
+      });
+    } else {
+      // Default: Sort by relevance score (descending)
+      transformedResults.sort((a: any, b: any) => (b._score || 0) - (a._score || 0));
+    }
 
     // ─── PRICE INTENT FILTER ─────────────────────────────────────────────────
     // If the user's ORIGINAL query had price-intent words, filter results so only
