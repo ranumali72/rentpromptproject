@@ -146,6 +146,33 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const { user } = userResponse;
   if (!product) return notFound();
 
+  let userRating = 0;
+  try {
+    const nextCookies = cookies();
+    const ratingRes = user?.id
+      ? await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/rating/${product.id}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Cookie: nextCookies.toString(),
+            },
+            cache: "no-store",
+          }
+        ).catch(() => null)
+      : null;
+
+    if (ratingRes?.ok) {
+      const ratingJson = await ratingRes.json();
+      if (ratingJson?.rating !== undefined) {
+        userRating = ratingJson.rating;
+      }
+    }
+  } catch (error) {
+    console.error("Error fetching product rating in Page:", error);
+  }
+
   // Performance: Cached calculations
   const label = PRODUCT_CATEGORIES.find(
     ({ value }) => value === product.category
@@ -177,6 +204,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
         userName={userName}
         userImage={userImage}
         createdAt={product.createdAt}
+        initialUserRating={userRating}
       />
 
       {/* Similar Products */}

@@ -202,7 +202,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const reviewsArray = Array.isArray(rapp.reviews) ? rapp.reviews : [];
   const faqItems = Array.isArray(rawFaqContent) ? rawFaqContent : [];
   const faqFallback = !Array.isArray(rawFaqContent) ? rawFaqContent : "";
-  const createdTimeLabel = getRelativeTime(rapp.createdAt);
+  const createdTimeLabel = getRelativeTime(rapp.approvedDate ?? rapp.createdAt);
 
   const validUrls = (rapp.images || [])
     .map(({ image }: any) => (typeof image === "string" ? image : image?.url))
