@@ -15,7 +15,7 @@ const difficultyConfig = {
     label: "Easy",
     icon: <Zap className="w-8 h-8" />,
     description: "Simple scenes, 1–2 subjects, basic colors",
-    example: '"A single red apple resting on a white marble tabletop"',
+    example: '"A single red apple resting on a white marble tabletop. The background is slightly blurred."',
     timeLimit: "60 seconds",
     maxCoins: 5,
     orbColor1: "bg-emerald-500/10 group-hover:bg-emerald-500/20",
@@ -30,7 +30,7 @@ const difficultyConfig = {
     label: "Medium",
     icon: <Brain className="w-8 h-8" />,
     description: "Scene + mood + basic style hint",
-    example: '"A cozy brick cafe illuminated at night with warm golden lighting"',
+    example: '"A cozy brick cafe illuminated at night. Warm golden lighting shines brightly from the windows. People are enjoying their coffee inside."',
     timeLimit: "3 minutes",
     maxCoins: 10,
     orbColor1: "bg-violet-500/10 group-hover:bg-violet-500/20",
@@ -130,55 +130,47 @@ export default function DifficultySelector() {
               onClick={() => handleSelect(key)}
               disabled={loading !== null}
               className={`
-                relative overflow-hidden text-left rounded-3xl border border-white/5
-                bg-gradient-to-br from-[#0d041e]/80 to-[#1b0a33]/60 backdrop-blur-xl group
-                ${cfg.borderColor} transition-all duration-500
-                shadow-2xl ${cfg.glowColor}
+                relative text-left rounded-3xl border border-white/5
+                bg-[#0e061b] hover:bg-[#130924]
+                transition-all duration-300
                 disabled:opacity-60 disabled:cursor-not-allowed
-                p-6
+                p-6 flex flex-col
               `}
             >
-              {/* Background ambient glows */}
-              <div className={`absolute -top-10 -right-10 w-40 h-40 ${cfg.orbColor1} rounded-full blur-3xl -z-10 transition-all duration-500`} />
-              <div className={`absolute -bottom-10 -left-10 w-40 h-40 ${cfg.orbColor2} rounded-full blur-3xl -z-10 transition-all duration-500`} />
+              <div className={`${cfg.iconColor} mb-4`}>{cfg.icon}</div>
               
-              <div className="relative z-10">
-                {/* Icon + Label */}
-                <div className={`${cfg.iconColor} mb-4`}>{cfg.icon}</div>
-                <div className="flex items-start justify-between mb-3">
-                  <h3 className="text-2xl font-black text-white">{cfg.label}</h3>
-                  <span className={`text-xs font-semibold px-2 py-1 rounded-full ${cfg.badgeColor} flex items-center`}>
-                    Up to {cfg.maxCoins}<Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joule" width={14} height={14} className="inline-block mx-1" />
-                  </span>
-                </div>
-                <p className="text-sm text-[hsl(var(--muted-foreground))] mb-4">{cfg.description}</p>
-                <p className="text-xs text-[hsl(var(--muted-foreground))] italic mb-5 line-clamp-2">
-                  eg: {cfg.example}
-                </p>
+              <div className="flex items-start justify-between mb-3 w-full gap-2">
+                <h3 className="text-2xl font-bold text-white">{cfg.label}</h3>
+                <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${cfg.badgeColor} flex items-center`}>
+                  Up to {cfg.maxCoins}
+                  <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" width={14} height={14} className="inline-block ml-1" />
+                </span>
+              </div>
+              
+              <p className="text-sm text-[#a1a1aa] mb-4 h-10 line-clamp-2">{cfg.description}</p>
+              
+              <p className="text-[13px] text-[#71717a] italic mb-6 min-h-[40px]">
+                eg: {cfg.example}
+              </p>
 
-                {/* Time limit */}
-                <div className="flex items-center gap-2 mb-5">
-                  <Clock className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-                  <span className="text-sm text-[hsl(var(--muted-foreground))]">{cfg.timeLimit}</span>
-                </div>
+              <div className="flex items-center gap-2 mb-6">
+                <Clock className="w-4 h-4 text-[#71717a]" />
+                <span className="text-sm font-medium text-[#a1a1aa]">{cfg.timeLimit}</span>
+              </div>
 
-                {/* CTA */}
-                <div className={`
-                  w-full flex items-center justify-center gap-2 
-                  bg-gradient-to-tr from-violet-500 to-primary to-40% hover:opacity-80
-                  text-white font-bold py-3.5 rounded-full transition-all duration-300
-                  shadow-lg group-hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] group-hover:scale-[1.02]
-                  ease-in-out transform group-hover:-translate-y-1
-                `}>
-                  {loading === key ? (
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <>
-                      <span >Start {cfg.label}</span>
-                      <ChevronRight className="w-4 h-4" />
-                    </>
-                  )}
-                </div>
+              <div className={`
+                w-full flex items-center justify-center gap-1.5 
+                bg-[#6d28d9] hover:bg-[#5b21b6]
+                text-white font-semibold py-3.5 rounded-2xl transition-colors mt-auto
+              `}>
+                {loading === key ? (
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <>
+                    <span>Start {cfg.label}</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </>
+                )}
               </div>
             </motion.button>
           )
