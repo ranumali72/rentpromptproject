@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import GlobalCard from "@/app/card";
+import Link from "next/link";
+import { Button } from '@/components/ui/button'
 
 function HeroBoxes() {
   const [model, setModel] = useState<any>([]);
@@ -93,14 +95,26 @@ function HeroBoxes() {
         </div>
 
         {/* View All Models — pill button (purple border style) */}
-        <a
-          href="/generate/all-models"
-          className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none bg-secondary-foreground/10 border-secondary-foreground text-secondary-foreground shadow-[0_0_10px_rgba(167,139,250,0.2)]"
+
+        <Link
+          href="/generate/all-models">
+          <Button
+              variant="outline"
+              size="lg"
+              className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1">
+                   View All
+              <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+               <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+
+            </Button>
+
+          
+          {/* // className=" inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none bg-secondary-foreground/10 border-secondary-foreground text-secondary-foreground shadow-[0_0_10px_rgba(167,139,250,0.2)]" */}
            
-        >
-          View All Models
-          <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </a>
+        
+          {/* View All Models */}
+          {/* <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> */}
+        </Link>
       </div>
 
       <div className="border-t-2 border-indigo-600 mt-4 relative">
@@ -156,7 +170,7 @@ function HeroBoxes() {
             </p>
           </div>
 
-          <div className="border-t-2 border-pink-600 mt-4 relative">
+          <div className="border-t-2 border-indigo-600 mt-4 relative">
             <div
               ref={scrollRefNew}
               className="flex gap-6 overflow-x-hidden py-6"

@@ -9,42 +9,13 @@ import { BackButton } from "@/components/ui/helper/backbutton";
 
 type ModelType = "all" | "image" | "video" | "audio" | "text";
 
-const filterTabs: { id: ModelType; label: string; icon: any; color: string; activeBg: string }[] = [
-  {
-    id: "all",
-    label: "All Models",
-    icon: Sparkles,
-    color: "text-purple-400",
-    activeBg: "bg-purple-600/20 border-purple-500/50 text-purple-300",
-  },
-  {
-    id: "image",
-    label: "Image",
-    icon: ImageIcon,
-    color: "text-pink-400",
-    activeBg: "bg-pink-600/20 border-pink-500/50 text-pink-300",
-  },
-  {
-    id: "video",
-    label: "Video",
-    icon: Video,
-    color: "text-orange-400",
-    activeBg: "bg-orange-600/20 border-orange-500/50 text-orange-300",
-  },
-  {
-    id: "audio",
-    label: "Audio",
-    icon: Music,
-    color: "text-green-400",
-    activeBg: "bg-green-600/20 border-green-500/50 text-green-300",
-  },
-  {
-    id: "text",
-    label: "Text",
-    icon: Type,
-    color: "text-sky-400",
-    activeBg: "bg-sky-600/20 border-sky-500/50 text-sky-300",
-  },
+// Filter tabs — button uses team's primary color, icon has its own category color
+const filterTabs: { id: ModelType; label: string; icon: any; iconColor: string }[] = [
+  { id: "all",   label: "All Models", icon: Sparkles,   iconColor: "text-primary"      },
+  { id: "image", label: "Image",      icon: ImageIcon,  iconColor: "text-[#d946ef]"    },
+  { id: "video", label: "Video",      icon: Video,      iconColor: "text-[#f97316]"    },
+  { id: "audio", label: "Audio",      icon: Music,      iconColor: "text-[#22c55e]"    },
+  { id: "text",  label: "Text",       icon: Type,       iconColor: "text-[#0ea5e9]"    },
 ];
 
 export default function AllModelsPageContent() {
@@ -87,10 +58,10 @@ export default function AllModelsPageContent() {
   return (
     <div className="w-full min-h-screen relative pb-20">
       {/* Background glow */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      {/* <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl" />
         <div className="absolute top-40 right-1/4 w-80 h-80 bg-indigo-600/8 rounded-full blur-3xl" />
-      </div>
+      </div> */}
 
       {/* Back Button + Hero Header — left aligned */}
       <div className="px-4 py-8 relative mt-10 md:mt-12">
@@ -100,17 +71,17 @@ export default function AllModelsPageContent() {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-4"
+          className="inline-flex items-center gap-2 px-4 py-1.5 border rounded-full bg-secondary-foreground/10 border-secondary-foreground mb-4"
         >
-          <Sparkles className="w-3.5 h-3.5 text-primary" />
-          <span className="text-xs font-medium text-primary">All AI Models</span>
+          <Sparkles className="w-3.5 h-3.5 text-secondary-foreground" />
+          <span className="text-xs font-medium text-secondary-foreground">All AI Models</span>
         </motion.div>
 
         <motion.h1
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.05 }}
-          className="text-3xl md:text-5xl font-bold text-white mb-3"
+          className="text-3xl md:text-5xl font-bold text-secondary-foreground mb-3"
         >
           Explore All Models
         </motion.h1>
@@ -147,13 +118,13 @@ export default function AllModelsPageContent() {
               <button
                 key={tab.id}
                 onClick={() => setActiveFilter(tab.id)}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 border flex-none
                   ${isActive
-                    ? tab.activeBg
-                    : "bg-card/40 border-border/40 text-muted-foreground hover:border-border hover:text-foreground"
+                    ? "bg-primary/10 border border-primary/30 text-primary"
+                    : "bg-card/40 border-border/40 text-muted-foreground hover:bg-primary/5 hover:border-primary/20 hover:text-primary"
                   }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? "" : tab.color}`} />
+                <Icon className={`w-3.5 h-3.5 ${tab.iconColor}`} />
                 {tab.label}
               </button>
             );
@@ -167,7 +138,7 @@ export default function AllModelsPageContent() {
         <span className="text-sm text-muted-foreground">
           {loading ? "Loading..." : `${filteredModels.length} model${filteredModels.length !== 1 ? "s" : ""} found`}
           {activeFilter !== "all" && (
-            <span className={`ml-1 font-medium ${activeTab.color}`}>
+            <span className="ml-1 font-medium text-primary">
               in {activeTab.label}
             </span>
           )}
