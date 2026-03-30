@@ -9,6 +9,13 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { fetchTopRatedGenerations, fetchTopEarners, fetchLeaderboardStats, CommunityGeneration, LeaderboardUser } from "@/services/community/communityServices";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useUser } from "@/provider/User"; // Import User hook
 
 interface TopEarner {
@@ -82,7 +89,7 @@ export default function CommunityEngagement() {
   const [loadingEarners, setLoadingEarners] = useState(true);
   
   const [timeFilter, setTimeFilter] = useState<'week' | 'month' | 'all'>('week');
-  const [sourceFilter, setSourceFilter] = useState<'all' | 'game' | 'battle'>('all');
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'game' | 'battle' | 'remix'>('all');
   const [hallOfFameFilter, setHallOfFameFilter] = useState<'week' | 'month' | 'all'>('week');
   
   const [hasMore, setHasMore] = useState(true);
@@ -450,46 +457,31 @@ export default function CommunityEngagement() {
                     </div>
 
                     {/* Filters Row */}
-                    <div className="flex flex-col md:flex-row items-end md:items-center gap-3 md:gap-4 mt-4 md:mt-0">
+                    <div className="flex flex-row md:flex-row items-end md:items-center gap-3 mt-4 md:mt-0">
                       {/* Source Filters */}
-                      <div className="flex items-center gap-2 bg-white/5 p-1 rounded-full border border-white/5">
-                          {(['all', 'game', 'battle'] as const).map((source) => (
-                              <button
-                                  key={source}
-                                  onClick={() => setSourceFilter(source)}
-                                  className={cn(
-                                      "px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none",
-                                      sourceFilter === source 
-                                          ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
-                                          : "bg-transparent border-transparent text-muted-foreground hover:text-white"
-                                  )}
-                              >
-                                  <span >
-                                      {source === 'all' ? 'All Sources' : source === 'game' ? 'Game' : 'Prompt Battle'}
-                                  </span>
-                              </button>
-                          ))}
-                      </div>
+                      <Select value={sourceFilter} onValueChange={(value: any) => setSourceFilter(value)}>
+                        <SelectTrigger className="w-[120px] md:w-[150px] bg-white/5 border-white/10 rounded-full h-9 font-medium text-xs md:text-sm">
+                          <SelectValue placeholder="All Sources" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#0a0414]/95 backdrop-blur-xl border border-white/10">
+                          <SelectItem value="all">All Sources</SelectItem>
+                          <SelectItem value="game">Game</SelectItem>
+                          <SelectItem value="battle">Battle</SelectItem>
+                          <SelectItem value="remix">Remix</SelectItem>
+                        </SelectContent>
+                      </Select>
 
                       {/* Period Filters */}
-                      <div className="flex items-center gap-2 bg-white/5 p-1 rounded-full border border-white/5">
-                          {(['week', 'month', 'all'] as const).map((period) => (
-                              <button
-                                  key={period}
-                                  onClick={() => setTimeFilter(period)}
-                                  className={cn(
-                                      "px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none",
-                                      timeFilter === period 
-                                          ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
-                                          : "bg-transparent border-transparent text-muted-foreground hover:text-white"
-                                  )}
-                              >
-                                  <span >
-                                      {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
-                                  </span>
-                              </button>
-                          ))}
-                      </div>
+                      <Select value={timeFilter} onValueChange={(value: any) => setTimeFilter(value)}>
+                        <SelectTrigger className="w-[110px] md:w-[130px] bg-white/5 border-white/10 rounded-full h-9 font-medium text-xs md:text-sm">
+                          <SelectValue placeholder="This Week" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#0a0414]/95 backdrop-blur-xl border border-white/10">
+                          <SelectItem value="week">This Week</SelectItem>
+                          <SelectItem value="month">This Month</SelectItem>
+                          <SelectItem value="all">All Time</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                 </div>
 

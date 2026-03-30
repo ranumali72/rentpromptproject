@@ -285,7 +285,7 @@ export default function GameResultPage() {
                   sessionStorage.removeItem("gameResult")
                   router.push("/game")
                 }}
-                className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-violet-500/20"
+                className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-tr from-violet-500 to-primary to-40% hover:opacity-80 text-white font-bold py-4 rounded-2xl transition-all shadow-lg hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] ease-in-out transform hover:-translate-y-1"
               >
                 <RefreshCw className="w-5 h-5" />
                 Play Again

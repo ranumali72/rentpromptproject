@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { generateGameImage, compareGameRound } from "@/services/game/gameService"
 import CountdownTimer from "@/components/game/CountdownTimer"
 import { toast } from "sonner"
-import { Sparkles, Send, ChevronRight, Eye, Info, Lightbulb } from "lucide-react"
+import { Sparkles, Send, ChevronRight, Eye, Info, Lightbulb, Square } from "lucide-react"
 
 const DIFFICULTY_LABELS: Record<string, string> = {
   easy: "Easy",
@@ -180,8 +180,8 @@ export default function GamePlayPage() {
   const theme = DIFFICULTY_THEMES[roundData.difficulty] || DIFFICULTY_THEMES.medium
 
   return (
-    <div className="h-screen bg-[#070010] text-white overflow-hidden flex flex-col" style={{ paddingTop: '70px' }}>
-      <div className="flex-1 min-h-0 max-w-6xl w-full mx-auto px-4 py-3 flex flex-col gap-3">
+    <div className="min-h-[100dvh] md:h-screen bg-[#070010] text-white overflow-y-auto md:overflow-hidden flex flex-col" style={{ paddingTop: '70px' }}>
+      <div className="flex-1 min-h-0 max-w-6xl w-full mx-auto px-4 py-4 md:py-3 flex flex-col gap-5 md:gap-3">
 
         {/* ── Row 1: Difficulty + Timer inline ── */}
         <div className="flex-shrink-0 flex items-center justify-between">
@@ -194,8 +194,8 @@ export default function GamePlayPage() {
           <CountdownTimer totalSeconds={roundData.timeLimit} onExpire={handleExpire} />
         </div>
 
-        {/* ── Row 2: Two images side by side, fixed height ── */}
-        <div className="flex-shrink-0 grid grid-cols-2 gap-4">
+        {/* ── Row 2: Responsive grid for images ── */}
+        <div className="flex-shrink-0 grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-4">
 
           {/* LEFT: Target Image */}
           <div className="flex flex-col gap-2">
@@ -230,7 +230,7 @@ export default function GamePlayPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="relative h-[48vh] rounded-2xl overflow-hidden border-2 border-[hsl(var(--border))] shadow-2xl bg-[hsl(var(--card))]"
+              className="relative h-[35vh] min-h-[250px] md:h-[48vh] rounded-2xl overflow-hidden border-2 border-[hsl(var(--border))] shadow-2xl bg-[hsl(var(--card))]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -260,7 +260,7 @@ export default function GamePlayPage() {
               Your Creation
             </h2>
 
-            <div className={`relative h-[48vh] rounded-2xl overflow-hidden border-2 bg-[hsl(var(--card))] transition-all duration-300 ${
+            <div className={`relative h-[35vh] min-h-[250px] md:h-[48vh] rounded-2xl overflow-hidden border-2 bg-[hsl(var(--card))] transition-all duration-300 ${
               userImageUrl ? 'border-green-500/40 shadow-lg' : `border-dashed ${theme.placeholderBorder}`
             }`}>
               {/* Placeholder */}
@@ -323,7 +323,7 @@ export default function GamePlayPage() {
               onDrop={(e) => e.preventDefault()}
               disabled={phase !== "writing"}
               placeholder="Describe the image in detail... colors, style, mood, composition!"
-              rows={5}
+              rows={4}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault()
@@ -334,19 +334,22 @@ export default function GamePlayPage() {
             />
             <div className="absolute bottom-3 right-3">
               <button
-                onClick={handleGenerate}
-                disabled={phase !== "writing" || !userPrompt.trim()}
-                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200
-                  ${phase !== "writing" || !userPrompt.trim()
-                    ? "bg-white/5 text-white/25 cursor-not-allowed border border-white/5"
-                    : "bg-gradient-to-br from-violet-600 to-purple-700 hover:from-violet-500 hover:to-purple-600 text-white shadow-lg shadow-violet-500/30 hover:shadow-violet-500/50 hover:scale-105 active:scale-95 border border-violet-400/20"}`}
-              >
-                {phase === "generating" ? (
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                ) : (
-                  <Send className="w-4 h-4" />
-                )}
-              </button>
+  onClick={handleGenerate}
+  disabled={phase !== "writing" || !userPrompt.trim()}
+  className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200
+    ${
+      phase !== "writing" || !userPrompt.trim()
+        ? "bg-white/5 text-white/25 cursor-not-allowed border border-white/5"
+        : "bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-95 border border-white/10"
+    }`}
+>
+  {phase === "generating" ? (
+<button className="flex items-center justify-center w-7 h-7 rounded-lg transition-all duration-200 shrink-0 bg-red-500 text-white shadow-md shadow-red-500/25 hover:bg-red-600 active:scale-95" title="Stop generation">
+                                    <Square className="w-3.5 h-3.5 fill-current" />
+                                </button>  ) : (
+    <Send className="w-4 h-4" />
+  )}
+</button>
             </div>
           </div>
 
@@ -359,7 +362,7 @@ export default function GamePlayPage() {
               whileTap={{ scale: 0.98 }}
               onClick={handleCompare}
               disabled={phase === "comparing"}
-              className="w-full bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 disabled:opacity-60 text-white font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-violet-500/20"
+              className="w-full bg-gradient-to-tr from-violet-500 to-primary to-40% hover:opacity-80 disabled:opacity-60 text-white font-bold py-3.5 rounded-full flex items-center justify-center gap-2 transition-all shadow-lg hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] ease-in-out"
             >
               {phase === "comparing" ? (
                 <>

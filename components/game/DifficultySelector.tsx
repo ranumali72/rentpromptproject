@@ -165,15 +165,16 @@ export default function DifficultySelector() {
                 {/* CTA */}
                 <div className={`
                   w-full flex items-center justify-center gap-2 
-                  bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500
+                  bg-gradient-to-tr from-violet-500 to-primary to-40% hover:opacity-80
                   text-white font-bold py-3.5 rounded-full transition-all duration-300
-                  shadow-lg shadow-violet-500/20 group-hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] group-hover:scale-[1.02]
+                  shadow-lg group-hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] group-hover:scale-[1.02]
+                  ease-in-out transform group-hover:-translate-y-1
                 `}>
                   {loading === key ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>
-                      <span>Start {cfg.label}</span>
+                      <span >Start {cfg.label}</span>
                       <ChevronRight className="w-4 h-4" />
                     </>
                   )}
