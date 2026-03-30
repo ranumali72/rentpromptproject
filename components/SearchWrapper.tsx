@@ -8,6 +8,7 @@ import {
 } from "@/app/utils/searchIntent";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "sonner";
 import { Copy, Check, ChevronRight, Mic, Volume2 } from "lucide-react";
@@ -385,7 +386,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
           <div className="mt-3 py-2 px-3 bg-blue-500/10 rounded-lg border border-blue-500/20 flex flex-col gap-1">
             <span className="text-[9px] font-bold text-blue-400 uppercase tracking-tighter">Where to use?</span>
             <p className="text-[11px] text-gray-300 leading-snug">
-              Go to <Link href="/generate/ai-chat" className="text-white font-bold underline decoration-blue-500/50 hover:decoration-blue-500 transition-all">AI Chat</Link> section and paste this prompt to generate your content instantly.
+              Go to <Link href={`/generate/ai-chat?prompt=${encodeURIComponent(parsed.promptSuggestion || '')}&type=text`} target="_blank" rel="noopener noreferrer" className="text-white font-bold underline decoration-blue-500/50 hover:decoration-blue-500 transition-all">AI Chat</Link> — prompt will be auto-filled instantly.
             </p>
           </div>
         </div>
@@ -454,6 +455,16 @@ function NoResultsCard({ query, trending, onChipClick }: { query: string; trendi
 
 // ─── SEARCH GUIDE (for "help") ────────────────────────────────────────────────
 function SearchGuideCard() {
+  const user = useUser();
+  const router = useRouter();
+
+  const handleLinkClick = (e: React.MouseEvent, sec: any) => {
+    if (sec.requiresLogin && !user) {
+      e.preventDefault();
+      router.push(`/sign-in?from=${encodeURIComponent(sec.href)}`);
+    }
+  };
+
   return (
     <div className="m-2 p-[18px] bg-white/5 rounded-[20px] border border-white/5 backdrop-blur-md">
       <div className="flex items-center gap-2 mb-4">
@@ -463,6 +474,8 @@ function SearchGuideCard() {
       <div className="grid grid-cols-2 gap-2">
         {SEARCH_GUIDE_SECTIONS.map((sec, i) => (
           <Link key={sec.href} href={sec.href}
+            onClick={(e) => handleLinkClick(e, sec)}
+            target="_blank" rel="noopener noreferrer"
             className="flex items-start gap-3 p-3 bg-black/20 hover:bg-black/40 border border-white/5 rounded-xl text-decoration-none transition-colors">
             <span className="text-[16px] flex-shrink-0 opacity-80">{sec.emoji}</span>
             <div>

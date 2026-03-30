@@ -12,19 +12,18 @@ export type SearchIntent =
 
 // ─── SEARCH GUIDE (shown for "help" or no results) ──────────────────────────
 export const SEARCH_GUIDE_SECTIONS = [
-  { emoji: '📝', label: 'Blogs', keywords: '"blog", "articles"', href: '/blog' },
-  { emoji: '🤖', label: 'AI Apps (Rapps)', keywords: '"rapps", "ai app"', href: '/ai-apps' },
-  { emoji: '🛍️', label: 'Products', keywords: '"products", "prompts", "assets"', href: '/products' },
-  { emoji: '🎯', label: 'Bounties', keywords: '"bounty", "hire"', href: '/bounty' },
-  { emoji: '⚡', label: 'AI Generation', keywords: '"generate", "image gen"', href: '/generate' },
-  { emoji: '🏟️', label: 'Model Arena', keywords: '"arena", "compare"', href: '/text-arena' },
-  { emoji: '🎓', label: 'AI Academy', keywords: '"course", "learn"', href: '/academy' },
-  { emoji: '👥', label: 'Community', keywords: '"community", "forum"', href: '/community' },
-  { emoji: '💰', label: 'Payout', keywords: '"payout", "earnings"', href: '/payout' },
-  { emoji: '🏠', label: 'Dashboard', keywords: '"dashboard", "home"', href: '/dashboard' },
-  { emoji: '🛒', label: 'Purchases', keywords: '"purchases", "download", "bought"', href: '/purchases' },
-  { emoji: '👤', label: 'Profile', keywords: '"profile", "bio"', href: '/profile' },
-  { emoji: '⚙️', label: 'Settings', keywords: '"settings", "password"', href: '/settings' },
+  { emoji: '📝', label: 'Blogs', keywords: '"blog", "articles"', href: '/blog', requiresLogin: false },
+  { emoji: '🤖', label: 'AI Apps (Rapps)', keywords: '"rapps", "ai app"', href: '/marketplace', requiresLogin: false },
+  { emoji: '🛍️', label: 'Products', keywords: '"products", "prompts", "assets"', href: '/marketplace?displayProducts=true', requiresLogin: false },
+  { emoji: '🎯', label: 'Bounties', keywords: '"bounty", "hire"', href: 'https://rentprompts.ai/bounties', requiresLogin: false },
+  { emoji: '⚡', label: 'AI Generation', keywords: '"generate", "image gen"', href: '/generate', requiresLogin: false },
+  { emoji: '🏟️', label: 'Model Arena', keywords: '"arena", "compare"', href: '/generate/text-arena', requiresLogin: false },
+  { emoji: '🎓', label: 'AI Academy', keywords: '"course", "learn"', href: '/ai-academy', requiresLogin: false },
+  { emoji: '👥', label: 'Community', keywords: '"community", "forum"', href: '/community', requiresLogin: false },
+  { emoji: '💰', label: 'Payout', keywords: '"payout", "earnings"', href: '/payout', requiresLogin: true },
+  { emoji: '🏠', label: 'Dashboard', keywords: '"dashboard", "home"', href: '/dashboard', requiresLogin: true },
+  { emoji: '🛒', label: 'Purchases', keywords: '"purchases", "download", "bought"', href: '/purchases', requiresLogin: true },
+  { emoji: '👤', label: 'Profile', keywords: '"profile", "bio"', href: '/profile', requiresLogin: true },
 ];
 
 // ─── AGENTIC TRIGGER WORDS ───────────────────────────────────────────────────

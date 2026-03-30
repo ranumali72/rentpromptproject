@@ -14,12 +14,19 @@ import { NotificationProvider } from "@/app/context/NotificationContext";
 import NotificationBell from "../notification/NotificationBell";
 
 const PHRASES = [
-  "Where is my profile...",
-  "How to sell prompts...",
-  "Find AI-apps...",
-  "Discover users...",
-  "Search blogs...",
-  "Ask me anything...",
+  "How to earn coins?",
+  "Find the best AI models...",
+  "Show me my profile...",
+  "How to sell prompts?",
+  "Where can I see my purchases?",
+  "Find trending AI-apps...",
+  "Search for marketing agents...",
+  "How to recharge my wallet?",
+  "Identify trending blogs...",
+  "Ask me anything about RentPrompts!",
+  "Tell me about Bounties...",
+  "How to create a blog?",
+  "Where are my coins?",
 ];
 
 const TypingPlaceholder = () => {
