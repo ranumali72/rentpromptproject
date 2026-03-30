@@ -710,7 +710,7 @@ export default function courseDetail({
             <div className="pt-24 md:pt-36 lg:pt-20 pb-20 md:pb-24 lg:pb-10 relative z-10 min-h-[100dvh] flex items-end">
 
               <div className="flex flex-col justify-between xl:flex-row xl:items-end w-full">
-                <div className="order-1 xl:order-2 pt-12 md:pt-0 w-full xl:w-[28%] md:mt-0 mt-8 mb-8 md:mb-12 lg:mb-12">
+                <div className="order-1 xl:order-2  md:pt-0 w-full xl:w-[28%] md:mt-0 mt-8 mb-8 md:mb-12 lg:mb-12">
                   {/* <div className={`max-w-xl w-[410px] hidden lg:flex ${show ? "opacity-100 visible" : "opacity-0 hidden"}`}>.</div> */}
 
 
@@ -1121,7 +1121,7 @@ export default function courseDetail({
 
                     {/* Action Buttons - Sticky on all except Desktop XL */}
                     <div className="sticky bottom-0 left-0 right-0 p-4 sm:relative sm:p-0 z-40 xl:hidden">
-                      <div className="flex flex-row items-center justify-start gap-3 sm:gap-4 mt-4 sm:mt-12 md:mt-16 lg:mt-0">
+                      <div className="flex flex-row items-center justify-start gap-3 sm:gap-4 mt-4 sm:mt-12 md:mt-0 lg:mt-0">
                         <Button
                           size="lg"
                           variant="gradient"
