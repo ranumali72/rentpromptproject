@@ -237,7 +237,10 @@ export default function GamePlayPage() {
                 src={roundData.targetImageUrl}
                 alt="Target image to recreate"
                 className="w-full h-full object-cover select-none"
-               
+                draggable={false}
+                onContextMenu={(e) => e.preventDefault()}
+                onDragStart={(e) => e.preventDefault()}
+                style={{ pointerEvents: 'none', WebkitUserDrag: 'none' } as any}
                 onError={(e) => {
                   const t = e.currentTarget
                   t.style.display = 'none'
