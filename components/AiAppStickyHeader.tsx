@@ -85,12 +85,22 @@ const AiAppStickyHeader = ({
         <div className="flex min-h-[56px] w-full items-center justify-between sm:min-h-[64px]">
           <div className="flex flex-1 min-w-0 items-center gap-3 sm:gap-4">
             <div className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-lg bg-accent sm:h-12 sm:w-12">
-              {previewImage ? (
-                <Image src={previewImage} alt={appName} fill sizes="(max-width: 640px) 40px, 48px" className="object-cover" />
+              {typeof previewImage === "string" &&
+              (previewImage.startsWith("http") ||
+                previewImage.startsWith("/")) ? (
+                <Image
+                  src={previewImage}
+                  alt={appName}
+                  fill
+                  sizes="(max-width: 640px) 40px, 48px"
+                  className="object-cover"
+                />
               ) : null}
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-sm font-semibold text-foreground sm:text-lg">{appName}</h1>
+              <h1 className="truncate text-sm font-semibold text-foreground sm:text-lg">
+                {appName}
+              </h1>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-white sm:text-xl">
                   {totalPrice === 0 ? (
@@ -124,7 +134,11 @@ const AiAppStickyHeader = ({
                 onLikeChange?.(nextLikes, nextLiked);
               }}
             />
-            <AiAppShareButton appName={appName} appUrl={shareUrl} appImage={previewImage} />
+            <AiAppShareButton
+              appName={appName}
+              appUrl={shareUrl}
+              appImage={previewImage}
+            />
             <button
               type="button"
               onClick={handleTryNowClick}

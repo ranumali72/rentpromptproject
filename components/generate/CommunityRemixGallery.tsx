@@ -113,13 +113,10 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+          {/* Transparent click-outside overlay - closes gallery without darkening the chat */}
+          <div
+            className="absolute inset-0 z-40"
             onClick={onClose}
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm z-40"
           />
 
           {/* Drawer Panel */}
