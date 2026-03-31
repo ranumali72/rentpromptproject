@@ -27,7 +27,7 @@ const generationTypes = [
     iconBg: "bg-[#0ea5e9]",
     iconColor: "text-white",
     cta: "Open Text Studio",
-    ctaColor: "text-primary",
+    ctaColor: "text-secondary-foreground",
   },
   {
     id: "image" as GenerationType,
@@ -38,7 +38,7 @@ const generationTypes = [
     iconBg: "bg-[#d946ef]",
     iconColor: "text-white",
     cta: "Start Image Gen",
-    ctaColor: "text-primary",
+    ctaColor: "text-secondary-foreground",
   },
   {
     id: "audio" as GenerationType,
@@ -49,7 +49,7 @@ const generationTypes = [
     iconBg: "bg-[#22c55e]",
     iconColor: "text-white",
     cta: "Enter Audio Lab",
-    ctaColor: "text-primary",
+    ctaColor: "text-secondary-foreground",
   },
   {
     id: "video" as GenerationType,
@@ -60,7 +60,7 @@ const generationTypes = [
     iconBg: "bg-[#f97316]",
     iconColor: "text-white",
     cta: "Start Video Gen",
-    ctaColor: "text-primary",
+    ctaColor: "text-secondary-foreground",
   },
 ];
 

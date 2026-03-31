@@ -120,8 +120,8 @@ export default function AllModelsPageContent() {
                 onClick={() => setActiveFilter(tab.id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 border flex-none
                   ${isActive
-                    ? "bg-primary/10 border border-primary/30 text-primary"
-                    : "bg-card/40 border-border/40 text-muted-foreground hover:bg-primary/5 hover:border-primary/20 hover:text-primary"
+                    ? "bg-secondary-foreground/10 border-secondary-foreground/50 text-secondary-foreground"
+                    : "bg-card/40 border-white/10 text-muted-foreground hover:bg-secondary-foreground/10 hover:border-secondary-foreground/50 hover:text-secondary-foreground"
                   }`}
               >
                 <Icon className={`w-3.5 h-3.5 ${tab.iconColor}`} />
@@ -138,7 +138,7 @@ export default function AllModelsPageContent() {
         <span className="text-sm text-muted-foreground">
           {loading ? "Loading..." : `${filteredModels.length} model${filteredModels.length !== 1 ? "s" : ""} found`}
           {activeFilter !== "all" && (
-            <span className="ml-1 font-medium text-primary">
+            <span className="ml-1 font-medium text-secondary-foreground">
               in {activeTab.label}
             </span>
           )}
