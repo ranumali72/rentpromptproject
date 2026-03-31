@@ -112,7 +112,7 @@ export default function DifficultySelector() {
         </h1>
         <p className="text-[hsl(var(--muted-foreground))] text-lg max-w-xl mx-auto">
           An AI-generated image is shown. Write the prompt that could recreate it.
-          Earn coins based on how close your image looks!
+          Earn joules based on how close your image looks!
         </p>
       </motion.div>
 

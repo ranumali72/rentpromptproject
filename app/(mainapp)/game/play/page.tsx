@@ -180,8 +180,8 @@ export default function GamePlayPage() {
   const theme = DIFFICULTY_THEMES[roundData.difficulty] || DIFFICULTY_THEMES.medium
 
   return (
-    <div className="min-h-[100dvh] md:h-screen bg-[#070010] text-white overflow-y-auto md:overflow-hidden flex flex-col" style={{ paddingTop: '70px' }}>
-      <div className="flex-1 min-h-0 max-w-6xl w-full mx-auto px-4 py-4 md:py-3 flex flex-col gap-5 md:gap-3">
+    <div className="min-h-[100dvh] bg-[#070010] text-white flex flex-col" style={{ paddingTop: '70px' }}>
+      <div className="flex-1 w-full max-w-6xl mx-auto px-4 py-6 md:py-8 flex flex-col gap-6 md:gap-8">
 
         {/* ── Row 1: Difficulty + Timer inline ── */}
         <div className="flex-shrink-0 flex items-center justify-between">
@@ -195,7 +195,14 @@ export default function GamePlayPage() {
         </div>
 
         {/* ── Row 2: Responsive grid for images ── */}
-        <div className="flex-shrink-0 grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-4">
+        <div className="flex-shrink-0 relative grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+          
+          {/* VS Badge (Desktop Only) */}
+          <div className="hidden md:flex pointer-events-none absolute inset-0 items-center justify-center z-40 pt-8">
+            <div className="w-14 h-14 flex items-center justify-center bg-[#070010] border-[3px] border-violet-500/30 rounded-full font-black text-xl italic text-violet-300 shadow-[0_0_30px_rgba(139,92,246,0.3)]">
+              VS
+            </div>
+          </div>
 
           {/* LEFT: Target Image */}
           <div className="flex flex-col gap-2">
@@ -213,30 +220,29 @@ export default function GamePlayPage() {
               </button>
             </div>
 
-            <AnimatePresence>
-              {showHint && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className={`${theme.hintBg} border ${theme.hintBorder} rounded-xl px-3 py-1.5 text-xs ${theme.hintText} flex items-center gap-2`}
-                >
-                  <Lightbulb className="w-3 h-3 flex-shrink-0" />
-                  <span>Study the style, composition, lighting, colors, and subject carefully.</span>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="relative h-[35vh] min-h-[250px] md:h-[48vh] rounded-2xl overflow-hidden border-2 border-[hsl(var(--border))] shadow-2xl bg-[hsl(var(--card))]"
+              className="relative w-full aspect-square max-w-[500px] mx-auto rounded-2xl overflow-hidden border-2 border-[hsl(var(--border))] shadow-2xl bg-[hsl(var(--card))]"
             >
+              <AnimatePresence>
+                {showHint && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                    className={`absolute top-14 left-3 right-3 z-30 bg-black/80 backdrop-blur-md border ${theme.hintBorder} rounded-xl px-3.5 py-2.5 text-xs text-white/90 shadow-2xl flex items-start gap-2.5`}
+                  >
+                    <Lightbulb className={`w-4 h-4 flex-shrink-0 mt-px ${theme.icon}`} />
+                    <span className="leading-relaxed font-medium">Study the style, composition, lighting, colors, and subject carefully.</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={roundData.targetImageUrl}
                 alt="Target image to recreate"
-                className="w-full h-full object-cover select-none"
+                className="w-full h-full object-contain select-none"
                 draggable={false}
                 onContextMenu={(e) => e.preventDefault()}
                 onDragStart={(e) => e.preventDefault()}
@@ -260,7 +266,7 @@ export default function GamePlayPage() {
               Your Creation
             </h2>
 
-            <div className={`relative h-[35vh] min-h-[250px] md:h-[48vh] rounded-2xl overflow-hidden border-2 bg-[hsl(var(--card))] transition-all duration-300 ${
+            <div className={`relative w-full aspect-square max-w-[500px] mx-auto rounded-2xl overflow-hidden border-2 bg-[hsl(var(--card))] transition-all duration-300 ${
               userImageUrl ? 'border-green-500/40 shadow-lg' : `border-dashed ${theme.placeholderBorder}`
             }`}>
               {/* Placeholder */}
@@ -298,7 +304,7 @@ export default function GamePlayPage() {
                   <img
                     src={userImageUrl}
                     alt="Your generated image"
-                    className="w-full h-full object-cover select-none"
+                    className="w-full h-full object-contain select-none"
                     draggable={false}
                     onContextMenu={(e) => e.preventDefault()}
                     onDragStart={(e) => e.preventDefault()}
@@ -313,8 +319,8 @@ export default function GamePlayPage() {
           </div>
         </div>
 
-        {/* ── Row 3: Centered textarea — always visible ── */}
-        <div className="flex-1 min-h-0 flex flex-col justify-center gap-2 max-w-2xl w-full mx-auto">
+        {/* ── Row 3: Centered textarea ── */}
+        <div className="flex-1 flex flex-col justify-center gap-3 max-w-2xl w-full mx-auto pb-8">
           <div className="relative group">
             <textarea
               value={userPrompt}
@@ -344,9 +350,10 @@ export default function GamePlayPage() {
     }`}
 >
   {phase === "generating" ? (
-<button className="flex items-center justify-center w-7 h-7 rounded-lg transition-all duration-200 shrink-0 bg-red-500 text-white shadow-md shadow-red-500/25 hover:bg-red-600 active:scale-95" title="Stop generation">
-                                    <Square className="w-3.5 h-3.5 fill-current" />
-                                </button>  ) : (
+    <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-red-500 text-white">
+      <Square className="w-3.5 h-3.5 fill-current" />
+    </div>
+  ) : (
     <Send className="w-4 h-4" />
   )}
 </button>

@@ -196,28 +196,41 @@ export default function GameResultPage() {
                   
 
                   {/* Slider comparison */}
-                  <div className="relative aspect-square max-w-lg mx-auto rounded-3xl overflow-hidden border border-[hsl(var(--border))] shadow-2xl">
-                    {/* Target */}
-                    <img src={result.targetImageUrl} alt="Target" className="absolute inset-0 w-full h-full object-cover" />
-                    {/* User image with clip */}
+                  <div className="relative aspect-square max-w-lg mx-auto rounded-3xl overflow-hidden border border-[hsl(var(--border))] shadow-2xl group">
+                    {/* Background: Yours */}
+                    <img src={result.userImageUrl} alt="Yours" className="absolute inset-0 w-full h-full object-cover" />
+                    
+                    {/* Foreground: Target */}
                     <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - slider}% 0 0)` }}>
-                      <img src={result.userImageUrl} alt="Yours" className="absolute inset-0 w-full h-full object-cover" />
+                      <img src={result.targetImageUrl} alt="Target" className="absolute inset-0 w-full h-full object-cover" />
                     </div>
+                    
+                    {/* Invisible Range Input for Dragging */}
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={slider}
+                      onChange={(e) => setSlider(Number(e.target.value))}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-20 m-0"
+                    />
+
                     {/* Divider line */}
-                    <div className="absolute top-0 bottom-0" style={{ left: `${slider}%`, transform: "translateX(-50%)" }}>
-                      <div className="w-0.5 h-full bg-white shadow-lg" />
-                      <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-xl">
-                        <svg className="w-4 h-4 text-gray-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <div className="absolute top-0 bottom-0 pointer-events-none z-10" style={{ left: `${slider}%`, transform: "translateX(-50%)" }}>
+                      <div className="w-[3px] h-full bg-white shadow-[0_0_10px_rgba(0,0,0,0.5)]" />
+                      <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-2xl transition-transform group-active:scale-95 group-hover:scale-110">
+                        <svg className="w-4 h-4 text-gray-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M8 9l-3 3 3 3M16 9l3 3-3 3" />
                         </svg>
                       </div>
                     </div>
+
                     {/* Labels */}
-                    <div className="absolute top-3 left-3 bg-black/60 backdrop-blur rounded-full px-2.5 py-1 text-xs font-bold flex items-center gap-1">
+                    <div className="absolute top-3 left-3 bg-black/60 backdrop-blur rounded-full px-2.5 py-1 text-xs font-bold flex items-center gap-1.5 z-10 pointer-events-none">
                       <Target className="w-3.5 h-3.5 text-red-400" />
                       Target
                     </div>
-                    <div className="absolute top-3 right-3 bg-black/60 backdrop-blur rounded-full px-2.5 py-1 text-xs font-bold flex items-center gap-1">
+                    <div className="absolute top-3 right-3 bg-black/60 backdrop-blur rounded-full px-2.5 py-1 text-xs font-bold flex items-center gap-1.5 z-10 pointer-events-none">
                       <CheckCircle2 className="w-3.5 h-3.5 text-green-400" />
                       Yours
                     </div>
