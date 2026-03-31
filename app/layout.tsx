@@ -23,8 +23,8 @@ const metadataBaseUrl =
 
 export const metadata: Metadata = {
   title: {
-    default: "One Stop Generative AI Marketplace | Rentprompts",
-    template: "%s | Rentprompts",
+    default: "One Stop Generative AI Marketplace | RentPrompts",
+    template: "%s | RentPrompts",
   },
   metadataBase: new URL(metadataBaseUrl),
   alternates: {
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
   twitter: {
     card: "summary_large_image",
-    title: "One Stop Generative AI Marketplace | Rentprompts",
+    title: "One Stop Generative AI Marketplace | RentPrompts",
     description:
       "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
     creator: "@rentprompt/",

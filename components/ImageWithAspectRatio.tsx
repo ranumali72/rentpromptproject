@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import ReactDOM from "react-dom";
 import "tui-image-editor/dist/tui-image-editor.css";
 import ImageEditor from "@toast-ui/react-image-editor";
 import customTheme from "./customTheme";
@@ -149,135 +150,137 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
         </button>
       </div>
 
-      {isOpen && (
-        <div
-          className="fixed top-0 left-0 w-full h-200 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto"
-          onClick={closeModal}
-        >
+      {isOpen &&
+        ReactDOM.createPortal(
           <div
-            className="relative w-full max-w-7xl h-[600px] md:h-[700px] lg:h-[750px] rounded-2xl border border-gray-600/30 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm shadow-2xl flex flex-col overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed top-0 left-0 w-full h-200 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto"
+            onClick={closeModal}
           >
-            {/* Responsive Header (Visible on sm and md, Hidden on lg) */}
-            <div className="flex justify-between items-center bg-gray-800/50 backdrop-blur-sm p-2 rounded-t-lg shadow-md md:hidden">
-              {/* "Edit Image" Label */}
-              <div className="text-white text-sm font-medium p-2">
-                Edit Image
-              </div>
-
-              {/* Buttons */}
-              <div className="flex items-center">
-                <button
-                  onClick={handleSaveAndDownload}
-                  className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow transition hover:bg-primary/80 whitespace-nowrap"
-                >
-                  Save & Download
-                </button>
-                <button
-                  onClick={closeModal}
-                  className="ml-2 rounded-full bg-primary px-2 py-1 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="w-6 h-6"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M4.293 4.293a1 1 0 011.414 0L10 7.586l4.293-4.293a1 1 0 111.414 1.414L11.414 9l4.293 4.293a1 1 0 11-1.414 1.414L10 10.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 9 4.293 4.707a1 1 0 010-1.414z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            {/* Save & Download Button (Visible on lg) */}
-            <button
-              onClick={handleSaveAndDownload}
-              className="absolute top-4 right-20 z-10 hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80 md:block"
+            <div
+              className="relative w-full max-w-7xl h-[600px] md:h-[700px] lg:h-[750px] rounded-2xl border border-gray-600/30 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm shadow-2xl flex flex-col overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+              onClick={(e) => e.stopPropagation()}
             >
-              Save & Download
-            </button>
-
-            {/* Cross Button (Visible on lg) */}
-            <button
-              onClick={closeModal}
-              className="absolute top-4 right-4 z-10 hidden rounded-full bg-red-500 hover:bg-red-600 p-2 text-white shadow-lg transition md:block"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-6 h-6"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M4.293 4.293a1 1 0 011.414 0L10 7.586l4.293-4.293a1 1 0 111.414 1.414L11.414 9l4.293 4.293a1 1 0 11-1.414 1.414L10 10.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 9 4.293 4.707a1 1 0 010-1.414z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </button>
-
-            {/* Image Editor Container */}
-            <div className="w-full h-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] overflow-auto">
-              {isLoading ? (
-                <div className="flex items-center justify-center h-full">
-                  <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-indigo-500"></div>
+              {/* Responsive Header (Visible on sm and md, Hidden on lg) */}
+              <div className="flex justify-between items-center bg-gray-800/50 backdrop-blur-sm p-2 rounded-t-lg shadow-md md:hidden">
+                {/* "Edit Image" Label */}
+                <div className="text-white text-sm font-medium p-2">
+                  Edit Image
                 </div>
-              ) : (
-                <ImageEditor
-                  ref={editorRef}
-                  includeUI={{
-                    loadImage: {
-                      path: validImageSrc,
-                      name: "Editable Image",
-                    },
-                    theme: customTheme,
-                    menu: [
-                      "crop",
-                      "rotate",
-                      "flip",
-                      "filter",
-                      "text",
-                      "shape",
-                      "icon",
-                      "mask",
-                      "draw",
-                    ],
-                    uiSize: {
-                      width: "100%",
-                      height: "100%",
-                    },
-                    menuBarPosition: "bottom",
-                    toolbar: {
+
+                {/* Buttons */}
+                <div className="flex items-center">
+                  <button
+                    onClick={handleSaveAndDownload}
+                    className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow transition hover:bg-primary/80 whitespace-nowrap"
+                  >
+                    Save & Download
+                  </button>
+                  <button
+                    onClick={closeModal}
+                    className="ml-2 rounded-full bg-primary px-2 py-1 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="w-6 h-6"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M4.293 4.293a1 1 0 011.414 0L10 7.586l4.293-4.293a1 1 0 111.414 1.414L11.414 9l4.293 4.293a1 1 0 11-1.414 1.414L10 10.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 9 4.293 4.707a1 1 0 010-1.414z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              {/* Save & Download Button (Visible on lg) */}
+              <button
+                onClick={handleSaveAndDownload}
+                className="absolute top-4 right-20 z-10 hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80 md:block"
+              >
+                Save & Download
+              </button>
+
+              {/* Cross Button (Visible on lg) */}
+              <button
+                onClick={closeModal}
+                className="absolute top-4 right-4 z-10 hidden rounded-full bg-red-500 hover:bg-red-600 p-2 text-white shadow-lg transition md:block"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="w-6 h-6"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M4.293 4.293a1 1 0 011.414 0L10 7.586l4.293-4.293a1 1 0 111.414 1.414L11.414 9l4.293 4.293a1 1 0 11-1.414 1.414L10 10.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 9 4.293 4.707a1 1 0 010-1.414z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
+
+              {/* Image Editor Container */}
+              <div className="w-full h-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] overflow-auto">
+                {isLoading ? (
+                  <div className="flex items-center justify-center h-full">
+                    <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-indigo-500"></div>
+                  </div>
+                ) : (
+                  <ImageEditor
+                    ref={editorRef}
+                    includeUI={{
+                      loadImage: {
+                        path: validImageSrc,
+                        name: "Editable Image",
+                      },
+                      theme: customTheme,
                       menu: [
                         "crop",
-                        "flip",
                         "rotate",
-                        "draw",
-                        "shape",
-                        "text",
+                        "flip",
                         "filter",
+                        "text",
+                        "shape",
+                        "icon",
+                        "mask",
+                        "draw",
                       ],
-                    },
-                  }}
-                  cssMaxHeight={700}
-                  cssMaxWidth={1000}
-                  selectionStyle={{
-                    cornerSize: 20,
-                    rotatingPointOffset: 70,
-                  }}
-                  usageStatistics={true}
-                />
-              )}
+                      uiSize: {
+                        width: "100%",
+                        height: "100%",
+                      },
+                      menuBarPosition: "bottom",
+                      toolbar: {
+                        menu: [
+                          "crop",
+                          "flip",
+                          "rotate",
+                          "draw",
+                          "shape",
+                          "text",
+                          "filter",
+                        ],
+                      },
+                    }}
+                    cssMaxHeight={700}
+                    cssMaxWidth={1000}
+                    selectionStyle={{
+                      cornerSize: 20,
+                      rotatingPointOffset: 70,
+                    }}
+                    usageStatistics={true}
+                  />
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

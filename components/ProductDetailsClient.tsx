@@ -76,6 +76,7 @@ interface ProductDetailsClientProps {
   userName: string;
   userImage: string;
   createdAt: string;
+  initialUserRating?: number;
 }
 
 const ProductDetailsClient = ({
@@ -88,6 +89,7 @@ const ProductDetailsClient = ({
   userName,
   userImage,
   createdAt,
+  initialUserRating = 0,
 }: ProductDetailsClientProps) => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [likeCount, setLikeCount] = useState(likes);
@@ -428,7 +430,7 @@ const ProductDetailsClient = ({
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <StarRating user={user} productId={product?.id} />
+                        <StarRating user={user} productId={product?.id} initialRating={initialUserRating} />
                         <span className="text-sm text-muted-foreground">
                           {user ? "Click to rate" : "Login to rate"}
                         </span>

@@ -78,7 +78,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
   },
 
   "How can I logout of my account?": {
-    text: "To **log out** of your account:\n• Click on your **profile icon** located at the top-right corner of the page.\n• Click '**Logout**'.\n\nThis will securely sign you out of your account from Rentprompts.",
+    text: "To **log out** of your account:\n• Click on your **profile icon** located at the top-right corner of the page.\n• Click '**Logout**'.\n\nThis will securely sign you out of your account from RentPrompts.",
     alternateQuestions: [
 ],
   },
@@ -122,7 +122,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
   },
 
   "How can I create an AI-Apps?": {
-    text: "To create an Al-App on Rentprompts:\n• Click on the '**AI Studio**' button in the navigation bar.\n• **Login** at **rentprompts.ai** using your RentPrompts credentials.\n\n Once logged in, you can create **public** or **private Al apps** as per your preference.",
+    text: "To create an Al-App on RentPrompts:\n• Click on the '**AI Studio**' button in the navigation bar.\n• **Login** at **rentprompts.ai** using your RentPrompts credentials.\n\n Once logged in, you can create **public** or **private Al apps** as per your preference.",
     link: "https://rentprompts.com/dashboard",
     linkText: "Create AI-Apps",
     alternateQuestions: [
@@ -400,7 +400,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
 
   // privacy & policy
   "Where can I see the Privacy & Policy of RentPrompts?": {
-    text: "Click on below button to see privacy policy of rentprompts.",
+    text: "Click on below button to see privacy policy of RentPrompts.",
     link: "https://rentprompts.com/privacypolicy",
     linkText: "View Privacy & Policy",
     alternateQuestions: [],
@@ -408,7 +408,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
 
   // terms & conditions
   "Where can I see the Terms & Conditions of RentPrompts?": {
-    text: "Click on below button to see terms & conditions of rentprompts.",
+    text: "Click on below button to see terms & conditions of RentPrompts.",
     link: "https://rentprompts.com/termsandconditions",
     linkText: "View Terms & Conditions",
     alternateQuestions: [],
@@ -416,7 +416,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
 
   // refund policy
   "Where can I see the Refund Policy of RentPrompts?": {
-    text: "Click on below button to see refund policy of rentprompts.",
+    text: "Click on below button to see refund policy of RentPrompts.",
     link: "https://rentprompts.com/refundpolicy",
     linkText: "View Refund Policy",
     alternateQuestions: [],

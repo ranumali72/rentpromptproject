@@ -27,7 +27,7 @@ export const getPayoutStatusEmailHTML = ({
     <div style="font-family: 'Segoe UI', sans-serif; background-color: #f9fafb; padding: 30px;">
       <div style="max-width: 600px; margin: auto; background-color: #fff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); overflow: hidden;">
         <div style="text-align: center; background: #1F2937; padding: 24px;">
-          <img src="${logoUrl}" alt="Rentprompts Logo" style="height: 60px;" />
+          <img src="${logoUrl}" alt="RentPrompts Logo" style="height: 60px;" />
         </div>
         <div style="padding: 30px;">
           <p style="font-size: 16px; color: #374151;">Hello <strong>${userName}</strong>,</p>
@@ -37,7 +37,7 @@ export const getPayoutStatusEmailHTML = ({
           <p style="font-size: 16px; color: #4B5563;">${statusText}</p>
         </div>
         <div style="background-color: #F3F4F6; text-align: center; padding: 20px;">
-          <p style="font-size: 13px; color: #6B7280;">© ${new Date().getFullYear()} Rentprompts. All rights reserved.</p>
+          <p style="font-size: 13px; color: #6B7280;">© ${new Date().getFullYear()} RentPrompts. All rights reserved.</p>
         </div>
       </div>
     </div>

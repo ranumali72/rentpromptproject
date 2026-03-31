@@ -36,14 +36,14 @@ const items = [
   },
   {
     bigNumber:"98%",
-    title: "Minimum User Statisfaction",
+    title: "Minimum User Satisfaction",
     description: "The beauty of thoughtful Loyalty.",
     header: <Skeleton />,
     className: "md:col-span-1",
   },
   {
     bigNumber:"1170+",
-    title: "Creators Powers the Community",
+    title: "Creators Power the Community",
     description:
       "The impact of Growth with Togetherness.",
     header: <Skeleton />,
