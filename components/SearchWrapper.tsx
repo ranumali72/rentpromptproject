@@ -232,6 +232,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
 
   // Track previous query so we only re-run when query truly changes
   const prevQueryRef = React.useRef('');
+  const debounceTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
 
   const getDeviceType = (): 'mobile' | 'tablet' | 'desktop' => {
     if (typeof window === 'undefined') return 'desktop';
@@ -249,14 +250,26 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
 
   useEffect(() => {
     if (!query || query === prevQueryRef.current) return;
-    prevQueryRef.current = query;
 
-    // Clear old messages and send a new one
-    setMessages([]);
-    append(
-      { role: 'user', content: query },
-      { body: { query, results, deviceType: getDeviceType(), isLoggedIn: !!user } }
-    );
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current);
+    }
+
+    debounceTimeoutRef.current = setTimeout(() => {
+      prevQueryRef.current = query;
+      // Clear old messages and send a new one
+      setMessages([]);
+      append(
+        { role: 'user', content: query },
+        { body: { query, results, deviceType: getDeviceType(), isLoggedIn: !!user } }
+      );
+    }, 2000);
+
+    return () => {
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+      }
+    };
   }, [query]);
 
   // Parse structured JSON from the last assistant message
@@ -305,7 +318,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
     }
   }
 
-  let answer = parsed.answer || '';
+  let answer = typeof parsed.answer === 'string' ? parsed.answer : '';
   if (!answer && lastAssistantMessage) {
     const text = lastAssistantMessage.content;
     const partialMatch = text.match(/"answer"\s*:\s*"((?:[^"\\]|\\.)*)/);
