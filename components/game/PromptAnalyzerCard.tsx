@@ -71,13 +71,13 @@ export default function PromptAnalyzerCard({ analysis, userPrompt }: PromptAnaly
         {Object.entries(checklist).map(([key, value]) => (
           <div
             key={key}
-            className={`flex items-center justify-center gap-1.5 p-2 rounded-xl border text-xs font-medium transition-all duration-300 ${
+            className={`flex items-center justify-center gap-1.5 p-2.5 rounded-xl border text-xs font-medium transition-all duration-300 bg-white/[0.02] ${
               value 
-                ? 'bg-green-500/5 border-green-500/20 text-green-300 shadow-[0_0_10px_-3px_rgba(34,197,94,0.1)]' 
-                : 'bg-red-500/5 border-red-500/10 text-red-400/80'
+                ? 'border-white/[0.08] text-gray-200' 
+                : 'border-white/[0.03] text-gray-500'
             }`}
           >
-            {value ? <CheckCircle2 className="w-3.5 h-3.5 text-green-400" /> : <XCircle className="w-3.5 h-3.5 text-red-500" />}
+            {value ? <CheckCircle2 className="w-3.5 h-3.5 text-green-400" /> : <XCircle className="w-3.5 h-3.5 text-red-400/80" />}
             <span className="capitalize">{key === 'environment' ? 'Mood' : key}</span>
           </div>
         ))}
@@ -85,13 +85,13 @@ export default function PromptAnalyzerCard({ analysis, userPrompt }: PromptAnaly
 
       {/* Comparison or Missing details if any */}
       {missingAttributes.length > 0 && (
-        <div className="bg-red-500/5 border border-red-500/10 rounded-xl p-3.5 space-y-2">
-          <h3 className="text-[10px] font-bold text-red-400 uppercase tracking-widest flex items-center gap-1">
-             <AlertTriangle className="w-3.5 h-3.5" /> Missing Elements
+        <div className="bg-white/[0.02] border border-white/[0.05] rounded-xl p-4 space-y-3">
+          <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
+             <AlertTriangle className="w-4 h-4 text-red-400" /> Missing Elements
           </h3>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {missingAttributes.map((attr, idx) => (
-              <span key={idx} className="bg-red-500/10 border border-red-500/10 text-red-400 text-[10px] font-bold px-2 py-0.5 rounded-md">
+              <span key={idx} className="bg-red-500/10 border border-red-500/20 text-red-300 text-xs font-medium px-2.5 py-1 rounded-md">
                 {attr}
               </span>
             ))}
@@ -100,26 +100,26 @@ export default function PromptAnalyzerCard({ analysis, userPrompt }: PromptAnaly
       )}
 
       {/* AI Suggestion Box/Tip */}
-      <div className="bg-violet-500/5 border border-violet-500/10 rounded-xl p-4 space-y-1.5">
-        <h3 className="text-[10px] font-bold text-violet-300 uppercase tracking-widest flex items-center gap-1">
-          <Sparkles className="w-3.5 h-3.5 text-violet-400" /> AI Learning Tip
+      <div className="bg-white/[0.02] border border-white/[0.05] rounded-xl p-4 space-y-2">
+        <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
+          <Sparkles className="w-4 h-4 text-violet-400" /> AI Learning Tip
         </h3>
-        <p className="text-gray-200 text-xs leading-relaxed italic">
-          "{suggestion}"
+        <p className="text-gray-300 text-sm leading-relaxed">
+          {suggestion}
         </p>
       </div>
 
       {/* Alternative Examples list */}
       {examples && examples.length > 0 && (
-        <div className="bg-blue-500/5 border border-blue-500/10 rounded-xl p-4 space-y-2">
-          <h3 className="text-[10px] font-bold text-blue-300 uppercase tracking-widest flex items-center gap-1">
-             <Lightbulb className="w-3.5 h-3.5 text-blue-400" /> Try Alternative Variations
+        <div className="bg-white/[0.02] border border-white/[0.05] rounded-xl p-4 space-y-3">
+          <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
+             <Lightbulb className="w-4 h-4 text-blue-400" /> Try Alternative Variations
           </h3>
           <div className="space-y-2">
             {examples.map((ex, idx) => (
-              <div key={idx} className="flex items-start gap-2 bg-black/20 p-2 rounded-lg border border-blue-500/5">
-                <div className="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1.5 flex-shrink-0" />
-                <p className="text-gray-300 text-xs leading-relaxed">
+              <div key={idx} className="flex items-start gap-3 bg-white/[0.02] p-3 rounded-lg border border-white/[0.05]">
+                <div className="w-1.5 h-1.5 rounded-full bg-blue-400 mt-2 flex-shrink-0" />
+                <p className="text-gray-300 text-sm leading-relaxed">
                   "{ex}"
                 </p>
               </div>

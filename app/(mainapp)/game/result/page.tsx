@@ -245,21 +245,21 @@ export default function GameResultPage() {
                     className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4"
                   >
                     {/* Your Prompt */}
-                    <div className="bg-[#0a0414]/50 border border-[hsl(var(--border))] rounded-2xl p-5 space-y-2">
-                      <h3 className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider flex items-center gap-1">
-                        <MessageSquare className="w-3.5 h-3.5" /> Your Prompt
+                    <div className="bg-[#0a0414]/60 backdrop-blur-xl border border-violet-500/20 rounded-2xl p-5 space-y-3 shadow-2xl">
+                      <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
+                        <MessageSquare className="w-4 h-4 text-gray-400" /> Your Prompt
                       </h3>
-                      <p className="text-white text-sm font-medium leading-relaxed">
+                      <p className="text-gray-300 text-sm leading-relaxed">
                         "{result.userPrompt || "No prompt available"}"
                       </p>
                     </div>
 
                     {/* Target Prompt */}
-                    <div className="bg-violet-500/5 border border-violet-500/20 rounded-2xl p-5 space-y-2">
-                      <h3 className="text-xs font-bold text-violet-300 uppercase tracking-wider flex items-center gap-1">
-                        <Key className="w-3.5 h-3.5" /> Target Prompt Revealed
+                    <div className="bg-[#0a0414]/60 backdrop-blur-xl border border-violet-500/20 rounded-2xl p-5 space-y-3 shadow-2xl">
+                      <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
+                        <Key className="w-4 h-4 text-violet-400" /> Target Prompt Revealed
                       </h3>
-                      <p className="text-white text-sm font-medium leading-relaxed">
+                      <p className="text-gray-300 text-sm leading-relaxed">
                         "{result.targetPrompt}"
                       </p>
                     </div>
