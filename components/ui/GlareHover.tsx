@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
 
+
 interface GlareHoverProps {
   width?: string;
   height?: string;

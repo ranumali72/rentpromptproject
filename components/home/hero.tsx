@@ -34,7 +34,7 @@ export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
             variant="outline" size="lg"
               className=" transition-all duration-200 ease-in-out transform hover:-translate-y-1"
             >
-              Join Free -no card need
+              Join Free -no card needed
                <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
             </Button>
       </Link> 
