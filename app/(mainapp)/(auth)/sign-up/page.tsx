@@ -117,14 +117,13 @@ const Page = () => {
       toast.error("Invalid email format");
       return;
     }
-    const nameFromEmail = `${email.split("@")[0]}-${Date.now()}`; // Ensure uniqueness
+    const nameFromEmail = `${email.split("@")[0]}-${Math.floor(1000 + Math.random() * 9000)}`; // Ensure uniqueness with short 4-digit suffix
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users`,
         {
           email,
           password,
-          user_name: nameFromEmail,
           user_name: nameFromEmail,
           role: "user",
           referredBy: referrerId || undefined, // Send if valid
