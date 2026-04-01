@@ -242,44 +242,82 @@ export const MessageList: React.FC<MessageListProps> = ({
                 ? "p-0 bg-transparent border-0 shadow-none" // No wrapper for media
                 : "bg-transparent border-0 shadow-none p-0" // Removed card style for Assistant Text
           )}>
-            {/* User Content Check (Image + Text) */}
+            {/* User Content Check (Image + Video + Text) */}
             {msg.role === "user" && (
-              // Check for images in content (current session) OR in attachments (loaded history)
-              (typeof msg.content === 'object' && (msg.content.image || msg.content.images?.length > 0)) ||
-              (msg.attachments && msg.attachments.some((a: any) => a.type === 'image' && a.url))
+              // Check for images/video in content (current session) OR in attachments (loaded history)
+              (typeof msg.content === 'object' && (msg.content.image || msg.content.images?.length > 0 || msg.content.video)) ||
+              (msg.attachments && msg.attachments.some((a: any) => (a.type === 'image' || a.type === 'video') && a.url))
             ) ? (
               <div className="flex flex-col gap-2">
-                {/* Priority 1: Display images from content (base64 for current session) */}
-                {typeof msg.content === 'object' && (msg.content.images || msg.content.image) ? (
-                  <div className="flex flex-wrap gap-2">
-                    {(msg.content.images && msg.content.images.length > 0 
-                      ? msg.content.images 
-                      : [msg.content.image].filter(Boolean)
-                    ).map((imgUrl: string, imgIdx: number) => (
-                      <img 
-                        key={imgIdx} 
-                        src={imgUrl} 
-                        alt={`User Upload ${imgIdx + 1}`} 
-                        className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10" 
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  /* Priority 2: Display images from attachments ONLY if content doesn't have images (loaded history) */
-                  msg.attachments && msg.attachments.filter((a: any) => a.type === 'image' && a.url).length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {msg.attachments.filter((a: any) => a.type === 'image' && a.url).map((attachment: any, imgIdx: number) => (
-                        <img 
-                          key={`attachment-${imgIdx}`} 
-                          src={attachment.url} 
-                          alt={attachment.name || `Attached Image ${imgIdx + 1}`} 
-                          className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10" 
+                {/* Media row: images + video side by side on md+, stacked on mobile */}
+                {(
+                  (typeof msg.content === 'object' && (msg.content.images?.length > 0 || msg.content.image || msg.content.video)) ||
+                  (msg.attachments && msg.attachments.some((a: any) => (a.type === 'image' || a.type === 'video') && a.url))
+                ) && (
+                  <div className="flex flex-col md:flex-row flex-wrap gap-2">
+                    {/* Images from content (current session: base64) */}
+                    {typeof msg.content === 'object' && (msg.content.images?.length > 0 || msg.content.image) && (
+                      <>
+                        {(msg.content.images && msg.content.images.length > 0
+                          ? msg.content.images
+                          : [msg.content.image].filter(Boolean)
+                        ).map((imgUrl: string, imgIdx: number) => (
+                          <img
+                            key={imgIdx}
+                            src={imgUrl}
+                            alt={`User Upload ${imgIdx + 1}`}
+                            className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0"
+                          />
+                        ))}
+                      </>
+                    )}
+
+                    {/* Images from attachments (chat reload: no content images) */}
+                    {!(typeof msg.content === 'object' && (msg.content.images?.length > 0 || msg.content.image)) &&
+                      msg.attachments?.filter((a: any) => a.type === 'image' && a.url).map((attachment: any, imgIdx: number) => (
+                        <img
+                          key={`att-img-${imgIdx}`}
+                          src={attachment.url}
+                          alt={attachment.name || `Attached Image ${imgIdx + 1}`}
+                          className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0"
                         />
-                      ))}
-                    </div>
-                  )
+                      ))
+                    }
+
+                    {/* Video from content (current session) */}
+                    {typeof msg.content === 'object' && msg.content.video && (
+                      <div className="relative rounded-lg overflow-hidden border border-violet-500/30 bg-black/40 w-[200px] flex-shrink-0">
+                        <video
+                          src={msg.content.video}
+                          className="w-full max-h-[200px] object-cover rounded-lg"
+                          controls
+                          muted
+                        />
+                        <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-violet-300 font-medium uppercase tracking-wide">
+                          Video Input
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Video from attachments (chat reload) */}
+                    {!(typeof msg.content === 'object' && msg.content.video) &&
+                      msg.attachments?.filter((a: any) => a.type === 'video' && a.url).map((attachment: any, vidIdx: number) => (
+                        <div key={`att-vid-${vidIdx}`} className="relative rounded-lg overflow-hidden border border-violet-500/30 bg-black/40 w-[200px] flex-shrink-0">
+                          <video
+                            src={attachment.url}
+                            className="w-full max-h-[200px] object-cover rounded-lg"
+                            controls
+                            muted
+                          />
+                          <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-violet-300 font-medium uppercase tracking-wide">
+                            Video Input
+                          </div>
+                        </div>
+                      ))
+                    }
+                  </div>
                 )}
-                
+
                 {/* Display prompt text */}
                 <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">
                   {typeof msg.content === 'object' ? msg.content.prompt : msg.content}
@@ -390,14 +428,23 @@ export const MessageList: React.FC<MessageListProps> = ({
                           onClick={() => {
                             const prevUserMsg = messages[idx - 1];
                             if (prevUserMsg && prevUserMsg.role === 'user') {
-                              const content = typeof prevUserMsg.content === 'object' ? prevUserMsg.content.prompt : prevUserMsg.content;
-                              setPrompt(content);
-                              if (typeof prevUserMsg.content === 'object' && prevUserMsg.content.images) {
-                                setAttachedImages(prevUserMsg.content.images);
-                              } else if (typeof prevUserMsg.content === 'object' && prevUserMsg.content.image) {
-                                setAttachedImages([prevUserMsg.content.image]);
+                              
+                              // Load the GENERATED image as the new input image
+                              if (msg.content && typeof msg.content === 'string' && msg.content.startsWith('http')) {
+                                setAttachedImages([msg.content]);
+                                toast.success('Image loaded as input!');
+                              } else {
+                                // Fallback: load previous user images if generated image isn't available
+                                if (typeof prevUserMsg.content === 'object' && prevUserMsg.content.images) {
+                                  setAttachedImages(prevUserMsg.content.images);
+                                  toast.success('Previous image loaded as input!');
+                                } else if (typeof prevUserMsg.content === 'object' && prevUserMsg.content.image) {
+                                  setAttachedImages([prevUserMsg.content.image]);
+                                  toast.success('Previous image loaded as input!');
+                                } else {
+                                  toast.error('No output image to regenerate from');
+                                }
                               }
-                              toast.success('Prompt loaded!');
                             }
                           }}
                           className="p-1.5 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-primary transition-all"
