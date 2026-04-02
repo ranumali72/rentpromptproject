@@ -3,75 +3,109 @@
 import "../../components/Render/global.css";
 import React, { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
+import QuillColorPicker from "./QuillColorPicker";
 
 const ReactQuill = dynamic(
   async () => {
     await import("react-quill/dist/quill.snow.css");
-    
-    const ReactQuillModule = await import('react-quill');
-    
+
+    const ReactQuillModule = await import("react-quill");
+
     // Register image resize module
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       const Quill = ReactQuillModule.default.Quill;
-      
+
       if (Quill) {
         try {
-          const ImageResize = (await import('quill-resize-image')).default;
-          Quill.register('modules/imageResize', ImageResize);
+          const ImageResize = (await import("quill-resize-image")).default;
+          Quill.register("modules/imageResize", ImageResize);
         } catch (error) {
-          console.error('Failed to register image resize module:', error);
+          console.error("Failed to register image resize module:", error);
         }
         try {
-          const Parchment = Quill.import('parchment');
-          const BaseImage = Quill.import('formats/image');
+          const Parchment = Quill.import("parchment");
+          const BaseImage = Quill.import("formats/image");
           class ExtendedImage extends BaseImage {
             static formats(domNode) {
-              const formats = (BaseImage.formats && BaseImage.formats(domNode)) || {};
-              if (domNode.getAttribute('width')) formats.width = domNode.getAttribute('width');
-              if (domNode.getAttribute('height')) formats.height = domNode.getAttribute('height');
-              if (domNode.style && domNode.style.float) formats.float = domNode.style.float;
-              if (domNode.style && domNode.style.display) formats.display = domNode.style.display;
-              if (domNode.style && domNode.style.margin) formats.margin = domNode.style.margin;
+              const formats =
+                (BaseImage.formats && BaseImage.formats(domNode)) || {};
+              if (domNode.getAttribute("width"))
+                formats.width = domNode.getAttribute("width");
+              if (domNode.getAttribute("height"))
+                formats.height = domNode.getAttribute("height");
+              if (domNode.style && domNode.style.float)
+                formats.float = domNode.style.float;
+              if (domNode.style && domNode.style.display)
+                formats.display = domNode.style.display;
+              if (domNode.style && domNode.style.margin)
+                formats.margin = domNode.style.margin;
               return formats;
             }
             format(name, value) {
-              if (name === 'width' || name === 'height') {
+              if (name === "width" || name === "height") {
                 if (value) this.domNode.setAttribute(name, value);
                 else this.domNode.removeAttribute(name);
-              } else if (name === 'float' || name === 'display' || name === 'margin') {
+              } else if (
+                name === "float" ||
+                name === "display" ||
+                name === "margin"
+              ) {
                 if (value) this.domNode.style[name] = value;
-                else this.domNode.style[name] = '';
+                else this.domNode.style[name] = "";
               } else {
                 super.format(name, value);
               }
             }
           }
-          ExtendedImage.tagName = 'IMG';
+          ExtendedImage.tagName = "IMG";
           Quill.register(ExtendedImage, true);
 
-          const FloatStyle = new Parchment.StyleAttributor('float', 'float', { scope: Parchment.Scope.INLINE, whitelist: ['left','right','none'] });
-          const DisplayStyle = new Parchment.StyleAttributor('display', 'display', { scope: Parchment.Scope.INLINE, whitelist: ['inline','inline-block','block'] });
-          const MarginStyle = new Parchment.StyleAttributor('margin', 'margin', { scope: Parchment.Scope.INLINE });
-          const WidthStyle = new Parchment.StyleAttributor('width', 'width', { scope: Parchment.Scope.INLINE });
-          const HeightStyle = new Parchment.StyleAttributor('height', 'height', { scope: Parchment.Scope.INLINE });
-          Quill.register({
-            'attributors/style/float': FloatStyle,
-            'attributors/style/display': DisplayStyle,
-            'attributors/style/margin': MarginStyle,
-            'attributors/style/width': WidthStyle,
-            'attributors/style/height': HeightStyle,
-          }, true);
+          const FloatStyle = new Parchment.StyleAttributor("float", "float", {
+            scope: Parchment.Scope.INLINE,
+            whitelist: ["left", "right", "none"],
+          });
+          const DisplayStyle = new Parchment.StyleAttributor(
+            "display",
+            "display",
+            {
+              scope: Parchment.Scope.INLINE,
+              whitelist: ["inline", "inline-block", "block"],
+            },
+          );
+          const MarginStyle = new Parchment.StyleAttributor(
+            "margin",
+            "margin",
+            { scope: Parchment.Scope.INLINE },
+          );
+          const WidthStyle = new Parchment.StyleAttributor("width", "width", {
+            scope: Parchment.Scope.INLINE,
+          });
+          const HeightStyle = new Parchment.StyleAttributor(
+            "height",
+            "height",
+            { scope: Parchment.Scope.INLINE },
+          );
+          Quill.register(
+            {
+              "attributors/style/float": FloatStyle,
+              "attributors/style/display": DisplayStyle,
+              "attributors/style/margin": MarginStyle,
+              "attributors/style/width": WidthStyle,
+              "attributors/style/height": HeightStyle,
+            },
+            true,
+          );
         } catch (error) {
-          console.error('Failed to extend Quill image formats:', error);
+          console.error("Failed to extend Quill image formats:", error);
         }
       }
     }
-    
+
     return ReactQuillModule;
   },
   {
     ssr: false,
-  }
+  },
 );
 
 import TopHeader from "@/components/ui/topheader";
@@ -94,6 +128,10 @@ const BlogMultiStepForm = ({ user }) => {
   const [isClient, setIsClient] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditorFullScreen, setIsEditorFullScreen] = useState(false);
+
+  // Container div refs — used by QuillColorPicker to grab the Quill instance via DOM
+  const quillContainerRef = useRef<HTMLDivElement>(null);
+  const quillFullscreenContainerRef = useRef<HTMLDivElement>(null);
 
   const toggleEditorFullScreen = () => {
     setIsEditorFullScreen(!isEditorFullScreen);
@@ -162,30 +200,34 @@ const BlogMultiStepForm = ({ user }) => {
 
   const validateStep3 = () => {
     let isValid = true;
-    
+
     // Reset errors
     setTagError("");
     setTimeError("");
     setError("");
-    
+
     // Validate tags
     if (!formData.tags || formData.tags.trim() === "") {
       setTagError("Please select a tag for your blog");
       isValid = false;
     }
-    
+
     // Validate reading time
-    if (!formData.time || formData.time === "" || parseInt(formData.time) <= 0) {
+    if (
+      !formData.time ||
+      formData.time === "" ||
+      parseInt(formData.time) <= 0
+    ) {
       setTimeError("Please enter a valid reading time (minimum 1 minute)");
       isValid = false;
     }
-    
+
     // Validate images
     if (!formData.images || formData.images.length === 0) {
       setError("Please upload at least one image for your blog");
       isValid = false;
     }
-    
+
     return isValid;
   };
 
@@ -235,53 +277,60 @@ const BlogMultiStepForm = ({ user }) => {
         // Extract text content from richText HTML (remove images and empty elements)
         const extractTextFromHTML = (html: string): string => {
           if (!html) return "";
-          
+
           // Create a temporary div to parse HTML
-          const tempDiv = document.createElement('div');
+          const tempDiv = document.createElement("div");
           tempDiv.innerHTML = html;
-          
+
           // Remove all img tags to prevent localStorage quota errors
-          const images = tempDiv.querySelectorAll('img');
-          images.forEach(img => img.remove());
-          
+          const images = tempDiv.querySelectorAll("img");
+          images.forEach((img) => img.remove());
+
           // Remove empty paragraphs and other empty elements
           const removeEmptyElements = (element: HTMLElement) => {
             const children = Array.from(element.children);
             children.forEach((child) => {
               // Recursively check children first
               removeEmptyElements(child as HTMLElement);
-              
+
               // Remove if element is empty (no text content and no children)
-              if (child.textContent?.trim() === '' && child.children.length === 0) {
+              if (
+                child.textContent?.trim() === "" &&
+                child.children.length === 0
+              ) {
                 child.remove();
               }
             });
           };
-          
+
           removeEmptyElements(tempDiv);
-          
+
           // If everything is empty, return empty string
           const finalContent = tempDiv.innerHTML.trim();
-          if (finalContent === '' || finalContent === '<p></p>' || finalContent === '<p><br></p>') {
+          if (
+            finalContent === "" ||
+            finalContent === "<p></p>" ||
+            finalContent === "<p><br></p>"
+          ) {
             return "";
           }
-          
+
           // Return the HTML without images and empty elements
           return finalContent;
         };
-        
+
         const textOnlyRichText = extractTextFromHTML(formData.richText);
-        
+
         // Save form data with text-only richText (no images)
         const formDataToSave = {
           ...formData,
-          richText: textOnlyRichText
+          richText: textOnlyRichText,
         };
-        
+
         localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(formDataToSave));
         localStorage.setItem(STORAGE_KEY_STEP, step.toString());
       } catch (error: any) {
-        console.error('Error saving to localStorage:', error);
+        console.error("Error saving to localStorage:", error);
       }
     }
   }, [formData, step, isClient, id]);
@@ -292,121 +341,128 @@ const BlogMultiStepForm = ({ user }) => {
       const updated = { ...prev, [field]: value };
       return updated;
     });
-    
+
     // Clear specific errors when user types
     if (field === "time") setTimeError("");
     if (field === "tags") setTagError("");
   };
 
-const payloadRichTextToHTML = (richText: any): string => {
-  if (!richText) return "";
+  const payloadRichTextToHTML = (richText: any): string => {
+    if (!richText) return "";
 
-  const root = richText.root || richText;
-  if (!Array.isArray(root.children)) return "";
+    const root = richText.root || richText;
+    if (!Array.isArray(root.children)) return "";
 
-  const renderNode = (node: any): string => {
-    if (!node) return "";
+    const renderNode = (node: any): string => {
+      if (!node) return "";
 
-    switch (node.type) {
-      case "text": {
-        let formatted = node.text || "";
-        if (node.format & 1) formatted = `<b>${formatted}</b>`;
-        if (node.format & 2) formatted = `<i>${formatted}</i>`;
-        if (node.format & 4) formatted = `<u>${formatted}</u>`;
-        
-        // Apply inline styles (color, background-color) if present
-        if (node.style && node.style.trim()) {
-          formatted = `<span style="${node.style}">${formatted}</span>`;
+      switch (node.type) {
+        case "text": {
+          let formatted = node.text || "";
+          if (node.format & 1) formatted = `<b>${formatted}</b>`;
+          if (node.format & 2) formatted = `<i>${formatted}</i>`;
+          if (node.format & 4) formatted = `<u>${formatted}</u>`;
+
+          // Apply inline styles (color, background-color) if present
+          if (node.style && node.style.trim()) {
+            formatted = `<span style="${node.style}">${formatted}</span>`;
+          }
+
+          return formatted;
         }
-        
-        return formatted;
+
+        case "link":
+          const url = node.fields?.url || node.url || "#";
+          const linkStyle =
+            node.style && node.style.trim() ? ` style="${node.style}"` : "";
+          return `<a href="${url}"${linkStyle}>${node.children?.map(renderNode).join("")}</a>`;
+
+        case "paragraph":
+          const pStyle =
+            node.style && node.style.trim() ? ` style="${node.style}"` : "";
+          return `<p${pStyle}>${node.children?.map(renderNode).join("") || ""}</p>`;
+
+        case "list":
+          const listTag = node.listType === "number" ? "ol" : "ul";
+          const items = node.children
+            ?.map(
+              (li: any) =>
+                `<li>${li.children?.map(renderNode).join("") || ""}</li>`,
+            )
+            .join("");
+          return `<${listTag} style="list-style:${node.listType === "number" ? "decimal" : "disc"};padding-left:20px;">${items}</${listTag}>`;
+
+        case "image":
+          return `<img src="${node.src}" alt="${node.alt || ""}" />`;
+
+        case "block":
+          // Handle Lexical block nodes (e.g., image blocks)
+          if (node.fields?.blockType === "image") {
+            // Extract image URL - handle both object and string formats
+            let imgSrc = "";
+            if (
+              typeof node.fields.image === "object" &&
+              node.fields.image?.url
+            ) {
+              imgSrc = node.fields.image.url;
+            } else if (typeof node.fields.image === "string") {
+              imgSrc = node.fields.image;
+            }
+
+            const imgAlt = node.fields.blockName || "";
+            const width = node.fields.width;
+            const height = node.fields.height;
+            const float = node.fields.float;
+            const display = node.fields.display;
+            const margin = node.fields.margin;
+
+            // Build style string and attributes
+            let styleStr = "";
+            let attrs = "";
+
+            if (width) {
+              styleStr += `width:${width};`;
+              // Also add as attribute if it's a pixel value for ReactQuill resizer
+              const widthNum = width.replace(/px$/, "");
+              if (/^\d+(\.\d+)?px$/.test(width)) {
+                attrs += ` width="${widthNum}"`;
+              }
+            }
+            if (height) {
+              styleStr += `height:${height};`;
+              const heightNum = height.replace(/px$/, "");
+              if (/^\d+(\.\d+)?px$/.test(height)) {
+                attrs += ` height="${heightNum}"`;
+              }
+            }
+            if (float) styleStr += `float:${float};`;
+            if (display) styleStr += `display:${display};`;
+            if (margin) styleStr += `margin:${margin};`;
+
+            return `<img src="${imgSrc}" alt="${imgAlt}"${attrs} ${styleStr ? `style="${styleStr}"` : ""} />`;
+          }
+          return node.children?.map(renderNode).join("") || "";
+
+        case "heading":
+          if (node.tag && node.tag.match(/^h[1-6]$/)) {
+            const hStyle =
+              node.style && node.style.trim() ? ` style="${node.style}"` : "";
+            return `<${node.tag}${hStyle}>${node.children?.map(renderNode).join("")}</${node.tag}>`;
+          }
+          return `<div>${node.children?.map(renderNode).join("")}</div>`;
+
+        default:
+          if (node.type?.match(/^h[1-6]$/)) {
+            const hStyle2 =
+              node.style && node.style.trim() ? ` style="${node.style}"` : "";
+            return `<${node.type}${hStyle2}>${node.children?.map(renderNode).join("")}</${node.type}>`;
+          }
+          return node.children?.map(renderNode).join("") || "";
       }
+    };
 
-      case "link":
-        const url = node.fields?.url || node.url || "#";
-        const linkStyle = node.style && node.style.trim() ? ` style="${node.style}"` : "";
-        return `<a href="${url}"${linkStyle}>${node.children?.map(renderNode).join("")}</a>`;
-
-      case "paragraph":
-        const pStyle = node.style && node.style.trim() ? ` style="${node.style}"` : "";
-        return `<p${pStyle}>${node.children?.map(renderNode).join("") || ""}</p>`;
-
-      case "list":
-        const listTag = node.listType === "number" ? "ol" : "ul";
-        const items = node.children
-          ?.map(
-            (li: any) =>
-              `<li>${li.children?.map(renderNode).join("") || ""}</li>`
-          )
-          .join("");
-        return `<${listTag} style="list-style:${node.listType === "number" ? "decimal" : "disc"};padding-left:20px;">${items}</${listTag}>`;
-
-      case "image":
-        return `<img src="${node.src}" alt="${node.alt || ""}" />`;
-
-      case "block":
-        // Handle Lexical block nodes (e.g., image blocks)
-        if (node.fields?.blockType === "image") {
-          // Extract image URL - handle both object and string formats
-          let imgSrc = "";
-          if (typeof node.fields.image === 'object' && node.fields.image?.url) {
-            imgSrc = node.fields.image.url;
-          } else if (typeof node.fields.image === 'string') {
-            imgSrc = node.fields.image;
-          }
-          
-          const imgAlt = node.fields.blockName || "";
-          const width = node.fields.width;
-          const height = node.fields.height;
-          const float = node.fields.float;
-          const display = node.fields.display;
-          const margin = node.fields.margin;
-          
-          // Build style string and attributes
-          let styleStr = "";
-          let attrs = "";
-          
-          if (width) {
-            styleStr += `width:${width};`;
-            // Also add as attribute if it's a pixel value for ReactQuill resizer
-            const widthNum = width.replace(/px$/, "");
-            if (/^\d+(\.\d+)?px$/.test(width)) {
-              attrs += ` width="${widthNum}"`;
-            }
-          }
-          if (height) {
-            styleStr += `height:${height};`;
-            const heightNum = height.replace(/px$/, "");
-            if (/^\d+(\.\d+)?px$/.test(height)) {
-              attrs += ` height="${heightNum}"`;
-            }
-          }
-          if (float) styleStr += `float:${float};`;
-          if (display) styleStr += `display:${display};`;
-          if (margin) styleStr += `margin:${margin};`;
-          
-          return `<img src="${imgSrc}" alt="${imgAlt}"${attrs} ${styleStr ? `style="${styleStr}"` : ""} />`;
-        }
-        return node.children?.map(renderNode).join("") || "";
-
-      case "heading":
-        if (node.tag && node.tag.match(/^h[1-6]$/)) {
-          const hStyle = node.style && node.style.trim() ? ` style="${node.style}"` : "";
-          return `<${node.tag}${hStyle}>${node.children?.map(renderNode).join("")}</${node.tag}>`;
-        }
-        return `<div>${node.children?.map(renderNode).join("")}</div>`;
-
-      default:
-        if (node.type?.match(/^h[1-6]$/)) {
-          const hStyle2 = node.style && node.style.trim() ? ` style="${node.style}"` : "";
-          return `<${node.type}${hStyle2}>${node.children?.map(renderNode).join("")}</${node.type}>`;
-        }
-        return node.children?.map(renderNode).join("") || "";
-    }
+    return root.children.map(renderNode).join("");
   };
-
-  return root.children.map(renderNode).join("");
-};
 
   useEffect(() => {
     if (!user) {
@@ -426,7 +482,7 @@ const payloadRichTextToHTML = (richText: any): string => {
                 "Content-Type": "application/json",
               },
               credentials: "include",
-            }
+            },
           );
 
           if (response.ok) {
@@ -437,34 +493,38 @@ const payloadRichTextToHTML = (richText: any): string => {
             const imageUrlToIdMap = new Map<string, string>();
             const extractImageMappings = (node: any) => {
               if (!node) return;
-              
-              if (node.type === 'block' && node.fields?.blockType === 'image') {
+
+              if (node.type === "block" && node.fields?.blockType === "image") {
                 const imageData = node.fields.image;
-                if (typeof imageData === 'object' && imageData?.url && imageData?.id) {
+                if (
+                  typeof imageData === "object" &&
+                  imageData?.url &&
+                  imageData?.id
+                ) {
                   imageUrlToIdMap.set(imageData.url, imageData.id);
                 }
               }
-              
+
               if (node.children && Array.isArray(node.children)) {
                 node.children.forEach(extractImageMappings);
               }
             };
-            
+
             if (blogsData?.richText?.root) {
               extractImageMappings(blogsData.richText.root);
             }
-            
+
             // Store the mapping in a ref or state for later use
             // We'll store it in sessionStorage with the blog ID as key
             if (imageUrlToIdMap.size > 0) {
               sessionStorage.setItem(
                 `blog-image-map-${id}`,
-                JSON.stringify(Array.from(imageUrlToIdMap.entries()))
+                JSON.stringify(Array.from(imageUrlToIdMap.entries())),
               );
             }
 
             const richTextHTML = payloadRichTextToHTML(
-              blogsData?.richText || {}
+              blogsData?.richText || {},
             );
             const blogStatus = blogsData.status;
 
@@ -523,7 +583,7 @@ const payloadRichTextToHTML = (richText: any): string => {
             method: "POST",
             credentials: "include",
             body: fileFormData,
-          }
+          },
         );
 
         const mediaData = await mediaRes.json();
@@ -534,7 +594,7 @@ const payloadRichTextToHTML = (richText: any): string => {
                   id: item?.id,
                   image: item?.url,
                   filename: item?.filename,
-                })
+                }),
               )
             : mediaData.doc?.url
               ? [
@@ -619,17 +679,29 @@ const payloadRichTextToHTML = (richText: any): string => {
     return () => clearTimeout(timer);
   }, []);
 
-  const modules = React.useMemo(() => ({
-    toolbar: [
-      [{ header: [1, 2, 3, 4, 5, 6, false] }],
-      [{ list: "bullet" }],
-      ["bold", "italic", "underline"],
-      [{ color: [] }, { background: [] }],
-      ["link", "image"],
-      ["clean"],
-    ],
-    imageResize: {},
-  }), []);
+  // Custom toolbar ID — Quill will attach to this container
+  const TOOLBAR_ID = "quill-custom-toolbar";
+  const TOOLBAR_FULLSCREEN_ID = "quill-custom-toolbar-fs";
+
+  const modules = React.useMemo(
+    () => ({
+      toolbar: {
+        container: `#${TOOLBAR_ID}`,
+      },
+      imageResize: {},
+    }),
+    [],
+  );
+
+  const modulesFullscreen = React.useMemo(
+    () => ({
+      toolbar: {
+        container: `#${TOOLBAR_FULLSCREEN_ID}`,
+      },
+      imageResize: {},
+    }),
+    [],
+  );
 
   const formats = [
     "header",
@@ -649,68 +721,443 @@ const payloadRichTextToHTML = (richText: any): string => {
     "margin",
   ];
 
-// Helper function to check if image source is base64
-const isBase64Image = (src: string): boolean => {
-  return src.startsWith('data:image/');
-};
+  // Helper function to check if image source is base64
+  const isBase64Image = (src: string): boolean => {
+    return src.startsWith("data:image/");
+  };
 
-// Helper function to upload base64 image to media collection
-const uploadBase64Image = async (base64String: string): Promise<{ id: string; url: string } | null> => {
-  try {
-    // Extract the base64 data and mime type
-    const matches = base64String.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
-    if (!matches || matches.length !== 3) {
-      throw new Error('Invalid base64 string');
-    }
-
-    const mimeType = matches[1];
-    const base64Data = matches[2];
-
-    // Convert base64 to blob
-    const byteCharacters = atob(base64Data);
-    const byteNumbers = new Array(byteCharacters.length);
-    for (let i = 0; i < byteCharacters.length; i++) {
-      byteNumbers[i] = byteCharacters.charCodeAt(i);
-    }
-    const byteArray = new Uint8Array(byteNumbers);
-    const blob = new Blob([byteArray], { type: mimeType });
-
-    // Create a file from blob
-    const extension = mimeType.split('/')[1];
-    const fileName = `blog-image-${Date.now()}.${extension}`;
-    const file = new File([blob], fileName, { type: mimeType });
-
-    // Upload to media collection
-    const formData = new FormData();
-    formData.append('file', file);
-
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media?depth=0`,
-      {
-        method: 'POST',
-        credentials: 'include',
-        body: formData,
+  // Helper function to upload base64 image to media collection
+  const uploadBase64Image = async (
+    base64String: string,
+  ): Promise<{ id: string; url: string } | null> => {
+    try {
+      // Extract the base64 data and mime type
+      const matches = base64String.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+      if (!matches || matches.length !== 3) {
+        throw new Error("Invalid base64 string");
       }
-    );
 
-    if (!response.ok) {
-      throw new Error('Failed to upload image');
+      const mimeType = matches[1];
+      const base64Data = matches[2];
+
+      // Convert base64 to blob
+      const byteCharacters = atob(base64Data);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: mimeType });
+
+      // Create a file from blob
+      const extension = mimeType.split("/")[1];
+      const fileName = `blog-image-${Date.now()}.${extension}`;
+      const file = new File([blob], fileName, { type: mimeType });
+
+      // Upload to media collection
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media?depth=0`,
+        {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to upload image");
+      }
+
+      const mediaData = await response.json();
+      return {
+        id: mediaData.doc?.id || "",
+        url: mediaData.doc?.url || "",
+      };
+    } catch (error) {
+      console.error("Error uploading base64 image:", error);
+      return null;
     }
+  };
 
-    const mediaData = await response.json();
-    return {
-      id: mediaData.doc?.id || '',
-      url: mediaData.doc?.url || ''
-    };
-  } catch (error) {
-    console.error('Error uploading base64 image:', error);
-    return null;
-  }
-};
+  const htmlToPayloadRichText = async (
+    htmlString: string,
+    images: any[] = [],
+    blogId?: string,
+  ): Promise<any> => {
+    try {
+      if (!htmlString || htmlString.trim() === "") {
+        return {
+          root: {
+            children: [],
+            direction: "ltr",
+            format: "",
+            indent: 0,
+            type: "root",
+            version: 1,
+          },
+        };
+      }
 
-const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blogId?: string): Promise<any> => {
-  try {
-    if (!htmlString || htmlString.trim() === "") {
+      // Safety check: if htmlString is already an object (Payload format), return it as-is
+      if (typeof htmlString === "object") {
+        console.warn(
+          "htmlToPayloadRichText received an object instead of HTML string, returning as-is",
+        );
+        return htmlString;
+      }
+
+      const isValidUrl = (url: string): boolean => {
+        try {
+          new URL(url);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      };
+
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlString, "text/html");
+
+      // Find all images with base64 sources and upload them
+      const imgElements = doc.querySelectorAll("img");
+      const base64UploadPromises: Promise<void>[] = [];
+
+      imgElements.forEach((img) => {
+        const src = img.getAttribute("src");
+        if (src && isBase64Image(src)) {
+          // Upload base64 image and replace src
+          const uploadPromise = uploadBase64Image(src)
+            .then((mediaData) => {
+              if (mediaData && mediaData.url) {
+                img.setAttribute("src", mediaData.url);
+                // Store media ID as a data attribute for later use
+                img.setAttribute("data-media-id", mediaData.id);
+              }
+            })
+            .catch((error) => {
+              console.error("Failed to upload base64 image:", error);
+              // Keep the base64 image if upload fails
+            });
+          base64UploadPromises.push(uploadPromise);
+        }
+      });
+
+      // Wait for all base64 images to be uploaded
+      await Promise.all(base64UploadPromises);
+
+      const processNode = (node: Node, inheritedFormat = 0): any[] => {
+        const results: any[] = [];
+
+        node.childNodes.forEach((childNode) => {
+          if (childNode.nodeType === Node.TEXT_NODE) {
+            const text = childNode.textContent;
+            if (text && text.trim() !== "") {
+              results.push({
+                detail: 0,
+                format: inheritedFormat,
+                mode: "normal",
+                style: "",
+                text,
+                type: "text",
+                version: 1,
+              });
+            } else if (text && text.includes(" ")) {
+              results.push({
+                detail: 0,
+                format: inheritedFormat,
+                mode: "normal",
+                style: "",
+                text: " ",
+                type: "text",
+                version: 1,
+              });
+            }
+          } else if (childNode.nodeType === Node.ELEMENT_NODE) {
+            const element = childNode as HTMLElement;
+            const tag = element.tagName.toLowerCase();
+
+            let currentFormat = inheritedFormat;
+            if (tag === "b" || tag === "strong") currentFormat |= 1;
+            if (tag === "i" || tag === "em") currentFormat |= 2;
+            if (tag === "u") currentFormat |= 4;
+
+            const elementChildren = processNode(element, currentFormat);
+
+            // Handle elements with inline styles (span, strong, em, etc.)
+            if (["span", "strong", "b", "em", "i", "u"].includes(tag)) {
+              const style = element.getAttribute("style") || "";
+              const colorMatch = style.match(/color:\s*([^;]+)/);
+              const bgColorMatch = style.match(/background-color:\s*([^;]+)/);
+
+              if (colorMatch || bgColorMatch) {
+                // Wrap children with style information
+                const styledChildren = elementChildren.map((child) => {
+                  if (child.type === "text") {
+                    return {
+                      ...child,
+                      style: style.trim(),
+                    };
+                  }
+                  return child;
+                });
+                results.push(...styledChildren);
+              } else {
+                // If no color styles, just return children (preserving formatting)
+                results.push(...elementChildren);
+              }
+            } else if (tag === "p") {
+              const style = element.getAttribute("style") || "";
+              results.push({
+                children: elementChildren,
+                direction: "ltr",
+                format: "",
+                indent: 0,
+                type: "paragraph",
+                style,
+                version: 1,
+              });
+            } else if (tag === "a") {
+              let href = element.getAttribute("href") || "#";
+              const target = element.getAttribute("target") || "_self";
+              const style = element.getAttribute("style") || "";
+
+              if (href !== "#" && !isValidUrl(href)) {
+                if (href.startsWith("www.")) {
+                  href = `https://${href}`;
+                } else if (
+                  !href.startsWith("http") &&
+                  href.includes(".") &&
+                  !href.includes(" ")
+                ) {
+                  href = `https://${href}`;
+                }
+
+                if (!isValidUrl(href)) {
+                  href = "";
+                }
+              }
+
+              results.push({
+                children: elementChildren,
+                direction: "ltr",
+                fields: {
+                  linkType: "custom",
+                  newTab: target === "_blank",
+                  url: href,
+                },
+                format: "",
+                indent: 0,
+                type: "link",
+                style,
+                version: 1,
+              });
+            } else if (["ul", "ol"].includes(tag)) {
+              const listItems = Array.from(element.children)
+                .filter((li) => li.tagName.toLowerCase() === "li")
+                .map((li) => ({
+                  children: processNode(li, currentFormat),
+                  direction: "ltr",
+                  format: "",
+                  indent: 0,
+                  type: "listitem",
+                  version: 1,
+                }));
+
+              results.push({
+                children: listItems,
+                direction: "ltr",
+                format: "",
+                indent: 0,
+                type: "list",
+                listType: tag === "ol" ? "number" : "bullet",
+                version: 1,
+              });
+            } else if (tag === "img") {
+              const imgSrc = element.getAttribute("src") || "";
+              const imgAlt = element.getAttribute("alt") || "";
+              const imgStyle = element.getAttribute("style") || "";
+
+              // Extract dimensions from style attribute
+              const widthMatch = imgStyle.match(/width:\s*([^;]+)/);
+              const heightMatch = imgStyle.match(/height:\s*([^;]+)/);
+              const floatMatch = imgStyle.match(/float:\s*([^;]+)/);
+              const displayMatch = imgStyle.match(/display:\s*([^;]+)/);
+              const marginMatch = imgStyle.match(/margin(?:-left)?:\s*([^;]+)/);
+
+              // Also check width/height attributes (used when dragging to resize)
+              const attrWidth = element.getAttribute("width");
+              const attrHeight = element.getAttribute("height");
+
+              // Prioritize style values, fallback to attributes, add 'px' if numeric
+              let finalWidth = widthMatch ? widthMatch[1].trim() : undefined;
+              let finalHeight = heightMatch ? heightMatch[1].trim() : undefined;
+
+              if (!finalWidth && attrWidth) {
+                finalWidth = /^\d+$/.test(attrWidth)
+                  ? `${attrWidth}px`
+                  : attrWidth;
+              }
+              if (!finalHeight && attrHeight) {
+                finalHeight = /^\d+$/.test(attrHeight)
+                  ? `${attrHeight}px`
+                  : attrHeight;
+              }
+
+              // For Lexical editor, create an upload block node with style info
+              // Check if we have a media ID (from uploaded base64 image)
+              let mediaId = element.getAttribute("data-media-id");
+
+              // If no media ID attribute, try to find the media ID from the images array by matching the URL
+              if (!mediaId && imgSrc) {
+                console.log("Looking up media ID for image URL:", imgSrc);
+
+                // First, try to get the mapping from sessionStorage (for edited blogs)
+                const storedMapping = blogId
+                  ? sessionStorage.getItem(`blog-image-map-${blogId}`)
+                  : null;
+                if (storedMapping) {
+                  try {
+                    const imageMap = new Map<string, string>(
+                      JSON.parse(storedMapping),
+                    );
+                    const mappedId = imageMap.get(imgSrc);
+                    if (mappedId) {
+                      mediaId = mappedId;
+                      console.log(
+                        "Found media ID from sessionStorage mapping:",
+                        mediaId,
+                      );
+                    }
+                  } catch (e) {
+                    console.error(
+                      "Error parsing image mapping from sessionStorage:",
+                      e,
+                    );
+                  }
+                }
+
+                // If still no media ID, try the images array (for new blogs or thumbnail)
+                if (!mediaId) {
+                  console.log("Available images array:", images);
+
+                  const matchingImage = images.find((img: any) => {
+                    // Handle different image data structures
+                    // Structure 1: { image: { url: "...", id: "..." } }
+                    if (img?.image?.url === imgSrc) {
+                      return true;
+                    }
+                    // Structure 2: { url: "..." }
+                    if (img?.url === imgSrc) {
+                      return true;
+                    }
+                    // Structure 3: Direct string URL
+                    if (typeof img === "string" && img === imgSrc) {
+                      return true;
+                    }
+                    return false;
+                  });
+
+                  if (matchingImage) {
+                    // Extract the media ID from the matching image
+                    mediaId = matchingImage?.image?.id || matchingImage?.id;
+                    console.log(
+                      "Found matching image from images array, media ID:",
+                      mediaId,
+                    );
+                  } else {
+                    console.warn("No matching image found for URL:", imgSrc);
+                    console.warn(
+                      "This will cause the URL to be saved instead of media ID",
+                    );
+                  }
+                }
+              }
+
+              results.push({
+                type: "block",
+                fields: {
+                  blockType: "image",
+                  blockName: imgAlt || "Image",
+                  image: mediaId || imgSrc, // Use media ID if available, otherwise URL
+                  width: finalWidth,
+                  height: finalHeight,
+                  float: floatMatch ? floatMatch[1].trim() : undefined,
+                  display: displayMatch ? displayMatch[1].trim() : undefined,
+                  margin: marginMatch ? marginMatch[1].trim() : undefined,
+                },
+                format: "",
+                version: 2,
+              });
+            } else if (/^h[1-6]$/.test(tag)) {
+              const style = element.getAttribute("style") || "";
+              results.push({
+                children: elementChildren,
+                direction: "ltr",
+                format: "",
+                indent: 0,
+                type: tag,
+                style,
+                version: 1,
+              });
+            } else {
+              results.push(...elementChildren);
+            }
+          }
+        });
+
+        return results;
+      };
+
+      const bodyChildren = processNode(doc.body);
+
+      const finalChildren: any[] = [];
+      let currentTextChildren: any[] = [];
+
+      for (const child of bodyChildren) {
+        if (child.type === "text") {
+          currentTextChildren.push(child);
+        } else {
+          if (currentTextChildren.length > 0) {
+            finalChildren.push({
+              children: currentTextChildren,
+              direction: "ltr",
+              format: "",
+              indent: 0,
+              type: "paragraph",
+              version: 1,
+            });
+            currentTextChildren = [];
+          }
+          finalChildren.push(child);
+        }
+      }
+
+      if (currentTextChildren.length > 0) {
+        finalChildren.push({
+          children: currentTextChildren,
+          direction: "ltr",
+          format: "",
+          indent: 0,
+          type: "paragraph",
+          version: 1,
+        });
+      }
+
+      return {
+        root: {
+          children: finalChildren,
+          direction: "ltr",
+          format: "",
+          indent: 0,
+          type: "root",
+          version: 1,
+        },
+      };
+    } catch (error) {
+      console.error("Error converting HTML to Payload rich text:", error);
       return {
         root: {
           children: [],
@@ -722,356 +1169,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
         },
       };
     }
-
-    // Safety check: if htmlString is already an object (Payload format), return it as-is
-    if (typeof htmlString === 'object') {
-      console.warn('htmlToPayloadRichText received an object instead of HTML string, returning as-is');
-      return htmlString;
-    }
-
-    const isValidUrl = (url: string): boolean => {
-      try {
-        new URL(url);
-        return true;
-      } catch (e) {
-        return false;
-      }
-    };
-
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(htmlString, "text/html");
-
-    // Find all images with base64 sources and upload them
-    const imgElements = doc.querySelectorAll('img');
-    const base64UploadPromises: Promise<void>[] = [];
-    
-    imgElements.forEach((img) => {
-      const src = img.getAttribute('src');
-      if (src && isBase64Image(src)) {
-        // Upload base64 image and replace src
-        const uploadPromise = uploadBase64Image(src)
-          .then((mediaData) => {
-            if (mediaData && mediaData.url) {
-              img.setAttribute('src', mediaData.url);
-              // Store media ID as a data attribute for later use
-              img.setAttribute('data-media-id', mediaData.id);
-            }
-          })
-          .catch((error) => {
-            console.error('Failed to upload base64 image:', error);
-            // Keep the base64 image if upload fails
-          });
-        base64UploadPromises.push(uploadPromise);
-      }
-    });
-
-    // Wait for all base64 images to be uploaded
-    await Promise.all(base64UploadPromises);
-
-
-    const processNode = (node: Node, inheritedFormat = 0): any[] => {
-      const results: any[] = [];
-
-      node.childNodes.forEach((childNode) => {
-        if (childNode.nodeType === Node.TEXT_NODE) {
-          const text = childNode.textContent;
-          if (text && text.trim() !== "") {
-            results.push({
-              detail: 0,
-              format: inheritedFormat,
-              mode: "normal",
-              style: "",
-              text,
-              type: "text",
-              version: 1,
-            });
-          } else if (text && text.includes(" ")) {
-            results.push({
-              detail: 0,
-              format: inheritedFormat,
-              mode: "normal",
-              style: "",
-              text: " ",
-              type: "text",
-              version: 1,
-            });
-          }
-        } else if (childNode.nodeType === Node.ELEMENT_NODE) {
-          const element = childNode as HTMLElement;
-          const tag = element.tagName.toLowerCase();
-
-          let currentFormat = inheritedFormat;
-          if (tag === "b" || tag === "strong") currentFormat |= 1;
-          if (tag === "i" || tag === "em") currentFormat |= 2;
-          if (tag === "u") currentFormat |= 4;
-
-          const elementChildren = processNode(element, currentFormat);
-
-          // Handle elements with inline styles (span, strong, em, etc.)
-          if (["span", "strong", "b", "em", "i", "u"].includes(tag)) {
-            const style = element.getAttribute("style") || "";
-            const colorMatch = style.match(/color:\s*([^;]+)/);
-            const bgColorMatch = style.match(/background-color:\s*([^;]+)/);
-            
-            if (colorMatch || bgColorMatch) {
-              // Wrap children with style information
-              const styledChildren = elementChildren.map(child => {
-                if (child.type === "text") {
-                  return {
-                    ...child,
-                    style: style.trim()
-                  };
-                }
-                return child;
-              });
-              results.push(...styledChildren);
-            } else {
-              // If no color styles, just return children (preserving formatting)
-              results.push(...elementChildren);
-            }
-          } else if (tag === "p") {
-            const style = element.getAttribute("style") || "";
-            results.push({
-              children: elementChildren,
-              direction: "ltr",
-              format: "",
-              indent: 0,
-              type: "paragraph",
-              style,
-              version: 1,
-            });
-          } else if (tag === "a") {
-            let href = element.getAttribute("href") || "#";
-            const target = element.getAttribute("target") || "_self";
-            const style = element.getAttribute("style") || "";
-
-            if (href !== "#" && !isValidUrl(href)) {
-              if (href.startsWith("www.")) {
-                href = `https://${href}`;
-              } else if (
-                !href.startsWith("http") &&
-                href.includes(".") &&
-                !href.includes(" ")
-              ) {
-                href = `https://${href}`;
-              }
-
-              if (!isValidUrl(href)) {
-                href = "";
-              }
-            }
-
-            results.push({
-              children: elementChildren,
-              direction: "ltr",
-              fields: {
-                linkType: "custom",
-                newTab: target === "_blank",
-                url: href,
-              },
-              format: "",
-              indent: 0,
-              type: "link",
-              style,
-              version: 1,
-            });
-          } else if (["ul", "ol"].includes(tag)) {
-            const listItems = Array.from(element.children)
-              .filter((li) => li.tagName.toLowerCase() === "li")
-              .map((li) => ({
-                children: processNode(li, currentFormat),
-                direction: "ltr",
-                format: "",
-                indent: 0,
-                type: "listitem",
-                version: 1,
-              }));
-
-            results.push({
-              children: listItems,
-              direction: "ltr",
-              format: "",
-              indent: 0,
-              type: "list",
-              listType: tag === "ol" ? "number" : "bullet",
-              version: 1,
-            });
-          } else if (tag === "img") {
-            const imgSrc = element.getAttribute("src") || "";
-            const imgAlt = element.getAttribute("alt") || "";
-            const imgStyle = element.getAttribute("style") || "";
-            
-            // Extract dimensions from style attribute
-            const widthMatch = imgStyle.match(/width:\s*([^;]+)/);
-            const heightMatch = imgStyle.match(/height:\s*([^;]+)/);
-            const floatMatch = imgStyle.match(/float:\s*([^;]+)/);
-            const displayMatch = imgStyle.match(/display:\s*([^;]+)/);
-            const marginMatch = imgStyle.match(/margin(?:-left)?:\s*([^;]+)/);
-            
-            // Also check width/height attributes (used when dragging to resize)
-            const attrWidth = element.getAttribute("width");
-            const attrHeight = element.getAttribute("height");
-            
-            // Prioritize style values, fallback to attributes, add 'px' if numeric
-            let finalWidth = widthMatch ? widthMatch[1].trim() : undefined;
-            let finalHeight = heightMatch ? heightMatch[1].trim() : undefined;
-            
-            if (!finalWidth && attrWidth) {
-              finalWidth = /^\d+$/.test(attrWidth) ? `${attrWidth}px` : attrWidth;
-            }
-            if (!finalHeight && attrHeight) {
-              finalHeight = /^\d+$/.test(attrHeight) ? `${attrHeight}px` : attrHeight;
-            }
-            
-            // For Lexical editor, create an upload block node with style info
-            // Check if we have a media ID (from uploaded base64 image)
-            let mediaId = element.getAttribute("data-media-id");
-            
-            // If no media ID attribute, try to find the media ID from the images array by matching the URL
-            if (!mediaId && imgSrc) {
-              console.log('Looking up media ID for image URL:', imgSrc);
-              
-              // First, try to get the mapping from sessionStorage (for edited blogs)
-              const storedMapping = blogId ? sessionStorage.getItem(`blog-image-map-${blogId}`) : null;
-              if (storedMapping) {
-                try {
-                  const imageMap = new Map<string, string>(JSON.parse(storedMapping));
-                  const mappedId = imageMap.get(imgSrc);
-                  if (mappedId) {
-                    mediaId = mappedId;
-                    console.log('Found media ID from sessionStorage mapping:', mediaId);
-                  }
-                } catch (e) {
-                  console.error('Error parsing image mapping from sessionStorage:', e);
-                }
-              }
-              
-              // If still no media ID, try the images array (for new blogs or thumbnail)
-              if (!mediaId) {
-                console.log('Available images array:', images);
-                
-                const matchingImage = images.find((img: any) => {
-                  // Handle different image data structures
-                  // Structure 1: { image: { url: "...", id: "..." } }
-                  if (img?.image?.url === imgSrc) {
-                    return true;
-                  }
-                  // Structure 2: { url: "..." }
-                  if (img?.url === imgSrc) {
-                    return true;
-                  }
-                  // Structure 3: Direct string URL
-                  if (typeof img === 'string' && img === imgSrc) {
-                    return true;
-                  }
-                  return false;
-                });
-                
-                if (matchingImage) {
-                  // Extract the media ID from the matching image
-                  mediaId = matchingImage?.image?.id || matchingImage?.id;
-                  console.log('Found matching image from images array, media ID:', mediaId);
-                } else {
-                  console.warn('No matching image found for URL:', imgSrc);
-                  console.warn('This will cause the URL to be saved instead of media ID');
-                }
-              }
-            }
-            
-            results.push({
-              type: "block",
-              fields: {
-                blockType: "image",
-                blockName: imgAlt || "Image",
-                image: mediaId || imgSrc, // Use media ID if available, otherwise URL
-                width: finalWidth,
-                height: finalHeight,
-                float: floatMatch ? floatMatch[1].trim() : undefined,
-                display: displayMatch ? displayMatch[1].trim() : undefined,
-                margin: marginMatch ? marginMatch[1].trim() : undefined,
-              },
-              format: "",
-              version: 2,
-            });
-          } else if (/^h[1-6]$/.test(tag)) {
-            const style = element.getAttribute("style") || "";
-            results.push({
-              children: elementChildren,
-              direction: "ltr",
-              format: "",
-              indent: 0,
-              type: tag,
-              style,
-              version: 1,
-            });
-          } else {
-            results.push(...elementChildren);
-          }
-        }
-      });
-
-      return results;
-    };
-
-    const bodyChildren = processNode(doc.body);
-
-    const finalChildren: any[] = [];
-    let currentTextChildren: any[] = [];
-
-    for (const child of bodyChildren) {
-      if (child.type === "text") {
-        currentTextChildren.push(child);
-      } else {
-        if (currentTextChildren.length > 0) {
-          finalChildren.push({
-            children: currentTextChildren,
-            direction: "ltr",
-            format: "",
-            indent: 0,
-            type: "paragraph",
-            version: 1,
-          });
-          currentTextChildren = [];
-        }
-        finalChildren.push(child);
-      }
-    }
-
-    if (currentTextChildren.length > 0) {
-      finalChildren.push({
-        children: currentTextChildren,
-        direction: "ltr",
-        format: "",
-        indent: 0,
-        type: "paragraph",
-        version: 1,
-      });
-    }
-
-    return {
-      root: {
-        children: finalChildren,
-        direction: "ltr",
-        format: "",
-        indent: 0,
-        type: "root",
-        version: 1,
-      },
-    };
-  } catch (error) {
-    console.error("Error converting HTML to Payload rich text:", error);
-    return {
-      root: {
-        children: [],
-        direction: "ltr",
-        format: "",
-        indent: 0,
-        type: "root",
-        version: 1,
-      },
-    };
-  }
-};
+  };
 
   const handleSave = async () => {
     // Validate step 3 fields before saving
@@ -1079,28 +1177,31 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
       toast.error("Please fill in all required fields before saving.");
       return;
     }
-    
+
     setIsLoading(true);
-    
+
     // Determine if re-approval is needed based on current status
     let needsApproval = formData.needsApproval;
     let status = formData.status;
-    
+
     // If editing a denied blog, we should inform user it's sent for re-approval
-    // The status and needsApproval will be handled by the backend hooks 
+    // The status and needsApproval will be handled by the backend hooks
     // but we need to pass them correctly here to trigger moderation
-    if (id && (formData.status === "approved" || formData.status === "denied")) {
+    if (
+      id &&
+      (formData.status === "approved" || formData.status === "denied")
+    ) {
       needsApproval = true;
       status = "pending";
     }
-    
+
     await saveBlog(
       {
         ...formData,
         needsApproval: needsApproval,
         status: status,
       },
-      false
+      false,
     );
     setIsLoading(false);
   };
@@ -1115,7 +1216,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
     setisPublishLoading(true);
     await saveBlog(
       { ...formData, needsApproval: true, status: formData.status },
-      true
+      true,
     );
     setisPublishLoading(false);
   };
@@ -1133,11 +1234,15 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
           ? { image: item.image.id }
           : item.id
             ? { image: item.id }
-            : null
+            : null,
       )
       .filter(Boolean);
 
-    const richTextPayloadFormat = await htmlToPayloadRichText(data.richText, data.images, id);
+    const richTextPayloadFormat = await htmlToPayloadRichText(
+      data.richText,
+      data.images,
+      id,
+    );
 
     const validateLinks = (node: any): boolean => {
       if (node.type === "link" && node.fields?.url) {
@@ -1170,7 +1275,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
 
     if (!validateLinks(richTextPayloadFormat.root)) {
       toast.error(
-        "One or more links contain invalid URLs. Please check and try again."
+        "One or more links contain invalid URLs. Please check and try again.",
       );
       if (publishing) {
         setisPublishLoading(false);
@@ -1200,7 +1305,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
             credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(blogData),
-          }
+          },
         );
       } else {
         response = await fetch(
@@ -1210,7 +1315,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
             credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(blogData),
-          }
+          },
         );
       }
       if (response.ok) {
@@ -1219,7 +1324,10 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
 
         // Show different message based on whether re-approval was triggered
         if (id) {
-          if (data.status === "pending" && (formData.status === "approved" || formData.status === "denied")) {
+          if (
+            data.status === "pending" &&
+            (formData.status === "approved" || formData.status === "denied")
+          ) {
             toast.success("Blog Updated Successfully and Sent for Approval!");
           } else {
             toast.success("Blog Updated Successfully!");
@@ -1228,13 +1336,13 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
           toast.success(
             data.needsApproval
               ? "Blog Created Successfully and Sent for Approval"
-              : "Blog saved Successfully"
+              : "Blog saved Successfully",
           );
         }
 
         localStorage.removeItem("blogFormData");
         localStorage.removeItem("blogFormStep");
-        
+
         // Redirect to result page if publishing, otherwise go to blogs list
         if (data.needsApproval) {
           router.push(`/dashboard/blog/result?slug=${blogSlug}`);
@@ -1441,7 +1549,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
                     }
                     placeholder="Enter description"
                     className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400 scrollbar-hide"
-                    style={{ overflow: "auto", resize: "none" }} 
+                    style={{ overflow: "auto", resize: "none" }}
                     rows={5}
                     cols={50}
                   />
@@ -1471,19 +1579,89 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
                       </button>
                     </div>
 
-                    <ReactQuill
-                      theme="snow"
-                      value={formData.richText}
-                      onChange={(value) => handleInputChange("richText", value)}
-                      placeholder="Enter blog content."
-                      className="text-white rounded-lg flex-grow"
+                    {/* Custom toolbar for fullscreen mode */}
+                    <div
+                      id={TOOLBAR_FULLSCREEN_ID}
+                      className="ql-toolbar ql-snow gap-1 lg:gap-3"
                       style={{
-                        height: "calc(100vh - 200px)",
-                        marginBottom: "40px",
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        padding: "4px 10px",
+                        background: "#1a1a2e",
+                        borderRadius: "6px 6px 0 0",
+                        border: "1px solid #444",
+                        borderBottom: "none",
                       }}
-                      modules={modules}
-                      formats={formats}
-                    />
+                    >
+                      <select
+                        className="ql-header"
+                        defaultValue=""
+                        onChange={(e) => e.persist()}
+                      >
+                        <option value="1">H1</option>
+                        <option value="2">H2</option>
+                        <option value="3">H3</option>
+                        <option value="4">H4</option>
+                        <option value="5">H5</option>
+                        <option value="6">H6</option>
+                        <option value="">Normal</option>
+                      </select>
+                      <button
+                        className="ql-list min-h-0"
+                        value="bullet"
+                        type="button"
+                      />
+                      <button className="ql-bold min-h-0" type="button" />
+                      <button className="ql-italic min-h-0" type="button" />
+                      <button className="ql-underline min-h-0" type="button" />
+                      <QuillColorPicker
+                        type="color"
+                        icon={
+                          <span style={{ fontWeight: 700, fontSize: 13 }}>
+                            A
+                          </span>
+                        }
+                        containerRef={quillFullscreenContainerRef}
+                      />
+                      <QuillColorPicker
+                        type="background"
+                        icon={
+                          <span
+                            style={{
+                              fontWeight: 700,
+                              fontSize: 13,
+                              background: "linear-gradient(90deg,#ff6,#6ff)",
+                              WebkitBackgroundClip: "text",
+                              WebkitTextFillColor: "transparent",
+                            }}
+                          >
+                            A
+                          </span>
+                        }
+                        containerRef={quillFullscreenContainerRef}
+                      />
+                      <button className="ql-link !min-h-0" type="button" />
+                      <button className="ql-image !min-h-0" type="button" />
+                      <button className="ql-clean !min-h-0" type="button" />
+                    </div>
+                    <div ref={quillFullscreenContainerRef}>
+                      <ReactQuill
+                        theme="snow"
+                        value={formData.richText}
+                        onChange={(value) =>
+                          handleInputChange("richText", value)
+                        }
+                        placeholder="Enter blog content."
+                        className="text-white rounded-lg flex-grow"
+                        style={{
+                          height: "calc(100vh - 200px)",
+                          marginBottom: "40px",
+                        }}
+                        modules={modulesFullscreen}
+                        formats={formats}
+                      />
+                    </div>
                   </div>
                 ) : (
                   <div className="mb-4 relative">
@@ -1502,18 +1680,88 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
                       </button>
                     </div>
 
-                    <ReactQuill
-                      theme="snow"
-                      value={formData.richText}
-                      onChange={(value) => handleInputChange("richText", value)}
-                      placeholder="Enter blog content."
-                      className="rounded-lg shadow-md"
+                    {/* Custom toolbar for normal mode */}
+                    <div
+                      id={TOOLBAR_ID}
+                      className="ql-toolbar ql-snow gap-1 lg:gap-3"
                       style={{
-                        minHeight: "300px",
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        padding: "4px 10px",
+                        background: "#1a1a2e",
+                        borderRadius: "6px 6px 0 0",
+                        border: "1px solid #444",
+                        borderBottom: "none",
                       }}
-                      modules={modules}
-                      formats={formats}
-                    />
+                    >
+                      <select
+                        className="ql-header"
+                        defaultValue=""
+                        onChange={(e) => e.persist()}
+                      >
+                        <option value="1">H1</option>
+                        <option value="2">H2</option>
+                        <option value="3">H3</option>
+                        <option value="4">H4</option>
+                        <option value="5">H5</option>
+                        <option value="6">H6</option>
+                        <option value="">Normal</option>
+                      </select>
+                      <button
+                        className="ql-list min-h-0"
+                        value="bullet"
+                        type="button"
+                      />
+                      <button className="ql-bold min-h-0" type="button" />
+                      <button className="ql-italic min-h-0" type="button" />
+                      <button className="ql-underline min-h-0" type="button" />
+                      <QuillColorPicker
+                        type="color"
+                        icon={
+                          <span style={{ fontWeight: 700, fontSize: 13 }}>
+                            A
+                          </span>
+                        }
+                        containerRef={quillContainerRef}
+                      />
+                      <QuillColorPicker
+                        type="background"
+                        icon={
+                          <span
+                            style={{
+                              fontWeight: 700,
+                              fontSize: 13,
+                              background: "linear-gradient(90deg,#ff6,#6ff)",
+                              WebkitBackgroundClip: "text",
+                              WebkitTextFillColor: "transparent",
+                            }}
+                          >
+                            A
+                          </span>
+                        }
+                        containerRef={quillContainerRef}
+                      />
+                      <button className="ql-link min-h-0" type="button" />
+                      <button className="ql-image min-h-0" type="button" />
+                      <button className="ql-clean min-h-0" type="button" />
+                    </div>
+                    <div ref={quillContainerRef}>
+                      <ReactQuill
+                        theme="snow"
+                        value={formData.richText}
+                        onChange={(value) =>
+                          handleInputChange("richText", value)
+                        }
+                        placeholder="Enter blog content."
+                        className="rounded-lg shadow-md"
+                        style={{
+                          minHeight: "300px",
+                        }}
+                        modules={modules}
+                        formats={formats}
+                      />
+                    </div>
 
                     <p className="text-sm text-gray-400 mt-1 ms-1">
                       Please write the blog here.
@@ -1662,7 +1910,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
 
               <div className="w-full overflow-hidden">
                 <div className="mb-6">
-                      {formData.images.length > 0 ? (
+                  {formData.images.length > 0 ? (
                     <div className="mt-2">
                       <p className="text-sm text-gray-200">Image Previews:</p>
                       <div className="flex flex-wrap gap-3 mt-2">
@@ -1678,18 +1926,26 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
                               return image.url;
                             }
                             // If image.image is a string (media ID)
-                            if (typeof image?.image === 'string') {
+                            if (typeof image?.image === "string") {
                               // Check if it's already a URL
-                              if (image.image.startsWith('http://') || image.image.startsWith('https://') || image.image.startsWith('/')) {
+                              if (
+                                image.image.startsWith("http://") ||
+                                image.image.startsWith("https://") ||
+                                image.image.startsWith("/")
+                              ) {
                                 return image.image;
                               }
                               // Otherwise, construct the media URL
                               return `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/file/${image.image}`;
                             }
                             // If image itself is a string (media ID)
-                            if (typeof image === 'string') {
+                            if (typeof image === "string") {
                               // Check if it's already a URL
-                              if (image.startsWith('http://') || image.startsWith('https://') || image.startsWith('/')) {
+                              if (
+                                image.startsWith("http://") ||
+                                image.startsWith("https://") ||
+                                image.startsWith("/")
+                              ) {
                                 return image;
                               }
                               // Otherwise, construct the media URL
@@ -1714,16 +1970,16 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
                     </div>
                   ) : (
                     <Image
-  src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
-  alt="Placeholder"
-  className="h-96 mx-auto mt-4 rounded-lg"
-  width={400}
-  height={384}
-/>
+                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
+                      alt="Placeholder"
+                      className="h-96 mx-auto mt-4 rounded-lg"
+                      width={400}
+                      height={384}
+                    />
                   )}
                 </div>
               </div>
-              <div >
+              <div>
                 <div className="flex justify-between items-center mb-4">
                   <p className="text-md font-semibold">Content:</p>
 
