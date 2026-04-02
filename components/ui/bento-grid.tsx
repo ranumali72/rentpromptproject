@@ -59,16 +59,16 @@ export const  BentoGridItem = ({
        onClick={handleClick}
             >
       {header}
-      <div className="text-white group-hover/bento:translate-x-2 transition duration-200 justify-self-start self-start text-left w-full">
+      <div className="text-white group-hover/bento:translate-x-1 transition duration-200 flex flex-col items-center justify-center text-center w-full">
         {icon}
-        <div className="big-number text-6xl md:text-7xl font-bold leading-none">
+        <div className="big-number text-4xl md:text-5xl font-bold leading-none">
          {bigNumber}
         </div>
-        <div className="font-sans font-bold mb-2 mt-2">
-        {title?.substring(0, 30) + "..."}
+        <div className="font-sans font-bold mb-1 mt-1 text-sm md:text-base">
+        {title}
         </div>
-        <div className="font-sans font-normal text-xs ">
-        {description?.substring(0, 100) + "..."} 
+        <div className="font-sans font-normal text-[10px] md:text-xs text-muted-foreground">
+        {description} 
         </div>     
       </div>
        </GlareHover>

@@ -13,8 +13,9 @@ export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   {/* MAIN CONTENT (in front of coins) */}
   
   <div className="z-10 text-center">
-    <p className="text-[50px] md:text-[80px] font-thin text-primary-foreground leading-[1.1]">
-      <span className="text-secondary-foreground">Cross Your Limits</span> <br/>With AI
+    <p className="text-[10px] md:text-[50px] font-thin text-primary-foreground leading-[1.1]">
+      <span className="text-white">Stop paying for AI  </span> <br/> 
+       <span className="text-secondary-foreground">Start earning from it. </span> <br/> 
     </p>
     {/* <p className="text-[50px] md:text-[80px]  font-thin text-primary-foreground leading-[1.1]">
       <span className="text-secondary-foreground">Enable AI</span> to add $ in your earning
@@ -24,7 +25,7 @@ export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
     </p> */}
     <div className="mt-6 mb-6">
       <p className="text-lg px-4 font-semibold max-w-lg mx-auto leading-[1.7] text-center">
-       RentPrompts is the <em>easiest</em> way to make money online. Your next go-to marketplace where anyone can run and sell globally.
+       Access every AI model, create and sell globally. Collaborate on real projects, play games, win battles and earn. All in one place.
       </p>
     </div>
    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -34,7 +35,7 @@ export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
             variant="outline" size="lg"
               className=" transition-all duration-200 ease-in-out transform hover:-translate-y-1"
             >
-              Explore Marketplace
+              Join Free -no card needed
                <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
             </Button>
       </Link> 
@@ -44,7 +45,7 @@ export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
             size="lg"
               className="inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1"
             >
-              Be a Creator
+              Find your path
               <ArrowRight className="h-4 w-4 flex-shrink-0" />
             </Button>
         </Link>

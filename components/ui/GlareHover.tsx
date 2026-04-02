@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
 
+
 interface GlareHoverProps {
   width?: string;
   height?: string;
@@ -96,7 +97,7 @@ const GlareHover: React.FC<GlareHoverProps> = ({
   };
   return (
     <div
-      className={`relative grid !place-items-start md:place-items-center justify-items-start md:justify-items-center overflow-hidden border cursor-pointer ${className}`}
+      className={`relative grid place-items-center overflow-hidden border cursor-pointer ${className}`}
       style={{
         width,
         height,
