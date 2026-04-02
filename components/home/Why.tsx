@@ -10,9 +10,9 @@ const Why = () => {
     <section className="pt-12 pb-20 mx-6 sm:pt-16 sm:pb-24 sm:mx-8 md:pt-20 md:pb-28 md:mx-16 lg:mx-32">
       <div style={{ height: '400px', position: 'relative' }}>
             <div className="flex flex-col">
-            <h2 className="text-6xl font-semibold">AI is powerful. But it's not accessible to all — </h2>
-            <h2 className="text-6xl font-semibold">it's fragmented, expensive, and hard to manage.</h2>
-          <p className="text-secondary-foreground max-w-lg mt-4">You pay for 10 different tools, create at 10 different places, don't fully utilize any of them — and your best work still earns you nothing</p>
+            <h2 className="text-5xl font-semibold">AI is powerful. But it's not accessible to all  </h2>
+            {/* <h2 className="text-6xl font-semibold">it's fragmented, expensive, and hard to manage.</h2> */}
+          <p className="text-secondary-foreground max-w-lg mt-4">You pay for 10 different tools, create at 10 different places, don't fully utilize any of them — and your best work still earns you nothing. It's fragmented, expensive, and hard to manage.</p>
           </div>
         {/*<CardSwap
           cardDistance={200}

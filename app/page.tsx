@@ -13,6 +13,14 @@ import { Testimonials } from "@/components/home/testimonials";
 import Cta from "@/components/home/Cta";
 import FloatingIconsSection from "@/components/home/providers";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import Testimonial from "@/components/aboutus/testimonial";
+import CapabilitiesSection from "@/components/home/CapabilitiesSection";
+import DiffPeople from "@/components/home/DiffPeople";
+import FixesSection from "@/components/home/FixesSection";
+import ProblemSection from "@/components/home/ProblemSection";
+import Steps from "@/components/home/Steps";
+import UnfairAdvantageSection from "@/components/home/UnfairAdvantageSection";
+import YourMoveSection from "@/components/home/YourMoveSection";
 
 // Dynamically import heavy components
 const RappReel = dynamic(() => import("@/components/Rappreel"), { ssr: false });
@@ -251,9 +259,26 @@ const Home = async () => {
           />
         </div>
       </div>
-      <Why />
-      <HowSection />
-      <Counter
+     
+
+
+ {/* <HowSection /> */}
+     
+
+      {/* <Testimonials /> */}
+      {/* <FloatingIconsSection /> */}
+
+        <Why />
+      <ProblemSection />
+      <FixesSection />
+      <CapabilitiesSection />
+      <Steps />
+      <DiffPeople />
+      <UnfairAdvantageSection />
+      <YourMoveSection />
+      {/* <Testimonial /> */}
+
+       <Counter
         value={286743}
         places={[100000, 10000, 1000, 100, 10, 1]}
         fontSize={150}
@@ -262,9 +287,10 @@ const Home = async () => {
         textColor="white"
         fontWeight={900}
       />
-      <Testimonials />
-      <FloatingIconsSection />
+
       <Cta isLoggedIn={Boolean(user)} />
+
+
     </>
   );
 };

@@ -14,7 +14,8 @@ export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   
   <div className="z-10 text-center">
     <p className="text-[10px] md:text-[50px] font-thin text-primary-foreground leading-[1.1]">
-      <span className="text-secondary-foreground">Stop paying for AI. <br/> Start earning from it- </span> <br/> everything in one place.
+      <span className="text-white">Stop paying for AI  </span> <br/> 
+       <span className="text-secondary-foreground">Start earning from it. </span> <br/> 
     </p>
     {/* <p className="text-[50px] md:text-[80px]  font-thin text-primary-foreground leading-[1.1]">
       <span className="text-secondary-foreground">Enable AI</span> to add $ in your earning
@@ -24,7 +25,7 @@ export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
     </p> */}
     <div className="mt-6 mb-6">
       <p className="text-lg px-4 font-semibold max-w-lg mx-auto leading-[1.7] text-center">
-       Access every AI model in Joules.Create and sell your work globally. Collaborate on real projects, play games, win battles and earn. All in one place — powered by Joules, your AI currency.
+       Access every AI model, create and sell globally. Collaborate on real projects, play games, win battles and earn. All in one place.
       </p>
     </div>
    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

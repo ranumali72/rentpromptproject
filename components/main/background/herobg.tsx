@@ -1,4 +1,3 @@
-
 const Herobg = (props) => (
   <svg
     viewBox="0 0 800 600"
