@@ -23,7 +23,7 @@ const Herobg = (props) => (
         gradientUnits="userSpaceOnUse"
       >
         <stop stopColor="#F97AE5" />
-        <stop offset={0.5} stopColor="#0167D5" />
+        <stop offset={0.65} stopColor="#0167D5" />
         <stop offset={1} stopColor="#070010" />
       </linearGradient>
       <linearGradient
@@ -35,7 +35,7 @@ const Herobg = (props) => (
         gradientUnits="userSpaceOnUse"
       >
         <stop stopColor="#070010" />
-        <stop offset={0.5} stopColor="#0167D5" />
+        <stop offset={0.35} stopColor="#0167D5" />
         <stop offset={1} stopColor="#F97AE5" />
       </linearGradient>
       <clipPath id="a">

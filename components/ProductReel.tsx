@@ -8,6 +8,9 @@ import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 
 import { PageHeader, SectionDivider } from "./ui/typography";
+import { Badge } from "./ui/badge";
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
 
 interface ProductReelProps {
   title: string;
@@ -123,13 +126,25 @@ const ProductReel = (props: ProductReelProps) => {
 
   return (
     <section className="py-8 sm:py-16 md:py-20">
-      <div className="mb-6 sm:mb-8 mx-2 sm:mx-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-6 sm:mb-8">
         <PageHeader
           title={title}
           subtitle={subtitle}
           titleLevel={2}
           titleVariant="default"
           className="space-y-1"
+          action={
+            href && (
+              <Link href={href}>
+                <Badge
+                  className="px-4 py-1.5 text-sm font-medium shadow-sm flex items-center gap-1 cursor-pointer"
+                  variant="default"
+                >
+                  View all <ChevronRight className="h-4 w-4" />
+                </Badge>
+              </Link>
+            )
+          }
         />
       </div>
 

@@ -232,14 +232,14 @@ const Home = async () => {
   const { user } = response;
   return (
     <>
-      <div className="relative isolate container mx-auto w-full py-32 md:py-32 lg:py-40">
+      <div className="relative isolate container mx-auto w-full pt-32 pb-12 md:pt-32 md:pb-20 lg:pt-40 lg:pb-24">
         <Herobg className="absolute left-0 top-96 sm:top-64 lg:top-24 w-full -z-20" />
         <Hero isLoggedIn={Boolean(user)} />
       </div>
-      <div className="py-20 md:py-24">
+      <div className="mt-[107px] mb-20 md:mt-[203px] md:mb-24">
         <BentoGridSecond />
       </div>
-      <div className="w-full space-y-4 mx-4">
+      <div className="w-full space-y-4">
         <div className="relative space-y-4">
           <RappReel
             query={{ limit: 8, sort: "likes" }}
@@ -251,8 +251,8 @@ const Home = async () => {
           />
           <ProductReel
             query={{ sort: "-likes", limit: 8 }}
-            href="/marketplace"
-            title="Trending Products"
+            href="/products"
+            title="Trending Prompts & Media"
             subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
             user={user}
             mobileSingleCard
@@ -266,9 +266,9 @@ const Home = async () => {
      
 
       {/* <Testimonials /> */}
-      {/* <FloatingIconsSection /> */}
+      <FloatingIconsSection />
 
-        <Why />
+      {/* <Why /> */}
       <ProblemSection />
       <FixesSection />
       <CapabilitiesSection />

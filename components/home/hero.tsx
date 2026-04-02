@@ -9,11 +9,11 @@ import { useAuth } from "@/app/context/AuthContext"
 export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   const { isAuthenticated } = useAuth();
   const loggedIn = isLoggedIn || isAuthenticated;
-  return <div className="relative max-w-3xl flex flex-col items-center mt-8 mx-auto">
+  return <div className="relative max-w-3xl flex flex-col items-center mt-[50px] mx-auto">
   {/* MAIN CONTENT (in front of coins) */}
   
   <div className="z-10 text-center">
-    <p className="text-[10px] md:text-[50px] font-thin text-primary-foreground leading-[1.1]">
+    <p className="text-[10px] md:text-[70px] font-thin text-primary-foreground leading-[1.1]">
       <span className="text-white">Stop paying for AI  </span> <br/> 
        <span className="text-secondary-foreground">Start earning from it. </span> <br/> 
     </p>

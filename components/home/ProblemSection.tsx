@@ -31,27 +31,8 @@ export default function ProblemSection() {
   return (
     <section className="w-full bg-gradient-to-b from-black via-[#050816] to-black text-white px-6 md:px-16 py-20">
       
-      {/* HEADER */}
-      <div className="max-w-5xl">
-        <p className="text-xs tracking-widest text-secondary-foreground uppercase mb-4">
-          — Why AI feels broken right now
-        </p>
-
-        <h2 className="text-3xl md:text-5xl font-bold leading-tight">
-          AI is powerful. But it's{" "}
-          <span className="text-primary">
-            not accessible to all
-          </span>{" "}
-          — it's fragmented, expensive, and hard to manage.
-        </h2>
-
-        <p className="text-gray-400 mt-6 max-w-3xl">
-          You pay for multiple tools, create in different places, and still don’t fully utilize them — and your best work earns nothing.
-        </p>
-      </div>
-
       {/* GRID */}
-      <div className="mt-16 card-border border-gray-800 rounded-2xl overflow-hidden">
+      <div className="card-border border-gray-800 rounded-2xl overflow-hidden">
         
         <div className="grid grid-cols-1 md:grid-cols-2">
           
