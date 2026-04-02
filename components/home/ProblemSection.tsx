@@ -4,25 +4,25 @@ const cards = [
   {
     icon: "🛰️",
     title: "Subscription overload is silently bleeding you",
-    desc: "Multiple tools, multiple bills, multiple logins — yet you still can't do everything you need in one session.",
+    desc: "Many tools, many bills, many logins — and you still can't do everything you need in one session. You're not buying outcomes. You're spending more time in managing not building and earning.",
     tag: "Average creator maintains 5+ paid subscriptions",
   },
   {
     icon: "🗂️",
     title: "You build everywhere. You own nothing.",
-    desc: "Work is scattered across platforms. No single home, no way to track or monetize effectively.",
+    desc: "Prompts in Notion. Workflows in Make. Assets in Canva. Outputs scattered across four different places. There's no single home for your AI work — no way to monetize it. ",
     tag: "Scattered creation never compounds into income",
   },
   {
     icon: "📉",
     title: "You pay for everything. You actually use very little.",
-    desc: "Most tools go underutilized. You pay for full access but barely scratch the surface.",
-    tag: "Most users utilize less than 30%",
+    desc: "New models ship every other week. You barely explored the one from last month before the next generation launched. You're billed for full access you'll never fully take. Wasted budget, every single month.",
+    tag: "Most users utilize less than 30% of what they pay for",
   },
   {
     icon: "🏆",
-    title: "Your best creation makes everyone money — except you.",
-    desc: "Your work powers others but doesn't pay you. Skills are undervalued and unrewarded.",
+    title: "Your best creation makes everyone money except you.",
+    desc: "You cracked a prompt that produces stunning results every time. You built a workflow that saves 10 hours a week. It sits in a folder. Your best creations are being given away for free.",
     tag: "Skills and creations never become income",
   },
 ];
@@ -73,12 +73,12 @@ export default function ProblemSection() {
         <div className="border-t border-gray-800 p-8 bg-card  transition">
           
           <h3 className="font-semibold mb-3">
-            USD billing and API access — the wall every builder hits when they want to experiment.
+            The wall every builder hits when they want to experiment.
           </h3>
 
           <p className="text-gray-400 text-sm leading-relaxed mb-6 max-w-4xl">
-            International payments, forex markup, and friction make experimentation expensive. Builders face unnecessary barriers before even starting.
-          </p>
+           You want to try a new model. You need an international card. The transaction fails. Every barrier that stops you from experimenting is a skill you never build, a product you never ship, and an income you never earn.
+           </p>
 
           {/* TAGS */}
           <div className="flex flex-wrap gap-2">
