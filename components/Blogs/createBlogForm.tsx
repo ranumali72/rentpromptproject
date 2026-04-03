@@ -286,14 +286,21 @@ const BlogMultiStepForm = ({ user }) => {
           const images = tempDiv.querySelectorAll("img");
           images.forEach((img) => img.remove());
 
-          // Remove empty paragraphs and other empty elements
+          // Remove empty paragraphs and other empty elements.
+          // IMPORTANT: Do NOT remove <br> elements — they represent intentional
+          // blank lines in Quill (<p><br></p>) and must be preserved.
           const removeEmptyElements = (element: HTMLElement) => {
             const children = Array.from(element.children);
             children.forEach((child) => {
+              const childTag = (child as HTMLElement).tagName?.toLowerCase();
+
+              // Never touch <br> — it's a meaningful blank-line marker in Quill
+              if (childTag === "br") return;
+
               // Recursively check children first
               removeEmptyElements(child as HTMLElement);
 
-              // Remove if element is empty (no text content and no children)
+              // Remove if element is truly empty (no text, no children including <br>)
               if (
                 child.textContent?.trim() === "" &&
                 child.children.length === 0
@@ -370,6 +377,10 @@ const BlogMultiStepForm = ({ user }) => {
 
           return formatted;
         }
+
+        case "linebreak":
+          // Lexical linebreak node = blank line in Quill (<br> inside a paragraph)
+          return "<br>";
 
         case "link":
           const url = node.fields?.url || node.url || "#";
@@ -543,8 +554,7 @@ const BlogMultiStepForm = ({ user }) => {
 
             if (formData.images) {
               setImageUpload(true);
-            }
-          } else {
+            }          } else {
             console.error("Failed to fetch blog data.");
           }
         } catch (error) {
@@ -688,6 +698,9 @@ const BlogMultiStepForm = ({ user }) => {
       toolbar: {
         container: `#${TOOLBAR_ID}`,
       },
+      clipboard: {
+        matchVisual: false,
+      },
       imageResize: {},
     }),
     [],
@@ -697,6 +710,9 @@ const BlogMultiStepForm = ({ user }) => {
     () => ({
       toolbar: {
         container: `#${TOOLBAR_FULLSCREEN_ID}`,
+      },
+      clipboard: {
+        matchVisual: false,
       },
       imageResize: {},
     }),
@@ -1100,6 +1116,14 @@ const BlogMultiStepForm = ({ user }) => {
                 indent: 0,
                 type: tag,
                 style,
+                version: 1,
+              });
+            } else if (tag === "br") {
+              // <br> inside a <p> = blank line in Quill.
+              // Convert to a Lexical linebreak node so Payload stores it correctly.
+              // Without this, empty paragraphs get children:[] which Payload may drop.
+              results.push({
+                type: "linebreak",
                 version: 1,
               });
             } else {
@@ -1652,6 +1676,7 @@ const BlogMultiStepForm = ({ user }) => {
                         onChange={(value) =>
                           handleInputChange("richText", value)
                         }
+                        scrollingContainer="#dashboard-scroll-container"
                         placeholder="Enter blog content."
                         className="text-white rounded-lg flex-grow"
                         style={{
@@ -1753,6 +1778,7 @@ const BlogMultiStepForm = ({ user }) => {
                         onChange={(value) =>
                           handleInputChange("richText", value)
                         }
+                        scrollingContainer="#dashboard-scroll-container"
                         placeholder="Enter blog content."
                         className="rounded-lg shadow-md"
                         style={{
