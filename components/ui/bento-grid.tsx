@@ -35,6 +35,7 @@ export const BentoGridItem = ({
   footer,
   centered = true,
   backgroundImage,
+  style,
 }: {
   bigNumber?: string;
   className?: string;
@@ -47,6 +48,7 @@ export const BentoGridItem = ({
   footer?: React.ReactNode;
   centered?: boolean;
   backgroundImage?: string;
+  style?: React.CSSProperties;
 }) => {
   const handleClick = () => {
     if (onClick) {
@@ -61,6 +63,7 @@ export const BentoGridItem = ({
       glareSize={300}
       transitionDuration={800}
       background="bg-background"
+      style={style}
       className={cn(
         "row-span-1 rounded-xl group/bento hover:shadow-xl transition duration-200 shadow-input dark:shadow-none pl-4 pr-4 py-8 md:p-8 dark:bg-black dark:border-white/[0.1] bg-white border border-transparent gap-4 h-full",
         className
