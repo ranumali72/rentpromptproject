@@ -71,9 +71,7 @@ const UnfairAdvantageSection = () => {
     <section className=" text-[#f0ede8] px-6 md:px-12 py-16">
       
       {/* Top Label */}
-      <p className="text-secondary-foreground text-sm tracking-widest mb-6">
-        — THE UNFAIR ADVANTAGE
-      </p>
+     
 
       {/* Heading + Right Text */}
       <div className="grid md:grid-cols-2 gap-10 items-start mb-14">

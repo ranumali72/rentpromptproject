@@ -23,9 +23,7 @@ const YourMoveSection = () => {
     <div className="bg-black text-white min-h-screen px-6 md:px-12 py-12">
       
       {/* Top Tag */}
-      <p className="text-center text-secondary-foreground text-sm tracking-widest mb-6">
-        — YOUR MOVE
-      </p>
+      
 
       {/* Heading */}
       <h1 className="text-center font-bold leading-tight text-3xl md:text-5xl lg:text-6xl max-w-4xl mx-auto">

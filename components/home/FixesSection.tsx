@@ -43,9 +43,7 @@ export default function FixesSection() {
       
       {/* HEADER */}
       <div className="max-w-5xl">
-        <p className="text-xs tracking-widest text-secondary-foreground uppercase mb-4">
-          — The Fix
-        </p>
+        
 
         <h2 className="text-3xl md:text-5xl font-bold leading-tight">
           RentPrompts fixes all of this.{" "}

@@ -14,7 +14,6 @@ import Cta from "@/components/home/Cta";
 import FloatingIconsSection from "@/components/home/providers";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import Testimonial from "@/components/aboutus/testimonial";
-import CapabilitiesSection from "@/components/home/CapabilitiesSection";
 import DiffPeople from "@/components/home/DiffPeople";
 import FixesSection from "@/components/home/FixesSection";
 import ProblemSection from "@/components/home/ProblemSection";
@@ -271,7 +270,6 @@ const Home = async () => {
       {/* <Why /> */}
       <ProblemSection />
       <FixesSection />
-      <CapabilitiesSection />
       <Steps />
       <DiffPeople />
       <UnfairAdvantageSection />

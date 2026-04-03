@@ -1,4 +1,5 @@
-import React from "react";
+"use client"
+import { BentoGrid, BentoGridItem } from "../ui/bento-grid";
 
 const cards = [
   {
@@ -27,78 +28,59 @@ const cards = [
   },
 ];
 
+
 export default function ProblemSection() {
   return (
     <section className="w-full bg-gradient-to-b from-black via-[#050816] to-black text-white px-6 md:px-16 py-20">
-      
-      {/* GRID */}
-      <div className="card-border border-gray-800 rounded-2xl overflow-hidden">
-        
-        <div className="grid grid-cols-1 md:grid-cols-2">
-          
+      <div className="max-w-7xl mx-auto">
+        {/* GRID */}
+        <BentoGrid className="md:grid-cols-2 md:auto-rows-auto gap-6">
           {cards.map((card, i) => (
-            <div
+            <BentoGridItem
               key={i}
-              className={`
-                p-8 bg-card border-gray-800
-                ${i % 2 === 0 ? "md:border-r" : ""}
-                ${i < 2 ? "border-b" : ""}
-                transition
-              `}
-            >
-              {/* ICON */}
-              <div className="w-10 h-10 flex items-center justify-center rounded-lg bg-blue-500/10 text-primary mb-4">
-                {card.icon}
-              </div>
-
-              {/* TITLE */}
-              <h3 className="font-semibold mb-3">
-                {card.title}
-              </h3>
-
-              {/* DESC */}
-              <p className="text-gray-400 text-sm leading-relaxed mb-4">
-                {card.desc}
-              </p>
-
-              {/* TAG */}
-              <span className="inline-block text-xs px-3 py-1 rounded-md border border-gray-700 text-secondary-foreground"> 
-                {card.tag}
-              </span>
-            </div>
+              className="md:col-span-1"
+              centered={false}
+              icon={
+                <div className="w-10 h-10 flex items-center justify-center rounded-lg bg-blue-500/10 text-primary mb-4">
+                  {card.icon}
+                </div>
+              }
+              title={card.title}
+              description={card.desc}
+              footer={
+                <span className="inline-block text-xs px-3 py-1 rounded-md border border-gray-700 text-secondary-foreground">
+                  {card.tag}
+                </span>
+              }
+            />
           ))}
-        </div>
 
-        {/* BOTTOM FULL WIDTH CARD */}
-        <div className="border-t border-gray-800 p-8 bg-card  transition">
-          
-          <h3 className="font-semibold mb-3">
-            The wall every builder hits when they want to experiment.
-          </h3>
-
-          <p className="text-gray-400 text-sm leading-relaxed mb-6 max-w-4xl">
-           You want to try a new model. You need an international card. The transaction fails. Every barrier that stops you from experimenting is a skill you never build, a product you never ship, and an income you never earn.
-           </p>
-
-          {/* TAGS */}
-          <div className="flex flex-wrap gap-2">
-            {[
-              "USD-only billing",
-              "International cards required",
-              "Forex markup",
-              "Minimum spend limits",
-              "API experimentation cost",
-            ].map((tag, i) => (
-              <span
-                key={i}
-                className="text-xs px-3 py-1 rounded-md border border-gray-700 text-secondary-foreground"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </div>
-
+          {/* BOTTOM FULL WIDTH CARD */}
+          <BentoGridItem
+            className="md:col-span-2"
+            centered={false}
+            title="USD billing and API access — the wall every builder hits when they want to experiment."
+            description="International payments, forex markup, and friction make experimentation expensive. Builders face unnecessary barriers before even starting."
+            footer={
+              <div className="flex flex-wrap gap-2">
+                {[
+                  "USD-only billing",
+                  "International cards required",
+                  "Forex markup",
+                  "Minimum spend limits",
+                  "API experimentation cost",
+                ].map((tag, i) => (
+                  <span
+                    key={i}
+                    className="text-xs px-3 py-1 rounded-md border border-gray-700 text-secondary-foreground"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            }
+          />
+        </BentoGrid>
       </div>
     </section>
   );
