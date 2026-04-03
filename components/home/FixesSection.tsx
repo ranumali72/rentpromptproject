@@ -1,20 +1,21 @@
 import React from "react";
+import { BentoGrid, BentoGridItem } from "../ui/bento-grid";
 
 const topCards = [
   {
     icon: "⚡",
     title: "Every tool. One tab. Use only what you run.",
-    desc: "Access all AI models in one place. Compare, experiment, and pay only per use. No wasted subscriptions.",
+    desc: "GPT-4o, Gork-4, Gemini, Flux, Kling, Wan, Runway, Veo-3 — every model in one place. Compare, experiment, switch mid-session. No new accounts. No wasted subscriptions. Pay per use in Joules — with full visibility so nothing ever goes to waste.",
   },
   {
     icon: "🏠",
     title: "Create once. Your work finally has a home.",
-    desc: "Build prompts, apps, and workflows. Publish instantly and earn without switching platforms.",
+    desc: "Build prompts, apps, agents, workflows, and courses in one Studio. Publish to the marketplace in a click. Your entire AI body of work — organized, live, and earning — without jumping between platforms ever again.",
   },
   {
     icon: "💰",
     title: "Your creation earns. Your skills charge what they're worth.",
-    desc: "List your work, earn per usage, and monetize your skills with zero commission.",
+    desc: "List your work and earn every time it's used. Win battles, remixes, play AI games and earn. Monetize your skills through gig work with zero commission. Your best work earns permanently, automatically, passively, while you sleep.",
   },
 ];
 
@@ -43,9 +44,7 @@ export default function FixesSection() {
       
       {/* HEADER */}
       <div className="max-w-5xl">
-        <p className="text-xs tracking-widest text-secondary-foreground uppercase mb-4">
-          — The Fix
-        </p>
+        
 
         <h2 className="text-3xl md:text-5xl font-bold leading-tight">
           RentPrompts fixes all of this.{" "}
@@ -53,7 +52,7 @@ export default function FixesSection() {
         </h2>
 
         <p className="text-gray-400 mt-6 max-w-3xl">
-         One platform where you access all tools in one place, create in one place, and make real money on your best work — through battles, remixes, marketplace listings, enterprise bounties, and monetizing your skills. 
+         One platform where you access all tools in one place, create in one place, and make real money on your best work.  
         </p>
        
         <span className="text-secondary-foreground font-bold">
@@ -63,33 +62,17 @@ export default function FixesSection() {
       </div>
 
       {/* TOP CARDS */}
-      <div className="mt-16 border border-gray-800 rounded-2xl overflow-hidden">
-        <div className="grid grid-cols-1 md:grid-cols-3">
-          
-          {topCards.map((card, i) => (
-            <div
-              key={i}
-              className={`p-8 card-border border-gray-800 hover:bg-[#0b1220] transition
-              ${i !== 2 ? "md:border-r" : ""}`}
-            >
-              {/* ICON */}
-              <div className="w-10 h-10 flex items-center justify-center rounded-lg bg-blue-500/10 text-primary mb-4">
-                {card.icon}
-              </div>
-
-              {/* TITLE */}
-              <h3 className="font-semibold mb-3">
-                {card.title}
-              </h3>
-
-              {/* DESC */}
-              <p className="text-gray-400 text-sm leading-relaxed">
-                {card.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
+      <BentoGrid className="mt-16 md:grid-cols-3 md:auto-rows-auto gap-6 max-w-none">
+        {topCards.map((card, i) => (
+          <BentoGridItem
+            key={i}
+            centered={false}
+            title={card.title}
+            description={card.desc}
+            className="md:col-span-1"
+          />
+        ))}
+      </BentoGrid>
 
       {/* BOTTOM SECTION */}
       <div className="mt-10 card-border border-gray-800 rounded-2xl p-8">
@@ -107,31 +90,22 @@ export default function FixesSection() {
             </h3>
 
             <p className="text-gray-400 leading-relaxed">
-              Joules are universal credits to access, build, and earn across the platform.
-              Buy, spend, earn, and withdraw — all in one seamless system.
+             Joules are RentPrompts' universal AI credits. Access every model and tool in Joules. Buy them in INR via UPI or in USD via card — no forex friction, no failed transactions, no minimum spend. Earn them back by selling, winning, and building. Cash out anytime directly to your bank, in your currency. 
             </p>
           </div>
 
           {/* RIGHT ACTIONS */}
-          <div className="space-y-4">
-            
+          <BentoGrid className="md:grid-cols-2 grid-cols-1 md:auto-rows-min gap-4 max-w-none">
             {actions.map((action, i) => (
-              <div
+              <BentoGridItem
                 key={i}
-                className="flex items-start gap-4 p-4 rounded-xl bg-card card-border border-gray-800 "
-              >
-                {/* TAG */}
-                <span className="text-xs font-semibold px-3 py-1 rounded-md bg-primary/10 text-secondary-foreground">
-                  {action.label}
-                </span>
-
-                {/* TEXT */}
-                <p className="text-gray-300 text-sm">
-                  {action.text}
-                </p>
-              </div>
+                centered={false}
+                title={action.label}
+                description={action.text}
+                className="md:col-span-1 py-6 md:py-8"
+              />
             ))}
-          </div>
+          </BentoGrid>
 
         </div>
       </div>

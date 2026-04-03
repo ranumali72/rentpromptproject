@@ -4,26 +4,26 @@ const steps = [
   {
     id: "01",
     title: "Sign up in 30 seconds",
-    desc: "No credit card. No commitments. Create your free account and receive starter credits instantly.",
+    desc: "No credit card. No commitments. Create your free account and receive starter Joules instantly.",
     highlight: "→ 30 seconds, no card needed",
   },
   {
     id: "02",
     title: "Load up in your currency",
-    desc: "Buy credits via UPI or card. No forex friction. No failed transactions. Works globally.",
+    desc: "Buy Joules in INR via UPI or in USD via card. No international card required. Your Joule balance works across the platform and doesn't expire.",
     highlight: "→ INR via UPI · USD via card",
   },
   {
     id: "03",
     title: "Create, learn, or ship something",
-    desc: "Run models. Compare outputs. Build workflows. Launch prompts or apps—all in one place.",
+    desc: "Run any model. Compare outputs. Take a free course. List your prompts or agents. Post or crack a bounty. Build a no-code AI app. ",
     highlight: "→ Everything in one place",
   },
   {
     id: "04",
     title: "Earn. Cash out. Repeat.",
-    desc: "Earn every time your assets are used. Withdraw anytime with zero commission.",
-    highlight: "→ 0% commission. Always.",
+    desc: "Your assets earn Joules every time they're used. Win a battle, crack a bounty or play games — earn Joules. Withdraw to your bank anytime, in your currency.",
+    highlight: "0% commission on rewards. Always. ",
   },
 ];
 
@@ -44,7 +44,7 @@ export default function FourStepsSection() {
         </h2>
 
         <p className="text-gray-400 mt-6 max-w-2xl">
-          No onboarding maze. No credit card required to start. Thousands of builders are already inside — here's exactly how you go from signup to earning.
+       No credit card required to start. Thousands of builders are already inside — here's exactly how you go from signup to earning on day one.
         </p>
       </div>
 

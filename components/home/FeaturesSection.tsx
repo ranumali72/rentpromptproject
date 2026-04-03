@@ -21,28 +21,31 @@ const Skeleton = () => (
 );
 const items = [
   {
-    bigNumber:"1847+",
+    bigNumber:"8147+",
     title: "Live AI apps & prompts",
     description: "Explore the World of groundbreaking ideas flowing.",
     className: "md:col-span-1",
+    href: "/ai-apps",
   },
   {
     bigNumber:"$132K ",
     title: "Paid out to creators",
     description: "The transformative power.",
     className: "md:col-span-1",
+    href: "/dashboard",
   },
-  {
-    bigNumber:"98%",
-    title: "Minimum User Satisfaction",
-    description: "The beauty of thoughtful Loyalty.",
-    className: "md:col-span-1",
-  },
+  
   {
     bigNumber:"1170+",
     title: "Builders in community",
     description:
       "The impact of Growth with Togetherness.",
+    className: "md:col-span-1",
+  },
+  {
+    bigNumber:"98%",
+    title: "Minimum User Satisfaction",
+    description: "The beauty of thoughtful Loyalty.",
     className: "md:col-span-1",
   },
 ];
@@ -58,6 +61,7 @@ export function BentoGridSecond() {
             title={item.title}
             description={item.description}
             className={item.className}
+            href={item.href}
           />
         ))}
       </BentoGrid>

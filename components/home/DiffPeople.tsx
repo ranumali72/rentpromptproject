@@ -33,9 +33,7 @@ export default function DiffPeople() {
       
       {/* TOP TEXT */}
       <div className="text-center max-w-4xl mx-auto">
-        <p className="text-xs tracking-widest text-secondary-foreground uppercase mb-4">
-          — Built for five different people
-        </p>
+        
 
         <h1 className="text-3xl md:text-5xl font-bold leading-tight">
           Tell us who you are.
@@ -75,9 +73,7 @@ export default function DiffPeople() {
         
         {/* LEFT CONTENT */}
         <div>
-          <p className="text-primary text-sm uppercase mb-3">
-            For users
-          </p>
+         
 
           <h3 className="text-3xl md:text-4xl font-bold leading-snug">
             You create great AI work. It’s time that work created income —
