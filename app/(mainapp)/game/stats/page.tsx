@@ -197,9 +197,9 @@ export default function GameStatsPage() {
           </h2>
           <div className="space-y-4">
             {[
-              { label: "Easy", score: stats.bestScoreEasy, games: stats.easyGamesPlayed, color: "from-emerald-500 to-teal-500" },
-              { label: "Medium", score: stats.bestScoreMedium, games: stats.mediumGamesPlayed, color: "from-violet-500 to-purple-500" },
-              { label: "Hard", score: stats.bestScoreHard, games: stats.hardGamesPlayed, color: "from-orange-500 to-red-500" },
+              { label: "Cadet", score: stats.bestScoreEasy, games: stats.easyGamesPlayed, color: "from-emerald-500 to-teal-500" },
+              { label: "Warrior", score: stats.bestScoreMedium, games: stats.mediumGamesPlayed, color: "from-violet-500 to-purple-500" },
+              { label: "Legend", score: stats.bestScoreHard, games: stats.hardGamesPlayed, color: "from-orange-500 to-red-500" },
             ].map((level) => (
               <div key={level.label} className="space-y-1">
                 <div className="flex justify-between text-sm">

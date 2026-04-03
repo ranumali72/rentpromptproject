@@ -13,10 +13,10 @@ const fetchWithAuth = async (url: string, options: RequestInit = {}) => {
     })
 }
 
-export const startGameRound = async (difficulty: 'easy' | 'medium' | 'hard') => {
+export const startGameRound = async (difficulty: 'easy' | 'medium' | 'hard', category?: string) => {
     const res = await fetchWithAuth(`${BACKEND_URL}/api/game/start`, {
         method: 'POST',
-        body: JSON.stringify({ difficulty }),
+        body: JSON.stringify({ difficulty, category }),
     })
     const data = await res.json()
     if (!res.ok) throw new Error(data.error || 'Failed to start round')
@@ -56,3 +56,18 @@ export const fetchMyGameStats = async () => {
     if (!res.ok) throw new Error(data.error || 'Failed to load stats')
     return data
 }
+
+export const fetchStrikeInfo = async () => {
+    const res = await fetchWithAuth(`${BACKEND_URL}/api/game/strike-info`)
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Failed to load strike info')
+    return data
+}
+
+export const fetchGameDashboardStats = async () => {
+    const res = await fetchWithAuth(`${BACKEND_URL}/api/game/dashboard-stats`)
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Failed to load dashboard stats')
+    return data
+}
+

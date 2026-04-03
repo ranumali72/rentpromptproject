@@ -9,9 +9,9 @@ import { toast } from "sonner"
 import { Sparkles, Send, ChevronRight, Eye, Info, Lightbulb, Square } from "lucide-react"
 
 const DIFFICULTY_LABELS: Record<string, string> = {
-  easy: "Easy",
-  medium: "Medium",
-  hard: "Hard",
+  easy: "Cadet",
+  medium: "Warrior",
+  hard: "Legend",
 }
 
 const DIFFICULTY_THEMES: Record<string, {
@@ -178,35 +178,34 @@ export default function GamePlayPage() {
   }
 
   const theme = DIFFICULTY_THEMES[roundData.difficulty] || DIFFICULTY_THEMES.medium
+  const difficultyBadgeClass =
+    roundData.difficulty === "easy"
+      ? "bg-black/60 text-white border border-white/10"
+      : theme.badge
 
   return (
     <div className="min-h-[100dvh] bg-[#070010] text-white flex flex-col" style={{ paddingTop: '70px' }}>
       <div className="flex-1 w-full max-w-6xl mx-auto px-4 py-6 md:py-8 flex flex-col gap-6 md:gap-8">
 
         {/* ── Row 1: Difficulty + Timer inline ── */}
-        <div className="flex-shrink-0 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-[hsl(var(--muted-foreground))]">Difficulty:</span>
-            <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${theme.badge}`}>
-              {DIFFICULTY_LABELS[roundData.difficulty] || roundData.difficulty}
-            </span>
-          </div>
-          <CountdownTimer totalSeconds={roundData.timeLimit} onExpire={handleExpire} />
-        </div>
-
-        {/* ── Row 2: Responsive grid for images ── */}
         <div className="flex-shrink-0 relative grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
-          
-          {/* VS Badge (Desktop Only) */}
-          <div className="hidden md:flex pointer-events-none absolute inset-0 items-center justify-center z-40 pt-8">
-            <div className="w-14 h-14 flex items-center justify-center bg-[#070010] border-[3px] border-violet-500/30 rounded-full font-black text-xl italic text-violet-300 shadow-[0_0_30px_rgba(139,92,246,0.3)]">
-              VS
+          {/* Center Stack (Desktop Only) */}
+          <div className="hidden md:flex pointer-events-none absolute inset-0 items-center justify-center z-40">
+            <div className="flex flex-col items-center gap-3">
+              <CountdownTimer
+                totalSeconds={roundData.timeLimit}
+                onExpire={handleExpire}
+                className="justify-center rounded-full bg-black/50 p-1 backdrop-blur-sm"
+              />
+              <div className="w-14 h-14 flex items-center justify-center bg-[#070010] border-[3px] border-violet-500/30 rounded-full font-black text-xl italic text-violet-300 shadow-[0_0_30px_rgba(139,92,246,0.3)]">
+                VS
+              </div>
             </div>
           </div>
 
           {/* LEFT: Target Image */}
           <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
+            <div className="flex min-h-14 items-center justify-between">
               <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
                 <Eye className={`w-4 h-4 ${theme.icon}`} />
                 Target Image
@@ -225,6 +224,9 @@ export default function GamePlayPage() {
               animate={{ opacity: 1, scale: 1 }}
               className="relative w-full aspect-square max-w-[500px] mx-auto rounded-2xl overflow-hidden border-2 border-[hsl(var(--border))] shadow-2xl bg-[hsl(var(--card))]"
             >
+              <div className={`absolute top-3 right-3 z-30 rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-lg backdrop-blur-sm ${difficultyBadgeClass}`}>
+                {DIFFICULTY_LABELS[roundData.difficulty] || roundData.difficulty}
+              </div>
               <AnimatePresence>
                 {showHint && (
                   <motion.div
@@ -261,10 +263,13 @@ export default function GamePlayPage() {
 
           {/* RIGHT: Your Creation */}
           <div className="flex flex-col gap-2">
-            <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
-              <Sparkles className={`w-4 h-4 ${theme.icon}`} />
-              Your Creation
-            </h2>
+            <div className="flex min-h-14 items-center gap-3">
+              
+              <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
+                <Sparkles className={`w-4 h-4 ${theme.icon}`} />
+                Your Creation
+              </h2>
+            </div>
 
             <div className={`relative w-full aspect-square max-w-[500px] mx-auto rounded-2xl overflow-hidden border-2 bg-[hsl(var(--card))] transition-all duration-300 ${
               userImageUrl ? 'border-green-500/40 shadow-lg' : `border-dashed ${theme.placeholderBorder}`

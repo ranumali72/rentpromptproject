@@ -1,18 +1,22 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
-import { startGameRound } from "@/services/game/gameService"
+import Link from "next/link"
+import { startGameRound, fetchGameDashboardStats } from "@/services/game/gameService"
 import { toast } from "sonner"
-import { Zap, Brain, Flame, Clock, ChevronRight, Trophy, Star } from "lucide-react"
+import { Zap, Brain, Flame, Clock, ChevronRight, Trophy, Star, Bolt, User, Sparkles } from "lucide-react"
+// import StreakCard from "./StreakCard"
+// import LivePlayersCard from "./LivePlayersCard"
 
 type Difficulty = 'easy' | 'medium' | 'hard'
 
 const difficultyConfig = {
   easy: {
-    label: "Easy",
+    label: "Cadet",
+    label2: "Easy",
     icon: <Zap className="w-8 h-8" />,
     description: "Simple scenes, 1–2 subjects, basic colors",
     example: '"A single red apple resting on a white marble tabletop. The background is slightly blurred."',
@@ -27,10 +31,11 @@ const difficultyConfig = {
     gradient: "from-emerald-500 to-teal-500",
   },
   medium: {
-    label: "Medium",
+    label: "Warrior",
+    label2: "Medium",
     icon: <Brain className="w-8 h-8" />,
     description: "Scene + mood + basic style hint",
-    example: '"A cozy brick cafe illuminated at night. Warm golden lighting shines brightly from the windows. People are enjoying their coffee inside."',
+    example: '"A warrior standing on a mountain peak at dawn, silhouette against golden light, epic and powerful atmosphere"',
     timeLimit: "3 minutes",
     maxCoins: 20,
     orbColor1: "bg-violet-500/10 group-hover:bg-violet-500/20",
@@ -42,10 +47,11 @@ const difficultyConfig = {
     gradient: "from-violet-500 to-purple-500",
   },
   hard: {
-    label: "Hard",
+    label: "Legend",
+    label2: "Hard",
     icon: <Flame className="w-8 h-8" />,
     description: "Artistic style, detailed composition, lighting",
-    example: '"An impressionist oil painting of a misty vineyard at dawn, in the style of Monet"',
+    example: '"A phoenix being reborn from intense flames, ultra-detailed feathers, cinematic volumetric lighting, photorealistic style"',
     timeLimit: "5 minutes",
     maxCoins: 50,
     orbColor1: "bg-orange-500/10 group-hover:bg-orange-500/20",
@@ -58,9 +64,79 @@ const difficultyConfig = {
   },
 }
 
+const getRandomPlayingNow = () => Math.floor(Math.random() * (120 - 5 + 1)) + 5
+
+
 export default function DifficultySelector() {
   const router = useRouter()
   const [loading, setLoading] = useState<Difficulty | null>(null)
+  const [livePlayers, setLivePlayers] = useState({ easy: 0, medium: 0, hard: 0, total: 0 })
+  const [playingNow, setPlayingNow] = useState<number | null>(null)
+  const [topUser, setTopUser] = useState<{ username: string; totalEarned: number } | null>(null)
+  const [dailyTopEarners, setDailyTopEarners] = useState<Array<{ rank: number; username: string; totalEarned: number; gamesCount: number; profileImage?: string | null }>>([])
+  const [totalJoules, setTotalJoules] = useState(0)
+  const [dailyResetCountdown, setDailyResetCountdown] = useState("--h --m")
+  const [strikeInfo, setStrikeInfo] = useState<{ strikeCount: number; strikeStatus: string } | null>(null)
+  const [selectedCategory, setSelectedCategory] = useState('all')
+
+  const categories = ['all', 'nature', 'architecture', 'abstract', 'portrait', 'fantasy', 'art', 'food', 'people', 'animals', 'space', 'technology']
+
+  useEffect(() => {
+    const loadStats = async () => {
+      try {
+        const dashboardData = await fetchGameDashboardStats()
+
+        if (dashboardData?.live_players) {
+          setLivePlayers(dashboardData.live_players)
+        }
+
+        if (dashboardData?.strike_info) {
+          setStrikeInfo({
+            strikeCount: dashboardData.strike_info.strikeCount,
+            strikeStatus: dashboardData.strike_info.strikeStatus,
+          })
+        }
+
+        const earningUsers = dashboardData?.daily_stats || []
+        if (earningUsers.length > 0) {
+          setTopUser({ username: earningUsers[0].username, totalEarned: earningUsers[0].totalEarned })
+        } else {
+          setTopUser(null)
+        }
+
+        setDailyTopEarners(earningUsers)
+
+        const total = earningUsers.reduce((sum: number, usr: any) => sum + (usr.totalEarned || 0), 0)
+        setTotalJoules(total)
+
+      } catch (err) {
+        console.error('Error loading game top stats', err)
+      }
+    }
+
+    const updateReset = () => {
+      const now = new Date()
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+      const diffMs = nextMidnight.getTime() - now.getTime()
+      const hours = Math.floor(diffMs / (1000 * 60 * 60))
+      const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60))
+      setDailyResetCountdown(`${hours}h ${mins}m`)
+    }
+
+    loadStats()
+    setPlayingNow(getRandomPlayingNow())
+    updateReset()
+    // no polling for dashboard stats after initial load
+    const resetInterval = setInterval(updateReset, 60 * 1000)
+    const playingNowInterval = setInterval(() => {
+      setPlayingNow(getRandomPlayingNow())
+    }, 3.5 * 60 * 1000) // 3.5 minutes
+
+    return () => {
+      clearInterval(resetInterval)
+      clearInterval(playingNowInterval)
+    }
+  }, [])
 
   const handleSelect = async (difficulty: Difficulty) => {
     setLoading(difficulty)
@@ -75,12 +151,13 @@ export default function DifficultySelector() {
         return
       }
 
-      const data = await startGameRound(difficulty)
+      const data = await startGameRound(difficulty, selectedCategory === 'all' ? undefined : selectedCategory)
       sessionStorage.setItem('gameRound', JSON.stringify({
         roundId: data.roundId,
         targetImageUrl: data.targetImageUrl,
         timeLimit: data.timeLimit,
         difficulty,
+        category: selectedCategory === 'all' ? 'general' : selectedCategory,
       }))
       router.push(`/game/play`)
     } catch (err: any) {
@@ -98,7 +175,7 @@ export default function DifficultySelector() {
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-center mb-12"
+        className="text-center mb-10"
       >
         <div className="inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/30 rounded-full px-4 py-1.5 mb-4">
           <Star className="w-4 h-4 text-violet-400" />
@@ -106,18 +183,102 @@ export default function DifficultySelector() {
         </div>
         <h1 className="text-4xl md:text-6xl font-black text-white mb-4 tracking-tight">
           Say{" "}
-          <span className="text-secondary-foreground">
-            What You See
-          </span>
+          <span className="text-secondary-foreground">What You See</span>
         </h1>
-        <p className="text-[hsl(var(--muted-foreground))] text-lg max-w-xl mx-auto">
+        <p className="text-[hsl(var(--muted-foreground))] text-lg max-w-xl mx-auto mb-6">
           An AI-generated image is shown. Write the prompt that could recreate it.
           Earn joules based on how close your image looks!
         </p>
+
+        {/* top summary row container uniform width */}
+        <div className="max-w-5xl mx-auto w-full">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-4 text-xs sm:text-sm">
+            <div className="bg-black/40 border border-white/10 rounded-full px-4 py-2 inline-flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="text-white font-semibold">{playingNow ?? '—'}</span>
+              <span className="text-gray-300">playing now</span>
+            </div>
+           
+            <div className="bg-black/40 border border-white/10 rounded-full px-4 py-2 inline-flex items-center gap-2">
+              <Trophy className="w-4 h-4 text-yellow-400" />
+              <span className="text-white font-semibold">Top today:</span>
+              <span className="text-violet-300">{topUser?.username || '—'}</span>
+            </div>
+            <div className="bg-black/40 border border-white/10 rounded-full px-4 py-2 inline-flex items-center gap-2">
+             
+              <Image
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                width={16}
+                height={16}
+                alt="Joules"
+                className="object-contain"
+              />
+              <span className="text-white font-semibold">{totalJoules.toLocaleString()}</span>
+              <span className="text-gray-300">Joules awarded today</span>
+            </div>
+          </div>
+
+          <div className="bg-[#1c1232] border border-[#372c4f] rounded-2xl px-4 py-2 mb-4 text-sm text-white flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-amber-400" />
+              <span className="font-semibold text-white">
+                {strikeInfo?.strikeStatus === 'no_streak' || !strikeInfo
+                  ? 'No streak yet'
+                  : `You’re on a ${strikeInfo.strikeCount || 0}-day streak!`}
+              </span>
+            </div>
+            <div className="text-right text-gray-200 text-xs sm:text-sm">
+              Play today to keep it alive · Bonus: +10 Joules
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-5xl mx-auto w-full">
+          <div className="bg-[#15102a] border border-[#352c45] rounded-2xl px-4 py-3 mb-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <p className="text-xs text-gray-400 uppercase tracking-wide">Daily Challenge</p>
+              <p className="text-xl sm:text-2xl font-black leading-tight">Reset in {dailyResetCountdown}</p>
+              <p className="text-xs sm:text-sm text-gray-300 mt-1">Complete 3 rounds today · Earn 200 bonus joules + exclusive badge</p>
+            </div>
+            <button
+              onClick={() => {
+                const cardsSection = document.getElementById('difficulty-cards')
+                if (cardsSection) {
+                  cardsSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                } else {
+                  router.push('/game/play')
+                }
+              }}
+              className="text-white bg-violet-500 hover:bg-violet-400 px-5 py-2 rounded-full font-bold text-sm whitespace-nowrap"
+            >
+              Play Now
+            </button>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-2 mb-8 text-xs">
+            {categories.map((cat) => {
+              const isActive = selectedCategory === cat
+              const label = cat.charAt(0).toUpperCase() + cat.slice(1)
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3 py-1 rounded-full border text-white ${
+                    isActive
+                      ? 'bg-violet-500 border-violet-400 text-white'
+                      : 'border-white/10 bg-white/5 hover:bg-white/10'
+                  }`}
+                >
+                  {label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
       </motion.div>
 
       {/* Difficulty Cards */}
-      <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+      <div id="difficulty-cards" className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
         {(Object.entries(difficultyConfig) as [Difficulty, typeof difficultyConfig.easy][]).map(
           ([key, cfg], i) => (
             <motion.button
@@ -167,7 +328,7 @@ export default function DifficultySelector() {
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
-                    <span>Start {cfg.label}</span>
+                    <span>Start {cfg.label2}</span>
                     <ChevronRight className="w-4 h-4" />
                   </>
                 )}
@@ -177,15 +338,34 @@ export default function DifficultySelector() {
         )}
       </div>
 
-      {/* Info Row */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.4 }}
-        className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4"
-      >
-      
-      </motion.div>
+      {/* Leaderboard section */}
+      <div className="max-w-5xl mx-auto bg-[#110d22] border border-[#372c4f] rounded-2xl p-5 mb-6">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-xl font-bold text-white">Today’s Leaderboard</h2>
+            <p className="text-sm text-gray-400">Top 4 players from today’s game sessions</p>
+          </div>
+          <Link href="/community#leaderboard" className="text-sm font-semibold text-violet-400 hover:text-violet-300">View full →</Link>
+        </div>
+
+        <div className="space-y-2">
+          {dailyTopEarners.slice(0, 4).map((entry) => (
+            <div key={entry.rank} className="flex items-center justify-between rounded-xl bg-[#120c1f] p-3">
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-bold text-violet-300">#{entry.rank}</span>
+                <span className="text-sm text-white">{entry.username}</span>
+              </div>
+              <div className="text-right">
+                <p className="text-sm font-semibold text-white">{entry.totalEarned.toLocaleString()} <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" width={14} height={14} className="inline-block ml-1" />
+ </p>
+                <p className="text-xs text-gray-400">{entry.gamesCount} games</p>
+              </div>
+            </div>
+          ))}
+          {dailyTopEarners.length === 0 && <p className="text-sm text-gray-400">Play now to fill the leaderboard.</p>}
+        </div>
+      </div>
+
     </div>
   )
 }
