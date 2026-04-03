@@ -2,12 +2,13 @@
 
 import React, { useState, useEffect } from "react"
 import Image from "next/image"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { motion } from "framer-motion"
 import Link from "next/link"
 import { startGameRound, fetchGameDashboardStats } from "@/services/game/gameService"
+import { buildLeaderboardChallengeMessage, copyLeaderboardShareLink, shareLeaderboardNative } from "@/lib/gameShare"
 import { toast } from "sonner"
-import { Zap, Brain, Flame, Clock, ChevronRight, Trophy, Star, Bolt, User, Sparkles } from "lucide-react"
+import { Zap, Brain, Flame, Clock, ChevronRight, Trophy, Star, Bolt, User, Sparkles, Share2, Copy } from "lucide-react"
 // import StreakCard from "./StreakCard"
 // import LivePlayersCard from "./LivePlayersCard"
 
@@ -69,6 +70,7 @@ const getRandomPlayingNow = () => Math.floor(Math.random() * (120 - 5 + 1)) + 5
 
 export default function DifficultySelector() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [loading, setLoading] = useState<Difficulty | null>(null)
   const [livePlayers, setLivePlayers] = useState({ easy: 0, medium: 0, hard: 0, total: 0 })
   const [playingNow, setPlayingNow] = useState<number | null>(null)
@@ -78,6 +80,7 @@ export default function DifficultySelector() {
   const [dailyResetCountdown, setDailyResetCountdown] = useState("--h --m")
   const [strikeInfo, setStrikeInfo] = useState<{ strikeCount: number; strikeStatus: string } | null>(null)
   const [selectedCategory, setSelectedCategory] = useState('all')
+  const [challengeMessage, setChallengeMessage] = useState<string | null>(null)
 
   const categories = ['all', 'nature', 'architecture', 'abstract', 'portrait', 'fantasy', 'art', 'food', 'people', 'animals', 'space', 'technology']
 
@@ -138,6 +141,22 @@ export default function DifficultySelector() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!searchParams.get("challenge")) {
+      setChallengeMessage(null)
+      return
+    }
+
+    const message = buildLeaderboardChallengeMessage(new URLSearchParams(searchParams.toString()))
+    setChallengeMessage(message)
+
+    const cacheKey = `game-challenge:${searchParams.toString()}`
+    if (sessionStorage.getItem(cacheKey)) return
+
+    toast.success(message)
+    sessionStorage.setItem(cacheKey, "1")
+  }, [searchParams])
+
   const handleSelect = async (difficulty: Difficulty) => {
     setLoading(difficulty)
     try {
@@ -169,6 +188,53 @@ export default function DifficultySelector() {
     }
   }
 
+  const handleShareNative = async (entry: { username: string; rank: number; totalEarned: number; gamesCount: number }) => {
+    try {
+      const shared = await shareLeaderboardNative({
+        username: entry.username,
+        rank: entry.rank,
+        totalEarned: entry.totalEarned,
+        gamesCount: entry.gamesCount,
+      })
+
+      if (!shared) {
+        await copyLeaderboardShareLink({
+          username: entry.username,
+          rank: entry.rank,
+          totalEarned: entry.totalEarned,
+          gamesCount: entry.gamesCount,
+        })
+        toast.success("Share message copied")
+      }
+    } catch {
+      try {
+        await copyLeaderboardShareLink({
+          username: entry.username,
+          rank: entry.rank,
+          totalEarned: entry.totalEarned,
+          gamesCount: entry.gamesCount,
+        })
+        toast.success("Share message copied")
+      } catch {
+        toast.error("Couldn't share challenge")
+      }
+    }
+  }
+
+  const handleCopyShare = async (entry: { username: string; rank: number; totalEarned: number; gamesCount: number }) => {
+    try {
+      await copyLeaderboardShareLink({
+        username: entry.username,
+        rank: entry.rank,
+        totalEarned: entry.totalEarned,
+        gamesCount: entry.gamesCount,
+      })
+      toast.success("Challenge link copied")
+    } catch {
+      toast.error("Couldn't copy challenge link")
+    }
+  }
+
   return (
     <div className="min-h-screen bg-[#070010] px-4 pt-24 pb-12">
       {/* Header */}
@@ -189,6 +255,12 @@ export default function DifficultySelector() {
           An AI-generated image is shown. Write the prompt that could recreate it.
           Earn joules based on how close your image looks!
         </p>
+
+        {challengeMessage && (
+          <div className="max-w-3xl mx-auto mb-6 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+            <span className="font-semibold">Challenge received:</span> {challengeMessage}
+          </div>
+        )}
 
         {/* top summary row container uniform width */}
         <div className="max-w-5xl mx-auto w-full">
@@ -350,15 +422,33 @@ export default function DifficultySelector() {
 
         <div className="space-y-2">
           {dailyTopEarners.slice(0, 4).map((entry) => (
-            <div key={entry.rank} className="flex items-center justify-between rounded-xl bg-[#120c1f] p-3">
+            <div key={entry.rank} className="flex flex-col gap-3 rounded-xl bg-[#120c1f] p-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
                 <span className="text-sm font-bold text-violet-300">#{entry.rank}</span>
                 <span className="text-sm text-white">{entry.username}</span>
               </div>
-              <div className="text-right">
+              <div className="flex items-center justify-between gap-3 sm:justify-end">
+                <div className="text-right">
                 <p className="text-sm font-semibold text-white">{entry.totalEarned.toLocaleString()} <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" width={14} height={14} className="inline-block ml-1" />
  </p>
-                <p className="text-xs text-gray-400">{entry.gamesCount} games</p>
+                  <p className="text-xs text-gray-400">{entry.gamesCount} games</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleShareNative(entry)}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-violet-500/20 bg-violet-500/10 text-violet-200 transition-colors hover:bg-violet-500/20"
+                    aria-label={`Share ${entry.username}'s challenge`}
+                  >
+                    <Share2 className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={() => handleCopyShare(entry)}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white transition-colors hover:bg-white/10"
+                    aria-label={`Copy ${entry.username}'s challenge link`}
+                  >
+                    <Copy className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             </div>
           ))}
