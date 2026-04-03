@@ -423,30 +423,32 @@ export default function DifficultySelector() {
         <div className="space-y-2">
           {dailyTopEarners.slice(0, 4).map((entry) => (
             <div key={entry.rank} className="flex flex-col gap-3 rounded-xl bg-[#120c1f] p-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <span className="text-sm font-bold text-violet-300">#{entry.rank}</span>
-                <span className="text-sm text-white">{entry.username}</span>
+                <span className="text-sm text-white truncate">{entry.username}</span>
               </div>
-              <div className="flex items-center justify-between gap-3 sm:justify-end">
-                <div className="text-right">
-                <p className="text-sm font-semibold text-white">{entry.totalEarned.toLocaleString()} <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" width={14} height={14} className="inline-block ml-1" />
+              <div className="flex items-center justify-between gap-2 sm:justify-end">
+                <div className="text-left sm:text-right">
+                <p className="text-sm font-semibold text-white whitespace-nowrap">{entry.totalEarned.toLocaleString()} <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" width={14} height={14} className="inline-block ml-1" />
  </p>
                   <p className="text-xs text-gray-400">{entry.gamesCount} games</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                   <button
                     onClick={() => handleShareNative(entry)}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-violet-500/20 bg-violet-500/10 text-violet-200 transition-colors hover:bg-violet-500/20"
+                    className="inline-flex h-10 px-3 sm:px-0 sm:w-9 sm:h-9 items-center justify-center gap-1.5 rounded-xl sm:rounded-full border border-violet-500/30 bg-violet-500/15 text-violet-100 transition-colors hover:bg-violet-500/25"
                     aria-label={`Share ${entry.username}'s challenge`}
                   >
-                    <Share2 className="h-4 w-4" />
+                    <Share2 className="h-4 w-4 text-violet-100 stroke-[2.25]" />
+                    <span className="text-xs font-semibold sm:hidden">Share</span>
                   </button>
                   <button
                     onClick={() => handleCopyShare(entry)}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white transition-colors hover:bg-white/10"
+                    className="inline-flex h-10 px-3 sm:px-0 sm:w-9 sm:h-9 items-center justify-center gap-1.5 rounded-xl sm:rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/15"
                     aria-label={`Copy ${entry.username}'s challenge link`}
                   >
-                    <Copy className="h-4 w-4" />
+                    <Copy className="h-4 w-4 text-white stroke-[2.25]" />
+                    <span className="text-xs font-semibold sm:hidden">Copy</span>
                   </button>
                 </div>
               </div>

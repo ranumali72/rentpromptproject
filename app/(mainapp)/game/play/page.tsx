@@ -326,6 +326,14 @@ export default function GamePlayPage() {
 
         {/* ── Row 3: Centered textarea ── */}
         <div className="flex-1 flex flex-col justify-center gap-3 max-w-2xl w-full mx-auto pb-8">
+          <div className="flex items-center justify-end md:hidden">
+            <CountdownTimer
+              totalSeconds={roundData.timeLimit}
+              onExpire={handleExpire}
+              compact
+              className="justify-center rounded-full bg-black/50 p-1 backdrop-blur-sm"
+            />
+          </div>
           <div className="relative group">
             <textarea
               value={userPrompt}
@@ -341,25 +349,25 @@ export default function GamePlayPage() {
                   if (phase === "writing" && userPrompt.trim()) handleGenerate()
                 }
               }}
-              className={`w-full bg-[hsl(var(--card))] border-2 border-[hsl(var(--border))] ${theme.textareaHover} ${theme.textareaFocus} rounded-2xl pl-4 pr-14 py-3 text-sm text-white placeholder:text-[hsl(var(--muted-foreground))] resize-none outline-none transition-all duration-200 disabled:opacity-60 shadow-inner`}
+              className={`w-full bg-[hsl(var(--card))] border-2 border-[hsl(var(--border))] ${theme.textareaHover} ${theme.textareaFocus} rounded-2xl pl-4 pr-14 py-3 text-sm text-white placeholder:text-[hsl(var(--muted-foreground))] resize-none outline-none transition-all duration-200 disabled:opacity-80 shadow-inner`}
             />
-            <div className="absolute bottom-3 right-3">
+            <div className="absolute bottom-3 right-2 sm:right-3">
               <button
   onClick={handleGenerate}
   disabled={phase !== "writing" || !userPrompt.trim()}
-  className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200
+  className={`w-11 h-11 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-all duration-200
     ${
       phase !== "writing" || !userPrompt.trim()
-        ? "bg-white/5 text-white/25 cursor-not-allowed border border-white/5"
+        ? "bg-violet-500/20 text-white/80 cursor-not-allowed border border-violet-400/20"
         : "bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-95 border border-white/10"
     }`}
 >
   {phase === "generating" ? (
-    <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-red-500 text-white">
-      <Square className="w-3.5 h-3.5 fill-current" />
+    <div className="flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg bg-red-500 text-white">
+      <Square className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" />
     </div>
   ) : (
-    <Send className="w-4 h-4" />
+    <Send className="w-4.5 h-4.5 sm:w-4 sm:h-4" />
   )}
 </button>
             </div>
