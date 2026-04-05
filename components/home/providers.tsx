@@ -15,7 +15,7 @@ interface IconProps {
 
 // Interface for the main hero component's props.
 export interface FloatingIconsHeroProps {
-  title: string;
+  title: React.ReactNode;
   subtitle: string;
   ctaText: string;
   ctaHref: string;
@@ -113,7 +113,8 @@ const Icon = ({
 
 const FloatingIconsHero = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & FloatingIconsHeroProps
+  Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'subtitle'> &
+    FloatingIconsHeroProps
 >(({ className, title, subtitle, ctaText, ctaHref, icons, ...props }, ref) => {
   // Refs to track the raw mouse position
   const mouseX = React.useRef(0);
@@ -149,7 +150,7 @@ const FloatingIconsHero = React.forwardRef<
 
       {/* Container for the foreground content */}
       <div className="relative z-10 text-center px-4">
-        <h1 className="text-5xl md:text-7xl font-bold tracking-tight bg-gradient-to-b from-foreground to-foreground/70 text-transparent bg-clip-text">
+        <h1 className="text-2xl md:text-4xl font-bold tracking-tight bg-gradient-to-b from-foreground to-foreground/70 text-transparent bg-clip-text max-w-4xl mx-auto">
           {title}
         </h1>
         <p className="mt-6 max-w-xl mx-auto text-lg text-muted-foreground">
@@ -637,29 +638,35 @@ export const IconOR = (props: React.SVGProps<SVGSVGElement>) => (
 // Define the icons with their unique positions for the demo.
 const demoIcons: FloatingIconsHeroProps['icons'] = [
   // Total 16 unique icons
-  { id: 1, icon: IconGoogle, className: 'top-[10%] left-[10%]' },
-  { id: 2, icon: IconMidjourney, className: 'top-[20%] right-[8%]' },
-  { id: 3, icon: IconMicrosoft, className: 'top-[80%] left-[10%]' },
+  { id: 1, icon: IconGoogle, className: 'top-[20%] left-[10%]' },
+  { id: 2, icon: IconMidjourney, className: 'top-[30%] right-[8%]' },
+  { id: 3, icon: IconMicrosoft, className: 'top-[70%] left-[10%]' },
   { id: 4, icon: IconDeepseek, className: 'bottom-[10%] right-[10%]' },
   { id: 5, icon: IconOpenAI, className: 'top-[5%] left-[30%]' },
   { id: 6, icon: IconQwen, className: 'top-[5%] right-[30%]' },
   { id: 7, icon: IconBfc, className: 'bottom-[8%] left-[25%]' },
-  { id: 8, icon: IconHf, className: 'top-[40%] left-[15%]' },
+  { id: 8, icon: IconHf, className: 'top-[40%] left-[10%]' },
   { id: 9, icon: IconNvidia, className: 'top-[75%] right-[25%]' },
-  { id: 10, icon: IconX, className: 'top-[90%] left-[70%]' },
+  { id: 10, icon: IconX, className: 'top-[60%] left-[70%]' },
   { id: 11, icon: IconAntropic, className: 'top-[50%] right-[5%]' },
   { id: 12, icon: IconBytedance, className: 'top-[55%] left-[5%]' },
   { id: 13, icon: IconZai, className: 'top-[5%] left-[55%]' },
   { id: 14, icon: IconHunyang, className: 'bottom-[5%] right-[45%]' },
-  { id: 15, icon: IconSD, className: 'top-[25%] right-[20%]' },
+  { id: 15, icon: IconSD, className: 'top-[20%] right-[20%]' },
   { id: 16, icon: IconOR, className: 'top-[60%] left-[30%]' },
 ];
 
 export default function FloatingIconsSection() {
   return (
     <FloatingIconsHero
-      title="A Suit of Gen AI"
-      subtitle="Explore a universe of possibilities with our platform, connecting you to the latest tools and models that shape the future."
+      title={
+        <>
+          AI is powerful. But it's{" "}
+          <span className="text-primary">not accessible to all</span> — it's
+          fragmented, expensive, and hard to manage.
+        </>
+      }
+      subtitle="You pay for multiple tools, create in different places, and still don’t fully utilize them — and your best work earns nothing."
       ctaText="Join the Revolution"
       ctaHref="/generate"
       icons={demoIcons}
