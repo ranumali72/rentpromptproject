@@ -2682,7 +2682,9 @@ export const MultiGenChatbot = ({
                         onKeyDown={(e) => {
                           if (e.key === "Enter" && !e.shiftKey) {
                             e.preventDefault();
-                            handleGenerateWrapper();
+                            if (!isGenerating && prompt.trim()) {
+                              handleGenerateWrapper();
+                            }
                           }
                         }}
                       />
@@ -3083,17 +3085,13 @@ export const MultiGenChatbot = ({
                             onClick={handleGenerateWrapper}
                             disabled={
                               isGenerating ||
-                              (!prompt.trim() &&
-                                attachedImages.length === 0 &&
-                                !attachedVideo) ||
+                              !prompt.trim() ||
                               !selectedModel
                             }
                             className={cn(
                               "flex items-center justify-center w-12 h-12 rounded-xl transition-all shrink-0",
                               isGenerating ||
-                                (!prompt.trim() &&
-                                  attachedImages.length === 0 &&
-                                  !attachedVideo) ||
+                                !prompt.trim() ||
                                 !selectedModel
                                 ? "bg-zinc-800 text-zinc-500"
                                 : "bg-primary text-primary-foreground shadow-lg shadow-primary/30",
@@ -3542,13 +3540,13 @@ export const MultiGenChatbot = ({
                           onClick={handleGenerateWrapper}
                           disabled={
                             isGenerating ||
-                            (!prompt.trim() && attachedImages.length === 0) ||
+                            !prompt.trim() ||
                             !selectedModel
                           }
                           className={cn(
                             "relative inline-flex items-center justify-center gap-1.5 px-4 h-7 rounded-lg transition-all duration-300 overflow-hidden font-medium text-[11px] border shrink-0 group",
                             isGenerating ||
-                              (!prompt.trim() && attachedImages.length === 0) ||
+                              !prompt.trim() ||
                               !selectedModel
                               ? "bg-white/[0.02] text-white/10 border-white/5 cursor-not-allowed"
                               : "bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-primary/40 active:scale-95 border-white/10",
