@@ -55,7 +55,7 @@ export default function GameResultPage() {
   const handleScoreComplete = () => {
     setTimeout(() => setShowCoins(true), 300)
     setTimeout(() => setShowImages(true), 800)
-    if (result) {
+    if (result && result.coinsEarned > 0) {
       toast.success(`You won ${result.coinsEarned} Joules!`)
     }
   }

@@ -290,18 +290,39 @@ export default function DifficultySelector() {
             </div>
           </div>
 
-          <div className="bg-[#1c1232] border border-[#372c4f] rounded-2xl px-4 py-2 mb-4 text-sm text-white flex items-center justify-between gap-2">
+          <div className={`rounded-2xl px-4 py-2 mb-4 text-sm text-white flex items-center justify-between gap-2 border ${
+            strikeInfo?.strikeStatus === 'safe'
+              ? 'bg-emerald-500/10 border-emerald-500/30'
+              : strikeInfo?.strikeStatus === 'in_danger'
+              ? 'bg-amber-500/10 border-amber-500/30'
+              : strikeInfo?.strikeStatus === 'broken'
+              ? 'bg-red-500/10 border-red-500/30'
+              : 'bg-[#1c1232] border-[#372c4f]'
+          }`}>
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              <span className="font-semibold text-white">
-                {strikeInfo?.strikeStatus === 'no_streak' || !strikeInfo
-                  ? 'No streak yet'
-                  : `You’re on a ${strikeInfo.strikeCount || 0}-day streak!`}
+              {strikeInfo?.strikeStatus === 'safe' && <Flame className="w-4 h-4 text-emerald-400" />}
+              {strikeInfo?.strikeStatus === 'in_danger' && <Flame className="w-4 h-4 text-amber-400 animate-pulse" />}
+              {strikeInfo?.strikeStatus === 'broken' && <Sparkles className="w-4 h-4 text-red-400" />}
+              {(!strikeInfo || strikeInfo?.strikeStatus === 'no_streak') && <Sparkles className="w-4 h-4 text-gray-400" />}
+              <span className="font-semibold">
+                {!strikeInfo || strikeInfo.strikeStatus === 'no_streak'
+                  ? 'No streak yet — start playing!'
+                  : strikeInfo.strikeStatus === 'broken'
+                  ? ' Streak broken! Start a new one today'
+                  : strikeInfo.strikeStatus === 'in_danger'
+                  ? ` ${strikeInfo.strikeCount}-day streak in danger!`
+                  : `You're on a ${strikeInfo.strikeCount}-day streak!`}
               </span>
             </div>
-            <div className="text-right text-gray-200 text-xs sm:text-sm">
-              Play today to keep it alive · Bonus: +10 Joules
-            </div>
+            {strikeInfo?.strikeStatus === 'safe' && (
+              <div className="text-right text-emerald-300 text-xs sm:text-sm">Streak safe ✓</div>
+            )}
+            {strikeInfo?.strikeStatus === 'in_danger' && (
+              <div className="text-right text-amber-300 text-xs sm:text-sm">Play today to keep it alive · +10 Joules</div>
+            )}
+            {(!strikeInfo || strikeInfo.strikeStatus === 'no_streak' || strikeInfo.strikeStatus === 'broken') && (
+              <div className="text-right text-gray-400 text-xs sm:text-sm">Play now to build a streak</div>
+            )}
           </div>
         </div>
 
