@@ -8,7 +8,7 @@ export interface LeaderboardSharePayload {
 }
 
 export const buildLeaderboardShareUrl = (payload: LeaderboardSharePayload) => {
-  if (typeof window === "undefined") return "/game"
+  if (typeof window === "undefined") return "/ai-game"
 
   const params = new URLSearchParams({
     challenge: "1",
@@ -21,7 +21,7 @@ export const buildLeaderboardShareUrl = (payload: LeaderboardSharePayload) => {
     params.set("games", String(payload.gamesCount))
   }
 
-  return `${window.location.origin}/game?${params.toString()}`
+  return `${window.location.origin}/ai-game?${params.toString()}`
 }
 
 export const buildLeaderboardShareText = (payload: LeaderboardSharePayload) => {

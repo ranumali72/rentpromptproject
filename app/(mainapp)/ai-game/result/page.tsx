@@ -46,7 +46,7 @@ export default function GameResultPage() {
   useEffect(() => {
     const raw = sessionStorage.getItem("gameResult")
     if (!raw) {
-      router.replace("/game")
+      router.replace("/ai-game")
       return
     }
     setResult(JSON.parse(raw))
@@ -296,7 +296,7 @@ export default function GameResultPage() {
               <button
                 onClick={() => {
                   sessionStorage.removeItem("gameResult")
-                  router.push("/game")
+                  router.push("/ai-game")
                 }}
                 className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-tr from-violet-500 to-primary to-40% hover:opacity-80 text-white font-bold py-4 rounded-2xl transition-all shadow-lg hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] ease-in-out transform hover:-translate-y-1"
               >
@@ -317,7 +317,7 @@ export default function GameResultPage() {
               <button
                 onClick={() => {
                   sessionStorage.removeItem("gameResult")
-                  router.push("/game/stats")
+                  router.push("/ai-game/stats")
                 }}
                 className="flex-1 flex items-center justify-center gap-2 bg-[hsl(var(--card))] border border-[hsl(var(--border))] hover:border-violet-500/50 text-white font-bold py-4 rounded-2xl transition-all"
               >

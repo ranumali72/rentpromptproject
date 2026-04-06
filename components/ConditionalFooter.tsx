@@ -26,7 +26,7 @@ export default function ConditionalFooter() {
     pathname?.startsWith("/thank-you/workshop-success") ||
     pathname?.startsWith("/thank-you/course-coming-soon") ||
     pathname?.startsWith("/thank-you/brochure-download") ||
-    pathname?.startsWith("/game");
+    pathname?.startsWith("/ai-game");
 
   if (isHiddenPage) {
     return null;

@@ -147,7 +147,7 @@ export default function GameStatsPage() {
         </div>
         <h2 className="text-2xl font-black">No Games Yet!</h2>
         <p className="text-[hsl(var(--muted-foreground))]">Play your first game to see your stats here.</p>
-        <Link href="/game" className="bg-gradient-to-r from-violet-600 to-purple-600 text-white font-bold px-8 py-3 rounded-2xl">
+        <Link href="/ai-game" className="bg-gradient-to-r from-violet-600 to-purple-600 text-white font-bold px-8 py-3 rounded-2xl">
           Start Playing
         </Link>
       </div>
@@ -157,7 +157,7 @@ export default function GameStatsPage() {
   return (
     <div className="min-h-screen bg-[#070010] text-white px-4 pt-24 pb-10">
       <div className="max-w-4xl mx-auto space-y-8">
-        <BackButton label="Back to Game" fallbackUrl="/game" />
+        <BackButton label="Back to Game" fallbackUrl="/ai-game" />
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="text-center flex flex-col items-center">
           <div className="bg-violet-500/10 border border-violet-500/20 rounded-full p-3 mb-3">
@@ -284,7 +284,7 @@ export default function GameStatsPage() {
         {/* Play again */}
         <div className="text-center pt-2">
           <Link
-            href="/game"
+            href="/ai-game"
             className="inline-flex items-center gap-2 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white font-bold px-8 py-4 rounded-2xl transition-all shadow-lg"
           >
             <Gamepad2 className="w-5 h-5" /> Play Another Round

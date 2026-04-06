@@ -166,7 +166,7 @@ export default function DifficultySelector() {
       
       if (!userRes.ok || (!userData.data && !userData.user)) {
         toast.error("Please login to start the game")
-        router.push(`/sign-in?from=/game`)
+        router.push(`/sign-in?from=/ai-game`)
         setLoading(null)
         return
       }
@@ -179,11 +179,11 @@ export default function DifficultySelector() {
         difficulty,
         category: selectedCategory === 'all' ? 'general' : selectedCategory,
       }))
-      router.push(`/game/play`)
+      router.push(`/ai-game/play`)
     } catch (err: any) {
       toast.error(err.message || "Failed to start game")
       if (err.message?.toLowerCase().includes("unauthorized") || err.message?.toLowerCase().includes("login")) {
-        router.push(`/sign-in?from=/game`)
+        router.push(`/sign-in?from=/ai-game`)
       }
       setLoading(null)
     }
@@ -340,7 +340,7 @@ export default function DifficultySelector() {
                 if (cardsSection) {
                   cardsSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 } else {
-                  router.push('/game/play')
+                  router.push('/ai-game/play')
                 }
               }}
               className="text-white bg-violet-500 hover:bg-violet-400 px-5 py-2 rounded-full font-bold text-sm whitespace-nowrap"
