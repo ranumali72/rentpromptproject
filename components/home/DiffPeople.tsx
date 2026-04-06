@@ -417,10 +417,10 @@ function switchTab(id) {
 export default function PersonaSection() {
   return (
     <>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap');
         [data-persona-panel] { transition: opacity 0.4s ease, transform 0.4s ease; }
-      `}</style>
+      ` }} />
 
       <section id="personas" className=" px-5 py-20">
         <div className="max-w-5xl mx-auto">
