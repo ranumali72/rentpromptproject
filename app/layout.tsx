@@ -173,7 +173,7 @@ export default async function RootLayout({
           </Providers>
         </CoinBalanceProvider>
         {/* <AssistantBubble /> */}
-        <Toaster position="top-center" richColors />
+        <Toaster position="top-center" richColors toastOptions={{ style: { paddingLeft: '20px', paddingRight: '20px' } }} />
       </body>
     </html>
   );
