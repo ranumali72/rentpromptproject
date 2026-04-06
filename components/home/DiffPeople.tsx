@@ -148,6 +148,7 @@
 //   );
 // }
 "use client";
+import Link from "next/link";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
@@ -172,8 +173,8 @@ const panelData = {
       "Access every major model in Joules — cancel every separate subscription you have",
       "Take gig work with 0% commission — 100% of everything you earn is yours",
     ],
-    cta:       { label: "List your first asset free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white" },
-    cta2:      "See what earns most",
+    cta:       { label: "List your first asset free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/generate" },
+    cta2:      { label: "See what earns most", href: "/generate/ai-chat" },
     cardTitle: "Your earnings this month",
     cards: [
       { icon: "🖼️", title: "Cinematic Portrait Prompt Pack", sub: "Used 342 times · Running on Flux",   value: "+₹8,640", valueClass: "text-secondary-foreground" },
@@ -196,8 +197,8 @@ const panelData = {
       "No-code AI app builder — ship complete ",
       "Build your portfolio, get discovered, land freelance work or full-time roles",
     ],
-    cta:       { label: "Get your API key →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white" },
-    cta2:      "Browse open bounties",
+    cta:       { label: "Get your API key →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/apidocs" },
+    cta2:      { label: "Browse open bounties", href: "https://rentprompts.ai/bounties" },
     cardTitle: "Open bounties right now",
     cards: [
       { icon: "📊", title: "Customer Support Agent",             sub: "E-commerce startup · 3 days left", value: "₹25,000", valueClass: "text-secondary-foreground" },
@@ -220,8 +221,8 @@ const panelData = {
       "Reach a global buyer base already here and actively spending Joules on what you sell",
       "Cash out in your currency — directly to your account.",
     ],
-    cta:       { label: "List your first product free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-yellow-400 text-black" },
-    cta2:      "See what sells most",
+    cta:       { label: "List your first product free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-yellow-400 text-black", href: "/dashboard/my-assets" },
+    cta2:      { label: "See what sells most", href: "" },
     cardTitle: "What you can list — all free",
     cards: [
       { icon: "🖌️", title: "Prompts",                    sub: "Text · Image · Video · Audio",    value: "Free to list", valueClass: "text-secondary-foreground" },
@@ -246,8 +247,8 @@ const panelData = {
       "All AI tools on one Joule account — one invoice, not ten vendor bills every month",
       "Unbiased conflict resolution protect your money."
     ],
-    cta:       { label: "Talk to our team →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white" },
-    cta2:      "Post your first bounty",
+    cta:       { label: "Talk to our team →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/aboutus#write-to-us"},
+    cta2:      { label: "Post your first bounty", href: "https://rentprompts.ai/dashboard/bounty/create" },
     cardTitle: "Enterprise capabilities",
     cards: [
       { icon: "🎯", title: "Post Bounties",             sub: "Define a task, set a reward, get deliverables" },
@@ -271,8 +272,8 @@ const panelData = {
       "Live instructor cohorts for structured, job-placement-focused programs",
       "Build your portfolio on the same platform where businesses post bounties and hire ",
     ],
-    cta:       { label: "Start your first free course →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-black" },
-    cta2:      "See upcoming cohorts",
+    cta:       { label: "Start your first free course →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-black", href: "/ai-academy" },
+    cta2:      { label: "See upcoming cohorts", href: "/ai-academy" },
     cardTitle: "Inside the Academy",
     cards: [
       { icon: "📚", title: "Free Courses",          sub: "Prompt engineering · APIs · AI tools · No-code", value: "Free + Joules", valueClass: "text-secondary-foreground" },
@@ -338,12 +339,16 @@ function Panel({ data }) {
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <button className={`px-5 py-3 rounded-lg text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 ${data.cta.className}`}>
-            {data.cta.label}
-          </button>
-          <button className="px-5 py-3 rounded-lg text-sm font-semibold bg-transparent border border-white/20 text-white hover:border-white/45 transition-all duration-200 hover:-translate-y-0.5">
-            {data.cta2}
-          </button>
+          <Link href={data.cta.href}>
+            <button className={`px-5 py-3 rounded-lg text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${data.cta.className}`}>
+              {data.cta.label}
+            </button>
+          </Link>
+          <Link href={data.cta2.href}>
+            <button className="px-5 py-3 rounded-lg text-sm font-semibold bg-transparent border border-white/20 text-white hover:border-white/45 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer">
+              {data.cta2.label}
+            </button>
+          </Link>
         </div>
       </div>
 
@@ -417,7 +422,7 @@ export default function PersonaSection() {
         [data-persona-panel] { transition: opacity 0.4s ease, transform 0.4s ease; }
       `}</style>
 
-      <section className=" px-5 py-20">
+      <section id="personas" className=" px-5 py-20">
         <div className="max-w-5xl mx-auto">
 
           {/* ── Header ── */}
@@ -429,7 +434,7 @@ export default function PersonaSection() {
             >
               Tell us who you are.
             </h2>
-            <h2 className="font-extrabold text-primary leading-tight mb-5 text-[clamp(28px,5.5vw,58px)]"
+            <h2 className="font-extrabold text-violet-400 leading-tight mb-5 text-[clamp(28px,5.5vw,58px)]"
             >
               We'll show you exactly what you unlock.
             </h2>

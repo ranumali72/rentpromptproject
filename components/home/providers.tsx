@@ -16,7 +16,7 @@ interface IconProps {
 // Interface for the main hero component's props.
 export interface FloatingIconsHeroProps {
   title: React.ReactNode;
-  subtitle: string;
+  subtitle: React.ReactNode;
   ctaText: string;
   ctaHref: string;
   icons: IconProps[];
@@ -48,7 +48,7 @@ const Icon = ({
         const rect = ref.current.getBoundingClientRect();
         const distance = Math.sqrt(
           Math.pow(mouseX.current - (rect.left + rect.width / 2), 2) +
-            Math.pow(mouseY.current - (rect.top + rect.height / 2), 2)
+          Math.pow(mouseY.current - (rect.top + rect.height / 2), 2)
         );
 
         // If the cursor is close enough, repel the icon
@@ -114,7 +114,7 @@ const Icon = ({
 const FloatingIconsHero = React.forwardRef<
   HTMLDivElement,
   Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'subtitle'> &
-    FloatingIconsHeroProps
+  FloatingIconsHeroProps
 >(({ className, title, subtitle, ctaText, ctaHref, icons, ...props }, ref) => {
   // Refs to track the raw mouse position
   const mouseX = React.useRef(0);
@@ -153,9 +153,9 @@ const FloatingIconsHero = React.forwardRef<
         <h1 className="text-2xl md:text-4xl font-bold tracking-tight bg-gradient-to-b from-foreground to-foreground/70 text-transparent bg-clip-text max-w-4xl mx-auto">
           {title}
         </h1>
-        <p className="mt-6 max-w-xl mx-auto text-lg text-muted-foreground">
+        <div className="mt-6 max-w-2xl mx-auto flex flex-col gap-4">
           {subtitle}
-        </p>
+        </div>
         <div className="mt-10">
           <Button asChild size="lg" className="px-8 text-base font-semibold">
             <Link href={ctaHref}>{ctaText}</Link>
@@ -172,7 +172,7 @@ export { FloatingIconsHero };
 
 
 export const IconGoogle = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -240,7 +240,7 @@ export const IconGoogle = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export const IconMidjourney = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -256,16 +256,16 @@ export const IconMidjourney = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export const IconMicrosoft = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg {...props} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M11.4 2H2v9.4h9.4V2Z" fill="#F25022"/>
-        <path d="M22 2h-9.4v9.4H22V2Z" fill="#7FBA00"/>
-        <path d="M11.4 12.6H2V22h9.4V12.6Z" fill="#00A4EF"/>
-        <path d="M22 12.6h-9.4V22H22V12.6Z" fill="#FFB900"/>
-    </svg>
+  <svg {...props} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M11.4 2H2v9.4h9.4V2Z" fill="#F25022" />
+    <path d="M22 2h-9.4v9.4H22V2Z" fill="#7FBA00" />
+    <path d="M11.4 12.6H2V22h9.4V12.6Z" fill="#00A4EF" />
+    <path d="M22 12.6h-9.4V22H22V12.6Z" fill="#FFB900" />
+  </svg>
 );
 
 export const IconDeepseek = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -281,7 +281,7 @@ export const IconDeepseek = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export const IconOpenAI = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -297,7 +297,7 @@ export const IconOpenAI = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export const IconQwen = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -337,7 +337,7 @@ export const IconQwen = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export const IconAntropic = (props: React.SVGProps<SVGSVGElement>) => (
-      <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -361,7 +361,7 @@ export const IconAntropic = (props: React.SVGProps<SVGSVGElement>) => (
 
 // --- New Unique SVG Icons ---
 export const IconBfc = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -385,7 +385,7 @@ export const IconBfc = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export const IconHf = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -461,7 +461,7 @@ export const IconHf = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export const IconNvidia = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -477,7 +477,7 @@ export const IconNvidia = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export const IconX = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -493,7 +493,7 @@ export const IconX = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export const IconBytedance = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -521,7 +521,7 @@ export const IconBytedance = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export const IconZai = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -539,7 +539,7 @@ export const IconZai = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export const IconHunyang = (props: React.SVGProps<SVGSVGElement>) => (
-     <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -578,7 +578,7 @@ export const IconHunyang = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export const IconSD = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -611,7 +611,7 @@ export const IconSD = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export const IconOR = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg
+  <svg
     width={24}
     height={24}
     viewBox="0 0 24 24"
@@ -662,11 +662,19 @@ export default function FloatingIconsSection() {
       title={
         <>
           AI is powerful. But it's{" "}
-          <span className="text-primary">not accessible to all</span> — it's
-          fragmented, expensive, and hard to manage.
+          <span className="text-violet-400">not accessible to all.</span>
         </>
       }
-      subtitle="You pay for multiple tools, create in different places, and still don’t fully utilize them — and your best work earns nothing."
+      subtitle={
+        <>
+          <p className="text-lg md:text-xl text-white/70">
+            It's fragmented, expensive, and hard to manage.
+          </p>
+          <p className="text-sm md:text-base text-muted-foreground mt-2 max-w-lg mx-auto">
+            You pay for multiple tools, create in different places, and still don’t fully utilize them — and your best work earns nothing.
+          </p>
+        </>
+      }
       ctaText="Join the Revolution"
       ctaHref="/generate"
       icons={demoIcons}
