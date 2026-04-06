@@ -1,4 +1,7 @@
 import React from "react";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { ChevronRight } from "lucide-react";
 
 const Card = ({ title, description, action, color }) => {
   return (
@@ -85,12 +88,19 @@ const YourMoveSection = () => {
       </div>
 
       {/* Footer */}
-      <p className="text-center text-gray-500 mt-10 text-sm">
-        Already have an account?{" "}
-        <span className="text-primary cursor-pointer hover:underline">
-          Sign in →
-        </span>
-      </p>
+      <div className="flex items-center justify-center gap-3 mt-10">
+        <p className="text-gray-400 text-base">
+          Already have an account?
+        </p>
+        <Link href="/sign-in">
+          <Badge
+            className="px-4 py-1.5 text-sm font-medium shadow-sm flex items-center gap-1 cursor-pointer"
+            variant="default"
+          >
+            Sign in <ChevronRight className="h-4 w-4" />
+          </Badge>
+        </Link>
+      </div>
     </div>
   );
 };
