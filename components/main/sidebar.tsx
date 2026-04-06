@@ -52,7 +52,7 @@ export function SidebarComponent() {
       },
       {
         label: "AI Game",
-        href: "/game",
+        href: "/ai-game",
         icon: <Gamepad2 className="h-4 w-4" />,
       },
       {

@@ -209,7 +209,7 @@ const Navbar = ({ user }) => {
 
  {/* AI Game - Always visible */}
                 <li>
-                  <Link href="/game" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                  <Link href="/ai-game" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                     <Gamepad2 className="h-4 w-4" />
                     AI GAME
                   </Link>

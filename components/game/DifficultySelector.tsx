@@ -8,7 +8,8 @@ import Link from "next/link"
 import { startGameRound, fetchGameDashboardStats } from "@/services/game/gameService"
 import { buildLeaderboardChallengeMessage, copyLeaderboardShareLink, shareLeaderboardNative } from "@/lib/gameShare"
 import { toast } from "sonner"
-import { Zap, Brain, Flame, Clock, ChevronRight, Trophy, Star, Bolt, User, Sparkles, Share2, Copy } from "lucide-react"
+import { Zap, Brain, Flame, Clock, ChevronRight, Trophy, Star, Bolt, User, Sparkles, Share2, Copy, Swords, LayoutGrid } from "lucide-react"
+import { Button } from "@/components/ui/button"
 // import StreakCard from "./StreakCard"
 // import LivePlayersCard from "./LivePlayersCard"
 
@@ -412,17 +413,13 @@ export default function DifficultySelector() {
                 <span className="text-sm font-medium text-[#a1a1aa]">{cfg.timeLimit}</span>
               </div>
 
-              <div className={`
-                w-full flex items-center justify-center gap-1.5 
-                bg-[#6d28d9] hover:bg-[#5b21b6]
-                text-white font-semibold py-3.5 rounded-2xl transition-colors mt-auto
-              `}>
+              <div className="mt-auto w-full inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium h-11 px-8 bg-gradient-to-tr from-violet-500 to-primary to-40% hover:opacity-80 transition-all duration-300 text-primary-foreground hover:-translate-y-1">
                 {loading === key ? (
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
                     <span>Start {cfg.label2}</span>
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-4 h-4 ml-2" />
                   </>
                 )}
               </div>
@@ -477,6 +474,109 @@ export default function DifficultySelector() {
           ))}
           {dailyTopEarners.length === 0 && <p className="text-sm text-gray-400">Play now to fill the leaderboard.</p>}
         </div>
+      </div>
+
+      {/* Prompt Battle & Remix Widgets */}
+      <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 mb-8 relative z-10">
+
+        {/* Prompt Battle Card */}
+        <motion.div
+          initial={{ opacity: 0, x: -50 }}
+          animate={{ opacity: 1, x: 0 }}
+          whileHover={{ y: -5 }}
+          className="group relative overflow-hidden rounded-3xl border border-purple-500/30 bg-gradient-to-br from-card/90 to-card/50 backdrop-blur-xl shadow-[0_0_30px_rgba(168,85,247,0.15)] hover:shadow-[0_0_50px_rgba(168,85,247,0.25)] transition-all"
+        >
+          {/* Most Competitive Badge */}
+          <div className="absolute top-0 right-0 bg-gradient-to-l from-purple-600 to-violet-600 text-white text-[10px] px-3 py-1 rounded-bl-xl font-black uppercase tracking-wider z-20 shadow-lg">
+            Most Competitive
+          </div>
+
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+          <div className="relative p-8 h-full flex flex-col justify-between min-h-[300px]">
+            <div className="space-y-4">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500">
+                <Swords className="w-8 h-8 text-white animate-pulse" />
+              </div>
+              <div>
+                <h3 className="text-2xl font-black mb-2 group-hover:text-purple-400 transition-colors tracking-tight">Prompt Battle Arena</h3>
+                <ul className="space-y-2 text-muted-foreground">
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                    <span>Compete with top creators</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                    <span className="text-foreground font-medium">Win votes & climb ranks</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    <span className="text-emerald-400 font-bold">Earn instant Joules</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="mt-8">
+              <Link href="/generate/ai-chat?mode=battle">
+                <Button variant="outline" size="lg" className="w-full sm:w-auto transition-all duration-200 ease-in-out transform hover:-translate-y-1">
+                  Enter Arena <Swords className="w-4 h-4 ml-2" />
+                  <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+                </Button>
+              </Link>
+            </div>
+
+            {/* Decorative Background */}
+            <Swords className="absolute -bottom-10 -right-10 w-64 h-64 text-purple-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
+          </div>
+        </motion.div>
+
+        {/* Remix Station Card */}
+        <motion.div
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          whileHover={{ y: -5 }}
+          className="group relative overflow-hidden rounded-3xl border border-violet-500/30 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl shadow-[0_0_30px_rgba(139,92,246,0.15)] hover:shadow-[0_0_50px_rgba(139,92,246,0.25)] transition-all"
+        >
+          <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+          <div className="relative p-8 h-full flex flex-col justify-between min-h-[300px]">
+            <div className="space-y-4">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/20 group-hover:scale-110 transition-transform duration-500">
+                <LayoutGrid className="w-7 h-7 text-white" />
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold mb-2 group-hover:text-violet-400 transition-colors">Remix Station</h3>
+                <ul className="space-y-2 text-muted-foreground">
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+                    <span>Remix trending prompts</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+                    <span className="text-foreground font-medium">Gain instant visibility</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                    <span className="text-purple-400 font-bold">Earn passive income</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="mt-8">
+              <Link href="/generate/ai-chat?mode=remix">
+                <Button variant="gradient" size="lg" className="w-full sm:w-auto inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1">
+                  Start Remixing <LayoutGrid className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+            </div>
+
+            {/* Decorative Background */}
+            <LayoutGrid className="absolute -bottom-10 -right-10 w-64 h-64 text-violet-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
+          </div>
+        </motion.div>
+
       </div>
 
     </div>
