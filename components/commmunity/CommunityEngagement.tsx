@@ -9,6 +9,13 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { fetchTopRatedGenerations, fetchTopEarners, fetchLeaderboardStats, CommunityGeneration, LeaderboardUser } from "@/services/community/communityServices";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useUser } from "@/provider/User"; // Import User hook
 
 interface TopEarner {
@@ -82,6 +89,7 @@ export default function CommunityEngagement() {
   const [loadingEarners, setLoadingEarners] = useState(true);
   
   const [timeFilter, setTimeFilter] = useState<'week' | 'month' | 'all'>('week');
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'game' | 'battle' | 'remix'>('all');
   const [hallOfFameFilter, setHallOfFameFilter] = useState<'week' | 'month' | 'all'>('week');
   
   const [hasMore, setHasMore] = useState(true);
@@ -156,7 +164,7 @@ export default function CommunityEngagement() {
         setLoadingEarners(true);
         setPage(1); // Reset page on filter change
         try {
-            const earnersData = await fetchLeaderboardStats('earners', timeFilter, 13, 1);
+            const earnersData = await fetchLeaderboardStats('earners', timeFilter, 13, 1, sourceFilter);
             
             if (earnersData && earnersData.success) {
                 const earners = (earnersData.data as any[]).map(u => ({
@@ -180,7 +188,7 @@ export default function CommunityEngagement() {
         }
     };
     loadEarners();
-  }, [timeFilter]);
+  }, [timeFilter, sourceFilter]);
 
   // Infinite Scroll Logic
   const loadMoreEarners = async () => {
@@ -188,7 +196,7 @@ export default function CommunityEngagement() {
     setLoadingMore(true);
     
     const nextPage = page + 1;
-    const result = await fetchLeaderboardStats('earners', timeFilter, 10, nextPage);
+    const result = await fetchLeaderboardStats('earners', timeFilter, 10, nextPage, sourceFilter);
     
     if (result && result.success) {
       const moreEarners = result.data as any[];
@@ -432,7 +440,7 @@ export default function CommunityEngagement() {
         <UserProgressWidget topEarners={topEarners} />
 
         {/* Leaderboards */}
-        <div className="space-y-20 pt-8">
+        <div id="leaderboard" className="space-y-20 pt-8 mt-[-30px] scroll-mt-24">
             
             {/* 1. Top Earners (Legendary 3D Podium) */}
             <div className=" mx-auto space-y-12">
@@ -444,28 +452,36 @@ export default function CommunityEngagement() {
                             Top Earners
                         </h3>
                          <p className="text-muted-foreground font-medium tracking-wide text-[10px] md:text-sm">
-                            Ranked by <span className="text-foreground font-bold">Battles</span> & <span className="text-foreground font-bold">Remixes</span> Earnings.
+                            Ranked by <span className="text-foreground font-bold">Battles</span>, <span className="text-foreground font-bold">Remixes</span> & <span className="text-foreground font-bold">Games</span> Earnings.
                         </p>
                     </div>
 
                     {/* Filters Row */}
-                    <div className="flex items-center gap-2">
-                        {(['week', 'month', 'all'] as const).map((period) => (
-                            <button
-                                key={period}
-                                onClick={() => setTimeFilter(period)}
-                                className={cn(
-                                    "px-3 py-1 rounded-full text-xs font-medium md:font-bold transition-all border flex-none",
-                                    timeFilter === period 
-                                        ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
-                                        : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
-                                )}
-                            >
-                                <span >
-                                    {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
-                                </span>
-                            </button>
-                        ))}
+                    <div className="flex flex-row md:flex-row items-end md:items-center gap-3 mt-4 md:mt-0">
+                      {/* Source Filters */}
+                      <Select value={sourceFilter} onValueChange={(value: any) => setSourceFilter(value)}>
+                        <SelectTrigger className="w-[120px] md:w-[150px] bg-white/5 border-white/10 rounded-full h-9 font-medium text-xs md:text-sm">
+                          <SelectValue placeholder="All Sources" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#0a0414]/95 backdrop-blur-xl border border-white/10">
+                          <SelectItem value="all">All Sources</SelectItem>
+                          <SelectItem value="game">Game</SelectItem>
+                          <SelectItem value="battle">Battle</SelectItem>
+                          <SelectItem value="remix">Remix</SelectItem>
+                        </SelectContent>
+                      </Select>
+
+                      {/* Period Filters */}
+                      <Select value={timeFilter} onValueChange={(value: any) => setTimeFilter(value)}>
+                        <SelectTrigger className="w-[110px] md:w-[130px] bg-white/5 border-white/10 rounded-full h-9 font-medium text-xs md:text-sm">
+                          <SelectValue placeholder="This Week" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#0a0414]/95 backdrop-blur-xl border border-white/10">
+                          <SelectItem value="week">This Week</SelectItem>
+                          <SelectItem value="month">This Month</SelectItem>
+                          <SelectItem value="all">All Time</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                 </div>
 
