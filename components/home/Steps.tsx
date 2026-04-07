@@ -561,7 +561,7 @@ export default function FourStepsSection() {
   const s = STEPS[current];
 
   return (
-    <section className="w-full bg-[#070010] text-white px-6 md:px-16 py-20">
+    <section className="w-full bg-[#070010] text-white px-6 md:px-16 py-12">
 
       {/* HEADER */}
       <div className="max-w-4xl">
@@ -572,7 +572,7 @@ export default function FourStepsSection() {
         </h2>
 
         <p className="text-gray-400 mt-6 max-w-2xl">
-          No credit card required to start. Thousands of builders are already inside — here's exactly how
+          No credit card required to start. Thousands of builders are already inside — here&apos;s exactly how
           you go from signup to earning on day one.
         </p>
       </div>
@@ -602,7 +602,11 @@ export default function FourStepsSection() {
                 style={{
                   borderColor: step.color,
                   color: current === i ? "#fff" : step.color,
-                  background: current === i ? step.color : "transparent",
+                  background: "transparent",
+                  boxShadow:
+                    current === i
+                      ? `0 0 0 1px ${step.color} inset, 0 0 18px ${step.color}33`
+                      : "none",
                 }}
               >
                 {step.label}
@@ -613,7 +617,7 @@ export default function FourStepsSection() {
           {/* Info card — centered, full readable width */}
           <BentoGridItem
             centered={false}
-            style={{ marginTop: '40px' }}
+            style={{ marginTop: '45px' }}
             className="mx-auto max-w-3xl h-[150px] md:h-[130px] py-4 md:py-6"
             header={
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 w-full h-full">

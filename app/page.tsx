@@ -235,10 +235,10 @@ const Home = async () => {
         <Herobg className="absolute left-0 top-96 sm:top-64 lg:top-24 w-full -z-20" />
         <Hero isLoggedIn={Boolean(user)} />
       </div>
-      <div className="mt-[107px] mb-20 md:mt-[203px] md:mb-24">
+      <div className="my-12 md:my-14">
         <BentoGridSecond />
       </div>
-      <div className="w-full space-y-4">
+      <div className="my-12 md:my-14 w-full space-y-4">
         <div className="relative space-y-4">
           <RappReel
             query={{ limit: 8, sort: "likes" }}
@@ -276,17 +276,21 @@ const Home = async () => {
       {/* <YourMoveSection /> */}
       {/* <Testimonial /> */}
 
-       <Counter
-        value={286743}
-        places={[100000, 10000, 1000, 100, 10, 1]}
-        fontSize={150}
-        padding={5}
-        gap={10}
-        textColor="white"
-        fontWeight={900}
-      />
+      <div className="my-12 md:my-14">
+        <Counter
+          value={286743}
+          places={[100000, 10000, 1000, 100, 10, 1]}
+          fontSize={150}
+          padding={5}
+          gap={10}
+          textColor="white"
+          fontWeight={900}
+        />
+      </div>
 
-      <Cta isLoggedIn={Boolean(user)} />
+      <div className="my-12 md:my-14">
+        <Cta isLoggedIn={Boolean(user)} />
+      </div>
 
 
     </>

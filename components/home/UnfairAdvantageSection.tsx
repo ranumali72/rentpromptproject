@@ -84,23 +84,22 @@ const features = [
 function FeaturePanel({ feature }) {
   return (
     <article
-      className="group relative min-h-[360px] min-w-[88vw] snap-start overflow-hidden rounded-[30px] border border-white/10 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_30px_80px_-50px_rgba(0,0,0,0.95)] transition-transform duration-300 hover:scale-[1.01] sm:min-w-[72vw] md:min-w-[680px] md:p-7 xl:min-w-[760px]"
-      style={{ background: feature.surface }}
+      className="group relative min-h-[360px] min-w-[88vw] snap-start overflow-hidden rounded-[30px] border border-white/10 bg-transparent p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_30px_80px_-50px_rgba(0,0,0,0.85)] transition-transform duration-300 hover:scale-[1.01] sm:min-w-[72vw] md:min-w-[680px] md:p-7 xl:min-w-[760px]"
     >
       <div
         className="pointer-events-none absolute inset-0"
         style={{
-          background: `radial-gradient(circle at top right, ${feature.glow}, transparent 42%)`,
+          background: `radial-gradient(circle at top right, ${feature.glow}, transparent 34%)`,
         }}
       />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(180deg,rgba(255,255,255,0.1),transparent)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),transparent)]" />
       <div className="pointer-events-none absolute inset-y-8 left-[168px] hidden w-px bg-white/8 md:block" />
       <div className="pointer-events-none absolute right-6 top-4 text-[96px] font-semibold tracking-[-0.12em] text-white/5 md:text-[132px]">
         {feature.step}
       </div>
 
       <div className="relative z-10 grid h-full gap-6 md:grid-cols-[150px_1fr] md:gap-7">
-        <div className="flex h-full flex-col justify-between rounded-[22px] border border-white/10 bg-black/20 p-4">
+        <div className="flex h-full flex-col justify-between rounded-[22px] border border-white/10 bg-transparent p-4">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/35">
               {feature.label}
@@ -144,7 +143,7 @@ function FeaturePanel({ feature }) {
           </p>
 
           <div className="mt-auto pt-6">
-            <div className="rounded-[22px] border border-white/10 bg-black/20 p-4">
+            <div className="rounded-[22px] border border-white/10 bg-transparent p-4">
               <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/35">
                 Why It Matters
               </div>
@@ -161,17 +160,14 @@ function FeaturePanel({ feature }) {
 
 const UnfairAdvantageSection = () => {
   return (
-    <section className="relative overflow-hidden bg-background px-6 py-24 text-[#f0ede8] md:px-12 lg:px-16">
+    <section className="relative overflow-hidden bg-background px-6 py-12 text-[#f0ede8] md:px-12 lg:px-16">
       <div className="pointer-events-none absolute left-8 top-24 h-64 w-64 rounded-full bg-violet-700/8 blur-3xl" />
       <div className="pointer-events-none absolute bottom-8 right-8 h-72 w-72 rounded-full bg-cyan-500/8 blur-3xl" />
 
       <div className="relative mx-auto max-w-6xl">
         <div className="grid gap-10 md:grid-cols-[1.05fr_0.95fr] md:items-end">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/35">
-              The Unfair Advantage
-            </p>
-            <h2 className="mt-4 text-3xl font-semibold leading-[0.98] tracking-[-0.06em] text-[#f0ede8] md:text-5xl lg:text-6xl">
+            <h2 className="text-3xl font-semibold leading-[0.98] tracking-[-0.06em] text-[#f0ede8] md:text-5xl lg:text-6xl">
               Six things no other
               <br />
               AI platform
@@ -194,11 +190,7 @@ const UnfairAdvantageSection = () => {
           </div>
         </div>
 
-        <div className="mt-10 flex items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">
-            <span className="h-2 w-2 rounded-full bg-violet-400" />
-            Horizontal Story Rail
-          </div>
+        <div className="mt-10 flex items-center justify-end gap-4">
           <p className="hidden text-sm text-white/38 md:block">
             Swipe across all six advantages
           </p>

@@ -150,7 +150,7 @@ const FloatingIconsHero = React.forwardRef<
 
       {/* Container for the foreground content */}
       <div className="relative z-10 text-center px-4">
-        <h1 className="text-2xl md:text-4xl font-bold tracking-tight bg-gradient-to-b from-foreground to-foreground/70 text-transparent bg-clip-text max-w-4xl mx-auto">
+        <h1 className="text-4xl md:text-6xl font-bold leading-[0.95] tracking-tight bg-gradient-to-b from-foreground to-foreground/70 text-transparent bg-clip-text max-w-5xl mx-auto">
           {title}
         </h1>
         <div className="mt-6 max-w-2xl mx-auto flex flex-col gap-4">
@@ -661,21 +661,21 @@ export default function FloatingIconsSection() {
     <FloatingIconsHero
       title={
         <>
-          AI is powerful. But it's{" "}
-          <span className="text-violet-400">not accessible to all.</span>
+          AI is powerful. But it&apos;s
+          <span className="block text-violet-400">not accessible to all.</span>
         </>
       }
       subtitle={
-        <>
+        <div className="mx-auto max-w-lg">
           <p className="text-lg md:text-xl text-white/70">
-            It's fragmented, expensive, and hard to manage.
+            It&apos;s fragmented, expensive, and hard to manage.
           </p>
-          <p className="text-sm md:text-base text-muted-foreground mt-2 max-w-lg mx-auto">
+          <p className="mt-1 text-sm text-muted-foreground md:text-base">
             You pay for multiple tools, create in different places, and still don’t fully utilize them — and your best work earns nothing.
           </p>
-        </>
+        </div>
       }
-      ctaText="Join the Revolution"
+      ctaText="Access free"
       ctaHref="/generate"
       icons={demoIcons}
     />

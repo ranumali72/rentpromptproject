@@ -504,8 +504,7 @@ function ProblemCard({
         ease: [0.22, 1, 0.36, 1],
       }}
       className={cn(
-        "group relative flex h-[495px] w-full snap-start flex-col overflow-hidden rounded-[28px] border border-white/10 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_28px_80px_-42px_rgba(0,0,0,0.95)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_34px_100px_-40px_rgba(0,0,0,0.98)] md:h-[555px] md:p-7",
-        card.surfaceClassName,
+        "group relative flex h-[495px] w-full snap-start flex-col overflow-hidden rounded-[28px] border border-white/10 bg-transparent p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_28px_80px_-46px_rgba(0,0,0,0.82)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_34px_100px_-42px_rgba(0,0,0,0.88)] md:h-[555px] md:p-7",
         card.cardClassName
       )}
       onMouseEnter={onHoverStart}
@@ -529,12 +528,12 @@ function ProblemCard({
           boxShadow: `inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 1px ${card.glowColor}30, 0 0 38px -12px ${card.glowColor}66`,
         }}
       />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[linear-gradient(180deg,rgba(255,255,255,0.13),rgba(255,255,255,0.03)_45%,transparent)]" />
-      <div className="pointer-events-none absolute inset-0 opacity-70 bg-[linear-gradient(135deg,rgba(255,255,255,0.08)_0%,transparent_34%,transparent_68%,rgba(255,255,255,0.03)_100%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.012)_45%,transparent)]" />
+      <div className="pointer-events-none absolute inset-0 opacity-25 bg-[linear-gradient(135deg,rgba(255,255,255,0.04)_0%,transparent_34%,transparent_68%,rgba(255,255,255,0.015)_100%)]" />
       <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent" />
       {card.overlay ? (
         <div
-          className="pointer-events-none absolute inset-0 opacity-90"
+          className="pointer-events-none absolute inset-0 opacity-25"
           style={{ background: card.overlay }}
         />
       ) : null}
@@ -571,7 +570,7 @@ function ProblemCard({
         {card.tag ? (
           <span
             className={cn(
-              "mt-4 inline-flex w-fit rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-[10px] font-medium text-white/75 shadow-sm backdrop-blur-sm",
+              "mt-4 inline-flex w-fit rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-medium text-white/75 shadow-sm backdrop-blur-sm",
               card.tagClassName
             )}
           >
@@ -589,7 +588,7 @@ const CARDS: ProblemCardData[] = [
     description:
       "Many tools, many bills, many logins, and you still cannot do everything you need in one session. You are not buying outcomes. You are spending more time managing than building.",
     tag: "Average creator maintains 5+ paid subscriptions",
-    tagClassName: "border-white/10 bg-black/20 text-white/75",
+    tagClassName: "border-white/12 bg-transparent text-white/78",
     glowColor: "#8b5cf6",
     surfaceClassName: "bg-[linear-gradient(180deg,#1d1e22_0%,#17181c_100%)]",
     overlay:
@@ -601,7 +600,7 @@ const CARDS: ProblemCardData[] = [
     description:
       "Prompts in Notion. Workflows in Make. Assets in Canva. There is no single home for your AI work and no way to monetize it.",
     tag: "Scattered creation never compounds into income",
-    tagClassName: "border-indigo-200/15 bg-black/25 text-white/80",
+    tagClassName: "border-indigo-200/18 bg-transparent text-indigo-100/90",
     glowColor: "#60a5fa",
     surfaceClassName:
       "bg-[linear-gradient(180deg,#505260_0%,#3a3d4a_42%,#1d2027_100%)]",
@@ -614,7 +613,7 @@ const CARDS: ProblemCardData[] = [
     description:
       "New models ship every week. You barely explored the last one before the next launched. Billed for full access you will never fully use.",
     tag: "Most users utilize less than 30% of what they pay for",
-    tagClassName: "border-amber-200/20 bg-amber-300/15 text-amber-50",
+    tagClassName: "border-amber-200/20 bg-transparent text-amber-100",
     glowColor: "#facc15",
     surfaceClassName:
       "bg-[linear-gradient(180deg,#554a2d_0%,#332c1d_38%,#17181c_100%)]",
@@ -627,7 +626,7 @@ const CARDS: ProblemCardData[] = [
     description:
       "You cracked a prompt that produces stunning results every time. You built a workflow that saves 10 hours a week. It sits in a folder. Your best creations are being given away for free.",
     tag: "Skills and creations never become income",
-    tagClassName: "border-indigo-200/15 bg-indigo-300/15 text-indigo-50",
+    tagClassName: "border-indigo-200/18 bg-transparent text-indigo-100",
     glowColor: "#818cf8",
     surfaceClassName: "bg-[linear-gradient(180deg,#232845_0%,#191d2a_100%)]",
     overlay:
@@ -639,7 +638,7 @@ const CARDS: ProblemCardData[] = [
     description:
       "International payments, forex markup, and friction make experimentation expensive. Builders face unnecessary barriers before even starting.",
     tag: "USD-only billing and API friction slow experimentation",
-    tagClassName: "border-fuchsia-200/15 bg-fuchsia-300/15 text-fuchsia-50",
+    tagClassName: "border-fuchsia-200/18 bg-transparent text-fuchsia-100",
     glowColor: "#f472b6",
     surfaceClassName:
       "bg-[linear-gradient(180deg,#3b2337_0%,#241e25_42%,#17181c_100%)]",
@@ -842,7 +841,7 @@ export default function ProblemSection() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-background px-6 py-24 text-white md:px-12 lg:px-16">
+    <section className="relative overflow-hidden bg-background px-6 py-12 text-white md:px-12 lg:px-16">
       <div className="pointer-events-none absolute left-10 top-20 h-64 w-64 rounded-full bg-violet-700/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-10 right-10 h-72 w-72 rounded-full bg-blue-600/10 blur-3xl" />
 

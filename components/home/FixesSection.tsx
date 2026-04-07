@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
@@ -48,12 +48,14 @@ function TiltCard({
   glowColor = "#7c3aed",
   floatDelay = 0,
   floatAmp = 7,
+  surfaceClassName,
 }: {
   children: React.ReactNode;
   className?: string;
   glowColor?: string;
   floatDelay?: number;
   floatAmp?: number;
+  surfaceClassName?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const mx = useMotionValue(0);
@@ -79,7 +81,12 @@ function TiltCard({
       className={cn("relative overflow-hidden rounded-2xl cursor-default", className)}
     >
       {/* Glass surface */}
-      <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-white/[0.07] via-white/[0.03] to-transparent" />
+      <div
+        className={cn(
+          "absolute inset-0 rounded-2xl bg-gradient-to-br from-white/[0.07] via-white/[0.03] to-transparent",
+          surfaceClassName
+        )}
+      />
       {/* Animated border + glow */}
       <div
         className="absolute inset-0 rounded-2xl pointer-events-none transition-all duration-500"
@@ -494,7 +501,7 @@ function BuyVisual() {
         transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
       >
         <div className="text-[9px] text-emerald-400/70 font-mono">UPI / Card</div>
-        <div className="text-emerald-300 font-bold text-xs mt-0.5">₹500</div>
+        <div className="text-emerald-300 font-bold text-xs mt-0.5">$500</div>
       </motion.div>
       <motion.div animate={{ x: [0, 4, 0], opacity: [0.4, 1, 0.4] }} transition={{ duration: 1.5, repeat: Infinity }}>
         <span className="text-emerald-400 text-sm">→</span>
@@ -565,7 +572,7 @@ function CashOutVisual() {
         animate={{ scale: [1, 1.04, 1] }}
         transition={{ duration: 2, repeat: Infinity }}>
         <div className="text-[9px] text-blue-400/60 font-mono">Your Bank</div>
-        <div className="text-blue-200 font-bold text-xs">₹ INR</div>
+        <div className="text-blue-200 font-bold text-xs">$</div>
       </motion.div>
     </div>
   );
@@ -653,22 +660,9 @@ const FEATURE_STEPS = [JOULES_STEP, ...TOP_CARDS];
 export default function FixesSection() {
   const [activeFeatureIndex, setActiveFeatureIndex] = useState(0);
   const activeFeature = FEATURE_STEPS[activeFeatureIndex];
-  const [isFeatureHovered, setIsFeatureHovered] = useState(false);
-
-  useEffect(() => {
-    if (isFeatureHovered) return;
-
-    const intervalId = window.setInterval(() => {
-      setActiveFeatureIndex((currentIndex) => (currentIndex + 1) % FEATURE_STEPS.length);
-    }, 4200);
-
-    return () => {
-      window.clearInterval(intervalId);
-    };
-  }, [isFeatureHovered]);
 
   return (
-    <section className="relative overflow-hidden bg-background px-6 py-24 text-white md:px-12 lg:px-16">
+    <section className="relative overflow-hidden bg-background px-6 py-12 text-white md:px-12 lg:px-16">
       <div className="pointer-events-none absolute left-10 top-20 h-64 w-64 rounded-full bg-violet-700/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-10 right-10 h-72 w-72 rounded-full bg-blue-600/10 blur-3xl" />
 
@@ -700,10 +694,11 @@ export default function FixesSection() {
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="relative mb-6"
+          style={{ overflowAnchor: "none" }}
         >
           <motion.div
             className="relative origin-top pt-16 md:pt-20"
-            style={{ transformOrigin: "50% 0%" }}
+            style={{ transformOrigin: "50% 0%", overflowAnchor: "none" }}
             animate={{
               rotate: [0, 0.95, 0, -0.95, 0],
               y: [0, 2, 0, -2, 0],
@@ -728,13 +723,10 @@ export default function FixesSection() {
               glowColor={activeFeature.glow}
               floatDelay={0.15}
               floatAmp={4}
+              surfaceClassName="bg-transparent from-transparent via-transparent to-transparent"
               className="min-h-[320px]"
             >
-              <div
-                className="flex h-full flex-col gap-5 p-5 md:p-7"
-                onMouseEnter={() => setIsFeatureHovered(true)}
-                onMouseLeave={() => setIsFeatureHovered(false)}
-              >
+              <div className="flex h-full flex-col gap-5 p-5 md:p-7">
                 <div className="border-b border-white/8 pb-4">
                   <div className="-mx-1 overflow-x-auto no-scrollbar px-1 pb-1 md:mx-0 md:overflow-visible md:px-0">
                     <div className="flex w-max min-w-full gap-2.5 md:grid md:w-full md:min-w-0 md:grid-cols-4 md:gap-2">

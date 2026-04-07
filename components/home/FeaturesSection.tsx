@@ -69,7 +69,7 @@ export function BentoGridSecond() {
     },
     {
       bigNumber: modelCount,
-      title: "AI Models Platforms",
+      title: "AI Models",
       description: "Every model you'll ever need, in one place.",
       className: "md:col-span-1",
       href: "/generate",
@@ -77,7 +77,7 @@ export function BentoGridSecond() {
   ];
 
   return (
-    <div className="px-4 sm:px-6">
+    <div className="px-4 pt-[17px] sm:px-6">
       <BentoGrid className="max-w-7xl mx-auto md:auto-rows-[11rem] md:grid-cols-4">
         {items.map((item, i) => (
           <BentoGridItem
@@ -215,6 +215,3 @@ export function BentoGridSecond() {
 //     </>
 //   );
 // };
-
-
-

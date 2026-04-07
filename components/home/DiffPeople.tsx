@@ -177,11 +177,11 @@ const panelData = {
     cta2:      { label: "See what earns most", href: "/generate/ai-chat" },
     cardTitle: "Your earnings this month",
     cards: [
-      { icon: "🖼️", title: "Cinematic Portrait Prompt Pack", sub: "Used 342 times · Running on Flux",   value: "+₹8,640", valueClass: "text-secondary-foreground" },
-      { icon: "⚡",  title: "Marketing Copy Agent",           sub: "24 active users · Monthly recurring", value: "+₹4,200", valueClass: "text-secondary-foreground" },
+      { icon: "🖼️", title: "Cinematic Portrait Prompt Pack", sub: "Used 342 times · Running on Flux",   value: "+$8,640", valueClass: "text-secondary-foreground" },
+      { icon: "⚡",  title: "Marketing Copy Agent",           sub: "24 active users · Monthly recurring", value: "+$4,200", valueClass: "text-secondary-foreground" },
       { icon: "🏆", title: "Prompt Battle — 1st Place",      sub: "Community vote · This week",          value: "+500 J",  valueClass: "text-secondary-foreground" },
     ],
-    footer: { label: "Total earned this month", value: "₹13,840", valueClass: "text-[#f5a623]" },
+    footer: { label: "Total earned this month", value: "$13,840", valueClass: "text-[#f5a623]" },
   },
 
   builder: {
@@ -201,9 +201,9 @@ const panelData = {
     cta2:      { label: "Browse open bounties", href: "https://rentprompts.ai/bounties" },
     cardTitle: "Open bounties right now",
     cards: [
-      { icon: "📊", title: "Customer Support Agent",             sub: "E-commerce startup · 3 days left", value: "₹25,000", valueClass: "text-secondary-foreground" },
-      { icon: "📈", title: "Financial Data Extraction Workflow", sub: "Fintech · 5 days left",            value: "₹18,000", valueClass: "text-secondary-foreground" },
-      { icon: "🏥", title: "Medical Report Summarizer",         sub: "HealthTech · 7 days left",         value: "₹40,000", valueClass: "text-secondary-foreground" },
+      { icon: "📊", title: "Customer Support Agent",             sub: "E-commerce startup · 3 days left", value: "$25,000", valueClass: "text-secondary-foreground" },
+      { icon: "📈", title: "Financial Data Extraction Workflow", sub: "Fintech · 5 days left",            value: "$18,000", valueClass: "text-secondary-foreground" },
+      { icon: "🏥", title: "Medical Report Summarizer",         sub: "HealthTech · 7 days left",         value: "$40,000", valueClass: "text-secondary-foreground" },
     ],
     footer: { label: "Commission on all bounty earnings", value: "0%", valueClass: "text-green-400" },
   },
@@ -422,7 +422,7 @@ export default function PersonaSection() {
         [data-persona-panel] { transition: opacity 0.4s ease, transform 0.4s ease; }
       ` }} />
 
-      <section id="personas" className=" px-5 py-20">
+      <section id="personas" className="px-5 py-12">
         <div className="max-w-5xl mx-auto">
 
           {/* ── Header ── */}
@@ -436,7 +436,7 @@ export default function PersonaSection() {
             </h2>
             <h2 className="font-extrabold text-violet-400 leading-tight mb-5 text-[clamp(28px,5.5vw,58px)]"
             >
-              We'll show you exactly what you unlock.
+              We&apos;ll show you exactly what you unlock.
             </h2>
             <p className="text-white/50 text-base leading-relaxed max-w-md mx-auto">
               One platform. Five very different reasons to be here. Find yourself — then take your first step.
