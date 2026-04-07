@@ -107,7 +107,7 @@ export default function GamePlayPage() {
     const blockKeys = (e: KeyboardEvent) => {
       if (
         e.key === 'PrintScreen' ||
-        (e.ctrlKey && e.key === 's') ||
+        (e.ctrlKey && e.key === 's')  ||
         (e.ctrlKey && e.shiftKey && e.key === 'i') ||
         (e.ctrlKey && e.shiftKey && e.key === 'I') ||
         e.key === 'F12' ||

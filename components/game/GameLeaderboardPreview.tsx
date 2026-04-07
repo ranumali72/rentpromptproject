@@ -4,10 +4,11 @@ import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { Copy, Share2, Trophy } from "lucide-react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { toast } from "sonner"
 
 import { copyLeaderboardShareLink, shareLeaderboardNative } from "@/lib/gameShare"
-import { fetchGameDashboardStats } from "@/services/game/gameService"
+import { fetchLeaderboardStats } from "@/services/community/communityServices"
 
 interface LeaderboardEntry {
   rank: number
@@ -32,10 +33,19 @@ export default function GameLeaderboardPreview({
   useEffect(() => {
     const loadStats = async () => {
       try {
-        const dashboardData = await fetchGameDashboardStats()
-        setEntries(dashboardData?.daily_stats || [])
+        const res = await fetchLeaderboardStats('earners', 'all', 4, 1, 'all')
+        if (res?.success && res?.data) {
+          const mapped = res.data.map((u: any, idx: number) => ({
+            rank: idx + 1,
+            username: u.name || u.username || 'Anon',
+            totalEarned: u.earnings || 0,
+            gamesCount: 0,
+            profileImage: typeof u.avatar === 'string' ? u.avatar : u.avatar?.url
+          }))
+          setEntries(mapped)
+        }
       } catch (error) {
-        console.error("Failed to load game leaderboard", error)
+        console.error("Failed to load global game leaderboard", error)
       } finally {
         setLoading(false)
       }
@@ -99,11 +109,21 @@ export default function GameLeaderboardPreview({
                 key={`${entry.rank}-${entry.username}`}
                 className="flex flex-col gap-3 rounded-2xl border border-white/6 bg-[#120c1f] p-4 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="text-sm font-black text-violet-300">#{entry.rank}</span>
+                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                  <span className="w-6 text-center text-sm font-black text-violet-300">#{entry.rank}</span>
+                  <Avatar className="h-10 w-10 border border-white/10 transition-colors group-hover:border-primary/50">
+                    <AvatarImage src={entry.profileImage || undefined} />
+                    <AvatarFallback className="bg-secondary text-xs">
+                      {entry.username?.charAt(0) || "U"}
+                    </AvatarFallback>
+                  </Avatar>
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-white">{entry.username}</p>
-                    <p className="text-xs text-gray-400">{entry.gamesCount} games played</p>
+                    <Link
+                      href={`/users/${entry.username}`}
+                      className="hover:underline decoration-primary/50 underline-offset-2"
+                    >
+                      <p className="truncate text-sm sm:text-base font-bold text-white">{entry.username}</p>
+                    </Link>
                   </div>
                 </div>
 

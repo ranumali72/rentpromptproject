@@ -103,7 +103,7 @@ function FeaturedBanner({ game }: { game: (typeof featuredGames)[number] }) {
         </div>
 
         <div className="relative mx-auto flex w-full max-w-[560px] justify-center lg:justify-end">
-          <div className={`relative h-[300px] w-full max-w-[520px] md:h-[360px]`}>
+          <div className={`relative h-[220px] sm:h-[300px] w-full max-w-[520px] md:h-[360px]`}>
             <div className="absolute inset-0 flex flex-col justify-between p-2 md:p-4">
               <div className="flex justify-between gap-4">
                 {game.artCards.slice(0, 2).map((item) => {
@@ -111,23 +111,23 @@ function FeaturedBanner({ game }: { game: (typeof featuredGames)[number] }) {
                   return (
                     <div
                       key={item.label}
-                      className={`flex h-24 w-24 sm:h-28 sm:w-28 -rotate-6 items-center justify-center rounded-3xl ${item.tone} shadow-xl backdrop-blur-md transition-all duration-500 first:rotate-[-6deg] last:rotate-[6deg] group-hover:-rotate-3 group-hover:scale-110 md:h-32 md:w-32`}
+                      className={`flex h-16 w-16 sm:h-24 sm:w-24 -rotate-6 items-center justify-center rounded-2xl sm:rounded-3xl ${item.tone} shadow-xl backdrop-blur-md transition-all duration-500 first:rotate-[-6deg] last:rotate-[6deg] group-hover:-rotate-3 group-hover:scale-110 md:h-32 md:w-32`}
                     >
-                      <Icon className="h-10 w-10 text-gray-300 transition-colors duration-300 group-hover:text-white" />
+                      <Icon className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 text-gray-300 transition-colors duration-300 group-hover:text-white" />
                     </div>
                   )
                 })}
               </div>
 
-              <div className="relative z-20 mx-auto flex w-[90%] sm:w-[85%] items-center justify-center rounded-[2rem] border border-white/10 bg-[#0b1121]/80 px-6 py-5 text-center shadow-[0_20px_40px_rgba(0,0,0,0.4)] backdrop-blur-xl transition-transform duration-500 group-hover:-translate-y-2 group-hover:scale-105 group-hover:border-white/20 group-hover:bg-[#0b1121]/90">
+              <div className="relative z-20 mx-auto flex w-[90%] sm:w-[85%] items-center justify-center rounded-2xl sm:rounded-[2rem] border border-white/10 bg-[#0b1121]/80 px-4 py-3 sm:px-6 sm:py-5 text-center shadow-[0_20px_40px_rgba(0,0,0,0.4)] backdrop-blur-xl transition-transform duration-500 group-hover:-translate-y-2 group-hover:scale-105 group-hover:border-white/20 group-hover:bg-[#0b1121]/90">
                 <div>
-                  <div className="flex items-center justify-center gap-3">
-                    <div className={`inline-flex rounded-2xl bg-gradient-to-br p-3 text-white shadow-lg ${game.iconWrap}`}>
-                      <game.headerIcon className="h-6 w-6" />
+                  <div className="flex items-center justify-center gap-2 sm:gap-3">
+                    <div className={`inline-flex rounded-xl sm:rounded-2xl bg-gradient-to-br p-2 sm:p-3 text-white shadow-lg ${game.iconWrap}`}>
+                      <game.headerIcon className="h-4 w-4 sm:h-6 sm:w-6" />
                     </div>
-                    <p className="text-2xl sm:text-3xl font-black text-white md:text-3xl">{game.name}</p>
+                    <p className="text-xl sm:text-2xl font-black text-white md:text-3xl">{game.name}</p>
                   </div>
-                  <p className="mt-2 text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#845cf6]">{game.badge}</p>
+                  <p className="mt-1 sm:mt-2 text-[8px] sm:text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] text-[#845cf6]">{game.badge}</p>
                 </div>
               </div>
 
@@ -137,9 +137,9 @@ function FeaturedBanner({ game }: { game: (typeof featuredGames)[number] }) {
                   return (
                     <div
                       key={item.label}
-                      className={`flex h-24 w-24 sm:h-28 sm:w-28 rotate-6 items-center justify-center rounded-3xl ${item.tone} shadow-xl backdrop-blur-md transition-all duration-500 first:rotate-[-6deg] last:rotate-[8deg] group-hover:rotate-3 group-hover:scale-110 md:h-32 md:w-32`}
+                      className={`flex h-16 w-16 sm:h-24 sm:w-24 rotate-6 items-center justify-center rounded-2xl sm:rounded-3xl ${item.tone} shadow-xl backdrop-blur-md transition-all duration-500 first:rotate-[-6deg] last:rotate-[8deg] group-hover:rotate-3 group-hover:scale-110 md:h-32 md:w-32`}
                     >
-                      <Icon className="h-10 w-10 text-gray-300 transition-colors duration-300 group-hover:text-white" />
+                      <Icon className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 text-gray-300 transition-colors duration-300 group-hover:text-white" />
                     </div>
                   )
                 })}
@@ -236,8 +236,8 @@ export default function AiGamesHub() {
                   onClick={() => scrollToIndex(index)}
                   className={`rounded-full border transition-all duration-300 ${
                     activeIndex === index
-                      ? "h-3.5 w-3.5 border-white/70 bg-white/90"
-                      : "h-3.5 w-3.5 border-white/30 bg-white/35 hover:bg-white/55"
+                      ? "h-1.5 w-1.5 sm:h-2 sm:w-2 md:h-2.5 md:w-2.5 border-white/70 bg-white/90"
+                      : "h-1.5 w-1.5 sm:h-2 sm:w-2 md:h-2.5 md:w-2.5 border-white/30 bg-white/35 hover:bg-white/55"
                   }`}
                   aria-label={`Go to ${game.name}`}
                 />
@@ -277,8 +277,8 @@ export default function AiGamesHub() {
 
       <GameLeaderboardPreview
         className="mt-12"
-        title="Say What You See Leaderboard"
-        description="Shareable daily rankings from the current image prompt challenge."
+        title="Global AI Games Leaderboard"
+        description="Top 4 earners across Community Action, Prompt Battles, and image challenges."
       />
     </div>
   )
