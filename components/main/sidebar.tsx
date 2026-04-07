@@ -51,8 +51,8 @@ export function SidebarComponent() {
         icon: <Users className="h-4 w-4" />,
       },
       {
-        label: "AI Game",
-        href: "/ai-game",
+        label: "AI Games",
+        href: "/ai-games",
         icon: <Gamepad2 className="h-4 w-4" />,
       },
       {
