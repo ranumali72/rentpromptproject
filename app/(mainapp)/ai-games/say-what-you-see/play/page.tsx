@@ -96,7 +96,7 @@ export default function GamePlayPage() {
     const raw = sessionStorage.getItem("gameRound")
     if (!raw) {
       toast.error("No active round found. Please start a new game.")
-      router.replace("/ai-game")
+      router.replace("/ai-games")
       return
     }
     setRoundData(JSON.parse(raw))
@@ -134,7 +134,7 @@ export default function GamePlayPage() {
     } else if (phase === "writing") {
       toast.error("⏰ Time's up and no prompt entered — round forfeited.")
       sessionStorage.removeItem("gameRound")
-      router.replace("/ai-game")
+      router.replace("/ai-games")
     }
   }, [phase, userPrompt])
 
@@ -145,7 +145,7 @@ export default function GamePlayPage() {
       const result = await compareGameRound(roundData.roundId)
       sessionStorage.removeItem("gameRound")
       sessionStorage.setItem("gameResult", JSON.stringify({ ...result, userPrompt }))
-      router.push(`/ai-game/result`)
+      router.push(`/ai-games/result`)
     } catch (err: any) {
       toast.error(err.message || "Comparison failed")
       setPhase("ready")
