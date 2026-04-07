@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
@@ -638,16 +638,41 @@ const TOP_CARDS = [
   },
 ];
 
+const JOULES_STEP = {
+  kind: "joules",
+  glow: "#7c3aed",
+  tagColor: "text-violet-400",
+  tag: "JOULES SYSTEM",
+  title: "Joules system powers every transaction.",
+  desc: "Buy in INR via UPI or USD via card. No forex friction, no failed transactions, no minimum spend. Earn back by selling, winning, and building.",
+};
+
+const FEATURE_STEPS = [JOULES_STEP, ...TOP_CARDS];
+
 // ─── Main Section ─────────────────────────────────────────────────────────────
 export default function FixesSection() {
-  return (
-    <section className="relative w-full bg-[#04060f] text-white px-6 md:px-16 py-24 overflow-hidden">
-      {/* Ambient glows */}
-      <div className="absolute top-1/4 left-1/3 w-[500px] h-[500px] rounded-full bg-violet-700/7 blur-[150px] pointer-events-none" />
-      <div className="absolute bottom-1/3 right-1/4 w-[400px] h-[400px] rounded-full bg-cyan-600/6 blur-[140px] pointer-events-none" />
-      <div className="absolute top-2/3 left-1/5 w-[300px] h-[300px] rounded-full bg-blue-700/5 blur-[120px] pointer-events-none" />
+  const [activeFeatureIndex, setActiveFeatureIndex] = useState(0);
+  const activeFeature = FEATURE_STEPS[activeFeatureIndex];
+  const [isFeatureHovered, setIsFeatureHovered] = useState(false);
 
-      <div className="max-w-7xl mx-auto relative">
+  useEffect(() => {
+    if (isFeatureHovered) return;
+
+    const intervalId = window.setInterval(() => {
+      setActiveFeatureIndex((currentIndex) => (currentIndex + 1) % FEATURE_STEPS.length);
+    }, 4200);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [isFeatureHovered]);
+
+  return (
+    <section className="relative overflow-hidden bg-background px-6 py-24 text-white md:px-12 lg:px-16">
+      <div className="pointer-events-none absolute left-10 top-20 h-64 w-64 rounded-full bg-violet-700/10 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-10 right-10 h-72 w-72 rounded-full bg-blue-600/10 blur-3xl" />
+
+      <div className="relative mx-auto max-w-6xl">
 
         {/* ── HEADER ── */}
         <motion.div
@@ -667,96 +692,230 @@ export default function FixesSection() {
           <p className="text-white/45 mt-5 max-w-2xl text-base leading-relaxed">
             One platform where you access all tools, create in one place, and make real money on your best work.
           </p>
-          <p className="text-secondary-foreground font-semibold mt-3 text-sm">
-            Buy in Joules · Spend in Joules · Earn in Joules · Cash out in your currency.
-          </p>
         </motion.div>
 
-        {/* ── TOP 3 FLOATING CARDS ── */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6" style={{ perspective: "1200px" }}>
-          {TOP_CARDS.map((card, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.55, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <TiltCard glowColor={card.glow} floatDelay={card.floatDelay} floatAmp={6} className="h-full min-h-[360px]">
-                <div className="p-6 md:p-7 flex flex-col h-full gap-4">
-                  {/* Visual area */}
-                  <div className="h-44 flex-shrink-0 flex items-center justify-center overflow-hidden">
-                    {card.visual}
-                  </div>
-                  {/* Text */}
-                  <div className="flex flex-col gap-2 flex-1 justify-end">
-                    <span className={`text-[10px] font-bold tracking-widest ${card.tagColor}`}>{card.tag}</span>
-                    <h3 className="text-base md:text-lg font-bold text-white leading-snug">{card.title}</h3>
-                    <p className="text-white/50 text-sm leading-relaxed">{card.desc}</p>
-                  </div>
-                </div>
-              </TiltCard>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* ── BOTTOM POWER CONSOLE ── */}
         <motion.div
-          initial={{ opacity: 0, y: 48 }}
+          initial={{ opacity: 0, y: 42 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mb-6"
         >
-          <TiltCard glowColor="#7c3aed" floatAmp={4} floatDelay={0.5} className="min-h-[320px]">
-            <div className="p-6 md:p-8 grid md:grid-cols-2 gap-8 items-center h-full">
+          <motion.div
+            className="relative origin-top pt-16 md:pt-20"
+            style={{ transformOrigin: "50% 0%" }}
+            animate={{
+              rotate: [0, 0.95, 0, -0.95, 0],
+              y: [0, 2, 0, -2, 0],
+            }}
+            transition={{
+              duration: 8,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+          >
+            <div className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2">
+              <div className="relative inline-flex w-max max-w-none items-center justify-center rounded-full border border-white/12 bg-[linear-gradient(180deg,rgba(12,14,30,0.94),rgba(23,12,46,0.88)_100%)] px-4 py-3 text-center text-[10px] font-semibold text-white/78 shadow-[0_24px_60px_-36px_rgba(124,58,237,0.45)] sm:px-5 sm:text-xs md:px-7 md:text-sm">
+                <div className="absolute inset-0 rounded-full bg-gradient-to-b from-white/[0.05] to-transparent" />
+                <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+                <span className="relative z-10 whitespace-nowrap">
+                  Buy in Joules · Spend in Joules · Earn in Joules · Cash out in your currency.
+                </span>
+              </div>
+            </div>
 
-              {/* LEFT — Joules Core */}
-              <div className="flex flex-col items-center">
-                <JoulesCore />
-                <div className="text-center mt-2">
-                  <h3 className="text-xl md:text-2xl font-bold text-white">Joules — one currency that runs it all.</h3>
-                  <p className="text-white/45 text-sm mt-2 leading-relaxed max-w-sm mx-auto">
-                    Buy in INR via UPI or USD via card. No forex friction, no failed transactions, no minimum spend. Earn back by selling, winning, and building.
-                  </p>
+            <TiltCard
+              glowColor={activeFeature.glow}
+              floatDelay={0.15}
+              floatAmp={4}
+              className="min-h-[320px]"
+            >
+              <div
+                className="flex h-full flex-col gap-5 p-5 md:p-7"
+                onMouseEnter={() => setIsFeatureHovered(true)}
+                onMouseLeave={() => setIsFeatureHovered(false)}
+              >
+                <div className="border-b border-white/8 pb-4">
+                  <div className="-mx-1 overflow-x-auto no-scrollbar px-1 pb-1 md:mx-0 md:overflow-visible md:px-0">
+                    <div className="flex w-max min-w-full gap-2.5 md:grid md:w-full md:min-w-0 md:grid-cols-4 md:gap-2">
+                      {FEATURE_STEPS.map((card, index) => {
+                        const isActive = index === activeFeatureIndex;
+
+                        return (
+                          <button
+                            key={card.title}
+                            type="button"
+                            onClick={() => setActiveFeatureIndex(index)}
+                            onMouseEnter={() => setActiveFeatureIndex(index)}
+                            className={cn(
+                              "min-w-[160px] rounded-[16px] border px-3 py-2.5 text-left transition-all duration-300 md:min-w-0 md:w-full",
+                              isActive
+                                ? "bg-white/[0.06]"
+                                : "border-white/8 bg-white/[0.02] hover:bg-white/[0.04]"
+                            )}
+                            style={
+                              isActive
+                                ? {
+                                    borderColor: `${card.glow}80`,
+                                    boxShadow: `0 0 0 1px ${card.glow}35, 0 24px 60px -42px ${card.glow}55`,
+                                  }
+                                : undefined
+                            }
+                          >
+                            <div className="flex items-start gap-3">
+                              <span
+                                className="mt-1 h-2.5 w-2.5 flex-shrink-0 rounded-full"
+                                style={{
+                                  background: isActive ? card.glow : "rgba(255,255,255,0.22)",
+                                  boxShadow: isActive ? `0 0 12px ${card.glow}` : "none",
+                                }}
+                              />
+                              <div className="min-w-0">
+                                <div className="text-[11px] font-bold tracking-[0.2em] text-white/35">
+                                  {String(index + 1).padStart(2, "0")}
+                                </div>
+                                <h4 className="mt-1 overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold leading-snug text-white md:text-[14px]">
+                                  {card.title}
+                                </h4>
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid flex-1 grid-cols-1 gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+                  {activeFeature.kind === "joules" ? (
+                    <>
+                      <motion.div
+                        key={`joules-visual-${activeFeatureIndex}`}
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                        className="flex h-full flex-col items-center justify-center rounded-[24px] border border-white/10 bg-black/20 p-5"
+                      >
+                        <JoulesCore />
+                        <div className="mt-1 text-center">
+                          <span className="text-[11px] font-bold tracking-[0.2em] text-violet-400">
+                            {activeFeature.tag}
+                          </span>
+                          <h4 className="mt-3 text-xl font-semibold leading-tight text-white md:text-[1.7rem]">
+                            One currency that runs it all.
+                          </h4>
+                          <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-white/50 md:text-sm">
+                            {activeFeature.desc}
+                          </p>
+                        </div>
+                      </motion.div>
+
+                      <motion.div
+                        key={`joules-content-${activeFeatureIndex}`}
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                        className="rounded-[22px] border border-white/10 bg-black/20 p-5"
+                      >
+                        <span className={cn("text-[11px] font-bold tracking-[0.2em]", activeFeature.tagColor)}>
+                          {activeFeature.tag}
+                        </span>
+                        <h4 className="mt-3 text-xl font-semibold leading-tight text-white md:text-[1.8rem]">
+                          {activeFeature.title}
+                        </h4>
+                        <p className="mt-3 text-[13px] leading-relaxed text-white/55 md:text-sm">
+                          {activeFeature.desc}
+                        </p>
+
+                        <div className="mt-5 grid grid-cols-2 gap-3" style={{ perspective: "800px" }}>
+                          {ACTION_CARDS.map((action, i) => {
+                            const cardContent = (
+                              <TiltCard
+                                glowColor={action.glow}
+                                floatDelay={i * 0.5}
+                                floatAmp={5}
+                                className="h-full cursor-pointer transition-transform hover:scale-[1.02] active:scale-95"
+                              >
+                                <div className="p-4 flex flex-col gap-1 h-full min-h-[130px]">
+                                  <span className={`text-xs font-black tracking-widest ${action.labelColor}`}>{action.label}</span>
+                                  <p className="text-white/50 text-[11px] leading-relaxed flex-1">{action.text}</p>
+                                  {action.visual}
+                                </div>
+                              </TiltCard>
+                            );
+
+                            return (
+                              <motion.div
+                                key={action.label}
+                                initial={{ opacity: 0, y: 24 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.45, delay: 0.1 + i * 0.08 }}
+                              >
+                                <Link href={action.href} className="block h-full">
+                                  {cardContent}
+                                </Link>
+                              </motion.div>
+                            );
+                          })}
+                        </div>
+                      </motion.div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))] p-5 md:min-h-[310px]">
+                        <motion.div
+                          key={`visual-${activeFeatureIndex}`}
+                          initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                          className="flex h-full w-full items-center justify-center overflow-hidden"
+                        >
+                          {"visual" in activeFeature ? activeFeature.visual : null}
+                        </motion.div>
+                      </div>
+
+                      <motion.div
+                        key={`content-${activeFeatureIndex}`}
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                        className="rounded-[22px] border border-white/10 bg-black/20 p-5"
+                      >
+                        <span className={cn("text-[11px] font-bold tracking-[0.2em]", activeFeature.tagColor)}>
+                          {activeFeature.tag}
+                        </span>
+                        <h4 className="mt-3 text-xl font-semibold leading-tight text-white md:text-[1.8rem]">
+                          {activeFeature.title}
+                        </h4>
+                        <p className="mt-3 text-[13px] leading-relaxed text-white/55 md:text-sm">
+                          {activeFeature.desc}
+                        </p>
+
+                        <div className="mt-5 flex items-center gap-2">
+                          {FEATURE_STEPS.map((card, index) => (
+                            <span
+                              key={`${card.tag}-${index}`}
+                              className="h-2.5 w-2.5 rounded-full transition-all duration-300"
+                              style={{
+                                background:
+                                  index === activeFeatureIndex
+                                    ? card.glow
+                                    : "rgba(255,255,255,0.15)",
+                                boxShadow:
+                                  index === activeFeatureIndex
+                                    ? `0 0 12px ${card.glow}`
+                                    : "none",
+                              }}
+                            />
+                          ))}
+                        </div>
+                      </motion.div>
+                    </>
+                  )}
                 </div>
               </div>
-
-              {/* RIGHT — 4 Action Cards */}
-              <div className="grid grid-cols-2 gap-3" style={{ perspective: "800px" }}>
-                {ACTION_CARDS.map((action, i) => {
-                  const cardContent = (
-                    <TiltCard 
-                      glowColor={action.glow} 
-                      floatDelay={i * 0.5} 
-                      floatAmp={5} 
-                      className="h-full cursor-pointer transition-transform hover:scale-[1.02] active:scale-95"
-                    >
-                      <div className="p-4 flex flex-col gap-1 h-full min-h-[130px]">
-                        <span className={`text-xs font-black tracking-widest ${action.labelColor}`}>{action.label}</span>
-                        <p className="text-white/50 text-[11px] leading-relaxed flex-1">{action.text}</p>
-                        {action.visual}
-                      </div>
-                    </TiltCard>
-                  );
-
-                  return (
-                    <motion.div
-                      key={action.label}
-                      initial={{ opacity: 0, y: 24 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.45, delay: 0.3 + i * 0.08 }}
-                    >
-                      <Link href={action.href} className="block h-full">
-                        {cardContent}
-                      </Link>
-                    </motion.div>
-                  );
-                })}
-              </div>
-
-            </div>
-          </TiltCard>
+            </TiltCard>
+          </motion.div>
         </motion.div>
 
       </div>
