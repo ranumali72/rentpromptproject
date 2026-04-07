@@ -1,14 +1,32 @@
-import React from 'react';
+import React from "react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, Share2, Bookmark, MoreVertical, Copy, ExternalLink, Globe, Pin, RefreshCw, Pencil, Volume2 } from "lucide-react";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import {
+  Download,
+  Share2,
+  Bookmark,
+  MoreVertical,
+  Copy,
+  ExternalLink,
+  Globe,
+  Pin,
+  RefreshCw,
+  Pencil,
+  Volume2,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { TextOutputFormatter } from "@/components/generate/TextOutputFormatter";
 import { WebSearchSources } from "@/components/generate/WebSearchSources";
 import { Message } from "./MultiGenChatbot"; // Ensure this is exported from parent or types file
-import axios from 'axios';
+import axios from "axios";
 
 interface MessageListProps {
   messages: Message[];
@@ -25,8 +43,12 @@ interface MessageListProps {
   selectedModel?: any; // For image pinning validation
 }
 
-const MediaLoadingPlaceholder = ({ type }: { type: 'image' | 'video' | 'audio' | 'text' }) => {
-  if (type === 'audio') {
+const MediaLoadingPlaceholder = ({
+  type,
+}: {
+  type: "image" | "video" | "audio" | "text";
+}) => {
+  if (type === "audio") {
     return (
       <div className="relative w-full h-32 max-w-sm overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-900/20 via-teal-900/10 to-cyan-900/20 border border-emerald-500/20 shadow-2xl">
         {/* Animated background glow */}
@@ -45,13 +67,13 @@ const MediaLoadingPlaceholder = ({ type }: { type: 'image' | 'video' | 'audio' |
             <motion.div
               key={i}
               animate={{
-                height: ['20%', `${30 + Math.random() * 60}%`, '20%']
+                height: ["20%", `${30 + Math.random() * 60}%`, "20%"],
               }}
               transition={{
                 duration: 0.8 + Math.random() * 0.4,
                 repeat: Infinity,
                 ease: "easeInOut",
-                delay: i * 0.1
+                delay: i * 0.1,
               }}
               className="w-1.5 bg-gradient-to-t from-emerald-400 via-teal-400 to-cyan-300 rounded-full"
             />
@@ -82,26 +104,26 @@ const MediaLoadingPlaceholder = ({ type }: { type: 'image' | 'video' | 'audio' |
     );
   }
 
-  if (type === 'video') {
+  if (type === "video") {
     return (
       <div className="relative w-full aspect-video max-w-2xl overflow-hidden rounded-2xl bg-gradient-to-br from-purple-900/20 via-violet-900/10 to-indigo-900/20 border border-purple-500/20 shadow-2xl">
         {/* Animated gradient orbs */}
         <motion.div
           animate={{
-            x: ['-20%', '120%'],
-            y: ['-20%', '120%'],
+            x: ["-20%", "120%"],
+            y: ["-20%", "120%"],
             scale: [1, 1.5, 1],
-            rotate: [0, 360]
+            rotate: [0, 360],
           }}
           transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
           className="absolute w-64 h-64 bg-gradient-to-br from-purple-500/30 to-violet-500/20 rounded-full blur-3xl"
         />
         <motion.div
           animate={{
-            x: ['120%', '-20%'],
-            y: ['120%', '-20%'],
+            x: ["120%", "-20%"],
+            y: ["120%", "-20%"],
             scale: [1.5, 1, 1.5],
-            rotate: [360, 0]
+            rotate: [360, 0],
           }}
           transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
           className="absolute w-64 h-64 bg-gradient-to-br from-indigo-500/30 to-blue-500/20 rounded-full blur-3xl"
@@ -151,15 +173,17 @@ const MediaLoadingPlaceholder = ({ type }: { type: 'image' | 'video' | 'audio' |
 
   // Default for image/text
   return (
-    <div className={cn(
-      "relative w-full overflow-hidden rounded-2xl bg-white/[0.02] border border-white/5 shadow-2xl",
-      type === 'audio' ? "h-20 max-w-sm" : "aspect-square max-w-lg"
-    )}>
+    <div
+      className={cn(
+        "relative w-full overflow-hidden rounded-2xl bg-white/[0.02] border border-white/5 shadow-2xl",
+        type === "audio" ? "h-20 max-w-sm" : "aspect-square max-w-lg",
+      )}
+    >
       <motion.div
         animate={{
           opacity: [0.4, 0.6, 0.4],
           scale: [1, 1.1, 1],
-          rotate: [0, 90, 180, 270, 360]
+          rotate: [0, 90, 180, 270, 360],
         }}
         transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
         className="absolute -inset-[50%] bg-gradient-to-br from-indigo-500/20 via-fuchsia-500/10 to-blue-500/20 blur-[100px]"
@@ -167,8 +191,8 @@ const MediaLoadingPlaceholder = ({ type }: { type: 'image' | 'video' | 'audio' |
 
       <motion.div
         animate={{
-          x: ['-100%', '100%'],
-          y: ['-100%', '100%']
+          x: ["-100%", "100%"],
+          y: ["-100%", "100%"],
         }}
         transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
         className="absolute inset-0 bg-gradient-to-br from-transparent via-white/[0.03] to-transparent z-10"
@@ -192,7 +216,7 @@ const MediaLoadingPlaceholder = ({ type }: { type: 'image' | 'video' | 'audio' |
           transition={{ duration: 2, repeat: Infinity }}
           className="text-[10px] text-white/40 font-bold uppercase tracking-[0.2em]"
         >
-          Creating {type === 'text' ? 'response' : type}...
+          Creating {type === "text" ? "response" : type}...
         </motion.p>
       </div>
     </div>
@@ -216,76 +240,105 @@ export const MessageList: React.FC<MessageListProps> = ({
   // Helper function to handle image pinning with model validation
   const handlePinImage = (imageContent: string) => {
     // Check if model supports image input
-    const modelSupportsImages = selectedModel?.imageinput || selectedModel?.imageinputopt;
-    
+    const modelSupportsImages =
+      selectedModel?.imageinput || selectedModel?.imageinputopt;
+
     if (!modelSupportsImages) {
-      toast.error("This model does not support image input. Please change to a vision-enabled model to use pinned images.");
+      toast.error(
+        "This model does not support image input. Please change to a vision-enabled model to use pinned images.",
+      );
       return;
     }
-    
-    const pinnedItem = { id: Date.now().toString(), type: 'image', content: imageContent };
-    setPinnedContexts(prev => [...prev, pinnedItem]);
-    toast.success('Pinned to context');
+
+    setAttachedImages([imageContent]);
+    toast.success("Pinned as input");
   };
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3 md:px-4 pt-20 md:pt-4 pb-4 space-y-6 w-full md:max-w-5xl mx-auto z-10">
       {(messages || []).map((msg, idx) => (
-        <div key={idx} className={cn("flex flex-col gap-1 animate-in fade-in slide-in-from-bottom-2", msg.role === "user" ? "items-end" : "items-start")}>
-
+        <div
+          key={idx}
+          className={cn(
+            "flex flex-col gap-1 animate-in fade-in slide-in-from-bottom-2",
+            msg.role === "user" ? "items-end" : "items-start",
+          )}
+        >
           {/* Content Bubble */}
-          <div className={cn(
-            "rounded-2xl shadow-sm max-w-[95%] md:max-w-[85%]",
-            msg.role === "user"
-              ? "bg-white/[0.05] border border-white/10 text-white rounded-2xl px-4 py-2"
-              : (msg.type === "image" || msg.type === "audio" || msg.type === "video")
-                ? "p-0 bg-transparent border-0 shadow-none" // No wrapper for media
-                : "bg-transparent border-0 shadow-none p-0" // Removed card style for Assistant Text
-          )}>
+          <div
+            className={cn(
+              "rounded-2xl shadow-sm max-w-[95%] md:max-w-[85%]",
+              msg.role === "user"
+                ? "bg-white/[0.05] border border-white/10 text-white rounded-2xl px-4 py-2"
+                : msg.type === "image" ||
+                    msg.type === "audio" ||
+                    msg.type === "video"
+                  ? "p-0 bg-transparent border-0 shadow-none" // No wrapper for media
+                  : "bg-transparent border-0 shadow-none p-0", // Removed card style for Assistant Text
+            )}
+          >
             {/* User Content Check (Image + Video + Text) */}
-            {msg.role === "user" && (
-              // Check for images/video in content (current session) OR in attachments (loaded history)
-              (typeof msg.content === 'object' && (msg.content.image || msg.content.images?.length > 0 || msg.content.video)) ||
-              (msg.attachments && msg.attachments.some((a: any) => (a.type === 'image' || a.type === 'video') && a.url))
-            ) ? (
+            {msg.role === "user" &&
+            // Check for images/video in content (current session) OR in attachments (loaded history)
+            ((typeof msg.content === "object" &&
+              (msg.content.image ||
+                msg.content.images?.length > 0 ||
+                msg.content.video)) ||
+              (msg.attachments &&
+                msg.attachments.some(
+                  (a: any) =>
+                    (a.type === "image" || a.type === "video") && a.url,
+                ))) ? (
               <div className="flex flex-col gap-2">
                 {/* Media row: images + video side by side on md+, stacked on mobile */}
-                {(
-                  (typeof msg.content === 'object' && (msg.content.images?.length > 0 || msg.content.image || msg.content.video)) ||
-                  (msg.attachments && msg.attachments.some((a: any) => (a.type === 'image' || a.type === 'video') && a.url))
-                ) && (
+                {((typeof msg.content === "object" &&
+                  (msg.content.images?.length > 0 ||
+                    msg.content.image ||
+                    msg.content.video)) ||
+                  (msg.attachments &&
+                    msg.attachments.some(
+                      (a: any) =>
+                        (a.type === "image" || a.type === "video") && a.url,
+                    ))) && (
                   <div className="flex flex-col md:flex-row flex-wrap gap-2">
                     {/* Images from content (current session: base64) */}
-                    {typeof msg.content === 'object' && (msg.content.images?.length > 0 || msg.content.image) && (
-                      <>
-                        {(msg.content.images && msg.content.images.length > 0
-                          ? msg.content.images
-                          : [msg.content.image].filter(Boolean)
-                        ).map((imgUrl: string, imgIdx: number) => (
+                    {typeof msg.content === "object" &&
+                      (msg.content.images?.length > 0 || msg.content.image) && (
+                        <>
+                          {(msg.content.images && msg.content.images.length > 0
+                            ? msg.content.images
+                            : [msg.content.image].filter(Boolean)
+                          ).map((imgUrl: string, imgIdx: number) => (
+                            <img
+                              key={imgIdx}
+                              src={imgUrl}
+                              alt={`User Upload ${imgIdx + 1}`}
+                              className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0"
+                            />
+                          ))}
+                        </>
+                      )}
+
+                    {/* Images from attachments (chat reload: no content images) */}
+                    {!(
+                      typeof msg.content === "object" &&
+                      (msg.content.images?.length > 0 || msg.content.image)
+                    ) &&
+                      msg.attachments
+                        ?.filter((a: any) => a.type === "image" && a.url)
+                        .map((attachment: any, imgIdx: number) => (
                           <img
-                            key={imgIdx}
-                            src={imgUrl}
-                            alt={`User Upload ${imgIdx + 1}`}
+                            key={`att-img-${imgIdx}`}
+                            src={attachment.url}
+                            alt={
+                              attachment.name || `Attached Image ${imgIdx + 1}`
+                            }
                             className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0"
                           />
                         ))}
-                      </>
-                    )}
-
-                    {/* Images from attachments (chat reload: no content images) */}
-                    {!(typeof msg.content === 'object' && (msg.content.images?.length > 0 || msg.content.image)) &&
-                      msg.attachments?.filter((a: any) => a.type === 'image' && a.url).map((attachment: any, imgIdx: number) => (
-                        <img
-                          key={`att-img-${imgIdx}`}
-                          src={attachment.url}
-                          alt={attachment.name || `Attached Image ${imgIdx + 1}`}
-                          className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0"
-                        />
-                      ))
-                    }
 
                     {/* Video from content (current session) */}
-                    {typeof msg.content === 'object' && msg.content.video && (
+                    {typeof msg.content === "object" && msg.content.video && (
                       <div className="relative rounded-lg overflow-hidden border border-violet-500/30 bg-black/40 w-[200px] flex-shrink-0">
                         <video
                           src={msg.content.video}
@@ -300,31 +353,41 @@ export const MessageList: React.FC<MessageListProps> = ({
                     )}
 
                     {/* Video from attachments (chat reload) */}
-                    {!(typeof msg.content === 'object' && msg.content.video) &&
-                      msg.attachments?.filter((a: any) => a.type === 'video' && a.url).map((attachment: any, vidIdx: number) => (
-                        <div key={`att-vid-${vidIdx}`} className="relative rounded-lg overflow-hidden border border-violet-500/30 bg-black/40 w-[200px] flex-shrink-0">
-                          <video
-                            src={attachment.url}
-                            className="w-full max-h-[200px] object-cover rounded-lg"
-                            controls
-                            muted
-                          />
-                          <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-violet-300 font-medium uppercase tracking-wide">
-                            Video Input
+                    {!(typeof msg.content === "object" && msg.content.video) &&
+                      msg.attachments
+                        ?.filter((a: any) => a.type === "video" && a.url)
+                        .map((attachment: any, vidIdx: number) => (
+                          <div
+                            key={`att-vid-${vidIdx}`}
+                            className="relative rounded-lg overflow-hidden border border-violet-500/30 bg-black/40 w-[200px] flex-shrink-0"
+                          >
+                            <video
+                              src={attachment.url}
+                              className="w-full max-h-[200px] object-cover rounded-lg"
+                              controls
+                              muted
+                            />
+                            <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-violet-300 font-medium uppercase tracking-wide">
+                              Video Input
+                            </div>
                           </div>
-                        </div>
-                      ))
-                    }
+                        ))}
                   </div>
                 )}
 
                 {/* Display prompt text */}
                 <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">
-                  {typeof msg.content === 'object' ? msg.content.prompt : msg.content}
+                  {typeof msg.content === "object"
+                    ? msg.content.prompt
+                    : msg.content}
                 </p>
               </div>
             ) : (
-              msg.role === "user" && <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">{msg.content}</p>
+              msg.role === "user" && (
+                <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">
+                  {msg.content}
+                </p>
+              )
             )}
 
             {/* Assistant Content based on Type */}
@@ -334,28 +397,52 @@ export const MessageList: React.FC<MessageListProps> = ({
                   <div className="relative min-h-[2rem]">
                     {/* Web Sources - show above content */}
                     {msg.sources && msg.sources.length > 0 && (
-                      <WebSearchSources sources={msg.sources} className="mb-3" />
+                      <WebSearchSources
+                        sources={msg.sources}
+                        className="mb-3"
+                      />
                     )}
 
                     {/* Show loading animation when streaming but no content yet */}
-                    {isStreaming && idx === messages.length - 1 && (!msg.content || msg.content === "") ? (
+                    {isStreaming &&
+                    idx === messages.length - 1 &&
+                    (!msg.content || msg.content === "") ? (
                       <div className="flex items-center gap-3 py-2">
                         <div className="flex gap-1">
-                          <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: '0ms' }}></span>
-                          <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: '150ms' }}></span>
-                          <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: '300ms' }}></span>
+                          <span
+                            className="w-2 h-2 rounded-full bg-primary/60 animate-bounce"
+                            style={{ animationDelay: "0ms" }}
+                          ></span>
+                          <span
+                            className="w-2 h-2 rounded-full bg-primary/60 animate-bounce"
+                            style={{ animationDelay: "150ms" }}
+                          ></span>
+                          <span
+                            className="w-2 h-2 rounded-full bg-primary/60 animate-bounce"
+                            style={{ animationDelay: "300ms" }}
+                          ></span>
                         </div>
                         <span className="text-sm text-muted-foreground/80">
-                          {msg.sources && msg.sources.length > 0 ? "Analyzing sources..." : "Generating..."}
+                          {msg.sources && msg.sources.length > 0
+                            ? "Analyzing sources..."
+                            : "Generating..."}
                         </span>
                       </div>
                     ) : (
                       <>
-                        <TextOutputFormatter content={typeof msg.content === 'string' ? msg.content : JSON.stringify(msg.content)} />
+                        <TextOutputFormatter
+                          content={
+                            typeof msg.content === "string"
+                              ? msg.content
+                              : JSON.stringify(msg.content)
+                          }
+                        />
                         {/* Smooth blinking cursor for streaming */}
-                        {isStreaming && idx === messages.length - 1 && msg.role === "assistant" && (
-                          <span className="inline-block w-[3px] h-[1.2em] bg-primary animate-[pulse_1s_ease-in-out_infinite] ml-0.5 align-text-bottom rounded-[1px]" />
-                        )}
+                        {isStreaming &&
+                          idx === messages.length - 1 &&
+                          msg.role === "assistant" && (
+                            <span className="inline-block w-[3px] h-[1.2em] bg-primary animate-[pulse_1s_ease-in-out_infinite] ml-0.5 align-text-bottom rounded-[1px]" />
+                          )}
                       </>
                     )}
                   </div>
@@ -368,7 +455,10 @@ export const MessageList: React.FC<MessageListProps> = ({
                     <div className="relative max-w-lg w-full aspect-square">
                       <AnimatePresence mode="wait">
                         {(() => {
-                          const isValidUrl = msg.content && typeof msg.content === 'string' && msg.content.startsWith('http');
+                          const isValidUrl =
+                            msg.content &&
+                            typeof msg.content === "string" &&
+                            msg.content.startsWith("http");
                           return !isValidUrl;
                         })() ? (
                           <motion.div
@@ -393,7 +483,9 @@ export const MessageList: React.FC<MessageListProps> = ({
                               alt="AI Generated"
                               className="rounded-2xl w-full h-full object-cover shadow-2xl border border-white/10"
                               onLoad={(e) => {
-                                (e.target as HTMLImageElement).classList.add('opacity-100');
+                                (e.target as HTMLImageElement).classList.add(
+                                  "opacity-100",
+                                );
                               }}
                             />
 
@@ -414,7 +506,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                       <button
                         onClick={() => {
                           navigator.clipboard.writeText(msg.content);
-                          toast.success('URL copied!');
+                          toast.success("URL copied!");
                         }}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
                         title="Copy URL"
@@ -427,24 +519,24 @@ export const MessageList: React.FC<MessageListProps> = ({
                         <button
                           onClick={() => {
                             const prevUserMsg = messages[idx - 1];
-                            if (prevUserMsg && prevUserMsg.role === 'user') {
-                              
-                              // Load the GENERATED image as the new input image
-                              if (msg.content && typeof msg.content === 'string' && msg.content.startsWith('http')) {
-                                setAttachedImages([msg.content]);
-                                toast.success('Image loaded as input!');
-                              } else {
-                                // Fallback: load previous user images if generated image isn't available
-                                if (typeof prevUserMsg.content === 'object' && prevUserMsg.content.images) {
-                                  setAttachedImages(prevUserMsg.content.images);
-                                  toast.success('Previous image loaded as input!');
-                                } else if (typeof prevUserMsg.content === 'object' && prevUserMsg.content.image) {
-                                  setAttachedImages([prevUserMsg.content.image]);
-                                  toast.success('Previous image loaded as input!');
-                                } else {
-                                  toast.error('No output image to regenerate from');
-                                }
+                            if (prevUserMsg && prevUserMsg.role === "user") {
+                              const content =
+                                typeof prevUserMsg.content === "object"
+                                  ? prevUserMsg.content.prompt
+                                  : prevUserMsg.content;
+                              setPrompt(content);
+                              if (
+                                typeof prevUserMsg.content === "object" &&
+                                prevUserMsg.content.images
+                              ) {
+                                setAttachedImages(prevUserMsg.content.images);
+                              } else if (
+                                typeof prevUserMsg.content === "object" &&
+                                prevUserMsg.content.image
+                              ) {
+                                setAttachedImages([prevUserMsg.content.image]);
                               }
+                              toast.success("Prompt loaded!");
                             }
                           }}
                           className="p-1.5 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-primary transition-all"
@@ -458,7 +550,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                       <button
                         onClick={() => handlePinImage(msg.content)}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
-                        title="Pin to context"
+                        title="Pin as input"
                       >
                         <Pin className="w-4 h-4" />
                       </button>
@@ -478,17 +570,17 @@ export const MessageList: React.FC<MessageListProps> = ({
                           if (navigator.share) {
                             try {
                               await navigator.share({
-                                title: 'AI Generated Image',
-                                text: 'Check out this AI generated image!',
-                                url: msg.content
+                                title: "AI Generated Image",
+                                text: "Check out this AI generated image!",
+                                url: msg.content,
                               });
                             } catch (err) {
                               navigator.clipboard.writeText(msg.content);
-                              toast.success('Link copied!');
+                              toast.success("Link copied!");
                             }
                           } else {
                             navigator.clipboard.writeText(msg.content);
-                            toast.success('Link copied!');
+                            toast.success("Link copied!");
                           }
                         }}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
@@ -506,11 +598,9 @@ export const MessageList: React.FC<MessageListProps> = ({
                         asDropdownItem={false}
                         className="bg-transparent hover:bg-secondary/80 text-muted-foreground hover:text-foreground p-1.5 w-auto h-auto rounded-lg"
                         buttonProps={{
-                          children: <Bookmark className="w-4 h-4" />
+                          children: <Bookmark className="w-4 h-4" />,
                         }}
                       />
-
-
 
                       {/* More Options */}
                       <DropdownMenu>
@@ -521,7 +611,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start" className="w-48">
                           <DropdownMenuItem
-                            onClick={() => window.open(msg.content, '_blank')}
+                            onClick={() => window.open(msg.content, "_blank")}
                             className="gap-2 cursor-pointer"
                           >
                             <ExternalLink className="w-4 h-4" />
@@ -547,7 +637,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                     {/* Video Container */}
                     <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-purple-900/10 to-violet-900/10 shadow-2xl border border-purple-500/20">
                       <AnimatePresence mode="wait">
-                        {(!msg.content || !msg.content.startsWith('http')) ? (
+                        {!msg.content || !msg.content.startsWith("http") ? (
                           <motion.div
                             key="placeholder"
                             initial={{ opacity: 0 }}
@@ -586,7 +676,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                       <button
                         onClick={() => {
                           navigator.clipboard.writeText(msg.content);
-                          toast.success('URL copied!');
+                          toast.success("URL copied!");
                         }}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
                         title="Copy URL"
@@ -597,9 +687,13 @@ export const MessageList: React.FC<MessageListProps> = ({
                       {/* Pin */}
                       <button
                         onClick={() => {
-                          const pinnedItem = { id: Date.now().toString(), type: 'video', content: msg.content };
-                          setPinnedContexts(prev => [...prev, pinnedItem]);
-                          toast.success('Pinned!');
+                          const pinnedItem = {
+                            id: Date.now().toString(),
+                            type: "video",
+                            content: msg.content,
+                          };
+                          setPinnedContexts((prev) => [...prev, pinnedItem]);
+                          toast.success("Pinned!");
                         }}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
                         title="Pin"
@@ -622,17 +716,17 @@ export const MessageList: React.FC<MessageListProps> = ({
                           if (navigator.share) {
                             try {
                               await navigator.share({
-                                title: 'AI Generated Video',
-                                text: 'Check out this AI generated video!',
-                                url: msg.content
+                                title: "AI Generated Video",
+                                text: "Check out this AI generated video!",
+                                url: msg.content,
                               });
                             } catch (err) {
                               navigator.clipboard.writeText(msg.content);
-                              toast.success('Link copied!');
+                              toast.success("Link copied!");
                             }
                           } else {
                             navigator.clipboard.writeText(msg.content);
-                            toast.success('Link copied!');
+                            toast.success("Link copied!");
                           }
                         }}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
@@ -650,7 +744,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                         asDropdownItem={false}
                         className="bg-transparent hover:bg-secondary/80 text-muted-foreground hover:text-foreground p-1.5 w-auto h-auto rounded-lg"
                         buttonProps={{
-                          children: <Bookmark className="w-4 h-4" />
+                          children: <Bookmark className="w-4 h-4" />,
                         }}
                       />
 
@@ -663,7 +757,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start" className="w-48">
                           <DropdownMenuItem
-                            onClick={() => window.open(msg.content, '_blank')}
+                            onClick={() => window.open(msg.content, "_blank")}
                             className="gap-2 cursor-pointer"
                           >
                             <ExternalLink className="w-4 h-4" />
@@ -679,7 +773,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                 {msg.type === "audio" && (
                   <div className="w-full max-w-md space-y-2">
                     <AnimatePresence mode="wait">
-                      {(!msg.content || !msg.content.startsWith('http')) ? (
+                      {!msg.content || !msg.content.startsWith("http") ? (
                         <motion.div
                           key="placeholder"
                           initial={{ opacity: 0 }}
@@ -704,7 +798,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                             src={msg.content}
                             className="w-full relative z-10"
                             style={{
-                              filter: 'hue-rotate(150deg) saturate(1.2)',
+                              filter: "hue-rotate(150deg) saturate(1.2)",
                             }}
                           />
                         </motion.div>
@@ -722,7 +816,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                       <button
                         onClick={() => {
                           navigator.clipboard.writeText(msg.content);
-                          toast.success('URL copied!');
+                          toast.success("URL copied!");
                         }}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
                         title="Copy URL"
@@ -733,9 +827,13 @@ export const MessageList: React.FC<MessageListProps> = ({
                       {/* Pin */}
                       <button
                         onClick={() => {
-                          const pinnedItem = { id: Date.now().toString(), type: 'audio', content: msg.content };
-                          setPinnedContexts(prev => [...prev, pinnedItem]);
-                          toast.success('Pinned!');
+                          const pinnedItem = {
+                            id: Date.now().toString(),
+                            type: "audio",
+                            content: msg.content,
+                          };
+                          setPinnedContexts((prev) => [...prev, pinnedItem]);
+                          toast.success("Pinned!");
                         }}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
                         title="Pin"
@@ -758,17 +856,17 @@ export const MessageList: React.FC<MessageListProps> = ({
                           if (navigator.share) {
                             try {
                               await navigator.share({
-                                title: 'AI Generated Audio',
-                                text: 'Check out this AI generated audio!',
-                                url: msg.content
+                                title: "AI Generated Audio",
+                                text: "Check out this AI generated audio!",
+                                url: msg.content,
                               });
                             } catch (err) {
                               navigator.clipboard.writeText(msg.content);
-                              toast.success('Link copied!');
+                              toast.success("Link copied!");
                             }
                           } else {
                             navigator.clipboard.writeText(msg.content);
-                            toast.success('Link copied!');
+                            toast.success("Link copied!");
                           }
                         }}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
@@ -786,7 +884,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                         asDropdownItem={false}
                         className="bg-transparent hover:bg-secondary/80 text-muted-foreground hover:text-foreground p-1.5 w-auto h-auto rounded-lg"
                         buttonProps={{
-                          children: <Bookmark className="w-4 h-4" />
+                          children: <Bookmark className="w-4 h-4" />,
                         }}
                       />
 
@@ -799,7 +897,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start" className="w-48">
                           <DropdownMenuItem
-                            onClick={() => window.open(msg.content, '_blank')}
+                            onClick={() => window.open(msg.content, "_blank")}
                             className="gap-2 cursor-pointer"
                           >
                             <ExternalLink className="w-4 h-4" />
@@ -815,64 +913,86 @@ export const MessageList: React.FC<MessageListProps> = ({
           </div>
 
           {/* Text Output Action Bar - OUTSIDE bubble, at same level as User Message Actions */}
-          {msg.role === "assistant" && msg.type === "text" && !isStreaming && msg.content && (
-            <div className="flex items-center gap-1 mt-2">
-              {/* Model Name - Subtle label */}
-              <span className="text-[10px] text-white/20 uppercase tracking-[0.2em] font-bold mr-3">
-                {msg.modelName || "AI Assistant"}
-              </span>
+          {msg.role === "assistant" &&
+            msg.type === "text" &&
+            !isStreaming &&
+            msg.content && (
+              <div className="flex items-center gap-1 mt-2">
+                {/* Model Name - Subtle label */}
+                <span className="text-[10px] text-white/20 uppercase tracking-[0.2em] font-bold mr-3">
+                  {msg.modelName || "AI Assistant"}
+                </span>
 
-              {/* Copy Button */}
-              <button
-                onClick={() => {
-                  const content = typeof msg.content === 'string' ? msg.content : JSON.stringify(msg.content);
-                  navigator.clipboard.writeText(content);
-                  toast.success('Copied!');
-                }}
-                className="p-1 rounded-md hover:bg-white/5 text-white/30 hover:text-white/60 transition-all"
-                title="Copy"
-              >
-                <Copy className="w-3.5 h-3.5" />
-              </button>
-
-              {/* Pin Button */}
-              <button
-                onClick={() => {
-                  const content = typeof msg.content === 'string' ? msg.content : JSON.stringify(msg.content);
-                  const pinnedItem = { id: Date.now().toString(), type: 'text', content: content };
-                  setPinnedContexts(prev => [...prev, pinnedItem]);
-                  toast.success('Pinned!');
-                }}
-                className="p-1 rounded-md hover:bg-white/5 text-white/30 hover:text-white/60 transition-all"
-                title="Pin"
-              >
-                <Pin className="w-3.5 h-3.5" />
-              </button>
-
-              {/* Regenerate Button */}
-              {idx > 0 && (
+                {/* Copy Button */}
                 <button
                   onClick={() => {
-                    const prevUserMsg = messages[idx - 1];
-                    if (prevUserMsg && prevUserMsg.role === 'user') {
-                      const content = typeof prevUserMsg.content === 'object' ? prevUserMsg.content.prompt : prevUserMsg.content;
-                      setPrompt(content);
-                      if (typeof prevUserMsg.content === 'object' && prevUserMsg.content.images) {
-                        setAttachedImages(prevUserMsg.content.images);
-                      } else if (typeof prevUserMsg.content === 'object' && prevUserMsg.content.image) {
-                        setAttachedImages([prevUserMsg.content.image]);
-                      }
-                      toast.success('Prompt loaded!');
-                    }
+                    const content =
+                      typeof msg.content === "string"
+                        ? msg.content
+                        : JSON.stringify(msg.content);
+                    navigator.clipboard.writeText(content);
+                    toast.success("Copied!");
                   }}
                   className="p-1 rounded-md hover:bg-white/5 text-white/30 hover:text-white/60 transition-all"
-                  title="Regenerate"
+                  title="Copy"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
+                  <Copy className="w-3.5 h-3.5" />
                 </button>
-              )}
-            </div>
-          )}
+
+                {/* Pin Button */}
+                <button
+                  onClick={() => {
+                    const content =
+                      typeof msg.content === "string"
+                        ? msg.content
+                        : JSON.stringify(msg.content);
+                    const pinnedItem = {
+                      id: Date.now().toString(),
+                      type: "text",
+                      content: content,
+                    };
+                    setPinnedContexts((prev) => [...prev, pinnedItem]);
+                    toast.success("Pinned!");
+                  }}
+                  className="p-1 rounded-md hover:bg-white/5 text-white/30 hover:text-white/60 transition-all"
+                  title="Pin"
+                >
+                  <Pin className="w-3.5 h-3.5" />
+                </button>
+
+                {/* Regenerate Button */}
+                {idx > 0 && (
+                  <button
+                    onClick={() => {
+                      const prevUserMsg = messages[idx - 1];
+                      if (prevUserMsg && prevUserMsg.role === "user") {
+                        const content =
+                          typeof prevUserMsg.content === "object"
+                            ? prevUserMsg.content.prompt
+                            : prevUserMsg.content;
+                        setPrompt(content);
+                        if (
+                          typeof prevUserMsg.content === "object" &&
+                          prevUserMsg.content.images
+                        ) {
+                          setAttachedImages(prevUserMsg.content.images);
+                        } else if (
+                          typeof prevUserMsg.content === "object" &&
+                          prevUserMsg.content.image
+                        ) {
+                          setAttachedImages([prevUserMsg.content.image]);
+                        }
+                        toast.success("Prompt loaded!");
+                      }
+                    }}
+                    className="p-1 rounded-md hover:bg-white/5 text-white/30 hover:text-white/60 transition-all"
+                    title="Regenerate"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
 
           {/* User Message Actions - Below Content */}
           {msg.role === "user" && (
@@ -880,14 +1000,20 @@ export const MessageList: React.FC<MessageListProps> = ({
               {/* Edit Button */}
               <button
                 onClick={() => {
-                  const content = typeof msg.content === 'object' ? msg.content.prompt : msg.content;
+                  const content =
+                    typeof msg.content === "object"
+                      ? msg.content.prompt
+                      : msg.content;
                   setPrompt(content);
-                  if (typeof msg.content === 'object' && msg.content.image) {
+                  if (typeof msg.content === "object" && msg.content.image) {
                     setAttachedImages([msg.content.image]);
-                  } else if (typeof msg.content === 'object' && msg.content.images) {
+                  } else if (
+                    typeof msg.content === "object" &&
+                    msg.content.images
+                  ) {
                     setAttachedImages(msg.content.images);
                   }
-                  toast.success('Loaded to input for editing');
+                  toast.success("Loaded to input for editing");
                 }}
                 className="p-1 rounded-md hover:bg-white/5 text-muted-foreground hover:text-white/40 transition-all"
                 title="Edit prompt"
@@ -898,9 +1024,12 @@ export const MessageList: React.FC<MessageListProps> = ({
               {/* Copy Button */}
               <button
                 onClick={() => {
-                  const content = typeof msg.content === 'object' ? msg.content.prompt : msg.content;
+                  const content =
+                    typeof msg.content === "object"
+                      ? msg.content.prompt
+                      : msg.content;
                   navigator.clipboard.writeText(content);
-                  toast.success('Copied to clipboard!');
+                  toast.success("Copied to clipboard!");
                 }}
                 className="p-1 rounded-md hover:bg-white/5 text-muted-foreground hover:text-white/40 transition-all"
                 title="Copy to clipboard"
@@ -911,18 +1040,25 @@ export const MessageList: React.FC<MessageListProps> = ({
               {/* Pin Button */}
               <button
                 onClick={() => {
-                  const content = typeof msg.content === 'object' ? msg.content.prompt : msg.content;
-                  
+                  const content =
+                    typeof msg.content === "object"
+                      ? msg.content.prompt
+                      : msg.content;
+
                   // Check if this is an image pin
-                  if (typeof msg.content === 'object' && msg.content.image) {
+                  if (typeof msg.content === "object" && msg.content.image) {
                     handlePinImage(msg.content.image);
                     return;
                   }
 
                   // Text pinning - no validation needed
-                  const pinnedItem = { id: Date.now().toString(), type: 'text', content: content };
-                  setPinnedContexts(prev => [...prev, pinnedItem]);
-                  toast.success('Pinned to context');
+                  const pinnedItem = {
+                    id: Date.now().toString(),
+                    type: "text",
+                    content: content,
+                  };
+                  setPinnedContexts((prev) => [...prev, pinnedItem]);
+                  toast.success("Pinned to context");
                 }}
                 className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
                 title="Pin to context"
@@ -935,14 +1071,19 @@ export const MessageList: React.FC<MessageListProps> = ({
       ))}
 
       {/* Show bottom loader only for non-text generation */}
-      {isGenerating && !isStreaming && activeTab !== 'text' && (
+      {isGenerating && !isStreaming && activeTab !== "text" && (
         <div className="flex flex-col items-start gap-3 mt-4">
           {/* Find last user message to determine generation type */}
           {(() => {
-            const lastUserMsg = [...messages].reverse().find(m => m.role === 'user');
-            const typeHint = (lastUserMsg && typeof lastUserMsg.content === 'object' && lastUserMsg.content.type)
-              ? lastUserMsg.content.type
-              : activeTab || messages[messages.length - 1]?.type || 'image';
+            const lastUserMsg = [...messages]
+              .reverse()
+              .find((m) => m.role === "user");
+            const typeHint =
+              lastUserMsg &&
+              typeof lastUserMsg.content === "object" &&
+              lastUserMsg.content.type
+                ? lastUserMsg.content.type
+                : activeTab || messages[messages.length - 1]?.type || "image";
 
             return <MediaLoadingPlaceholder type={typeHint as any} />;
           })()}
