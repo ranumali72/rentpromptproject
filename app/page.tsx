@@ -273,7 +273,7 @@ const Home = async () => {
       <Steps />
       <DiffPeople />
       <UnfairAdvantageSection />
-      <YourMoveSection />
+      {/* <YourMoveSection /> */}
       {/* <Testimonial /> */}
 
        <Counter

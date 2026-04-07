@@ -1,4 +1,7 @@
 import React from "react";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { ChevronRight } from "lucide-react";
 
 const features = [
   {
@@ -81,7 +84,7 @@ const UnfairAdvantageSection = () => {
         <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold leading-tight">
           Six things no other <br />
           AI platform <br />
-          <span className="text-primary">dares to offer.</span>
+          <span className="text-violet-400">dares to offer.</span>
         </h1>
 
         <p className="text-[#9e9b96] text-base md:text-lg leading-relaxed">
@@ -94,6 +97,21 @@ const UnfairAdvantageSection = () => {
         {features.map((item, index) => (
           <FeatureCard key={index} {...item} />
         ))}
+      </div>
+      
+      {/* Footer */}
+      <div className="flex items-center justify-center gap-3 mt-16">
+        <p className="text-gray-400 text-base">
+          Already have an account?
+        </p>
+        <Link href="/sign-in">
+          <Badge
+            className="px-4 py-1.5 text-sm font-medium shadow-sm flex items-center gap-1 cursor-pointer"
+            variant="default"
+          >
+            Sign in <ChevronRight className="h-4 w-4" />
+          </Badge>
+        </Link>
       </div>
 
     </section>
