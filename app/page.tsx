@@ -235,10 +235,8 @@ const Home = async () => {
         <Herobg className="absolute left-0 top-96 sm:top-64 lg:top-24 w-full -z-20" />
         <Hero isLoggedIn={Boolean(user)} />
       </div>
-      <div className="mt-[107px] mb-20 md:mt-[203px] md:mb-24">
-        <BentoGridSecond />
-      </div>
-      <div className="w-full space-y-4">
+      <BentoGridSecond />
+      <div className="w-full pt-20 md:pt-32 space-y-4 mx-4">
         <div className="relative space-y-4">
           <RappReel
             query={{ limit: 8, sort: "likes" }}
