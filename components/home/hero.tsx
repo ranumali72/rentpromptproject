@@ -15,7 +15,7 @@ export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   <div className="z-10 text-center">
     <p className="text-[10px] md:text-[70px] font-thin text-primary-foreground leading-[1.1]">
       <span className="text-white">Stop paying for AI  </span> <br/> 
-       <span className="text-secondary-foreground">Start earning from it. </span> <br/> 
+       <span className="text-secondary-foreground">Start earning </span><span className="text-white">from it.</span> <br/> 
     </p>
     {/* <p className="text-[50px] md:text-[80px]  font-thin text-primary-foreground leading-[1.1]">
       <span className="text-secondary-foreground">Enable AI</span> to add $ in your earning
@@ -30,7 +30,7 @@ export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
     </div>
    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
       
-      <Link prefetch={true} href="/marketplace">
+      <Link prefetch={true} href="/generate/ai-chat">
         <Button
             variant="outline" size="lg"
               className=" transition-all duration-200 ease-in-out transform hover:-translate-y-1"
@@ -39,7 +39,7 @@ export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
                <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
             </Button>
       </Link> 
-      <Link href={loggedIn ? "/dashboard" : "/sign-in"}>
+      <Link href="#personas">
             <Button
             variant="gradient"
             size="lg"
