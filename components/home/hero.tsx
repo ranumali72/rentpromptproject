@@ -30,7 +30,7 @@ export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
     </div>
    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
       
-      <Link prefetch={true} href="/generate/ai-chat">
+      <Link prefetch={true} href="/ai-games">
         <Button
             variant="outline" size="lg"
               className=" transition-all duration-200 ease-in-out transform hover:-translate-y-1"
