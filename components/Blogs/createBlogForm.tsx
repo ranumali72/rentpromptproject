@@ -67,7 +67,13 @@ const ReactQuill = dynamic(
           // Register font & align as style-based (writes inline CSS, not classes)
           const FontStyle = Quill.import("attributors/style/font") as any;
           if (FontStyle) {
-            FontStyle.whitelist = ["aptos", "arial", "georgia", "times-new-roman", "verdana"];
+            FontStyle.whitelist = [
+              "aptos", "arial", "georgia", "times-new-roman", "verdana",
+              "Open Sans", "Roboto", "Montserrat", "Nunito", "DM Sans", 
+              "Merriweather", "EB Garamond", "Playfair Display", "Cormorant", 
+              "Cinzel", "Pacifico", "Dancing Script", "Great Vibes", 
+              "Lobster", "Raleway", "Poppins", "Bebas Neue", "Anton", "Abril Fatface"
+            ];
             Quill.register(FontStyle, true);
           }
 
@@ -725,8 +731,14 @@ const BlogMultiStepForm = ({ user }) => {
     // Only intercept if there's an actual image file being pasted. Let text paste normally.
     if (!hasImage) return;
 
-    // Prevent default Quill pasting which can insert bad proxy file paths or huge blocked base64 data
+    // IMPORTANT: Both preventDefault AND stopPropagation are needed.
+    // - preventDefault: stops the browser from inserting raw clipboard content
+    // - stopPropagation: stops Quill's OWN clipboard module from also firing —
+    //   Quill reads clipboardData directly and does NOT check defaultPrevented,
+    //   so without stopPropagation it inserts a broken blob/file reference on top
+    //   of our uploaded image (causing the MP4 icon / invisible image bug).
     e.preventDefault();
+    e.stopPropagation();
 
     for (let i = 0; i < clipboardData.items.length; i++) {
       const item = clipboardData.items[i];
@@ -742,16 +754,11 @@ const BlogMultiStepForm = ({ user }) => {
   const uploadPastedImage = async (file: File) => {
     const toastId = toast.loading("Uploading pasted image...");
     
-    // Find the active Quill instance directly from the DOM wrapper
+    // Get the Quill instance from the active container's .ql-container DOM element.
+    // ReactQuill (class component) stores the quill instance as __quill on .ql-container.
     const activeContainerRef = isEditorFullScreen ? quillFullscreenContainerRef : quillContainerRef;
     const container = activeContainerRef.current;
-    if (!container) {
-      toast.error("Editor not found.", { id: toastId });
-      return;
-    }
-    
-    // ReactQuill puts the __quill object on the `.ql-container`
-    const qlContainer = container.querySelector('.ql-container') as any;
+    const qlContainer = container?.querySelector('.ql-container') as any;
     const quill = qlContainer?.__quill;
     
     if (!quill) {
@@ -781,17 +788,24 @@ const BlogMultiStepForm = ({ user }) => {
         const filename = doc?.filename || file.name;
 
         if (url) {
-          // 1. Maintain in separate inline map so Payload compiler maps the ID properly on save,
-          // WITHOUT polluting the main formData.images thumbnail list
+          // Ensure the URL is absolute — Payload sometimes returns a relative path.
+          // Quill will insert it as-is into the <img src>, and we need the stored URL
+          // to exactly match imgSrc from getAttribute("src") in htmlToPayloadRichText.
+          const absoluteUrl = url.startsWith('http')
+            ? url
+            : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}${url}`;
+
+          // 1. Maintain in separate inline map so Payload compiler maps the ID properly on save.
+          // Key must be 'url' (not 'image') to match Structure 2 in htmlToPayloadRichText.
           setInlineImages((prev) => [
             ...prev,
-            { id, image: url, filename },
+            { id, url: absoluteUrl, filename },
           ]);
 
-          // 2. Insert into the editor visually 
+          // 2. Insert into the editor with the absolute URL (ensures src matches dict lookup)
           const range = quill.getSelection(true);
           const index = range ? range.index : quill.getLength();
-          quill.insertEmbed(index, 'image', url);
+          quill.insertEmbed(index, 'image', absoluteUrl);
           quill.setSelection(index + 1);
           
           toast.success("Image added from clipboard!", { id: toastId });
@@ -1776,6 +1790,25 @@ const BlogMultiStepForm = ({ user }) => {
                         <option value="georgia">Georgia</option>
                         <option value="times-new-roman">Times New Roman</option>
                         <option value="verdana">Verdana</option>
+                        <option value="Open Sans">Open Sans</option>
+                        <option value="Roboto">Roboto</option>
+                        <option value="Montserrat">Montserrat</option>
+                        <option value="Nunito">Nunito</option>
+                        <option value="DM Sans">DM Sans</option>
+                        <option value="Merriweather">Merriweather</option>
+                        <option value="EB Garamond">Garamond</option>
+                        <option value="Playfair Display">Playfair Display</option>
+                        <option value="Cormorant">Cormorant</option>
+                        <option value="Cinzel">Cinzel</option>
+                        <option value="Pacifico">Pacifico</option>
+                        <option value="Dancing Script">Dancing Script</option>
+                        <option value="Great Vibes">Great Vibes</option>
+                        <option value="Lobster">Lobster</option>
+                        <option value="Raleway">Raleway</option>
+                        <option value="Poppins">Poppins</option>
+                        <option value="Bebas Neue">Bebas Neue</option>
+                        <option value="Anton">Anton</option>
+                        <option value="Abril Fatface">Abril Fatface</option>
                         <option value="">Normal</option>
                       </select>
                       <select
@@ -1854,8 +1887,9 @@ const BlogMultiStepForm = ({ user }) => {
                       <button className="ql-image !min-h-0" type="button" />
                       <button className="ql-clean !min-h-0" type="button" />
                     </div>
-                    <div ref={quillFullscreenContainerRef} onPasteCapture={handleQuillPaste}>
+                    <div ref={quillFullscreenContainerRef} onPasteCapture={handleQuillPaste} className="flex-grow w-full flex flex-col">
                       <ReactQuill
+                        key="fullscreen-quill"
                         theme="snow"
                         value={formData.richText}
                         onChange={(value) =>
@@ -1863,7 +1897,7 @@ const BlogMultiStepForm = ({ user }) => {
                         }
                         scrollingContainer="#dashboard-scroll-container"
                         placeholder="Enter blog content."
-                        className="text-white rounded-lg flex-grow"
+                        className="text-white rounded-lg flex-grow flex flex-col"
                         style={{
                           height: "calc(100vh - 200px)",
                           marginBottom: "40px",
@@ -1924,6 +1958,25 @@ const BlogMultiStepForm = ({ user }) => {
                         <option value="georgia">Georgia</option>
                         <option value="times-new-roman">Times New Roman</option>
                         <option value="verdana">Verdana</option>
+                        <option value="Open Sans">Open Sans</option>
+                        <option value="Roboto">Roboto</option>
+                        <option value="Montserrat">Montserrat</option>
+                        <option value="Nunito">Nunito</option>
+                        <option value="DM Sans">DM Sans</option>
+                        <option value="Merriweather">Merriweather</option>
+                        <option value="EB Garamond">Garamond</option>
+                        <option value="Playfair Display">Playfair Display</option>
+                        <option value="Cormorant">Cormorant</option>
+                        <option value="Cinzel">Cinzel</option>
+                        <option value="Pacifico">Pacifico</option>
+                        <option value="Dancing Script">Dancing Script</option>
+                        <option value="Great Vibes">Great Vibes</option>
+                        <option value="Lobster">Lobster</option>
+                        <option value="Raleway">Raleway</option>
+                        <option value="Poppins">Poppins</option>
+                        <option value="Bebas Neue">Bebas Neue</option>
+                        <option value="Anton">Anton</option>
+                        <option value="Abril Fatface">Abril Fatface</option>
                         <option value="">Normal</option>
                       </select>
                       <select
@@ -2003,8 +2056,9 @@ const BlogMultiStepForm = ({ user }) => {
                       <button className="ql-clean min-h-0" type="button" />
                     </div>
                     </div> {/* end sticky wrapper */}
-                    <div ref={quillContainerRef} onPasteCapture={handleQuillPaste}>
+                    <div ref={quillContainerRef} onPasteCapture={handleQuillPaste} className="w-full h-full">
                       <ReactQuill
+                        key="normal-quill"
                         theme="snow"
                         value={formData.richText}
                         onChange={(value) =>
@@ -2268,6 +2322,23 @@ const BlogMultiStepForm = ({ user }) => {
         .ql-snow .ql-picker.ql-font {
           width: 140px;
         }
+        .ql-snow .ql-picker.ql-font .ql-picker-options {
+          max-height: 250px;
+          overflow-y: auto;
+        }
+        .ql-snow .ql-picker.ql-font .ql-picker-options::-webkit-scrollbar {
+          width: 6px;
+        }
+        .ql-snow .ql-picker.ql-font .ql-picker-options::-webkit-scrollbar-track {
+          background: #1e293b; 
+        }
+        .ql-snow .ql-picker.ql-font .ql-picker-options::-webkit-scrollbar-thumb {
+          background: #475569; 
+          border-radius: 4px;
+        }
+        .ql-snow .ql-picker.ql-font .ql-picker-options::-webkit-scrollbar-thumb:hover {
+          background: #64748b; 
+        }
         .ql-snow .ql-picker.ql-font .ql-picker-label {
           padding-left: 8px;
         }
@@ -2296,6 +2367,25 @@ const BlogMultiStepForm = ({ user }) => {
           content: 'Verdana';
           font-family: 'Verdana', sans-serif;
         }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Open Sans"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Open Sans"]::before { content: 'Open Sans'; font-family: 'Open Sans', sans-serif; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Roboto"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Roboto"]::before { content: 'Roboto'; font-family: 'Roboto', sans-serif; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Montserrat"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Montserrat"]::before { content: 'Montserrat'; font-family: 'Montserrat', sans-serif; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Nunito"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Nunito"]::before { content: 'Nunito'; font-family: 'Nunito', sans-serif; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="DM Sans"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="DM Sans"]::before { content: 'DM Sans'; font-family: 'DM Sans', sans-serif; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Merriweather"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Merriweather"]::before { content: 'Merriweather'; font-family: 'Merriweather', serif; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="EB Garamond"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="EB Garamond"]::before { content: 'Garamond'; font-family: 'EB Garamond', serif; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Playfair Display"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Playfair Display"]::before { content: 'Playfair Display'; font-family: 'Playfair Display', serif; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Cormorant"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Cormorant"]::before { content: 'Cormorant'; font-family: 'Cormorant', serif; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Cinzel"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Cinzel"]::before { content: 'Cinzel'; font-family: 'Cinzel', serif; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Pacifico"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Pacifico"]::before { content: 'Pacifico'; font-family: 'Pacifico', cursive; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Dancing Script"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Dancing Script"]::before { content: 'Dancing Script'; font-family: 'Dancing Script', cursive; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Great Vibes"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Great Vibes"]::before { content: 'Great Vibes'; font-family: 'Great Vibes', cursive; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Lobster"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Lobster"]::before { content: 'Lobster'; font-family: 'Lobster', cursive; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Raleway"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Raleway"]::before { content: 'Raleway'; font-family: 'Raleway', sans-serif; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Poppins"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Poppins"]::before { content: 'Poppins'; font-family: 'Poppins', sans-serif; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Bebas Neue"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Bebas Neue"]::before { content: 'Bebas Neue'; font-family: 'Bebas Neue', sans-serif; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Anton"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Anton"]::before { content: 'Anton'; font-family: 'Anton', sans-serif; }
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="Abril Fatface"]::before, .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="Abril Fatface"]::before { content: 'Abril Fatface'; font-family: 'Abril Fatface', serif; }
         .ql-snow .ql-picker.ql-font .ql-picker-label::before,
         .ql-snow .ql-picker.ql-font .ql-picker-item::before {
           content: 'Normal';
