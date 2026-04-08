@@ -2,6 +2,7 @@
 import { cn } from "@/lib/utils";
 import GlareHover from "./GlareHover";
 import Link from "next/link";
+import Image from "next/image";
 
 
 export const BentoGrid = ({
@@ -27,6 +28,7 @@ export const BentoGridItem = ({
   bigNumber,
   className,
   title,
+  titleClassName,
   description,
   header,
   icon,
@@ -40,6 +42,7 @@ export const BentoGridItem = ({
   bigNumber?: string;
   className?: string;
   title?: string;
+  titleClassName?: string;
   description?: React.ReactNode;
   header?: React.ReactNode;
   icon?: React.ReactNode;
@@ -72,9 +75,12 @@ export const BentoGridItem = ({
     >
       {backgroundImage && (
         <div className="absolute inset-0 z-0">
-          <img
+          <Image
             src={backgroundImage}
             alt=""
+            fill
+            unoptimized
+            sizes="100vw"
             className="w-full h-full object-cover opacity-40 blur-[2px]"
           />
           <div className="absolute inset-0 bg-black/20" />
@@ -95,14 +101,23 @@ export const BentoGridItem = ({
             {bigNumber}
           </div>
         )}
-        {title && (
-          <div className="font-sans font-bold mb-3 mt-1 text-base md:text-xl">
-            {title}
-          </div>
-        )}
-        {description && (
-          <div className="font-sans font-normal text-sm text-muted-foreground mb-4">
-            {description}
+        {(title || description) && (
+          <div className="min-w-0">
+            {title && (
+              <div
+                className={cn(
+                  "font-sans font-bold mb-3 mt-1 text-base md:text-xl",
+                  titleClassName
+                )}
+              >
+                {title}
+              </div>
+            )}
+            {description && (
+              <div className="font-sans font-normal text-sm text-muted-foreground mb-4">
+                {description}
+              </div>
+            )}
           </div>
         )}
         {footer}

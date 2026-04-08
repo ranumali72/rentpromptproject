@@ -126,22 +126,27 @@ const ProductReel = (props: ProductReelProps) => {
 
   return (
     <section className="py-8 sm:py-16 md:py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-6 sm:mb-8">
+      <div className="max-w-7xl mx-auto max-md:px-12 sm:px-6 mb-6 sm:mb-8">
         <PageHeader
           title={title}
           subtitle={subtitle}
           titleLevel={2}
           titleVariant="default"
-          className="space-y-1"
+          className="space-y-1 max-md:pl-3"
           action={
             href && (
               <Link href={href}>
-                <Badge
-                  className="px-4 py-1.5 text-sm font-medium shadow-sm flex items-center gap-1 cursor-pointer"
-                  variant="default"
-                >
-                  View all <ChevronRight className="h-4 w-4" />
-                </Badge>
+                <>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-transparent px-2.5 py-1 text-[13px] font-medium text-white/75 shadow-none transition-colors hover:text-white sm:hidden">
+                    View all <ChevronRight className="h-4 w-4" />
+                  </span>
+                  <Badge
+                    className="hidden items-center gap-1 px-4 py-1.5 text-sm font-medium shadow-sm sm:flex"
+                    variant="default"
+                  >
+                    View all <ChevronRight className="h-4 w-4" />
+                  </Badge>
+                </>
               </Link>
             )
           }
