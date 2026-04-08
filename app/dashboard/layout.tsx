@@ -25,7 +25,7 @@ export default async function DashboardLayout({
 
           <SidebarComponent/>
           <Providers>
-            <div className="flex w-full h-[calc(100vh-64px)] lg:h-screen justify-between no-scrollbar flex-col overflow-y-auto whitespace-nowrap">
+            <div id="dashboard-scroll-container" className="relative flex w-full h-[calc(100vh-64px)] lg:h-screen justify-between no-scrollbar flex-col overflow-y-auto whitespace-nowrap">
                 <div>
                 {children}
                 </div>
