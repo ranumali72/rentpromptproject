@@ -97,7 +97,7 @@ function HeroBoxes() {
         {/* View All Models — pill button (purple border style) */}
 
         <Link
-          href="/generate/all-models">
+          href="/generate/models">
        <Button
                         variant="gradient"
                         size="lg"

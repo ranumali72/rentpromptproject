@@ -92,11 +92,11 @@ export default function GeneratePageContent() {
   );
 
   const handleCardClick = (typeId: GenerationType) => {
-    // Navigate to the specific generation page
+    // Navigate to the models discovery page filtered by type
     if (typeId === "text") {
       router.push(`/generate/ai-chat`);
     } else {
-      router.push(`/generate/${typeId}`);
+      router.push(`/generate/models/${typeId}`);
     }
   };
 

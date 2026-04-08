@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import GlobalCard from "@/app/card";
 import { motion } from "framer-motion";
 import { Sparkles, Image as ImageIcon, Video, Music, Type, Search, SlidersHorizontal } from "lucide-react";
@@ -9,7 +9,6 @@ import { BackButton } from "@/components/ui/helper/backbutton";
 
 type ModelType = "all" | "image" | "video" | "audio" | "text";
 
-// Filter tabs — button uses team's primary color, icon has its own category color
 const filterTabs: { id: ModelType; label: string; icon: any; iconColor: string }[] = [
   { id: "all",   label: "All Models", icon: Sparkles,   iconColor: "text-primary"      },
   { id: "image", label: "Image",      icon: ImageIcon,  iconColor: "text-[#d946ef]"    },
@@ -18,12 +17,32 @@ const filterTabs: { id: ModelType; label: string; icon: any; iconColor: string }
   { id: "text",  label: "Text",       icon: Type,       iconColor: "text-[#0ea5e9]"    },
 ];
 
+const VALID_FILTERS: ModelType[] = ["all", "image", "video", "audio", "text"];
+
+function toValidFilter(value: string | undefined): ModelType {
+  if (!value) return "all";
+  return VALID_FILTERS.includes(value as ModelType) ? (value as ModelType) : "all";
+}
+
 export default function AllModelsPageContent() {
   const [models, setModels] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeFilter, setActiveFilter] = useState<ModelType>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
+  const params = useParams();
+
+  // Always derive filter from URL — stays in sync with back/forward navigation
+  const rawFilter = Array.isArray(params.filter) ? params.filter[0] : params.filter;
+  const activeFilter = toValidFilter(rawFilter as string | undefined);
+
+  // Push new URL when filter tab is clicked
+  const handleFilterChange = (filter: ModelType) => {
+    if (filter === "all") {
+      router.push("/generate/models", { scroll: false });
+    } else {
+      router.push(`/generate/models/${filter}`, { scroll: false });
+    }
+  };
 
   useEffect(() => {
     const fetchModels = async () => {
@@ -57,12 +76,6 @@ export default function AllModelsPageContent() {
 
   return (
     <div className="w-full min-h-screen relative pb-20">
-      {/* Background glow */}
-      {/* <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl" />
-        <div className="absolute top-40 right-1/4 w-80 h-80 bg-indigo-600/8 rounded-full blur-3xl" />
-      </div> */}
-
       {/* Back Button + Hero Header — left aligned */}
       <div className="px-4 py-8 relative mt-10 md:mt-12">
         <BackButton className="mb-4 sm:mb-4" fallbackUrl="/generate" />
@@ -117,7 +130,7 @@ export default function AllModelsPageContent() {
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveFilter(tab.id)}
+                onClick={() => handleFilterChange(tab.id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 border flex-none
                   ${isActive
                     ? "bg-secondary-foreground/10 border-secondary-foreground/50 text-secondary-foreground"
@@ -163,10 +176,10 @@ export default function AllModelsPageContent() {
             </div>
             <h3 className="text-lg font-semibold text-foreground mb-1">No models found</h3>
             <p className="text-muted-foreground text-sm">
-              Try adjusting your search or filter to find what you're looking for.
+              Try adjusting your search or filter to find what you&apos;re looking for.
             </p>
             <button
-              onClick={() => { setSearchQuery(""); setActiveFilter("all"); }}
+              onClick={() => { setSearchQuery(""); handleFilterChange("all"); }}
               className="mt-4 px-4 py-2 rounded-xl bg-primary/10 border border-primary/20 text-primary text-sm font-medium hover:bg-primary/20 transition-colors"
             >
               Clear filters
