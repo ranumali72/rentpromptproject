@@ -21,47 +21,48 @@ const Skeleton = () => (
 );
 const items = [
   {
-    bigNumber:"8147+",
-    title: "Live AI apps & prompts",
+    bigNumber:"1847+",
+    title: "Live Products and Applications",
     description: "Explore the World of groundbreaking ideas flowing.",
-    className: "md:col-span-1",
-    href: "/ai-apps",
+    header: <Skeleton />,
+    className: "md:col-span-2",
   },
   {
     bigNumber:"$132K ",
-    title: "Paid out to creators",
+    title: "Total Creators Payout",
     description: "The transformative power.",
-    className: "md:col-span-1",
-    href: "/dashboard",
-  },
-  
-  {
-    bigNumber:"1170+",
-    title: "Builders in community",
-    description:
-      "The impact of Growth with Togetherness.",
+    header: <Skeleton />,
     className: "md:col-span-1",
   },
   {
     bigNumber:"98%",
     title: "Minimum User Satisfaction",
     description: "The beauty of thoughtful Loyalty.",
+    header: <Skeleton />,
     className: "md:col-span-1",
+  },
+  {
+    bigNumber:"1170+",
+    title: "Creators Power the Community",
+    description:
+      "The impact of Growth with Togetherness.",
+    header: <Skeleton />,
+    className: "md:col-span-2",
   },
 ];
  
 export function BentoGridSecond() {
   return (
     <div className="px-4 sm:px-6">
-      <BentoGrid className="max-w-7xl mx-auto md:auto-rows-[11rem] md:grid-cols-4">
+      <BentoGrid className="max-w-4xl mt-16 md:mt-48 mx-auto md:auto-rows-[20rem]">
         {items.map((item, i) => (
           <BentoGridItem
             key={i}
             bigNumber={item.bigNumber}
             title={item.title}
             description={item.description}
+            header={item.header}
             className={item.className}
-            href={item.href}
           />
         ))}
       </BentoGrid>
@@ -189,6 +190,3 @@ export function BentoGridSecond() {
 //     </>
 //   );
 // };
-
-
-
