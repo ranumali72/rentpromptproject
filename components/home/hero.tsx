@@ -9,7 +9,7 @@ import { useAuth } from "@/app/context/AuthContext"
 export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   const { isAuthenticated } = useAuth();
   const loggedIn = isLoggedIn || isAuthenticated;
-  return <div className="relative max-w-3xl flex flex-col items-center mt-8 mx-auto">
+  return <div className="relative max-w-3xl flex flex-col items-center mt-[50px] mx-auto">
   {/* MAIN CONTENT (in front of coins) */}
   
   <div className="z-10 text-center">

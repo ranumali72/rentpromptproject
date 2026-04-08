@@ -175,19 +175,23 @@ interface PageHeaderProps {
   titleVariant?: "default" | "gradient" | "muted" | "accent"
   withBorder?: boolean
   className?: string
+  action?: React.ReactNode
 }
 
 const PageHeader = React.forwardRef<HTMLDivElement, PageHeaderProps>(
-  ({ title, subtitle, titleLevel = 1, titleVariant = "default", withBorder = false, className, ...props }, ref) => {
+  ({ title, subtitle, titleLevel = 1, titleVariant = "default", withBorder = false, className, action, ...props }, ref) => {
     return (
       <div ref={ref} className={cn("space-y-2", className)} {...props}>
-        <Heading 
-          level={titleLevel} 
-          variant={titleVariant} 
-          withBorder={withBorder}
-        >
-          {title}
-        </Heading>
+        <div className="flex items-center justify-between gap-4">
+          <Heading 
+            level={titleLevel} 
+            variant={titleVariant} 
+            withBorder={withBorder}
+          >
+            {title}
+          </Heading>
+          {action && <div className="flex-shrink-0">{action}</div>}
+        </div>
         {subtitle && (
           <Subheading>
             {subtitle}
