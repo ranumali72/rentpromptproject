@@ -177,9 +177,9 @@ const Page = async () => {
       {/* <CommunityMembers sortedUsers={sortedUsers} /> */}
 
       {/* ---------------------- Connect with people --------------------*/}
-      <div className="my-16">
+      {/* <div className="my-16">
         <GlowingEffectDemo />
-      </div>
+      </div> */}
 
       {/* ----------------------- Bounties ------------------ */}
       <div className="my-16">
