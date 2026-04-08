@@ -208,7 +208,14 @@ export default function AiGamesHub() {
   return (
     <div className="min-h-screen bg-background px-4 pb-16 pt-24 text-foreground">
       <section className="mx-auto max-w-6xl">
-      
+        <div className="mb-8">
+          <h1 className="text-4xl font-black tracking-tight text-foreground md:text-5xl">
+            AI Games Hub — Play free , compete and earn
+          </h1>
+          <p className="mt-2 text-base text-muted-foreground">
+            Jump into prompt battles, remix ideas, or take on image challenges to earn joules and ranks.
+          </p>
+        </div>
 
         <div className="relative">
           <div
