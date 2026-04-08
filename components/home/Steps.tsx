@@ -566,7 +566,7 @@ export default function FourStepsSection() {
       {/* HEADER */}
       <div className="max-w-4xl">
        <h2 className="text-3xl md:text-5xl font-bold leading-tight">
-          Zero to <span className="text-violet-400">your first Joule earned</span> —
+          Zero to <span className="text-primary">your first Joule earned</span> —
           <br className="hidden md:block" />
           faster than you think.
         </h2>
