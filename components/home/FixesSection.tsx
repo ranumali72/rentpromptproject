@@ -49,6 +49,7 @@ function TiltCard({
   floatDelay = 0,
   floatAmp = 7,
   surfaceClassName,
+  disableTilt = false,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -56,6 +57,7 @@ function TiltCard({
   floatDelay?: number;
   floatAmp?: number;
   surfaceClassName?: string;
+  disableTilt?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const mx = useMotionValue(0);
@@ -67,17 +69,39 @@ function TiltCard({
   return (
     <motion.div
       ref={ref}
-      style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-      animate={{ y: hovered ? -10 : [0, -floatAmp, 0] }}
-      transition={hovered ? { duration: 0.3, ease: "easeOut" } : { duration: 4.5 + floatDelay, delay: floatDelay, repeat: Infinity, ease: "easeInOut" }}
-      onMouseMove={(e) => {
-        const r = ref.current?.getBoundingClientRect();
-        if (!r) return;
-        mx.set((e.clientX - r.left) / r.width - 0.5);
-        my.set((e.clientY - r.top) / r.height - 0.5);
-      }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => { mx.set(0); my.set(0); setHovered(false); }}
+      style={
+        disableTilt
+          ? { transformStyle: "preserve-3d" }
+          : { rotateX, rotateY, transformStyle: "preserve-3d" }
+      }
+      animate={disableTilt ? { y: 0 } : { y: hovered ? -10 : [0, -floatAmp, 0] }}
+      transition={
+        disableTilt
+          ? { duration: 0 }
+          : hovered
+            ? { duration: 0.3, ease: "easeOut" }
+            : { duration: 4.5 + floatDelay, delay: floatDelay, repeat: Infinity, ease: "easeInOut" }
+      }
+      onMouseMove={
+        disableTilt
+          ? undefined
+          : (e) => {
+              const r = ref.current?.getBoundingClientRect();
+              if (!r) return;
+              mx.set((e.clientX - r.left) / r.width - 0.5);
+              my.set((e.clientY - r.top) / r.height - 0.5);
+            }
+      }
+      onMouseEnter={disableTilt ? undefined : () => setHovered(true)}
+      onMouseLeave={
+        disableTilt
+          ? undefined
+          : () => {
+              mx.set(0);
+              my.set(0);
+              setHovered(false);
+            }
+      }
       className={cn("relative overflow-hidden rounded-2xl cursor-default", className)}
     >
       {/* Glass surface */}
@@ -249,9 +273,9 @@ function StudioHubVisual() {
 // ─── Visual 3: Earnings — marketplace listing + sale notifications ────────────
 function EarningsVisual() {
   const sales = [
-    { amount: "+₹299", user: "user_4821", delay: 0    },
-    { amount: "+₹299", user: "user_2047", delay: 1.4  },
-    { amount: "+₹299", user: "user_9103", delay: 2.8  },
+    { amount: "+$299", user: "user_4821", delay: 0    },
+    { amount: "+$299", user: "user_2047", delay: 1.4  },
+    { amount: "+$299", user: "user_9103", delay: 2.8  },
   ];
 
   return (
@@ -268,7 +292,7 @@ function EarningsVisual() {
         <div className="text-[9px] text-amber-400/70 font-mono font-semibold tracking-wider mb-1.5">LISTED</div>
         <div className="text-white/75 text-[11px] font-semibold leading-tight mb-1">AI Copywriting Prompt</div>
         <div className="flex items-center justify-between mb-2">
-          <span className="text-amber-300 font-bold text-sm">₹299</span>
+          <span className="text-amber-300 font-bold text-sm">$299</span>
           <span className="text-white/35 text-[9px]">★ 4.9</span>
         </div>
 
@@ -320,7 +344,7 @@ function EarningsVisual() {
             animate={{ opacity: [0.7, 1, 0.7] }}
             transition={{ duration: 1.5, repeat: Infinity }}
           >
-            ₹14,970
+            $14,970
           </motion.div>
         </motion.div>
       </div>
@@ -365,7 +389,7 @@ function JoulesCore() {
 
   return (
     <div
-      className="relative flex items-center justify-center w-full h-64 md:h-72 cursor-pointer"
+      className="relative flex items-center justify-center w-full h-52 md:h-72 cursor-pointer"
       style={{ perspective: "900px" }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -581,7 +605,7 @@ function CashOutVisual() {
 // ─── Action card config ───────────────────────────────────────────────────────
 const ACTION_CARDS = [
   {
-    label: "BUY",
+    label: "RECHARGE",
     glow: "#10a37f",
     labelColor: "text-emerald-400",
     text: "Purchase Joules via UPI or card. No forex. No failed transactions.",
@@ -589,7 +613,7 @@ const ACTION_CARDS = [
     href: "/pricing",
   },
   {
-    label: "SPEND",
+    label: "ACCESS",
     glow: "#06b6d4",
     labelColor: "text-cyan-400",
     text: "Run AI models, buy assets, explore — one balance for everything.",
@@ -597,7 +621,7 @@ const ACTION_CARDS = [
     href: "/marketplace",
   },
   {
-    label: "EARN",
+    label: "CREATE",
     glow: "#f59e0b",
     labelColor: "text-amber-400",
     text: "Sell prompts, apps, and services. Earn instantly with 0% commission.",
@@ -605,7 +629,7 @@ const ACTION_CARDS = [
     href: "/marketplace",
   },
   {
-    label: "CASH OUT",
+    label: "EARN",
     glow: "#3b82f6",
     labelColor: "text-blue-400",
     text: "Withdraw earnings anytime directly to your bank account.",
@@ -662,7 +686,7 @@ export default function FixesSection() {
   const activeFeature = FEATURE_STEPS[activeFeatureIndex];
 
   return (
-    <section className="relative overflow-hidden bg-background px-6 py-12 text-white md:px-12 lg:px-16">
+    <section className="relative overflow-hidden bg-background px-5 py-[35px] text-white md:px-12 md:py-12 lg:px-16">
       <div className="pointer-events-none absolute left-10 top-20 h-64 w-64 rounded-full bg-violet-700/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-10 right-10 h-72 w-72 rounded-full bg-blue-600/10 blur-3xl" />
 
@@ -674,17 +698,17 @@ export default function FixesSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="mb-16 max-w-4xl"
+          className="mb-10 max-w-4xl md:mb-16"
         >
           
-          <h2 className="text-4xl md:text-5xl font-bold leading-tight">
+          <h2 className="text-[2rem] font-bold leading-[1.06] md:text-5xl md:leading-tight">
             RentPrompts fixes all of this.{" "}
             <span className="text-violet-400">
-              At once. In Joules.
+              At once.
             </span>
           </h2>
-          <p className="text-white/45 mt-5 max-w-2xl text-base leading-relaxed">
-            One platform where you access all tools, create in one place, and make real money on your best work.
+          <p className="mt-4 max-w-[34ch] text-[14px] leading-relaxed text-white/45 md:mt-5 md:max-w-2xl md:text-base">
+            In Joules One platform where you access all tools, create in one place, and make real money on your best work.
           </p>
         </motion.div>
 
@@ -697,23 +721,17 @@ export default function FixesSection() {
           style={{ overflowAnchor: "none" }}
         >
           <motion.div
-            className="relative origin-top pt-16 md:pt-20"
+            className="relative origin-top pt-12 md:pt-20"
             style={{ transformOrigin: "50% 0%", overflowAnchor: "none" }}
-            animate={{
-              rotate: [0, 0.95, 0, -0.95, 0],
-              y: [0, 2, 0, -2, 0],
-            }}
-            transition={{
-              duration: 8,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
           >
             <div className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2">
-              <div className="relative inline-flex w-max max-w-none items-center justify-center rounded-full border border-white/12 bg-[linear-gradient(180deg,rgba(12,14,30,0.94),rgba(23,12,46,0.88)_100%)] px-4 py-3 text-center text-[10px] font-semibold text-white/78 shadow-[0_24px_60px_-36px_rgba(124,58,237,0.45)] sm:px-5 sm:text-xs md:px-7 md:text-sm">
+              <div className="relative inline-flex w-full max-w-[calc(100vw-2.5rem)] items-center justify-center rounded-full border border-white/12 bg-[linear-gradient(180deg,rgba(12,14,30,0.94),rgba(23,12,46,0.88)_100%)] px-4 py-2.5 text-center text-[10px] font-semibold leading-tight text-white/78 shadow-[0_24px_60px_-36px_rgba(124,58,237,0.45)] sm:max-w-none sm:px-5 sm:text-xs md:px-7 md:py-3 md:text-sm">
                 <div className="absolute inset-0 rounded-full bg-gradient-to-b from-white/[0.05] to-transparent" />
                 <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-                <span className="relative z-10 whitespace-nowrap">
+                <span className="relative z-10 whitespace-nowrap text-[8.5px] tracking-[-0.02em] md:hidden">
+                  Buy in Joules Spend in Joules Earn in Joules Cash out in your currency
+                </span>
+                <span className="relative z-10 hidden whitespace-nowrap md:inline">
                   Buy in Joules · Spend in Joules · Earn in Joules · Cash out in your currency.
                 </span>
               </div>
@@ -724,12 +742,13 @@ export default function FixesSection() {
               floatDelay={0.15}
               floatAmp={4}
               surfaceClassName="bg-transparent from-transparent via-transparent to-transparent"
-              className="min-h-[320px]"
+              className="min-h-[300px] md:min-h-[320px]"
+              disableTilt
             >
-              <div className="flex h-full flex-col gap-5 p-5 md:p-7">
-                <div className="border-b border-white/8 pb-4">
-                  <div className="-mx-1 overflow-x-auto no-scrollbar px-1 pb-1 md:mx-0 md:overflow-visible md:px-0">
-                    <div className="flex w-max min-w-full gap-2.5 md:grid md:w-full md:min-w-0 md:grid-cols-4 md:gap-2">
+              <div className="flex h-full flex-col gap-4 p-4 md:gap-5 md:p-7">
+                <div className="border-b border-white/8 pb-3 md:pb-4">
+                  <div className="px-1 pb-1 md:px-0">
+                    <div className="flex w-full flex-nowrap items-center gap-2 md:grid md:grid-cols-4 md:gap-2">
                       {FEATURE_STEPS.map((card, index) => {
                         const isActive = index === activeFeatureIndex;
 
@@ -740,7 +759,7 @@ export default function FixesSection() {
                             onClick={() => setActiveFeatureIndex(index)}
                             onMouseEnter={() => setActiveFeatureIndex(index)}
                             className={cn(
-                              "min-w-[160px] rounded-[16px] border px-3 py-2.5 text-left transition-all duration-300 md:min-w-0 md:w-full",
+                              "flex-1 min-w-0 rounded-[14px] border px-0 py-2.5 text-center transition-all duration-300 md:rounded-[16px] md:px-3 md:text-left",
                               isActive
                                 ? "bg-white/[0.06]"
                                 : "border-white/8 bg-white/[0.02] hover:bg-white/[0.04]"
@@ -754,7 +773,17 @@ export default function FixesSection() {
                                 : undefined
                             }
                           >
-                            <div className="flex items-start gap-3">
+                            <div className="flex items-center justify-center md:hidden">
+                              <div
+                                className="text-[11px] font-bold tracking-[0.22em]"
+                                style={{
+                                  color: isActive ? "rgba(255,255,255,0.96)" : "rgba(255,255,255,0.62)",
+                                }}
+                              >
+                                {String(index + 1).padStart(2, "0")}
+                              </div>
+                            </div>
+                            <div className="hidden items-start gap-3 md:flex">
                               <span
                                 className="mt-1 h-2.5 w-2.5 flex-shrink-0 rounded-full"
                                 style={{
@@ -763,10 +792,10 @@ export default function FixesSection() {
                                 }}
                               />
                               <div className="min-w-0">
-                                <div className="text-[11px] font-bold tracking-[0.2em] text-white/35">
+                                <div className="text-[10px] font-bold tracking-[0.2em] text-white/35 md:text-[11px]">
                                   {String(index + 1).padStart(2, "0")}
                                 </div>
-                                <h4 className="mt-1 overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold leading-snug text-white md:text-[14px]">
+                                <h4 className="mt-1 overflow-hidden text-ellipsis whitespace-nowrap text-[12px] font-semibold leading-snug text-white md:text-[14px]">
                                   {card.title}
                                 </h4>
                               </div>
@@ -778,7 +807,7 @@ export default function FixesSection() {
                   </div>
                 </div>
 
-                <div className="grid flex-1 grid-cols-1 gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+                <div className="grid flex-1 grid-cols-1 gap-4 md:gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
                   {activeFeature.kind === "joules" ? (
                     <>
                       <motion.div
@@ -786,17 +815,17 @@ export default function FixesSection() {
                         initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                        className="flex h-full flex-col items-center justify-center rounded-[24px] border border-white/10 bg-black/20 p-5"
+                        className="flex h-full flex-col items-center justify-center rounded-[24px] border border-white/10 bg-black/20 p-4 md:p-5"
                       >
                         <JoulesCore />
                         <div className="mt-1 text-center">
-                          <span className="text-[11px] font-bold tracking-[0.2em] text-violet-400">
+                          <span className="text-[10px] font-bold tracking-[0.2em] text-violet-400 md:text-[11px]">
                             {activeFeature.tag}
                           </span>
-                          <h4 className="mt-3 text-xl font-semibold leading-tight text-white md:text-[1.7rem]">
+                          <h4 className="mt-2 text-[1.15rem] font-semibold leading-tight text-white md:mt-3 md:text-[1.7rem]">
                             One currency that runs it all.
                           </h4>
-                          <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-white/50 md:text-sm">
+                          <p className="mx-auto mt-2 max-w-sm text-[12px] leading-relaxed text-white/50 md:mt-3 md:text-sm">
                             {activeFeature.desc}
                           </p>
                         </div>
@@ -807,19 +836,31 @@ export default function FixesSection() {
                         initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                        className="rounded-[22px] border border-white/10 bg-black/20 p-5"
+                        className="rounded-[22px] border border-white/10 bg-black/20 p-4 md:p-5"
                       >
-                        <span className={cn("text-[11px] font-bold tracking-[0.2em]", activeFeature.tagColor)}>
+                        <span className={cn("text-[10px] font-bold tracking-[0.2em] md:text-[11px]", activeFeature.tagColor)}>
                           {activeFeature.tag}
                         </span>
-                        <h4 className="mt-3 text-xl font-semibold leading-tight text-white md:text-[1.8rem]">
+                        <h4 className="mt-2 text-[1.15rem] font-semibold leading-tight text-white md:mt-3 md:text-[1.8rem]">
                           {activeFeature.title}
                         </h4>
-                        <p className="mt-3 text-[13px] leading-relaxed text-white/55 md:text-sm">
+                        <p className="mt-2 text-[12px] leading-relaxed text-white/55 md:mt-3 md:text-sm">
                           {activeFeature.desc}
                         </p>
 
-                        <div className="mt-5 grid grid-cols-2 gap-3" style={{ perspective: "800px" }}>
+                        <div className="mt-4 grid grid-cols-2 gap-2 md:hidden">
+                          {ACTION_CARDS.map((action) => (
+                            <Link
+                              key={`mobile-${action.label}`}
+                              href={action.href}
+                              className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 text-center text-[10px] font-semibold tracking-[0.18em] text-white/80 transition-colors hover:bg-white/[0.06]"
+                            >
+                              {action.label}
+                            </Link>
+                          ))}
+                        </div>
+
+                        <div className="mt-4 hidden grid-cols-2 gap-2.5 md:mt-5 md:grid md:gap-3" style={{ perspective: "800px" }}>
                           {ACTION_CARDS.map((action, i) => {
                             const cardContent = (
                               <TiltCard
@@ -828,9 +869,9 @@ export default function FixesSection() {
                                 floatAmp={5}
                                 className="h-full cursor-pointer transition-transform hover:scale-[1.02] active:scale-95"
                               >
-                                <div className="p-4 flex flex-col gap-1 h-full min-h-[130px]">
-                                  <span className={`text-xs font-black tracking-widest ${action.labelColor}`}>{action.label}</span>
-                                  <p className="text-white/50 text-[11px] leading-relaxed flex-1">{action.text}</p>
+                                <div className="flex h-full min-h-[112px] flex-col gap-1 p-3 md:min-h-[130px] md:p-4">
+                                  <span className={`text-[10px] font-black tracking-widest md:text-xs ${action.labelColor}`}>{action.label}</span>
+                                  <p className="flex-1 text-[10px] leading-relaxed text-white/50 md:text-[11px]">{action.text}</p>
                                   {action.visual}
                                 </div>
                               </TiltCard>
@@ -854,7 +895,7 @@ export default function FixesSection() {
                     </>
                   ) : (
                     <>
-                      <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))] p-5 md:min-h-[310px]">
+                      <div className="relative flex min-h-[220px] items-center justify-center overflow-hidden rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))] p-4 md:min-h-[310px] md:p-5">
                         <motion.div
                           key={`visual-${activeFeatureIndex}`}
                           initial={{ opacity: 0, y: 16, scale: 0.98 }}
@@ -871,19 +912,19 @@ export default function FixesSection() {
                         initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                        className="rounded-[22px] border border-white/10 bg-black/20 p-5"
+                        className="rounded-[22px] border border-white/10 bg-black/20 p-4 md:p-5"
                       >
-                        <span className={cn("text-[11px] font-bold tracking-[0.2em]", activeFeature.tagColor)}>
+                        <span className={cn("text-[10px] font-bold tracking-[0.2em] md:text-[11px]", activeFeature.tagColor)}>
                           {activeFeature.tag}
                         </span>
-                        <h4 className="mt-3 text-xl font-semibold leading-tight text-white md:text-[1.8rem]">
+                        <h4 className="mt-2 text-[1.15rem] font-semibold leading-tight text-white md:mt-3 md:text-[1.8rem]">
                           {activeFeature.title}
                         </h4>
-                        <p className="mt-3 text-[13px] leading-relaxed text-white/55 md:text-sm">
+                        <p className="mt-2 text-[12px] leading-relaxed text-white/55 md:mt-3 md:text-sm">
                           {activeFeature.desc}
                         </p>
 
-                        <div className="mt-5 flex items-center gap-2">
+                        <div className="mt-4 flex items-center gap-2 md:mt-5">
                           {FEATURE_STEPS.map((card, index) => (
                             <span
                               key={`${card.tag}-${index}`}
