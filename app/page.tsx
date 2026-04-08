@@ -13,13 +13,6 @@ import { Testimonials } from "@/components/home/testimonials";
 import Cta from "@/components/home/Cta";
 import FloatingIconsSection from "@/components/home/providers";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
-import Testimonial from "@/components/aboutus/testimonial";
-import DiffPeople from "@/components/home/DiffPeople";
-import FixesSection from "@/components/home/FixesSection";
-import ProblemSection from "@/components/home/ProblemSection";
-import Steps from "@/components/home/Steps";
-import UnfairAdvantageSection from "@/components/home/UnfairAdvantageSection";
-import YourMoveSection from "@/components/home/YourMoveSection";
 
 // Dynamically import heavy components
 const RappReel = dynamic(() => import("@/components/Rappreel"), { ssr: false });
@@ -231,14 +224,12 @@ const Home = async () => {
   const { user } = response;
   return (
     <>
-      <div className="relative isolate container mx-auto w-full pt-32 pb-12 md:pt-32 md:pb-20 lg:pt-40 lg:pb-24">
+      <div className="relative isolate container mx-auto w-full py-32 md:py-32 lg:py-40">
         <Herobg className="absolute left-0 top-96 sm:top-64 lg:top-24 w-full -z-20" />
         <Hero isLoggedIn={Boolean(user)} />
       </div>
-      <div className="mt-[107px] mb-20 md:mt-[203px] md:mb-24">
-        <BentoGridSecond />
-      </div>
-      <div className="w-full space-y-4">
+      <BentoGridSecond />
+      <div className="w-full pt-20 md:pt-32 space-y-4 mx-4">
         <div className="relative space-y-4">
           <RappReel
             query={{ limit: 8, sort: "likes" }}
@@ -250,33 +241,17 @@ const Home = async () => {
           />
           <ProductReel
             query={{ sort: "-likes", limit: 8 }}
-            href="/products"
-            title="Trending Prompts & Media"
+            href="/marketplace"
+            title="Trending Products"
             subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
             user={user}
             mobileSingleCard
           />
         </div>
       </div>
-     
-
-
- {/* <HowSection /> */}
-     
-
-      {/* <Testimonials /> */}
-      <FloatingIconsSection />
-
-      {/* <Why /> */}
-      <ProblemSection />
-      <FixesSection />
-      <Steps />
-      <DiffPeople />
-      <UnfairAdvantageSection />
-      {/* <YourMoveSection /> */}
-      {/* <Testimonial /> */}
-
-       <Counter
+      <Why />
+      <HowSection />
+      <Counter
         value={286743}
         places={[100000, 10000, 1000, 100, 10, 1]}
         fontSize={150}
@@ -285,10 +260,9 @@ const Home = async () => {
         textColor="white"
         fontWeight={900}
       />
-
+      <Testimonials />
+      <FloatingIconsSection />
       <Cta isLoggedIn={Boolean(user)} />
-
-
     </>
   );
 };

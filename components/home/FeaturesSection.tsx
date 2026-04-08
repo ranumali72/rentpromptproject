@@ -19,75 +19,50 @@ import Link from "next/link";
 const Skeleton = () => (
   <div className="flex flex-1 w-full h-full min-h-[6rem] rounded-xl"></div>
 );
-
+const items = [
+  {
+    bigNumber:"1847+",
+    title: "Live Products and Applications",
+    description: "Explore the World of groundbreaking ideas flowing.",
+    header: <Skeleton />,
+    className: "md:col-span-2",
+  },
+  {
+    bigNumber:"$132K ",
+    title: "Total Creators Payout",
+    description: "The transformative power.",
+    header: <Skeleton />,
+    className: "md:col-span-1",
+  },
+  {
+    bigNumber:"98%",
+    title: "Minimum User Satisfaction",
+    description: "The beauty of thoughtful Loyalty.",
+    header: <Skeleton />,
+    className: "md:col-span-1",
+  },
+  {
+    bigNumber:"1170+",
+    title: "Creators Power the Community",
+    description:
+      "The impact of Growth with Togetherness.",
+    header: <Skeleton />,
+    className: "md:col-span-2",
+  },
+];
+ 
 export function BentoGridSecond() {
-  const [modelCount, setModelCount] = useState<string>("...");
-
-  React.useEffect(() => {
-    const getModelCount = async () => {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?limit=1`,
-          { cache: "no-store" }
-        );
-        const data = await res.json();
-        if (data?.pagination?.totalDocs) {
-          setModelCount(`${data.pagination.totalDocs}+`);
-        } else {
-          setModelCount("12+"); // Fallback
-        }
-      } catch (error) {
-        console.error("Error fetching model count:", error);
-        setModelCount("12+"); // Fallback
-      }
-    };
-    getModelCount();
-  }, []);
-
-  const items = [
-    {
-      bigNumber: "8147+",
-      title: "Live AI apps & prompts",
-      description: "Explore the World of groundbreaking ideas flowing.",
-      className: "md:col-span-1",
-      href: "/ai-apps",
-    },
-    {
-      bigNumber: "$132K ",
-      title: "Paid out to creators",
-      description: "The transformative power.",
-      className: "md:col-span-1",
-      href: "/dashboard",
-    },
-
-    {
-      bigNumber: "1170+",
-      title: "Builders in community",
-      description: "The impact of Growth with Togetherness.",
-      className: "md:col-span-1",
-      href: "/community",
-    },
-    {
-      bigNumber: modelCount,
-      title: "AI Models Platforms",
-      description: "Every model you'll ever need, in one place.",
-      className: "md:col-span-1",
-      href: "/generate",
-    },
-  ];
-
   return (
     <div className="px-4 sm:px-6">
-      <BentoGrid className="max-w-7xl mx-auto md:auto-rows-[11rem] md:grid-cols-4">
+      <BentoGrid className="max-w-4xl mt-16 md:mt-48 mx-auto md:auto-rows-[20rem]">
         {items.map((item, i) => (
           <BentoGridItem
             key={i}
             bigNumber={item.bigNumber}
             title={item.title}
             description={item.description}
+            header={item.header}
             className={item.className}
-            href={item.href}
-            centered={false}
           />
         ))}
       </BentoGrid>
@@ -215,6 +190,3 @@ export function BentoGridSecond() {
 //     </>
 //   );
 // };
-
-
-
