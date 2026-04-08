@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Swords, Sparkles, Trophy, Crown, TrendingUp, ArrowRight, User, Star, Zap, LayoutGrid, ChevronRight, ChevronLeft, Users, Flame, Loader2 } from "lucide-react";
+import { Swords, Sparkles, Trophy, Crown, TrendingUp, ArrowRight, User, Star, Zap, LayoutGrid, ChevronRight, ChevronLeft, Users, Flame, Loader2, Gamepad2 } from "lucide-react";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -300,7 +300,7 @@ export default function CommunityEngagement() {
 
 
         {/* Action Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 relative z-10">
           {/* Prompt Battle Card (Primary) */}
           <motion.div
             initial={{ opacity: 0, x: -50 }}
@@ -316,8 +316,8 @@ export default function CommunityEngagement() {
 
             <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             
-            <div className="relative p-8 h-full flex flex-col justify-between min-h-[300px]">
-                <div className="space-y-4">
+            <div className="relative p-6 sm:p-7 h-full flex flex-col justify-between min-h-[280px]">
+                <div className="space-y-3">
                     <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500">
                         <Swords className="w-8 h-8 text-white animate-pulse" />
                     </div>
@@ -340,9 +340,9 @@ export default function CommunityEngagement() {
                     </div>
                 </div>
 
-                 <div className="mt-8">
+                 <div className="mt-4">
                      <Link href="/generate/ai-chat?mode=battle">
-                        <Button variant="outline" size="lg" className="w-full sm:w-auto transition-all duration-200 ease-in-out transform hover:-translate-y-1">
+                        <Button variant="outline" size="sm" className="w-full sm:w-auto transition-all duration-200 ease-in-out transform hover:-translate-y-1">
                             Enter Arena <Swords className="w-4 h-4 ml-2" />
                             <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
                         </Button>
@@ -360,18 +360,19 @@ export default function CommunityEngagement() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             whileHover={{ y: -5 }}
+            transition={{ delay: 0.1 }}
             className="group relative overflow-hidden rounded-3xl border border-violet-500/30 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl shadow-[0_0_30px_rgba(139,92,246,0.15)] hover:shadow-[0_0_50px_rgba(139,92,246,0.25)] transition-all"
           >
             <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             
-            <div className="relative p-8 h-full flex flex-col justify-between min-h-[300px]">
-                <div className="space-y-4">
+            <div className="relative p-6 sm:p-7 h-full flex flex-col justify-between min-h-[280px]">
+                <div className="space-y-3">
                     <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/20 group-hover:scale-110 transition-transform duration-500">
                         <LayoutGrid className="w-7 h-7 text-white" />
                     </div>
                     <div>
-                        <h3 className="text-2xl font-bold mb-2 group-hover:text-violet-400 transition-colors">Remix Station</h3>
-                        <ul className="space-y-2 text-muted-foreground">
+                        <h3 className="text-xl font-bold mb-1.5 group-hover:text-violet-400 transition-colors">Remix Station</h3>
+                        <ul className="space-y-1.5 text-muted-foreground text-sm">
                             <li className="flex items-center gap-2">
                                 <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
                                 <span>Remix trending prompts</span>
@@ -388,9 +389,9 @@ export default function CommunityEngagement() {
                     </div>
                 </div>
 
-                 <div className="mt-8">
+                 <div className="mt-4">
                      <Link href="/generate/ai-chat?mode=remix">
-                        <Button variant="gradient" size="lg" className="w-full sm:w-auto inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1">
+                        <Button variant="gradient" size="sm" className="w-full sm:w-auto inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1">
                         Start Remixing <LayoutGrid className="w-4 h-4 ml-2" />
                         </Button>
                      </Link>
@@ -398,6 +399,55 @@ export default function CommunityEngagement() {
 
                 {/* Decorative Background Elements */}
                 <LayoutGrid className="absolute -bottom-10 -right-10 w-64 h-64 text-violet-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
+            </div>
+          </motion.div>
+
+          {/* AI Games Card (New) */}
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            whileHover={{ y: -5 }}
+            transition={{ delay: 0.2 }}
+            className="group relative overflow-hidden rounded-3xl border border-violet-500/30 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl shadow-[0_0_30px_rgba(139,92,246,0.15)] hover:shadow-[0_0_50px_rgba(139,92,246,0.25)] transition-all"
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            
+            <div className="relative p-6 sm:p-7 h-full flex flex-col justify-between min-h-[280px]">
+                <div className="space-y-3">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/20 group-hover:scale-110 transition-transform duration-500">
+                        <Gamepad2 className="w-7 h-7 text-white" />
+                    </div>
+                    <div>
+                        <h3 className="text-xl font-bold mb-1.5 group-hover:text-violet-400 transition-colors">AI Games Hub</h3>
+                        <ul className="space-y-1.5 text-muted-foreground text-sm">
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+                                <span>Play interactive AI games</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+                                <span className="text-foreground font-medium">Challenge your perception</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                                <span className="text-purple-400 font-bold">Earn rewards & climb ranks</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+ 
+                 <div className="mt-4">
+                     <Link href="/ai-games/say-what-you-see">
+                        <Button variant="outline" size="sm" className="w-full sm:w-auto transition-all duration-200 ease-in-out transform hover:-translate-y-1">
+                        Play Game <Gamepad2 className="w-4 h-4 ml-2" />
+                        <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+                        </Button>
+                     </Link>
+                 </div>
+ 
+                {/* Decorative Background Elements */}
+                <Gamepad2 className="absolute -bottom-10 -right-10 w-64 h-64 text-violet-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
             </div>
           </motion.div>
         </div>
