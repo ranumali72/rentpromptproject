@@ -14,11 +14,13 @@ import {
   ChevronDown,
   PlayCircleIcon,
   Star,
-
+  Calendar,
+  Play,
+  X,
+  MessageCircle,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-// Removed unused dialog imports since we're using CourseEnrollmentModal
 import { Skeleton } from "@/components/ui/skeleton";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -27,6 +29,7 @@ import {
 } from "@/lib/academy-validation";
 import CourseEnrollmentModal from "./CourseEnrollmentModal";
 import Image from "next/image";
+import Link from "next/link";
 import RichText from "@/components/RichText";
 import {
   Dialog,
@@ -38,9 +41,6 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Play } from "lucide-react";
-import { X } from "lucide-react";
-import Link from "next/link";
 import CourseQueryModal from "./CourseQueryModal";
 import CourseDescription, { CourseDescriptionHandle } from "./CourseDescription";
 
@@ -106,6 +106,8 @@ export interface Course {
   batchDetails?: string;
   rating?: number;
   reviewsCount?: number;
+  comingSoon?: boolean;
+  showCountdown?: boolean;
   curriculum?: {
     chapterTitle: string;
     lectures: {
@@ -147,7 +149,7 @@ const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
   if (!timeLeft) return <p className="text-secondary-foreground font-bold">Course has started!</p>;
 
   return (
-    <div className="flex gap-4">
+    <div className="flex gap-10 ">
       {[
         { label: "Days", value: timeLeft.days },
         { label: "Hours", value: timeLeft.hours },
@@ -155,10 +157,10 @@ const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
         { label: "Secs", value: timeLeft.seconds },
       ].map((item) => (
         <div key={item.label} className="text-center">
-          <div className="bg-primary/20 rounded-full w-12 h-12 flex items-center justify-center mb-1">
-            <span className="text-sm font-bold text-primary">{String(item.value).padStart(2, '0')}</span>
+          <div className="bg-background rounded-full w-12 h-12 flex items-center justify-center mb-1">
+            <span className="text-sm font-bold text-white">{String(item.value).padStart(2, '0')}</span>
           </div>
-          <p className="text-[10px] uppercase font-bold text-muted-foreground">{item.label}</p>
+          <p className="text-[10px] uppercase font-bold text-white">{item.label}</p>
         </div>
       ))}
     </div>
@@ -708,7 +710,7 @@ export default function courseDetail({
             <div className="pt-24 md:pt-36 lg:pt-20 pb-20 md:pb-24 lg:pb-10 relative z-10 min-h-[100dvh] flex items-end">
 
               <div className="flex flex-col justify-between xl:flex-row xl:items-end w-full">
-                <div className="order-1 xl:order-2 pt-12 md:pt-0 w-full xl:w-[28%] md:mt-0 mt-8 mb-8 md:mb-12 lg:mb-12">
+                <div className="order-1 xl:order-2  md:pt-0 w-full xl:w-[28%] md:mt-0 mt-8 mb-8 md:mb-12 lg:mb-12">
                   {/* <div className={`max-w-xl w-[410px] hidden lg:flex ${show ? "opacity-100 visible" : "opacity-0 hidden"}`}>.</div> */}
 
 
@@ -921,162 +923,10 @@ export default function courseDetail({
                       )}
                     </div>
                   </div>
-
-                  {/* <div
-                    ref={cardRef}
-                    className={`max-w-[380px] hidden xl:block fixed top-28 transition-all duration-500 ease-in-out ${show
-                      ? "opacity-100 visible translate-y-0"
-                      : "opacity-0 invisible translate-y-8 pointer-events-none"
-                      }`}
-                    style={{
-                      right: 'max(24px, calc((100vw - 1400px) / 2 + 24px))',
-                      width: 'min(380px, 28%)',
-                    }}
-                  >
-                    <div
-                      className={`relative w-full aspect-video rounded-t-2xl overflow-hidden border border-white/10 border-b-0 ${(course as any)?.thumbnail
-                        ? "cursor-pointer"
-                        : "cursor-default"
-                        }`}
-                    >
-                      {(course as any)?.thumbnail ? (
-                        <video
-                          ref={stickyVideoRef}
-                          src={resolveCourseImageUrl(course)}
-                          poster={resolveCourseThumbnailImageUrl(course)}
-                          className="w-full h-full object-cover"
-                          muted
-                          loop
-                          playsInline
-                          preload="auto"
-                          onMouseEnter={() => stickyVideoRef.current?.play()}
-                          onMouseLeave={() => stickyVideoRef.current?.pause()}
-                          onError={(e) => {
-                            (
-                              e.target as HTMLVideoElement
-                            ).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/fallback.webp`;
-                          }}
-                        />
-                      ) : (
-                        <div className="w-full h-full relative">
-                          <Image
-                            src="https://testassets.rentprompts.com/ai-neural-network-brain-a806d5d5fd1d.webp"
-                            alt={course.title}
-                            fill
-                            className="object-cover"
-                          />
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-black/50" />
-                      {(course as any)?.thumbnail && (
-                        <button
-                          onClick={() => setIsPreviewOpen(true)}
-                          className="absolute inset-0 flex items-center justify-center cursor-pointer"
-                        >
-                          <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-xl">
-                            <Play className="w-8 h-8 text-black" />
-                          </div>
-                        </button>
-                      )}
-
-                      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm font-semibold">
-                        {(course as any)?.thumbnail ? "Preview this course" : ""}
-                      </div>
-                    </div>
-                    <div
-                      className="bg-background backdrop-blur-xl 
-                          rounded-b-2xl px-6 py-8 border border-white/10 w-full max-w-xl shadow-2xl"
-                    >
-                      <div className="flex items-center gap-3">
-                        <h2 className="text-4xl font-extrabold text-white">
-                          {course.cost === 0 ? "Free " : `₹${Number(course.cost).toLocaleString('en-IN')}`}
-                        </h2>
-                        {course.originalPrice &&
-                          course.originalPrice > course.cost && (
-                            <span className="text-xl text-gray-400 line-through">
-                              ₹{Number(course.originalPrice).toLocaleString('en-IN')}
-                            </span>
-                          )}
-                      </div>
-                      <div className="flex items-center gap-1 mt-2">
-                        <div className="flex items-center">
-                          {[...Array(5)].map((_, i) => {
-                            const ratingValue = Number(courseData.rating || 4.5);
-                            const fillPercentage = Math.max(0, Math.min(100, (ratingValue - i) * 100));
-
-                            return (
-                              <div key={i} className="relative w-4 h-4">
-                                <Star className="w-4 h-4 text-white/30" />
-                                <div
-                                  className="absolute inset-0 overflow-hidden"
-                                  style={{ width: `${fillPercentage}%` }}
-                                >
-                                  <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span className="text-yellow-400 font-bold text-sm">
-                            ({courseData.rating || "4.5"}/5)
-                          </span>
-                          <span className="text-gray-400 text-sm">
-                            {(courseData.reviewsCount || 1024).toLocaleString()}+ reviews
-                          </span>
-                        </div>
-                      </div>
-
-                      <h3 className="text-lg font-semibold text-white mt-2">
-                        This Course Includes :
-                      </h3>
-
-                      <ul className="mt-2 space-y-2 text-gray-300 text-sm">
-                        <li className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-500" />
-                          Learn by Doing
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-500" />
-                          Build Real Projects to Prove your Work
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-500" />
-                          Generate Consistent Revenue
-                        </li>
-                      </ul>
-                      <Button
-                        size="lg"
-                        variant="gradient"
-                        className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 w-full mt-4 py-4 text-lg rounded-xl hover:scale-105 cursor-pointer"
-
-                        onClick={() => {
-                          setActionType("apply");
-                          setModalOpen(true);
-                        }}
-                      >
-                        {course.isFree || (course.cost ?? 0) === 0
-                          ? "Get Free Course"
-                          : `Enroll Now `}
-                      </Button>
-                      {(course as any)?.brochure && (
-                        <Button
-                          size="lg"
-                          variant="outline"
-                          className="w-full mt-4 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 cursor-pointer "
-
-                          onClick={() => {
-                            setActionType("download");
-                            setModalOpen(true);
-                          }}
-                        >
-                          Download Brochure
-                        </Button>
-                      )}
-                    </div>
-                  </div> */}
                 </div>
                 <div className="lg:order-1  md:pt-0  md:px-0 order-2 w-full lg:w-[70%] lg:pr-12 mt-4 md:mt-0">
+               
+
                   <div className="pt-0 md:h-full md:flex md:flex-col lg:justify-end md:justify-center md:gap-6">
                     {/* Title & Subtitle */}
                     <div className="text-start ">
@@ -1087,30 +937,191 @@ export default function courseDetail({
                         {courseData.subtitle}
                       </p>
 
-                      {/* Start Date & Time Fields */}
-                      <div className="mt-8 md:mt-8  flex flex-row gap-12 md:gap-20 text-left border-t border-white/10 pt-6">
-                        <div>
-                          <p className="text-muted-foreground text-xs md:text-sm font-medium uppercase tracking-wider mb-2">
-                            Start Date
-                          </p>
-                          <p className="text-white text-sm md:text-sm ">
-                            {formatDate(courseData.startDate)}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground text-xs md:text-sm font-medium uppercase tracking-wider mb-2">
-                            Start Time
-                          </p>
-                          <p className="text-white text-sm md:text-sm ">
-                            {formatTime(courseData.startTime, (courseData as any).startTimePeriod)}
-                          </p>
-                        </div>
+                      {/* ─── Date/Time OR Coming Soon — MUTUALLY EXCLUSIVE ─── */}
+                      {/* comingSoon ON → hide date/time. comingSoon OFF → show date/time */}
+                      <div className="mt-8 md:mt-8 flex flex-col lg:flex-row md:items-start gap-8 lg:gap-20 text-left border-t border-white/10 pt-6">
+
+                        {/* CASE 1: comingSoon OFF + startDate → show Date & Time only */}
+                        {!(course as any)?.comingSoon && courseData.startDate && (
+                          <div className="flex flex-row gap-12 md:gap-20">
+                            <div className="space-y-1">
+                              <p className="text-muted-foreground text-xs md:text-sm font-bold uppercase tracking-wider">
+                                Start Date
+                              </p>
+                              <p className="text-white text-base md:text-lg font-black">
+                                {formatDate(courseData.startDate)}
+                              </p>
+                            </div>                     
+                            <div className="space-y-1">
+                              <p className="text-muted-foreground text-xs md:text-sm font-bold uppercase tracking-wider">
+                                Start Time
+                              </p>
+                              <p className="text-white text-base md:text-lg font-black">
+                                {formatTime(courseData.startTime, (courseData as any).startTimePeriod)}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* CASE 2: comingSoon ON → show premium Coming Soon (date/time always hidden) */}
+                        {(course as any)?.comingSoon && (
+                          <>
+                            {/* Custom keyframe animations */}
+                            <style>{`
+                              @keyframes shimmer-sweep {
+                                0% { transform: translateX(-100%); }
+                                100% { transform: translateX(200%); }
+                              }
+                              @keyframes float-orb {
+                                0%, 100% { transform: translateY(0px) scale(1); opacity: 0.15; }
+                                50% { transform: translateY(-8px) scale(1.1); opacity: 0.25; }
+                              }
+                              @keyframes glow-pulse {
+                                0%, 100% { text-shadow: 0 0 20px rgba(99,102,241,0.6), 0 0 40px rgba(99,102,241,0.3); }
+                                50% { text-shadow: 0 0 40px rgba(99,102,241,1), 0 0 80px rgba(99,102,241,0.6), 0 0 120px rgba(139,92,246,0.4); }
+                              }
+                              @keyframes border-glow {
+                                0%, 100% { opacity: 0.4; }
+                                50% { opacity: 0.9; }
+                              }
+                            `}</style>
+
+                            <div className="relative md:max-w-md">
+                              {/* Animated border glow */}
+                              <div
+                                className="absolute -inset-[1px] rounded-2xl border border-white/20"
+                                style={{
+                                  background:"transparent"
+                                  // background: "linear-gradient(135deg, #1d4ee05e, #c2b8d921, #1f23a7e8)",
+                                  // animation: "border-glow 3s ease-in-out infinite",
+                                  // borderRadius: "16px",
+                                }}
+                              />
+
+                              <div
+                                className="relative rounded-[0.6rem] overflow-hidden border border-white/20 transform -translate-1/2 backdrop-blur-md"
+                                style={{
+                                  // background: "rgba(10, 10, 20, 0.75)",
+                                  // border: "1px solid rgba(99,102,241,0.3)",
+                                  // backdropFilter: "blur(20px)",
+                                }}
+                              >
+                                {/* Floating glow orb — decorative background */}
+                                {/* <div
+                                  className="absolute top-2 right-4 w-24 h-24 rounded-full pointer-events-none"
+                                  style={{
+                                    background: "radial-gradient(circle, rgba(99,102,241,0.3), transparent 70%)",
+                                    animation: "float-orb 4s ease-in-out infinite",
+                                  }}
+                                /> */}
+                                {/* <div
+                                  className="absolute bottom-2 left-8 w-16 h-16 rounded-full pointer-events-none"
+                                  style={{
+                                    background: "radial-gradient(circle, rgba(139,92,246,0.2), transparent 70%)",
+                                    animation: "float-orb 5s ease-in-out infinite 1s",
+                                  }}
+                                /> */}
+
+                                {/* Top shimmer bar with sweep animation */}
+                                <div className="relative h-[2px] w-full overflow-hidden">
+                                  {/* <div
+                                    className="h-full w-full"
+                                    style={{
+                                      background: "linear-gradient(90deg, transparent, #818cf8, #818cf8, transparent)",
+                                    }}
+                                  /> */}
+                                  {/* Sweep shine effect */}
+                                  <div
+                                    className="absolute inset-0 w-1/3"
+                                    style={{
+                                      background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)",
+                                      animation: "shimmer-sweep 2.5s ease-in-out infinite",
+                                    }}
+                                  />
+                                </div>
+
+                                <div className="relative px-6 pt-4 pb-5 md:px-7 md:pt-4 md:pb-6">
+                                  {/* Live badge row */}
+                                  <div className=" ">
+                                    {/* <div
+                                      className="flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest"
+                                      style={{
+                                        background: "rgba(99,102,241,0.20)",
+                                        border: "1px solid rgba(165,180,252,0.40)",
+                                        color: "#c7d2fe",
+                                      }}
+                                    >
+                                      <span className="relative flex h-2 w-2">
+                                        <span
+                                          className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+                                          style={{ backgroundColor: "#818cf8" }}
+                                        />
+                                        <span
+                                          className="relative inline-flex rounded-full h-2 w-2"
+                                          style={{ backgroundColor: "#818cf8" }}
+                                        />
+                                      </span>
+                                      Live Course Schedule
+                                    </div> */}
+                                    {(course as any)?.batchDetails && (
+                                      <span
+                                        className="text-[10px] font-bold px-3 py-1 rounded-full"
+                                        style={{
+                                          background: "rgba(99,102,241,0.15)",
+                                          color: "#c7d2fe",
+                                          border: "1px solid rgba(165,180,252,0.25)",
+                                        }}
+                                      >
+                                        {(course as any).batchDetails}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  {/* Hero "Coming Soon" section */}
+                                  <div className="flex items-stretch gap-3 mb-0">
+                                    {/* Left accent bar — stretches to match all content */}
+                                    <div
+                                      className="w-1 md:w-1 rounded-full flex-shrink-0 self-stretch"
+                                      style={{
+                                        height: "72px",
+                                        background: "linear-gradient(180deg, #818cf8, #6366f1, #4f46e5)",
+                                      }}
+                                    />
+                                    <div className="flex flex-col gap-2  mt-2 lg:mt-1">
+                                      <h3
+                                        className="text-2xl md:text-2xl font-black tracking-tight leading-none text-white mt-0"
+                                        style={{
+                                          animation: "glow-pulse 3s ease-in-out infinite",
+                                        }}
+                                      >
+                                        Coming Soon
+                                      </h3>
+                                      {/* Gradient underline */}
+                                      <div
+                                        className="h-[1.5px] rounded-full"
+                                        style={{
+                                         width: "70%",
+                                          background: "linear-gradient(90deg, #6366f1, #8b5cf6, transparent)",
+                                        }}
+                                      />
+                                      {/* Tagline */}
+                                      <p className="text-[11px] md:text-xs font-medium text-muted-foreground tracking-wide">
+                                        Dates will be announced shortly — stay tuned!
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </>
+                        )}
+
                       </div>
                     </div>
 
                     {/* Action Buttons - Sticky on all except Desktop XL */}
                     <div className="sticky bottom-0 left-0 right-0 p-4 sm:relative sm:p-0 z-40 xl:hidden">
-                      <div className="flex flex-row items-center justify-start gap-3 sm:gap-4 mt-4 sm:mt-12 md:mt-16 lg:mt-0">
+                      <div className="flex flex-row items-center justify-start gap-3 sm:gap-4 mt-4 sm:mt-12 md:mt-0 lg:mt-0">
                         <Button
                           size="lg"
                           variant="gradient"

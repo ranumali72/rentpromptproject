@@ -32,6 +32,8 @@ type Tags =
   | "All Blogs"
   | "";
 
+const FALLBACK_THUMBNAIL = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
+
 const BlogChild = () => {
   const [blogs, setBlogs] = useState<any[]>([]);
   const [selectedTags, setSelectedTags] = useState<Tags>("");
@@ -41,6 +43,7 @@ const BlogChild = () => {
   const [page, setPage] = useState<number>(1);
   const [hasMore, setHasMore] = useState(true);
   const [isFetching, setIsFetching] = useState(false);
+  const [abstractThumbnails, setAbstractThumbnails] = useState<string[]>([]);
   const observerRef = useRef<IntersectionObserver | null>(null);
 
   // Marketplace-style filter states
@@ -146,6 +149,39 @@ const BlogChild = () => {
       setInitialLoading(false);
       setIsFetching(false);
     }
+  };
+
+  // Fetch abstract thumbnails from Media collection (once on mount)
+  useEffect(() => {
+    const fetchThumbnails = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/getBlogThumbnails`
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        const thumbs: string[] = (data?.thumbnails ?? [])
+          .map((t: any) => t?.url)
+          .filter(Boolean);
+        if (thumbs.length > 0) setAbstractThumbnails(thumbs);
+      } catch {
+        // silently ignore — fallback image will be used
+      }
+    };
+    fetchThumbnails();
+  }, []);
+
+  // Helper: get rotating abstract thumbnail for a blog card by index
+  const getAbstractThumbnail = (index: number): string => {
+    if (abstractThumbnails.length === 0) return FALLBACK_THUMBNAIL;
+    return abstractThumbnails[index % abstractThumbnails.length];
+  };
+
+  // Helper: priority → blog's own image → abstract thumbnail → fallback
+  const getBlogCardImage = (blog: any, index: number): string => {
+    const ownImage = blog?.images?.[0]?.image?.url;
+    if (ownImage) return ownImage;
+    return getAbstractThumbnail(index);
   };
 
   // Fetch blogs on page change
@@ -434,7 +470,7 @@ const BlogChild = () => {
           </div>
         ) : blogs.length > 0 ? (
           <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-2 lg:mx-0 lg:grid-cols-3 xl:grid-cols-4 md:grid-cols-2 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 h-fit w-full sm:px-0 px-0 mt-2 sm:mt-6">
-            {blogs.map((blog) => (
+            {blogs.map((blog, index) => (
               <GlobalCard
                 key={blog.id}
                 id={blog.id}
@@ -442,7 +478,7 @@ const BlogChild = () => {
                 name={blog.title}
                 description={blog.content.substring(0, 250) + "..."}
                 // isBlog={true}
-                images={blog.images}
+                images={[{ image: { url: getBlogCardImage(blog, index) } }]}
                 isFeatured={blog.isFeatured}
                 href={`/blog/${blog.slug}`}
                 createdAt={blog.createdAt}
