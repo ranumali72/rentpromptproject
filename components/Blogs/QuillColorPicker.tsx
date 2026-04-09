@@ -646,12 +646,14 @@ const QuillColorPicker: React.FC<QuillColorPickerProps> = ({
         title={type === "color" ? "Text Color" : "Background Color"}
         style={{
           display: "flex",
+          height: 24,
+          minWidth: 28,
           alignItems: "center",
           justifyContent: "center",
           gap: 3,
-          padding: "3px 5px",
-          background: "none",
-          border: "1px solid transparent",
+          padding: "0",
+          background: open ? "#2d2d4e" : "transparent",
+          border: "none",
           borderRadius: 4,
           cursor: "pointer",
           flexDirection: "column",
