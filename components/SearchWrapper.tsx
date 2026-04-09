@@ -1659,7 +1659,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
           <div style={{ marginTop: 12 }}>
             <Link href={`/generate/ai-chat?prompt=${encodeURIComponent(parsed.promptSuggestion || '')}&type=text`} target="_blank" rel="noopener noreferrer"
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: '#fff', color: '#000', padding: '10px 20px', borderRadius: 12, fontSize: 13, fontWeight: 500, textDecoration: 'none', boxShadow: '0 4px 12px rgba(255,255,255,0.1)', transition: 'transform 0.2s ease' }}>
-              Open AI Chat — Auto-fill Prompt <ChevronRight size={14} color="#000" />
+              Open AI Chat <ChevronRight size={14} color="#000" />
             </Link>
             <div style={{ marginTop: 8, fontSize: 10.5, color: '#818cf8', textAlign: 'center', opacity: 0.8 }}>
               Generate → List on Marketplace → Earn 70%
