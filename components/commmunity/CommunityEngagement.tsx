@@ -787,7 +787,7 @@ export default function CommunityEngagement() {
 // ------------------------------------------------------------------
 
 function ShareButton({ earner, rank }: { earner: TopEarner; rank: number }) {
-    const shareText = `🔥 I'm ranked #\${rank} on RentPrompts with \${earner.earnings.toLocaleString()} Joules! Come beat my score.`;
+    const shareText = `🔥 I'm ranked #${rank} on RentPrompts with ${earner.earnings.toLocaleString()} Joules! Come beat my score.`;
     const shareUrl = "https://rentprompts.com/community"; 
 
     const handleShare = () => {
@@ -798,7 +798,7 @@ function ShareButton({ earner, rank }: { earner: TopEarner; rank: number }) {
                 url: shareUrl,
             }).catch(console.error);
         } else {
-            navigator.clipboard.writeText(`\${shareText} \${shareUrl}`);
+            navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
         }
     };
 

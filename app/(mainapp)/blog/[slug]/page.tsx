@@ -62,6 +62,21 @@ async function fetchBlogData(slug: string): Promise<BlogResponse> {
   return data.docs?.[0];
 }
 
+/** Fetch abstract default thumbnails from Media collection */
+async function fetchAbstractThumbnails(): Promise<string[]> {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/getBlogThumbnails`,
+      { cache: "no-store" }
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    return (data?.thumbnails ?? []).map((t: any) => t?.url).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
@@ -123,8 +138,14 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const { user } = await getServerSideUser(nextCookies);
 
   let blogData: BlogResponse | undefined;
+  let abstractThumbnails: string[] = [];
+
   try {
-    blogData = await fetchBlogData(slug);
+    // Fetch blog data and abstract thumbnails in parallel
+    [blogData, abstractThumbnails] = await Promise.all([
+      fetchBlogData(slug),
+      fetchAbstractThumbnails(),
+    ]);
     if (!blogData) {
       notFound();
     }
@@ -144,7 +165,13 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
     blogData?.images
       ?.map((item) => item?.image?.url)
       .filter((url): url is string => Boolean(url && url.trim())) ?? [];
-  const heroImage = imageUrls[0] ?? FALLBACK_BLOG_IMAGE;
+
+  // Priority: Author custom image → Abstract thumbnail → Hardcoded fallback
+  const heroImage =
+    imageUrls[0] ??
+    abstractThumbnails[0] ??
+    FALLBACK_BLOG_IMAGE;
+
   const blogId = blogData?.id;
   const authorDisplayName = userName ?? userEmailName ?? "Anonymous Author";
   const authorSlug = userName ?? userId ?? "";
