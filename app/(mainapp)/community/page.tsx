@@ -28,6 +28,8 @@ const CommunityFeatures = dynamic(
 import { GlowingEffectDemo } from "@/components/commmunity/ConnectWithPeople";
 import { BountySection } from "@/components/Bounty-section";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import AICreativeGame from "@/components/commmunity/AICreativeGame";
+import CommunityMarketPlace from "@/components/commmunity/CommunityMarketPlace";
 const CommunityBlog = dynamic(
   () => import("@/components/commmunity/CommunityBlog"),
   {
@@ -189,6 +191,16 @@ const Page = async () => {
       {/*-------------------------Blog Section-------------------------*/}
       <div className="my-16">
         <CommunityBlog />
+      </div>
+
+      {/*-------------------------AI Creative Game Section-------------------------*/}
+      <div className="my-16">
+        <AICreativeGame />
+      </div>
+
+      {/*-------------------------Community Market Place Section-------------------------*/}
+      <div className="my-16">
+        <CommunityMarketPlace />
       </div>
 
       {/*-------------------------Academy Section-----------------------*/}
