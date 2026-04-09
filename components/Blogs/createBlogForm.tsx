@@ -2091,7 +2091,7 @@ const BlogMultiStepForm = ({ user }) => {
                       htmlFor="image"
                       className="block text-card-foreground text-sm font-medium mb-1"
                     >
-                      Upload Blog Image <span className="text-red-500">*</span>
+                      Add a Blog Banner Image <span className="text-red-500">*</span>
                     </label>
                     <Input
                       type="text"
