@@ -107,6 +107,21 @@ function scoreResult(item: any, query: string): number {
   const desc = (safeStr(item.description) || safeStr(item.content)).toLowerCase();
   const category = (safeStr(item.category) || safeStr(item.type)).toLowerCase();
 
+  const MODEL_TYPE_KEYWORDS: Record<string, string[]> = {
+    text: ['text', 'text generation', 'llm', 'language model', 'writing', 'chat model'],
+    image: ['image', 'image generation', 'text to image', 'text-to-image', 'photo', 'photos'],
+    video: ['video', 'video generation', 'text to video', 'text-to-video', 'clip', 'clips'],
+    audio: ['audio', 'music', 'voice', 'speech', 'sound'],
+  };
+
+  let expectedModelType: string | null = null;
+  for (const [modelType, keywords] of Object.entries(MODEL_TYPE_KEYWORDS)) {
+    if (keywords.some((keyword) => q.includes(keyword))) {
+      expectedModelType = modelType;
+      break;
+    }
+  }
+
   // ── COLLECTION KEYWORD FILTERING ──────────────────────────────────────────
   // Detect if the user's query mentions a collection category anywhere in the phrase.
   // We sort by length descending so that "ai app" matches before "app".
@@ -124,6 +139,14 @@ function scoreResult(item: any, query: string): number {
   // items from the WRONG collection get score=0 immediately.
   const exactCollection = COLLECTION_KEYWORDS[q];
   if (exactCollection && item._collection !== exactCollection) return 0;
+
+  if (expectedModelType && item._collection === 'models') {
+    const actualModelType = category;
+    if (actualModelType !== expectedModelType) {
+      const exactTypeMention = title.includes(expectedModelType) || desc.includes(expectedModelType);
+      if (!exactTypeMention) return 0;
+    }
+  }
 
   // ── INTENT AWARENESS PENALTY ──────────────────────────────────────────────
   // If a category was detected but this item is from a DIFFERENT collection,
@@ -448,8 +471,12 @@ export async function GET(req: Request) {
         return timeB - timeA;
       });
     } else if (isTopIntent) {
-      // Sort by popularity (sales + uses descending)
+      // Sort by relevance first, then popularity, so "best text models" stays text-focused.
       transformedResults.sort((a: any, b: any) => {
+        const relevanceA = a._score || 0;
+        const relevanceB = b._score || 0;
+        if (relevanceA !== relevanceB) return relevanceB - relevanceA;
+
         const popA = (a.salesCount || 0) + (a.usesCount || 0);
         const popB = (b.salesCount || 0) + (b.usesCount || 0);
         return popB - popA;

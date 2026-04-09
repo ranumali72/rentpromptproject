@@ -4,38 +4,50 @@ import {
   detectIntent,
   suggestCorrection,
   SEARCH_GUIDE_SECTIONS,
-  AGENTIC_TRIGGERS,
 } from "@/app/utils/searchIntent";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "sonner";
-import { Copy, Check, ChevronRight, Mic, Volume2, Search, Pencil, ShoppingBag, Zap, DollarSign, Upload, BookOpen, Bot, Star, ShoppingCart, Sparkles, GraduationCap, Users, Trophy, Info, Home, BarChart3, FolderOpen, User as UserIcon } from "lucide-react";
+import { Copy, ChevronRight, Mic, Volume2, Search, Pencil, ShoppingBag, Zap, DollarSign, Upload, BookOpen, Bot, Star, ShoppingCart, Sparkles, GraduationCap, Users, Trophy, Info, Home, BarChart3, FolderOpen, User as UserIcon } from "lucide-react";
 import { useChat } from "@ai-sdk/react";
-import { z } from "zod";
 import { useUser } from "@/provider/User";
-import { Icons } from "./Icons";
 const PHRASES = [
-  "How to earn joules?",
-  "Find the best AI models...",
-  "Show me my profile...",
-  "How to sell prompts?",
-  "Where can I see my purchases?",
-  "Find trending AI-apps...",
-  "How to recharge my wallet?",
-  "Identify trending blogs...",
-  "Tell me about Bounties...",
-  "How to create a blog?",
-  "Where are my joules?",
-  "Compare LLM models in Text Arena",
-  "Generate text in AI Chat",
-  "Create a professional blog",
-  "Generate images in Image Arena",
-  "Explore marketplace for prompts",
-  "How to mint and sell prompts?",
-  "What are the top AI apps?",
-  "How to use multi-gen chatbot?",
+  "How do developers earn from Bounties?",
+  "Where should creators start selling?",
+  "How do I learn with AI Academy?",
+  "Which section is best for prompt packs?",
+  "How can businesses use AI Apps?",
+  "Where can I find automation apps?",
+  "How do I publish an AI app?",
+  "Where do I manage payouts and assets?",
+  "What is the best beginner path here?",
+  "How do creators grow with blogs?",
+  "Where can I find project work?",
+  "How do I compare models here?",
+];
+
+const PROFESSIONAL_PHRASE_KEYWORDS = [
+  'rentprompts',
+  'academy',
+  'bounties',
+  'bounty',
+  'creator',
+  'creators',
+  'marketplace',
+  'ai app',
+  'ai apps',
+  'workflow',
+  'workflows',
+  'payout',
+  'earnings',
+  'business',
+  'automation',
+  'project',
+  'projects',
+  'sell',
+  'publish',
 ];
 
 // ─── OVERVIEW CARD COMPONENT (DYNAMIC) ─────────────────────────────────────────
@@ -69,6 +81,82 @@ function debounce<T extends (...args: any[]) => any>(fn: T, delay: number) {
     clearTimeout(timeout);
     timeout = setTimeout(() => fn(...args), delay);
   };
+}
+
+function shuffleArray<T>(items: T[]) {
+  const shuffled = [...items];
+
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+  }
+
+  return shuffled;
+}
+
+function cleanFeatureLabel(label: string) {
+  return label
+    .replace(/\([^)]*\)/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function buildFeatureQuestion(feature: { label?: string; description?: string; keywords?: string[]; requiresLogin?: boolean }) {
+  const label = cleanFeatureLabel(feature.label || 'this feature');
+  const featureText = [label, feature.description || '', ...(feature.keywords || [])]
+    .join(' ')
+    .toLowerCase();
+
+  if (!label) return null;
+  if (/\b(home|about us|about)\b/.test(featureText)) return null;
+
+  if (/\b(bounties|bounty|earn|earning|payout|withdraw|refer|referral|joules|coins)\b/.test(featureText)) {
+    return `How do I earn with ${label}?`;
+  }
+
+  if (/\b(academy|course|courses|learn|learning|tutorial)\b/.test(featureText)) {
+    return `How do I start with ${label}?`;
+  }
+
+  if (/\b(blog|blogs|article|articles|write|publish)\b/.test(featureText)) {
+    return `How do I publish with ${label}?`;
+  }
+
+  if (/\b(marketplace|product|products|prompt|prompts|asset|assets|sell|listing)\b/.test(featureText)) {
+    return `How do I sell through ${label}?`;
+  }
+
+  if (/\b(ai app|ai apps|rapp|rapps|automation|tool|tools)\b/.test(featureText)) {
+    return `Which ${label} tools fit my work?`;
+  }
+
+  if (/\b(generate|generation|chat|image|video|text|audio|arena|model|compare)\b/.test(featureText)) {
+    return `How do I use ${label} effectively?`;
+  }
+
+  if (/\b(community|project|projects|hire|hiring|collaboration|collaborate|forum)\b/.test(featureText)) {
+    return `How do I use ${label} for collaboration?`;
+  }
+
+  if (/\b(dashboard|profile|account|assets|purchases)\b/.test(featureText)) {
+    return `Where do I manage ${label}?`;
+  }
+
+  if (/\b(pricing|plan|plans|subscription|recharge)\b/.test(featureText)) {
+    return `How do I use ${label}?`;
+  }
+
+  return `How can I use ${label} on RentPrompts?`;
+}
+
+function buildFeatureDrivenQuestions(features: Array<{ label?: string; description?: string; keywords?: string[]; requiresLogin?: boolean }>) {
+  const questions = features
+    .map(buildFeatureQuestion)
+    .filter((question): question is string => Boolean(question));
+
+  return Array.from(
+    new Map(questions.map((question) => [question.toLowerCase(), question])).values()
+  );
 }
 
 // ─── BADGE COLOR MAP ──────────────────────────────────────────────────────────
@@ -105,48 +193,1047 @@ function JouleLogo() {
   );
 }
 
+function AgentSearchLogo({
+  size = 34,
+  iconWidth = 17,
+  iconHeight = 19,
+}: {
+  size?: number;
+  iconWidth?: number;
+  iconHeight?: number;
+}) {
+  return (
+    <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
+      <div style={{ position: 'absolute', inset: -3, borderRadius: '50%', background: 'conic-gradient(from 0deg, #5627ff, #818cf8, #a78bfa, #5627ff)', animation: 'logoSpin 3s linear infinite', opacity: 0.7 }} />
+      <div style={{ position: 'absolute', inset: -1, borderRadius: '50%', background: '#0d0d0f' }} />
+      <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'radial-gradient(circle, rgba(86,39,255,0.6) 0%, transparent 70%)', animation: 'logoGlow 2s ease-in-out infinite' }} />
+      <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.18) 50%, transparent 60%)', animation: 'logoShimmer 2.5s ease-in-out infinite', borderRadius: '50%' }} />
+        <svg width={iconWidth} height={iconHeight} viewBox="0 0 227 260" xmlns="http://www.w3.org/2000/svg" fill="white" style={{ position: 'relative', zIndex: 1 }}>
+          <path d="M154.9 1.59C194.83 6.36 227.25 28.95 226.21 73.03C226.203 73.3433 226.043 73.5 225.73 73.5H53.5299C53.2566 73.5 53.0399 73.39 52.8799 73.17L0.179936 1.34C0.140728 1.28605 0.116803 1.22225 0.110844 1.15575C0.104885 1.08925 0.117128 1.02269 0.146199 0.963506C0.17527 0.904326 0.220026 0.854875 0.275441 0.820699C0.330855 0.786523 0.394751 0.768969 0.45995 0.770009C45.2599 0.723343 90.0866 0.729998 134.94 0.789998C143.92 0.803332 150.573 1.07 154.9 1.59Z" />
+          <path d="M52.65 83.04L225.5 83.09C225.807 83.09 225.927 83.2767 225.86 83.65C219.12 122.27 193.44 148.6 154.62 154.64C150.06 155.353 143.417 155.713 134.69 155.72C93.47 155.767 52.5666 155.773 11.98 155.74C10.8066 155.733 10.5133 155.22 11.1 154.2L51.42 83.75C51.5446 83.5341 51.7239 83.3548 51.9398 83.2302C52.1557 83.1056 52.4007 83.04 52.65 83.04Z" />
+          <path d="M34.3699 258.91C5.65994 236.34 -5.12005 200.38 6.77995 165.86C6.86661 165.62 7.03661 165.5 7.28994 165.5H87.7099C87.7626 165.5 87.8144 165.514 87.86 165.54C87.9057 165.566 87.9435 165.604 87.9699 165.65C87.9962 165.696 88.0101 165.747 88.0101 165.8C88.0101 165.853 87.9963 165.904 87.9699 165.95L35.2 258.75C34.9866 259.123 34.7099 259.177 34.3699 258.91Z" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 function SuggestedPhraseCard({ phrase, onClick }: { phrase: string; onClick: (p: string) => void }) {
   return (
     <button
       type="button"
       onClick={() => onClick(phrase)}
-      className="flex items-center gap-3 mx-2 mb-1 px-4 py-3 bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 rounded-[16px] transition-colors text-left text-white group w-[calc(100%-16px)]"
+      className="group relative min-w-[235px] flex-shrink-0 rounded-[20px] border border-white/5 bg-[linear-gradient(180deg,rgba(255,255,255,0.05)_0%,rgba(255,255,255,0.02)_100%)] px-4 py-4 text-left text-white transition-all hover:border-[#818cf8]/30 hover:bg-white/[0.08]"
     >
-      <Search className="w-4 h-4 text-gray-400 group-hover:text-blue-400 transition-colors" />
-      <span className="text-[14px] text-gray-300 group-hover:text-white transition-colors">{phrase}</span>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="mb-2 text-[10px] font-medium uppercase tracking-[0.18em] text-[#818cf8]">
+            Try asking
+          </div>
+          <p className="text-[13px] leading-6 text-zinc-200 transition-colors group-hover:text-white">
+            {phrase}
+          </p>
+        </div>
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-white/8 bg-white/5 text-zinc-300 transition-colors group-hover:border-[#818cf8]/30 group-hover:text-white">
+          <Search className="h-4 w-4" />
+        </div>
+      </div>
     </button>
   );
 }
 
+type OnboardingRoleKey = 'developer' | 'creator' | 'learner' | 'buyer' | 'explorer';
+
+type OnboardingRoleConfig = {
+  emoji: string;
+  label: string;
+  userReply: string;
+  title: string;
+  description: string;
+  steps: string[];
+  questionPrompt: string;
+  placeholder: string;
+  searchPrefix: string;
+  queries: string[];
+};
+
+type InlineChatSession = {
+  id: number;
+  userMessage: string;
+  agentQuery: string;
+  results: SearchResult[];
+};
+
+const ONBOARDING_ROLE_CONFIG: Record<OnboardingRoleKey, OnboardingRoleConfig> = {
+  developer: {
+    emoji: '💻',
+    label: 'Developer',
+    userReply: 'I am a developer.',
+    title: 'Developer path unlocked.',
+    description: 'AI Studio, bounties, paid AI work, and Rapps are the fastest routes to earning here.',
+    steps: [
+      'Explore open bounties and AI projects in AI Studio.',
+      'Build useful Rapps or AI tools and earn per run.',
+      'Use community and paid work flows to find long-term clients.',
+    ],
+    questionPrompt: 'What do you want to build or develop?',
+    placeholder: 'Example: an AI code review tool, a chatbot, or an automation app',
+    searchPrefix: 'I am a developer. Help me with this project:',
+    queries: [
+      'How can a developer earn on RentPrompts?',
+      'Show me developer bounties on RentPrompts.',
+      'How do I build and publish a Rapp?',
+    ],
+  },
+  creator: {
+    emoji: '🎨',
+    label: 'Creator',
+    userReply: 'I am a creator.',
+    title: 'Creator path is ready.',
+    description: 'List prompts, assets, blogs, courses, and AI apps to earn up to 70% royalty.',
+    steps: [
+      'Use the dashboard to create your first listing or content draft.',
+      'Publish prompts, assets, blogs, or courses to the marketplace.',
+      'Use referral and remix flows to earn extra Joules.',
+    ],
+    questionPrompt: 'What do you want to create or sell?',
+    placeholder: 'Example: a prompt pack, a blog series, a course, or a digital asset',
+    searchPrefix: 'I am a creator. Help me with this idea:',
+    queries: [
+      'How do I sell prompts on RentPrompts?',
+      'How do I create and publish a blog on RentPrompts?',
+      'How do creators earn Joules on RentPrompts?',
+    ],
+  },
+  learner: {
+    emoji: '🎓',
+    label: 'Learner',
+    userReply: 'I am a beginner / learner.',
+    title: 'Here is the beginner-friendly path.',
+    description: 'AI Academy, blogs, AI Chat, and community are the easiest way to get started step by step.',
+    steps: [
+      'Learn the basics through AI Academy and blogs.',
+      'Start practicing with simple prompts in AI Chat.',
+      'Study real creator workflows through the community.',
+    ],
+    questionPrompt: 'What do you want to learn first?',
+    placeholder: 'Example: AI prompting, building apps, or using AI Chat',
+    searchPrefix: 'I am a beginner. Help me learn this:',
+    queries: [
+      'Where should a beginner start on RentPrompts?',
+      'Show me the best learning path on RentPrompts.',
+      'How do I use AI Chat on RentPrompts?',
+    ],
+  },
+  buyer: {
+    emoji: '🛍️',
+    label: 'Buyer',
+    userReply: 'I am a buyer / business user.',
+    title: 'Your business-ready path is here.',
+    description: 'Browse ready-made assets, run AI apps, and use community or AI projects when you need custom help.',
+    steps: [
+      'Browse prompts, assets, courses, or AI apps in the marketplace.',
+      'Shortlist the best AI app or model workflow and run it.',
+      'Use community or paid AI projects for custom work.',
+    ],
+    questionPrompt: 'What do you want to find or buy?',
+    placeholder: 'Example: an AI app for support, a prompt pack, or a creator to hire',
+    searchPrefix: 'I am a buyer. Help me find this:',
+    queries: [
+      'How can I use RentPrompts for my business?',
+      'Help me find AI apps on RentPrompts.',
+      'Where can I hire AI talent on RentPrompts?',
+    ],
+  },
+  explorer: {
+    emoji: '✨',
+    label: 'Just Exploring',
+    userReply: 'I am just exploring.',
+    title: 'Your quick platform tour is ready.',
+    description: 'I can guide you straight to the best sections for earning, building, learning, and buying.',
+    steps: [
+      'Start with the marketplace to see what people buy and sell.',
+      'Try AI tools and chat workflows in the Generate section.',
+      'Explore deeper opportunities through Community, Academy, and AI Studio.',
+    ],
+    questionPrompt: 'What would you like help with?',
+    placeholder: 'Ask about earning, apps, marketplace, blogs, academy, or community',
+    searchPrefix: 'Guide me on RentPrompts for this:',
+    queries: [
+      'What is RentPrompts and how can you help me?',
+      'Show me the best features on RentPrompts.',
+      'How do I start earning on RentPrompts?',
+    ],
+  },
+};
+
+type RoleRecommendation = {
+  id: string;
+  title: string;
+  href: string;
+  badge: string;
+  reason: string;
+  emoji: string;
+  collection?: string;
+  matchers: string[];
+};
+
+type PlatformCard = {
+  id: string;
+  title: string;
+  url: string;
+  image?: string;
+  badge: string;
+  reason: string;
+  emoji: string;
+  meta: string;
+};
+
+type SearchRecommendation = {
+  id: string;
+  title: string;
+  href: string;
+  badge: string;
+  reason: string;
+  emoji: string;
+  matchers: string[];
+  collections?: string[];
+  priority?: number;
+};
+
+const ROLE_BASED_PLATFORM_RECOMMENDATIONS: Record<OnboardingRoleKey, RoleRecommendation[]> = {
+  developer: [
+    {
+      id: 'bounties',
+      title: 'Browse Bounties',
+      href: 'https://rentprompts.ai/bounties',
+      badge: 'Bounty',
+      reason: 'Start here to earn by solving paid AI challenges and developer tasks.',
+      emoji: '🎯',
+      collection: 'bounties',
+      matchers: ['bounty', 'bounties', 'rentprompts.ai/bounties'],
+    },
+    {
+      id: 'projects',
+      title: 'AI Projects',
+      href: 'https://rentprompts.ai/dashboard/projects',
+      badge: 'Project',
+      reason: 'Find AI work, collaborations, and client-style opportunities.',
+      emoji: '👥',
+      matchers: ['project', 'projects', 'rentprompts.ai/dashboard/projects', 'community'],
+    },
+    {
+      id: 'rapps',
+      title: 'AI Apps (Rapps)',
+      href: '/ai-apps',
+      badge: 'AI App',
+      reason: 'Build or study AI apps that can grow into repeat usage and earnings.',
+      emoji: '🤖',
+      collection: 'rapps',
+      matchers: ['rapp', 'rapps', 'ai app', '/ai-apps'],
+    },
+    {
+      id: 'community',
+      title: 'Community',
+      href: '/community',
+      badge: 'Community',
+      reason: 'Use the community to connect with builders and discover paid work flows.',
+      emoji: '👥',
+      matchers: ['community', '/community'],
+    },
+  ],
+  learner: [
+    {
+      id: 'academy',
+      title: 'AI Academy',
+      href: '/ai-academy',
+      badge: 'Course',
+      reason: 'Learn AI skills, platform workflows, and how creators grow here.',
+      emoji: '🎓',
+      collection: 'courses',
+      matchers: ['academy', 'course', 'courses', '/ai-academy'],
+    },
+    {
+      id: 'blogs',
+      title: 'Blogs',
+      href: '/blog',
+      badge: 'Guide',
+      reason: 'Read tutorials, ideas, and platform examples before you build.',
+      emoji: '📝',
+      collection: 'blogs',
+      matchers: ['blog', 'blogs', '/blog'],
+    },
+    {
+      id: 'ai-chat',
+      title: 'AI Chat',
+      href: '/generate/ai-chat',
+      badge: 'Tool',
+      reason: 'Practice prompting and try hands-on workflows as you learn.',
+      emoji: '✨',
+      matchers: ['generate', 'ai chat', '/generate/ai-chat'],
+    },
+    {
+      id: 'community',
+      title: 'Community',
+      href: '/community',
+      badge: 'Community',
+      reason: 'See what other creators build and learn from real platform examples.',
+      emoji: '👥',
+      matchers: ['community', '/community'],
+    },
+  ],
+  creator: [
+    {
+      id: 'products',
+      title: 'Products',
+      href: '/marketplace?displayProducts=true',
+      badge: 'Product',
+      reason: 'List prompts and digital assets first to start earning royalties.',
+      emoji: '🛍️',
+      collection: 'products',
+      matchers: ['product', 'products', 'prompt', 'prompts', 'asset', 'assets', '/marketplace'],
+    },
+    {
+      id: 'rapps',
+      title: 'AI Apps',
+      href: '/ai-apps',
+      badge: 'AI App',
+      reason: 'Publish AI apps that users can run again and again on the platform.',
+      emoji: '🤖',
+      collection: 'rapps',
+      matchers: ['rapp', 'rapps', 'ai app', '/ai-apps'],
+    },
+    {
+      id: 'blogs',
+      title: 'Blogs',
+      href: '/blog',
+      badge: 'Blog',
+      reason: 'Grow your audience and authority by publishing platform-native blogs.',
+      emoji: '📝',
+      collection: 'blogs',
+      matchers: ['blog', 'blogs', '/blog'],
+    },
+    {
+      id: 'dashboard',
+      title: 'Creator Dashboard',
+      href: '/dashboard',
+      badge: 'Dashboard',
+      reason: 'Manage listings, earnings, assets, and creator workflows from one place.',
+      emoji: '📊',
+      matchers: ['dashboard', '/dashboard'],
+    },
+  ],
+  buyer: [
+    {
+      id: 'ai-apps',
+      title: 'AI Apps',
+      href: '/ai-apps',
+      badge: 'AI App',
+      reason: 'Start with ready-to-use AI apps if you want quick business value.',
+      emoji: '🤖',
+      collection: 'rapps',
+      matchers: ['rapp', 'rapps', 'ai app', '/ai-apps'],
+    },
+    {
+      id: 'marketplace',
+      title: 'Marketplace',
+      href: '/marketplace',
+      badge: 'Marketplace',
+      reason: 'Browse prompts, assets, courses, and creator-made tools in one place.',
+      emoji: '🛍️',
+      matchers: ['marketplace', '/marketplace', 'product', 'prompt', 'asset'],
+    },
+    {
+      id: 'community',
+      title: 'Community',
+      href: '/community',
+      badge: 'Community',
+      reason: 'Use the community to find people, projects, and platform expertise.',
+      emoji: '👥',
+      matchers: ['community', '/community'],
+    },
+    {
+      id: 'projects',
+      title: 'AI Projects',
+      href: 'https://rentprompts.ai/dashboard/projects',
+      badge: 'Project',
+      reason: 'Need custom help? Explore AI project flows and expert collaboration.',
+      emoji: '💼',
+      matchers: ['project', 'projects', 'rentprompts.ai/dashboard/projects'],
+    },
+  ],
+  explorer: [
+    {
+      id: 'marketplace',
+      title: 'Marketplace',
+      href: '/marketplace',
+      badge: 'Marketplace',
+      reason: 'See the biggest mix of prompts, apps, products, and creator content first.',
+      emoji: '🛍️',
+      matchers: ['marketplace', '/marketplace', 'product', 'prompt', 'asset'],
+    },
+    {
+      id: 'ai-chat',
+      title: 'AI Chat',
+      href: '/generate/ai-chat',
+      badge: 'Tool',
+      reason: 'Try the core AI generation experience and understand the platform quickly.',
+      emoji: '✨',
+      matchers: ['generate', 'ai chat', '/generate/ai-chat'],
+    },
+    {
+      id: 'academy',
+      title: 'AI Academy',
+      href: '/ai-academy',
+      badge: 'Course',
+      reason: 'Use Academy to understand how people learn and grow on RentPrompts.',
+      emoji: '🎓',
+      collection: 'courses',
+      matchers: ['academy', 'course', 'courses', '/ai-academy'],
+    },
+    {
+      id: 'community',
+      title: 'Community',
+      href: '/community',
+      badge: 'Community',
+      reason: 'Explore creators, projects, and collaboration opportunities across the platform.',
+      emoji: '👥',
+      matchers: ['community', '/community'],
+    },
+  ],
+};
+
+const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
+  {
+    id: 'academy',
+    title: 'AI Academy',
+    href: '/ai-academy',
+    badge: 'Course',
+    reason: 'Start here for beginner-friendly learning paths and platform basics.',
+    emoji: '🎓',
+    collections: ['courses'],
+    matchers: ['beginner', 'start', 'learn', 'learning', 'academy', 'course', 'courses', 'tutorial', 'guide', 'new here'],
+    priority: 2,
+  },
+  {
+    id: 'blogs',
+    title: 'Blogs',
+    href: '/blog',
+    badge: 'Guide',
+    reason: 'Use blogs for walkthroughs, platform guides, and creator stories.',
+    emoji: '📝',
+    collections: ['blogs'],
+    matchers: ['blog', 'blogs', 'article', 'articles', 'read', 'guide', 'story'],
+  },
+  {
+    id: 'community',
+    title: 'Community',
+    href: '/community',
+    badge: 'Community',
+    reason: 'Ask questions, connect with creators, and get help from the community.',
+    emoji: '👥',
+    matchers: ['community', 'creator', 'creators', 'connect', 'people', 'help', 'discussion', 'forum'],
+    priority: 1,
+  },
+  {
+    id: 'ai-chat',
+    title: 'AI Chat',
+    href: '/generate/ai-chat',
+    badge: 'Tool',
+    reason: 'Best place to test ideas, prompts, and hands-on workflows right away.',
+    emoji: '✨',
+    matchers: ['chat', 'generate', 'create', 'write', 'prompt', 'image', 'video', 'text', 'idea'],
+  },
+  {
+    id: 'bounties',
+    title: 'Bounties',
+    href: 'https://rentprompts.ai/bounties',
+    badge: 'Bounty',
+    reason: 'Best path for paid challenges, earning, and developer work.',
+    emoji: '🎯',
+    collections: ['bounties'],
+    matchers: ['developer', 'developers', 'dev', 'earn', 'earning', 'money', 'paid', 'bounty', 'bounties', 'challenge', 'freelance', 'job'],
+    priority: 2,
+  },
+  {
+    id: 'ai-projects',
+    title: 'AI Projects',
+    href: 'https://rentprompts.ai/dashboard/projects',
+    badge: 'Project',
+    reason: 'Use AI Projects when you want collaboration, hiring, or custom work.',
+    emoji: '💼',
+    matchers: ['project', 'projects', 'hire', 'hiring', 'client', 'custom work'],
+  },
+  {
+    id: 'marketplace',
+    title: 'Marketplace',
+    href: '/marketplace',
+    badge: 'Marketplace',
+    reason: 'Browse prompts, products, and assets related to this search.',
+    emoji: '🛍️',
+    collections: ['products'],
+    matchers: ['marketplace', 'product', 'products', 'prompt', 'prompts', 'asset', 'assets', 'buy', 'sell', 'selling'],
+    priority: 1,
+  },
+  {
+    id: 'ai-apps',
+    title: 'AI Apps',
+    href: '/ai-apps',
+    badge: 'AI App',
+    reason: 'Explore ready-to-run AI apps and automations for this need.',
+    emoji: '🤖',
+    collections: ['rapps'],
+    matchers: ['app', 'apps', 'ai app', 'ai apps', 'rapp', 'rapps', 'automation', 'tool', 'tools'],
+    priority: 1,
+  },
+  {
+    id: 'dashboard',
+    title: 'Dashboard',
+    href: '/dashboard',
+    badge: 'Dashboard',
+    reason: 'Go to Dashboard for creator tools, assets, and account workflows.',
+    emoji: '📊',
+    matchers: ['dashboard', 'account', 'profile', 'my assets', 'creator dashboard'],
+  },
+  {
+    id: 'payout',
+    title: 'Payout',
+    href: '/payout',
+    badge: 'Payout',
+    reason: 'Use payout for withdrawals, earnings, and account cash-out steps.',
+    emoji: '💰',
+    matchers: ['payout', 'withdraw', 'withdrawal', 'earnings', 'cashout', 'cash out'],
+  },
+  {
+    id: 'pricing',
+    title: 'Pricing',
+    href: '/pricing',
+    badge: 'Pricing',
+    reason: 'Recharge Joules and compare plans from the pricing page.',
+    emoji: '⚡',
+    matchers: ['pricing', 'plan', 'plans', 'recharge', 'joules', 'coins', 'subscription'],
+  },
+  {
+    id: 'refer-earn',
+    title: 'Refer & Earn',
+    href: '/dashboard/refer-and-earn',
+    badge: 'Referral',
+    reason: 'Start earning through referrals if that matches your goal.',
+    emoji: '🔗',
+    matchers: ['refer', 'referral', 'refer and earn', 'invite'],
+  },
+];
+
+function getAgentLiveResults(results: SearchResult[]) {
+  return results.filter(
+    (item) =>
+      item.type !== 'navigation' &&
+      item._collection !== 'search-concepts' &&
+      item._collection !== 'how-to-guides' &&
+      item._collection !== 'users' &&
+      item.type !== 'users'
+  );
+}
+
+function normalizeSearchText(value: string | undefined | null) {
+  return (value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9/ ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function textMatchesPhrase(text: string, phrase: string) {
+  const normalizedText = normalizeSearchText(text);
+  const normalizedPhrase = normalizeSearchText(phrase);
+
+  if (!normalizedText || !normalizedPhrase) return false;
+
+  const pattern = normalizedPhrase
+    .split(' ')
+    .filter(Boolean)
+    .map(escapeRegex)
+    .join('\\s+');
+
+  return new RegExp(`\\b${pattern}\\b`, 'i').test(normalizedText);
+}
+
+function buildSearchAwarePlatformCards(query: string, results: SearchResult[]): PlatformCard[] {
+  const normalizedQuery = normalizeSearchText(query);
+  if (!normalizedQuery) return [];
+
+  const liveResults = getAgentLiveResults(results);
+
+  const rankedCards = SEARCH_AGENT_PLATFORM_RECOMMENDATIONS.map((recommendation) => {
+    const queryScore = recommendation.matchers.reduce((score, matcher) => (
+      textMatchesPhrase(normalizedQuery, matcher)
+        ? score + (matcher.includes(' ') ? 4 : 3)
+        : score
+    ), 0);
+
+    const matchingResults = liveResults.filter((item) => {
+      const haystack = normalizeSearchText([
+        item.title,
+        item.description,
+        item.url,
+        item.type,
+        item._collection,
+        item.uiDisplayType,
+      ].filter(Boolean).join(' '));
+
+      const collectionMatch = recommendation.collections?.includes(item._collection || '');
+      const keywordMatch = recommendation.matchers.some((matcher) => textMatchesPhrase(haystack, matcher));
+
+      return !!collectionMatch || keywordMatch;
+    });
+
+    const resultScore = matchingResults.reduce((score, item, index) => (
+      score + Math.max(4 - index, 1) + Math.min(Math.max(item._score || 0, 0), 3)
+    ), 0);
+
+    const score = queryScore * 3 + resultScore + (recommendation.priority || 0);
+
+    return {
+      recommendation,
+      score,
+      bestMatch: matchingResults[0],
+      matchingResults,
+    };
+  })
+    .filter((entry) => entry.score > 0)
+    .sort((left, right) => right.score - left.score)
+    .slice(0, 4);
+
+  if (rankedCards.length > 0) {
+    return rankedCards.map(({ recommendation, bestMatch, matchingResults }) => ({
+      id: `search-${recommendation.id}`,
+      title: recommendation.title,
+      url: recommendation.href,
+      image: bestMatch?.image,
+      badge: recommendation.badge,
+      reason: recommendation.reason,
+      emoji: recommendation.emoji,
+      meta: matchingResults.length > 1
+        ? `${matchingResults.length} related results`
+        : bestMatch?.uiDisplayType || recommendation.badge,
+    }));
+  }
+
+  return liveResults.slice(0, 4).map((item) => ({
+    id: `search-fallback-${item.id}`,
+    title: item.title,
+    url: item.url,
+    image: item.image,
+    badge: item.uiDisplayType || item._collection || 'Result',
+    reason: item.description || 'Relevant result found for this search.',
+    emoji: /blog/i.test(item._collection || '') ? '📝' : /rapp/i.test(item._collection || '') ? '🤖' : /course/i.test(item._collection || '') ? '🎓' : /bounty/i.test(item._collection || '') ? '🎯' : '📄',
+    meta: item.uiDisplayType || item._collection || 'Result',
+  }));
+}
+
+function buildRoleAwarePlatformCards(roleContext: OnboardingRoleKey | null | undefined, results: SearchResult[]): PlatformCard[] {
+  if (!roleContext) return [];
+
+  const recommendations = ROLE_BASED_PLATFORM_RECOMMENDATIONS[roleContext] || [];
+  const liveResults = getAgentLiveResults(results);
+
+  return recommendations.map((recommendation) => {
+    const match = liveResults.find((item) => {
+      const haystack = [
+        item.title,
+        item.description,
+        item.url,
+        item.type,
+        item._collection,
+        item.uiDisplayType,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+
+      if (recommendation.collection && item._collection === recommendation.collection) return true;
+      return recommendation.matchers.some((matcher) => haystack.includes(matcher));
+    });
+
+    return {
+      id: match ? `${roleContext}-${recommendation.id}-${match.id}` : `${roleContext}-${recommendation.id}`,
+      title: match?.title || recommendation.title,
+      url: match?.url || recommendation.href,
+      image: match?.image,
+      badge: match?.uiDisplayType || recommendation.badge,
+      reason: recommendation.reason,
+      emoji: recommendation.emoji,
+      meta: match?.uiDisplayType || recommendation.badge,
+    };
+  });
+}
+
 // ─── PLATFORM ONBOARDING CARD ────────────────────────────────────────────────
-function PlatformOnboardingCard({ onChipClick }: { onChipClick: (q: string) => void }) {
+function PlatformOnboardingCard() {
+  const [selectedRole, setSelectedRole] = useState<OnboardingRoleKey | null>(null);
+  const [draft, setDraft] = useState('');
+  const [isListening, setIsListening] = useState(false);
+  const [chatSessions, setChatSessions] = useState<InlineChatSession[]>([]);
+  const [pendingUserMessage, setPendingUserMessage] = useState<string | null>(null);
+  const [isPreparingResponse, setIsPreparingResponse] = useState(false);
+  const recognitionRef = useRef<any>(null);
+  const sessionIdRef = useRef(0);
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const activeRole = selectedRole ? ONBOARDING_ROLE_CONFIG[selectedRole] : null;
+  const visibleQueries = activeRole?.queries ?? [];
+  const inputPlaceholder = activeRole?.placeholder || 'Ask a question here or use voice input';
+
+  useEffect(() => {
+    setDraft('');
+    setChatSessions([]);
+    setPendingUserMessage(null);
+    setIsPreparingResponse(false);
+  }, [selectedRole]);
+
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.stop?.();
+    };
+  }, []);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [chatSessions, pendingUserMessage]);
+
+  const submitQuestion = useCallback(async (value?: string) => {
+    const rawQuestion = (value ?? draft).trim();
+    if (!rawQuestion || isPreparingResponse) return;
+
+    const agentQuery = activeRole
+      ? `${activeRole.searchPrefix} ${rawQuestion}`
+      : rawQuestion;
+
+    setPendingUserMessage(rawQuestion);
+    setIsPreparingResponse(true);
+    setDraft('');
+
+    try {
+      const { results } = await globalSearch(rawQuestion, false, 1, 8);
+      sessionIdRef.current += 1;
+      setChatSessions(prev => [
+        ...prev,
+        {
+          id: sessionIdRef.current,
+          userMessage: rawQuestion,
+          agentQuery,
+          results,
+        },
+      ]);
+    } finally {
+      setPendingUserMessage(null);
+      setIsPreparingResponse(false);
+    }
+  }, [activeRole, draft, isPreparingResponse]);
+
+  const handleInlineChipClick = useCallback((question: string) => {
+    void submitQuestion(question);
+  }, [submitQuestion]);
+
+  const handleVoicePrompt = useCallback(() => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      toast.error("Voice input is not supported in this browser.");
+      return;
+    }
+
+    if (isListening) {
+      recognitionRef.current?.stop?.();
+      recognitionRef.current = null;
+      setIsListening(false);
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognitionRef.current = recognition;
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = "en-US";
+
+    recognition.onstart = () => {
+      setIsListening(true);
+      toast.info("Listening...");
+    };
+
+    recognition.onresult = (event: any) => {
+      let finalTranscript = "";
+      let liveTranscript = "";
+
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += transcript;
+        } else {
+          liveTranscript += transcript;
+        }
+      }
+
+      const nextTranscript = (finalTranscript || liveTranscript).trim();
+      if (nextTranscript) setDraft(nextTranscript);
+      if (finalTranscript.trim()) void submitQuestion(finalTranscript);
+    };
+
+    recognition.onerror = (event: any) => {
+      console.error("Speech recognition error:", event.error);
+      setIsListening(false);
+      if (event.error !== 'no-speech') {
+        toast.error("Voice input failed. Please try again.");
+      }
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+      recognitionRef.current = null;
+    };
+
+    recognition.start();
+  }, [isListening, submitQuestion]);
+
   return (
-    <div className="mx-2 mb-3 p-5 rounded-[20px] border border-[#5627ff]/20 relative overflow-hidden"
-      style={{ background: 'linear-gradient(135deg, rgba(86,39,255,0.08) 0%, rgba(129,140,248,0.04) 100%)' }}>
-      <div className="absolute -top-5 -right-5 text-[90px] opacity-[0.06] pointer-events-none select-none">🤖</div>
-      <div className="flex items-center gap-2 mb-2.5">
-        <div className="w-5 h-5 rounded-full flex items-center justify-center text-[10px]"
-          style={{ background: 'rgba(86,39,255,0.2)' }}>
-          <Icons.logo className="w-3 h-3 fill-white" />
+    <div
+      className="mx-2 mb-4 p-4 rounded-[24px] border border-[#5627ff]/20 relative overflow-hidden"
+      style={{
+        background: 'linear-gradient(180deg, rgba(12,12,16,0.98) 0%, rgba(19,14,32,0.96) 100%)',
+        boxShadow: '0 20px 60px rgba(0,0,0,0.35)',
+      }}
+    >
+      <div
+        className="absolute inset-x-10 top-0 h-[1px]"
+        style={{ background: 'linear-gradient(90deg, transparent 0%, rgba(129,140,248,0.7) 50%, transparent 100%)' }}
+      />
+
+      <div className="space-y-3">
+        <div
+          className="max-w-[94%] rounded-[22px] px-4 py-3.5 border"
+          style={{ background: 'rgba(255,255,255,0.04)', borderColor: 'rgba(255,255,255,0.08)' }}
+        >
+          <div className="flex items-start gap-3">
+            <div className="shrink-0 mt-0.5">
+              <AgentSearchLogo size={28} iconWidth={13} iconHeight={15} />
+            </div>
+            <div>
+              <p className="text-white text-[14px] font-medium leading-6 mb-1.5">
+                Tell me how I can help you.
+              </p>
+              <p className="text-[12px] leading-6 text-zinc-400">
+                I can guide you through the best path to earn, build, learn, buy, or explore on RentPrompts.
+                Choose your role or tap one of the ready questions below, and I will guide you from there.
+              </p>
+            </div>
+          </div>
         </div>
-        <span className="text-[10px] font-medium tracking-widest uppercase" style={{ color: '#818cf8' }}>
-          What is RentPrompts?
-        </span>
-      </div>
-      <h3 className="text-white font-medium text-[15px] mb-1.5 leading-snug">
-        AI Marketplace — Create, Sell &amp; Earn
-      </h3>
-      <p className="text-[12px] leading-relaxed mb-3" style={{ color: '#52525b' }}>
-        Buy &amp; sell AI prompts, apps, courses and blogs. Earn <strong className="text-[#fbbf24]">Joules</strong> (coins) by selling, referring, winning battles, or completing bounties.
-      </p>
-      <div className="flex gap-2 flex-wrap">
-        {['How to earn joules?', 'Browse marketplace', 'What are Rapps?'].map(q => (
-          <button key={q} type="button" onClick={() => onChipClick(q)}
-            className="px-3 py-1.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer"
-            style={{ background: 'rgba(86,39,255,0.15)', border: '1px solid rgba(86,39,255,0.25)', color: '#a78bfa' }}>
-            {q}
-          </button>
-        ))}
+
+        {activeRole && (
+          <div className="flex justify-end">
+            <div
+              className="max-w-[82%] rounded-[20px] px-4 py-2.5 border text-[13px] text-white"
+              style={{
+                background: 'linear-gradient(135deg, rgba(86,39,255,0.3) 0%, rgba(99,102,241,0.16) 100%)',
+                borderColor: 'rgba(129,140,248,0.28)',
+              }}
+            >
+              {activeRole.userReply}
+            </div>
+          </div>
+        )}
+
+        <div>
+          <div className="text-[10px] font-medium tracking-[0.18em] uppercase text-[#818cf8] mb-2">
+            Choose your role
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {(Object.entries(ONBOARDING_ROLE_CONFIG) as [OnboardingRoleKey, OnboardingRoleConfig][]).map(([key, role]) => {
+              const isActive = selectedRole === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setSelectedRole(key)}
+                  aria-pressed={isActive}
+                  className="px-3 py-2 rounded-full text-[11px] font-medium transition-colors cursor-pointer"
+                  style={{
+                    background: isActive ? 'rgba(86,39,255,0.22)' : 'rgba(255,255,255,0.04)',
+                    border: isActive ? '1px solid rgba(129,140,248,0.35)' : '1px solid rgba(255,255,255,0.08)',
+                    color: isActive ? '#ddd6fe' : '#d4d4d8',
+                  }}
+                >
+                  <span className="mr-1.5">{role.emoji}</span>
+                  {role.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {activeRole ? (
+          <>
+            <div>
+              <div className="text-[10px] font-medium tracking-[0.18em] uppercase text-[#818cf8] mb-2">
+                {activeRole.label} quick asks
+              </div>
+              <div className="flex gap-2 flex-wrap">
+                {visibleQueries.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => { void submitQuestion(q); }}
+                    className="px-3 py-1.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer text-left"
+                    style={{ background: 'rgba(86,39,255,0.12)', border: '1px solid rgba(86,39,255,0.22)', color: '#c4b5fd' }}
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div
+              className="max-w-[96%] rounded-[22px] px-4 py-4 border"
+              style={{ background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.07)' }}
+            >
+              <p className="text-white text-[14px] font-medium leading-6 mb-1">
+                {activeRole.title}
+              </p>
+              <p className="text-[12px] leading-6 text-zinc-400 mb-3.5">
+                {activeRole.description}
+              </p>
+
+              <div className="grid gap-2 sm:grid-cols-3">
+                {activeRole.steps.map((step, index) => (
+                  <div
+                    key={`${selectedRole}-${index}`}
+                    className="rounded-[18px] px-3 py-3 border"
+                    style={{ background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.06)' }}
+                  >
+                    <div className="text-[10px] font-medium tracking-[0.18em] uppercase text-[#818cf8] mb-1.5">
+                      Step {index + 1}
+                    </div>
+                    <p className="text-[12px] leading-5 text-zinc-300">{step}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <p className="text-[12px] leading-5 text-[#818cf8] px-1 pt-1">
+              If you want to ask anything else, ask regarding this below.
+            </p>
+
+            {(chatSessions.length > 0 || pendingUserMessage) && (
+              <div className="space-y-3 pt-1">
+                {chatSessions.map((session) => (
+                  <React.Fragment key={session.id}>
+                    <div className="flex justify-end">
+                      <div
+                        className="max-w-[82%] rounded-[20px] px-4 py-2.5 border text-[13px] text-white"
+                        style={{
+                          background: 'linear-gradient(135deg, rgba(86,39,255,0.3) 0%, rgba(99,102,241,0.16) 100%)',
+                          borderColor: 'rgba(129,140,248,0.28)',
+                        }}
+                      >
+                        {session.userMessage}
+                      </div>
+                    </div>
+                    <div className="pr-4">
+                      <AgentCard
+                        key={`inline-agent-${session.id}`}
+                        query={session.agentQuery}
+                        results={session.results}
+                        onChipClick={handleInlineChipClick}
+                        debounceMs={350}
+                        showFilters={false}
+                        roleContext={selectedRole}
+                      />
+                    </div>
+                  </React.Fragment>
+                ))}
+
+                {pendingUserMessage && (
+                  <>
+                    <div className="flex justify-end">
+                      <div
+                        className="max-w-[82%] rounded-[20px] px-4 py-2.5 border text-[13px] text-white"
+                        style={{
+                          background: 'linear-gradient(135deg, rgba(86,39,255,0.3) 0%, rgba(99,102,241,0.16) 100%)',
+                          borderColor: 'rgba(129,140,248,0.28)',
+                        }}
+                      >
+                        {pendingUserMessage}
+                      </div>
+                    </div>
+                    <div
+                      className="max-w-[94%] rounded-[22px] px-4 py-3.5 border"
+                      style={{ background: 'rgba(255,255,255,0.04)', borderColor: 'rgba(255,255,255,0.08)' }}
+                    >
+                      <div className="flex items-center gap-2">
+                        <AgentSearchLogo size={24} iconWidth={11} iconHeight={13} />
+                        <div className="flex gap-1.5">
+                          {[0, 1, 2].map((dot) => (
+                            <span
+                              key={dot}
+                              className="w-2 h-2 rounded-full bg-[#818cf8]"
+                              style={{ animation: `agentDot 1.2s ${dot * 0.15}s infinite` }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+                <div ref={chatEndRef} />
+              </div>
+            )}
+
+            <div
+              className="pt-1"
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  void submitQuestion();
+                }
+              }}
+            >
+              <div
+                className="flex items-center gap-2 rounded-[16px] px-3 py-2.5 border"
+                style={{ background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.08)' }}
+              >
+                <Search size={16} className="text-zinc-500 shrink-0" />
+                <input
+                  type="text"
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  placeholder={inputPlaceholder}
+                  className="flex-1 bg-transparent text-[13px] text-white placeholder:text-zinc-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleVoicePrompt}
+                  className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors ${isListening ? 'text-blue-400 border-blue-400/40 bg-blue-500/10' : 'text-zinc-400 border-white/10 bg-white/5 hover:text-white'}`}
+                  aria-label={isListening ? 'Stop voice input' : 'Start voice input'}
+                >
+                  {isListening ? <Volume2 size={15} /> : <Mic size={15} />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { void submitQuestion(); }}
+                  disabled={isPreparingResponse || draft.trim().length === 0}
+                  className="px-3 py-2 rounded-full text-[12px] font-medium whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                  style={{ background: 'rgba(86,39,255,0.2)', border: '1px solid rgba(129,140,248,0.24)', color: '#e9d5ff' }}
+                >
+                  Ask
+                </button>
+              </div>
+            </div>
+          </>
+        ) : null}
       </div>
     </div>
   );
@@ -278,7 +1365,7 @@ const ICON_MAP: Record<string, React.ComponentType<any>> = {
 };
 
 // ─── AGENTIC ANSWER CARD ─────────────────────────────────────────────────────
-function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFound }: { query: string; results: SearchResult[]; onChipClick: (q: string) => void; onLoadingChange?: (loading: boolean) => void; onResultsFound?: (found: boolean) => void; navMap?: any[] }) {
+function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFound, debounceMs = 80, showFilters = true, roleContext = null }: { query: string; results: SearchResult[]; onChipClick: (q: string) => void; onLoadingChange?: (loading: boolean) => void; onResultsFound?: (found: boolean) => void; navMap?: any[]; debounceMs?: number; showFilters?: boolean; roleContext?: OnboardingRoleKey | null }) {
   const user = useUser();
 
   const { messages, isLoading, append, setMessages } = useChat({
@@ -357,14 +1444,14 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
         { role: 'user', content: query },
         { body: { query, results, deviceType: getDeviceType(), isLoggedIn: !!user } }
       );
-    }, 2000);
+    }, debounceMs);
 
     return () => {
       if (debounceTimeoutRef.current) {
         clearTimeout(debounceTimeoutRef.current);
       }
     };
-  }, [query]);
+  }, [query, debounceMs]);
 
   // Parse structured JSON from the last assistant message
   const lastAssistantMessage = [...messages].reverse().find(m => m.role === 'assistant');
@@ -435,6 +1522,12 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
 
   const items = parsed.topItems || [];
   const suggestions = parsed.suggestedSearches || [];
+  const roleAwarePlatformCards = buildRoleAwarePlatformCards(roleContext, results);
+  const searchAwarePlatformCards = roleContext ? [] : buildSearchAwarePlatformCards(query, results);
+  const contextualPlatformCards = roleContext ? roleAwarePlatformCards : searchAwarePlatformCards;
+  const availableSectionTitle = roleContext
+    ? `Best for ${ONBOARDING_ROLE_CONFIG[roleContext].label}`
+    : 'Available on RentPrompts';
   
   // ─── CONTEXT-AWARE FILTERS ───
   const lowQuery = query.toLowerCase();
@@ -465,25 +1558,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
       {/* ── HEADER ── */}
       <div style={{ padding: '16px 18px 14px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: answer ? 9 : 0 }}>
-          {/* Animated logo wrapper */}
-          <div style={{ position: 'relative', width: 34, height: 34, flexShrink: 0 }}>
-            {/* Outer glow ring */}
-            <div style={{ position: 'absolute', inset: -3, borderRadius: '50%', background: 'conic-gradient(from 0deg, #5627ff, #818cf8, #a78bfa, #5627ff)', animation: 'logoSpin 3s linear infinite', opacity: 0.7 }} />
-            {/* Inner mask to make ring thin */}
-            <div style={{ position: 'absolute', inset: -1, borderRadius: '50%', background: '#0d0d0f' }} />
-            {/* Glow pulse behind logo */}
-            <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'radial-gradient(circle, rgba(86,39,255,0.6) 0%, transparent 70%)', animation: 'logoGlow 2s ease-in-out infinite' }} />
-            {/* Logo itself */}
-            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', overflow: 'hidden' }}>
-              {/* Shimmer sweep */}
-              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.18) 50%, transparent 60%)', animation: 'logoShimmer 2.5s ease-in-out infinite', borderRadius: '50%' }} />
-              <svg width="17" height="19" viewBox="0 0 227 260" xmlns="http://www.w3.org/2000/svg" fill="white" style={{ position: 'relative', zIndex: 1 }}>
-                <path d="M154.9 1.59C194.83 6.36 227.25 28.95 226.21 73.03C226.203 73.3433 226.043 73.5 225.73 73.5H53.5299C53.2566 73.5 53.0399 73.39 52.8799 73.17L0.179936 1.34C0.140728 1.28605 0.116803 1.22225 0.110844 1.15575C0.104885 1.08925 0.117128 1.02269 0.146199 0.963506C0.17527 0.904326 0.220026 0.854875 0.275441 0.820699C0.330855 0.786523 0.394751 0.768969 0.45995 0.770009C45.2599 0.723343 90.0866 0.729998 134.94 0.789998C143.92 0.803332 150.573 1.07 154.9 1.59Z" />
-                <path d="M52.65 83.04L225.5 83.09C225.807 83.09 225.927 83.2767 225.86 83.65C219.12 122.27 193.44 148.6 154.62 154.64C150.06 155.353 143.417 155.713 134.69 155.72C93.47 155.767 52.5666 155.773 11.98 155.74C10.8066 155.733 10.5133 155.22 11.1 154.2L51.42 83.75C51.5446 83.5341 51.7239 83.3548 51.9398 83.2302C52.1557 83.1056 52.4007 83.04 52.65 83.04Z" />
-                <path d="M34.3699 258.91C5.65994 236.34 -5.12005 200.38 6.77995 165.86C6.86661 165.62 7.03661 165.5 7.28994 165.5H87.7099C87.7626 165.5 87.8144 165.514 87.86 165.54C87.9057 165.566 87.9435 165.604 87.9699 165.65C87.9962 165.696 88.0101 165.747 88.0101 165.8C88.0101 165.853 87.9963 165.904 87.9699 165.95L35.2 258.75C34.9866 259.123 34.7099 259.177 34.3699 258.91Z" />
-              </svg>
-            </div>
-          </div>
+          <AgentSearchLogo size={34} iconWidth={17} iconHeight={19} />
           {isLoading && (
             <div style={{ display: 'flex', gap: 3, alignItems: 'center' }}>
               {[0, 0.2, 0.4].map((delay, i) => (
@@ -502,14 +1577,12 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
           </h3>
         ) : null}
 
-        {answer && (
+        {answer && responseMode !== 'noResults' && (
           <p style={{ fontSize: 13, color: '#52525b', lineHeight: 1.55 }}>
             {agentSteps.length > 0
               ? `${agentSteps.length} steps · follow the guide below.`
               : responseMode === 'results'
               ? `${items.length} result${items.length !== 1 ? 's' : ''} found on platform.`
-              : responseMode === 'noResults'
-              ? "Not on the platform yet — here's how to create it."
               : "Here's what you need to know."}
           </p>
         )}
@@ -597,6 +1670,44 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
 
       {/* ── MARKETPLACE CHIPS — guide mode: from search results ── */}
       {!isLoading && agentSteps.length > 0 && (() => {
+        if (contextualPlatformCards.length > 0) {
+          return (
+            <>
+              <div style={{ height: 1, background: 'rgba(255,255,255,0.05)' }} />
+              <div style={{ padding: '12px 16px 14px' }}>
+                <div style={{ fontSize: 11, fontWeight: 400, color: '#fff', letterSpacing: '0.06em', textTransform: 'uppercase' as const, marginBottom: 8, opacity: 0.9 }}>{availableSectionTitle}</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 7 }}>
+                  {contextualPlatformCards.slice(0, 4).map((item) => (
+                    <a
+                      key={item.id}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ padding: '10px 12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 13, textDecoration: 'none', display: 'block', minWidth: 0, overflow: 'hidden' }}
+                    >
+                      {item.image ? (
+                        <Image
+                          src={item.image}
+                          alt={item.title || ''}
+                          width={28}
+                          height={28}
+                          style={{ borderRadius: 6, objectFit: 'cover', display: 'block', marginBottom: 6 }}
+                          onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
+                        />
+                      ) : (
+                        <span style={{ display: 'block', fontSize: 18, marginBottom: 5 }}>{item.emoji}</span>
+                      )}
+                      <div style={{ fontSize: 12, fontWeight: 400, color: '#d4d4d8', marginBottom: 4, lineHeight: 1.4, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', wordBreak: 'break-word' }}>{item.title}</div>
+                      <div style={{ fontSize: 11, color: '#71717a', lineHeight: 1.5, marginBottom: 6, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', wordBreak: 'break-word' }}>{item.reason}</div>
+                      <div style={{ fontSize: 10, color: '#52525b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.meta}</div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </>
+          );
+        }
+
         const chips = results.filter(r => r.type !== 'navigation' && r._collection !== 'search-concepts' && r._collection !== 'how-to-guides');
         if (chips.length === 0) return null;
         return (
@@ -604,7 +1715,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
             <div style={{ height: 1, background: 'rgba(255,255,255,0.05)' }} />
             <div style={{ padding: '12px 16px 14px' }}>
               <div style={{ fontSize: 11, fontWeight: 400, color: '#fff', letterSpacing: '0.06em', textTransform: 'uppercase' as const, marginBottom: 8, opacity: 0.9 }}>Available on RentPrompts</div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 7 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 7 }}>
                 {chips.slice(0, 4).map((item) => {
                   const col = item._collection || '';
                   const emoji = /blog/i.test(col) ? '📝' : /rapp/i.test(col) ? '🤖' : /course/i.test(col) ? '🎓' : /bounty/i.test(col) ? '🎯' : /user/i.test(col) ? '👤' : '📄';
@@ -620,7 +1731,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
                   }
                   return (
                     <a key={item.id} href={item.url} target="_blank" rel="noopener noreferrer"
-                      style={{ padding: '10px 12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 13, textDecoration: 'none', display: 'block' }}>
+                      style={{ padding: '10px 12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 13, textDecoration: 'none', display: 'block', minWidth: 0, overflow: 'hidden' }}>
                       {item.image ? (
                         <Image src={item.image} alt={item.title || ''} width={28} height={28}
                           style={{ borderRadius: 6, objectFit: 'cover', display: 'block', marginBottom: 6 }}
@@ -629,7 +1740,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
                       ) : (
                         <span style={{ display: 'block', fontSize: 18, marginBottom: 5 }}>{emoji}</span>
                       )}
-                      <div style={{ fontSize: 12, fontWeight: 400, color: '#d4d4d8', marginBottom: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</div>
+                      <div style={{ fontSize: 12, fontWeight: 400, color: '#d4d4d8', marginBottom: 3, lineHeight: 1.4, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', wordBreak: 'break-word' }}>{item.title}</div>
                       <div style={{ fontSize: 11, color: '#3f3f46' }}>{metaParts.join(' · ')}</div>
                     </a>
                   );
@@ -641,13 +1752,49 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
       })()}
 
       {/* ── ITEMS LIST — results mode: AI-selected with thumbnails ── */}
-      {!isLoading && agentSteps.length === 0 && items.length > 0 && (
+      {!isLoading && agentSteps.length === 0 && (items.length > 0 || roleAwarePlatformCards.length > 0) && (
         <>
           <div style={{ height: 1, background: 'rgba(255,255,255,0.05)' }} />
           <div style={{ padding: '12px 16px 14px' }}>
-            <div style={{ fontSize: 11, fontWeight: 400, color: '#fff', letterSpacing: '0.06em', textTransform: 'uppercase' as const, marginBottom: 8, opacity: 0.9 }}>Available on RentPrompts</div>
+            <div style={{ fontSize: 11, fontWeight: 400, color: '#fff', letterSpacing: '0.06em', textTransform: 'uppercase' as const, marginBottom: 8, opacity: 0.9 }}>{availableSectionTitle}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {items.slice(0, 4).map((item: any) => {
+              {(roleAwarePlatformCards.length > 0 ? roleAwarePlatformCards : items.slice(0, 4)).map((item: any) => {
+                if (roleAwarePlatformCards.length > 0) {
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.url || '#'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ display: 'flex', gap: 10, padding: '10px 12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 13, textDecoration: 'none', alignItems: 'center' }}
+                    >
+                      {item.image ? (
+                        <Image
+                          src={item.image}
+                          alt={item.title || ''}
+                          width={38}
+                          height={38}
+                          style={{ borderRadius: 8, objectFit: 'cover', flexShrink: 0 }}
+                          onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
+                        />
+                      ) : (
+                        <div style={{ width: 38, height: 38, borderRadius: 8, background: '#1c1c1f', border: '1px solid #27272a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>
+                          {item.emoji}
+                        </div>
+                      )}
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 12, fontWeight: 400, color: '#d4d4d8', marginBottom: 2 }}>{item.title}</div>
+                        <div style={{ fontSize: 11, color: '#52525b', lineHeight: 1.5 }}>{item.reason}</div>
+                      </div>
+                      {item.badge && (
+                        <span style={{ fontSize: 9, fontWeight: 500, padding: '2px 7px', borderRadius: 4, background: 'rgba(86,39,255,.2)', color: '#818cf8', border: '1px solid rgba(86,39,255,.2)', textTransform: 'uppercase' as const, letterSpacing: '0.04em', flexShrink: 0 }}>
+                          {item.badge}
+                        </span>
+                      )}
+                    </a>
+                  );
+                }
+
                 const fullItem = results.find(r => r.id === item.id) || item;
                 const img = (fullItem as SearchResult).image || item.image;
                 const type = (fullItem as SearchResult).uiDisplayType || item.type || '';
@@ -697,7 +1844,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
       )}
 
       {/* ── SUGGESTED FILTERS ── */}
-      {!isLoading && suggestedFilters.length > 0 && (
+      {!isLoading && answer.trim().length > 0 && showFilters && suggestedFilters.length > 0 && (
         <>
           <div style={{ height: 1, background: 'rgba(255,255,255,0.05)' }} />
           <div style={{ padding: '10px 16px', display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -737,7 +1884,7 @@ function TypoCard({ original, correction, onAccept }: { original: string; correc
   return (
     <div className="mx-2 mt-2 px-4 py-3 bg-white/5 border border-white/5 rounded-[16px] backdrop-blur-md">
       <div className="text-[12px] text-gray-400 mb-2">
-        No exact match for <strong className="text-white">"{original}"</strong>. Showing results for:
+        No exact match for <strong className="text-white">&quot;{original}&quot;</strong>. Showing results for:
       </div>
       <div className="flex gap-2 flex-wrap">
         <button onClick={() => onAccept(correction)}
@@ -922,6 +2069,8 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
   const [agentFoundResults, setAgentFoundResults] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [cmsPhrases, setCmsPhrases] = useState<string[]>([]);
+  const [recommendedOffset, setRecommendedOffset] = useState(0);
+  const [recommendedShuffleSeed, setRecommendedShuffleSeed] = useState(0);
   const recognitionRef = useRef<any>(null);
 
   // Pagination State
@@ -938,15 +2087,63 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
   const searchTimerRef = useRef<NodeJS.Timeout | null>(null);
   const agentTimerRef = useRef<NodeJS.Timeout | null>(null);
 
+  const featureDrivenQuestions = React.useMemo(() => (
+    buildFeatureDrivenQuestions(navMap)
+  ), [navMap]);
+
   const randomizedPhrases = React.useMemo(() => {
-    const source = cmsPhrases.length > 0 ? cmsPhrases : PHRASES;
-    return [...source].sort(() => Math.random() - 0.5).slice(0, 7);
-  }, [cmsPhrases]);
+    const filteredCmsPhrases = cmsPhrases.filter((phrase) => {
+      const normalizedPhrase = phrase.toLowerCase();
+      return phrase.length <= 58 && PROFESSIONAL_PHRASE_KEYWORDS.some((keyword) => normalizedPhrase.includes(keyword));
+    });
+
+    const source =
+      featureDrivenQuestions.length >= 6
+        ? featureDrivenQuestions
+        : [...featureDrivenQuestions, ...filteredCmsPhrases, ...PHRASES];
+    const uniqueSource = Array.from(
+      new Map(source.map((phrase) => [phrase.trim().toLowerCase(), phrase.trim()])).values()
+    );
+
+    const shouldShuffle = recommendedShuffleSeed >= 0;
+    return shouldShuffle ? shuffleArray(uniqueSource) : uniqueSource;
+  }, [cmsPhrases, featureDrivenQuestions, recommendedShuffleSeed]);
 
   const randomizedQuickLinks = React.useMemo(() => {
     if (!navMap || navMap.length === 0) return [];
     return [...navMap].sort(() => Math.random() - 0.5).slice(0, 8);
   }, [navMap]);
+
+  const visibleRecommendedPhrases = React.useMemo(() => {
+    if (randomizedPhrases.length === 0) return [];
+    const visibleCount = Math.min(5, randomizedPhrases.length);
+    const startIndex = recommendedOffset * visibleCount;
+    return randomizedPhrases.slice(startIndex, startIndex + visibleCount);
+  }, [randomizedPhrases, recommendedOffset]);
+
+  useEffect(() => {
+    setRecommendedOffset(0);
+  }, [randomizedPhrases]);
+
+  useEffect(() => {
+    if (randomizedPhrases.length <= 5) return;
+
+    const visibleCount = Math.min(5, randomizedPhrases.length);
+    const totalGroups = Math.ceil(randomizedPhrases.length / visibleCount);
+
+    const rotationTimer = window.setInterval(() => {
+      setRecommendedOffset((current) => {
+        if (current >= totalGroups - 1) {
+          setRecommendedShuffleSeed((seed) => seed + 1);
+          return 0;
+        }
+
+        return current + 1;
+      });
+    }, 3000);
+
+    return () => window.clearInterval(rotationTimer);
+  }, [randomizedPhrases]);
 
   const loadNavMap = useCallback(async () => {
     try {
@@ -1594,33 +2791,49 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
     if (trimmedQuery.length < 2) {
       return (
         <div className="min-h-[410px]">
-          <PlatformOnboardingCard onChipClick={handleChipClick} />
+          <PlatformOnboardingCard />
+
+          {visibleRecommendedPhrases.length > 0 && (
+            <div className="mb-4">
+              <SectionLabel label="Recommended for you" />
+              <div className="recommended-scroll-row mt-2 flex gap-3 overflow-x-auto px-2 pb-2">
+                {visibleRecommendedPhrases.map((phrase, i) => (
+                  <SuggestedPhraseCard
+                    key={`${phrase}-${recommendedOffset}-${i}`}
+                    phrase={phrase}
+                    onClick={handleChipClick}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
           {randomizedQuickLinks.length > 0 && (
             <div className="mb-4">
               <SectionLabel label="Quick Links" />
-              <div className="grid grid-cols-2 gap-2 px-2">
+              <div className="grid grid-cols-4 gap-2 px-2">
                 {randomizedQuickLinks.map(item => (
-                  <Link key={item.href} href={item.url || item.href} 
+                  <Link
+                    key={item.href}
+                    href={item.url || item.href}
                     onClick={(e) => handleNavClick(e, item)}
-                    target="_blank" rel="noopener noreferrer" 
-                    className="flex items-center gap-3 p-3 hover:bg-white/[0.04] rounded-xl transition-all group overflow-hidden">
-                    <div className="w-8 h-8 flex items-center justify-center bg-white/5 rounded-lg text-lg flex-shrink-0 group-hover:scale-110 transition-transform">
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex min-w-0 flex-col items-center gap-2 rounded-[16px] border border-white/5 bg-[linear-gradient(180deg,rgba(255,255,255,0.05)_0%,rgba(255,255,255,0.02)_100%)] px-2 py-2.5 text-center transition-all hover:border-[#818cf8]/30 hover:bg-white/[0.08]"
+                  >
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/8 bg-white/5 text-base text-zinc-300 transition-all group-hover:scale-105 group-hover:border-[#818cf8]/30 group-hover:text-white">
                       {item.emoji}
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-[13px] font-medium truncate group-hover:text-blue-400 transition-colors">{item.label}</h3>
+                    <div className="w-full min-w-0">
+                      <h3 className="line-clamp-2 text-[11px] font-medium leading-4 text-zinc-300 transition-colors group-hover:text-white">
+                        {item.label}
+                      </h3>
                     </div>
                   </Link>
                 ))}
               </div>
             </div>
           )}
-          <SectionLabel label="Recommended for you" />
-          <div className="mt-1">
-            {randomizedPhrases.map((phrase, i) => (
-              <SuggestedPhraseCard key={i} phrase={phrase} onClick={handleChipClick} />
-            ))}
-          </div>
         </div>
       );
     }
@@ -1670,6 +2883,13 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
         @keyframes filterFadeIn {
           from { opacity: 0; transform: translateY(4px); }
           to { opacity: 1; transform: translateY(0); }
+        }
+        .recommended-scroll-row {
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+        }
+        .recommended-scroll-row::-webkit-scrollbar {
+          display: none;
         }
 
         /* MOBILE CSS */
