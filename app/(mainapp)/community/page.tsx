@@ -184,17 +184,17 @@ const Page = async () => {
       </div>
 
       {/* ---------------------- Community Engagement (Battle/Remix/Leaderboard) --------------------*/}
-      <div className="my-2">
+      <div className="my-24">
         <CommunityEngagement />
       </div>
 
       {/* ---------------------- Four Ways to Earn Section --------------------*/}
-      <div className="my-2">
+      <div className="my-16">
         <FourWaysToEarn />
       </div>
 
       {/* ---------------------- Community Stats Marquee --------------------*/}
-      <div className="my-2">
+      <div className="my-16">
         <CommunityStats />
       </div>
 

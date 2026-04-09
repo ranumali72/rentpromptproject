@@ -316,6 +316,36 @@ export default function CommunityEngagement() {
 
 
 
+        {/* Action Cards Header */}
+        <div className="text-center max-w-3xl mx-auto space-y-3">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-secondary-foreground text-[10px] md:text-xs font-black uppercase tracking-[0.3em]"
+          >
+            Compete &amp; Dominate
+          </motion.div>
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+            className="text-3xl md:text-5xl font-black tracking-tighter leading-none text-white"
+          >
+            AI Games &amp; <span className="text-secondary-foreground">Competitions</span>
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.15 }}
+            className="text-muted-foreground text-xs md:text-sm max-w-lg mx-auto pt-1 leading-relaxed"
+          >
+            Weekly battles, remix tournaments, and AI arenas with real money on the line.
+          </motion.p>
+        </div>
+
         {/* Action Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 relative z-10">
           {/* Prompt Battle Card (Primary) */}

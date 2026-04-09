@@ -19,7 +19,7 @@ const CARD_BASE = "bg-card border border-border rounded-xl p-6 transition durati
 
 const AICreativeGame = () => {
   return (
-    <section className="container mx-auto px-4 pb-12 md:pb-24">
+    <section className="container mx-auto px-4 pb-6 md:pb-12">
             <span className="text-secondary-foreground uppercase text-3xl md:text-4xl font-medium  ">
             AI Creative Games
           </span>

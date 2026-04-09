@@ -17,7 +17,7 @@ const EARN_PATHS = [
       { label: "Fine-tune LLM for Legal Docs", value: "$1,200" },
     ],
     buttonText: "Start Bounty Hunting",
-    href: "/bounties",
+    href: "https://rentprompts.ai/bounties",
     color: "primary"
   },
   {
@@ -56,7 +56,7 @@ const EARN_PATHS = [
       { label: "ML Engineer - Full-time", value: "$145K" },
     ],
     buttonText: "Browse All Jobs",
-    href: "/jobs",
+    href: "https://hiringant.ai/",
     color: "primary"
   }
 ];
@@ -137,9 +137,14 @@ export default function FourWaysToEarn() {
 
               {/* Button */}
               <div className="pt-6">
-                <Link href={path.href}>
-                  <Button 
-                    size="sm" 
+                <Link
+                  href={path.href}
+                  {...(index === 0 || index === 3
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
+                >
+                  <Button
+                    size="sm"
                     className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white font-black rounded-lg px-6 h-10 shadow-lg transition-all hover:scale-105 active:scale-95"
                   >
                     {path.buttonText} <ArrowRight className="w-3 h-3 ml-2" />

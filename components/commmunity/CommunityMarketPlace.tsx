@@ -39,12 +39,12 @@ const CommunityMarketPlace = () => {
   }, []);
 
   return (
-    <section className="text-foreground container mx-auto px-4 pb-12 md:pb-24">
+    <section className="text-foreground container mx-auto px-4 pb-6 md:pb-12">
       <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-16 items-center">
 
         {/* LEFT CONTENT */}
         <div>
-          <span className="ttext-3xl md:text-4xl font-medium text-secondary-foreground">
+          <span className="text-3xl md:text-4xl font-medium text-secondary-foreground">
             Marketplace
           </span>
 
