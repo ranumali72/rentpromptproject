@@ -26,7 +26,7 @@ const generationTypes = [
     icon: Type,
     iconBg: "bg-[#0ea5e9]",
     iconColor: "text-white",
-    cta: "Open Text Studio",
+    cta: "Explore Text Models",
     ctaColor: "text-secondary-foreground",
   },
   {
@@ -93,11 +93,7 @@ export default function GeneratePageContent() {
 
   const handleCardClick = (typeId: GenerationType) => {
     // Navigate to the models discovery page filtered by type
-    if (typeId === "text") {
-      router.push(`/generate/ai-chat`);
-    } else {
-      router.push(`/generate/models/${typeId}`);
-    }
+    router.push(`/generate/models/${typeId}`);
   };
 
   return (
