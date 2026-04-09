@@ -7,6 +7,7 @@ import { motion } from "framer-motion"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Brain, ChevronRight, Clock, Flame, Sparkles, Star, Trophy, Zap } from "lucide-react"
 import { toast } from "sonner"
+import { BackButton } from "@/components/ui/helper/backbutton"
 
 import { buildLeaderboardChallengeMessage } from "@/lib/gameShare"
 import { fetchGameDashboardStats, startGameRound } from "@/services/game/gameService"
@@ -166,6 +167,9 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
 
   return (
     <div className={`min-h-screen bg-[#070010] px-4 pb-14 pt-24 text-white ${className}`}>
+      <div className="mx-auto max-w-5xl mb-6">
+        <BackButton fallbackUrl="/ai-games" className="border-white/10 bg-white/5 hover:bg-white/10" />
+      </div>
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-10 text-center">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5">
           <Star className="h-4 w-4 text-violet-400" />
