@@ -11,6 +11,8 @@ import {
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
+const PROBLEM_IMAGE_BASE = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/problem-images`;
+
 type ProblemCardData = {
   label?: string;
   title: string;
@@ -27,18 +29,25 @@ type ProblemCardData = {
 
 function ProblemImageVisual({
   imageUrl,
+  className,
 }: {
   imageUrl: string;
+  className?: string;
 }) {
   return (
-    <div className="relative h-[170px] w-full overflow-hidden rounded-[24px] border border-white/10 bg-black md:h-[220px]">
+    <div
+      className={cn(
+        "relative h-[244px] w-full overflow-hidden rounded-[24px] bg-black md:h-[308px]",
+        className
+      )}
+    >
       <div
         className="absolute inset-0 bg-cover bg-center"
         style={{
-          backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.34) 40%, rgba(0,0,0,0.88) 100%), url("${imageUrl}")`,
+          backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.24) 42%, rgba(0,0,0,0.62) 100%), url("${imageUrl}")`,
         }}
       />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black via-black/80 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 via-black/35 to-transparent" />
     </div>
   );
 }
@@ -46,7 +55,7 @@ function ProblemImageVisual({
 function SubscriptionVisual() {
   return (
     <ProblemImageVisual
-      imageUrl="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1400&q=80"
+      imageUrl={`${PROBLEM_IMAGE_BASE}/subscription-overload-transparent.png`}
     />
   );
 }
@@ -54,7 +63,7 @@ function SubscriptionVisual() {
 function ScatteredVisual() {
   return (
     <ProblemImageVisual
-      imageUrl="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=80"
+      imageUrl={`${PROBLEM_IMAGE_BASE}/scattered-tools-transparent.png`}
     />
   );
 }
@@ -62,7 +71,7 @@ function ScatteredVisual() {
 function UnusedVisual() {
   return (
     <ProblemImageVisual
-      imageUrl="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=1400&q=80"
+      imageUrl={`${PROBLEM_IMAGE_BASE}/underused-access-transparent.png`}
     />
   );
 }
@@ -70,7 +79,7 @@ function UnusedVisual() {
 function OthersEarnVisual() {
   return (
     <ProblemImageVisual
-      imageUrl="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1400&q=80"
+      imageUrl={`${PROBLEM_IMAGE_BASE}/creation-income-transparent.png`}
     />
   );
 }
@@ -78,7 +87,7 @@ function OthersEarnVisual() {
 function BillingVisual() {
   return (
     <ProblemImageVisual
-      imageUrl="https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=1400&q=80"
+      imageUrl={`${PROBLEM_IMAGE_BASE}/usd-billing-wall-transparent.png`}
     />
   );
 }
@@ -165,7 +174,7 @@ function ProblemCard({
         </div>
 
         {card.visual ? (
-          <div className="flex min-h-[150px] flex-1 items-center justify-center py-3 md:min-h-[190px] md:py-4">
+          <div className="flex min-h-[150px] flex-1 items-center justify-center py-2 md:min-h-[190px] md:py-3">
             {card.visual}
           </div>
         ) : (
@@ -250,7 +259,7 @@ const CARDS: ProblemCardData[] = [
 export default function ProblemSection() {
   const sliderRef = useRef<HTMLDivElement>(null);
   const autoCyclePausedRef = useRef(false);
-  const resumeTimerRef = useRef<ReturnType<typeof window.setTimeout> | null>(null);
+  const resumeTimerRef = useRef<any>(null);
   const visibleIndexesRef = useRef<number[]>([0, 1, 2]);
   const [activeCardIndex, setActiveCardIndex] = useState(0);
   const [hoveredCardIndex, setHoveredCardIndex] = useState<number | null>(null);
