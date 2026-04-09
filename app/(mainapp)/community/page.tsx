@@ -19,8 +19,26 @@ const CommunityEngagement = dynamic(
     loading: () => <Loader />,
   }
 );
+const FourWaysToEarn = dynamic(
+  () => import("@/components/commmunity/FourWaysToEarn"),
+  {
+    loading: () => <Loader />,
+  }
+);
+const CommunityStats = dynamic(
+  () => import("@/components/commmunity/CommunityStats"),
+  {
+    loading: () => <Loader />,
+  }
+);
 const CommunityFeatures = dynamic(
   () => import("@/components/commmunity/CommunityFeatures"),
+  {
+    loading: () => <Loader />,
+  }
+);
+const CommunityCTA = dynamic(
+  () => import("@/components/commmunity/CommunityCTA"),
   {
     loading: () => <Loader />,
   }
@@ -164,32 +182,29 @@ const Page = async () => {
       </div>
 
       {/* ---------------------- Community Engagement (Battle/Remix/Leaderboard) --------------------*/}
-      <div className="my-16">
+      <div className="my-2">
         <CommunityEngagement />
       </div>
 
-      {/* ----------------------  Features --------------------*/}
-      {/* <div className="my-20">
-        <CommunityFeatures />
-      </div> */}
+      {/* ---------------------- Four Ways to Earn Section --------------------*/}
+      <div className="my-2">
+        <FourWaysToEarn />
+      </div>
 
-      {/* ----------------------  CommunityMembers --------------------*/}
-      {/* <CommunityMembers sortedUsers={sortedUsers} /> */}
-
-      {/* ---------------------- Connect with people --------------------*/}
-      {/* <div className="my-16">
-        <GlowingEffectDemo />
-      </div> */}
+      {/* ---------------------- Community Stats Marquee --------------------*/}
+      <div className="my-2">
+        <CommunityStats />
+      </div>
 
       {/* ----------------------- Bounties ------------------ */}
-      <div className="my-16">
+      {/* <div className="my-16">
         <BountySection />
-      </div>
+      </div> */}
 
       {/*-------------------------Blog Section-------------------------*/}
-      <div className="my-16">
+      {/* <div className="my-16">
         <CommunityBlog />
-      </div>
+      </div> */}
 
       {/*-------------------------Academy Section-----------------------*/}
       {/* <div className="my-16"><CommunityAcademy /></div> */}
@@ -198,44 +213,14 @@ const Page = async () => {
       {/* <CommunityEvents /> */}
 
       {/*-------------------------Discussion Section--------------------*/}
-      <div className="my-16">
+      {/* <div className="my-16">
         <CommunityDiscussion />
+      </div> */}
+
+      {/* ---------------------- Final CTA Section --------------------*/}
+      <div className="my-2">
+        <CommunityCTA />
       </div>
-
-      <section className="my-16">
-        <div className="bg-[hsl(var(--card))] rounded-2xl px-4 sm:px-6 md:px-12 py-8 sm:py-10 md:py-12 text-center relative overflow-hidden space-y-5 mx-4 sm:mx-6 md:mx-8">
-          <Icons.discord
-            size={40}
-            className="absolute -bottom-6 right-2 h-72 w-auto -rotate-45 text-[hsl(var(--muted-foreground))] opacity-10"
-            fill="hsl(var(--foreground))"
-          />
-
-          <div className="relative z-10 flex flex-col items-center gap-4">
-            <h2 className="text-[clamp(1.75rem,5vw,2.75rem)] font-bold text-secondary-foreground">
-              Join Rentprompts Creator&apos;s Community
-            </h2>
-
-            <p className="text-sm sm:text-base leading-relaxed max-w-3xl text-[hsl(var(--muted-foreground))]">
-              Welcome to the premier community for generative AI creators , builders  and
-              enthusiasts! Explore a dynamic hub where innovation,
-              collaboration, and cutting-edge AI technology converge. Our
-              community is dedicated to pushing the boundaries of generative AI,
-              offering a space for knowledge sharing, skill development, and
-              groundbreaking AI projects. Whether you&apos;re an experienced
-              engineer or new to the field, join us to learn, grow, and
-              contribute to the future of generative AI.
-            </p>
-
-            <Link
-              href="https://discord.gg/kPkYbzMvN3"
-              target="_blank"
-              className="bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] transform hover:scale-105 duration-200 px-6 sm:px-8 md:px-10 py-2 md:py-3 rounded-xl font-black text-[hsl(var(--primary-foreground))] shadow-lg"
-            >
-              JOIN US
-            </Link>
-          </div>
-        </div>
-      </section>
     </Container>
   );
 };

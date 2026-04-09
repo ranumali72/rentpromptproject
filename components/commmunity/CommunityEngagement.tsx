@@ -245,7 +245,7 @@ export default function CommunityEngagement() {
   }, [hasMore, loadingMore, page]);
 
   return (
-    <section className="py-12 relative overflow-hidden">
+    <section className="py-4 relative overflow-hidden">
         {/* Background Gradients */}
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none -z-10">
              <div className="absolute top-1/4 -left-[20%] w-[60%] h-[60%] bg-primary/5 rounded-full blur-[120px]" />
@@ -255,46 +255,63 @@ export default function CommunityEngagement() {
       <div className="container px-4 mx-auto space-y-16">
         
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto space-y-4">
-            {/* <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+        <div className="text-center max-w-5xl mx-auto space-y-6">
+            {/* Community Stats Badge */}
+            <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-2"
+                transition={{ delay: 0.05 }}
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary/10 border border-secondary-foreground/20 text-secondary-foreground text-[10px] md:text-xs font-black uppercase tracking-[0.2em] mb-2 shadow-[0_0_20px_rgba(var(--primary),0.1)]"
             >
-                <Zap className="w-3 h-3" /> Community Features
-            </motion.div> */}
+                <span className="w-2 h-2 rounded-full bg-secondary-foreground animate-pulse" />
+                30,000+ Members & Growing
+            </motion.div>
+
             <motion.h1 
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.1 }}
-                className="text-4xl md:text-6xl font-black tracking-tight"
+                className="text-4xl sm:text-6xl md:text-[clamp(3.5rem,8vw,6.5rem)] font-black tracking-tight md:tracking-tighter leading-[0.95] md:leading-[0.85] flex flex-col items-center"
             >
-                Compete, Remix & <span className="text-secondary-foreground">Win Rewards</span>
+                <span className="text-white">Where AI Builders,</span>
+                <span className="text-white">Creators & Learners</span>
+                <span className="bg-gradient-to-r from-primary to-secondary-foreground bg-clip-text text-secondary-foreground mt-2 py-2">
+                    Earn Together
+                </span>
             </motion.h1>
-            
-            {/* Season Badge */}
-            <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.15 }}
-                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-orange-500/20 to-red-500/20 border border-orange-500/30 text-orange-400 text-xs font-black uppercase tracking-widest shadow-[0_0_20px_rgba(249,115,22,0.2)] animate-pulse"
-            >
-                <span className="w-2 h-2 rounded-full bg-orange-500 animate-ping" />
-                Live Global Rankings
-            </motion.div>
 
             <motion.p 
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.2 }}
-                className="text-muted-foreground text-lg pt-2"
+                className="text-white/70 text-sm md:text-lg max-w-xl mx-auto pt-2 leading-relaxed font-medium"
             >
-                Join the ultimate AI battleground. Prove your prompting skills or remix community creations to earn Joules.
+                RentPrompts is the community where human creativity meets AI. <br />
+                Build, compete, learn, and earn — all in one place. No gatekeeping. No limits.
             </motion.p>
+
+            {/* CTA Buttons */}
+            <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.25 }}
+                className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
+            >
+                <Link href="/generate/ai-chat?mode=battle">
+                    <Button size="lg" className="font-black rounded-xl px-8 h-12 shadow-lg transition-all hover:scale-105 active:scale-95">
+                        Join the Revolution &rarr;
+                    </Button>
+                </Link>
+                <Link href="#leaderboard">
+                    <Button variant="outline" size="lg" className="bg-white/5 border-white/10 hover:bg-white/10 text-white font-black rounded-xl px-8 h-12 backdrop-blur-sm transition-all hover:scale-105 active:scale-95">
+                        Explore Community
+                    </Button>
+                </Link>
+            </motion.div>
         </div>
 
 
@@ -507,31 +524,42 @@ export default function CommunityEngagement() {
                     </div>
 
                     {/* Filters Row */}
-                    <div className="flex flex-row md:flex-row items-end md:items-center gap-3 mt-4 md:mt-0">
+                    <div className="flex flex-row items-center gap-4 mt-4 md:mt-0 flex-wrap">
                       {/* Source Filters */}
-                      <Select value={sourceFilter} onValueChange={(value: any) => setSourceFilter(value)}>
-                        <SelectTrigger className="w-[120px] md:w-[150px] bg-white/5 border-white/10 rounded-full h-9 font-medium text-xs md:text-sm">
-                          <SelectValue placeholder="All Sources" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-[#0a0414]/95 backdrop-blur-xl border border-white/10">
-                          <SelectItem value="all">All Sources</SelectItem>
-                          <SelectItem value="game">Game</SelectItem>
-                          <SelectItem value="battle">Battle</SelectItem>
-                          <SelectItem value="remix">Remix</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <div className="flex items-center gap-1.5">
+                        {(['all', 'game', 'remix', 'battle'] as const).map((src) => (
+                          <button
+                            key={src}
+                            onClick={() => setSourceFilter(src)}
+                            className={cn(
+                              "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
+                              sourceFilter === src
+                                ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
+                                : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
+                            )}
+                          >
+                            {src === 'all' ? 'All' : src.charAt(0).toUpperCase() + src.slice(1)}
+                          </button>
+                        ))}
+                      </div>
 
                       {/* Period Filters */}
-                      <Select value={timeFilter} onValueChange={(value: any) => setTimeFilter(value)}>
-                        <SelectTrigger className="w-[110px] md:w-[130px] bg-white/5 border-white/10 rounded-full h-9 font-medium text-xs md:text-sm">
-                          <SelectValue placeholder="This Week" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-[#0a0414]/95 backdrop-blur-xl border border-white/10">
-                          <SelectItem value="week">This Week</SelectItem>
-                          <SelectItem value="month">This Month</SelectItem>
-                          <SelectItem value="all">All Time</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <div className="flex items-center gap-1.5">
+                        {(['week', 'month', 'all'] as const).map((period) => (
+                          <button
+                            key={period}
+                            onClick={() => setTimeFilter(period)}
+                            className={cn(
+                              "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
+                              timeFilter === period
+                                ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
+                                : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
+                            )}
+                          >
+                            {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                 </div>
 
