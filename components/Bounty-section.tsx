@@ -54,8 +54,8 @@ export const BountySection = () => {
       </div>
 
       {loading ? (
-        <div className="w-full overflow-x-auto overflow-y-visible pb-2 snap-x snap-mandatory [-ms-overflow-style:'none'] [scrollbar-width:'none'] [&::-webkit-scrollbar]:hidden">
-          <div className="flex gap-5 sm:gap-6 md:gap-8 min-w-full">
+        <div className="w-full overflow-x-auto overflow-y-visible pb-4 snap-x snap-mandatory [-ms-overflow-style:'none'] [scrollbar-width:'none'] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-5 sm:gap-6 md:gap-8 min-w-full pr-4 sm:pr-6 md:pr-8">
             {[...Array(4)].map((_, index) => (
               <div
                 key={index}
@@ -103,8 +103,8 @@ export const BountySection = () => {
           </div>
         </div>
       ) : displayBounties.length > 0 ? (
-        <div className="w-full overflow-x-auto overflow-y-visible pb-2 snap-x snap-mandatory [-ms-overflow-style:'none'] [scrollbar-width:'none'] [&::-webkit-scrollbar]:hidden">
-          <div className="flex gap-5 sm:gap-6 md:gap-8 min-w-full">
+        <div className="w-full overflow-x-auto overflow-y-visible pb-4 snap-x snap-mandatory [-ms-overflow-style:'none'] [scrollbar-width:'none'] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-5 sm:gap-6 md:gap-8 min-w-full pr-4 sm:pr-6 md:pr-8">
             {displayBounties.map((bounty) => {
               const daysLeft = calculateDaysLeft(bounty.completionDate);
               const isExpired = daysLeft < 0;
@@ -177,6 +177,8 @@ export const BountySection = () => {
                 </Link>
               );
             })}
+            {/* Spacer to prevent clipping on the last card */}
+            <div className="flex-none w-1 sm:w-2" />
           </div>
         </div>
       ) : (

@@ -216,7 +216,7 @@ const Page = async () => {
             </h2>
 
             <p className="text-sm sm:text-base leading-relaxed max-w-3xl text-[hsl(var(--muted-foreground))]">
-              Welcome to the premier community for generative AI engineers and
+              Welcome to the premier community for generative AI creators , builders  and
               enthusiasts! Explore a dynamic hub where innovation,
               collaboration, and cutting-edge AI technology converge. Our
               community is dedicated to pushing the boundaries of generative AI,
