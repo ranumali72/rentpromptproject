@@ -231,14 +231,14 @@ const Home = async () => {
   const { user } = response;
   return (
     <>
-      <div className="relative isolate container mx-auto w-full pt-32 pb-12 md:pt-32 md:pb-20 lg:pt-40 lg:pb-24">
-        <Herobg className="absolute left-0 top-96 sm:top-64 lg:top-24 w-full -z-20" />
+      <div className="relative isolate container mx-auto w-full pt-32 pb-[38px] md:pt-32 md:pb-20 lg:pt-40 lg:pb-24">
+        <Herobg className="absolute left-0 top-[21.5rem] sm:top-64 lg:top-24 w-full -z-20" />
         <Hero isLoggedIn={Boolean(user)} />
       </div>
-      <div className="my-12 md:my-14">
+      <div className="my-[38px] md:my-14">
         <BentoGridSecond />
       </div>
-      <div className="my-12 md:my-14 w-full space-y-4">
+      <div className="my-[38px] md:my-14 w-full space-y-4">
         <div className="relative space-y-4">
           <RappReel
             query={{ limit: 8, sort: "likes" }}
@@ -276,7 +276,7 @@ const Home = async () => {
       {/* <YourMoveSection /> */}
       {/* <Testimonial /> */}
 
-      <div className="my-12 md:my-14">
+      <div className="my-[38px] md:my-14">
         <Counter
           value={286743}
           places={[100000, 10000, 1000, 100, 10, 1]}
@@ -288,7 +288,7 @@ const Home = async () => {
         />
       </div>
 
-      <div className="my-12 md:my-14">
+      <div className="my-[38px] md:my-14">
         <Cta isLoggedIn={Boolean(user)} />
       </div>
 

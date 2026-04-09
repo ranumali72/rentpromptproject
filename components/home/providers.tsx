@@ -130,13 +130,13 @@ const FloatingIconsHero = React.forwardRef<
       ref={ref}
       onMouseMove={handleMouseMove}
       className={cn(
-        'relative w-full h-screen min-h-[700px] flex items-center justify-center overflow-hidden bg-background',
+        'relative flex w-full items-center justify-center overflow-hidden bg-background min-h-[460px] py-[43px] md:h-screen md:min-h-[700px] md:py-0',
         className
       )}
       {...props}
     >
       {/* Container for the background floating icons */}
-      <div className="absolute inset-0 w-full h-full">
+      <div className="absolute inset-0 hidden h-full w-full md:block">
         {icons.map((iconData, index) => (
           <Icon
             key={iconData.id}
@@ -149,7 +149,7 @@ const FloatingIconsHero = React.forwardRef<
       </div>
 
       {/* Container for the foreground content */}
-      <div className="relative z-10 text-center px-4">
+      <div className="relative z-10 px-4 text-center md:pt-0">
         <h1 className="text-4xl md:text-6xl font-bold leading-[0.95] tracking-tight bg-gradient-to-b from-foreground to-foreground/70 text-transparent bg-clip-text max-w-5xl mx-auto">
           {title}
         </h1>

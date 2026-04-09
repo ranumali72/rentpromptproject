@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 
 const features = [
   {
@@ -84,7 +85,8 @@ const features = [
 function FeaturePanel({ feature }) {
   return (
     <article
-      className="group relative min-h-[360px] min-w-[88vw] snap-start overflow-hidden rounded-[30px] border border-white/10 bg-transparent p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_30px_80px_-50px_rgba(0,0,0,0.85)] transition-transform duration-300 hover:scale-[1.01] sm:min-w-[72vw] md:min-w-[680px] md:p-7 xl:min-w-[760px]"
+      data-unfair-card
+      className="group relative min-h-[360px] w-[calc(100vw-4.75rem)] min-w-[calc(100vw-4.75rem)] max-w-[calc(100vw-4.75rem)] snap-start overflow-hidden rounded-[30px] border border-white/10 bg-transparent p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_30px_80px_-50px_rgba(0,0,0,0.85)] transition-transform duration-300 hover:scale-[1.01] sm:min-w-[72vw] sm:max-w-none md:w-auto md:min-w-[680px] md:max-w-none md:p-7 xl:min-w-[760px]"
     >
       <div
         className="pointer-events-none absolute inset-0"
@@ -98,8 +100,8 @@ function FeaturePanel({ feature }) {
         {feature.step}
       </div>
 
-      <div className="relative z-10 grid h-full gap-6 md:grid-cols-[150px_1fr] md:gap-7">
-        <div className="flex h-full flex-col justify-between rounded-[22px] border border-white/10 bg-transparent p-4">
+      <div className="relative z-10 grid h-full gap-5 md:grid-cols-[150px_1fr] md:gap-7">
+        <div className="flex h-full min-w-0 flex-col justify-between rounded-[22px] border border-white/10 bg-transparent p-3.5 md:p-4">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/35">
               {feature.label}
@@ -121,9 +123,9 @@ function FeaturePanel({ feature }) {
           </span>
         </div>
 
-        <div className="flex h-full flex-col">
+        <div className="flex h-full min-w-0 flex-col">
           <div className="flex items-start justify-between gap-4">
-            <h3 className="max-w-[18ch] text-2xl font-semibold leading-[1.02] tracking-[-0.05em] text-[#f0ede8] md:text-[2.15rem]">
+            <h3 className="max-w-none text-[1.35rem] font-semibold leading-[1.05] tracking-[-0.05em] text-[#f0ede8] md:max-w-[18ch] md:text-[2.15rem]">
               {feature.title}
             </h3>
             <span
@@ -138,11 +140,11 @@ function FeaturePanel({ feature }) {
             </span>
           </div>
 
-          <p className="mt-5 max-w-[62ch] text-sm leading-relaxed text-white/58 md:text-base">
+          <p className="mt-4 max-w-full text-[13px] leading-relaxed text-white/58 md:mt-5 md:max-w-[62ch] md:text-base">
             {feature.desc}
           </p>
 
-          <div className="mt-auto pt-6">
+          <div className="mt-auto hidden pt-6 md:block">
             <div className="rounded-[22px] border border-white/10 bg-transparent p-4">
               <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/35">
                 Why It Matters
@@ -159,64 +161,200 @@ function FeaturePanel({ feature }) {
 }
 
 const UnfairAdvantageSection = () => {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const container = scrollRef.current;
+    if (!container || typeof window === "undefined") return;
+
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    let intervalId: number | null = null;
+    let resumeTimeoutId: number | null = null;
+    let currentIndex = 0;
+
+    const cards = () =>
+      Array.from(container.querySelectorAll<HTMLElement>("[data-unfair-card]"));
+
+    const clearResumeTimeout = () => {
+      if (resumeTimeoutId !== null) {
+        window.clearTimeout(resumeTimeoutId);
+        resumeTimeoutId = null;
+      }
+    };
+
+    const stopAutoScroll = () => {
+      if (intervalId !== null) {
+        window.clearInterval(intervalId);
+        intervalId = null;
+      }
+    };
+
+    const getScrollLeftForCard = (card: HTMLElement) => {
+      const cardRect = card.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+      return cardRect.left - containerRect.left + container.scrollLeft;
+    };
+
+    const syncIndexToViewport = () => {
+      const items = cards();
+      if (!items.length) return;
+
+      const viewportCenter = container.scrollLeft + container.clientWidth / 2;
+      let closestIndex = 0;
+      let closestDistance = Number.POSITIVE_INFINITY;
+
+      items.forEach((item, index) => {
+        const itemCenter = getScrollLeftForCard(item) + item.offsetWidth / 2;
+        const distance = Math.abs(itemCenter - viewportCenter);
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestIndex = index;
+        }
+      });
+
+      currentIndex = closestIndex;
+    };
+
+    const scrollToCard = (index: number) => {
+      const items = cards();
+      if (!items.length) return;
+
+      currentIndex = (index + items.length) % items.length;
+      container.scrollTo({
+        left: getScrollLeftForCard(items[currentIndex]),
+        behavior: "smooth",
+      });
+    };
+
+    const startAutoScroll = () => {
+      if (!mediaQuery.matches || intervalId !== null) return;
+
+      intervalId = window.setInterval(() => {
+        const items = cards();
+        if (items.length < 2) return;
+        scrollToCard(currentIndex + 1);
+      }, 2800);
+    };
+
+    const pauseAndResume = () => {
+      if (!mediaQuery.matches) return;
+      stopAutoScroll();
+      clearResumeTimeout();
+      syncIndexToViewport();
+      resumeTimeoutId = window.setTimeout(() => {
+        syncIndexToViewport();
+        startAutoScroll();
+      }, 4000);
+    };
+
+    const handleMediaChange = () => {
+      stopAutoScroll();
+      clearResumeTimeout();
+      syncIndexToViewport();
+      if (mediaQuery.matches) startAutoScroll();
+    };
+
+    const handleScroll = () => {
+      syncIndexToViewport();
+    };
+
+    handleMediaChange();
+
+    if (typeof mediaQuery.addEventListener === "function") {
+      mediaQuery.addEventListener("change", handleMediaChange);
+    } else {
+      mediaQuery.addListener(handleMediaChange);
+    }
+
+    container.addEventListener("touchstart", pauseAndResume, { passive: true });
+    container.addEventListener("pointerdown", pauseAndResume);
+    container.addEventListener("wheel", pauseAndResume, { passive: true });
+    container.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      stopAutoScroll();
+      clearResumeTimeout();
+      if (typeof mediaQuery.removeEventListener === "function") {
+        mediaQuery.removeEventListener("change", handleMediaChange);
+      } else {
+        mediaQuery.removeListener(handleMediaChange);
+      }
+      container.removeEventListener("touchstart", pauseAndResume);
+      container.removeEventListener("pointerdown", pauseAndResume);
+      container.removeEventListener("wheel", pauseAndResume);
+      container.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
   return (
-    <section className="relative overflow-hidden bg-background px-6 py-12 text-[#f0ede8] md:px-12 lg:px-16">
-      <div className="pointer-events-none absolute left-8 top-24 h-64 w-64 rounded-full bg-violet-700/8 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-8 right-8 h-72 w-72 rounded-full bg-cyan-500/8 blur-3xl" />
+    <section className="relative overflow-hidden bg-background px-6 py-[43px] text-[#f0ede8] md:px-12 md:py-12 lg:px-16">
+        <div className="pointer-events-none absolute left-8 top-24 h-64 w-64 rounded-full bg-violet-700/8 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-8 right-8 h-72 w-72 rounded-full bg-cyan-500/8 blur-3xl" />
 
-      <div className="relative mx-auto max-w-6xl">
-        <div className="grid gap-10 md:grid-cols-[1.05fr_0.95fr] md:items-end">
-          <div>
-            <h2 className="text-3xl font-semibold leading-[0.98] tracking-[-0.06em] text-[#f0ede8] md:text-5xl lg:text-6xl">
-              Six things no other
-              <br />
-              AI platform
-              <br />
-              <span className="text-violet-400">dares to offer.</span>
-            </h2>
+        <div className="relative mx-auto max-w-6xl">
+          <div className="grid gap-10 md:grid-cols-[1.05fr_0.95fr] md:items-end">
+            <div className="min-w-0">
+              <h2
+                className="block !text-[clamp(28px,7.2vw,34px)] font-extrabold leading-[0.98] tracking-[-0.06em] text-[#f0ede8] md:hidden"
+              >
+                Six things no other
+                <br />
+                AI platform
+                <br />
+                <span className="text-violet-400">dares to offer.</span>
+              </h2>
+              <h2
+                className="hidden text-3xl font-extrabold leading-[0.98] tracking-[-0.06em] text-[#f0ede8] md:block md:text-5xl lg:text-6xl"
+              >
+                Six things no other
+                <br />
+                AI platform
+                <br />
+                <span className="text-violet-400">dares to offer.</span>
+              </h2>
+            </div>
+
+            <div className="min-w-0 space-y-4">
+              <p className="max-w-full pr-1 text-sm leading-[1.75] text-white/58 md:max-w-xl md:pr-0 md:text-lg md:leading-relaxed">
+                We didn&apos;t build another AI tool wrapper. We built the missing
+                economic layer for individuals and businesses who the fragmented AI
+                world forgot to design for.
+              </p>
+            </div>
           </div>
 
-          <div className="space-y-4">
-            <p className="max-w-xl text-base leading-relaxed text-white/58 md:text-lg">
-              We didn&apos;t build another AI tool wrapper. We built the missing
-              economic layer for individuals and businesses who the fragmented AI
-              world forgot to design for.
-            </p>
-            <p className="max-w-xl text-sm leading-relaxed text-white/38 md:text-base">
-              Horizontal by design, because this section is meant to feel like a
-              sequence of unfair advantages unfolding one after another instead of
-              another repeating card grid.
-            </p>
+          <div className="mt-10 flex items-center justify-end gap-4">
+            <div className="hidden items-center justify-center rounded-full border border-white/10 bg-white/[0.03] p-2 text-white/55 shadow-[0_10px_24px_-16px_rgba(0,0,0,0.65)] md:flex">
+              <div className="animate-[scrollHint_1.8s_ease-in-out_infinite]">
+                <ArrowRight className="h-4 w-4" />
+              </div>
+            </div>
+          </div>
+
+          <div
+            ref={scrollRef}
+            className="-mx-6 mt-6 overflow-x-auto no-scrollbar pl-8 pr-6 pb-5 md:-mx-12 md:px-12 lg:-mx-16 lg:px-16"
+          >
+            <div className="flex w-max min-w-full gap-5 snap-x snap-mandatory">
+              {features.map((feature) => (
+                <FeaturePanel key={feature.step} feature={feature} />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-12 flex items-center justify-center gap-3">
+            <p className="text-base text-white/42">Already have an account?</p>
+            <Link href="/sign-in">
+              <Badge
+                className="flex cursor-pointer items-center gap-1 px-4 py-1.5 text-sm font-medium shadow-sm"
+                variant="default"
+              >
+                Sign in <ChevronRight className="h-4 w-4" />
+              </Badge>
+            </Link>
           </div>
         </div>
-
-        <div className="mt-10 flex items-center justify-end gap-4">
-          <p className="hidden text-sm text-white/38 md:block">
-            Swipe across all six advantages
-          </p>
-        </div>
-
-        <div className="-mx-6 mt-6 overflow-x-auto no-scrollbar px-6 pb-5 md:-mx-12 md:px-12 lg:-mx-16 lg:px-16">
-          <div className="flex w-max min-w-full gap-5 snap-x snap-mandatory">
-            {features.map((feature) => (
-              <FeaturePanel key={feature.step} feature={feature} />
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-12 flex items-center justify-center gap-3">
-          <p className="text-base text-white/42">Already have an account?</p>
-          <Link href="/sign-in">
-            <Badge
-              className="flex cursor-pointer items-center gap-1 px-4 py-1.5 text-sm font-medium shadow-sm"
-              variant="default"
-            >
-              Sign in <ChevronRight className="h-4 w-4" />
-            </Badge>
-          </Link>
-        </div>
-      </div>
-    </section>
+      </section>
   );
 };
 
