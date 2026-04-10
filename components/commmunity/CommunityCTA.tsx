@@ -37,12 +37,12 @@ export default function CommunityCTA() {
           transition={{ delay: 0.2 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
         >
-          <Link href="/auth/register">
+          <Link href="/sign-up">
             <Button size="lg" className="font-black rounded-xl px-10 h-14 text-lg shadow-lg transition-all hover:scale-105 active:scale-95">
               Join for Free
             </Button>
           </Link>
-          <Link href="/generate/ai-chat">
+          <Link href="/marketplace">
             <Button variant="outline" size="lg" className="bg-white/5 border-white/10 hover:bg-white/10 text-white font-black rounded-xl px-10 h-14 text-lg backdrop-blur-sm transition-all hover:scale-105 active:scale-95">
               Explore the Platform
             </Button>

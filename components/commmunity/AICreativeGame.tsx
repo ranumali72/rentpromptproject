@@ -143,7 +143,7 @@ const AICreativeGame = () => {
           </div>
 
           {/* BUTTON */}
-          <Link href="/generate/text-arena">
+          <Link href="/generate/ai-chat?mode=battle">
             <Button
               size="lg"
               variant="gradient"
