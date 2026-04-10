@@ -225,6 +225,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
+const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://testassets.rentprompts.com";
+
 const Home = async () => {
   const nextCookies = cookies();
   const response = await getServerSideUser(nextCookies);
@@ -269,7 +271,11 @@ const Home = async () => {
 
       {/* <Why /> */}
       <ProblemSection />
-      <FixesSection />
+      <FixesSection videoUrls={{
+        card2: `${R2_BASE}/cursorful-video-2-5217f41d72ca.mp4`,
+        card3: `${R2_BASE}/video-1775739902179-d8b261035818.mp4`,
+        card4: `${R2_BASE}/cursorful-video-1775812846355-50923088530c.mp4`,
+      }} />
       <Steps />
       <DiffPeople />
       <UnfairAdvantageSection />
