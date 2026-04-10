@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Swords, Shuffle, Zap } from "lucide-react";
 
 const CoinIcon = () => (
   <Image
@@ -125,17 +126,17 @@ const AICreativeGame = () => {
           {/* FEATURES */}
           <div className="mt-8 space-y-5">
             {[
-              { emoji: "⚔️", title: "Prompt Battles", desc: "Go head-to-head with creators worldwide. Vote-based, fair, transparent." },
-              { emoji: "🔀", title: "Remix Challenges", desc: "Take community prompts and transform them creatively." },
-              { emoji: "⚡", title: "Creative Sprints", desc: "Time-boxed creative AI challenges with instant coin prizes." },
+              { icon: Swords, title: "Prompt Battles", desc: "Go head-to-head with creators worldwide. Vote-based, fair, transparent.", color: "text-blue-400" },
+              { icon: Shuffle, title: "Remix Challenges", desc: "Take community prompts and transform them creatively.", color: "text-purple-400" },
+              { icon: Zap, title: "Creative Sprints", desc: "Time-boxed creative AI challenges with instant coin prizes.", color: "text-yellow-400" },
             ].map((f, i) => (
-              <div key={i} className="flex gap-4">
-                <div className="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg bg-secondary border border-border">
-                  {f.emoji}
+              <div key={i} className="flex gap-4 group/item">
+                <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-xl bg-secondary/50 border border-border group-hover/item:border-primary/50 transition-colors duration-300">
+                  <f.icon className={`w-5 h-5 ${f.color}`} />
                 </div>
                 <div>
-                  <h5 className="text-secondary-foreground font-semibold text-sm">{f.title}</h5>
-                  <p className="text-muted-foreground text-sm">{f.desc}</p>
+                  <h5 className="text-secondary-foreground font-semibold text-sm group-hover/item:text-primary transition-colors duration-300">{f.title}</h5>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{f.desc}</p>
                 </div>
               </div>
             ))}

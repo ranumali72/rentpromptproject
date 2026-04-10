@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Bot, Zap, Palette, FlaskConical, Lightbulb } from "lucide-react";
 
 const CoinIcon = () => (
   <Image
@@ -16,11 +17,11 @@ const CoinIcon = () => (
 );
 
 const products = [
-  { emoji: "🤖", name: "GPT-4 Mega Prompt Bundle",  by: "@aiko_prompts", sales: 840, price: "29" },
-  { emoji: "⚡", name: "AI Content Engine v2",       by: "@raj_v",        sales: 620, price: "49" },
-  { emoji: "🎨", name: "Visual Prompt Toolkit",      by: "@maya_lab",     sales: 510, price: "19" },
-  { emoji: "🔬", name: "Research AI Assistant",      by: "@vikram_k",     sales: 380, price: "39" },
-  { emoji: "💡", name: "Startup Idea Generator",     by: "@priya_m",      sales: 290, price: "15" },
+  { icon: Bot, name: "GPT-4 Mega Prompt Bundle",  by: "@aiko_prompts", sales: 840, price: "29", color: "text-blue-400" },
+  { icon: Zap, name: "AI Content Engine v2",       by: "@raj_v",        sales: 620, price: "49", color: "text-yellow-400" },
+  { icon: Palette, name: "Visual Prompt Toolkit",      by: "@maya_lab",     sales: 510, price: "19", color: "text-purple-400" },
+  { icon: FlaskConical, name: "Research AI Assistant",      by: "@vikram_k",     sales: 380, price: "39", color: "text-emerald-400" },
+  { icon: Lightbulb, name: "Startup Idea Generator",     by: "@priya_m",      sales: 290, price: "15", color: "text-orange-400" },
 ];
 
 const CommunityMarketPlace = () => {
@@ -96,11 +97,11 @@ const CommunityMarketPlace = () => {
               className={`flex items-center gap-4 p-5 hover:bg-secondary transition-colors duration-200
                 ${i < products.length - 1 ? "border-b border-border" : ""}`}
             >
-              <div className="w-10 h-10 rounded-lg bg-secondary border border-border flex items-center justify-center text-base flex-shrink-0">
-                {p.emoji}
+              <div className="w-10 h-10 rounded-lg bg-secondary/50 border border-border flex items-center justify-center flex-shrink-0 group-hover:border-primary/50 transition-colors duration-300">
+                <p.icon className={`w-5 h-5 ${p.color}`} />
               </div>
               <div className="flex-1 min-w-0">
-                <h5 className="font-semibold text-sm text-secondary-foreground truncate">{p.name}</h5>
+                <h5 className="font-semibold text-sm text-secondary-foreground truncate group-hover:text-primary transition-colors duration-300">{p.name}</h5>
                 <span className="text-xs text-muted-foreground">by {p.by} • {p.sales} sales</span>
               </div>
               <div className="flex items-center gap-1 font-bold text-secondary-foreground flex-shrink-0">
