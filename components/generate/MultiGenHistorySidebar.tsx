@@ -135,7 +135,6 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                     onClick={toggleOpen}
                 />
             )}
-
             <div
                 className={cn(
                     "border-r h-full flex flex-col bg-background/95 backdrop-blur-xl transition-all duration-300 ease-in-out z-50",
