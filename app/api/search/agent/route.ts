@@ -90,8 +90,13 @@ export async function POST(req: Request) {
     // ── STEP 1: CMS → RAG chunks ──────────────────────────────────────────
     const cms = await fetchAgentKnowledge();
     const cmsChunks = buildCmsChunks(cms);
-    const relevantChunks = retrieveRelevantChunks(userQuery, 6, cmsChunks);
+    const relevantChunks = retrieveRelevantChunks(userQuery, 10, cmsChunks); // Increased to 10
     const context = relevantChunks.map((c) => c.content).join("\n\n---\n\n");
+
+    // Dynamic list of active flows to ensure visibility
+    const activeFlowsList = Array.isArray(cms?.userFlows) 
+      ? cms.userFlows.filter((f: any) => f.isActive).map((f: any) => `- ${f.flowName}`).join('\n')
+      : "";
 
     // ── STEP 2: DB + Sitemap context ─────────────────────────────────────
     const safeResults = Array.isArray(dbResults) ? dbResults.slice(0, 8) : [];
@@ -117,6 +122,8 @@ export async function POST(req: Request) {
     const sitemap = Array.isArray(body.pageDirectory) 
       ? `\n\n## SITEMAP (Real-time platform structure):\n${body.pageDirectory.map((p: any) => `- ${p.label} (${p.path}): ${p.description}`).join('\n')}`
       : "";
+
+    const flowsContext = activeFlowsList ? `\n\n## ACTIVE USER FLOWS (MANDATORY TO CONSIDER):\n${activeFlowsList}` : "";
 
     const suggestedButtonHints = relevantChunks
       .filter((c) => c.metadata.btn)
@@ -162,7 +169,10 @@ Understand what user means regardless of spelling mistakes or punctuation.
   Punctuation (?, !, .) does NOT change meaning — treat same query with or without punctuation identically.
 
 INTENT MAPPING (understand goal, not just words):
-  "how to earn joules" = "how to earn joules?" = "joules kaise milte hain" → show ALL 7 earning methods
+  "how to earn joules" = "how to earn joules?" = "joules kaise milte hain" → show ALL earning methods (including AI Games from SITEMAP/CONTEXT)
+  "play and earn" = "games se paise" = "playing games" → AI Games earning guide (/ai-games)
+  
+  CRITICAL: When asked about EARNING, ALWAYS check both CONTEXT and SITEMAP. Ensure "AI Games" is listed alongside standard methods if found in the dynamic data.
   "i am a developer" = "developer hu" = "i build apps" → developer onboarding → AI Studio + Bounties + Rapps + AI Projects
   "i am a creator" = "seller hu" = "designer hu" = "writer hu" → creator onboarding → Marketplace + Dashboard + Blogs + Assets
   "i am new here" = "beginner hu" = "student hu" → beginner onboarding → AI Academy + Blogs + AI Chat + Community
@@ -413,6 +423,8 @@ KNOWLEDGE BASE (CMS via RAG — latest pages, flows, new features):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ${context}
 ${dbContext}
+${flowsContext}
+${sitemap}
 
 PRE-APPROVED BUTTONS:
 ${suggestedButtonHints || "- No buttons applicable"}`;

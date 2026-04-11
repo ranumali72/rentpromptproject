@@ -20,7 +20,7 @@ export const KB_CHUNKS = [
   {
     id: "earning_overview",
     category: "earn",
-    content: "4 ways to earn on RentPrompts ranked easiest to hardest: 1. Refer and Earn — zero effort, share referral link, earn commission → /dashboard/refer-and-earn. 2. Sell Prompts or Assets — upload once, earn 70% royalty forever → /dashboard. 3. Complete Bounties — task-based paid work → rentprompts.ai/bounties. 4. Build AI Apps (Rapps) — highest passive income, earn Joules per run → /dashboard. All creators earn 70% royalty on every sale.",
+    content: "There are multiple ways to earn on RentPrompts: Refer and Earn (share referral link for commission) -> /dashboard/refer-and-earn. Sell Prompts or Assets (earn 70% royalty) -> /dashboard. Complete Bounties (paid tasks) -> rentprompts.ai/bounties. Build AI Apps (Rapps) (earn Joules per run) -> /dashboard. All creators earn 70% royalty on every sale.",
     metadata: { url: "/dashboard/refer-and-earn", btn: "Start Earning" }
   },
 
