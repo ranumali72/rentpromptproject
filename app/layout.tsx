@@ -1,5 +1,6 @@
 // import AssistantBubble from "@/components/AssistantBubble";
 import "./globals.css";
+import "../components/Render/global.css";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
 import { Providers } from "@/components/Providers";

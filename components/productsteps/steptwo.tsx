@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { motion } from "framer-motion";
 import axios from "axios";
 import dynamic from "next/dynamic";
-import "../../components/Render/global.css";
 
 const ReactQuill = dynamic(
   async () => {
@@ -282,7 +281,10 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
         // Auto-select the first category to prevent an empty dropdown placeholder
         const defaultCategory = productCategories[0];
         setProductCategory(defaultCategory);
-        setFormData((prev) => ({ ...prev, productCategory: defaultCategory.id }));
+        setFormData((prev) => ({
+          ...prev,
+          productCategory: defaultCategory.id,
+        }));
       }
     }
   }, [formData.productCategory, productCategories, setFormData]);
