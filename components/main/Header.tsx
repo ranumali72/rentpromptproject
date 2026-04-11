@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import { Globe, Menu, Search, X, Home, BarChart3, FolderOpen, CircleDollarSign } from "lucide-react";
+import { Globe, Menu, Search, X, Home, BarChart3, FolderOpen, CircleDollarSign, Gamepad2 } from "lucide-react";
 import SearchWrapper from "../SearchWrapper";
 import { HiOutlineCpuChip } from "react-icons/hi2";
 import React, { useState, useEffect } from "react";
@@ -207,6 +207,13 @@ const Navbar = ({ user }) => {
                   </Link>
                 </li>
 
+ {/* AI Games - Always visible */}
+                <li>
+                  <Link href="/ai-games" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <Gamepad2 className="h-4 w-4" />
+                    AI GAMES
+                  </Link>
+                </li>
                 {/* Academy - Always visible */}
                 <li>
                   <Link
@@ -258,6 +265,8 @@ const Navbar = ({ user }) => {
                     AI STUDIO
                   </Link>
                 </li>
+
+               
               </ul>
             </motion.div>
           )}

@@ -290,7 +290,8 @@ export const fetchLeaderboardStats = async (
     metric: 'earners' | 'voted',
     period: 'week' | 'month' | 'all',
     limit: number = 10,
-    page: number = 1
+    page: number = 1,
+    source: 'all' | 'game' | 'battle' | 'remix' = 'all'
 ): Promise<{ success: boolean; data: LeaderboardUser[] | LeaderboardGeneration[] }> => {
     try {
         const response = await axios.get(`${API_URL}/api/community-generations/leaderboard-stats`, {
@@ -298,7 +299,8 @@ export const fetchLeaderboardStats = async (
               metric,
               period,
               limit,
-              page
+              page,
+              source
             },
             headers: {
                 'Content-Type': 'application/json',
