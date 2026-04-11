@@ -301,7 +301,7 @@ export default function CommunityEngagement() {
                 transition={{ delay: 0.25 }}
                 className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
             >
-                <Link href="/generate/ai-chat?mode=battle">
+                <Link href="generate/ai-chat/prompt-battle">
                     <Button size="lg" className="font-black rounded-xl px-8 h-12 shadow-lg transition-all hover:scale-105 active:scale-95">
                         Join the Revolution &rarr;
                     </Button>
@@ -388,7 +388,7 @@ export default function CommunityEngagement() {
                 </div>
 
                  <div className="mt-4">
-                     <Link href="/generate/ai-chat?mode=battle">
+                     <Link href="generate/ai-chat/prompt-battle">
                         <Button variant="outline" size="sm" className="w-full sm:w-auto transition-all duration-200 ease-in-out transform hover:-translate-y-1">
                             Enter Arena <Swords className="w-4 h-4 ml-2" />
                             <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
