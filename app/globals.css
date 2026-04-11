@@ -115,6 +115,8 @@
     .max-w-5xl,
     .max-w-4xl {
       max-width: 100% !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
     }
 
     /* Fix grid layouts for mobile */
