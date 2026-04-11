@@ -198,22 +198,22 @@ const CommunityAcademy = () => {
 
           {/* BUTTONS */}
           <div className="flex flex-wrap gap-4 mt-8">
-            <Link href="/ai-academy#courses">
+            <Link href="/ai-academy#courses" target="_blank" rel="noopener noreferrer">
               <Button
                 size="lg"
                 variant="gradient"
                 className="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-200 px-8 py-4 text-base rounded-xl hover:scale-105 cursor-pointer"
               >
-                Browse Courses
+                Explore Courses
               </Button>
             </Link>
-            <Link href="/ai-academy#workshops">
+            <Link href="/ai-academy#workshops" target="_blank" rel="noopener noreferrer">
               <Button
                 size="lg"
                 variant="outline"
                 className="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-200 px-8 py-4 text-base rounded-xl hover:scale-105 cursor-pointer"
               >
-                Browse Workshops
+                Explore Workshops
               </Button>
             </Link>
           </div>
