@@ -541,55 +541,54 @@ export default function CommunityEngagement() {
             
             {/* 1. Top Earners (Legendary 3D Podium) */}
             <div className=" mx-auto space-y-12">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 gap-3 md:gap-0 mb-8">
-                    {/* Header Row */}
-                    <div className="flex flex-col gap-0.5 w-full md:w-auto">
-                        <h3 className="text-xl text-secondary-foreground md:text-3xl font-black flex items-center gap-2">
-                             {/* <Crown className="w-5 h-5 md:w-8 md:h-8 text-secondary-foreground fill-secondary-foreground" /> */}
-                            Top Earners
-                        </h3>
-                         <p className="text-muted-foreground font-medium tracking-wide text-[10px] md:text-sm">
-                            Ranked by <span className="text-foreground font-bold">Battles</span>, <span className="text-foreground font-bold">Remixes</span> & <span className="text-foreground font-bold">Games</span> Earnings.
-                        </p>
+                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between px-2 gap-6 mb-8">
+                    {/* Left side: Header + Source Filters */}
+                    <div className="flex flex-col gap-4 w-full lg:w-auto">
+                        <div className="flex flex-col gap-0.5">
+                            <h3 className="text-xl text-secondary-foreground md:text-3xl font-black flex items-center gap-2">
+                                 {/* <Crown className="w-5 h-5 md:w-8 md:h-8 text-secondary-foreground fill-secondary-foreground" /> */}
+                                Top Earners
+                            </h3>
+                             <p className="text-muted-foreground font-medium tracking-wide text-[10px] md:text-sm">
+                                Ranked by <span className="text-foreground font-bold">Battles</span>, <span className="text-foreground font-bold">Remixes</span> & <span className="text-foreground font-bold">Games</span> Earnings.
+                            </p>
+                        </div>
+
+                        {/* Source Filters */}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                            {(['all', 'game', 'remix', 'battle'] as const).map((src) => (
+                                <button
+                                    key={src}
+                                    onClick={() => setSourceFilter(src)}
+                                    className={cn(
+                                        "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
+                                        sourceFilter === src
+                                            ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
+                                            : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
+                                    )}
+                                >
+                                    {src === 'all' ? 'All' : src.charAt(0).toUpperCase() + src.slice(1)}
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
-                    {/* Filters Row */}
-                    <div className="flex flex-row items-center gap-4 mt-4 md:mt-0 flex-wrap">
-                      {/* Source Filters */}
-                      <div className="flex items-center gap-1.5">
-                        {(['all', 'game', 'remix', 'battle'] as const).map((src) => (
-                          <button
-                            key={src}
-                            onClick={() => setSourceFilter(src)}
-                            className={cn(
-                              "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
-                              sourceFilter === src
-                                ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
-                                : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
-                            )}
-                          >
-                            {src === 'all' ? 'All' : src.charAt(0).toUpperCase() + src.slice(1)}
-                          </button>
-                        ))}
-                      </div>
-
-                      {/* Period Filters */}
-                      <div className="flex items-center gap-1.5">
+                    {/* Right side: Period Filters */}
+                    <div className="flex items-center gap-1.5 flex-wrap lg:mt-auto">
                         {(['week', 'month', 'all'] as const).map((period) => (
-                          <button
-                            key={period}
-                            onClick={() => setTimeFilter(period)}
-                            className={cn(
-                              "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
-                              timeFilter === period
-                                ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
-                                : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
-                            )}
-                          >
-                            {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
-                          </button>
+                            <button
+                                key={period}
+                                onClick={() => setTimeFilter(period)}
+                                className={cn(
+                                    "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
+                                    timeFilter === period
+                                        ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
+                                        : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
+                                )}
+                            >
+                                {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
+                            </button>
                         ))}
-                      </div>
                     </div>
                 </div>
 
@@ -1116,5 +1115,3 @@ function PodiumStep({ earner, rank, delay, filter = 'week', nextEarnerEarnings }
 //         </motion.div>
 //     );
 // }
-
-
