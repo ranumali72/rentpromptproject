@@ -678,11 +678,18 @@ const JOULES_STEP = {
   desc: "Buy in INR via UPI or USD via card. No forex friction, no failed transactions, no minimum spend. Earn back by selling, winning, and building.",
 };
 
-const FEATURE_STEPS = [JOULES_STEP, ...TOP_CARDS];
-
 // ─── Main Section ─────────────────────────────────────────────────────────────
-export default function FixesSection() {
+export default function FixesSection({ videoUrls }: { videoUrls?: { card2?: string; card3?: string; card4?: string } }) {
   const [activeFeatureIndex, setActiveFeatureIndex] = useState(0);
+
+  const FEATURE_STEPS = [
+    JOULES_STEP,
+    ...TOP_CARDS.map((card, i) => ({
+      ...card,
+      videoUrl: i === 0 ? videoUrls?.card2 : i === 1 ? videoUrls?.card3 : i === 2 ? videoUrls?.card4 : undefined,
+    })),
+  ];
+
   const activeFeature = FEATURE_STEPS[activeFeatureIndex];
 
   return (
@@ -808,7 +815,7 @@ export default function FixesSection() {
                 </div>
 
                 <div className="grid flex-1 grid-cols-1 gap-4 md:gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-                  {activeFeature.kind === "joules" ? (
+                  {"kind" in activeFeature && activeFeature.kind === "joules" ? (
                     <>
                       <motion.div
                         key={`joules-visual-${activeFeatureIndex}`}
@@ -895,16 +902,31 @@ export default function FixesSection() {
                     </>
                   ) : (
                     <>
-                      <div className="relative flex min-h-[220px] items-center justify-center overflow-hidden rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))] p-4 md:min-h-[310px] md:p-5">
-                        <motion.div
-                          key={`visual-${activeFeatureIndex}`}
-                          initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                          className="flex h-full w-full items-center justify-center overflow-hidden"
-                        >
-                          {"visual" in activeFeature ? activeFeature.visual : null}
-                        </motion.div>
+                      <div className="relative flex min-h-[220px] items-center justify-center overflow-hidden rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))] md:min-h-[310px]">
+                        {"videoUrl" in activeFeature && activeFeature.videoUrl ? (
+                          <motion.video
+                            key={`video-${activeFeatureIndex}`}
+                            src={activeFeature.videoUrl}
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            initial={{ opacity: 0, scale: 0.98 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                            className="absolute inset-0 w-full h-full object-cover rounded-[24px]"
+                          />
+                        ) : (
+                          <motion.div
+                            key={`visual-${activeFeatureIndex}`}
+                            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                            className="flex h-full w-full items-center justify-center overflow-hidden p-4 md:p-5"
+                          >
+                            {"visual" in activeFeature ? activeFeature.visual : null}
+                          </motion.div>
+                        )}
                       </div>
 
                       <motion.div

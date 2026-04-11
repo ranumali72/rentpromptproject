@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Swords, Sparkles, Trophy, Crown, TrendingUp, ArrowRight, User, Star, Zap, LayoutGrid, ChevronRight, ChevronLeft, Users, Flame, Loader2 } from "lucide-react";
+import { Swords, Sparkles, Trophy, Crown, TrendingUp, ArrowRight, User, Star, Zap, LayoutGrid, ChevronRight, ChevronLeft, Users, Flame, Loader2, Gamepad2 } from "lucide-react";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -246,7 +246,7 @@ export default function CommunityEngagement() {
   }, [hasMore, loadingMore, page]);
 
   return (
-    <section className="py-12 relative overflow-hidden">
+    <section className="py-4 relative overflow-hidden">
         {/* Background Gradients */}
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none -z-10">
              <div className="absolute top-1/4 -left-[20%] w-[60%] h-[60%] bg-primary/5 rounded-full blur-[120px]" />
@@ -256,52 +256,99 @@ export default function CommunityEngagement() {
       <div className="container px-4 mx-auto space-y-16">
         
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto space-y-4">
-            {/* <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+        <div className="text-center max-w-5xl mx-auto space-y-6">
+            {/* Community Stats Badge */}
+            <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-2"
+                transition={{ delay: 0.05 }}
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary/10 border border-secondary-foreground/20 text-secondary-foreground text-[10px] md:text-xs font-black uppercase tracking-[0.2em] mb-2 shadow-[0_0_20px_rgba(var(--primary),0.1)]"
             >
-                <Zap className="w-3 h-3" /> Community Features
-            </motion.div> */}
+                <span className="w-2 h-2 rounded-full bg-secondary-foreground animate-pulse" />
+                31,000+ Members & Growing
+            </motion.div>
+
             <motion.h1 
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.1 }}
-                className="text-4xl md:text-6xl font-black tracking-tight"
+                className="text-4xl sm:text-6xl md:text-[clamp(3.5rem,8vw,6.5rem)] font-black tracking-tight md:tracking-tighter leading-[0.95] md:leading-[0.85] flex flex-col items-center"
             >
-                Compete, Remix & <span className="text-secondary-foreground">Win Rewards</span>
+                <span className="text-white">Where AI Builders,</span>
+                <span className="text-white">Creators & Learners</span>
+                <span className="bg-gradient-to-r from-primary to-secondary-foreground bg-clip-text text-secondary-foreground mt-2 py-2">
+                    Earn Together
+                </span>
             </motion.h1>
-            
-            {/* Season Badge */}
-            <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.15 }}
-                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-orange-500/20 to-red-500/20 border border-orange-500/30 text-orange-400 text-xs font-black uppercase tracking-widest shadow-[0_0_20px_rgba(249,115,22,0.2)] animate-pulse"
-            >
-                <span className="w-2 h-2 rounded-full bg-orange-500 animate-ping" />
-                Live Global Rankings
-            </motion.div>
 
             <motion.p 
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.2 }}
-                className="text-muted-foreground text-lg pt-2"
+                className="text-white/70 text-sm md:text-lg max-w-xl mx-auto pt-2 leading-relaxed font-medium"
             >
-                Join the ultimate AI battleground. Prove your prompting skills or remix community creations to earn Joules.
+                RentPrompts is the community where human creativity meets AI. <br />
+                Build, compete, learn, and earn — all in one place. No gatekeeping. No limits.
             </motion.p>
+
+            {/* CTA Buttons */}
+            <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.25 }}
+                className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
+            >
+                <Link href="/generate/ai-chat?mode=battle">
+                    <Button size="lg" className="font-black rounded-xl px-8 h-12 shadow-lg transition-all hover:scale-105 active:scale-95">
+                        Join the Revolution &rarr;
+                    </Button>
+                </Link>
+                <Link href="#leaderboard">
+                    <Button variant="outline" size="lg" className="bg-white/5 border-white/10 hover:bg-white/10 text-white font-black rounded-xl px-8 h-12 backdrop-blur-sm transition-all hover:scale-105 active:scale-95">
+                        Explore Community
+                    </Button>
+                </Link>
+            </motion.div>
         </div>
 
 
 
+        {/* Action Cards Header */}
+        <div className="text-center max-w-3xl mx-auto space-y-3">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-secondary-foreground text-[10px] md:text-xs font-black uppercase tracking-[0.3em]"
+          >
+            Compete &amp; Dominate
+          </motion.div>
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+            className="text-3xl md:text-5xl font-black tracking-tighter leading-none text-white"
+          >
+            AI Games &amp; <span className="text-secondary-foreground">Competitions</span>
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.15 }}
+            className="text-muted-foreground text-xs md:text-sm max-w-lg mx-auto pt-1 leading-relaxed"
+          >
+            Weekly battles, remix tournaments, and AI arenas with real money on the line.
+          </motion.p>
+        </div>
+
         {/* Action Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 relative z-10">
           {/* Prompt Battle Card (Primary) */}
           <motion.div
             initial={{ opacity: 0, x: -50 }}
@@ -317,8 +364,8 @@ export default function CommunityEngagement() {
 
             <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             
-            <div className="relative p-8 h-full flex flex-col justify-between min-h-[300px]">
-                <div className="space-y-4">
+            <div className="relative p-6 sm:p-7 h-full flex flex-col justify-between min-h-[280px]">
+                <div className="space-y-3">
                     <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500">
                         <Swords className="w-8 h-8 text-white animate-pulse" />
                     </div>
@@ -341,9 +388,9 @@ export default function CommunityEngagement() {
                     </div>
                 </div>
 
-                 <div className="mt-8">
-                     <Link href="/generate/ai-chat/prompt-battle">
-                        <Button variant="outline" size="lg" className="w-full sm:w-auto transition-all duration-200 ease-in-out transform hover:-translate-y-1">
+                 <div className="mt-4">
+                     <Link href="/generate/ai-chat?mode=battle">
+                        <Button variant="outline" size="sm" className="w-full sm:w-auto transition-all duration-200 ease-in-out transform hover:-translate-y-1">
                             Enter Arena <Swords className="w-4 h-4 ml-2" />
                             <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
                         </Button>
@@ -361,18 +408,19 @@ export default function CommunityEngagement() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             whileHover={{ y: -5 }}
+            transition={{ delay: 0.1 }}
             className="group relative overflow-hidden rounded-3xl border border-violet-500/30 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl shadow-[0_0_30px_rgba(139,92,246,0.15)] hover:shadow-[0_0_50px_rgba(139,92,246,0.25)] transition-all"
           >
             <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             
-            <div className="relative p-8 h-full flex flex-col justify-between min-h-[300px]">
-                <div className="space-y-4">
+            <div className="relative p-6 sm:p-7 h-full flex flex-col justify-between min-h-[280px]">
+                <div className="space-y-3">
                     <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/20 group-hover:scale-110 transition-transform duration-500">
                         <LayoutGrid className="w-7 h-7 text-white" />
                     </div>
                     <div>
-                        <h3 className="text-2xl font-bold mb-2 group-hover:text-violet-400 transition-colors">Remix Station</h3>
-                        <ul className="space-y-2 text-muted-foreground">
+                        <h3 className="text-xl font-bold mb-1.5 group-hover:text-violet-400 transition-colors">Remix Station</h3>
+                        <ul className="space-y-1.5 text-muted-foreground text-sm">
                             <li className="flex items-center gap-2">
                                 <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
                                 <span>Remix trending prompts</span>
@@ -389,9 +437,9 @@ export default function CommunityEngagement() {
                     </div>
                 </div>
 
-                 <div className="mt-8">
+                 <div className="mt-4">
                      <Link href="/generate/ai-chat?mode=remix">
-                        <Button variant="gradient" size="lg" className="w-full sm:w-auto inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1">
+                        <Button variant="gradient" size="sm" className="w-full sm:w-auto inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1">
                         Start Remixing <LayoutGrid className="w-4 h-4 ml-2" />
                         </Button>
                      </Link>
@@ -399,6 +447,55 @@ export default function CommunityEngagement() {
 
                 {/* Decorative Background Elements */}
                 <LayoutGrid className="absolute -bottom-10 -right-10 w-64 h-64 text-violet-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
+            </div>
+          </motion.div>
+
+          {/* AI Games Card (New) */}
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            whileHover={{ y: -5 }}
+            transition={{ delay: 0.2 }}
+            className="group relative overflow-hidden rounded-3xl border border-violet-500/30 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl shadow-[0_0_30px_rgba(139,92,246,0.15)] hover:shadow-[0_0_50px_rgba(139,92,246,0.25)] transition-all"
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            
+            <div className="relative p-6 sm:p-7 h-full flex flex-col justify-between min-h-[280px]">
+                <div className="space-y-3">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/20 group-hover:scale-110 transition-transform duration-500">
+                        <Gamepad2 className="w-7 h-7 text-white" />
+                    </div>
+                    <div>
+                        <h3 className="text-xl font-bold mb-1.5 group-hover:text-violet-400 transition-colors">AI Games Hub</h3>
+                        <ul className="space-y-1.5 text-muted-foreground text-sm">
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+                                <span>Play interactive AI games</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+                                <span className="text-foreground font-medium">Challenge your perception</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                                <span className="text-purple-400 font-bold">Earn rewards & climb ranks</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+ 
+                 <div className="mt-4">
+                     <Link href="/ai-games/say-what-you-see">
+                        <Button variant="outline" size="sm" className="w-full sm:w-auto transition-all duration-200 ease-in-out transform hover:-translate-y-1">
+                        Play Game <Gamepad2 className="w-4 h-4 ml-2" />
+                        <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+                        </Button>
+                     </Link>
+                 </div>
+ 
+                {/* Decorative Background Elements */}
+                <Gamepad2 className="absolute -bottom-10 -right-10 w-64 h-64 text-violet-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
             </div>
           </motion.div>
         </div>
@@ -445,44 +542,54 @@ export default function CommunityEngagement() {
             
             {/* 1. Top Earners (Legendary 3D Podium) */}
             <div className=" mx-auto space-y-12">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 gap-3 md:gap-0 mb-8">
-                    {/* Header Row */}
-                    <div className="flex flex-col gap-0.5 w-full md:w-auto">
-                        <h3 className="text-xl text-secondary-foreground md:text-3xl font-black flex items-center gap-2">
-                             {/* <Crown className="w-5 h-5 md:w-8 md:h-8 text-secondary-foreground fill-secondary-foreground" /> */}
-                            Top Earners
-                        </h3>
-                         <p className="text-muted-foreground font-medium tracking-wide text-[10px] md:text-sm">
-                            Ranked by <span className="text-foreground font-bold">Battles</span>, <span className="text-foreground font-bold">Remixes</span> & <span className="text-foreground font-bold">Games</span> Earnings.
-                        </p>
+                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between px-2 gap-6 mb-8">
+                    {/* Left side: Header + Source Filters */}
+                    <div className="flex flex-col gap-4 w-full lg:w-auto">
+                        <div className="flex flex-col gap-0.5">
+                            <h3 className="text-xl text-secondary-foreground md:text-3xl font-black flex items-center gap-2">
+                                 {/* <Crown className="w-5 h-5 md:w-8 md:h-8 text-secondary-foreground fill-secondary-foreground" /> */}
+                                Top Earners
+                            </h3>
+                             <p className="text-muted-foreground font-medium tracking-wide text-[10px] md:text-sm">
+                                Ranked by <span className="text-foreground font-bold">Battles</span>, <span className="text-foreground font-bold">Remixes</span> & <span className="text-foreground font-bold">Games</span> Earnings.
+                            </p>
+                        </div>
+
+                        {/* Source Filters */}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                            {(['all', 'game', 'remix', 'battle'] as const).map((src) => (
+                                <button
+                                    key={src}
+                                    onClick={() => setSourceFilter(src)}
+                                    className={cn(
+                                        "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
+                                        sourceFilter === src
+                                            ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
+                                            : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
+                                    )}
+                                >
+                                    {src === 'all' ? 'All' : src.charAt(0).toUpperCase() + src.slice(1)}
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
-                    {/* Filters Row */}
-                    <div className="flex flex-row md:flex-row items-end md:items-center gap-3 mt-4 md:mt-0">
-                      {/* Source Filters */}
-                      <Select value={sourceFilter} onValueChange={(value: any) => setSourceFilter(value)}>
-                        <SelectTrigger className="w-[120px] md:w-[150px] bg-white/5 border-white/10 rounded-full h-9 font-medium text-xs md:text-sm">
-                          <SelectValue placeholder="All Sources" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-[#0a0414]/95 backdrop-blur-xl border border-white/10">
-                          <SelectItem value="all">All Sources</SelectItem>
-                          <SelectItem value="game">Game</SelectItem>
-                          <SelectItem value="battle">Battle</SelectItem>
-                          <SelectItem value="remix">Remix</SelectItem>
-                        </SelectContent>
-                      </Select>
-
-                      {/* Period Filters */}
-                      <Select value={timeFilter} onValueChange={(value: any) => setTimeFilter(value)}>
-                        <SelectTrigger className="w-[110px] md:w-[130px] bg-white/5 border-white/10 rounded-full h-9 font-medium text-xs md:text-sm">
-                          <SelectValue placeholder="This Week" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-[#0a0414]/95 backdrop-blur-xl border border-white/10">
-                          <SelectItem value="week">This Week</SelectItem>
-                          <SelectItem value="month">This Month</SelectItem>
-                          <SelectItem value="all">All Time</SelectItem>
-                        </SelectContent>
-                      </Select>
+                    {/* Right side: Period Filters */}
+                    <div className="flex items-center gap-1.5 flex-wrap lg:mt-auto">
+                        {(['week', 'month', 'all'] as const).map((period) => (
+                            <button
+                                key={period}
+                                onClick={() => setTimeFilter(period)}
+                                className={cn(
+                                    "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
+                                    timeFilter === period
+                                        ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
+                                        : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
+                                )}
+                            >
+                                {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
+                            </button>
+                        ))}
                     </div>
                 </div>
 
