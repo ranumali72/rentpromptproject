@@ -3,7 +3,7 @@
 const nextConfig = {
   transpilePackages: ['@radix-ui/react-slider'],
   experimental: {
-    esmExternals: false, // disables externalizing ESM packages during build
+    esmExternals: 'loose', // allow ESM packages like @xenova/transformers
     // Optimize large packages
     optimizePackageImports: [
       'lucide-react',
@@ -14,6 +14,20 @@ const nextConfig = {
       '@tabler/icons-react',
       'react-icons'
     ],
+  },
+  // Externalize native/ESM-only packages from webpack bundling
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      // These packages run in Node.js natively — do not bundle them
+      config.externals = [
+        ...(Array.isArray(config.externals) ? config.externals : config.externals ? [config.externals] : []),
+        '@xenova/transformers',
+        'vectra',
+        'onnxruntime-node',
+        'onnxruntime-web',
+      ];
+    }
+    return config;
   },
   staticPageGenerationTimeout: 120,
 

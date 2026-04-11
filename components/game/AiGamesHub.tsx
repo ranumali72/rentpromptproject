@@ -90,7 +90,7 @@ function FeaturedBanner({ game }: { game: (typeof featuredGames)[number] }) {
         <div className={`${game.textColor} max-w-2xl`}>
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-gray-400">{game.eyebrow}</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <h2 className="text-4xl font-extrabold tracking-tight md:text-5xl lg:text-6xl text-white drop-shadow-md">{game.name}</h2>
+            <h1 className="text-4xl font-extrabold tracking-tight md:text-5xl lg:text-6xl text-white drop-shadow-md">{game.name}</h1>
           </div>
           <p className={`mt-5 max-w-xl text-lg leading-8 ${game.subtleText}`}>{game.description}</p>
 
@@ -208,7 +208,14 @@ export default function AiGamesHub() {
   return (
     <div className="min-h-screen bg-background px-4 pb-16 pt-24 text-foreground">
       <section className="mx-auto max-w-6xl">
-      
+        <div className="mb-8">
+          <h1 className="text-4xl font-black tracking-tight text-foreground md:text-5xl">
+            AI Games Hub — Play free , compete and earn
+          </h1>
+          <p className="mt-2 text-base text-muted-foreground">
+            Jump into prompt battles, remix ideas, or take on image challenges to earn joules and ranks.
+          </p>
+        </div>
 
         <div className="relative">
           <div
@@ -265,7 +272,7 @@ export default function AiGamesHub() {
                   <p className="mt-3 text-sm leading-6 text-gray-400 mb-8">{card.summary}</p>
                 </div>
                 
-                <div className="mt-auto flex w-full items-center justify-center rounded-2xl bg-[#5932ea] py-3.5 text-sm font-bold text-white shadow-lg transition-colors duration-300 group-hover:bg-[#6b47ff]">
+                <div className="mt-auto inline-flex h-11 w-full items-center justify-center rounded-md bg-gradient-to-tr from-violet-500 to-primary to-40% px-8 text-sm font-medium text-primary-foreground transition-all duration-300 hover:-translate-y-1 hover:opacity-80">
                   {card.cta}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </div>
