@@ -202,7 +202,7 @@ export const MultiGenChatbot = ({
   const urlModelId = searchParams.get("modelId");
 
   const [activeTab, setActiveTab] = useState<GenerationType>(
-    urlType || "image",
+    urlType || "text",
   );
   const [models, setModels] = useState<any[]>([]);
   const [selectedModel, setSelectedModel] = useState<Model | null>(null);
@@ -352,7 +352,7 @@ export const MultiGenChatbot = ({
       const urlMode = searchParams.get("mode");
       // Handle Deep Linking for Modes (Battle/Remix) - GLOBAL ACCESS (Auth not required to view)
       if (urlMode === "battle") {
-        setShowBattleArena(true);
+        router.push("/generate/ai-chat/prompt-battle");
       }
       if (urlMode === "remix") {
         setShowRemixGallery(true);
@@ -2324,8 +2324,8 @@ export const MultiGenChatbot = ({
               ),
             );
           }}
-          onShowBattleArena={() => setShowBattleArena(true)}
-          onShowRemixGallery={() => setShowRemixGallery(true)}
+          onShowBattleArena={() => router.push("/generate/ai-chat/prompt-battle")}
+          onShowRemixGallery={() => router.push("/generate/ai-chat?mode=remix")}
         />
       )}
 
@@ -2345,11 +2345,7 @@ export const MultiGenChatbot = ({
               setShowRemixGallery(false);
             }}
           />
-          <PromptBattleArena
-            isOpen={showBattleArena}
-            onClose={() => setShowBattleArena(false)}
-            user={checkUser}
-          />
+
 
           {/* Mobile Settings Bottom Sheet */}
           {showMobileSettings && (

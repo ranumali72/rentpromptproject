@@ -268,6 +268,24 @@ export interface LeaderboardGeneration {
     user?: any;
 }
 
+export interface BattleHistoryItem {
+    id: string;
+    votedAt: string;
+    winner: 'left' | 'right';
+    left: {
+        id: string;
+        imageUrl: string;
+        prompt: string;
+        creator: string;
+    };
+    right: {
+        id: string;
+        imageUrl: string;
+        prompt: string;
+        creator: string;
+    };
+}
+
 export const fetchLeaderboardStats = async (
     metric: 'earners' | 'voted',
     period: 'week' | 'month' | 'all',
@@ -297,11 +315,33 @@ export const fetchLeaderboardStats = async (
     }
 };
 
-export const getMyRank = async (): Promise<{ rank: number; joulesToNext: number; nextTier: string }> => {
-    // Mock implementation until backend is ready
-    return {
-        rank: Math.floor(Math.random() * 100) + 10,
-        joulesToNext: Math.floor(Math.random() * 50) + 5,
-        nextTier: 'Top 50'
-    };
+export const getMyRank = async (): Promise<{ rank: number; joulesToNext: number; nextTier: string; earnings: number; slug: string }> => {
+    try {
+        const response = await axios.get(`${API_URL}/api/community-generations/my-rank`, {
+            withCredentials: true
+        });
+        return response.data;
+    } catch (error) {
+        console.error("Failed to fetch my rank:", error);
+        return {
+            rank: 0,
+            joulesToNext: 0,
+            nextTier: '',
+            earnings: 0,
+            slug: ''
+        };
+    }
+};
+
+export const fetchBattleHistory = async (page = 1, limit = 10): Promise<{ success: boolean; data: BattleHistoryItem[] }> => {
+    try {
+        const response = await axios.get(`${API_URL}/api/community-generations/battle-history`, {
+            params: { page, limit },
+            withCredentials: true
+        });
+        return response.data;
+    } catch (error) {
+        console.error("Failed to fetch battle history:", error);
+        return { success: false, data: [] };
+    }
 };
