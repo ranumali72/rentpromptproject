@@ -9,6 +9,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader, SectionDivider } from "./ui/typography";
 import GlobalCard from "@/app/card";
 import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
+import { Badge } from "./ui/badge";
 
 interface RappReelProps {
   title: string;
@@ -171,13 +172,25 @@ const RappReel = (props: RappReelProps) => {
 
   return (
     <section className="py-8 sm:py-16 md:py-20">
-      <div className="mb-6 sm:mb-8 mx-2 sm:mx-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-6 sm:mb-8">
         <PageHeader
           title={title}
           subtitle={subtitle}
           titleLevel={2}
           titleVariant="default"
           className="space-y-1"
+          action={
+            href && (
+              <Link href={href}>
+                <Badge
+                  className="px-4 py-1.5 text-sm font-medium shadow-sm flex items-center gap-1 cursor-pointer"
+                  variant="default"
+                >
+                  View all <ChevronRight className="h-4 w-4" />
+                </Badge>
+              </Link>
+            )
+          }
         />
       </div>
 
