@@ -46,7 +46,7 @@ const CommunityCTA = dynamic(
 import { GlowingEffectDemo } from "@/components/commmunity/ConnectWithPeople";
 import { BountySection } from "@/components/Bounty-section";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
-import AICreativeGame from "@/components/commmunity/AICreativeGame";
+// import AICreativeGame from "@/components/commmunity/AICreativeGame";
 import CommunityMarketPlace from "@/components/commmunity/CommunityMarketPlace";
 const CommunityBlog = dynamic(
   () => import("@/components/commmunity/CommunityBlog"),
@@ -54,9 +54,12 @@ const CommunityBlog = dynamic(
     loading: () => <Loader />,
   }
 );
-// const CommunityAcademy = dynamic(() => import("@/components/commmunity/CommunityAcademy"), {
-//   loading: () => <Loader />,
-// });
+const CommunityAcademy = dynamic(
+  () => import("@/components/commmunity/CommunityAcademy"),
+  {
+    loading: () => <Loader />,
+  }
+);
 const CommunityDiscussion = dynamic(
   () => import("@/components/commmunity/CommunityDiscussion"),
   {
@@ -209,17 +212,20 @@ const Page = async () => {
       </div> */}
 
       {/*-------------------------AI Creative Game Section-------------------------*/}
-      <div className="my-16">
+      {/* <div className="my-16">
         <AICreativeGame />
-      </div>
+      </div> */}
 
+    {/*-------------------------Academy Section-----------------------*/}
+       <div className="my-16">
+        <CommunityAcademy />
+      </div>
       {/*-------------------------Community Market Place Section-------------------------*/}
       <div className="my-16">
         <CommunityMarketPlace />
       </div>
 
-      {/*-------------------------Academy Section-----------------------*/}
-      {/* <div className="my-16"><CommunityAcademy /></div> */}
+     
 
       {/*-------------------------Events Section------------------------*/}
       {/* <CommunityEvents /> */}
