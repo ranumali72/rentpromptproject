@@ -34,7 +34,7 @@ const EARN_PATHS = [
     color: "primary"
   },
   {
-    title: "Sell Your Creations, Keep the Profits",
+    title: "Create, Sell, and Earn Joules",
     description: "List your prompts, AI apps, models, and tools on the marketplace. Community members have listed 2,000+ products — yours could be next. Your work, your rules, your earnings.",
     icon: <ShoppingCart className="w-6 h-6 text-secondary-foreground" />,
     items: [

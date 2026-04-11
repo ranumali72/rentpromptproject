@@ -42,9 +42,9 @@ export default function CommunityCTA() {
               Join for Free
             </Button>
           </Link>
-          <Link href="/marketplace">
+          <Link href="https://discord.gg/kPkYbzMvN3">
             <Button variant="outline" size="lg" className="bg-white/5 border-white/10 hover:bg-white/10 text-white font-black rounded-xl px-10 h-14 text-lg backdrop-blur-sm transition-all hover:scale-105 active:scale-95">
-              Explore the Platform
+             Join Discussion on Discord
             </Button>
           </Link>
         </motion.div>

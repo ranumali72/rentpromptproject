@@ -4,8 +4,8 @@ import React from "react";
 import { motion } from "framer-motion";
 
 const STATS = [
-  { value: "30K", suffix: "+", label: "Total Community Members" },
-  { value: "20K", suffix: "+", label: "Active Creators" },
+  { value: "31K", suffix: "+", label: "Total Community Members" },
+  { value: "10K", suffix: "+", label: "Active Creators" },
   { value: "5K", suffix: "+", label: "Builders on Platform" },
   { value: "3K", suffix: "+", label: "Learners Enrolled" },
   { value: "$1M", suffix: "+", label: "Earned by Creators Last Month" },
