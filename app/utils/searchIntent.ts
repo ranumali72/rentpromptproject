@@ -11,13 +11,15 @@ export type SearchIntent =
 // --- OBSOLETE: Navigation items are now dynamic and fetched from AgentKnowledge global ---
 
 // ─── SEARCH GUIDE (shown for "help" or no results) ──────────────────────────
-export const SEARCH_GUIDE_SECTIONS = [
+// ─── SEARCH GUIDE (shown for "help" or no results) ──────────────────────────
+export let SEARCH_GUIDE_SECTIONS = [
   { emoji: '📝', label: 'Blogs', keywords: '"blog", "articles"', href: '/blog', requiresLogin: false },
   { emoji: '🤖', label: 'AI Apps (Rapps)', keywords: '"rapps", "ai app"', href: '/marketplace', requiresLogin: false },
   { emoji: '🛍️', label: 'Products', keywords: '"products", "prompts", "assets"', href: '/marketplace?displayProducts=true', requiresLogin: false },
   { emoji: '🎯', label: 'Bounties', keywords: '"bounty", "hire"', href: 'https://rentprompts.ai/bounties', requiresLogin: false },
   { emoji: '⚡', label: 'AI Generation', keywords: '"generate", "image gen"', href: '/generate', requiresLogin: false },
   { emoji: '🏟️', label: 'Model Arena', keywords: '"arena", "compare"', href: '/generate/text-arena', requiresLogin: false },
+  { emoji: '🎮', label: 'AI Games', keywords: '"game", "challenge", "battle", "remix"', href: '/ai-games', requiresLogin: false },
   { emoji: '🎓', label: 'AI Academy', keywords: '"course", "learn"', href: '/ai-academy', requiresLogin: false },
   { emoji: '👥', label: 'Community', keywords: '"community", "forum"', href: '/community', requiresLogin: false },
   { emoji: '💰', label: 'Payout', keywords: '"payout", "earnings"', href: '/payout', requiresLogin: true },
@@ -27,22 +29,50 @@ export const SEARCH_GUIDE_SECTIONS = [
 ];
 
 // ─── AGENTIC TRIGGER WORDS ───────────────────────────────────────────────────
-export const AGENTIC_TRIGGERS = [
+export let AGENTIC_TRIGGERS = [
   'best', 'top', 'compare', 'recommend', 'which is better', 'suggest',
   'how', 'what', 'why', 'who', 'where', 'when',
   'explain', 'tell me', 'can you', 'do you', 'is there', 'are there',
   'rentprompts', 'dashboard', 'earn', 'earning', 'sell', 'buy', 'list',
   'bounty', 'bounties', 'payout', 'payouts', 'guide', 'tutorial', 'how-to',
-  'battle', 'remix', 'arena'
+  'battle', 'remix', 'arena', 'game', 'games', 'challenge', 'play'
 ];
 
 // ─── KNOWN KEYWORDS for typo correction ─────────────────────────────────────
-const KNOWN_KEYWORDS = [
+export let KNOWN_KEYWORDS = [
   'blog', 'blogs', 'rapp', 'rapps', 'product', 'products', 'prompt', 'prompts',
   'asset', 'assets', 'bounty', 'bounties', 'generate', 'arena', 'community',
   'course', 'courses', 'academy', 'payout', 'earnings', 'dashboard', 'profile',
-  'model', 'models', 'notifications', 'purchases', 'pricing', 'recharge', 'battle', 'remix'
+  'model', 'models', 'notifications', 'purchases', 'pricing', 'recharge', 'battle', 'remix',
+  'game', 'games', 'challenge'
 ];
+
+/**
+ * Syncs search intent config with Payload CMS data dynamically.
+ */
+export function initializeSearchIntent(cmsData: any) {
+  if (!cmsData) return;
+
+  // 1. Update Search Guide Sections from CMS pageDirectory
+  if (Array.isArray(cmsData.pageDirectory)) {
+    SEARCH_GUIDE_SECTIONS = cmsData.pageDirectory.map((page: any) => ({
+      emoji: page.emoji || '✨',
+      label: page.label,
+      keywords: page.keywords || '',
+      href: page.path,
+      requiresLogin: !!page.requiresLogin,
+    }));
+
+    // 2. Extract keywords for triggers and correction
+    const cmsKeywords = cmsData.pageDirectory
+      .flatMap((p: any) => (p.keywords || '').split(',').map((k: string) => k.trim()))
+      .filter(Boolean);
+
+    // Merge with base triggers/keywords (unique only)
+    AGENTIC_TRIGGERS = Array.from(new Set([...AGENTIC_TRIGGERS, ...cmsKeywords]));
+    KNOWN_KEYWORDS = Array.from(new Set([...KNOWN_KEYWORDS, ...cmsKeywords]));
+  }
+}
 
 // ─── LEVENSHTEIN DISTANCE ────────────────────────────────────────────────────
 function levenshtein(a: string, b: string): number {
