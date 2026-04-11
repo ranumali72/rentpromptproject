@@ -4,13 +4,14 @@ import {
   detectIntent,
   suggestCorrection,
   SEARCH_GUIDE_SECTIONS,
+  initializeSearchIntent,
 } from "@/app/utils/searchIntent";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "sonner";
-import { Copy, ChevronRight, Mic, Volume2, Search, Pencil, ShoppingBag, Zap, DollarSign, Upload, BookOpen, Bot, Star, ShoppingCart, Sparkles, GraduationCap, Users, Trophy, Info, Home, BarChart3, FolderOpen, User as UserIcon } from "lucide-react";
+import { Copy, ChevronRight, Mic, Volume2, Search, Pencil, ShoppingBag, Zap, DollarSign, Upload, BookOpen, Bot, Star, ShoppingCart, Sparkles, GraduationCap, Users, Trophy, Info, Home, BarChart3, FolderOpen, Gamepad2, User as UserIcon } from "lucide-react";
 import { useChat } from "@ai-sdk/react";
 import { useUser } from "@/provider/User";
 const PHRASES = [
@@ -144,6 +145,10 @@ function buildFeatureQuestion(feature: { label?: string; description?: string; k
 
   if (/\b(pricing|plan|plans|subscription|recharge)\b/.test(featureText)) {
     return `How do I use ${label}?`;
+  }
+
+  if (/\b(game|games|ai game|ai games|challenge|battle|play|remix|leaderboard)\b/.test(featureText)) {
+    return `How do I play ${label}?`;
   }
 
   return `How can I use ${label} on RentPrompts?`;
@@ -722,6 +727,16 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     reason: 'Start earning through referrals if that matches your goal.',
     emoji: '🔗',
     matchers: ['refer', 'referral', 'refer and earn', 'invite'],
+  },
+  {
+    id: 'ai-games',
+    title: 'AI Games',
+    href: '/ai-games',
+    badge: 'Game',
+    reason: 'Compete, remix prompts, and earn Joules through AI-powered game challenges.',
+    emoji: '🎮',
+    matchers: ['game', 'games', 'ai game', 'ai games', 'say what you see', 'prompt battle', 'battle', 'remix', 'leaderboard', 'challenge', 'play', 'earn joules', 'compete'],
+    priority: 1,
   },
 ];
 
@@ -1357,7 +1372,7 @@ type AgentStep = {
 // Includes all actual sidebar icons from the platform
 const ICON_MAP: Record<string, React.ComponentType<any>> = {
   // Sidebar nav icons (match platform sidebar exactly)
-  ShoppingCart, Sparkles, GraduationCap, Users, Trophy, Info, Home, BarChart3, FolderOpen,
+  ShoppingCart, Sparkles, GraduationCap, Users, Trophy, Info, Home, BarChart3, FolderOpen, Gamepad2,
   // Generic action icons
   Pencil, Upload, BookOpen, Bot, Star, Zap,
   // Kept for backward compat — Joule & Profile handled specially in renderStepIcon
@@ -1365,7 +1380,7 @@ const ICON_MAP: Record<string, React.ComponentType<any>> = {
 };
 
 // ─── AGENTIC ANSWER CARD ─────────────────────────────────────────────────────
-function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFound, debounceMs = 80, showFilters = true, roleContext = null }: { query: string; results: SearchResult[]; onChipClick: (q: string) => void; onLoadingChange?: (loading: boolean) => void; onResultsFound?: (found: boolean) => void; navMap?: any[]; debounceMs?: number; showFilters?: boolean; roleContext?: OnboardingRoleKey | null }) {
+function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFound, navMap, debounceMs = 80, showFilters = true, roleContext = null }: { query: string; results: SearchResult[]; onChipClick: (q: string) => void; onLoadingChange?: (loading: boolean) => void; onResultsFound?: (found: boolean) => void; navMap?: any[]; debounceMs?: number; showFilters?: boolean; roleContext?: OnboardingRoleKey | null }) {
   const user = useUser();
 
   const { messages, isLoading, append, setMessages } = useChat({
@@ -1440,9 +1455,18 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
       prevQueryRef.current = query;
       // Clear old messages and send a new one
       setMessages([]);
+      const pageDirectory = Array.isArray(navMap) ? navMap.map(n => ({
+        path: n.href,
+        label: n.label,
+        emoji: n.emoji,
+        keywords: Array.isArray(n.keywords) ? n.keywords.join(', ') : '',
+        description: n.description,
+        requiresLogin: !!n.requiresLogin
+      })) : [];
+
       append(
         { role: 'user', content: query },
-        { body: { query, results, deviceType: getDeviceType(), isLoggedIn: !!user } }
+        { body: { query, results, deviceType: getDeviceType(), isLoggedIn: !!user, pageDirectory } }
       );
     }, debounceMs);
 
@@ -2086,6 +2110,47 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
   const searchAbortRef = useRef<AbortController | null>(null);
   const searchTimerRef = useRef<NodeJS.Timeout | null>(null);
   const agentTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const [cmsKnowledge, setCmsKnowledge] = useState<any>(null);
+
+  // ─── FETCH CMS KNOWLEDGE ON MOUNT ──────────────────────────────────────────
+  useEffect(() => {
+    async function loadCms() {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_URL}/api/globals/agent-knowledge`);
+        if (res.ok) {
+          const data = await res.json();
+          setCmsKnowledge(data);
+          initializeSearchIntent(data);
+          
+          if (Array.isArray(data.searchSuggestions)) {
+             const activeSuggs = data.searchSuggestions
+               .filter((s: any) => s.isActive)
+               .map((s: any) => s.phrase);
+             if (activeSuggs.length > 0) {
+                setTrending(activeSuggs as any);
+                setCmsPhrases(activeSuggs);
+             }
+          }
+
+          if (Array.isArray(data.pageDirectory)) {
+            setNavMap(data.pageDirectory.map((page: any) => ({
+              keywords: (page.keywords || '').split(',').map((k: string) => k.trim().toLowerCase()),
+              href: page.path,
+              url: page.path,
+              label: page.label,
+              emoji: page.emoji || '✨',
+              description: page.description || `Quick link to ${page.label}`,
+              requiresLogin: !!page.requiresLogin
+            })));
+          }
+        }
+      } catch (err) {
+        console.error("Failed to fetch search agent CMS knowledge", err);
+      }
+    }
+    loadCms();
+  }, []);
 
   const featureDrivenQuestions = React.useMemo(() => (
     buildFeatureDrivenQuestions(navMap)
