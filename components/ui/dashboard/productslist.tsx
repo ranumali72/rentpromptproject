@@ -106,9 +106,15 @@ const ProductCard = memo(
     }, [product.name]);
 
     const truncatedDescription = useMemo(() => {
-      return product.description
-        ? `${product.description.substring(0, 250)}...`
-        : "No description Available";
+      if (!product.description) return "No description Available";
+      const cleanDesc = product.description
+        .replace(/<[^>]*>?/gm, "")
+        .replace(/&nbsp;/g, " ")
+        .replace(/\u00A0/g, " ")
+        .replace(/&amp;nbsp;/g, " ");
+      return cleanDesc.length > 250
+        ? `${cleanDesc.substring(0, 250)}...`
+        : cleanDesc;
     }, [product.description]);
 
     const statusColorClass = useMemo(() => {

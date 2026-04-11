@@ -108,15 +108,13 @@
       height: auto;
     }
 
-    /* Ensure containers don't exceed viewport (no side padding on mobile) */
+    /* Ensure containers don't exceed viewport on mobile */
     .container,
     .max-w-7xl,
     .max-w-6xl,
     .max-w-5xl,
     .max-w-4xl {
       max-width: 100% !important;
-      padding-left: 0 !important;
-      padding-right: 0 !important;
     }
 
     /* Fix grid layouts for mobile */
