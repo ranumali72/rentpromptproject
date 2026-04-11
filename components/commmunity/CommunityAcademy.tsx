@@ -1,14 +1,52 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BookOpen, Wrench, GraduationCap } from "lucide-react";
 
-const CARD_BASE =
-  "bg-card border border-border rounded-xl p-6 transition duration-300 ease-out";
+/* ─── Card data ─────────────────────────────────────────── */
+const CARDS = [
+  {
+    badge: "New Course",
+    title: "Prompt Engineering Mastery",
+    desc: "From basics to advanced techniques — craft prompts that deliver results.",
+    meta: "4.9 ★ · 3,200 students",
+    featured: false,
+  },
+  {
+    badge: "Workshop",
+    title: "AI Agents & Automation",
+    desc: "Build autonomous agents that think, plan, and execute tasks end to end.",
+    meta: "Live · 2 hrs · Limited seats",
+    featured: false,
+  },
+  {
+    badge: "Bestseller",
+    title: "Generative AI Fundamentals",
+    desc: "Understand how LLMs, diffusion models, and RAG systems really work.",
+    meta: "4.8 ★ · 8,500 students",
+    featured: true,
+  },
+];
 
+/* ─── Resting offsets for the stacked look ──────────────── */
+const CARD_OFFSETS = [
+  { top: "0px",  left: "2%",  rotate: "-3deg" },
+  { top: "48px", left: "6%",  rotate: "2deg"  },
+  { top: "96px", left: "4%",  rotate: "-1deg" },
+];
+
+/* ─── Component ─────────────────────────────────────────── */
 const CommunityAcademy = () => {
+  // Bestseller (index 2) starts on top
+  const [activeIdx, setActiveIdx] = useState(2);
+
+  const handleCardClick = (idx: number) => {
+    // If tapping the active card → cycle to the next one
+    setActiveIdx((prev) => (prev === idx ? (idx + 1) % CARDS.length : idx));
+  };
+
   return (
     <section className="container mx-auto px-4 pb-6 md:pb-12">
       <span className="text-secondary-foreground uppercase text-3xl md:text-4xl font-medium">
@@ -20,127 +58,149 @@ const CommunityAcademy = () => {
         {/* ── CARDS COLUMN ── */}
         <div className="order-2 lg:order-1">
 
-          {/* ── DESKTOP (lg+): overlapping hover animation ── */}
-          <div className="hidden lg:block relative h-[380px] group">
+          {/* ════════════════════════════════════════════════
+              Unified card stack — click/tap on ALL devices
+              ════════════════════════════════════════════════ */}
 
-            {/* CARD 1 */}
-            <div
-              className={`absolute w-[280px] ${CARD_BASE}
-              rotate-[-3deg]
-              group-hover:-translate-x-2 group-hover:-translate-y-2 group-hover:rotate-[-5deg]`}
-            >
-              <div className="text-white text-xs font-bold tracking-widest uppercase mb-3">
-                New Course
-              </div>
-              <h4 className="text-secondary-foreground text-lg font-bold mb-2">
-                Prompt Engineering Mastery
-              </h4>
-              <p className="text-muted-foreground text-sm">
-                From basics to advanced techniques — craft prompts that deliver
-                results.
-              </p>
-              <div className="mt-4 text-sm font-semibold text-primary">
-                4.9 ★ &nbsp;· &nbsp;3,200 students
-              </div>
-            </div>
+          {/* Desktop wrapper — wider fixed height */}
+          <div className="hidden lg:block relative h-[360px]">
+            {CARDS.map((card, i) => {
+              const offset = CARD_OFFSETS[i];
+              const isActive = i === activeIdx;
+              return (
+                <div
+                  key={i}
+                  onClick={() => handleCardClick(i)}
+                  style={{
+                    position: "absolute",
+                    top: isActive ? "80px" : offset.top,
+                    left: isActive ? "10%" : offset.left,
+                    width: "72%",
+                    zIndex: isActive ? 30 : 10 - i,
+                    transform: isActive
+                      ? "rotate(0deg) scale(1.05)"
+                      : `rotate(${offset.rotate}) scale(1)`,
+                    transition:
+                      "top 0.42s cubic-bezier(0.34,1.56,0.64,1), left 0.42s cubic-bezier(0.34,1.56,0.64,1), transform 0.42s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease",
+                    boxShadow: isActive
+                      ? "0 24px 60px rgba(0,0,0,0.55)"
+                      : "0 4px 18px rgba(0,0,0,0.3)",
+                    cursor: "pointer",
+                  }}
+                  className={`${
+                    card.featured
+                      ? "bg-secondary border border-border/60"
+                      : "bg-card border border-border"
+                  } rounded-xl p-6`}
+                >
+                  <div className="text-white text-xs font-bold tracking-widest uppercase mb-3">
+                    {card.badge}
+                  </div>
+                  <h4 className="text-secondary-foreground text-lg font-bold mb-2">
+                    {card.title}
+                  </h4>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    {card.desc}
+                  </p>
+                  <div className="mt-4 text-sm font-semibold text-primary">
+                    {card.meta}
+                  </div>
+                </div>
+              );
+            })}
 
-            {/* CARD 2 */}
-            <div
-              className={`absolute top-[60px] left-[50px] w-[280px] ${CARD_BASE}
-              rotate-[2deg]
-              group-hover:translate-x-2 group-hover:translate-y-1 group-hover:rotate-[3deg]`}
-            >
-              <div className="text-white text-xs font-bold tracking-widest uppercase mb-3">
-                Workshop
-              </div>
-              <h4 className="text-secondary-foreground text-lg font-bold mb-2">
-                AI Agents & Automation
-              </h4>
-              <p className="text-muted-foreground text-sm">
-                Build autonomous agents that think, plan, and execute tasks end
-                to end.
-              </p>
-              <div className="mt-4 text-sm font-semibold text-primary">
-                Live · 2 hrs &nbsp;· &nbsp;Limited seats
-              </div>
-            </div>
-
-            {/* CARD 3 — Featured */}
-            <div
-              className={`absolute top-[120px] left-[20px] w-[280px] bg-secondary border border-border/60 rounded-xl p-6 transition duration-300 ease-out
-              rotate-[-1deg]
-              group-hover:translate-y-2 group-hover:rotate-[-2deg]`}
-            >
-              <div className="text-white text-xs font-bold tracking-widest uppercase mb-3">
-                Bestseller
-              </div>
-              <h4 className="text-secondary-foreground text-lg font-bold mb-2">
-                Generative AI Fundamentals
-              </h4>
-              <p className="text-muted-foreground text-sm">
-                Understand how LLMs, diffusion models, and RAG systems really
-                work.
-              </p>
-              <div className="mt-4 text-sm font-semibold text-primary">
-                4.8 ★ &nbsp;· &nbsp;8,500 students
-              </div>
+            {/* Dot indicators — desktop */}
+            <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: "6px", height: "16px" }}>
+              {CARDS.map((_, i) => (
+                <div
+                  key={i}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setActiveIdx(i)}
+                  style={{
+                    width: i === activeIdx ? "14px" : "6px",
+                    height: "6px",
+                    borderRadius: "9999px",
+                    flexShrink: 0,
+                    transition: "width 0.3s ease, background-color 0.3s ease",
+                    background: i === activeIdx
+                      ? "hsl(var(--primary))"
+                      : "rgba(148,163,184,0.35)",
+                    cursor: "pointer",
+                  }}
+                />
+              ))}
             </div>
           </div>
 
-          {/* ── MOBILE (< lg): stacked design, full width ── */}
-          <div className="lg:hidden relative h-[320px]">
+          {/* Mobile / Tablet wrapper */}
+          <div className="lg:hidden relative h-[310px]">
+            {CARDS.map((card, i) => {
+              const offset = CARD_OFFSETS[i];
+              const isActive = i === activeIdx;
+              return (
+                <div
+                  key={i}
+                  onClick={() => handleCardClick(i)}
+                  style={{
+                    position: "absolute",
+                    top: isActive ? "60px" : offset.top,
+                    left: isActive ? "4%" : offset.left,
+                    width: "88%",
+                    zIndex: isActive ? 30 : 10 - i,
+                    transform: isActive
+                      ? "rotate(0deg) scale(1.04)"
+                      : `rotate(${offset.rotate}) scale(1)`,
+                    transition:
+                      "top 0.42s cubic-bezier(0.34,1.56,0.64,1), left 0.42s cubic-bezier(0.34,1.56,0.64,1), transform 0.42s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease",
+                    boxShadow: isActive
+                      ? "0 20px 50px rgba(0,0,0,0.55)"
+                      : "0 4px 14px rgba(0,0,0,0.3)",
+                    cursor: "pointer",
+                  }}
+                  className={`${
+                    card.featured
+                      ? "bg-secondary border border-border/60"
+                      : "bg-card border border-border"
+                  } rounded-xl p-5`}
+                >
+                  <div className="text-white text-xs font-bold tracking-widest uppercase mb-2">
+                    {card.badge}
+                  </div>
+                  <h4 className="text-secondary-foreground text-base font-bold mb-1">
+                    {card.title}
+                  </h4>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    {card.desc}
+                  </p>
+                  <div className="mt-3 text-sm font-semibold text-primary">
+                    {card.meta}
+                  </div>
+                </div>
+              );
+            })}
 
-            {/* CARD 1 */}
-            <div className={`absolute w-[88%] left-[2%] ${CARD_BASE} rotate-[-3deg]`}>
-              <div className="text-white text-xs font-bold tracking-widest uppercase mb-2">
-                New Course
-              </div>
-              <h4 className="text-secondary-foreground text-base font-bold mb-1">
-                Prompt Engineering Mastery
-              </h4>
-              <p className="text-muted-foreground text-sm">
-                From basics to advanced techniques — craft prompts that deliver
-                results.
-              </p>
-              <div className="mt-3 text-sm font-semibold text-primary">
-                4.9 ★ · 3,200 students
-              </div>
-            </div>
-
-            {/* CARD 2 */}
-            <div className={`absolute top-[45px] left-[6%] w-[88%] ${CARD_BASE} rotate-[2deg]`}>
-              <div className="text-white text-xs font-bold tracking-widest uppercase mb-2">
-                Workshop
-              </div>
-              <h4 className="text-secondary-foreground text-base font-bold mb-1">
-                AI Agents & Automation
-              </h4>
-              <p className="text-muted-foreground text-sm">
-                Build autonomous agents that think, plan, and execute tasks end
-                to end.
-              </p>
-              <div className="mt-3 text-sm font-semibold text-primary">
-                Live · 2 hrs · Limited seats
-              </div>
-            </div>
-
-            {/* CARD 3 — top / most visible */}
-            <div
-              className={`absolute top-[90px] left-[4%] w-[88%] bg-secondary border border-border/60 rounded-xl p-6 transition duration-300 ease-out rotate-[-1deg]`}
-            >
-              <div className="text-white text-xs font-bold tracking-widest uppercase mb-2">
-                Bestseller
-              </div>
-              <h4 className="text-secondary-foreground text-base font-bold mb-1">
-                Generative AI Fundamentals
-              </h4>
-              <p className="text-muted-foreground text-sm">
-                Understand how LLMs, diffusion models, and RAG systems really
-                work.
-              </p>
-              <div className="mt-3 text-sm font-semibold text-primary">
-                4.8 ★ · 8,500 students
-              </div>
+            {/* Dot indicators — mobile (tiny) */}
+            <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: "6px", height: "16px" }}>
+              {CARDS.map((_, i) => (
+                <div
+                  key={i}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setActiveIdx(i)}
+                  style={{
+                    width: i === activeIdx ? "14px" : "6px",
+                    height: "6px",
+                    borderRadius: "9999px",
+                    flexShrink: 0,
+                    transition: "width 0.3s ease, background-color 0.3s ease",
+                    background: i === activeIdx
+                      ? "hsl(var(--primary))"
+                      : "rgba(148,163,184,0.35)",
+                    cursor: "pointer",
+                  }}
+                />
+              ))}
             </div>
           </div>
         </div>
