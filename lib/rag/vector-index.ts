@@ -95,8 +95,8 @@ export function retrieveRelevantChunks(
   topK: number = 4,
   dynamicChunks?: any[]
 ): any[] {
-  // Use provided dynamic chunks or fall back to static ones
-  const chunks = dynamicChunks && dynamicChunks.length > 0 ? dynamicChunks : STATIC_CHUNKS;
+  // Use both static and provided dynamic chunks
+  const chunks = [...STATIC_CHUNKS, ...(dynamicChunks || [])];
   
   const { vectors, df } = buildVectors(chunks);
   const queryVec = embedQuery(query, chunks, df);
