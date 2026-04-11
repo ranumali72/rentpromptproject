@@ -13,6 +13,84 @@ import { Button } from "../ui/button";
 import { NotificationProvider } from "@/app/context/NotificationContext";
 import NotificationBell from "../notification/NotificationBell";
 
+const PHRASES = [
+  "How to earn joules?",
+  "Find the best AI models...",
+  "Show me my profile...",
+  "How to sell prompts?",
+  "Where can I see my purchases?",
+  "Find trending AI-apps...",
+  "Search for marketing agents...",
+  "How to recharge my wallet?",
+  "Identify trending blogs...",
+  "Ask me anything about RentPrompts!",
+  "Tell me about Bounties...",
+  "How to create a blog?",
+  "Where are my joules?",
+];
+
+const TypingPlaceholder = () => {
+  const [text, setText] = useState("");
+  const [index, setIndex] = useState(0);
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const spanRef = React.useRef<HTMLSpanElement>(null);
+  const currentPhrase = PHRASES[phraseIndex];
+  const typingSpeed = isDeleting ? 50 : 100;
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (!isDeleting && index < currentPhrase.length) {
+        setText(currentPhrase.slice(0, index + 1));
+        setIndex(index + 1);
+      } else if (isDeleting && index > 0) {
+        setText(currentPhrase.slice(0, index - 1));
+        setIndex(index - 1);
+      } else if (index === currentPhrase.length) {
+        // Pause before deleting
+        setTimeout(() => setIsDeleting(true), 2000);
+      } else if (index === 0 && isDeleting) {
+        setIsDeleting(false);
+        setPhraseIndex((prev) => (prev + 1) % PHRASES.length);
+      }
+    }, typingSpeed);
+    return () => clearTimeout(timeout);
+  }, [index, isDeleting, typingSpeed, currentPhrase]);
+
+  useEffect(() => {
+    if (spanRef.current && spanRef.current.parentElement) {
+      const parent = spanRef.current.parentElement;
+      parent.scrollLeft = parent.scrollWidth;
+    }
+  }, [text]);
+
+  return (
+    <span ref={spanRef} className="text-[#a1a1aa] text-sm max-sm:text-xs font-semibold whitespace-nowrap">
+      {text}
+      <span className="animate-pulse ml-0.5 text-[#a1a1aa]">|</span>
+    </span>
+  );
+};
+
+const ShortcutHint = () => {
+  const [os, setOs] = useState<{ symbol: string; text: string }>({ symbol: "Ctrl", text: "K" });
+
+  useEffect(() => {
+    const isMac = typeof window !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent);
+    if (isMac) {
+      setOs({ symbol: "⌘", text: "K" });
+    }
+  }, []);
+
+  return (
+    <div className="hidden sm:flex items-center gap-1 bg-[#1a1a1c] border border-white/5 rounded px-1.5 py-0.5 h-6 shrink-0 ml-1">
+      <span className="text-[10px] text-[#71717a] font-medium tracking-tight">
+        {os.symbol} {os.text}
+      </span>
+    </div>
+  );
+};
+
 const Navbar = ({ user }) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -31,15 +109,38 @@ const Navbar = ({ user }) => {
     return () => window.removeEventListener("resize", handleResize);
   }, [menuOpen]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // 1. Check for Cmd+K (Mac) or Ctrl+K (Other)
+      const isK = e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey);
+      // 2. Check for "/" if not typing in an input
+      const isSlash = e.key === '/' && 
+        document.activeElement?.tagName !== 'INPUT' && 
+        document.activeElement?.tagName !== 'TEXTAREA';
+
+      if (isK || isSlash) {
+        e.preventDefault();
+        setSearchOpen(true);
+        setMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [setSearchOpen, setMenuOpen]);
+
   // Prevent background scroll on overlays
   useEffect(() => {
     if (menuOpen || searchOpen) {
       document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "auto";
+      document.documentElement.style.overflow = "auto";
     }
     return () => {
       document.body.style.overflow = "auto";
+      document.documentElement.style.overflow = "auto";
     };
   }, [menuOpen, searchOpen]);
 
@@ -50,13 +151,13 @@ const Navbar = ({ user }) => {
 
   // Animation variants
   const overlayVariants = {
-    initial: { height: 0 },
-    animate: { height: "100vh" },
-    exit: { height: 0 },
+    initial: { opacity: 0, y: -20 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -20 },
   };
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50 bg-transparent opacity backdrop-blur-md">
+    <header className={`fixed top-0 left-0 w-full transition-all duration-300 ${searchOpen ? "z-[100]" : "z-50 bg-transparent backdrop-blur-md"}`}>
       <div
         className="py-2 px-4 sm:px-4 md:px-4
     relative transition-all duration-300
@@ -82,10 +183,16 @@ const Navbar = ({ user }) => {
               <div className="flex items-center gap-2 lg:hidden">
                 {!isAiChat && (
                   !searchOpen ? (
-                    <Search className="text-2xl cursor-pointer searchanything" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
-                  ) : (
-                    <X className="text-3xl cursor-pointer" onClick={() => setSearchOpen(false)} />
-                  )
+                    <div 
+                      onClick={() => { setSearchOpen(true); setMenuOpen(false); }} 
+                      className="flex items-center h-8 border border-input bg-background rounded-md px-3 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all w-32 min-w-32 sm:w-44 sm:min-w-44 overflow-hidden"
+                    >
+                      <Search className="h-4 w-4 text-[#a1a1aa] shrink-0" />
+                      <div className="flex-1 overflow-x-auto no-scrollbar whitespace-nowrap ml-2">
+                        <TypingPlaceholder />
+                      </div>
+                    </div>
+                  ) : null
                 )}
 
                 {user?.id ? (
@@ -118,10 +225,17 @@ const Navbar = ({ user }) => {
               <div className="hidden lg:flex items-center">
                 {!isAiChat && (
                   !searchOpen ? (
-                    <Search className="text-2xl cursor-pointer searchanything mr-4" onClick={() => { setSearchOpen(true); setMenuOpen(false); }} />
-                  ) : (
-                    <X className="text-3xl cursor-pointer mr-4" onClick={() => setSearchOpen(false)} />
-                  )
+                    <div 
+                      onClick={() => { setSearchOpen(true); setMenuOpen(false); }} 
+                      className="hidden lg:flex items-center border border-input bg-background rounded-md h-11 px-4 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all mr-6 w-56 min-w-56 overflow-hidden"
+                    >
+                      <Search className="h-5 w-5 text-[#a1a1aa] shrink-0" />
+                      <div className="flex-1 overflow-x-auto no-scrollbar whitespace-nowrap ml-1">
+                        <TypingPlaceholder />
+                      </div>
+                      <ShortcutHint />
+                    </div>
+                  ) : null
                 )}
 
                 {user?.id ? (
@@ -272,24 +386,36 @@ const Navbar = ({ user }) => {
           )}
         </AnimatePresence>
 
-        {/* Search Overlay */}
-        <AnimatePresence>
-          {searchOpen && (
-            <motion.div
-              variants={overlayVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              transition={{ duration: 0.1 }}
-              className={`fixed top-[60px] left-0 w-full bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50`}
-            >
-              <div className="px-4 w-full justify-self-center mt-6 md:w-1/2 max-md:max-w-96">
-                <SearchWrapper />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
+      {/* Search Overlay - Moved outside inner div to be top-flush on mobile */}
+      <AnimatePresence>
+        {searchOpen && (
+          <motion.div
+            variants={overlayVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="fixed inset-0 h-screen z-[110] pointer-events-auto"
+          >
+            {/* Backdrop Layer */}
+            <div 
+              className="absolute inset-0 bg-black/80"
+              style={{ backdropFilter: 'blur(40px)', WebkitBackdropFilter: 'blur(40px)' }}
+              onClick={() => setSearchOpen(false)}
+            />
+
+            {/* Content Layer */}
+            <div 
+              className="relative w-full flex justify-center pointer-events-none lg:mt-6 mt-0"
+            >
+              <div className="w-full flex justify-center md:w-1/2 lg:max-w-[763px] max-md:max-w-none pointer-events-auto">
+                <SearchWrapper onClose={() => setSearchOpen(false)} />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
 
   );

@@ -13,7 +13,7 @@ export default function Cta({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   const loggedIn = isLoggedIn || isAuthenticated;
 
   return (
-    <div className="relative flex flex-col items-center mt-16 mx-auto">
+    <div className="relative mx-auto flex flex-col items-center">
       <div className="z-10 absolute mt-8 lg:mt-56 md:mt-20 sm:mt-8 text-center">
         <h2 className="text-8xl items-center justify-center flex transition-all duration-500 ease-in-out">
           <span className="transition-all duration-500 ease-in-out">Your</span>

@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { BentoGrid, BentoGridItem } from "../ui/bento-grid";
 import {
   IconClipboardCopy,
@@ -19,50 +20,162 @@ import Link from "next/link";
 const Skeleton = () => (
   <div className="flex flex-1 w-full h-full min-h-[6rem] rounded-xl"></div>
 );
-const items = [
-  {
-    bigNumber:"1847+",
-    title: "Live Products and Applications",
-    description: "Explore the World of groundbreaking ideas flowing.",
-    header: <Skeleton />,
-    className: "md:col-span-2",
-  },
-  {
-    bigNumber:"$132K ",
-    title: "Total Creators Payout",
-    description: "The transformative power.",
-    header: <Skeleton />,
-    className: "md:col-span-1",
-  },
-  {
-    bigNumber:"98%",
-    title: "Minimum User Satisfaction",
-    description: "The beauty of thoughtful Loyalty.",
-    header: <Skeleton />,
-    className: "md:col-span-1",
-  },
-  {
-    bigNumber:"1170+",
-    title: "Creators Power the Community",
-    description:
-      "The impact of Growth with Togetherness.",
-    header: <Skeleton />,
-    className: "md:col-span-2",
-  },
-];
- 
-export function BentoGridSecond() {
+
+type FeatureItem = {
+  bigNumber: string;
+  title: string;
+  description: string;
+  className: string;
+  href: string;
+};
+
+function MobileBentoCard({ item }: { item: FeatureItem }) {
   return (
-    <div className="px-4 sm:px-6">
-      <BentoGrid className="max-w-4xl mt-16 md:mt-48 mx-auto md:auto-rows-[20rem]">
+    <Link href={item.href} className="block h-full">
+      <div className="relative h-full min-h-[14.5rem] overflow-hidden rounded-[26px] border border-white/10 bg-black/80 p-5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_28px_80px_-46px_rgba(0,0,0,0.82)]">
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.01)_40%,transparent_72%)]" />
+        <div className="relative z-10 flex h-full flex-col items-start justify-end pb-1">
+          <div className="text-[2.65rem] font-bold leading-none tracking-[-0.04em] text-white">
+            {item.bigNumber}
+          </div>
+          <div className="mt-2 max-w-[18ch] text-[18px] font-bold leading-tight text-white">
+            {item.title}
+          </div>
+          <p className="mt-1 max-w-[24ch] text-[16px] leading-relaxed text-white/55">
+            {item.description}
+          </p>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+function MobileBentoCarousel({ items }: { items: FeatureItem[] }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  React.useEffect(() => {
+    if (isPaused || items.length <= 1) return undefined;
+
+    const timer = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % items.length);
+    }, 3000);
+
+    return () => window.clearInterval(timer);
+  }, [isPaused, items.length]);
+
+  const activeItem = items[activeIndex];
+
+  return (
+    <div
+      className="md:hidden"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={() => setIsPaused(true)}
+      onTouchEnd={() => setIsPaused(false)}
+      onTouchCancel={() => setIsPaused(false)}
+    >
+      <div className="relative mx-auto h-[13rem] w-full max-w-md [perspective:1200px]">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeIndex}
+            initial={{ rotateY: 88, opacity: 0, scale: 0.96, x: 24 }}
+            animate={{ rotateY: 0, opacity: 1, scale: 1, x: 0 }}
+            exit={{ rotateY: -88, opacity: 0, scale: 0.96, x: -24 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0 [transform-style:preserve-3d] [backface-visibility:hidden]"
+          >
+            <MobileBentoCard item={activeItem} />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <div className="mt-3 flex items-center justify-center gap-1.5">
+        {items.map((_, index) => (
+          <span
+            key={index}
+            className={cn(
+              "h-1.5 rounded-full transition-all duration-300",
+              index === activeIndex ? "w-6 bg-white/80" : "w-1.5 bg-white/30"
+            )}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function BentoGridSecond() {
+  const [modelCount, setModelCount] = useState<string>("...");
+
+  React.useEffect(() => {
+    const getModelCount = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?limit=1`,
+          { cache: "no-store" }
+        );
+        const data = await res.json();
+        if (data?.pagination?.totalDocs) {
+          setModelCount(`${data.pagination.totalDocs}+`);
+        } else {
+          setModelCount("12+"); // Fallback
+        }
+      } catch (error) {
+        console.error("Error fetching model count:", error);
+        setModelCount("12+"); // Fallback
+      }
+    };
+    getModelCount();
+  }, []);
+
+  const items: FeatureItem[] = [
+    {
+      bigNumber: "8147+",
+      title: "Live AI apps & prompts",
+      description: "Explore the World of groundbreaking ideas flowing.",
+      className: "md:col-span-1 pb-9 md:pb-10",
+      href: "/ai-apps",
+    },
+    {
+      bigNumber: "$132K ",
+      title: "Paid out to creators",
+      description: "The transformative power.",
+      className: "md:col-span-1 pb-9 md:pb-10",
+      href: "/dashboard",
+    },
+
+    {
+      bigNumber: "31K+",
+      title: "Builders in community",
+      description: "The impact of Growth with Togetherness.",
+      className: "md:col-span-1 pb-9 md:pb-10",
+      href: "/community",
+    },
+    {
+      bigNumber: modelCount,
+      title: "AI Models",
+      description: "Every model you'll ever need, in one place.",
+      className: "md:col-span-1 pb-9 md:pb-10",
+      href: "/generate",
+    },
+  ];
+
+  return (
+    <div className="px-4 pt-[17px] sm:px-6">
+      <MobileBentoCarousel items={items} />
+
+      <BentoGrid className="hidden max-w-7xl mx-auto md:grid md:auto-rows-[12rem] md:grid-cols-4">
         {items.map((item, i) => (
           <BentoGridItem
             key={i}
             bigNumber={item.bigNumber}
             title={item.title}
+            titleClassName="!mb-1 !mt-0.5 truncate whitespace-nowrap text-[15px] md:text-[1.05rem]"
             description={item.description}
-            header={item.header}
             className={item.className}
+            href={item.href}
+            centered={false}
           />
         ))}
       </BentoGrid>

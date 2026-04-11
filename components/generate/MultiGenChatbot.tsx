@@ -307,17 +307,23 @@ export const MultiGenChatbot = ({
   }, [checkUser]);
 
   // Reset to new chat state when entering from landing page (not in chat mode)
-  // BUT don't reset if we have an initialChatId from URL
+  // BUT don't reset if we have an initialChatId from URL, and preserve urlPrompt if present
   useEffect(() => {
     if (!isChatActive && !initialChatId) {
-      // When on landing page without specific chat, ensure we start fresh
       setActiveChatId(null);
       setMessages([]);
-      setPrompt("");
+      if (!urlPrompt) setPrompt(""); // Don't clear if coming from search with a prompt
       setAttachedImages([]);
       setPinnedContexts([]);
     }
   }, [isChatActive, initialChatId]);
+
+  // Pre-fill prompt from URL (works in both landing and chat mode, with or without auth)
+  useEffect(() => {
+    if (urlPrompt) {
+      setPrompt(urlPrompt);
+    }
+  }, [urlPrompt]);
 
   // Load specific chat when initialChatId is provided (from URL params like background gen banner click)
   useEffect(() => {
@@ -409,8 +415,15 @@ export const MultiGenChatbot = ({
 
         // Trigger generation with the explicit prompt and webSearch setting to bypass state closure lag
         handleGenerate(urlPrompt, urlWebSearch === "true");
-      } else if (hasPendingImages || hasPendingVideo) {
-        // Files present - pre-fill and let user generate manually
+      } else if (urlPrompt && !selectedModel && !hasPendingImages) {
+        // Model not yet loaded - pre-fill prompt only and wait
+        console.log("[AI-Chat] Model not yet loaded, pre-filling prompt and waiting...");
+        setPrompt(urlPrompt);
+      } else if (hasPendingImages) {
+        // Images present - pre-fill and let user generate manually
+        console.log(
+          "[AI-Chat] Found pending images, pre-filling prompt and images",
+        );
         autoGenStartedRef.current = true;
         if (urlPrompt) setPrompt(urlPrompt);
 
@@ -686,7 +699,7 @@ export const MultiGenChatbot = ({
       setModels([]);
       setSelectedModel(null);
       // setMessages([]); // PERSIST HISTORY: Don't clear messages on tab change
-      setPrompt("");
+      if (!urlPrompt) setPrompt("");
       setAttachedImages([]);
       setModelSettings({});
 
@@ -710,7 +723,7 @@ export const MultiGenChatbot = ({
       }
     };
     loadModels();
-  }, [activeTab]);
+  }, [activeTab, urlPrompt]);
 
   const fetchFullModelDetails = async (slug: string) => {
     try {

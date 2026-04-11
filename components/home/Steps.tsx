@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
+import Link from "next/link";
 import { BentoGridItem } from "../ui/bento-grid";
 
 // ── Step data (content from user's component, colors from HTML) ──
@@ -14,6 +15,7 @@ const STEPS = [
     title: "Sign up in 30 seconds",
     desc: "No credit card. No commitments. Create your free account and receive starter Joules instantly.",
     highlight: "→ 30 seconds, no card needed",
+    href: "/sign-up",
     icon: "user" as const,
   },
   {
@@ -25,6 +27,7 @@ const STEPS = [
     title: "Load up in your currency",
     desc: "Buy Joules in INR via UPI or in USD via card. No international card required. Your Joule balance works across the platform and doesn't expire.",
     highlight: "→ INR via UPI · USD via card",
+    href: "/pricing",
     icon: "wallet" as const,
   },
   {
@@ -36,6 +39,7 @@ const STEPS = [
     title: "Create, learn, or ship something",
     desc: "Run any model. Compare outputs. Take a free course. List your prompts or agents. Post or crack a bounty. Build a no-code AI app.",
     highlight: "→ Everything in one place",
+    href: "/generate",
     icon: "rocket" as const,
   },
   {
@@ -47,6 +51,7 @@ const STEPS = [
     title: "Earn. Cash out. Repeat.",
     desc: "Your assets earn Joules every time they're used. Win a battle, crack a bounty or play games — earn Joules. Withdraw to your bank anytime, in your currency.",
     highlight: "0% commission on rewards. Always.",
+    href: "/payout",
     icon: "coin" as const,
   },
 ];
@@ -75,16 +80,18 @@ export default function FourStepsSection() {
   const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const platformX = useCallback((i: number, w: number) => w * 0.12 + i * ((w * 0.78) / 3), []);
-  const platformY = useCallback((i: number) => 500 * 0.42 + [0, 20, -10, 10][i], []);
+  const platformY = useCallback((i: number, h: number) => h * 0.68 + [0, 18, -10, 10][i], []);
 
   const spawnParticles = useCallback(
-    (step: number, w: number) => {
+    (step: number, w: number, h: number) => {
       const s = STEPS[step];
-      const cx = platformX(step, w);
+      const isMobileView = w < 768;
+      const cx = isMobileView ? w * 0.5 : platformX(step, w);
+      const cy = isMobileView ? platformY(step, h) - 20 : platformY(step, h) - 20;
       for (let i = 0; i < 18; i++) {
         particlesRef.current.push({
           x: cx,
-          y: platformY(step) - 20,
+          y: cy,
           vx: (Math.random() - 0.5) * 3,
           vy: -(Math.random() * 4 + 1),
           alpha: 1,
@@ -101,16 +108,19 @@ export default function FourStepsSection() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d")!;
-    const H = 500;
 
     function resize() {
-      canvas!.width = canvas!.offsetWidth * devicePixelRatio;
-      canvas!.height = H * devicePixelRatio;
-      ctx.scale(devicePixelRatio, devicePixelRatio);
+      const width = canvas!.offsetWidth;
+      const height = canvas!.offsetHeight;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      canvas!.width = width * devicePixelRatio;
+      canvas!.height = height * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
     }
     resize();
 
     const W = () => canvas!.offsetWidth;
+    const H = () => canvas!.offsetHeight;
 
     // ── Stars ──
     const STARS: { x: number; y: number; r: number; a: number; s: number }[] = [];
@@ -126,7 +136,7 @@ export default function FourStepsSection() {
 
     function drawBG() {
       // Clear the canvas to be transparent
-      ctx.clearRect(0, 0, W(), H);
+      ctx.clearRect(0, 0, W(), H());
     }
 
     function drawStars(t: number) {
@@ -135,7 +145,7 @@ export default function FourStepsSection() {
         const alpha = 0.08 + Math.abs(Math.sin(t * 0.01 * s.s + s.a)) * 0.25;
         ctx.globalAlpha = alpha;
         ctx.beginPath();
-        ctx.arc(s.x * W(), s.y * H, s.r, 0, Math.PI * 2);
+        ctx.arc(s.x * W(), s.y * H(), s.r, 0, Math.PI * 2);
         ctx.fillStyle = "#e0e7ff";
         ctx.fill();
       });
@@ -143,31 +153,7 @@ export default function FourStepsSection() {
     }
 
     function drawGround() {
-      const grd = ctx.createLinearGradient(0, H * 0.62, 0, H);
-      grd.addColorStop(0, "rgba(10, 12, 26, 0.4)");
-      grd.addColorStop(1, "transparent");
-      ctx.fillStyle = grd;
-      ctx.fillRect(0, H * 0.62, W(), H);
-
-      ctx.save();
-      ctx.globalAlpha = 0.06;
-      ctx.strokeStyle = "#6366f1";
-      ctx.lineWidth = 0.8;
-      for (let i = 0; i < 20; i++) {
-        const x = i * (W() / 19);
-        ctx.beginPath();
-        ctx.moveTo(x, H * 0.6);
-        ctx.lineTo(W() / 2, H * 0.92);
-        ctx.stroke();
-      }
-      for (let j = 0; j < 8; j++) {
-        const y = H * 0.62 + j * ((H - H * 0.62) / 7);
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(W(), y);
-        ctx.stroke();
-      }
-      ctx.restore();
+      return;
     }
 
     function drawPlatform(
@@ -217,8 +203,12 @@ export default function FourStepsSection() {
 
     function drawIcon(type: IconType, x: number, y: number, color: string, light: string, t: number) {
       const bob = Math.sin(t * 0.04) * 6;
-      const iy = y - 80 + bob;
+      const iy = y - 86 + bob;
+      const iconScale = 1.14;
       ctx.save();
+      ctx.translate(x, iy);
+      ctx.scale(iconScale, iconScale);
+      ctx.translate(-x, -iy);
       ctx.globalAlpha = 0.95;
 
       if (type === "user") {
@@ -258,14 +248,14 @@ export default function FourStepsSection() {
         ctx.shadowColor = color;
         ctx.shadowBlur = 12;
         ctx.beginPath();
-        (ctx as any).roundRect(x + 18, iy - 46, 38, 22, 8);
+        (ctx as any).roundRect(x + 10, iy - 42, 48, 24, 9);
         ctx.fillStyle = color;
         ctx.fill();
         ctx.shadowBlur = 0;
         ctx.fillStyle = "#fff";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText("FREE!", x + 24, iy - 31);
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("FREE!", x + 34, iy - 26);
       }
 
       if (type === "wallet") {
@@ -295,18 +285,25 @@ export default function FourStepsSection() {
         ctx.shadowColor = color;
         ctx.shadowBlur = 10;
         ctx.beginPath();
-        ctx.arc(ox, oy, 12, 0, Math.PI * 2);
+        ctx.arc(ox, oy, 14, 0, Math.PI * 2);
         ctx.fillStyle = color;
         ctx.fill();
         ctx.fillStyle = "#fff";
-        ctx.font = "bold 9px monospace";
+        ctx.font = "bold 10px monospace";
         ctx.textAlign = "center";
-        ctx.fillText("UPI", ox, oy + 3);
+        ctx.fillText("UPI", ox, oy + 3.5);
         ctx.shadowBlur = 0;
-        ctx.fillStyle = light;
-        ctx.font = "bold 13px sans-serif";
+        const jy = iy + 33;
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = color;
+        ctx.font = "bold 14px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("₹ → $", x, iy + 34);
+        ctx.fillText("₹", x - 22, jy + 4);
+        ctx.fillStyle = light;
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillText("→", x + 2, jy + 4);
+        ctx.font = "bold 15px sans-serif";
+        ctx.fillText("$", x + 22, jy + 4);
       }
 
       if (type === "rocket") {
@@ -442,66 +439,99 @@ export default function FourStepsSection() {
       ctx.restore();
     }
 
-    const pw = 110, pd = 50, ph = 46;
+    const pw = 122, pd = 58, ph = 52;
+
+    function drawMobileScene() {
+      const step = STEPS[currentRef.current];
+      const x = W() / 2;
+      const y = platformY(currentRef.current, H());
+
+      ctx.save();
+      ctx.globalAlpha = 0.18;
+      const glow = ctx.createRadialGradient(x, y - 8, 0, x, y - 8, 120);
+      glow.addColorStop(0, step.color);
+      glow.addColorStop(1, "transparent");
+      ctx.fillStyle = glow;
+      ctx.fillRect(x - 140, y - 130, 280, 220);
+      ctx.restore();
+
+      drawPlatform(
+        x,
+        y,
+        pw + 18,
+        pd + 10,
+        ph + 6,
+        step.color,
+        step.light,
+        true
+      );
+      drawStepLabel(x, y, ph + 6, currentRef.current + 1, step.color, true);
+      drawIcon(step.icon, x, y, step.color, step.light, floatTRef.current);
+    }
 
     function draw() {
-      ctx.clearRect(0, 0, W(), H);
+      ctx.clearRect(0, 0, W(), H());
       drawBG();
       drawStars(animTRef.current);
       drawGround();
       floatTRef.current++;
+      const isMobileView = W() < 768;
 
-      for (let i = 0; i < 3; i++) {
-        const x1 = platformX(i, W()), y1 = platformY(i);
-        const x2 = platformX(i + 1, W()), y2 = platformY(i + 1);
-        const active = i <= currentRef.current - 1;
-        drawPath(x1, y1, x2, y2, active ? STEPS[i].color : "#1e2d45", animTRef.current);
-      }
-
-      for (let i = 0; i < 4; i++) {
-        const x = platformX(i, W()), y = platformY(i);
-        const active = i === currentRef.current;
-        const done = i < currentRef.current;
-        const s = STEPS[i];
-
-        if (active) {
-          ctx.save();
-          ctx.globalAlpha = 0.15;
-          const grd = ctx.createRadialGradient(x, y + 20, 0, x, y + 20, 80);
-          grd.addColorStop(0, s.color);
-          grd.addColorStop(1, "transparent");
-          ctx.fillStyle = grd;
-          ctx.fillRect(x - 80, y - 20, 160, 100);
-          ctx.restore();
+      if (isMobileView) {
+        drawMobileScene();
+      } else {
+        for (let i = 0; i < 3; i++) {
+          const x1 = platformX(i, W()), y1 = platformY(i, H());
+          const x2 = platformX(i + 1, W()), y2 = platformY(i + 1, H());
+          const active = i <= currentRef.current - 1;
+          drawPath(x1, y1, x2, y2, active ? STEPS[i].color : "#1e2d45", animTRef.current);
         }
 
-        drawPlatform(
-          x, y, pw, pd, ph,
-          done ? s.color : active ? s.color : "#0f1220",
-          active ? s.light : s.color,
-          active || done
-        );
+        for (let i = 0; i < 4; i++) {
+          const x = platformX(i, W()), y = platformY(i, H());
+          const active = i === currentRef.current;
+          const done = i < currentRef.current;
+          const s = STEPS[i];
 
-        drawStepLabel(x, y, ph, i + 1, s.color, active || done);
+          if (active) {
+            ctx.save();
+            ctx.globalAlpha = 0.15;
+            const grd = ctx.createRadialGradient(x, y + 20, 0, x, y + 20, 80);
+            grd.addColorStop(0, s.color);
+            grd.addColorStop(1, "transparent");
+            ctx.fillStyle = grd;
+            ctx.fillRect(x - 80, y - 20, 160, 100);
+            ctx.restore();
+          }
 
-        if (active) {
-          drawIcon(s.icon, x, y, s.color, s.light, floatTRef.current);
-        } else if (done) {
-          ctx.save();
-          ctx.globalAlpha = 0.7;
-          ctx.beginPath();
-          ctx.arc(x, y - ph - 16, 10, 0, Math.PI * 2);
-          ctx.fillStyle = s.color;
-          ctx.fill();
-          ctx.strokeStyle = "#fff";
-          ctx.lineWidth = 2;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(x - 4, y - ph - 16);
-          ctx.lineTo(x - 1, y - ph - 12);
-          ctx.lineTo(x + 5, y - ph - 20);
-          ctx.stroke();
-          ctx.restore();
+          drawPlatform(
+            x, y, pw, pd, ph,
+            done ? s.color : active ? s.color : "#0f1220",
+            active ? s.light : s.color,
+            active || done
+          );
+
+          drawStepLabel(x, y, ph, i + 1, s.color, active || done);
+
+          if (active) {
+            drawIcon(s.icon, x, y, s.color, s.light, floatTRef.current);
+          } else if (done) {
+            ctx.save();
+            ctx.globalAlpha = 0.7;
+            ctx.beginPath();
+            ctx.arc(x, y - ph - 16, 10, 0, Math.PI * 2);
+            ctx.fillStyle = s.color;
+            ctx.fill();
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = 2;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(x - 4, y - ph - 16);
+            ctx.lineTo(x - 1, y - ph - 12);
+            ctx.lineTo(x + 5, y - ph - 20);
+            ctx.stroke();
+            ctx.restore();
+          }
         }
       }
 
@@ -532,7 +562,7 @@ export default function FourStepsSection() {
 
     autoTimerRef.current = setInterval(() => {
       const next = (currentRef.current + 1) % 4;
-      spawnParticles(next, canvas!.offsetWidth);
+      spawnParticles(next, canvas!.offsetWidth, canvas!.offsetHeight);
       currentRef.current = next;
       setCurrent(next);
     }, 3000);
@@ -546,13 +576,21 @@ export default function FourStepsSection() {
 
   const handlePillClick = (i: number) => {
     if (autoTimerRef.current) clearInterval(autoTimerRef.current);
-    spawnParticles(i, canvasRef.current?.offsetWidth ?? 600);
+    spawnParticles(
+      i,
+      canvasRef.current?.offsetWidth ?? 600,
+      canvasRef.current?.offsetHeight ?? 360
+    );
     currentRef.current = i;
     setCurrent(i);
     // restart auto-advance
     autoTimerRef.current = setInterval(() => {
       const next = (currentRef.current + 1) % 4;
-      spawnParticles(next, canvasRef.current?.offsetWidth ?? 600);
+      spawnParticles(
+        next,
+        canvasRef.current?.offsetWidth ?? 600,
+        canvasRef.current?.offsetHeight ?? 360
+      );
       currentRef.current = next;
       setCurrent(next);
     }, 3000);
@@ -561,18 +599,18 @@ export default function FourStepsSection() {
   const s = STEPS[current];
 
   return (
-    <section className="w-full bg-[#070010] text-white px-6 md:px-16 py-20">
+    <section className="w-full bg-[#070010] px-6 py-[43px] text-white md:px-16 md:py-12">
 
       {/* HEADER */}
       <div className="max-w-4xl">
        <h2 className="text-3xl md:text-5xl font-bold leading-tight">
-          Zero to <span className="text-primary">your first Joule earned</span> —
+          Zero to <span className="text-violet-400">your first Joule earned</span> —
           <br className="hidden md:block" />
           faster than you think.
         </h2>
 
         <p className="text-gray-400 mt-6 max-w-2xl">
-          No credit card required to start. Thousands of builders are already inside — here's exactly how
+          No credit card required to start. Thousands of builders are already inside — here&apos;s exactly how
           you go from signup to earning on day one.
         </p>
       </div>
@@ -581,28 +619,32 @@ export default function FourStepsSection() {
       <div className="mt-0 md:mt-2 rounded-2xl overflow-hidden relative">
         <canvas
           ref={canvasRef}
-          style={{ width: "100%", height: "500px", display: "block" }}
+          className="block h-[360px] w-full md:h-[360px]"
         />
 
         {/* OVERLAY — pills + centered info card */}
         <div
-          className="absolute bottom-0 left-0 right-0 px-6 pt-16"
+          className="relative px-4 pb-1 pt-[10px] md:px-6 md:pt-[10px]"
           style={{ 
             background: "linear-gradient(to top, #070010 55%, transparent)",
             paddingBottom: '0px'
           }}
         >
           {/* Step pills — centered */}
-          <div className="flex justify-center gap-2 flex-wrap mb-5 translate-y-4">
+          <div className="mb-4 flex flex-nowrap items-center justify-between gap-1.5 overflow-x-auto no-scrollbar md:mb-5 md:flex-wrap md:justify-center md:gap-2">
             {STEPS.map((step, i) => (
               <button
                 key={step.id}
                 onClick={() => handlePillClick(i)}
-                className="px-3.5 py-1.5 rounded-full text-[11px] font-medium border transition-all duration-200 cursor-pointer"
+                className="min-w-0 flex-1 whitespace-nowrap rounded-full border px-2 py-1.5 text-[10px] font-medium transition-all duration-200 cursor-pointer md:flex-none md:px-3.5 md:text-[11px]"
                 style={{
                   borderColor: step.color,
                   color: current === i ? "#fff" : step.color,
-                  background: current === i ? step.color : "transparent",
+                  background: "transparent",
+                  boxShadow:
+                    current === i
+                      ? `0 0 0 1px ${step.color} inset, 0 0 18px ${step.color}33`
+                      : "none",
                 }}
               >
                 {step.label}
@@ -613,39 +655,35 @@ export default function FourStepsSection() {
           {/* Info card — centered, full readable width */}
           <BentoGridItem
             centered={false}
-            style={{ marginTop: '40px' }}
-            className="mx-auto max-w-3xl h-[150px] md:h-[130px] py-4 md:py-6"
+            className="relative mx-auto max-w-3xl min-h-[196px] py-3 md:min-h-[130px] md:py-6"
             header={
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4 w-full h-full">
-                {/* Color accent bar */}
-                <div
-                  className="hidden sm:block w-1 self-stretch rounded-full flex-shrink-0 min-h-[50px] md:min-h-[60px]"
-                  style={{ background: s.color }}
-                />
-                <div className="flex-1 min-w-0">
-                  <p
-                    className="text-[10px] tracking-[0.2em] mb-1 font-semibold uppercase"
-                    style={{ color: s.color }}
+              <div className="pointer-events-none absolute inset-0 z-20 flex items-center px-4 py-3 md:px-8 md:py-6">
+                <div className="flex w-full flex-col justify-center gap-3 sm:flex-row sm:items-center">
+                  <div
+                    className="hidden sm:block w-1 self-stretch rounded-full flex-shrink-0 min-h-[50px] md:min-h-[60px]"
+                    style={{ background: s.color }}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p
+                      className="mb-1 text-[9px] font-semibold uppercase tracking-[0.18em]"
+                      style={{ color: s.color }}
+                    >
+                      {s.tag}
+                    </p>
+                    <h3 className="mb-1 text-[15px] font-bold leading-snug text-white">
+                      {s.title}
+                    </h3>
+                    <p className="text-[12px] leading-relaxed text-gray-400">
+                      {s.desc}
+                    </p>
+                  </div>
+                  <Link
+                    href={s.href}
+                    className="pointer-events-auto inline-block self-start whitespace-nowrap rounded-full bg-gradient-to-tr from-violet-500 to-primary to-40% px-2.5 py-1.5 text-[10px] font-medium text-primary-foreground transition-all duration-300 hover:opacity-80 sm:self-center"
                   >
-                    {s.tag}
-                  </p>
-                  <h3 className="text-white font-bold text-base leading-snug mb-1">
-                    {s.title}
-                  </h3>
-                  <p className="text-gray-400 text-[13px] leading-relaxed">
-                    {s.desc}
-                  </p>
+                    {s.highlight}
+                  </Link>
                 </div>
-                <span
-                  className="flex-shrink-0 self-start sm:self-center inline-block text-[11px] px-3 py-1.5 rounded-full border whitespace-nowrap font-medium"
-                  style={{
-                    borderColor: s.color + "55",
-                    color: s.color,
-                    background: s.color + "15",
-                  }}
-                >
-                  {s.highlight}
-                </span>
               </div>
             }
           />
