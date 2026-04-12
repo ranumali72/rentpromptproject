@@ -150,15 +150,20 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import {
+  ImageIcon, Zap, Trophy, BarChart3, TrendingUp, HeartPulse,
+  Paintbrush, Database, GraduationCap, Target, Users, FlaskConical, BookOpen, Mic,
+  type LucideIcon,
+} from "lucide-react";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
 const personas = [
-  { id: "creator", icon: "🖌️", label: "Creator", mobileLabel: "Creator" },
-  { id: "builder", icon: "⚙️", label: "Builder", mobileLabel: "Builder" },
-  { id: "seller", icon: "📦", label: "Digital Seller", mobileLabel: "Seller" },
-  { id: "business", icon: "🏢", label: "Business", mobileLabel: "Business" },
-  { id: "learner", icon: "🚀", label: "Learner", mobileLabel: "Learner" },
+  { id: "creator", icon: "", label: "Creator", mobileLabel: "Creator" },
+  { id: "builder", icon: "", label: "Builder", mobileLabel: "Builder" },
+  { id: "seller", icon: "", label: "Digital Seller", mobileLabel: "Seller" },
+  { id: "business", icon: "", label: "Business", mobileLabel: "Business" },
+  { id: "learner", icon: "", label: "Learner", mobileLabel: "Learner" },
 ];
 
 const panelData = {
@@ -178,9 +183,9 @@ const panelData = {
     cta2:      { label: "See what earns most", href: "/generate/ai-chat" },
     cardTitle: "Your earnings this month",
     cards: [
-      { icon: "🖼️", title: "Cinematic Portrait Prompt Pack", sub: "Used 342 times · Running on Flux",   value: "+$8,640", valueClass: "text-secondary-foreground" },
-      { icon: "⚡",  title: "Marketing Copy Agent",           sub: "24 active users · Monthly recurring", value: "+$4,200", valueClass: "text-secondary-foreground" },
-      { icon: "🏆", title: "Prompt Battle — 1st Place",      sub: "Community vote · This week",          value: "+500 J",  valueClass: "text-secondary-foreground" },
+      { icon: ImageIcon, title: "Cinematic Portrait Prompt Pack", sub: "Used 342 times · Running on Flux",   value: "+$8,640", valueClass: "text-secondary-foreground" },
+      { icon: Zap,       title: "Marketing Copy Agent",           sub: "24 active users · Monthly recurring", value: "+$4,200", valueClass: "text-secondary-foreground" },
+      { icon: Trophy,    title: "Prompt Battle — 1st Place",      sub: "Community vote · This week",          value: "+500 J",  valueClass: "text-secondary-foreground" },
     ],
     footer: { label: "Total earned this month", value: "$13,840", valueClass: "text-[#f5a623]" },
   },
@@ -202,9 +207,9 @@ const panelData = {
     cta2:      { label: "Browse open bounties", href: "https://rentprompts.ai/bounties" },
     cardTitle: "Open bounties right now",
     cards: [
-      { icon: "📊", title: "Customer Support Agent",             sub: "E-commerce startup · 3 days left", value: "$25,000", valueClass: "text-secondary-foreground" },
-      { icon: "📈", title: "Financial Data Extraction Workflow", sub: "Fintech · 5 days left",            value: "$18,000", valueClass: "text-secondary-foreground" },
-      { icon: "🏥", title: "Medical Report Summarizer",         sub: "HealthTech · 7 days left",         value: "$40,000", valueClass: "text-secondary-foreground" },
+      { icon: BarChart3,   title: "Customer Support Agent",             sub: "E-commerce startup · 3 days left", value: "$25,000", valueClass: "text-secondary-foreground" },
+      { icon: TrendingUp,  title: "Financial Data Extraction Workflow", sub: "Fintech · 5 days left",            value: "$18,000", valueClass: "text-secondary-foreground" },
+      { icon: HeartPulse,  title: "Medical Report Summarizer",         sub: "HealthTech · 7 days left",         value: "$40,000", valueClass: "text-secondary-foreground" },
     ],
     footer: { label: "Commission on all bounty earnings", value: "0%", valueClass: "text-green-400" },
   },
@@ -214,7 +219,7 @@ const panelData = {
     heading: "Already selling AI assets? Here's the platform that was actually built for you.",
     sub: "Global marketplace. Zero listing cost. Fast Listing. Just you, your work, and buyers actively spending Joules on exactly what you make.",
     body: [
-       "You're on Gumroad, Etsy, or your own site — selling prompts, templates, or datasets — dealing with USD payouts, payment friction, and platforms that treat your work like an afterthought. Agentic listing gets your products live in a minutes. A community of buyers is already here and actively spending. ",
+       "You're on Gumroad, Etsy, or your own site — selling prompts, templates, or datasets — dealing with USD payouts, payment friction, and platforms that treat your work like an afterthought. Agentic listing gets your products live in a minutes. A community of buyers is already here and actively spending. Three channel of distribution (Web, mobile app, and WhatsApp) in agentic fashion, reduce operation and sale " ,
     ],
     bullets: [
       "List prompts, agents, workflows, datasets, models, courses, and stock media — completely free",
@@ -226,10 +231,10 @@ const panelData = {
     cta2:      { label: "See what sells most", href: "" },
     cardTitle: "What you can list — all free",
     cards: [
-      { icon: "🖌️", title: "Prompts",                    sub: "Text · Image · Video · Audio",    value: "Free to list", valueClass: "text-secondary-foreground" },
-      { icon: "⚡",  title: "Agents & Workflows",          sub: "Packaged AI automations",         value: "Free to list", valueClass: "text-secondary-foreground" },
-      { icon: "🗄️", title: "Datasets & Fine-tuned Models", sub: "Training data, model weights",   value: "Free to list", valueClass: "text-secondary-foreground" },
-      { icon: "🎓", title: "Courses & Stock Media",        sub: "Tutorials, images, audio, video", value: "Free to list", valueClass: "text-secondary-foreground" },
+      { icon: Paintbrush,    title: "Prompts",                    sub: "Text · Image · Video · Audio",    value: "Free to list", valueClass: "text-secondary-foreground" },
+      { icon: Zap,           title: "Agents & Workflows",          sub: "Packaged AI automations",         value: "Free to list", valueClass: "text-secondary-foreground" },
+      { icon: Database,      title: "Datasets & Fine-tuned Models", sub: "Training data, model weights",   value: "Free to list", valueClass: "text-secondary-foreground" },
+      { icon: GraduationCap, title: "Courses & Stock Media",        sub: "Tutorials, images, audio, video", value: "Free to list", valueClass: "text-secondary-foreground" },
     ],
     footer: null,
   },
@@ -252,10 +257,10 @@ const panelData = {
     cta2:      { label: "Post your first bounty", href: "https://rentprompts.ai/dashboard/bounty/create" },
     cardTitle: "Enterprise capabilities",
     cards: [
-      { icon: "🎯", title: "Post Bounties",             sub: "Define a task, set a reward, get deliverables" },
-      { icon: "👥", title: "1,170+ Verified Builders",  sub: "Ranked by output quality, ready to work" },
-      { icon: "🧪", title: "POC Before You Commit",     sub: "Test ideas with real builders before full build" },
-      { icon: "🏆", title: "Internal Hackathons",       sub: "Run innovation challenges at community scale" },
+      { icon: Target,       title: "Post Bounties",             sub: "Define a task, set a reward, get deliverables" },
+      { icon: Users,        title: "1,170+ Verified Builders",  sub: "Ranked by output quality, ready to work" },
+      { icon: FlaskConical, title: "POC Before You Commit",     sub: "Test ideas with real builders before full build" },
+      { icon: Trophy,       title: "Internal Hackathons",       sub: "Run innovation challenges at community scale" },
     ],
     footer: null,
   },
@@ -277,9 +282,9 @@ const panelData = {
     cta2:      { label: "See upcoming cohorts", href: "/ai-academy" },
     cardTitle: "Inside the Academy",
     cards: [
-      { icon: "📚", title: "Free Courses",          sub: "Prompt engineering · APIs · AI tools · No-code", value: "Free + Joules", valueClass: "text-secondary-foreground" },
-      { icon: "🎙️", title: "Weekly Live Workshops", sub: "Trending tools and techniques, every week",      value: "Joules",       valueClass: "text-secondary-foreground" },
-      { icon: "🎓", title: "8-Week Cohorts",        sub: "Job-placement support, real instructors",        value: "Premium",      valueClass: "text-secondary-foreground" },
+      { icon: BookOpen,      title: "Free Courses",          sub: "Prompt engineering · APIs · AI tools · No-code", value: "Free + Joules", valueClass: "text-secondary-foreground" },
+      { icon: Mic,           title: "Weekly Live Workshops", sub: "Trending tools and techniques, every week",      value: "Joules",       valueClass: "text-secondary-foreground" },
+      { icon: GraduationCap, title: "8-Week Cohorts",        sub: "Job-placement support, real instructors",        value: "Premium",      valueClass: "text-secondary-foreground" },
     ],
     footer: { label: "Joules earned while learning", value: "Spend on models →", valueClass: "text-green-400" },
   },
@@ -287,11 +292,11 @@ const panelData = {
 
 // ─── Sub-components (pure JSX — full Tailwind support) ────────────────────────
 
-function CardRow({ icon, title, sub, value, valueClass }) {
+function CardRow({ icon: Icon, title, sub, value, valueClass }: { icon: LucideIcon; title: string; sub: string; value?: string; valueClass?: string }) {
   return (
     <div className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] px-3 py-3 transition-colors duration-200 md:items-center md:gap-3 md:px-4">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#2a2a2a] text-base md:h-10 md:w-10 md:text-lg">
-        {icon}
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#2a2a2a] md:h-10 md:w-10">
+        <Icon className="h-4 w-4 text-white/70 md:h-5 md:w-5" />
       </div>
       <div className="flex-1 min-w-0">
         <p className="truncate text-[13px] font-semibold text-white md:text-sm">{title}</p>
@@ -477,7 +482,6 @@ export default function PersonaSection() {
                 }}
                 className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 text-[11px] font-medium leading-[1.05] tracking-tight text-center transition-all duration-200 hover:text-white cursor-pointer md:w-auto md:flex-none md:flex-row md:gap-0 md:rounded-full md:px-5 md:py-2.5 md:text-sm md:leading-normal md:tracking-normal"
               >
-                <span className="text-[14px] leading-none md:text-base">{p.icon}</span>
                 <span className="block truncate md:hidden">{p.mobileLabel}</span>
                 <span className="hidden md:inline">{p.label}</span>
               </button>
