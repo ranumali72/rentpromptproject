@@ -89,7 +89,7 @@ export default function CommunityEngagement() {
   const [loadingEarners, setLoadingEarners] = useState(true);
   
   const [timeFilter, setTimeFilter] = useState<'week' | 'month' | 'all'>('all');
-  const [sourceFilter, setSourceFilter] = useState<'all' | 'game' | 'battle' | 'remix'>('all');
+  const [sourceFilter, setSourceFilter] = useState<'all' | "bounty" | 'game' | 'battle' | 'remix'>('bounty');
   const [hallOfFameFilter, setHallOfFameFilter] = useState<'week' | 'month' | 'all'>('all');
   
   const [hasMore, setHasMore] = useState(true);
@@ -560,7 +560,7 @@ export default function CommunityEngagement() {
 
                         {/* Source Filters */}
                         <div className="flex items-center gap-1.5 flex-wrap">
-                            {(['all', 'game', 'remix', 'battle'] as const).map((src) => (
+                            {(['all','bounty', 'game', 'remix', 'battle'] as const).map((src) => (
                                 <button
                                     key={src}
                                     onClick={() => setSourceFilter(src)}
